@@ -426,6 +426,9 @@ jobs:
           python3 -IB docs/evidence/serve-chatkit-feedback-visibility-20261211/verify_device.py
           python3 -IB docs/evidence/serve-chatkit-feedback-visibility-20261211/verify_managed.py
           python3 -IB docs/evidence/serve-chatkit-feedback-visibility-20261211/verify_packages.py
+          python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_device.py
+          python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_managed.py
+          python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_packages.py
       - name: Check Chat citations, tool responses and stream readers
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest

@@ -10,3 +10,10 @@ python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_inputs.py
 ```
 
 本机已分别验证 MP4 hvc1、MOV hev1、WebM AV1 和 MP4 AV1 的真实像素与时间戳。单独缺失解码插件时，另一种编码与 H.264 仍可处理。已冻结快照可在原文件删除、解码器不可用时回放。主程序和回退程序可从各自的公开前置提交和随附 Git bundle 独立还原。[CPU 对照](cpu.json) · [源码与构建身份](build.json)
+
+两份封装服务分别通过自己的正式入口重复了两段视频的请求，正常停止后进程均已回收，端口可重新绑定。可离线复核各自的 HTTP、SSE 和回退记录。[受管服务记录](managed.json) · [发行包身份](packages.json)
+
+```sh
+python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_managed.py
+python3 -IB docs/evidence/serve-video-software-codecs-20261211/verify_packages.py
+```

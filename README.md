@@ -293,6 +293,8 @@ zlib许可（本机`/usr/share/doc/libwebpdecoder3/copyright`和
 `/usr/share/doc/zlib1g/copyright`）。WebP实际流式输入及相邻文件入口已通过
 [针对性业务短验](docs/evidence/serve-prepared-source-business-20261116/README.md)。
 
+HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入，AV1 已验证 WebM 和 MP4。通过 Responses 的 `input_file` 提交文件或文件 ID。能力端点 `/v1/capabilities` 的 `file_inputs.native_video` 列出编译支持，每个请求另行检查本机 GStreamer 软件插件。HEVC 使用 `h265parse` 与 `libde265dec`，AV1 使用 `av1parse` 与 `av1dec`。Thor 上缺失对应插件或 Main Intra 配置无法协商时，该请求返回 503 `file_video_dependency_unavailable`。 [容器与解码对照](docs/evidence/serve-video-software-codecs-20261211/cpu.json) · [原生业务](docs/evidence/serve-video-software-codecs-20261211/device.json)
+
 原生视频容器准备已交付：独立worker通过
 GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、
 原始PTS、尺寸及实际库身份。构建头文件为`libgstreamer1.0-dev`和

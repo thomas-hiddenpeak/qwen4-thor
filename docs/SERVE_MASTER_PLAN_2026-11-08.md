@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A10 已完成 HEVC Main 与 AV1 的 Responses 业务验收。主程序及独立回退程序的标准和轻量配置都从上传的 HEVC 视频答出先红后蓝，并通过 SSE 从 AV1 视频答出先蓝后红。四组输入计数均等于实际生成用量。两份封装服务各自重复了这两条业务，每次删掉上传文件后再提交截断视频，均得到请求级 400。原生 TLS 共 28 次公开 HTTP 请求，两份封装服务另有 12 次。 [逐请求记录](evidence/serve-video-software-codecs-20261211/device.json) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [两份发行包](evidence/serve-video-software-codecs-20261211/packages.json)
+
 A10 已在 Thor 完成四组原生 Responses 短验。主程序和回退程序的标准、轻量配置已用两版官方 Node SDK 读出 HEVC 首红末蓝、AV1 首蓝末红。四次预计数均与生成用量 975 个输入 token 一致。保存的 28 次公开 HTTPS 请求覆盖上传、计数、JSON、SSE、删除和截断视频。两份原始视频现可独立软件解码，24 帧的最大通道误差均为 5/255。 下一步验证封装服务的正式启动入口。 [输入和逐请求复核](evidence/serve-video-software-codecs-20261211/README.md)
 
 Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)
