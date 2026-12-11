@@ -1,0 +1,131 @@
+{
+  "status": "bounded_native_TLS_device_PASS",
+  "release_registration_changed": false,
+  "candidate": {
+    "engine": "1862d0a24881826cc47fabb4a485f5b43bc90cc4a26bf1ac7986298f55b13b16",
+    "native_ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "protocol_manifest": "3a78198fbb6bac364e97c2887fc0f6bd0809d1fc48ba757029b20f402a2c58dc",
+    "verified_inputs": 1129
+  },
+  "device_revision_used_for_tool_query": 754,
+  "retained_initial_attempt": {
+    "status": "COMMAND_FAILED",
+    "command_started": 1,
+    "model_ready": 0,
+    "cause": "private fixture policy file permissions rejected before model initialization",
+    "samples": 3,
+    "lease_sha256": "4a1f4b45d8226c8030ac8078fdc009c6279806e2c168011d0cd70a4eda6c55e5"
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "samples": 39,
+    "samples_with_model": 34,
+    "model_starts": 1,
+    "model_exited": true,
+    "ports_closed": true,
+    "protected_files_unchanged": 13,
+    "sha256": "ed1d33581a3190085baa4cd00afb788482df5c270f0ff9ae1621e5fcba56f128"
+  },
+  "python": {
+    "warm": "resp_e0dfe08baeef3a3563c7fc9af6483837",
+    "tool_response": "resp_f9bda695b963c99edb8f678af12c904e",
+    "fork": "resp_3565b3d602ae2900ab9c929d643f4111",
+    "call_id": "call_resp_f9bda695b963c99edb8f678af12c904e_0",
+    "tool_reads": 1,
+    "revision": 754,
+    "answer": "754",
+    "warm_usage": {
+      "input_tokens": 90,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 90
+    },
+    "record_sha256": "da03a8877c4a783b8ba9299cddfa468e3f8e75b7f2c19d3ea16ddb9529511710",
+    "status": "PASS",
+    "sdk": "3.55.1",
+    "websockets": "15.0.1",
+    "creates": 5,
+    "events": 24,
+    "checks": [
+      "sync warmup",
+      "function call",
+      "call_id readback on a fork",
+      "async store=false reconnect and invalid lane"
+    ],
+    "errors": [
+      {
+        "code": "previous_response_not_found",
+        "status": 400,
+        "stream_id": "reconnect"
+      },
+      {
+        "code": "invalid_stream_id",
+        "status": 400,
+        "stream_id": null
+      }
+    ],
+    "event_counts": {
+      "response.created": 3,
+      "response.in_progress": 3,
+      "response.completed": 3,
+      "response.output_item.added": 2,
+      "response.function_call_arguments.delta": 2,
+      "response.function_call_arguments.done": 1,
+      "response.output_item.done": 2,
+      "response.content_part.added": 1,
+      "response.output_text.delta": 3,
+      "response.output_text.done": 1,
+      "response.content_part.done": 1,
+      "error": 2
+    },
+    "transcript_sha256": "1512aa90f59b2220e55b04b8589de8d5846b38cbad92735e626a44c37f52a10f",
+    "driver_sha256": "31b9098cb8f346271b4d8b11140a77259aea5e98c0e1b988d37f6ad2236b2571"
+  },
+  "node": {
+    "sdk": "7.47.0",
+    "creates": 1,
+    "lane": "node",
+    "warm_usage": {
+      "input_tokens": 87,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 87
+    },
+    "event_counts": {
+      "response.created": 1,
+      "response.in_progress": 1,
+      "response.completed": 1
+    },
+    "transcript_sha256": "98b8c6cfa4367da28652029f9bc962218b545b94eb94fb0a9a790961a3c1c0d1",
+    "driver_sha256": "9e7d921da95a8d22ebc7a0bbd8a4d20a393e88bc0af7d7dba51b33974410957c"
+  },
+  "adapters": {
+    "routes": [
+      "native ingress",
+      "optional nginx"
+    ],
+    "tests": 2,
+    "model_starts": 0,
+    "actual_upgrade": true,
+    "same_path_POST_during_open_socket": true,
+    "owner_verified": true,
+    "lease_sha256": "2a60c45598860129f5f3be1dc6b3448c3b67ce8f21d0a08b5b99c5f37196dc1a",
+    "samples": 5
+  },
+  "remaining": [
+    "response.steer ownership, tool wait, commit and failure",
+    "independently packaged default and rollback with operator handoff"
+  ]
+}
