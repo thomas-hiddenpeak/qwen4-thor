@@ -1,0 +1,42 @@
+{
+  "level": 2,
+  "scope": "Bind both rev770 descendants to per-capacity TLS Assistants retrieval, stream and durable citations, tenant isolation and independent role-specific recovery records.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-citations-provider-release-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-citations-provider-release-20261213/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "580637c8419f7be11a258545443a5413f3dd30f5eb1f8fb00daee945937b44f7",
+    "tools/serve_audit/inventory.json": "63b235f3bd51556fabf8d7a4a6ddce8830e4e45aba47a11570c6b5d286aa99a0",
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/packages.json": "e71ae12aa51b67de75608898f97768615ddf62bedf45794ccf406ce7d828b1c2",
+    "docs/evidence/serve-shell-provider-retry-20261213/next-package-inputs.json": "7da89c01283edf1df3e1f690387dbb0dd65f6a6ad72bb37d39cc90f268061689",
+    "include/q4t/server/http_response.h": "f572723b84d807f62ed085d70823d1d4d9332792a3abe3a9e458d9b29f60a1ae",
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_run_stream.cpp": "2d7f5e4c0a71cb2514217e19340eb1b1d3cb4de65b0231e1476c482bac7657f4",
+    "src/server/assistant_run_view.cpp": "15f2bc3206d5277176e4317dd5e9ed9fc5993f07fb96943afc2e158ab250b224",
+    "src/server/assistant_threads.cpp": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+    "src/server/assistant_threads_internal.h": "8de58c46af815916fc0a087fbc3508fbb8232c37b7b3162dba5001f6babffab4",
+    "src/server/chat_generation.cpp": "0c0115c7faf43a206692d3bb20ccd77220f5d25f4bf9c9c83a79cd3a35c4cfb2",
+    "src/server/http_response.cpp": "1b58fb72ae9021fb93fd419cb51611d30b98ea9fc3f0e7a92ba5af3e7d561cdf",
+    "src/server/shell_resource.cpp": "f907f3a9a54bc6035212983ad8b01567620f7c641a0e8b748dff622353da33cc"
+  },
+  "artifacts": {
+    "docs/evidence/serve-citations-provider-release-20261213/capacity.wire.tar.gz": "98a50c7598401b8f565d68ea1dad989f12f464458816d9f7ea8ce715e8653fec",
+    "docs/evidence/serve-citations-provider-release-20261213/capacity_actor.py": "527cec80ef6b30f7049cdf76fcb7560bcfa871d044db10985321f73d58bc33b0",
+    "docs/evidence/serve-citations-provider-release-20261213/device.json": "b4cea2b73612601a557cc01f1847a9d6eeb411f40a1c766317abf7ea329a1c3d",
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-material.json": "b43cb382d8e3f9721c64bd99cd7a5abc04c2d37d68949b291d13aa8fe9281294",
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-source.bundle": "1913bc3c97b131d78eef6100d43835d0d99b7aa1a388177f0ea3eccc49af957e",
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-verification.json": "fd9be42fa12540e865b6d363315993bd9ed4e6d75102dc758e033498599397bc",
+    "docs/evidence/serve-citations-provider-release-20261213/initial-lease.json": "d7e12cd487e7b2f4f9c730ff15e53343634df990b4d05d5a6046521571957211",
+    "docs/evidence/serve-citations-provider-release-20261213/initial-stream.json.gz": "bd2713baf57e63f314be2ac0f8a890e589b1e070ee288464d8992a9e7278773e",
+    "docs/evidence/serve-citations-provider-release-20261213/lease.json": "938e2dedb707b7f1fd244747ea8c3349af1a0e9985584688610a3b0272c20cd3",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-material.json": "4862655c12065623636076a617a23f606ef703812465ebd68b57bb182497d325",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-source.bundle": "f6cb3d255e1b254607c95f4daac173d287d759f0e8089ad645937fe12c40e892",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-verification.json": "fb208c2ee6c52ab94cd1d61b03541a0c6481e3d799ab5603787c59382a59fe8a",
+    "docs/evidence/serve-citations-provider-release-20261213/reader.mjs": "36b6e01e8da72f6b3d6c3e6a425621724b4c6ec1c4f4ef4af52eef99aeaa0658",
+    "docs/evidence/serve-citations-provider-release-20261213/scope.json": "981ebdb2ff0ef85805ce7c353a8f1d34b41fd4027098f5cf33cacaeedd4cfcac",
+    "docs/evidence/serve-citations-provider-release-20261213/verify.py": "d8aef29cca630ba6ca20432e5ffcaa70aeeea4fc4824c41010acfb94c3cad9f4"
+  }
+}
