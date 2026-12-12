@@ -1,0 +1,50 @@
+{
+  "level": 2,
+  "scope": "L1 tool declaration and input-count boundary with Thor CPU native planner, real tokenizer and tenant store. The separate offline interpreter observation is feasibility only.",
+  "verify": "docs/evidence/serve-hosted-shell-count-20261212/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-hosted-shell-count-20261212/thor.json"
+  },
+  "inputs": {
+    "CMakeLists.txt": "c4e7aadf6c8a7b7d10c531ec088a705387ba92cdf6cdeda7a42892386cd5c2d8",
+    "cmake/ChatProtocolIdentity.cmake": "17693a894995f9dc7750deb7d3f09022f3ca080d3c34e0b66633f0332ef06773",
+    "docs/serve-input-semantics-v1.json": "c784360007f3174ebfb2bf3dbd619121581f94b728cbfa3d07e2c99ef61b8a03",
+    "include/q4t/server/chat_plan.h": "8b9089845901e1600ed63133e5e279010b072f6e716b3331ea7faa251f97d79b",
+    "include/q4t/server/responses_input.h": "ec56d5710f8a2b44d7425039166f6338eb542017756563432537ba46f4cc681d",
+    "include/q4t/server/responses_item_shape.h": "ae805dba624dc7079ec762d754879db31d075ff2ae72b6ce46a1f55fdb81f4d6",
+    "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
+    "src/server/containers.cpp": "1a9ddadb06da95335da2f03f14e8be8f325ed0ed6612674be8f7e5c9129444bd",
+    "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
+    "src/server/live_responses_settings.cpp": "c0acecfbe2b23013fb1a2ba5bae11e1e7f6ddf2fde918eb34e477648c03dcc34",
+    "src/server/program_worker.cpp": "cb696f472ae2d0c4750a54301e72a0beb5d2c041eefd06dfab3dce29489e80e9",
+    "src/server/prompt_template.cpp": "222ba9237b65a402d561961a4115121f67d2ef39f69d6cc16a4a7e00bf306840",
+    "src/server/responses_execution.cpp": "79ecec2c833e10dd73c03e9d461015868930f9c8d04a9a20a07c068299c9107c",
+    "src/server/responses_input.cpp": "ea2c28c570a83c5bd52133e4db019ed0205e81a7f53f53ffb6f08e5f58c04d57",
+    "src/server/responses_item_shape.cpp": "4cffb0a1d8e032883e887022a502ae2d94e9ea9ecfbd11e7fb88eb88dd7cf760",
+    "src/server/responses_plan.cpp": "bd770a525d8069b170f473fbd05956402ebba8265bc49f3597dbad9537c06f6f",
+    "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
+    "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
+    "src/server/responses_tool_search_execution.cpp": "fd000acad2c428bca93dfbf5d7136f7d077f4d0b140a5b9b16aa5fbf07498750",
+    "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",
+    "tests/server_responses_input_test.cpp": "fd55ff51b162553844b6fd8c0ad3ea53b617b1fcd7b371f89721f3b9514a5fd4",
+    "tests/server_responses_mcp_binding_test.cpp": "6201e1bc705444ca69bb87938bc31d48a6dc8d1323f65d5e9df6d90ac8d2c958",
+    "tests/server_responses_program_test.cpp": "e3f962b4595fa452f68d5aec0fad728038a721a821cbbdda6ca1b420f69be8ba",
+    "tests/server_responses_tokens_test.cpp": "e4c8bea0291bf34c1329f58b8131d193dbaab68497f7bebbae40ca09cec04c54",
+    "tests/test_main.cpp": "00b9381f4748d13a83f2d792a73deeb94bf7010866d61d0ff9fd9c7c01825d83",
+    "third_party/quickjs/SOURCE.json": "4700fba616d4fbd4a9275a3b7ca7fefadc7370f7040a799c1cd52c9b3a95ad32",
+    "tools/serve_audit/inventory.json": "62ed9cb66343cf06c30022dc972185d07bab851501ab52a65513f2708e9b4ef9",
+    "tools/serve_responses/environment_bounds.mjs": "0fb4d85c79d0412db6e2410e0bde93161ee461857e8c2b5e6c5906039d257b23",
+    "tools/serve_responses/generate_item_types.mjs": "595b9172ff49822eb6f1ef587ece67ccb6b3fadf4ae69e67888c17714eb54577"
+  },
+  "artifacts": {
+    "docs/evidence/serve-hosted-shell-count-20261212/cpu-first.txt": "a2159c711accb4940e6a1699063aa551d6513ee8e53650c1425bd79cff6b6398",
+    "docs/evidence/serve-hosted-shell-count-20261212/cpu.txt": "c11c52eb1e019cf29ecdc1a5c65e7967889ae4304eaeb6713fb8fae5f5e489d0",
+    "docs/evidence/serve-hosted-shell-count-20261212/measure.cpp": "c7a17b4e3f62da234ce2af8c6eea2baba22e50818b8a3db1f90669443813b6e0",
+    "docs/evidence/serve-hosted-shell-count-20261212/observe.py": "495f177600037f58077cc94c454384f23b3651eb04897f5a9a040c3aefbad06a",
+    "docs/evidence/serve-hosted-shell-count-20261212/portable.json": "250690adce4f3f76e169c54a4cd2463ad221c5a9db2d532eab96ae5e898a0b1f",
+    "docs/evidence/serve-hosted-shell-count-20261212/sdk.json": "57d026352821e86aa6e290620aff51495b3f947d4f715d43b04e454199fb559b",
+    "docs/evidence/serve-hosted-shell-count-20261212/thor.json": "881c10d0c26ea8e5e2a998b0d2cd9eda7f669507ba5b69fbd33353c56ae26357",
+    "docs/evidence/serve-hosted-shell-count-20261212/verify.py": "147d80fef882d5251e5d49914b441774fcd92c38890dac8dd575a95e0848aef7"
+  }
+}

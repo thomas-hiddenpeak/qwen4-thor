@@ -53,6 +53,51 @@ Status TextField(const Json& value, const char* key, std::string_view path,
                    "expected a text field");
   return {};
 }
+bool IsLocalShell(const Json& tool) {
+  const auto* environment = tool.Find("environment");
+  return environment && environment->GetString("type") == "local";
+}
+Status ValidateShellDeclaration(const Json& tool, const std::string& path,
+                                ChatPlanError* error) {
+  auto status = InputFields(tool, {"type", "environment", "allowed_callers"},
+                            &error->param, path);
+  if (status) status = ValidateResponsesAllowedCallers(tool, error, path);
+  if (!status) return status;
+  const auto* env = tool.Find("environment");
+  if (!env || env->IsNull()) return {};
+  const auto at = path + ".environment";
+  if (!IsLocalShell(tool))
+    return ValidateHostedShellEnvironment(*env, error, at);
+  status = InputFields(*env, {"type", "skills"}, &error->param, at);
+  if (!status) return status;
+  if (const auto* skills = env->Find("skills")) {
+    if (!skills->IsArray() || skills->array.size() > 200)
+      return Invalid(error, at + ".skills", "Expected up to 200 local skills");
+    for (size_t i = 0; i < skills->array.size(); ++i) {
+      const auto& skill = skills->array[i];
+      const auto key = at + ".skills[" + std::to_string(i) + "]";
+      status = InputFields(skill, {"name", "description", "path"},
+                           &error->param, key);
+      for (const auto* field : {"name", "description", "path"})
+        if (status) status = TextField(skill, field, key, error);
+      if (!status) return status;
+    }
+  }
+  return {};
+}
+Status RequireShellRuntime(const Json* tools, const std::string& path,
+                           ChatPlanError* error) {
+  if (!tools || !tools->IsArray()) return {};
+  for (size_t i = 0; i < tools->array.size(); ++i) {
+    const auto& tool = tools->array[i];
+    if (tool.GetString("type") != "shell" || IsLocalShell(tool)) continue;
+    const auto key = path + '[' + std::to_string(i) + ']';
+    auto status = ValidateShellDeclaration(tool, key, error);
+    if (!status) return status;
+    return Unresolved(error, key + ".environment");
+  }
+  return {};
+}
 Status ItemMetadata(const Json& item, std::string_view path,
                     ChatPlanError* error) {
   // These variants have their own status/nullable contract in the SDK graph.
@@ -366,11 +411,16 @@ io::Json ResponsesShellFunction(const Json& tool) {
   const auto properties = Object({{"commands", commands},
                                   {"timeout_ms", limit},
                                   {"max_output_length", limit}});
+  const auto* env = tool.Find("environment");
+  const bool local = env && env->GetString("type") == "local";
   auto description = std::string(
-      "Request commands in the client's local shell. "
-      "Return commands in order. The client runs them and supplies the "
-      "output.");
-  if (const auto* env = tool.Find("environment")) {
+      local ? "Request commands in the client's local shell. "
+              "Return commands in order. The client runs them and supplies the "
+              "output."
+            : "Run the commands in order in the hosted shell. "
+              "The working directory is /mnt/data. Use stdout and stderr "
+              "and the exit outcome to answer the user.");
+  if (local) {
     if (const auto* skills = env->GetArray("skills");
         skills && !skills->array.empty())
       description += " Available local skills: " + OutputJson(*skills);
@@ -459,35 +509,8 @@ Status PlanResponsesToolIdentities(
     }
     const auto type = tool.GetString("type");
     if (type == "shell") {
-      auto status =
-          InputFields(tool, {"type", "environment", "allowed_callers"},
-                      &error->param, path);
-      if (status) status = ValidateResponsesAllowedCallers(tool, error, path);
+      auto status = ValidateShellDeclaration(tool, path, error);
       if (!status) return status;
-      const auto* env = tool.Find("environment");
-      if (!env || env->IsNull() || env->GetString("type") == "container_auto" ||
-          env->GetString("type") == "container_reference")
-        return Unresolved(error, path + ".environment");
-      if (env->GetString("type") != "local")
-        return Invalid(error, path + ".environment.type",
-                       "Invalid shell environment");
-      status = InputFields(*env, {"type", "skills"}, &error->param,
-                           path + ".environment");
-      if (!status) return status;
-      if (const auto* skills = env->Find("skills")) {
-        const auto at = path + ".environment.skills";
-        if (!skills->IsArray() || skills->array.size() > 200)
-          return Invalid(error, at, "Expected up to 200 local skills");
-        for (size_t i = 0; i < skills->array.size(); ++i) {
-          const auto& skill = skills->array[i];
-          const auto key = at + "[" + std::to_string(i) + "]";
-          status = InputFields(skill, {"name", "description", "path"},
-                               &error->param, key);
-          for (const auto* field : {"name", "description", "path"})
-            if (status) status = TextField(skill, field, key, error);
-          if (!status) return status;
-        }
-      }
       if (!space.empty() || !model_names.insert(kShellToolName).second)
         return Invalid(error, path, "Invalid or duplicate shell tool");
       identities->push_back({type, type, "", kShellToolName, path, false,
@@ -1832,10 +1855,30 @@ Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
                                io::Json* choice, ChatPlanError* error,
                                io::Json* effective_tools,
                                io::Json* header_tools, io::Json* active_tools,
-                               bool definitions_only) {
+                               ResponsesToolUse use) {
   if (header_tools) *header_tools = {};
+  const bool definitions_only = use == ResponsesToolUse::kRegistration;
   const auto* definitions = request.Find("tools");
   const auto* input = request.GetArray("input");
+  // Even a superseded declaration in stored history can carry private
+  // container options. Keep generation and reusable registrations gated at
+  // their original input paths until hosted execution owns those options.
+  if (use != ResponsesToolUse::kInputCount) {
+    auto status = RequireShellRuntime(definitions, "tools", error);
+    if (!status) return status;
+    if (input) {
+      for (size_t i = 0; i < input->array.size(); ++i) {
+        const auto& item = input->array[i];
+        const auto type = item.GetString("type");
+        if (type != "additional_tools" && type != "tool_search_output")
+          continue;
+        status = RequireShellRuntime(item.GetArray("tools"),
+                                     "input[" + std::to_string(i) + "].tools",
+                                     error);
+        if (!status) return status;
+      }
+    }
+  }
   const auto empty = Array();
   if (!HasResponsesToolDiscovery(definitions ? *definitions : empty,
                                  input ? *input : empty)) {

@@ -1,6 +1,6 @@
 // Development-only extractor. Runtime consumes the generated native type graph;
 // it does not load Node, TypeScript, the SDK, or a network schema service.
-import { addTemplateBounds } from './environment_bounds.mjs';
+import { addFieldBounds, addTemplateBounds } from './environment_bounds.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -355,6 +355,8 @@ const roots = mode === '--environments' ? {
   input_item: exported(source, 'ResponseInputItem'),
   output_item: exported(source, 'ResponseOutputItem'),
   conversation_item: exported(conversation, 'ConversationItem'),
+  shell_auto: exported(source, 'ContainerAuto'),
+  shell_reference: exported(source, 'ContainerReference'),
 };
 if (mode === '--api') Object.assign(roots, {
   response_create: exported(source, 'ResponseCreateParamsBase'),
@@ -575,6 +577,17 @@ if (mode === '--live') {
 }
 if (mode === '--environments') addTemplateBounds(nodes, roots);
 if (mode === undefined) {
+  // The Responses HTTP reference specifies lengths separately from SDK types.
+  addFieldBounds(nodes, roots.shell_auto, {
+    file_ids: {maxItems: 50}, skills: {maxItems: 200},
+    'skills.skill_id': {minLength: 1, maxLength: 64},
+    'skills.source.data': {minLength: 1, maxLength: 70254592},
+    'network_policy.allowed_domains': {minItems: 1},
+    'network_policy.domain_secrets': {minItems: 1},
+    'network_policy.domain_secrets.domain': {minLength: 1},
+    'network_policy.domain_secrets.name': {minLength: 1},
+    'network_policy.domain_secrets.value': {minLength: 1, maxLength: 10485760},
+  });
   // The HTTP WebSearchToolCall requires id, type and status. A historical
   // observation can omit its action. When supplied, the SDK action union
   // still validates each search, open_page or find_in_page variant.

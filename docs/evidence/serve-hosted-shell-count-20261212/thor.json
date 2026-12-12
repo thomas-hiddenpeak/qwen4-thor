@@ -1,0 +1,188 @@
+{
+  "cases": {
+    "plain": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 83
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.<|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "edb0f4bec59dc1904d085e85a080c216626466ac6828af8bec49fcc25dc98031",
+      "independent_bpe_tokens": 83
+    },
+    "omitted": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "null": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "auto": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "owned_reference": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "foreign_reference": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "unknown_reference": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 412
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Run the commands in order in the hosted shell. The working directory is /mnt/data. Use stdout and stderr and the exit outcome to answer the user.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "f5b7241215754aabbfa7c234b579e5f3d4724c59c6d60c29aeae9135ce11d31f",
+      "independent_bpe_tokens": 412
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "object": "response.input_tokens",
+        "input_tokens": 404
+      },
+      "prompt": "<|im_start|>system\n# Response encoding\n\nWhen declining a request, enclose the reason for declining between <q4t_refusal> and </q4t_refusal>. For every answer that fulfills the request, begin directly with the answer and use the requested text, JSON, or tool format. Leave such answers unwrapped.\n\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"q4t_builtin_shell\", \"description\": \"Request commands in the client's local shell. Return commands in order. The client runs them and supplies the output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"commands\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"timeout_ms\": {\"type\": [\"integer\", \"null\"]}, \"max_output_length\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"commands\"], \"additionalProperties\": false}, \"strict\": false}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nRead the project notes.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "prompt_sha256": "4d37493d44108f5ad64cddc5ed89ea2e41779abc0eb483370e76a98efbf08f4e",
+      "independent_bpe_tokens": 404
+    },
+    "invalid": {
+      "status": 400,
+      "code": "invalid_request",
+      "param": "tools[0].environment.container_id"
+    }
+  },
+  "foreign_workspace_status": 404,
+  "owner_before": {
+    "object": "list",
+    "data": [
+      {
+        "object": "container",
+        "id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+        "name": "count-sentinel",
+        "created_at": 1797039109,
+        "last_active_at": 1797039109,
+        "status": "running",
+        "memory_limit": "1g",
+        "expires_after": {
+          "anchor": "last_active_at",
+          "minutes": 20
+        },
+        "network_policy": {
+          "type": "disabled"
+        }
+      }
+    ],
+    "first_id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "last_id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "has_more": false
+  },
+  "owner_after": {
+    "object": "list",
+    "data": [
+      {
+        "object": "container",
+        "id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+        "name": "count-sentinel",
+        "created_at": 1797039109,
+        "last_active_at": 1797039109,
+        "status": "running",
+        "memory_limit": "1g",
+        "expires_after": {
+          "anchor": "last_active_at",
+          "minutes": 20
+        },
+        "network_policy": {
+          "type": "disabled"
+        }
+      }
+    ],
+    "first_id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "last_id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "has_more": false
+  },
+  "resource_before": {
+    "object": "container",
+    "id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "name": "count-sentinel",
+    "created_at": 1797039109,
+    "last_active_at": 1797039109,
+    "status": "running",
+    "memory_limit": "1g",
+    "expires_after": {
+      "anchor": "last_active_at",
+      "minutes": 20
+    },
+    "network_policy": {
+      "type": "disabled"
+    }
+  },
+  "resource_after": {
+    "object": "container",
+    "id": "cntr_3525f4d12be3e0ad7537b1797bfd947a",
+    "name": "count-sentinel",
+    "created_at": 1797039109,
+    "last_active_at": 1797039109,
+    "status": "running",
+    "memory_limit": "1g",
+    "expires_after": {
+      "anchor": "last_active_at",
+      "minutes": 20
+    },
+    "network_policy": {
+      "type": "disabled"
+    }
+  },
+  "foreign_before": {
+    "object": "list",
+    "data": [],
+    "first_id": "",
+    "last_id": "",
+    "has_more": false
+  },
+  "foreign_after": {
+    "object": "list",
+    "data": [],
+    "first_id": "",
+    "last_id": "",
+    "has_more": false
+  },
+  "tokenizer_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "driver_sha256": "a64971a081df8c07c1e7d059453f6fa5c7cdefe49f7e2502e874f788975f0694",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit"
+}
