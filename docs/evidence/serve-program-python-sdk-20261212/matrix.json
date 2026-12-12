@@ -1,0 +1,256 @@
+{
+  "stored_sha256": "150ed6878f4f7cc15b70d315362be87b4da04606fe998c5d9b978855f20cd934",
+  "replay_sha256": "8480936be2668713d1be07e9f8bb6b60fee3ac0355bae368491b93fb9604a874",
+  "transport": "Original device bytes, Python MockTransport and Node injected fetch",
+  "entries": {
+    "node-6.34.0": {
+      "default_reader": {
+        "version": "6.34.0",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36
+      },
+      "reused_default": false
+    },
+    "node-7.47.0": {
+      "default_reader": {
+        "version": "7.47.0",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36
+      },
+      "reused_default": true
+    },
+    "python-2.33.0": {
+      "default_reader": {
+        "version": "2.33.0",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36,
+        "parsed_type": "ResponseCodeInterpreterToolCall"
+      },
+      "reused_default": false,
+      "strict": {
+        "version": "2.33.0",
+        "declared_program_output": false,
+        "frames": 36,
+        "official": {
+          "resource": false,
+          "frames_accepted": 29,
+          "rejected": [
+            {
+              "sequence": 0,
+              "event": "response.created",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 1,
+              "event": "response.in_progress",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 2,
+              "event": "response.output_item.added",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 3,
+              "event": "response.output_item.done",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 11,
+              "event": "response.output_item.added",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 12,
+              "event": "response.output_item.done",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 35,
+              "event": "response.completed",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            }
+          ]
+        },
+        "shipped": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "missing_parent_call_rejected": true
+      }
+    },
+    "python-2.8.1": {
+      "default_reader": {
+        "version": "2.8.1",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36,
+        "parsed_type": "ResponseCodeInterpreterToolCall"
+      },
+      "reused_default": false,
+      "strict": {
+        "version": "2.8.1",
+        "declared_program_output": false,
+        "frames": 36,
+        "official": {
+          "resource": false,
+          "frames_accepted": 29,
+          "rejected": [
+            {
+              "sequence": 0,
+              "event": "response.created",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 1,
+              "event": "response.in_progress",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 2,
+              "event": "response.output_item.added",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 3,
+              "event": "response.output_item.done",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 11,
+              "event": "response.output_item.added",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 12,
+              "event": "response.output_item.done",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            },
+            {
+              "sequence": 35,
+              "event": "response.completed",
+              "error_types": [
+                "literal_error",
+                "missing"
+              ]
+            }
+          ]
+        },
+        "shipped": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "missing_parent_call_rejected": true
+      }
+    },
+    "python-3.42.1": {
+      "default_reader": {
+        "version": "3.42.1",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36,
+        "parsed_type": "ResponseCodeInterpreterToolCall"
+      },
+      "reused_default": false,
+      "strict": {
+        "version": "3.42.1",
+        "declared_program_output": true,
+        "frames": 36,
+        "official": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "shipped": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "missing_parent_call_rejected": true
+      }
+    },
+    "python-3.55.1": {
+      "default_reader": {
+        "version": "3.55.1",
+        "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+        "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+        "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+        "answer": "project-bb97065cf1689151ae",
+        "frames": 36,
+        "parsed_type": "ResponseCodeInterpreterToolCall"
+      },
+      "reused_default": true,
+      "strict": {
+        "version": "3.55.1",
+        "declared_program_output": true,
+        "frames": 36,
+        "official": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "shipped": {
+          "resource": true,
+          "frames_accepted": 36,
+          "rejected": []
+        },
+        "missing_parent_call_rejected": true
+      }
+    }
+  },
+  "model_starts": 0
+}

@@ -29626,7 +29626,11 @@
       "cpu_cases_per_layout": 8,
       "device_registered": false,
       "phase": "next applicable integrated deployment",
-      "evidence": "evidence/serve-program-python-20261212/change-validation.json"
+      "evidence": "evidence/serve-program-python-20261212/change-validation.json",
+      "sdk_default_readers": 6,
+      "strict_python_shipped": 4,
+      "legacy_strict_native_frames": "29/36 on Python 2.8.1 and 2.33.0",
+      "client_matrix": "evidence/serve-program-python-sdk-20261212/README.md"
     }
   }
 }
