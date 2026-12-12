@@ -13624,6 +13624,14 @@
         "evidence": "docs/evidence/serve-responses-websocket-20261211/cpu.json",
         "device_evidence": "docs/evidence/serve-responses-websocket-20261211/native-tls-sdk.json",
         "steering_evidence": "docs/evidence/serve-responses-websocket-20261211/steering-native-tls.json"
+      },
+      "default_terminal_reader_20261212": {
+        "level": "L1",
+        "state": "source_validated",
+        "evidence": "evidence/serve-response-event-type-20261212/after.json",
+        "actual_frames": 111,
+        "readers": 3,
+        "malformed_cases_per_reader": 6
       }
     },
     {

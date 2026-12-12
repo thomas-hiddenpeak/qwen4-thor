@@ -1,5 +1,7 @@
 # 当前状态（2026-12-12）
 
+Python 同步、异步和 Node 的 Responses 终态读取器已修复默认模式误报成功的问题。实机原始 111 帧仍返回同一响应；三种读取方式均拒绝 6 类畸形中间帧，也能跳过带合法类型的新事件。已通过 14 项 Python 和 12 项 Node 定向用例。 此项只涉及源码客户端。 [回放结果](evidence/serve-response-event-type-20261212/after.json)
+
 停止态登记的 CPU 原型已完成。两个真实包的容量证据相同，共用一次只读校验范围后，第二包的纯历史校验从 286 次降至 0 次，单次用时从 18.316 秒变为 0.259 秒。两份容量检查、程序绑定和四项拒绝反例均保留。 当前设备仍使用 rev764；正式管理器接入按 L2 单独验收。 [原型与结果](evidence/serve-registration-history-cpu-20261212/README.md)
 
 Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)

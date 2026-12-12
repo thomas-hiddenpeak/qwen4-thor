@@ -74,14 +74,13 @@ export class ResponseStreamCursor {
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
-  const checkType = cursor != null || retrieveStored != null;
   let terminal;
   let terminalSequence;
   for await (const event of events) {
-    const kind = checkType ? event?.type : event.type;
+    const kind = event?.type;
     if (kind === 'error') throw new ResponseStreamError(event, responseId);
     if (terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
-    if (checkType && (typeof kind !== 'string' || !kind)) {
+    if (typeof kind !== 'string' || !kind) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
     }
     if (terminals.has(kind) || snapshots.has(kind)) {

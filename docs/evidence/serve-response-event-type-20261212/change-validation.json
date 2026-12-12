@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "scope": "Responses terminal readers reject malformed decoded event tags and keep the original result for a valid stream or a typed extension.",
+  "baseline": {
+    "commit": "fd57edf1d2903b79034f20af1396c4de85df8f29",
+    "inputs": {
+      "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+      "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f"
+    }
+  },
+  "verify": "docs/evidence/serve-response-event-type-20261212/verify.py",
+  "inputs": {
+    "tools/serve_responses/stream_client.py": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9",
+    "tools/serve_responses/stream_client.mjs": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1",
+    "tools/serve_responses/test_stream_client.py": "833e3b53d2645ca64805abdcd4aefff4a02d3246e587b9bf483d5b4637061282",
+    "tools/serve_responses/test_stream_client.mjs": "23d4c761b4f0ad0fab3be61dd22dd34f48c381fb8aa2da484feb090a42ba59ea",
+    "docs/evidence/serve-compaction-business-20261109/automatic.wire": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+    "tools/serve_audit/response_event_matrix.py": "f21574239d5a903dd416fef7eb56ae8430bfbe5b46b444f2b2c909629276ede7"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-event-type-20261212/verify.py": "ccf0c325d998fcfd25b1612aaf3a0fde8d4ef1311825bc8f271661f6ae318bd2",
+    "docs/evidence/serve-response-event-type-20261212/before.json": "5bfb26573bdece09894bd072d36dac8ec4b55b5673397871d33a586cc49cf564",
+    "docs/evidence/serve-response-event-type-20261212/after.json": "06fe63d6257222c813755a017d74a3643a05d0af3a4a66af88ca876b117ebff4"
+  }
+}

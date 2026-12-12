@@ -3,6 +3,13 @@ import test from 'node:test';
 import { readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   ResponseStreamProtocolError } from './stream_client.mjs';
 
+test('the default reader rejects an untagged event before success', async () => {
+  const response = { id: 'resp_1', status: 'completed' };
+  const events = [{ type: 'response.created', response }, {}, { type: 'response.completed', response }];
+  await assert.rejects(readResponseTerminal(events), error =>
+    error instanceof ResponseStreamProtocolError && error.response_id === response.id);
+});
+
 test('completed, failed and incomplete keep the original resource', async () => {
   for (const status of ['completed', 'failed', 'incomplete']) {
     const response = { id: 'resp_1', status, output: [{ arguments: '{' }] };
