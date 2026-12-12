@@ -1,0 +1,78 @@
+{
+  "failed_phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48932157180",
+  "source": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+  "failed_test": "responses_item_shape_matches_actual_sdk_type_oracle",
+  "failed_assertion": "document.GetString(\"graph_sha256\") == hash",
+  "previous_host": {
+    "passed": 4219,
+    "total": 4220
+  },
+  "old_fixture_sha256": "5a02df4d694276ed26e5206f660d07acf4753c8e4f5665c06c93efc6e570c779",
+  "old_graph": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a",
+  "graph": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
+  "graph_regenerated": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
+  "input_file": "tests/fixtures/responses_items/sdk_vectors.json",
+  "old_row_digest": "22d4941dfaf53fcd2b19c089601bee57490f082f4d4049b54dec96f1e5238380",
+  "old_rows": 665,
+  "new_rows": 679,
+  "independent_compiler_assignments": 3275,
+  "sdk_accepted": 98,
+  "native_matched": 679,
+  "http_only": 3,
+  "official_openapi": {
+    "repository": "openai/openai-openapi",
+    "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "component": "WebSearchToolCall"
+  },
+  "sdk": "7.47.0",
+  "compiler": "5.9.3",
+  "new_examples": [
+    "shell_auto_0_valid",
+    "shell_auto_0_extra",
+    "shell_auto_0_wrong_root",
+    "shell_auto_0_missing_type",
+    "shell_reference_0_valid",
+    "shell_reference_0_extra",
+    "shell_reference_0_wrong_root",
+    "shell_reference_0_missing_container_id",
+    "shell_reference_0_missing_type",
+    "shell_auto_files",
+    "shell_auto_file_type",
+    "shell_auto_network",
+    "shell_auto_network_type",
+    "shell_reference_wrong_id"
+  ],
+  "native_contract": [
+    "Item vectors: 679 matched, 0 differed, 3 HTTP-only",
+    "[PASS] responses_item_shape_matches_actual_sdk_type_oracle",
+    "1 tests, 1 passed, 0 failed, 0 skipped"
+  ],
+  "selector_cases": 14,
+  "unchanged_inputs": {
+    "packages": {
+      "primary": {
+        "protocol_inputs": 1139,
+        "service_sources": 170,
+        "client_sources": 13,
+        "helper_sources": 86,
+        "sealed": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+        "engine": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83"
+      },
+      "fallback": {
+        "protocol_inputs": 1139,
+        "service_sources": 170,
+        "client_sources": 13,
+        "helper_sources": 86,
+        "sealed": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+        "engine": "107874ee100479a5a032afd54d3b5fa72eb1a3d0d656036571fa6384ef027153"
+      }
+    },
+    "operator": {
+      "day": 757,
+      "cold": 752
+    },
+    "source_count": 1913,
+    "source_list_sha256": "2484a1fa2fca9489ccf4b4d083235ceaf7d1075f9251bdd48adde070b78a1151"
+  }
+}

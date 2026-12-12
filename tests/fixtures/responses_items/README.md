@@ -1,15 +1,16 @@
 # Responses item declaration differential
 
-`sdk_vectors.json` records 659 positive/negative examples checked by the actual
+`sdk_vectors.json` records 679 positive/negative examples checked by the actual
 OpenAI Node SDK 7.47.0 declarations and TypeScript 5.9.3. It covers all 33 input,
-28 output and 29 conversation union members. The graph proposes examples; the
+28 output and 29 conversation union members, plus the ContainerAuto and
+ContainerReference hosted shell environments. The graph proposes examples; the
 independent compiler evaluates complete JSON literals against SDK declarations.
 
 TypeScript accepts 13 malformed examples at the outer union level because its
 excess-property check combines fields from separate members. None satisfies a
 concrete declared member. The fixture preserves `union_accepted`, diagnostics,
 and all concrete rejection diagnostics. The `accepted` field records the
-concrete compiler verdict. The 3,271 assignments establish 94 valid and 565
+concrete compiler verdict. The 3,275 concrete assignments establish 98 valid and 581
 invalid examples under the SDK declarations. The original failing
 634/647 comparison remains in the evidence archive.
 
@@ -17,7 +18,7 @@ The official HTTP `WebSearchToolCall` schema allows a stored call to omit
 `action`. The generator reads the pinned OpenAPI and records `http_accepted`
 separately for actionless calls. Exactly three cases pass only the HTTP
 contract, one in each of input, output and conversation history. The other
-656 native expectations agree with the SDK. Twelve explicit negative controls
+676 native expectations agree with the SDK. Twelve explicit negative controls
 cover null and unknown actions, unknown status, and missing ID in all three
 shapes. [Pinned HTTP schema](https://github.com/openai/openai-openapi/blob/926a7b8133226630bac025350e84b0ca5c31d45a/openapi.json)
 

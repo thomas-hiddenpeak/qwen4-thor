@@ -38,15 +38,16 @@ Q4T_TEST(responses_item_shape_matches_actual_sdk_type_oracle) {
   Q4T_CHECK(vectors && vectors->array.size() >= 600);
   size_t passed = 0, differences = 0, http_only = 0;
   std::set<std::string> http_shapes;
+  std::set<std::string> observed_shapes;
   std::ofstream report;
   if (const auto* root = std::getenv("Q4T_TEST_OUTPUT_DIR"))
     report.open(fs::path(root) / "item-shape-differential.log");
   for (const auto& vector : vectors->array) {
     const auto shape = vector.GetString("shape");
-    const auto kind = shape == "input_item" ? ResponsesItemShape::kInput
-                      : shape == "output_item"
-                          ? ResponsesItemShape::kOutput
-                          : ResponsesItemShape::kConversation;
+    const bool shell = shape == "shell_auto" || shape == "shell_reference";
+    Q4T_CHECK(shell || shape == "input_item" || shape == "output_item" ||
+              shape == "conversation_item");
+    observed_shapes.insert(shape);
     ChatPlanError error;
     const auto* value = vector.Find("input");
     Q4T_CHECK(value != nullptr);
@@ -61,7 +62,15 @@ Q4T_TEST(responses_item_shape_matches_actual_sdk_type_oracle) {
         http_shapes.insert(shape);
       }
     }
-    const auto status = ValidateResponsesItemShape(*value, kind, &error);
+    const auto status = [&] {
+      if (shell) {
+        return ValidateHostedShellEnvironment(*value, &error, "environment");
+      }
+      const auto kind = shape == "input_item"    ? ResponsesItemShape::kInput
+                        : shape == "output_item" ? ResponsesItemShape::kOutput
+                                                 : ResponsesItemShape::kConversation;
+      return ValidateResponsesItemShape(*value, kind, &error);
+    }();
     const bool equal = status.ok() == expected;
     if (equal)
       ++passed;
@@ -82,6 +91,10 @@ Q4T_TEST(responses_item_shape_matches_actual_sdk_type_oracle) {
   const std::set<std::string> expected_shapes = {
       "input_item", "output_item", "conversation_item"};
   Q4T_CHECK(http_only == 3 && http_shapes == expected_shapes);
+  auto all_shapes = expected_shapes;
+  all_shapes.insert("shell_auto");
+  all_shapes.insert("shell_reference");
+  Q4T_CHECK(observed_shapes == all_shapes);
   Q4T_CHECK(differences == 0);
   return true;
 }

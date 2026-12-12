@@ -19,3 +19,5 @@
 从两个已签封包各自的 `q4t service run` 启动实际服务，经原生网关从私有文件读取句子并以语音返回。主包的 Node SDK 6.34.0、回退包的 7.47.0 均按原 ID 读回完整响应。合计 2 次启动、2 次生成、14 个 HTTP 请求，418 份 GPU 采样，各自经正常停止命令回收。受管测试使用隔离的环回网络，四组合容量测试另外覆盖原生 TLS。 [受管业务](managed.json) · [原始回包](managed.wire.tar.gz) · [租约](managed-lease.json) · [复核程序](verify_managed.py)
 
 主线已经包含两个资格管理器。最终候选的阶段 CI 与受管检查并行。长稳预检及冷启动操作入口已完成零模型启动检查，长稳实跑由用户安排。停止态登记需要给三类已满的历史登记各腾出一个槽位，计划同时核对摘要、引用和受保护状态。 [源码合入](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465) · [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48932157180)
+
+阶段 CI 首轮在 SDK 类型图差分处失败，4,220 项主机用例有 4,219 项通过。固定 SDK 重新生成全部向量，新增两种 shell 环境的 14 个例子。修正只涉及开发工具及夹具，两份受测程序、服务包和操作入口沿用已核验的文件身份。 [原运行](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48932157180) · [定向实测](../serve-responses-item-oracle-20261212/result.json)
