@@ -1737,6 +1737,40 @@ CHAT_UPLOADS_PROFILES = {
         },
     },
 }
+AUDIO_SHELL_PROFILES = {
+    'q4t-profile-business-v198': {
+        'parent': 'q4t-profile-business-v196',
+        'format': 'q4t-audio-shell-fallback-v1',
+        'label': 'ACCEPT_AUDIO_SHELL_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'audio-shell-fallback.json',
+        'acceptance': '728c1ba5df3e717e9bcb1b346dbd1356bcfb75f70b7727d3afbc63a28f143fa7',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': 'c6ae791da84b6ca4310e8658352382e4a4d79340dd14f83fab757e756d107ea2',
+            'light': '4f8d4d83cf4fc03323365b625f5728088b10e670b3221627b0ac7b827b81e340'
+        },
+        'reviewed': {
+            'primary': 'a59be9c38d699a31dc2a49511bb72748c13d709e49ee142c603f8ee28b7a90d6',
+            'light': 'f2092f0e539096d00a8e252af9407d3e580908a6e5bd7aafb2bd4033b8a4ee14'
+        }
+    },
+    'q4t-profile-business-v199': {
+        'parent': 'q4t-profile-business-v197',
+        'format': 'q4t-audio-shell-primary-v1',
+        'label': 'ACCEPT_AUDIO_SHELL_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'audio-shell-primary.json',
+        'acceptance': 'd2614772e372bdabc7eb4dd0c21414bd3fa6818e0de48d023224f611f2b4ea08',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '5251ec8db29d4b3b3e8f7bcfb03c9c79361abc3afd73a3e4cb4c6cbab2c389ce',
+            'light': '105f7fb1e78420f9c6c8190d928a6445c8117de18bd5b55176afc3efd65d25af'
+        },
+        'reviewed': {
+            'primary': '36f1b11d56f2764fd94c60ea78918ee3e4f760346f690dc1497ee2806b25518e',
+            'light': '7c54b199b01f3aad7df38ff139e1f38e5958ac90b854bd328cb7209c8000c80b'
+        }
+    }
+}
 REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 AGENT_RECORD_FORMAT: AGENT_FORMAT, REGISTRATION_RECORD: REGISTRATION_FORMAT,
                 SESSION_RECORD: SESSION_FORMAT, VAULT_RECORD: VAULT_FORMAT,
@@ -2068,6 +2102,9 @@ ACCEPTANCE_LABELS = {
 REUSE_FORMAT.update({key: row['format'] for key, row in CHAT_UPLOADS_PROFILES.items()})
 ACCEPTANCE_LABELS.update({key: row['label'] for key, row in CHAT_UPLOADS_PROFILES.items()})
 
+REUSE_FORMAT.update({k: r['format'] for k, r in AUDIO_SHELL_PROFILES.items()})
+ACCEPTANCE_LABELS.update({k: r['label'] for k, r in AUDIO_SHELL_PROFILES.items()})
+
 # The registration migration packed the original duplex transcript. All
 # successors inherit it while the first three Live formats retained raw text.
 PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
@@ -2076,6 +2113,7 @@ PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
 # These formats keep the compressed predecessor history in a separate field.
 # Encoding and reconstruction must always select the same envelope.
 SEPARATE_HISTORY_RECORDS = (
+    *AUDIO_SHELL_PROFILES,
     *CHAT_UPLOADS_PROFILES,
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD,
     CHATKIT_FEEDBACK_VISIBILITY_RETAINED_RECORD,
@@ -2175,6 +2213,7 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    **{r['acceptance']: r['ingress'] for r in AUDIO_SHELL_PROFILES.values()},
     **{row['acceptance']: row['ingress'] for row in CHAT_UPLOADS_PROFILES.values()},
     VIDEO_SOFTWARE_CODECS_RETAINED_ACCEPTANCE:
         'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
@@ -3094,7 +3133,12 @@ CHAT_UPLOADS_PREDECESSORS = {
           *VIDEO_SOFTWARE_CODECS_PREDECESSORS[row['parent']][:2])
     for key, row in CHAT_UPLOADS_PROFILES.items()
 }
-SCOPED_BUSINESS_PREDECESSORS = (CHAT_UPLOADS_PREDECESSORS |
+AUDIO_SHELL_PREDECESSORS = {
+    key: (r['receipt'], r['witnesses'], r['acceptance'], r['parent'],
+          *CHAT_UPLOADS_PREDECESSORS[r['parent']][:2])
+    for key, r in AUDIO_SHELL_PROFILES.items()
+}
+SCOPED_BUSINESS_PREDECESSORS = (AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECESSORS |
                                 VIDEO_SOFTWARE_CODECS_PREDECESSORS |
                                 CHATKIT_FEEDBACK_VISIBILITY_PREDECESSORS |
                                 RESPONSES_WEBSOCKET_PREDECESSORS |
@@ -3117,6 +3161,7 @@ SCOPED_BUSINESS_PREDECESSORS = (CHAT_UPLOADS_PREDECESSORS |
 
 
 SCOPED_PROFILE_DIGESTS = {
+    **{k: r['reviewed'] for k, r in AUDIO_SHELL_PROFILES.items()},
     **{key: row['reviewed'] for key, row in CHAT_UPLOADS_PROFILES.items()},
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD: VIDEO_SOFTWARE_CODECS_RETAINED_REVIEWED,
     CHATKIT_FEEDBACK_VISIBILITY_RETAINED_RECORD: CHATKIT_FEEDBACK_VISIBILITY_RETAINED_REVIEWED,
@@ -3197,6 +3242,27 @@ def mcp_audio_results_witness(value):
     receipt, witnesses, accepted, *_ = MCP_AUDIO_RESULTS_PREDECESSORS[value['format']]
     return scoped_live_witness(value, witnesses, receipt, accepted,
                                'Scoped MCP catalog failures, session lifetime, and native audio')
+
+
+def integrated_audio_shell_responses(before):
+    from tools.serve_service import package
+
+    old_shell = dict(executor='client', environments=['local'],
+                     automatic_execution=False, result_item='shell_call_output')
+    items = before.get('output_items')
+    ledger.require('audio_output' not in before and type(items) is list and
+                   items.count('shell_call') == 1 and 'shell_call_output' not in items and
+                   package.same_json(before.get('shell'), old_shell),
+                   'unexpected predecessor Responses contract')
+    items = list(items)
+    items.insert(items.index('shell_call') + 1, 'shell_call_output')
+    shell = dict(package.SHELL_CAPABILITY, hosted=dict(package.SHELL_CAPABILITY['hosted'],
+                 allowed_callers=['direct', 'programmatic']))
+    audio = dict(enabled=True, request_field='q4t_audio', format='pcm16', sample_rate_hz=24000,
+                 channels=1, shared_output_budget=True,
+                 events=['response.audio.delta', 'response.audio.done',
+                         'response.audio.transcript.delta', 'response.audio.transcript.done'])
+    return dict(before, shell=shell, audio_output=audio, output_items=items)
 
 
 def client_rate_header_extension(previous, target):
@@ -4410,6 +4476,11 @@ def _reuse_envelope(value, prior, prior_digest):
                            ledger.canonical(dict(previous_responses, web_search=expected_search)) ==
                            ledger.canonical(after['responses']),
                            'unexpected Responses web image capability change')
+        if value['format'] in AUDIO_SHELL_PROFILES:
+            changed.add('responses')
+            expected = integrated_audio_shell_responses(before['responses'])
+            ledger.require(ledger.canonical(after['responses']) == ledger.canonical(expected),
+                           'integrated Responses audio and shell contract changed')
         if value['format'] in CHAT_UPLOADS_PROFILES:
             changed.add('template')
             renderer = 'd79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d'
