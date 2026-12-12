@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 已核对 rev772 两个角色的输入修复补丁，后续并入综合发行。 [事务与发行输入](evidence/serve-run-message-atomicity-20261213/README.md)
+
 Assistants 已修复两项输入写入错误。源码在保存 Assistant 时精确拒绝越界的采样默认值，创建空线程时区分无请求体与 JSON `null`。10 项 Thor 定向合同通过，两个 Run 入口 34 例、工具回填及两版 SDK 均已核对。rev772 仍是已登记版本，这两项源码修复排入下一次阶段发行。 [直接证据](evidence/serve-run-sampling-contract-20261213/README.md)
 
 Assistants 创建线程时的首条消息和向现有线程追加消息，均已核对 `metadata`、`attachments` 的省略值、显式 null 和畸形输入。12 例的字段值及错误位置与固定合同一致。三项定向 CPU 回归通过，模型启动 0 次。 [两个入口的输入合同](evidence/serve-message-field-contract-20261213/README.md)

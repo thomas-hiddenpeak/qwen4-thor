@@ -4,6 +4,8 @@ Thor 已登记 rev772。主包与独立回退包均支持 Assistants 检索开�
 
 Assistants 两个 Run 入口的采样取值、工具回填和旧配置修正已在 Thor 对象库验收，空线程的非法请求也已核对零写入。两项输入修复进下一次阶段发行。 [源码及合同](evidence/serve-run-sampling-contract-20261213/README.md)
 
+A07、Q01 已核对带工具附件的两条消息与 Run 一起写入，A12 的 404 读取复用六版 SDK 原件。 [事务与客户端](evidence/serve-run-message-atomicity-20261213/README.md)
+
 真实供应商账号、12 个依赖后端的方法、物理故障组合、人工听感与用户长稳继续保留。
 
 ## 本次登记前的阶段记录
