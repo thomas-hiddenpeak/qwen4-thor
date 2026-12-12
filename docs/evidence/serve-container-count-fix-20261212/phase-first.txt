@@ -1,0 +1,5 @@
+2026-12-12T09:44:46.1393830Z 3: shell_network_policy_unavailable: Hosted shell networking is unavailable
+2026-12-12T09:44:46.1394228Z 3:   CHECK failed: Ok(f.Prepare(request)) (line 405)
+2026-12-12T09:44:46.1394579Z 3: [FAIL] responses_tokens_hosted_shell_renders_without_opening_a_workspace
+2026-12-12T09:45:14.2434376Z 3: 4239 tests, 4238 passed, 1 failed, 0 skipped
+2026-12-12T09:52:29.2112956Z 98% tests passed, 1 tests failed out of 65

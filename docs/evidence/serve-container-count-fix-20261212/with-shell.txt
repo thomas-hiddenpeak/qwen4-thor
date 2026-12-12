@@ -1,0 +1,8 @@
+[PASS] responses_tokens_hosted_shell_renders_without_opening_a_workspace
+[PASS] responses_tokens_hosted_shell_rejects_invalid_fields_at_source
+[PASS] responses_tokens_discovery_credentials_count_without_a_grant
+[PASS] responses_tokens_hosted_shell_file_and_skill_count_limits
+[PASS] responses_tokens_hosted_shell_added_in_history_is_counted_in_place
+[PASS] shell_resource_policy_intersects_exact_uri_domain_and_owner
+[PASS] shell_live_credentials_bind_the_authorized_declaration_only
+7 tests, 7 passed, 0 failed, 0 skipped

@@ -40,13 +40,16 @@ ObjectReply Capture(Json& owner, const std::string& path,
     }
     const auto* secrets = network.GetArray("domain_secrets");
     const auto* domains = network.GetArray("allowed_domains");
-    if (shell && network.GetString("type") == "allowlist" && domains &&
-        !domains->array.empty()) {
+    if (authority && shell && network.GetString("type") == "allowlist" &&
+        domains && !domains->array.empty()) {
       auto allowed = CheckShellNetworkPolicy(network, deployment);
       if (allowed.ok())
         allowed = AuthorizeShellResource(*deployment, access.scope,
                                          deployment->endpoint);
-      if (!allowed.ok()) return allowed;
+      if (!allowed.ok()) {
+        allowed.value = Object({{"param", String(at + ".environment")}});
+        return allowed;
+      }
     }
     Json values;
     if (secrets && !secrets->array.empty()) {
@@ -59,18 +62,19 @@ ObjectReply Capture(Json& owner, const std::string& path,
                                      ".network_policy.domain_secrets")}});
         return reply;
       }
-      if (shell) {
+      if (authority && shell) {
         if (!deployment)
           return Error(400, "shell_credential_invalid",
                        "Invalid shell credential domain");
         auto bound = ValidateShellResourceCredentials(*secrets, *deployment);
         if (!bound.ok()) return bound;
       }
-      values = *secrets;
+      if (authority) values = *secrets;
       std::erase_if(network.object, [](const auto& field) {
         return field.first == "domain_secrets";
       });
     }
+    if (!authority) continue;
     std::string key;
     if (!InputValueIdentity(tool, &key))
       return Error(400,
@@ -103,7 +107,7 @@ ObjectReply CaptureContainerToolAuthority(Json& request,
                                           const ShellNetworkPolicy* deployment,
                                           const StateAccess& access,
                                           Json* authority) {
-  *authority = Object();
+  if (authority) *authority = Object();
   std::set<std::string> unbound;
   auto result = Capture(request, "", deployment, access, authority, &unbound);
   if (!result.ok()) return result;
@@ -117,7 +121,8 @@ ObjectReply CaptureContainerToolAuthority(Json& request,
       if (!result.ok()) return result;
     }
   }
-  if (!authority->object.empty() && OutputJson(*authority).size() > (64 << 10))
+  if (authority && !authority->object.empty() &&
+      OutputJson(*authority).size() > (64 << 10))
     return Error(413, "shell_credential_capacity",
                  "Container tool credential capacity exceeded");
   return {};

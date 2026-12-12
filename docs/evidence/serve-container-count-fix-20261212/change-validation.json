@@ -1,0 +1,30 @@
+{
+  "level": 2,
+  "scope": "Count-only credential handling, syntax and redaction, paired with execution authorization on real Thor CPU.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-container-count-fix-20261212/thor.json"
+  },
+  "verify": "docs/evidence/serve-container-count-fix-20261212/verify.py",
+  "inputs": {
+    "src/server/responses_execution.cpp": "2de7b4f62d10e7243cf54615514b0948b577977da11f71425d32c18a0010f65f",
+    "src/server/shell_authority.cpp": "9037a4e710231cbee836c5ac91829e532ab4f0bea7bb67bdc662e6f0ee3d2fa1",
+    "src/server/shell_authority.h": "20ebc317409a46cbb4328f25e602dc9ed0894e402feeb5ec828d4dc0284d9d0e",
+    "src/server/container_tool_credentials.cpp": "4a28f1845c155fd17122fd69a566036275b08abd04d96e25c730cbee1aec0961",
+    "src/server/responses_input.cpp": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+    "src/server/shell_network_policy.cpp": "3565f4208a454ddacc490bfecd4f509388c2d57607ba8f4f62751186355e137a",
+    "tests/server_responses_tokens_test.cpp": "e6aece9a271715c019b56446a065c545b2f0d5e7771bc309266bd4c4c1e0d136",
+    "tests/server_responses_program_test.cpp": "77879f9d1ccd0b867b3512c6fd1bb61cce484936e9c447f5a369e4dabed028f6",
+    "tools/serve_audit/inventory.json": "223f84cb4765a20e72dea7561283a5a64e392dc5a0afae90b9ff969d99b91ac7",
+    "docs/evidence/serve-program-shell-baseline-20261212/workers.cpp": "a65e92cb98c9b5d0d8e5c7cbd950a6d16b9b58fb7ec032287fae1b0bc3ce3828"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-count-fix-20261212/cases.txt": "cdab850808e88c9a5d67a7c2062cc0275d6e4d5a695ca5e8a7b4e7f891c1559c",
+    "docs/evidence/serve-container-count-fix-20261212/cpu.py": "30571a3462818e8b21ec0bcfa1f907be8b7c699f0f13fdebfee8ab2e864d878b",
+    "docs/evidence/serve-container-count-fix-20261212/phase-first.txt": "80fa841ba2d370c2c5317df26b4e09f2b8c43a78aa31deea323035e813728b0c",
+    "docs/evidence/serve-container-count-fix-20261212/thor.json": "f57d0dbfae99ae442ef0762c19c45d4e57d9cd12467c88d0231a0c393ac588dc",
+    "docs/evidence/serve-container-count-fix-20261212/verify.py": "e5e7bc452806bf6b97cc84da709867399371d06adfc2b5cd263fee889ee30cd6",
+    "docs/evidence/serve-container-count-fix-20261212/with-shell.txt": "d0611d15105f10c40b0447656766d51289cdbe847cc172daa4665049d435b69b",
+    "docs/evidence/serve-container-count-fix-20261212/without-shell.txt": "d0611d15105f10c40b0447656766d51289cdbe847cc172daa4665049d435b69b"
+  }
+}

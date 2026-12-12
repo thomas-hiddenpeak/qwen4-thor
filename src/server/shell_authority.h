@@ -5,6 +5,8 @@
 #include "q4t/server/state_cipher.h"
 
 namespace q4t::server {
+// A null authority validates and redacts for input counting. Counting never
+// grants execution rights or needs a configured network endpoint.
 ObjectReply CaptureContainerToolAuthority(io::Json& request,
                                           const ShellNetworkPolicy* deployment,
                                           const StateAccess& access,
