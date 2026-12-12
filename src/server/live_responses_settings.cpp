@@ -210,8 +210,9 @@ Status CheckLiveResponsesSettings(
     return status;
   }
   Json tools, choice;
-  status = NormalizeResponsesTools(request, &tools, &choice, error, nullptr,
-                                   nullptr, nullptr, true);
+  status =
+      NormalizeResponsesTools(request, &tools, &choice, error, nullptr, nullptr,
+                              nullptr, ResponsesToolUse::kRegistration);
   if (!status) return status;
   const auto* declarations = request.GetArray("tools");
   if (!declarations) return {};

@@ -59,14 +59,14 @@ Status NormalizeResponsesInput(const io::Json& request,
 // Maps shared-generation errors back to the caller's Responses input path.
 void ResponsesInputErrorParam(const ResponsesInputPlan& plan,
                               std::string* param);
-Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
-                               io::Json* choice, ChatPlanError* error,
-                               io::Json* effective_tools = nullptr,
-                               io::Json* header_tools = nullptr,
-                               io::Json* active_tools = nullptr,
-                               bool definitions_only = false);
-// definitions_only is registration/preflight validation, never an executable
-// plan: remote MCP selectors are checked without inventing a remote catalog.
+enum class ResponsesToolUse { kGeneration, kRegistration, kInputCount };
+Status NormalizeResponsesTools(
+    const io::Json& request, io::Json* tools, io::Json* choice,
+    ChatPlanError* error, io::Json* effective_tools = nullptr,
+    io::Json* header_tools = nullptr, io::Json* active_tools = nullptr,
+    ResponsesToolUse use = ResponsesToolUse::kGeneration);
+// Registration checks remote MCP selectors without a remote catalog. Input
+// counting renders the full model declaration without activating its executor.
 // Leaf definition adapter used by the request-local discovery planner. It
 // does not load history or grant access to deferred definitions by itself.
 Status NormalizeResponsesCallableTools(const io::Json& request, io::Json* tools,

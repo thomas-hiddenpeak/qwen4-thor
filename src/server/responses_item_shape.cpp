@@ -392,6 +392,18 @@ Status ValidateSkill(const Json& value, SkillShape shape, ChatPlanError* error) 
   return Validate(graph, value, root, error, "");
 }
 
+Status ValidateHostedShellEnvironment(const Json& environment,
+                                      ChatPlanError* error,
+                                      std::string_view path) {
+  const auto kind = environment.GetString("type");
+  if (kind == "container_auto")
+    return Validate(Types(), environment, "shell_auto", error, path, true);
+  if (kind == "container_reference")
+    return Validate(Types(), environment, "shell_reference", error, path);
+  *error = {"invalid_request", FieldPath(path, "type"), 400};
+  return Status::Fail("Invalid shell environment");
+}
+
 Status ValidateContainer(const Json& value, ContainerShape shape,
                          ChatPlanError* error) {
   static const Graph graph(container_types::kData,

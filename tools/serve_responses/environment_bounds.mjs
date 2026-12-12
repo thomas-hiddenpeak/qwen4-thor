@@ -5,9 +5,7 @@
 // https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/environments/subresources/templates/methods/update
 import {readFileSync} from 'node:fs';
 
-export function addTemplateBounds(nodes, roots) {
-  const {fields:rules} = JSON.parse(readFileSync(
-    new URL('./environment_http_bounds.json', import.meta.url), 'utf8'));
+export function addFieldBounds(nodes, root, rules) {
   function fields(index, names) {
     const node = nodes[index];
     if (node.kind === 'union') return node.variants.flatMap(i => fields(i, names));
@@ -16,11 +14,16 @@ export function addTemplateBounds(nodes, roots) {
     if (!field) return [];
     return names.length === 1 ? [field] : fields(field.type, names.slice(1));
   }
-  for (const root of [roots.template_create, roots.template_update]) {
-    for (const [path, bounds] of Object.entries(rules)) {
-      const matches = fields(root, path.split('.'));
-      if (!matches.length) throw new Error('Missing template HTTP field ' + path);
-      for (const field of matches) field.bounds = bounds;
-    }
+  for (const [path, bounds] of Object.entries(rules)) {
+    const matches = fields(root, path.split('.'));
+    if (!matches.length) throw new Error('Missing HTTP field ' + path);
+    for (const field of matches) field.bounds = bounds;
   }
+}
+
+export function addTemplateBounds(nodes, roots) {
+  const {fields} = JSON.parse(readFileSync(
+    new URL('./environment_http_bounds.json', import.meta.url), 'utf8'));
+  for (const root of [roots.template_create, roots.template_update])
+    addFieldBounds(nodes, root, fields);
 }

@@ -5,7 +5,9 @@
   "roots": {
     "input_item": 0,
     "output_item": 555,
-    "conversation_item": 622
+    "conversation_item": 622,
+    "shell_auto": 332,
+    "shell_reference": 349
   },
   "nodes": [
     {
@@ -3133,12 +3135,18 @@
         {
           "name": "allowed_domains",
           "optional": false,
-          "type": 73
+          "type": 73,
+          "bounds": {
+            "minItems": 1
+          }
         },
         {
           "name": "domain_secrets",
           "optional": true,
-          "type": 286
+          "type": 286,
+          "bounds": {
+            "minItems": 1
+          }
         },
         {
           "name": "type",
@@ -3164,17 +3172,27 @@
         {
           "name": "domain",
           "optional": false,
-          "type": 3
+          "type": 3,
+          "bounds": {
+            "minLength": 1
+          }
         },
         {
           "name": "name",
           "optional": false,
-          "type": 3
+          "type": 3,
+          "bounds": {
+            "minLength": 1
+          }
         },
         {
           "name": "value",
           "optional": false,
-          "type": 3
+          "type": 3,
+          "bounds": {
+            "minLength": 1,
+            "maxLength": 10485760
+          }
         }
       ],
       "additional": null
@@ -3512,7 +3530,10 @@
         {
           "name": "file_ids",
           "optional": true,
-          "type": 145
+          "type": 145,
+          "bounds": {
+            "maxItems": 50
+          }
         },
         {
           "name": "memory_limit",
@@ -3527,7 +3548,10 @@
         {
           "name": "skills",
           "optional": true,
-          "type": 333
+          "type": 333,
+          "bounds": {
+            "maxItems": 200
+          }
         },
         {
           "name": "type",
@@ -3560,7 +3584,11 @@
         {
           "name": "skill_id",
           "optional": false,
-          "type": 3
+          "type": 3,
+          "bounds": {
+            "minLength": 1,
+            "maxLength": 64
+          }
         },
         {
           "name": "type",
@@ -3611,7 +3639,11 @@
         {
           "name": "data",
           "optional": false,
-          "type": 3
+          "type": 3,
+          "bounds": {
+            "minLength": 1,
+            "maxLength": 70254592
+          }
         },
         {
           "name": "media_type",

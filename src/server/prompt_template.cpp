@@ -345,7 +345,8 @@ ObjectReply ValidateDefinition(const Json& definition,
     return Invalid(status.message(), "definition.request." + error.param);
   Json tools, choice;
   status = NormalizeResponsesTools(rendered.value, &tools, &choice, &error,
-                                   nullptr, nullptr, nullptr, true);
+                                   nullptr, nullptr, nullptr,
+                                   ResponsesToolUse::kRegistration);
   return status
              ? ObjectReply()
              : Invalid(status.message(), "definition.request." + error.param);

@@ -1,0 +1,78 @@
+{
+  "scope": "CPU feasibility in a fresh QuickJS VM, in-memory filesystem and an explicit command list; no Responses execution, native worker integration, container commit or public SSE observed.",
+  "package": "just-bash@3.6.4",
+  "upstream": "https://github.com/vercel-labs/just-bash",
+  "npm_integrity": "sha512-tNow4cXa+Qi8CG4XgwRN2icCW6jt4cHE+GUGxIlS1+j82y7zZFSo6PA17JLCvhPIODadOOX4q/f/BNOKd5qpYw==",
+  "quickjs_archive_sha256": "4700fba616d4fbd4a9275a3b7ca7fefadc7370f7040a799c1cd52c9b3a95ad32",
+  "browser_bytes": 1247135,
+  "browser_sha256": "75f2b254ceca448cc262861b0d6101fde5c692dd8d7776c3e15a8cb0048726dd",
+  "probe_bundle_sha256": "d4c4c09b504303343921ab00bf28afe050dd645e5670722bf93e802022f52ba0",
+  "probe_bundle_bytes": 1795891,
+  "probe_binary_sha256": "c9412c174c924fae6776c82fbafd9643c3c5b82233fe12517dc1959eb91b4240",
+  "commands": {
+    "pipeline": {
+      "stdout": "2\n",
+      "stderr": "error",
+      "exit_code": 3
+    },
+    "redirect": {
+      "stdout": "kept in A",
+      "stderr": "",
+      "exit_code": 0
+    },
+    "second_tenant": {
+      "stdout": "gamma\n",
+      "stderr": "cat: note: No such file or directory\n",
+      "exit_code": 1
+    },
+    "virtual_cwd": {
+      "stdout": "/mnt/data\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    "unknown": {
+      "stdout": "",
+      "stderr": "bash: q4t_missing_command: command not found\n",
+      "exit_code": 127
+    },
+    "loop_limit": {
+      "stdout": "",
+      "stderr": "bash: for loop: too many iterations (32), increase executionLimits.maxLoopIterations\n",
+      "exit_code": 126
+    },
+    "host_marker": {
+      "stdout": "",
+      "stderr": "cat: /home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/serve-hosted-shell-contract-20261212/host-canary: No such file or directory\n",
+      "exit_code": 1
+    },
+    "interfaces": {
+      "fetch": "undefined",
+      "process": "undefined",
+      "require": "undefined"
+    }
+  },
+  "deadline": {
+    "terminal": "deadline",
+    "returncode": -15,
+    "reaped": true,
+    "stdout": "",
+    "stderr": "",
+    "elapsed_ms": 502
+  },
+  "host_canary_exists": true,
+  "expected_host_canary_sha256": "bc2b6d204c1f9185777e5c7e7b5eb994cb0dbfde4799415c2863089627d23a46",
+  "command_allowlist": [
+    "cat",
+    "wc",
+    "printf",
+    "sleep",
+    "pwd"
+  ],
+  "standalone_browser_dependency_probe": {
+    "linked": false,
+    "unresolved_static_import": "sprintf-js"
+  },
+  "node_runtime_in_command_worker": false,
+  "tag": "just-bash@3.6.4",
+  "commit": "90521ae048d957909000eae53d30220b3c876c01"
+}

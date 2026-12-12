@@ -1,6 +1,8 @@
 # 当前状态（2026-12-12）
 
-当前源码的 Responses 已接入原生语音输出。六版官方 SDK 收到同一段 1.52 秒 PCM，按 ID 续读、跨租户拒绝、语音开始后取消和独立 ASR 均通过单 Thor 短验。真实标准事件覆盖 53/59。设备仍登记 rev764，音频候选等下一次综合发行入包。下一项是核对托管 shell 的执行边界。 [验收和原始记录](evidence/serve-responses-audio-20261212/README.md)
+Responses 的输入 token 计数已支持托管 shell 的自动容器和已有容器声明。在 Thor 上，六种声明都得到 412 个 token，本地 shell 为 404；8 个成功样本与独立 BPE 逐项一致。已有容器、未知容器和其他租户的容器引用均只参与提示计数，实际跨租户读取仍返回 404。17 项定向合同通过。独立 QuickJS 原型已取得真实管道输出、非零退出和有界回收。公开托管执行、事务写回、取消与 SSE 续读继续按 L2 推进，真实标准事件仍为 53/59。 [计数与执行原型](evidence/serve-hosted-shell-count-20261212/README.md)
+
+当前源码的 Responses 已接入原生语音输出。六版官方 SDK 收到同一段 1.52 秒 PCM，按 ID 续读、跨租户拒绝、语音开始后取消和独立 ASR 均通过单 Thor 短验。真实标准事件覆盖 53/59。设备仍登记 rev764，音频候选等下一次综合发行入包。[验收和原始记录](evidence/serve-responses-audio-20261212/README.md)
 
 容量文件的解析结果及 SHA-256 已绑定到同一次读取，受管验收的登记表也按同一字节串校验。rev386 和 rev764 的七个读取位置从共打开 14 次降为 7 次，两份停止态服务均返回与原件完全相同的检查结果。 设备默认版本为 rev764。 [证据](evidence/serve-capacity-snapshot-20261212/README.md)
 

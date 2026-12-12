@@ -382,6 +382,148 @@ Q4T_TEST(responses_tokens_sdk_nullable_fields_default_only_on_count_endpoint) {
   return true;
 }
 
+Q4T_TEST(responses_tokens_hosted_shell_renders_without_opening_a_workspace) {
+  Fixture f;
+  std::string baseline;
+  for (const auto* tool :
+       {R"({"type":"shell"})", R"({"type":"shell","environment":null})",
+        R"({"type":"shell","environment":{"type":"container_auto"}})",
+        R"({"type":"shell","environment":{"type":"container_reference",
+               "container_id":"cntr_unavailable"}})",
+        R"({"type":"shell","environment":{"type":"container_auto",
+               "memory_limit":null,"file_ids":["file_unavailable"],"skills":[
+                 {"type":"skill_reference","skill_id":"skill_private"},
+                 {"type":"inline","name":"private_skill","description":"private_text",
+                  "source":{"type":"base64","media_type":"application/zip",
+                            "data":"UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA=="}}],
+               "network_policy":{"type":"allowlist","allowed_domains":["private.test"],
+                 "domain_secrets":[{"domain":"private.test","name":"PRIVATE_NAME",
+                                    "value":"PRIVATE_SECRET"}]}}})"}) {
+    auto request =
+        Read(R"({"input":"Count this","tool_choice":{"type":"shell"}})");
+    Set(&request, "tools", Read(std::string("[") + tool + "]"));
+    Q4T_CHECK(Ok(f.Prepare(request)));
+    const auto prompt = Prompt(f.plan, true);
+    if (baseline.empty()) baseline = prompt;
+    Q4T_CHECK(prompt == baseline &&
+              prompt.find("hosted shell") != std::string::npos &&
+              prompt.find("/mnt/data") != std::string::npos &&
+              prompt.find("client's local shell") == std::string::npos);
+    auto config = f.config;
+    config.count_input_only = false;
+    ResponsesExecution create(f.objects);
+    const auto result = create.Prepare(request, config, f.access, 42);
+    Q4T_CHECK(result.http_status == 503 &&
+              result.value.GetString("param") == "tools[0].environment");
+  }
+  for (const auto* secret : {"unavailable", "private", "PRIVATE_"})
+    Q4T_CHECK(baseline.find(secret) == std::string::npos);
+  auto local = Read(R"({"input":"Count this","tool_choice":{"type":"shell"},
+                       "tools":[{"type":"shell","environment":{"type":"local"}}]})");
+  Q4T_CHECK(Ok(f.Prepare(local)));
+  const auto local_prompt = Prompt(f.plan, true);
+  Q4T_CHECK(local_prompt != baseline &&
+            local_prompt.find("client's local shell") != std::string::npos);
+  auto config = f.config;
+  config.count_input_only = false;
+  ResponsesExecution create(f.objects);
+  Q4T_CHECK(Ok(create.Prepare(local, config, f.access, 42)));
+  Q4T_CHECK(Prompt(create.Generation()) == local_prompt);
+  return true;
+}
+
+Q4T_TEST(responses_tokens_hosted_shell_rejects_invalid_fields_at_source) {
+  Fixture f;
+  for (
+      const auto& [env, field] :
+      std::vector<std::pair<const char*, const char*>>{
+          {R"({"type":"other"})", ".type"},
+          {R"({"type":"container_reference"})", ".container_id"},
+          {R"({"type":"container_reference","container_id":false})",
+           ".container_id"},
+          {R"({"type":"container_reference","container_id":"cntr_id","file_ids":[]})",
+           ".file_ids"},
+          {R"({"type":"container_auto","memory_limit":"2g"})", ".memory_limit"},
+          {R"({"type":"container_auto","file_ids":[0]})", ".file_ids[0]"},
+          {R"({"type":"container_auto","skills":[{"type":"skill_reference",
+                 "skill_id":"skill_1","version":1}]})",
+           ".skills[0].version"},
+          {R"({"type":"container_auto","network_policy":{"type":"allowlist",
+                 "allowed_domains":false}})",
+           ".network_policy.allowed_domains"},
+          {R"({"type":"container_auto","network_policy":{"type":"allowlist",
+                 "allowed_domains":[]}})",
+           ".network_policy.allowed_domains"},
+          {R"({"type":"container_auto","network_policy":{"type":"allowlist",
+                 "allowed_domains":["example.test"],"domain_secrets":[]}})",
+           ".network_policy.domain_secrets"},
+          {R"({"type":"container_auto","private":true})", ".private"}}) {
+    auto request = Read(R"({"input":"Count","tools":[{"type":"function",
+        "name":"lookup","parameters":{"type":"object"}},{"type":"shell"}]})");
+    Set(&request.object[1].second.array[1], "environment", Read(env));
+    const auto count = f.Prepare(request);
+    auto config = f.config;
+    config.count_input_only = false;
+    ResponsesExecution create(f.objects);
+    const auto run = create.Prepare(request, config, f.access, 42);
+    const auto expected = std::string("tools[1].environment") + field;
+    if (count.value.GetString("param") != expected ||
+        run.value.GetString("param") != expected)
+      std::fprintf(stderr, "Expected %s; count=%s, create=%s\n",
+                   expected.c_str(), count.value.GetString("param").c_str(),
+                   run.value.GetString("param").c_str());
+    Q4T_CHECK(count.http_status == 400 && run.http_status == 400 &&
+              count.value.GetString("param") == expected &&
+              run.value.GetString("param") == expected);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_tokens_hosted_shell_file_and_skill_count_limits) {
+  Fixture f;
+  for (const bool skills : {false, true}) {
+    auto request = Read(R"({"input":"Count","tools":[{"type":"shell",
+          "environment":{"type":"container_auto"}}]})");
+    auto& environment = request.object[1].second.array[0].object[1].second;
+    const auto* field = skills ? "skills" : "file_ids";
+    auto entries = Read("[]");
+    const auto item =
+        skills ? Read(R"({"type":"skill_reference","skill_id":"skill_id"})")
+               : String("file_id");
+    entries.array.assign(skills ? 200 : 50, item);
+    Set(&environment, field, entries);
+    Q4T_CHECK(Ok(f.Prepare(request)));
+    entries.array.push_back(item);
+    Set(&environment, field, std::move(entries));
+    const auto result = f.Prepare(request);
+    Q4T_CHECK(result.http_status == 400 &&
+              result.value.GetString("param") ==
+                  std::string("tools[0].environment.") + field);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_tokens_hosted_shell_added_in_history_is_counted_in_place) {
+  Fixture f;
+  auto request = Read(R"({"input":[{"role":"user","content":"first"},
+      {"type":"additional_tools","role":"developer","tools":[{"type":"shell",
+       "environment":{"type":"container_auto","file_ids":["unopened_marker"]}}]},
+      {"role":"user","content":"last"}]})");
+  Q4T_CHECK(Ok(f.Prepare(request)));
+  const auto prompt = Prompt(f.plan, true);
+  const auto shell = prompt.find("hosted shell");
+  Q4T_CHECK(shell != std::string::npos && prompt.find("first") < shell &&
+            shell < prompt.find("last") &&
+            prompt.find("unopened_marker") == std::string::npos);
+  auto config = f.config;
+  config.count_input_only = false;
+  ResponsesExecution run(f.objects);
+  const auto blocked = run.Prepare(request, config, f.access, 42);
+  Q4T_CHECK(blocked.http_status == 503 && blocked.value.GetString("param") ==
+                                              "input[1].tools[0].environment");
+  return true;
+}
+
 Q4T_TEST(responses_tokens_generation_template_parity_and_real_personality) {
   Fixture f;
   auto config = f.config;

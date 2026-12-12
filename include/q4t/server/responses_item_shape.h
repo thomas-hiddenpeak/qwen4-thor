@@ -17,6 +17,11 @@ enum class MultiAgentShape {
 Status ValidateMultiAgentShape(const io::Json& value, MultiAgentShape shape,
                                ChatPlanError* error, std::string_view path);
 
+// Validates a hosted shell environment declaration without opening a container.
+Status ValidateHostedShellEnvironment(const io::Json& environment,
+                                      ChatPlanError* error,
+                                      std::string_view path);
+
 // Preserve first-seen order for projection and background stream replay.
 Status ParseResponseIncludes(const io::Json& values,
                              std::vector<std::string>* selections,

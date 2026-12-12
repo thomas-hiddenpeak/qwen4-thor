@@ -1,0 +1,116 @@
+{
+  "revision": "f89e9fa568b5c357c5c6e5763ef418ebb8c94663",
+  "sdk": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": null,
+        "ResponseShellCallOutputContentDoneEvent": null
+      }
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": null,
+        "ResponseShellCallOutputContentDoneEvent": null
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": {
+          "fields": [
+            "command_index",
+            "delta",
+            "item_id",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "caf72486ea5310b1ba1bfdda28268c761fe96b1bc6a2a5af82425df03eac6327"
+        },
+        "ResponseShellCallOutputContentDoneEvent": {
+          "fields": [
+            "command_index",
+            "item_id",
+            "output",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "6d260ef775e94bf138aa59e642f0933fffec84393ee81c9de5a7eac0e79312b7"
+        }
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": {
+          "fields": [
+            "command_index",
+            "delta",
+            "item_id",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "caf72486ea5310b1ba1bfdda28268c761fe96b1bc6a2a5af82425df03eac6327"
+        },
+        "ResponseShellCallOutputContentDoneEvent": {
+          "fields": [
+            "command_index",
+            "item_id",
+            "output",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "6d260ef775e94bf138aa59e642f0933fffec84393ee81c9de5a7eac0e79312b7"
+        }
+      }
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": null,
+        "ResponseShellCallOutputContentDoneEvent": null
+      }
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "events": {
+        "ResponseShellCallOutputContentDeltaEvent": {
+          "fields": [
+            "command_index",
+            "delta",
+            "item_id",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "f84e394bf08d71403c054ccb4d41d278861f2d19db3ea426e7aec789f3eb5dbb"
+        },
+        "ResponseShellCallOutputContentDoneEvent": {
+          "fields": [
+            "command_index",
+            "item_id",
+            "output",
+            "output_index",
+            "sequence_number",
+            "type"
+          ],
+          "sha256": "f84e394bf08d71403c054ccb4d41d278861f2d19db3ea426e7aec789f3eb5dbb"
+        }
+      }
+    }
+  },
+  "native": {
+    "src/server/responses_input.cpp": "70d05f9c8aba9b168d7bbdb49befef03ef375a9c6cf9ea3af6e376c8acc3da95",
+    "src/server/container_execution.cpp": "0929782c4e1d506a9f18bf06cea18fa0f8c3bae6715fced9b23c9f6ae6045db6",
+    "src/server/chat_capabilities.cpp": "6de698aba323afb65e869f12bdcca2f21d7fc41a4949af444449a6565011f984",
+    "include/q4t/server/containers.h": "4b89e11521b5e2dd2f236be046ede009516f7a7a839f21ba52a3b9bab30cc8bf"
+  },
+  "existing": "Local shell commands are emitted to the client; it submits its results. Scoped container workspaces already support Python workers and transactional file deltas.",
+  "required": "An isolated hosted producer must report actual stdout, stderr and command outcomes. Its I/O, deadlines, process ownership, resource and file limits must share the containing request.",
+  "model_starts": 0
+}

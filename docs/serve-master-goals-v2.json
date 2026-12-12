@@ -29327,14 +29327,15 @@
       "declared_standard_events": 59
     },
     "bounded_next": {
-      "scope": "Hosted shell output events, first map SDK selection and existing isolated execution facilities",
+      "scope": "Hosted shell execution in an isolated worker, owned container commit, real command output, cancellation and durable event replay",
       "levels": [
         "L1 contract and execution ownership",
         "L2 actual sandbox, output, resource limits and cancellation"
       ],
       "depends_on": [
-        "owner-scoped container environment",
-        "a real isolated command producer and its recorded exit status"
+        "a distributable, pinned offline interpreter and scoped native worker",
+        "authenticated container snapshots and revision-checked file commits",
+        "actual stdout, stderr, exit/timeout and authenticated stream journal"
       ],
       "estimate_workdays": {
         "contract": 0.5,
@@ -29343,7 +29344,19 @@
           4
         ]
       },
-      "blocks_normal_development": false
+      "blocks_normal_development": false,
+      "preflight_evidence": "evidence/serve-hosted-shell-count-20261212/portable.json"
+    },
+    "hosted_shell_input_count": {
+      "state": "source_and_targeted_cpu_validation",
+      "scope": "Responses hosted-shell declarations, SDK shapes, resource-free count planning and scoped metadata invariance",
+      "evidence": "evidence/serve-hosted-shell-count-20261212/change-validation.json",
+      "native_contracts": 17,
+      "native_and_reference_token_counts": 8,
+      "invalid_observations": 1,
+      "gpu_starts": 0,
+      "public_hosted_shell_execution_delivered": false,
+      "public_standard_events": 53
     }
   }
 }
