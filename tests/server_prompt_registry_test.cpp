@@ -118,12 +118,12 @@ Json Request(const std::string& id, std::string extra = "") {
       R"(","variables":{"name":"reader","value":"42"}},"input":"current")" +
       extra + "}");
 }
-void Record(const Json& value) {
+void Record(const Json& value, const char* file = "prompt-wire.jsonl") {
   const char* env = std::getenv("Q4T_TEST_OUTPUT_DIR");
   if (!env) return;
   std::filesystem::create_directories(std::filesystem::path(env) / "fixtures");
-  std::ofstream stream(
-      std::filesystem::path(env) / "fixtures/prompt-wire.jsonl", std::ios::app);
+  std::ofstream stream(std::filesystem::path(env) / "fixtures" / file,
+                       std::ios::app);
   stream << OutputJson(value) << '\n';
 }
 ObjectReply Api(ObjectStore& store, std::string method, std::string path,
@@ -4796,6 +4796,93 @@ Q4T_TEST(assistant_threads_reopen_keep_order_metadata_and_message_ownership) {
   Q4T_CHECK(call("GET", msgs + "/" + last).http_status == 404);
   Q4T_CHECK(Ok(call("DELETE", path)));
   Q4T_CHECK(call("GET", msgs + "/" + first).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(assistant_initial_and_posted_message_nullable_fields) {
+  struct Case {
+    std::string name;
+    std::string fields;
+  };
+  for (const bool seed : {false, true}) {
+    for (const auto& item : std::vector<Case>{
+             {"null_metadata", R"({"metadata":null})"},
+             {"null_attachments", R"({"attachments":null})"},
+             {"both_null", R"({"metadata":null,"attachments":null})"},
+             {"explicit_values",
+              R"({"metadata":{"project":"研发"},"attachments":[]})"},
+             {"bad_metadata", R"({"metadata":37})"},
+             {"bad_attachments", R"({"attachments":{}})"}}) {
+      Fixture f;
+      auto input = Parse(item.fields);
+      Set(&input, "role", Parse(R"("user")"));
+      Set(&input, "content", Parse(R"("record")"));
+      const auto body = OutputJson(input);
+      std::string path;
+      std::string message_id;
+      std::string created;
+      {
+        ObjectStore store(f.options);
+        const auto make = [&](const std::string& route,
+                              const std::string& payload) {
+          return HandleAssistantThreads(store, "POST", route, payload, Access(),
+                                        false);
+        };
+        ObjectReply result;
+        if (seed) {
+          result = make("/v1/threads", R"({"messages":[)" + body + "]}");
+          if (result.ok()) path = "/v1/threads/" + result.value.GetString("id");
+        } else {
+          auto thread = make("/v1/threads", "{}");
+          Q4T_CHECK(Ok(thread));
+          path = "/v1/threads/" + thread.value.GetString("id");
+          result = make(path + "/messages", body);
+        }
+        if (seed && result.ok()) {
+          const auto page = HandleAssistantThreads(
+              store, "GET", path + "/messages", "", Access(), false);
+          Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() == 1);
+          result.value = page.value.GetArray("data")->array.front();
+        }
+        auto row = Parse("{}");
+        Set(&row, "case", Parse("\"" + item.name + "\""));
+        Set(&row, "entry", Parse(seed ? "\"seed\"" : "\"post\""));
+        Set(&row, "status", Parse(std::to_string(result.http_status)));
+        Set(&row, "result", result.value);
+        Record(row, "assistant-message-fields.jsonl");
+        if (item.name.starts_with("bad_")) {
+          Q4T_CHECK(!result.ok() && result.http_status == 400);
+          const auto param = (seed ? "messages[0]." : "") + item.name.substr(4);
+          Q4T_CHECK(result.value.GetString("param") == param);
+          if (!seed) {
+            auto page = HandleAssistantThreads(store, "GET", path + "/messages",
+                                               "", Access(), false);
+            Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.empty());
+          }
+          continue;
+        }
+        Q4T_CHECK(Ok(result));
+        created = OutputJson(result.value);
+        message_id = result.value.GetString("id");
+        Q4T_CHECK(!message_id.empty());
+      }
+      ObjectStore reopened(f.options);
+      const auto read = HandleAssistantThreads(reopened, "GET",
+                                               path + "/messages/" + message_id,
+                                               "", Access(), false);
+      Q4T_CHECK(Ok(read) && OutputJson(read.value) == created);
+      for (const auto* key : {"metadata", "attachments"}) {
+        const auto* actual = read.value.Find(key);
+        Q4T_CHECK(actual);
+        if (const auto* expected = input.Find(key)) {
+          Q4T_CHECK(OutputJson(*actual) == OutputJson(*expected));
+        } else {
+          Q4T_CHECK(OutputJson(*actual) ==
+                    (std::string_view(key) == "metadata" ? "{}" : "[]"));
+        }
+      }
+    }
+  }
   return true;
 }
 

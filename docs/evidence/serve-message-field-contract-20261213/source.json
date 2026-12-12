@@ -1,0 +1,26 @@
+{
+  "base": "39f56499a3e0fdb9adeef9152cfb690faa856e3b",
+  "arch": "aarch64",
+  "model_starts": 0,
+  "device_registrations": 0,
+  "observed_registered": 770,
+  "desired": "STOPPED",
+  "tests": [
+    "assistant_initial_and_posted_message_nullable_fields",
+    "assistant_threads_reopen_keep_order_metadata_and_message_ownership",
+    "prompt_versions_are_immutable_and_default_selection_is_cas"
+  ],
+  "test_source_sha256": "0f20a4e40444a39e0133a7efa24aa51f26275033e990931d2ebc421582054484",
+  "wire_sha256": "c3c5e794119cbe6ba94f98e790f0d77880b849e345ce37606efb694ea898aeb9",
+  "native_test_executable_sha256": "59ff3e74af48fc3d0b4eee7004f0406ea9f068d7577979cb173b113303378997",
+  "native_server_library_sha256": "c6193a002e7280b635541299ee6dd50245af1512d34c6cd7ed85a8c252963c73",
+  "unchanged_implementation": {
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_threads.cpp": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+    "src/server/responses_item_shape.cpp": "4cffb0a1d8e032883e887022a502ae2d94e9ea9ecfbd11e7fb88eb88dd7cf760",
+    "src/server/contracts/openai_assistant_types_v1.json": "265a9ff4cecaef4b8e81e862a202877ba83b947fe094abd79561e4191edd8fcc"
+  },
+  "official_schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "official_source_revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+  "existing_output_compatibility": true
+}

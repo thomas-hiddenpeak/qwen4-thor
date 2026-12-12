@@ -1,0 +1,4 @@
+[PASS] prompt_versions_are_immutable_and_default_selection_is_cas
+[PASS] assistant_threads_reopen_keep_order_metadata_and_message_ownership
+[PASS] assistant_initial_and_posted_message_nullable_fields
+3 tests, 3 passed, 0 failed, 0 skipped
