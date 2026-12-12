@@ -44,6 +44,7 @@
 #include "q4t/server/http_connection.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_execution.h"
+#include "q4t/server/responses_input.h"
 #include "q4t/test.h"
 
 namespace {
@@ -4987,6 +4988,80 @@ Q4T_TEST(assistant_run_settings_restore_history_and_normalize_overrides) {
             route.thread == "thread_test" && route.run == "run_test");
   Q4T_CHECK(!AssistantRunMethodAllowed(
       "POST", "/v1/threads/thread_test/runs/run_test/steps"));
+  return true;
+}
+
+Q4T_TEST(assistant_next_run_keeps_refusals_in_thread_history) {
+  using namespace q4t::server::assistant_detail;
+  using namespace q4t::server::responses_detail;
+  Fixture f;
+  const auto config = Config();
+  Json assistant;
+  std::string thread_id;
+  {
+    ObjectStore store(f.options);
+    auto bot = HandleAssistantRegistry(
+        store, "POST", "/v1/assistants", R"({"model":"cpu"})", config,
+        Access(), false);
+    Q4T_CHECK(Ok(bot));
+    ObjectRequest lookup;
+    lookup.kind = ObjectKind::kAssistant;
+    lookup.scope = Access().scope;
+    lookup.id = bot.value.GetString("id");
+    auto record = store.Execute(lookup, Access().deadline);
+    Q4T_CHECK(Ok(record));
+    assistant = std::move(record.value);
+    auto thread = HandleAssistantThreads(
+        store, "POST", "/v1/threads",
+        R"({"messages":[{"role":"assistant","content":"old"},)"
+        R"({"role":"user","content":"Read the last receipt."}]})",
+        Access(), false);
+    Q4T_CHECK(Ok(thread));
+    ObjectRequest write;
+    thread_id = thread.value.GetString("id");
+    Q4T_CHECK(Ok(LoadThreadDraft(store, Access(), thread_id, &write)));
+    auto& message = Field(write.data, "messages").array.front();
+    ::Set(&message, "status", String("incomplete"));
+    ::Set(&message, "incomplete_details",
+          Parse(R"({"reason":"run_cancelled"})"));
+    ::Set(&message, "content", Parse(R"([
+      {"type":"text","text":{"value":"first","annotations":[]}},
+      {"type":"refusal","refusal":"\nI cannot fulfill"},
+      {"type":"text","text":{"value":"last","annotations":[]}}])"));
+    write.operation = ObjectOperation::kPut;
+    Q4T_CHECK(Ok(store.Execute(write, Access().deadline)));
+  }
+
+  ObjectStore reopened(f.options);
+  ObjectRequest saved;
+  Q4T_CHECK(Ok(LoadThreadDraft(reopened, Access(), thread_id, &saved)));
+  Json run, native;
+  Q4T_CHECK(Ok(PrepareRunSettings(assistant, saved.data, Parse("{}"), config,
+                                  "run_next", std::time(nullptr), &run,
+                                  &native)));
+  ResponsesInputPlan input;
+  ChatPlanError error;
+  Q4T_CHECK(NormalizeResponsesInput(native, &input, &error));
+  Record(Object({{"input", *native.Find("input")},
+                 {"messages", input.messages}}),
+         "assistant-history.jsonl");
+  const auto expected = Parse(R"([
+    {"role":"developer","content":""},
+    {"role":"assistant","content":[{"type":"text","text":"first"},
+      {"type":"refusal","refusal":"\nI cannot fulfill"},
+      {"type":"text","text":"last"}]},
+    {"role":"user","content":[
+      {"type":"text","text":"Read the last receipt."}]}])");
+  Q4T_CHECK(OutputJson(input.messages) == OutputJson(expected));
+  auto req = Parse(
+      R"({"truncation_strategy":{"type":"last_messages","last_messages":1}})");
+  Q4T_CHECK(Ok(PrepareRunSettings(assistant, saved.data, req, config,
+                                  "run_short", std::time(nullptr), &run,
+                                  &native)));
+  Q4T_CHECK(NormalizeResponsesInput(native, &input, &error));
+  Q4T_CHECK(input.messages.array.size() == 2 &&
+            OutputJson(input.messages.array.back()) ==
+                OutputJson(expected.array.back()));
   return true;
 }
 
