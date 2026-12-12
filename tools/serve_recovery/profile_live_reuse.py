@@ -1840,6 +1840,43 @@ CONTAINER_GRANT_PROFILES.update({
     }
 })
 
+# Additional integrated releases inherit the measured capacity of their own role.
+INTEGRATED_RELEASES = {
+    'q4t-profile-business-v204': {
+        'parent': 'q4t-profile-business-v202',
+        'format': 'q4t-program-python-fallback-v1',
+        'label': 'ACCEPT_PROGRAM_PYTHON_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'program-python-fallback.json',
+        'acceptance': '8f4b8df6e5b58cb3dd6275afc7558246a5d95e172cef64f6ad83cecb3e0cd61b',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '56ba59808f66001858b774673c8a5c8eb0c107f5bdfd1753a49fe601f0cb7055',
+            'light': '2c3755c09a2a5b002cc7ea4db93090ee682b741f4aa3bb053e9c12ddef8ba675'
+        },
+        'reviewed': {
+            'primary': '3fe7061f87c420c59a4c75d2858c55f2ddc504925a13973343604aeb50290256',
+            'light': 'df3918b1f44a286bba59e69b91efe45cb66ab8b8a96cb81e249e24a79076fb36'
+        }
+    },
+    'q4t-profile-business-v205': {
+        'parent': 'q4t-profile-business-v203',
+        'format': 'q4t-program-python-primary-v1',
+        'label': 'ACCEPT_PROGRAM_PYTHON_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'program-python-primary.json',
+        'acceptance': '8ec63a2c5d08a51e80a6cad6d71e29f1a2cb80ffe76a83dcb4d6fbe318b12a9c',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '94e2efbfb104bfd0ac1e23fec5b52f82dd2b769a8373f09df8e2a1d7fcf5b08f',
+            'light': '2347ebc6d9ad41076ad9a9170a23d8d2c139a27ad4b56d62cb1e1e90ef417917'
+        },
+        'reviewed': {
+            'primary': '23221bc22f3c4f38e83e2c36c9d2ad717e89dc639b75e24e2ae53ad31100c5cb',
+            'light': 'a43243268c2b26a98b9230a683c565aaaca6e44ddb5ac694f5c23fc029a43a40'
+        }
+    }
+}
+PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
+
 REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 AGENT_RECORD_FORMAT: AGENT_FORMAT, REGISTRATION_RECORD: REGISTRATION_FORMAT,
                 SESSION_RECORD: SESSION_FORMAT, VAULT_RECORD: VAULT_FORMAT,
@@ -2174,8 +2211,8 @@ ACCEPTANCE_LABELS.update({key: row['label'] for key, row in CHAT_UPLOADS_PROFILE
 REUSE_FORMAT.update({k: r['format'] for k, r in AUDIO_SHELL_PROFILES.items()})
 ACCEPTANCE_LABELS.update({k: r['label'] for k, r in AUDIO_SHELL_PROFILES.items()})
 
-REUSE_FORMAT.update({k: r['format'] for k, r in CONTAINER_GRANT_PROFILES.items()})
-ACCEPTANCE_LABELS.update({k: r['label'] for k, r in CONTAINER_GRANT_PROFILES.items()})
+REUSE_FORMAT.update({k: r['format'] for k, r in PACKAGED_RELEASES.items()})
+ACCEPTANCE_LABELS.update({k: r['label'] for k, r in PACKAGED_RELEASES.items()})
 
 # The registration migration packed the original duplex transcript. All
 # successors inherit it while the first three Live formats retained raw text.
@@ -2185,7 +2222,7 @@ PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
 # These formats keep the compressed predecessor history in a separate field.
 # Encoding and reconstruction must always select the same envelope.
 SEPARATE_HISTORY_RECORDS = (
-    *CONTAINER_GRANT_PROFILES,
+    *PACKAGED_RELEASES,
     *AUDIO_SHELL_PROFILES,
     *CHAT_UPLOADS_PROFILES,
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD,
@@ -2286,7 +2323,7 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
-    **{r['acceptance']: r['ingress'] for r in CONTAINER_GRANT_PROFILES.values()},
+    **{r['acceptance']: r['ingress'] for r in PACKAGED_RELEASES.values()},
     **{r['acceptance']: r['ingress'] for r in AUDIO_SHELL_PROFILES.values()},
     **{row['acceptance']: row['ingress'] for row in CHAT_UPLOADS_PROFILES.values()},
     VIDEO_SOFTWARE_CODECS_RETAINED_ACCEPTANCE:
@@ -3217,7 +3254,19 @@ CONTAINER_GRANT_PREDECESSORS = {
           *AUDIO_SHELL_PREDECESSORS[r['parent']][:2])
     for key, r in CONTAINER_GRANT_PROFILES.items()
 }
-SCOPED_BUSINESS_PREDECESSORS = (CONTAINER_GRANT_PREDECESSORS | AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECESSORS |
+def integrated_predecessors(releases, registered):
+    """Link reviewed releases to their actual parent, newest receipts first."""
+    result = {}
+    for key, row in releases.items():
+        parent = row['parent']
+        prior = result[parent] if parent in result else registered[parent]
+        result[key] = (row['receipt'], row['witnesses'], row['acceptance'], parent, *prior[:2])
+    return dict(reversed(result.items()))
+
+
+INTEGRATED_PREDECESSORS = integrated_predecessors(INTEGRATED_RELEASES, CONTAINER_GRANT_PREDECESSORS)
+SCOPED_BUSINESS_PREDECESSORS = (INTEGRATED_PREDECESSORS | CONTAINER_GRANT_PREDECESSORS |
+                                AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECESSORS |
                                 VIDEO_SOFTWARE_CODECS_PREDECESSORS |
                                 CHATKIT_FEEDBACK_VISIBILITY_PREDECESSORS |
                                 RESPONSES_WEBSOCKET_PREDECESSORS |
@@ -3240,7 +3289,7 @@ SCOPED_BUSINESS_PREDECESSORS = (CONTAINER_GRANT_PREDECESSORS | AUDIO_SHELL_PREDE
 
 
 SCOPED_PROFILE_DIGESTS = {
-    **{k: r['reviewed'] for k, r in CONTAINER_GRANT_PROFILES.items()},
+    **{k: r['reviewed'] for k, r in PACKAGED_RELEASES.items()},
     **{k: r['reviewed'] for k, r in AUDIO_SHELL_PROFILES.items()},
     **{key: row['reviewed'] for key, row in CHAT_UPLOADS_PROFILES.items()},
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD: VIDEO_SOFTWARE_CODECS_RETAINED_REVIEWED,

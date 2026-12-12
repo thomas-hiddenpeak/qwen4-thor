@@ -1,0 +1,290 @@
+{
+  "stage": "Grouped Python interpreter, SDK and durable execution release",
+  "native_and_client_commit": "602e11252888f69051127ad7383bc4de849f47f7",
+  "previous_publication": 768,
+  "runtime_source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/480",
+  "roles": {
+    "primary": {
+      "source": {
+        "role": "primary",
+        "source": "ba0e41bc59ff06109d1c1e53023942eb934c4913",
+        "parent": "736f2fe331ca17e2a484a965c7bf713d69962c8c",
+        "tree": "933a52d425574c2f862c3f10c693ec4511046f9f",
+        "frozen": "602e11252888f69051127ad7383bc4de849f47f7",
+        "registered_revision": 768,
+        "registered_manifest": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+        "registered_inputs": 1148,
+        "registered_input_sha256": "9408da4fc206d9a1e671397d124ef73e723fdb1e51b36871a572605b2b350eaa",
+        "native_modified": [
+          "include/q4t/server/containers.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_python.h",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_vm.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_program_plan.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp"
+        ],
+        "native_added": [],
+        "build_and_source_files": [
+          "include/q4t/server/containers.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_python.h",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_vm.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_program_plan.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp"
+        ],
+        "retained_role_differences": [],
+        "source_bundle_sha256": "3beb5a4a60855b5f5aa8f53facae7e4e4cec035726b21cd7e81de91624874503",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "configured": {
+        "role": "primary",
+        "source": "ba0e41bc59ff06109d1c1e53023942eb934c4913",
+        "inputs": 1148,
+        "manifest_sha256": "7517cbeb600815ef87f32b143e3e4782468a4d01934f3be4b70102a9d820e23d",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "primary",
+        "revision": 768,
+        "manifest": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+        "registered_engine": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+        "candidate_engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+        "registered_protocol": "43ffa0b126ceafbb2f32b52072810c6e64165d7eae1ea6ac2cd5dbf8f771bb78",
+        "candidate_protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v203",
+            "sha256": "ce957d51a47ba6f26338a54327e8e442d0dcd35e17aece4db9f55d128f972dd9"
+          },
+          "light": {
+            "format": "q4t-profile-business-v203",
+            "sha256": "8c22fc04559ab9ba6e85efa93eb36aadb14155a7915d31ca75d7b04f7449b99d"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    },
+    "fallback": {
+      "source": {
+        "role": "fallback",
+        "source": "188c569909d87dafb696d628d824a159eeabe33d",
+        "parent": "5c838a4db6c32df56668613f46366f8ff5de8c75",
+        "tree": "f35d84706e157431c7e1cc4b79b7e146eb0b088e",
+        "frozen": "602e11252888f69051127ad7383bc4de849f47f7",
+        "registered_revision": 768,
+        "registered_manifest": "bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8",
+        "registered_inputs": 1148,
+        "registered_input_sha256": "a57ed3c6d157ecabf0e1f33189efb4664050ff7255132ad88f8c216952305e86",
+        "native_modified": [
+          "include/q4t/server/containers.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_python.h",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_vm.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_program_plan.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp"
+        ],
+        "native_added": [],
+        "build_and_source_files": [
+          "include/q4t/server/containers.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_python.h",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_vm.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_program_plan.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp"
+        ],
+        "retained_role_differences": [
+          "src/server/eval_model_grading.cpp",
+          "src/server/eval_model_grading.h",
+          "src/server/eval_runs.cpp"
+        ],
+        "source_bundle_sha256": "e7c47d7399a4d38e394290f69f27b3bd242b9e0076038ff0d04a19a38d0e04a7",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "configured": {
+        "role": "fallback",
+        "source": "188c569909d87dafb696d628d824a159eeabe33d",
+        "inputs": 1148,
+        "manifest_sha256": "8e106e773a7769db762d9714cc78dfc97574fafba84171ab20178244e6eb4506",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "fallback",
+        "revision": 768,
+        "manifest": "bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8",
+        "registered_engine": "de187a7df65ab942d9176659975855a3efa18a0a9915ac0ceb5f4ade1265827a",
+        "candidate_engine": "6d65c5b52b421638a30ef3bdde73b5cb38c9273047e99f347b0d3c6e147124f1",
+        "registered_protocol": "9329cf6413dbadcaf836e9f23a7a2423896abd9d04afad26bf2d66b91d939b6f",
+        "candidate_protocol": "4ad2463419e583cde202040c8b8c1f7ddc9d81185969ad3117ea6915b0988a02",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v202",
+            "sha256": "3a7585e99ce32455567de466c929fe46148d060163eb8945f4127f1ae8d29c22"
+          },
+          "light": {
+            "format": "q4t-profile-business-v202",
+            "sha256": "89ecc3d67e66a6dd546e8cb25521e0e05919245b7b119ae8fd18c137ac5e1048"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    }
+  }
+}

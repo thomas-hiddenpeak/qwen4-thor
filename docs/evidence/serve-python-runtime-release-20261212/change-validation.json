@@ -1,0 +1,30 @@
+{
+  "level": 2,
+  "scope": "Qualify programmatic Python for both separately built roles and capacities with retained HTTPS, tenant isolation, strict schema and tampered receipt controls.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-python-runtime-release-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-python-runtime-release-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "fafef720d71360e57c16e500fff8f6733233ec67d919a1845a65990db761948c",
+    "docs/evidence/serve-python-runtime-freeze-20261212/scope.json": "d5b45c78b7e9da1567c9d79a345e5abbe5dbb56bb762d4786de386a2c1256fa3",
+    "docs/evidence/serve-container-count-release-20261212/issued.json": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
+  },
+  "artifacts": {
+    "docs/evidence/serve-python-runtime-release-20261212/capacity.wire.tar.gz": "7f773b2d915600a844b85ff88a5743cc61fbc265e689b7ad64655931dbe35601",
+    "docs/evidence/serve-python-runtime-release-20261212/capacity_actor.py": "7d4bb4b2ee9bea4232a49a65e0a3d2ea5c7a862fb1def64b0f1f60c07e2dfe46",
+    "docs/evidence/serve-python-runtime-release-20261212/device.json": "4c042956e9cbd68dc9b09dc9820b413d95daf61bb59752ce43c4c82ce32fd858",
+    "docs/evidence/serve-python-runtime-release-20261212/fallback-material.json": "8f4b8df6e5b58cb3dd6275afc7558246a5d95e172cef64f6ad83cecb3e0cd61b",
+    "docs/evidence/serve-python-runtime-release-20261212/fallback-source.bundle": "e7c47d7399a4d38e394290f69f27b3bd242b9e0076038ff0d04a19a38d0e04a7",
+    "docs/evidence/serve-python-runtime-release-20261212/fallback-verification.json": "f9dbfd81af5b5eb35524b2b7739f252a4a0be5d7365dd78937d89028d4b3b49c",
+    "docs/evidence/serve-python-runtime-release-20261212/initial-lease.json": "16d15feab4c1b79ba8ddeb2f56029555dba01aa1e7d3b70417e873c8dd03a23c",
+    "docs/evidence/serve-python-runtime-release-20261212/lease.json": "7a64fb2cf16b997b0dd8284a8dfd08a093568758132bec6435dbbde41502ec10",
+    "docs/evidence/serve-python-runtime-release-20261212/primary-material.json": "8ec63a2c5d08a51e80a6cad6d71e29f1a2cb80ffe76a83dcb4d6fbe318b12a9c",
+    "docs/evidence/serve-python-runtime-release-20261212/primary-source.bundle": "3beb5a4a60855b5f5aa8f53facae7e4e4cec035726b21cd7e81de91624874503",
+    "docs/evidence/serve-python-runtime-release-20261212/primary-verification.json": "91e7ccf6ef0fd9d822196772095745990775e84337b350e9388c75bd4a24cec9",
+    "docs/evidence/serve-python-runtime-release-20261212/reader.mjs": "adba21e5835a9afaeb861225cfbee4396ba648d6bc155b4caa9c0008125b9ff3",
+    "docs/evidence/serve-python-runtime-release-20261212/scope.json": "5bf66ddc251e23c2791cfa81da4ddb1d07d3410b09d329095810dce7837ffb14",
+    "docs/evidence/serve-python-runtime-release-20261212/verify.py": "7405e4321ee38c00f9a412ded06367f3304e4e6dc9591221ec7e640dbd6450fa"
+  }
+}

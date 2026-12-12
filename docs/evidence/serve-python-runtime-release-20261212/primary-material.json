@@ -1,0 +1,151 @@
+{
+  "role": "primary",
+  "frozen": "602e11252888f69051127ad7383bc4de849f47f7",
+  "previous_manifest": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+  "source": "ba0e41bc59ff06109d1c1e53023942eb934c4913",
+  "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+  "protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+  "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+  "actor": "7d4bb4b2ee9bea4232a49a65e0a3d2ea5c7a862fb1def64b0f1f60c07e2dfe46",
+  "source_sha256": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 397,
+    "cleanup_complete": true,
+    "lease_result_sha256": "7a64fb2cf16b997b0dd8284a8dfd08a093568758132bec6435dbbde41502ec10"
+  },
+  "witnesses": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+      "protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+      "retained_engine": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+      "retained_profile_sha256": "ce957d51a47ba6f26338a54327e8e442d0dcd35e17aece4db9f55d128f972dd9",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "lease_sha256": "7a64fb2cf16b997b0dd8284a8dfd08a093568758132bec6435dbbde41502ec10",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123344134144
+      },
+      "configuration_sha256": "571c43ef937332eb53832be648324b5b4f604ea65bd473f26c0872dfe0181508",
+      "capabilities_sha256": "054ce63eb2182574d2052be4969d647711d67a033d66057b1d3aef2ea2a9643e",
+      "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "model_pid": 91724,
+      "lease_cleanup": true,
+      "sdk_sha256": "248ad006b5163bd0f191d3d4b30f4854d9e59c3a1ffba1151159c06cad4872c2",
+      "retained_sdk_sha256": "31891c7e862a2eb199a91580dfd3ce4900773901014cee59c446314ecff54b15",
+      "customer": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "primary",
+        "caller": "programmatic",
+        "id": "resp_e403e26c33827e51b3d9d5dabe1682ad",
+        "call_id": "ci_p_b379f2b2cf0b0258df85899e890b2618a8bb84795c7dd28cf8e60250",
+        "parent": "call_prog_ab656739c7d4ff63a814c02b03d1b11e",
+        "container": "cntr_d2b97bf990e537b28705734949d7011a",
+        "file": "file_8d448a9aa7b490f2730e23b98083fd8a",
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "answer": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "events": 43,
+        "stored_tools_private": true,
+        "replay_matches": true,
+        "foreign_status": 404,
+        "source_sha256": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
+      },
+      "wire_sha256": "10fe83126972c8461df08926108ae343b2bb725d165a585714da9c4e62ff5932"
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+      "protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+      "retained_engine": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+      "retained_profile_sha256": "8c22fc04559ab9ba6e85efa93eb36aadb14155a7915d31ca75d7b04f7449b99d",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "lease_sha256": "7a64fb2cf16b997b0dd8284a8dfd08a093568758132bec6435dbbde41502ec10",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123265806336
+      },
+      "configuration_sha256": "4013fc08adc18dc93698e3ca7542918f64d3da8f58a341a4ccc157614b5772da",
+      "capabilities_sha256": "78a61510549a75f6238d10541e3399265fd6faa94a3c8b9d4a0e94cdf01889c5",
+      "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "model_pid": 93234,
+      "lease_cleanup": true,
+      "sdk_sha256": "8d81cf750ffa38334805e8b535a33ca464ae6bd9808b49c7975e97bb6a076baf",
+      "retained_sdk_sha256": "1ad433e6ab1fd3d46888e23be1f0d79fbec7e4234b810ce879eea4071f4b562e",
+      "customer": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "light",
+        "caller": "programmatic",
+        "id": "resp_83d6d3f29120bb3ce767b004d2e9e886",
+        "call_id": "ci_p_86d559527d9276c51e78073776d347abbd6ce2951a1051cbab27d9de",
+        "parent": "call_prog_050474cc19cf768a3605458d76d55492",
+        "container": "cntr_e321a3bb1d7d3777ff5055a07505e82e",
+        "file": "file_197b571b098f07806cb74ae9fa42811a",
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "answer": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "events": 40,
+        "stored_tools_private": true,
+        "replay_matches": true,
+        "foreign_status": 404,
+        "source_sha256": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
+      },
+      "wire_sha256": "26d05cb71d8948b91c6e71a7a7c8fa3e3a6db8f37197506ceb8538c32c892d81"
+    }
+  }
+}
