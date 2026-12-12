@@ -6,6 +6,8 @@ Assistants 两个 Run 入口的采样取值、工具回填和旧配置修正已�
 
 A07、Q01 已核对带工具附件的两条消息与 Run 一起写入，A12 的 404 读取复用六版 SDK 原件。 [事务与客户端](evidence/serve-run-message-atomicity-20261213/README.md)
 
+A07、A08 和 A12 已核对 Assistants 中断消息的状态、旧记录、SSE 及 SDK 回调。11 项原生合同通过，Thor 上实际取消后，同一模型继续服务。该修复与两项输入修复已冻结为下一次综合发行。 [源码与业务证据](evidence/serve-assistant-message-terminals-20261213/README.md)
+
 真实供应商账号、12 个依赖后端的方法、物理故障组合、人工听感与用户长稳继续保留。
 
 ## 本次登记前的阶段记录

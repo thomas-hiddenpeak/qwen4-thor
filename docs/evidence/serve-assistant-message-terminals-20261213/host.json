@@ -1,0 +1,35 @@
+{
+  "source_base": "5cc508cbeea2b79bcb1eef8849b159d3ce08cc2f",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "tests": [
+    "assistant_failed_message_closes_before_run",
+    "assistant_cancelled_message_closes_before_run",
+    "assistant_filtered_message_closes_without_a_token_limit",
+    "assistant_normal_and_limited_messages_close_once",
+    "assistant_cancelled_run_without_output_creates_no_message",
+    "assistant_legacy_message_reads_preserve_tenant_text_and_metadata",
+    "assistant_run_prompt_budget_survives_queue_reopen_and_counts_only_work_done",
+    "assistant_run_queues_thread_atomically_and_projects_real_tool_state",
+    "assistant_run_projects_recorded_search_citation_in_message_and_stream",
+    "assistant_submit_failure_settles_only_the_new_message",
+    "assistant_tool_output_keeps_run_sampling_after_an_assistant_edit"
+  ],
+  "contract_sha256": "143df636b3461b535d88eec8c585b4a524312ad6bedca9af3bce1559af59118e",
+  "server_library_sha256": "3c125b5964fc19402b93e43c3535cf0177aac3dbb97155e366ecc1f6ee7cf6fa",
+  "executable_sha256": "80d3cae82ad0f87276844206ce82edd4e7bed7893e89ea5f85ca5aefded7308c",
+  "leases": {
+    "first": {
+      "start": "2026-12-12T20:45:42.838166+00:00",
+      "end": "2026-12-12T20:46:18.619390+00:00",
+      "seconds": 35.781
+    },
+    "business": {
+      "start": "2026-12-12T20:46:57.632509+00:00",
+      "end": "2026-12-12T20:47:32.411228+00:00",
+      "seconds": 34.779
+    }
+  },
+  "registered_revision": 772,
+  "first_harness_sha256": "5d2f93961db754f45d4f3e3cb5e4d09439c9f4e489cb299aadd0df4ea3b43af8"
+}

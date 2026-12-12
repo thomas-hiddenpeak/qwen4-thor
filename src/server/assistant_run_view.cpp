@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <ctime>
+#include <map>
 
 #include "object_protocol.h"
 #include "q4t/server/containers.h"
@@ -19,8 +20,37 @@ Json Usage(int64_t input, int64_t output) {
                  {"total_tokens", Number(input + output)}});
 }
 
-Json PublicMessage(const Json& item, const Json& run, int64_t created,
-                   int64_t ended) {
+bool ContentFiltered(const Json& response) {
+  const auto* details = response.Find("incomplete_details");
+  return details && details->GetString("reason") == "content_filter";
+}
+
+void SetMessageStatus(Json* message, const Json& item, const Json& response,
+                      int64_t ended) {
+  auto status = item.GetString("status", "in_progress");
+  const auto stage = response.GetString("status");
+  Json details;
+  if (status != "completed") {
+    std::string reason;
+    if (stage == "cancelled")
+      reason = "run_cancelled";
+    else if (stage == "failed")
+      reason = "run_failed";
+    else if (stage == "incomplete" || status == "incomplete")
+      reason = ContentFiltered(response) ? "content_filter" : "max_tokens";
+    if (!reason.empty()) {
+      status = "incomplete";
+      details = Object({{"reason", String(std::move(reason))}});
+    }
+  }
+  Set(message, "status", String(status));
+  Set(message, "completed_at", status == "completed" ? At(ended) : Json());
+  Set(message, "incomplete_at", status == "incomplete" ? At(ended) : Json());
+  Set(message, "incomplete_details", std::move(details));
+}
+
+Json PublicMessage(const Json& item, const Json& response, const Json& run,
+                   int64_t created, int64_t ended) {
   auto content = Array();
   for (const auto& part : item.GetArray("content")->array) {
     if (part.GetString("type") == "refusal") {
@@ -73,24 +103,18 @@ Json PublicMessage(const Json& item, const Json& run, int64_t created,
     }
   }
   ResolveFileCitationRanges(content);
-  const auto status = item.GetString("status", "in_progress");
-  const bool done = status == "completed", partial = status == "incomplete";
-  return Object(
-      {{"id", *item.Find("id")},
-       {"object", String("thread.message")},
-       {"created_at", Number(created)},
-       {"thread_id", *run.Find("thread_id")},
-       {"assistant_id", *run.Find("assistant_id")},
-       {"run_id", *run.Find("id")},
-       {"role", String("assistant")},
-       {"status", String(status)},
-       {"content", std::move(content)},
-       {"attachments", Array()},
-       {"metadata", Object()},
-       {"completed_at", done ? At(ended) : Json()},
-       {"incomplete_at", partial ? At(ended) : Json()},
-       {"incomplete_details",
-        partial ? Object({{"reason", String("max_tokens")}}) : Json()}});
+  auto message = Object({{"id", *item.Find("id")},
+                         {"object", String("thread.message")},
+                         {"created_at", Number(created)},
+                         {"thread_id", *run.Find("thread_id")},
+                         {"assistant_id", *run.Find("assistant_id")},
+                         {"run_id", *run.Find("id")},
+                         {"role", String("assistant")},
+                         {"content", std::move(content)},
+                         {"attachments", Array()},
+                         {"metadata", Object()}});
+  SetMessageStatus(&message, item, response, ended);
+  return message;
 }
 
 Json Step(const Json& run, const Json& item, std::string type, Json detail,
@@ -182,7 +206,7 @@ ObjectReply ProjectRun(ObjectStore& objects, const StateAccess& access,
             stage == "failed" || stage == "cancelled" ? stage : "in_progress";
       if (type == "message") {
         if (!item.Has("id") || !item.GetArray("content")) return CorruptRun();
-        auto message = PublicMessage(item, run, created, finished);
+        auto message = PublicMessage(item, *response, run, created, finished);
         auto detail = Object(
             {{"type", String("message_creation")},
              {"message_creation", Object({{"message_id", *item.Find("id")}})}});
@@ -242,10 +266,15 @@ ObjectReply ProjectRun(ObjectStore& objects, const StateAccess& access,
                                        : "Run failed")}}));
     }
     if (stage == "incomplete") {
-      Set(&run, "incomplete_details",
-          Object({{"reason", String(data.GetBool("assistant_prompt_exhausted")
-                                        ? "max_prompt_tokens"
-                                        : "max_completion_tokens")}}));
+      // The Run schema only names token budgets. The message carries the
+      // content-filter reason when neither budget caused the interruption.
+      auto details = Object();
+      if (!ContentFiltered(*response))
+        Set(&details, "reason",
+            String(data.GetBool("assistant_prompt_exhausted")
+                       ? "max_prompt_tokens"
+                       : "max_completion_tokens"));
+      Set(&run, "incomplete_details", std::move(details));
     }
   }
   view->prompt_tokens = input;
@@ -345,9 +374,61 @@ ObjectReply ObserveLastRun(ObjectStore& objects, const StateAccess& access,
     return Error(409, "thread_run_active", "The thread has an active run");
   auto& rows = Field(*thread_data, "messages").array;
   for (auto& message : view.messages.array) rows.push_back(std::move(message));
-  if (!ActiveRun(view.run))
-    Set(&Field(*thread_data, "runs").array.back(), "materialized",
-        Boolean(true));
+  if (!ActiveRun(view.run)) {
+    auto& entry = Field(*thread_data, "runs").array.back();
+    Set(&entry, "materialized", Boolean(true));
+    Set(&entry, "message_terminals_projected", Boolean(true));
+  }
+  return {};
+}
+
+ObjectReply RestoreMessageTerminals(ObjectStore& objects,
+                                    const StateAccess& access,
+                                    const Json& thread_data,
+                                    std::span<Json> messages) {
+  const auto* runs = thread_data.GetArray("runs");
+  if (!runs) return {};
+  std::map<std::string, std::vector<Json*>> candidates;
+  for (auto& message : messages) {
+    const auto status = message.GetString("status");
+    const auto* details = message.Find("incomplete_details");
+    if (message.GetString("role") == "assistant" &&
+        !message.GetString("run_id").empty() &&
+        (status == "in_progress" ||
+         (status == "incomplete" && details &&
+          details->GetString("reason") == "max_tokens")))
+      candidates[message.GetString("run_id")].push_back(&message);
+  }
+  if (candidates.empty()) return {};
+  for (const auto& entry : runs->array) {
+    const auto* run = entry.Find("run");
+    if (!run || !entry.GetBool("materialized") ||
+        entry.GetBool("message_terminals_projected"))
+      continue;
+    const auto found = candidates.find(run->GetString("id"));
+    if (found == candidates.end()) continue;
+    // Only a completed tool leg can admit a successor. Consequently only
+    // the last leg can have interrupted messages. Read it once per page.
+    const auto* ids = entry.GetArray("response_ids");
+    if (!ids || ids->array.empty()) return CorruptRun();
+    auto record =
+        ResponsesState(objects).ReadRecord(ids->array.back().str, access);
+    if (record.http_status == 404) continue;
+    if (!record.ok()) return record;
+    const auto& data = record.value;
+    if (data.GetString("assistant_thread_id") !=
+            thread_data.Find("thread")->GetString("id") ||
+        data.GetString("assistant_run_id") != found->first)
+      return CorruptRun();
+    const auto& response = *data.Find("response");
+    for (const auto& item : response.GetArray("output")->array) {
+      if (item.GetString("type") != "message") continue;
+      for (auto* message : found->second)
+        if (item.GetString("id") == message->GetString("id"))
+          SetMessageStatus(message, item, response,
+                           data.GetInt("assistant_finished_at"));
+    }
+  }
   return {};
 }
 }  // namespace q4t::server::assistant_detail

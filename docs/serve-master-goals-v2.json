@@ -2715,6 +2715,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-assistant-message-terminals-20261213/after.jsonl.gz",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
@@ -4944,6 +4945,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-assistant-message-terminals-20261213/execution.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-chatkit-history-pages-20261211/issued.json",
@@ -10948,6 +10950,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-assistant-message-terminals-20261213/clients.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
@@ -18688,6 +18691,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
@@ -22468,7 +22472,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev772 已登记，两个 Run 的采样、消息附件原子性和旧配置修正已验。下一次阶段发行携带两项源码修复，主包与回退包输入已分别核对。私有账号、媒体后端、物理设备维护与听感按各自条件推进，24 小时长稳由用户运行。其余应用组合继续使用有限队列的分级规则。35B-A3B 暂缓。",
+  "next": "rev772 已登记。下一次综合发行冻结采样默认值、空线程及中断消息终态三项修复；两个角色已对完五个变动文件。部分消息、持久化、六版 SDK 和真实取消已按影响验收。需预构建修复的部署安排一次 L3。私有账号、媒体后端、设备维护、资源计量和听感依各自条件推进；24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",

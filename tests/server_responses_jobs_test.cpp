@@ -1549,22 +1549,32 @@ struct RunHttpReply {
   Json body;
 };
 
+std::string AssistantRunWire(
+    Fixture& f, ObjectStore& store, ResponsesJobs& jobs, const char* method,
+    const std::string& path, const std::string& body, bool ingestion,
+    const std::function<bool(std::string_view)>& received = {}) {
+  return Exchange(
+      [&](int fd) {
+        const auto client = f.Identity();
+        ClientLease permit;
+        if (!permit.Acquire(f.clients, client, ClientLane::kData))
+          throw std::runtime_error("Run fixture admission");
+        auto* http = detail::HttpResponseContext::Current(fd);
+        http->SetClient(client, &permit);
+        ScopeExit reset([&] { http->SetClient(client, nullptr); });
+        ServeAssistantRun(fd, store, &jobs, method, path, body, Access(),
+                          Config(), ingestion);
+      },
+      received);
+}
+
 RunHttpReply AssistantRunHttp(Fixture& f, ObjectStore& store,
                               ResponsesJobs& jobs, const char* method,
                               const std::string& path,
                               const std::string& body = {},
                               bool ingestion = false) {
-  const auto wire = Exchange([&](int fd) {
-    const auto client = f.Identity();
-    ClientLease permit;
-    if (!permit.Acquire(f.clients, client, ClientLane::kData))
-      throw std::runtime_error("Run fixture admission");
-    auto* http = detail::HttpResponseContext::Current(fd);
-    http->SetClient(client, &permit);
-    ScopeExit reset([&] { http->SetClient(client, nullptr); });
-    ServeAssistantRun(fd, store, &jobs, method, path, body, Access(), Config(),
-                      ingestion);
-  });
+  const auto wire =
+      AssistantRunWire(f, store, jobs, method, path, body, ingestion);
   const auto split = wire.find("\r\n\r\n");
   if (split == wire.npos || !wire.starts_with("HTTP/1.1 "))
     throw std::runtime_error("Missing Run HTTP response");
@@ -1578,7 +1588,288 @@ void RecordRunObservation(const char* file, const Json& value) {
       throw std::runtime_error("Could not write Run contract fixture");
   }
 }
+
+struct AssistantTerminalCase {
+  std::string run, message_reason, step;
+  bool emit_text = true;
+};
+
+bool RunAssistantTerminal(Fixture& fixture,
+                          const AssistantTerminalCase& expected,
+                          std::string* legacy_path = nullptr) {
+  using object_detail::Object;
+  using object_detail::String;
+  ObjectStore store(fixture.options);
+  auto assistant =
+      HandleAssistantRegistry(store, "POST", "/v1/assistants",
+                              R"({"model":"cpu"})", Config(), Access(), false);
+  Q4T_CHECK(Ok(assistant));
+  ResponsesJobs jobs(store, {}, [&](auto& job) {
+    std::string wire;
+    if (expected.emit_text) {
+      ResponseDelta text;
+      text.kind = ResponseDelta::Kind::kContent;
+      text.text = "Partial project record";
+      if (!job.run->Append(text, "null", &wire) || !job.run->Checkpoint().ok())
+        throw std::runtime_error("Assistant message checkpoint");
+    }
+    if (expected.run == "cancelled") {
+      if (expected.emit_text)
+        Wait([&] { return job.control->Cancelled(); });
+      else
+        job.control->Cancel();
+    } else if (expected.run == "failed") {
+      ResponsesExecution::ObserveError(job.run.get(), 500, "Worker stopped",
+                                       "server_error");
+    } else if (!job.run
+                    ->Finish(expected.run == "incomplete", 0, {5, 0, 2, 0},
+                             std::time(nullptr), &wire,
+                             expected.message_reason == "content_filter")
+                    .ok()) {
+      throw std::runtime_error("Assistant message finish");
+    }
+  });
+  auto request = Parse(R"({"stream":true,"thread":{"messages":[
+      {"role":"user","content":"Read the project record."}]}})");
+  Set(&request, "assistant_id", *assistant.value.Find("id"));
+  std::string run_path, thread_path;
+  bool requested_cancel = false;
+  auto wire = AssistantRunWire(
+      fixture, store, jobs, "POST", "/v1/threads/runs", OutputJson(request),
+      false, [&](std::string_view incoming) {
+        const std::string_view field = "event: thread.run.created\r\ndata: ";
+        const auto at = incoming.find(field);
+        if (run_path.empty() && at != incoming.npos) {
+          const auto start = at + field.size(),
+                     end = incoming.find("\r\n", start);
+          if (end != incoming.npos) {
+            auto run = Parse(std::string(incoming.substr(start, end - start)));
+            thread_path = "/v1/threads/" + run.GetString("thread_id");
+            run_path = thread_path + "/runs/" + run.GetString("id");
+          }
+        }
+        if (!requested_cancel && expected.run == "cancelled" &&
+            expected.emit_text && !run_path.empty() &&
+            incoming.contains("event: thread.message.delta\r\n")) {
+          requested_cancel = true;
+          if (AssistantRunHttp(fixture, store, jobs, "POST",
+                               run_path + "/cancel")
+                  .status != 200)
+            throw std::runtime_error("Public Run cancellation");
+        }
+        return false;
+      });
+  Q4T_CHECK(!run_path.empty() && wire.ends_with("data: [DONE]\r\n\r\n") &&
+            Wait([&] { return jobs.Health().owned == 0; }));
+  auto run = AssistantRunHttp(fixture, store, jobs, "GET", run_path);
+  auto steps =
+      AssistantRunHttp(fixture, store, jobs, "GET", run_path + "/steps");
+  auto list = HandleAssistantThreads(store, "GET", thread_path + "/messages",
+                                     "", Access(), false);
+  Q4T_CHECK(run.status == 200 && steps.status == 200 && Ok(list) &&
+            run.body.GetString("status") == expected.run);
+  auto rows = list.value.GetArray("data")->array;
+  std::erase_if(rows, [](const Json& row) {
+    return row.GetString("role") != "assistant";
+  });
+  RecordRunObservation("terminals.jsonl",
+                       Object({{"case", String(expected.message_reason.empty()
+                                                   ? expected.run
+                                                   : expected.message_reason)},
+                               {"run", run.body},
+                               {"steps", steps.body},
+                               {"messages", list.value},
+                               {"wire", String(wire)}}));
+  if (!expected.emit_text)
+    return rows.empty() && steps.body.GetArray("data")->array.empty() &&
+           !wire.contains("event: thread.message.") && !requested_cancel;
+  Q4T_CHECK(rows.size() == 1 && steps.body.GetArray("data")->array.size() == 1);
+  const auto& message = rows.front();
+  const auto& step = steps.body.GetArray("data")->array.front();
+  const auto path = thread_path + "/messages/" + message.GetString("id");
+  if (legacy_path) {
+    // Recreate the previously shipped snapshot after a customer metadata edit.
+    const auto updated = HandleAssistantThreads(
+        store, "POST", path, R"({"metadata":{"ticket":"case-42"}})", Access(),
+        false);
+    Q4T_CHECK(Ok(updated));
+    ObjectRequest old;
+    old.kind = ObjectKind::kThread;
+    old.id = message.GetString("thread_id");
+    old.scope = Access().scope;
+    auto saved = store.Execute(old, Access().deadline);
+    Q4T_CHECK(Ok(saved));
+    old.expected_revision = saved.value.GetInt("revision");
+    old.operation = ObjectOperation::kPut;
+    old.data = *saved.value.Find("data");
+    old.expires_at = saved.value.GetInt("expires_at");
+    auto& entry = Field(&old.data, "runs")->array.back();
+    std::erase_if(entry.object, [](const auto& field) {
+      return field.first == "message_terminals_projected";
+    });
+    auto& historical = Field(&old.data, "messages")->array.back();
+    if (expected.run == "cancelled") {
+      Set(&historical, "status", String("in_progress"));
+      Set(&historical, "incomplete_details", Json());
+      Set(&historical, "incomplete_at", Json());
+    } else {
+      Set(&historical, "status", String("incomplete"));
+      Set(&historical, "incomplete_details",
+          Parse(R"({"reason":"max_tokens"})"));
+    }
+    Q4T_CHECK(Ok(store.Execute(old, Access().deadline)));
+    *legacy_path = path;
+    return true;
+  }
+  const bool partial = !expected.message_reason.empty();
+  const std::string status = partial ? "incomplete" : "completed";
+  const auto terminal = "event: thread.message." + status +
+                        "\r\ndata: " + OutputJson(message) + "\r\n";
+  const auto pos = wire.find(terminal);
+  Q4T_CHECK(message.GetString("status") == status &&
+            message.GetInt(partial ? "incomplete_at" : "completed_at") > 0 &&
+            step.GetString("status") == expected.step && pos != wire.npos &&
+            wire.find(terminal, pos + terminal.size()) == wire.npos &&
+            wire.find("event: thread.message.delta\r\n") < pos &&
+            pos <
+                wire.find("event: thread.run.step." + expected.step + "\r\n") &&
+            wire.find("event: thread.run.step." + expected.step + "\r\n") <
+                wire.find("event: thread.run." + expected.run + "\r\n"));
+  Q4T_CHECK(message.Find("incomplete_details")->GetString("reason") ==
+            expected.message_reason);
+  const auto* details = run.body.Find("incomplete_details");
+  if (expected.message_reason == "content_filter")
+    return details->IsObject() && !details->Has("reason");
+  if (expected.message_reason == "max_tokens")
+    return details->GetString("reason") == "max_completion_tokens";
+  return details->IsNull();
+}
+bool CheckAssistantTerminal(const AssistantTerminalCase& expected) {
+  Fixture fixture;
+  return RunAssistantTerminal(fixture, expected);
+}
 }  // namespace
+
+Q4T_TEST(assistant_failed_message_closes_before_run) {
+  return CheckAssistantTerminal({"failed", "run_failed", "failed"});
+}
+Q4T_TEST(assistant_cancelled_message_closes_before_run) {
+  return CheckAssistantTerminal({"cancelled", "run_cancelled", "cancelled"});
+}
+Q4T_TEST(assistant_filtered_message_closes_without_a_token_limit) {
+  return CheckAssistantTerminal({"incomplete", "content_filter", "cancelled"});
+}
+Q4T_TEST(assistant_normal_and_limited_messages_close_once) {
+  return CheckAssistantTerminal({"completed", "", "completed"}) &&
+         CheckAssistantTerminal({"incomplete", "max_tokens", "cancelled"});
+}
+Q4T_TEST(assistant_cancelled_run_without_output_creates_no_message) {
+  return CheckAssistantTerminal({"cancelled", "", "", false});
+}
+Q4T_TEST(assistant_legacy_message_reads_preserve_tenant_text_and_metadata) {
+  const AssistantTerminalCase cases[] = {
+      {"failed", "run_failed", "failed"},
+      {"cancelled", "run_cancelled", "cancelled"},
+      {"incomplete", "content_filter", "cancelled"},
+      {"incomplete", "max_tokens", "cancelled"}};
+  for (const auto& expected : cases) {
+    Fixture fixture;
+    std::string path;
+    Q4T_CHECK(RunAssistantTerminal(fixture, expected, &path));
+    ObjectStore reopened(fixture.options);
+    auto threads = [&](const char* method, const std::string& target,
+                       const std::string& body = {}) {
+      return HandleAssistantThreads(reopened, method, target, body, Access(),
+                                    false);
+    };
+    const auto read = threads("GET", path);
+    const auto page =
+        threads("GET", path.substr(0, path.rfind('/')) + "?limit=1");
+    Q4T_CHECK(
+        Ok(read) && Ok(page) &&
+        read.value.Find("incomplete_details")->GetString("reason") ==
+            expected.message_reason &&
+        read.value.GetInt("incomplete_at") > 0 &&
+        OutputJson(read.value) ==
+            OutputJson(page.value.GetArray("data")->array.at(0)) &&
+        read.value.GetArray("content")->array.at(0).Find("text")->GetString(
+            "value") == "Partial project record" &&
+        read.value.Find("metadata")->GetString("ticket") == "case-42" &&
+        HandleAssistantThreads(reopened, "GET", path, "", Access("beta"), false)
+                .http_status == 404);
+    auto changed =
+        threads("POST", path, R"({"metadata":{"ticket":"updated"}})");
+    Q4T_CHECK(Ok(changed) &&
+              changed.value.Find("incomplete_details")->GetString("reason") ==
+                  expected.message_reason);
+    Q4T_CHECK(Ok(threads("DELETE", path)));
+    Q4T_CHECK(threads("GET", path).http_status == 404);
+  }
+  return true;
+}
+
+Q4T_TEST(assistant_submit_failure_settles_only_the_new_message) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto assistant = HandleAssistantRegistry(
+      objects, "POST", "/v1/assistants",
+      R"({"model":"cpu","tools":[{"type":"function","function":{"name":"project_record","parameters":{"type":"object","properties":{}}}}]})",
+      Config(), Access(), false);
+  Q4T_CHECK(Ok(assistant));
+  std::atomic<int> legs{0};
+  ResponsesJobs jobs(objects, {}, [&](auto& job) {
+    std::string wire;
+    ResponseDelta text;
+    const bool first = ++legs == 1;
+    text.kind = ResponseDelta::Kind::kContent;
+    text.text = first ? "Checking project records." : "Read partial record";
+    if (!job.run->Append(text, "null", &wire))
+      throw std::runtime_error("Assistant text leg");
+    if (first) {
+      ResponseDelta tool;
+      tool.kind = ResponseDelta::Kind::kTool;
+      tool.call = {0, "call_project", "project_record", "{}"};
+      if (!job.run->Append(tool, {}, &wire) ||
+          !job.run->Finish(false, 1, {5, 0, 2, 0}, std::time(nullptr), &wire)
+               .ok())
+        throw std::runtime_error("Assistant tool leg");
+    } else {
+      ResponsesExecution::ObserveError(job.run.get(), 500, "Worker stopped",
+                                       "server_error");
+    }
+  });
+  auto request = Parse(
+      R"({"thread":{"messages":[{"role":"user","content":"Read the project record."}]}})");
+  Set(&request, "assistant_id", *assistant.value.Find("id"));
+  auto queued = AssistantRunHttp(f, objects, jobs, "POST", "/v1/threads/runs",
+                                 OutputJson(request));
+  Q4T_CHECK(queued.status == 200 &&
+            Wait([&] { return jobs.Health().owned == 0; }));
+  const auto thread = "/v1/threads/" + queued.body.GetString("thread_id");
+  const auto path = thread + "/runs/" + queued.body.GetString("id");
+  const auto messages =
+      thread + "/messages?run_id=" + queued.body.GetString("id");
+  auto before =
+      HandleAssistantThreads(objects, "GET", messages, "", Access(), false);
+  Q4T_CHECK(Ok(before) && before.value.GetArray("data")->array.size() == 1);
+  const auto& prior = before.value.GetArray("data")->array.at(0);
+  Q4T_CHECK(prior.GetString("status") == "completed");
+  const auto resumed = AssistantRunWire(
+      f, objects, jobs, "POST", path + "/submit_tool_outputs",
+      R"({"stream":true,"tool_outputs":[{"tool_call_id":"call_project","output":"772"}]})",
+      false);
+  auto after =
+      HandleAssistantThreads(objects, "GET", messages, "", Access(), false);
+  Q4T_CHECK(Ok(after) && after.value.GetArray("data")->array.size() == 2);
+  const auto& rows = after.value.GetArray("data")->array;
+  return legs == 2 && OutputJson(prior) == OutputJson(rows.back()) &&
+         !resumed.contains(prior.GetString("id")) &&
+         resumed.contains("event: thread.message.incomplete\r\ndata: " +
+                          OutputJson(rows.front())) &&
+         rows.front().Find("incomplete_details")->GetString("reason") ==
+             "run_failed" &&
+         resumed.contains("event: thread.run.failed\r\n");
+}
 
 Q4T_TEST(assistant_batched_message_and_attachment_writes_follow_run_admission) {
   using object_detail::Array;
