@@ -29333,9 +29333,9 @@
         "L2 actual sandbox, output, resource limits and cancellation"
       ],
       "depends_on": [
-        "a distributable, pinned offline interpreter and scoped native worker",
         "authenticated container snapshots and revision-checked file commits",
-        "actual stdout, stderr, exit/timeout and authenticated stream journal"
+        "bounded partial output and per-command outcome publication",
+        "actual multi-tenant HTTP cancellation and durable replay"
       ],
       "estimate_workdays": {
         "contract": 0.5,
@@ -29357,6 +29357,16 @@
       "gpu_starts": 0,
       "public_hosted_shell_execution_delivered": false,
       "public_standard_events": 53
+    },
+    "hosted_shell_worker": {
+      "state": "reproducible_offline_asset_and_native_cpu_qualification",
+      "evidence": "evidence/serve-shell-worker-20261212/change-validation.json",
+      "independent_builds": 2,
+      "source_files": 194,
+      "commands": 23,
+      "native_workers_reaped": 4,
+      "model_starts": 0,
+      "public_hosted_execution": false
     }
   }
 }

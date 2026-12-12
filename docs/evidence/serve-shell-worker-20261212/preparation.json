@@ -1,0 +1,56 @@
+{
+  "existing_output": {
+    "status": 1,
+    "error": "Output directory already exists"
+  },
+  "tampered_library": {
+    "status": 1,
+    "error": "Library input changed: sprintf-js/src/sprintf.js"
+  },
+  "unpublished_after_failure": true,
+  "first": {
+    "licenses/NOTICE": "e1505d29fcca057c644563da0ebdc99b276ffc20c84ca37a1b74f06f194ff42f",
+    "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+    "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+    "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+    "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+    "manifest.json": "15ce5874ae5c551955d9674c626ed7f467c6ddec4e79624303e23e281285e910",
+    "shell.js": "af5f29dc5b8dac8e835e901a010d345b1731502f0018125616a373984c9d7485"
+  },
+  "second": {
+    "licenses/NOTICE": "e1505d29fcca057c644563da0ebdc99b276ffc20c84ca37a1b74f06f194ff42f",
+    "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+    "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+    "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+    "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+    "manifest.json": "15ce5874ae5c551955d9674c626ed7f467c6ddec4e79624303e23e281285e910",
+    "shell.js": "af5f29dc5b8dac8e835e901a010d345b1731502f0018125616a373984c9d7485"
+  },
+  "commands": [
+    "basename",
+    "cat",
+    "cut",
+    "dirname",
+    "echo",
+    "false",
+    "grep",
+    "head",
+    "ls",
+    "mkdir",
+    "mv",
+    "printf",
+    "pwd",
+    "rm",
+    "sed",
+    "sleep",
+    "sort",
+    "tail",
+    "tee",
+    "tr",
+    "true",
+    "uniq",
+    "wc"
+  ],
+  "source_files": 194,
+  "runtime_bytes": 1900164
+}

@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "scope": "Pinned offline interpreter builder and native CPU process qualification. No model startup or Responses shell output producer.",
+  "verify": "docs/evidence/serve-shell-worker-20261212/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-shell-worker-20261212/thor.json"
+  },
+  "inputs": {
+    "tools/serve_responses/shell_runtime/prepare.mjs": "d5b991ae8b1ef0cb884b5ce1ba9d4918116b50ef1d146e25c5848f0472cdcd96",
+    "tools/serve_responses/shell_runtime/lock.json": "b5873f72815556109d4e5263a745ad4145f58023da38523b77ee1f0c63756541",
+    "cmake/NativeProgrammatic.cmake": "206fc171d327ea521bf8df981f60cbc4d903fffda7c922b94e94cb549e01fb04",
+    "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+    "include/q4t/server/grammar_process.h": "5e3f0498408085cf750f070ae7adb242af273ae2ab01bc15982deb5a45a6b886",
+    "src/server/file_document_sandbox.cpp": "e89a27499fef0bacbfbc4b5e58e99ae36ccf81627fc9dfe2598a4b544648044d",
+    "third_party/quickjs/SOURCE.json": "4700fba616d4fbd4a9275a3b7ca7fefadc7370f7040a799c1cd52c9b3a95ad32"
+  },
+  "artifacts": {
+    "docs/evidence/serve-shell-worker-20261212/commands.mjs": "932979c7b887a814b546af816a001b7fdcb59cb62d48eee275a8821070d0ce09",
+    "docs/evidence/serve-shell-worker-20261212/observe.py": "abfbc1acde12ad3d4a1c0e5e39bc8dc4e21fdbc4f96490246178eb1a7775cac7",
+    "docs/evidence/serve-shell-worker-20261212/preparation.json": "176bb1b6fca176b8b4a518779211148e9b3bf2335b90fdf1a290fcb1021afd35",
+    "docs/evidence/serve-shell-worker-20261212/thor.json": "a27f207d87af47a05aed904925795f9190582f674cba607313ffcd5a5d6d3944",
+    "docs/evidence/serve-shell-worker-20261212/verify.py": "3a71c0b314f744d79ae3566a068ce193eec040865a10c7d63af16c49262c47a7",
+    "docs/evidence/serve-shell-worker-20261212/web-fixture.js": "a125305c2690f43239649da0c4e171a1876601d8988df1c1530d9148bab86dc4",
+    "docs/evidence/serve-shell-worker-20261212/worker.cpp": "893e8a93903da412a95a539717ddae6874b679bd378011cdb32525080ed988d3"
+  }
+}
