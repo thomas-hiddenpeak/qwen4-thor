@@ -1,0 +1,19 @@
+{
+  "level": 1,
+  "scope": "Replay the missing default readers and qualify Python strict programmatic child types on the exact existing wire.",
+  "verify": "docs/evidence/serve-program-python-sdk-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-program-python-20261212/execution-wire.json.gz": "7fc59b5ab5fa8bf1a1a359e2a06855f639d13618fbebb9ddb7d572c106fd3824",
+    "docs/evidence/serve-program-python-20261212/execution.json": "30a45749bdb2b446c9b6eb12be5b1edaabb57b870f20a75e675c5116f075a1e6",
+    "docs/evidence/serve-program-python-20261212/sdk.json": "066e26b942bed14c24af100d51c17c7d333ab7f4d34dccccf6999347be719fe7",
+    "docs/evidence/serve-program-python-20261212/read_sdk.py": "494572c4b0b9647f58a59be5d184e31a019c1cf098f0f4ce943ab480b1285ab9",
+    "docs/evidence/serve-program-python-20261212/read_sdk.mjs": "c1a22f6438c82512b14a96ecc9b8a4040c731b43b958f1b174b155b50b32ef90",
+    "tools/serve_responses/program_client.py": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-python-sdk-20261212/observe.py": "c7c49ae8f5efcdcf5d4504ffd392ea5c01f4632210a3192d4e857e2c93d9a18e",
+    "docs/evidence/serve-program-python-sdk-20261212/strict.py": "cc58575ba02b5bf0042dee223d1ccc90f2537272aab138f89b7e7fb828accc39",
+    "docs/evidence/serve-program-python-sdk-20261212/verify.py": "8eaf228dee5014a6725cc3b154e360b8eef06be55e9f4305aa341ed66280a099",
+    "docs/evidence/serve-program-python-sdk-20261212/matrix.json": "eeea26549e8ce1f57556b0adfb95700ab5227813f1ec974a2ddfc27b215f8632"
+  }
+}

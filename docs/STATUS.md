@@ -12,6 +12,8 @@ Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM �
 
 ## 当前源码进展
 
+程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)
+
 程序化 Code Interpreter 已通过主线候选的独立 L2 验收。自动和显式容器支持真实 Python 执行，按同一程序前缀续跑只提交一次文件变更；另一进程读回原响应，并在后台工作进程运行期间成功取消。两次启动共 15 个请求。 [实机与两个 SDK](evidence/serve-program-python-20261212/README.md)
 
 三组合并的工具隐私与受控联网变更已冻结。两条独立谱系均在 Thor 的主、轻容量读到真实租户文件，4 次生成覆盖 28 个请求，96 项恢复凭据反例被拒绝。阶段 CI 使用含最终四份容量回执的管理器提交，设备登记仍为 rev766。 [综合发行资格](evidence/serve-container-credential-release-20261212/README.md)

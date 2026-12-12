@@ -257,4 +257,6 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 
 ## 程序化 Code Interpreter
 
+程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)
+
 声明授权 programmatic 时，程序可以调用 `tools.code_interpreter({code})`，返回 `{logs, error}`。公共 Python 项包含标准的 `id`、`container_id`、`code`、`outputs` 和 `status`。客户端按标准 include 选项读取日志，使用原程序前缀续跑时服务端核对既有结果。Python 3.55.1 与 Node 7.47.0 对同一真实响应完成读回与回放。 [实测](evidence/serve-program-python-20261212/README.md)
