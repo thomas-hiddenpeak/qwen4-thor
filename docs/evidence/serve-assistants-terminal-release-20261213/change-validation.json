@@ -1,0 +1,35 @@
+{
+  "level": 2,
+  "scope": "Integrated Assistants candidates from the two registered role parents. Four actual capacity runs with real cancellation at output, failed request checks, same-ID reads, ownership and next-request health. The prior seven-error executor contract and six-client replay remain bound to their sources.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-assistants-terminal-release-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-assistants-terminal-release-20261213/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "93d66ce6fa46418afc7d7d92de93eaaafe6630e6c50c403f42ab82fe2c739949",
+    "docs/evidence/serve-assistant-message-terminals-20261213/release-inputs.json": "30b555d34c96d2aef0ef170177daaf343a23aba19b759f5c112d16a2e4828f37",
+    "docs/evidence/serve-assistant-client-readers-20261213/package-inputs.json": "8900b92a0f301ad831bcae5020b1388aabab5b5829a23ae5ea9a60c511e047e8",
+    "docs/evidence/serve-assistant-client-readers-20261213/matrix.json": "4ac873d3da341f7dcc41c9d25b493fdeda91083d044b8757165badf722308397",
+    "docs/evidence/serve-assistant-message-terminals-20261213/qualified-host.json": "4a9e3d014728f1470408f55be7b7d309c880f387f8c3d8a745573815cf3f8ddd",
+    "docs/evidence/serve-citations-provider-release-20261213/issued.json": "8e7553af7244d39687538cc3c348164ab9fbcb321e7836f4a4ef0e170cdb9d43",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/packages.json": "106dcee48e0387bd18b0a60044942fe63f56d9bae6daf8d12770f079a858c56e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistants-terminal-release-20261213/capacity.wire.tar.gz": "4ab05213bf49e39b2f5ed49fe0076b644b1516318b00b0eb0ce1e15dc873decb",
+    "docs/evidence/serve-assistants-terminal-release-20261213/capacity_actor.py": "d03b32c51c64bb4c1f81fbdcb61598342d3d3d9ec2d396918590fc068483cbb4",
+    "docs/evidence/serve-assistants-terminal-release-20261213/check_schema.py": "85ef9ee0e4bbc1d473db4edc029a5856794a7f167c20a6170b2c9c0b2efc359d",
+    "docs/evidence/serve-assistants-terminal-release-20261213/device.json": "db2c78d3567a50cc665bd762af579e926d36d853bfd64157d7254d11a48de978",
+    "docs/evidence/serve-assistants-terminal-release-20261213/fallback-material.json": "545089f8e89e809879fbaf6e7fb31b0b6b1c9129db7b18234aa94cc2916d9799",
+    "docs/evidence/serve-assistants-terminal-release-20261213/fallback-source.bundle": "179b799ff697550ef1ee8e3d17186cb91963f7af37db0cc3580496e805be8f39",
+    "docs/evidence/serve-assistants-terminal-release-20261213/fallback-verification.json": "cc6e3859bd506e6ed7af645f91b037571b46e26c5a782daebc1d3ffd2a7ebee0",
+    "docs/evidence/serve-assistants-terminal-release-20261213/lease.json": "7569fb9c0b3dad3e105dcb91c36dc650515bdd1b1ef698e6f9752c5568bb025c",
+    "docs/evidence/serve-assistants-terminal-release-20261213/primary-material.json": "b0e377637cdcd1b972c0b6afe3e9a9a1fae2a51903acfe5a3ae2b1fb4949dedf",
+    "docs/evidence/serve-assistants-terminal-release-20261213/primary-source.bundle": "aaee77b428314d2c512350e4d5ea71582f95cf1585ac973a42f90ada091baf0f",
+    "docs/evidence/serve-assistants-terminal-release-20261213/primary-verification.json": "380c989cabeee6e3eee3ec8598aee86803ba2d0d4ad72bdd1b05a46781298011",
+    "docs/evidence/serve-assistants-terminal-release-20261213/projection.json": "81aa3feba0e29d3b6d9eda0379ea34486c65dbde8abe724ff7234a2c5777d8ce",
+    "docs/evidence/serve-assistants-terminal-release-20261213/reader.mjs": "aa94de9f4e661cadcde5de747a9989e83b7beaf98b3d6f70148a0dd4c44bfdc1",
+    "docs/evidence/serve-assistants-terminal-release-20261213/scope.json": "f90808670b357acdec4438257d14186e506de25c7fc115f048f837f05795be4f",
+    "docs/evidence/serve-assistants-terminal-release-20261213/verify.py": "25d543d21836ba5b48b5b616fb1bff8fd5862b7b3d631a0331df4c70fb4b72df"
+  }
+}

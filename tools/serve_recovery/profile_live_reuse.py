@@ -1905,6 +1905,38 @@ INTEGRATED_RELEASES = {
             'primary': 'd1f40294db6a0fcbc6cd1814f7bcb58f93d5ec2da71900d70c3ede00641de2cc',
             'light': '8add53d761ce92de72abacb3999c26e63547ae3765135448af95d1cc1a62d80f'
         }
+    },
+    'q4t-profile-business-v208': {
+        'parent': 'q4t-profile-business-v206',
+        'format': 'q4t-assistant-terminals-fallback-v1',
+        'label': 'ACCEPT_ASSISTANT_TERMINALS_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'assistant-terminals-fallback.json',
+        'acceptance': '545089f8e89e809879fbaf6e7fb31b0b6b1c9129db7b18234aa94cc2916d9799',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '87db3a5121f9cba7f5ebd5f75e1e5d45e4f5426d5c9341a00cc81c202ecf7462',
+            'light': 'cc88051670ce0546cec54333f61629ac9f8cd05b59daae736ef9d1df21198e93'
+        },
+        'reviewed': {
+            'primary': 'e2ced0f073676886c9763e032ce2ea4d88e5cd5ac9b26031bd750176cb0ebadf',
+            'light': '098d68d8a9047396cb8463926c2c6309afb4e0f4076340dca02d82df22ba6c12'
+        }
+    },
+    'q4t-profile-business-v209': {
+        'parent': 'q4t-profile-business-v207',
+        'format': 'q4t-assistant-terminals-primary-v1',
+        'label': 'ACCEPT_ASSISTANT_TERMINALS_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'assistant-terminals-primary.json',
+        'acceptance': 'b0e377637cdcd1b972c0b6afe3e9a9a1fae2a51903acfe5a3ae2b1fb4949dedf',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': 'a82ce490cc5208f2a86c0974536f742e71ccafefbdec8c23b6578399d40f5522',
+            'light': '8de632632b30060b1e8bb1471b199f74c84a7f51dc4492dbbaa2e720c223fe8e'
+        },
+        'reviewed': {
+            'primary': '89b4995c30d19518997187be073adc10e0840ebe3d260063894fdb678c82e34c',
+            'light': '023fe2ed10e5c872b99408d2b4c7c7b66ccd4ec05f9af02ff0d6c7db816c5081'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES

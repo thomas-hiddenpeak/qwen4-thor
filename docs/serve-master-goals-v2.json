@@ -30290,7 +30290,8 @@
         "partial message, Run and failed step terminal projection",
         "Python sync/async and Node Assistant message readers"
       ],
-      "stage": "source_qualified_frozen_for_integrated_release",
+      "stage": "capacity_qualified_managed_and_issuance_pending",
+      "capacity_evidence": "evidence/serve-assistants-terminal-release-20261213/device.json",
       "registered_parent": 772,
       "native_source": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
       "native_inputs": "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
