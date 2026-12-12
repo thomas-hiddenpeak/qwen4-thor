@@ -117,11 +117,11 @@ ObjectReply Commit(ObjectStore& objects, const StateAccess& access,
 
 namespace {
 ObjectReply Create(ObjectStore& objects, const StateAccess& access,
-                   const Json& body) {
+                   const Json& body, const std::string& id,
+                   std::vector<ObjectRequest> writes = {}) {
   ChatPlanError validation;
   auto ok = ValidateContainer(body, ContainerShape::kCreate, &validation);
   if (!ok) return Invalid(ok.message(), validation.param);
-  const auto id = NewObjectId(ObjectKind::kContainer);
   if (id.empty())
     return Error(503, "object_entropy_unavailable", "No container ID");
   const auto now = std::time(nullptr);
@@ -188,7 +188,6 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   }
   std::vector<BinaryRead> pins;
   ScopeExit cleanup([&] { CloseFiles(objects, access, &pins); });
-  std::vector<ObjectRequest> writes;
   if (const auto* files = body.GetArray("file_ids")) {
     auto prepared =
         PrepareFiles(objects, access, *files, &state, &pins, &writes);
@@ -267,6 +266,36 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
 }  // namespace q4t::server::container_detail
 
 namespace q4t::server {
+ObjectReply OpenProgramShellContainer(ObjectStore& objects,
+                                      const StateAccess& access,
+                                      const io::Json& environment,
+                                      const std::string& id, int64_t expires) {
+  using namespace object_detail;
+  const auto get = [&] {
+    return HandleContainers(objects, access, "GET", "/v1/containers/" + id, "");
+  };
+  if (environment.GetString("type") == "container_reference") return get();
+  ObjectRequest marker;
+  marker.kind = ObjectKind::kToolRun;
+  marker.id = "program_workspace_" + id;
+  marker.scope = access.scope;
+  auto prior = objects.Execute(marker, access.deadline, access.cancelled);
+  if (prior.ok()) return get();  // Explicitly removed workspaces stay removed.
+  if (prior.http_status != 404) return prior;
+  marker.operation = ObjectOperation::kPut;
+  marker.expires_at = marker.mutate_before = expires;
+  marker.data = Object({{"format", String("q4t.program_workspace.v1")},
+                        {"container_id", String(id)}});
+  auto create = Object({{"name", String("responses-shell")}});
+  for (const auto* field :
+       {"file_ids", "skills", "memory_limit", "network_policy"})
+    if (const auto* value = environment.Find(field); value && !value->IsNull())
+      Set(&create, field, *value);
+  auto opened = container_detail::Create(objects, access, create, id,
+                                         {std::move(marker)});
+  return opened.code == "object_revision_conflict" ? get() : opened;
+}
+
 ObjectReply HandleContainers(ObjectStore& objects, const StateAccess& access,
                              std::string_view method, std::string_view target,
                              const std::string& body, BinaryRead* download,
@@ -303,7 +332,7 @@ ObjectReply HandleContainers(ObjectStore& objects, const StateAccess& access,
     Json input;
     auto parsed = io::ParseJson(body, &input, true, kApplicationJsonLimits);
     if (!parsed) return Invalid(parsed.message(), "body");
-    return Create(objects, access, input);
+    return Create(objects, access, input, NewObjectId(ObjectKind::kContainer));
   }
   // Known CAS conflicts have no effects. Re-read both halves so concurrent
   // access can refresh the same workspace without resurrecting expired bytes.

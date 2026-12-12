@@ -100,8 +100,7 @@ Status RequireShellRuntime(const Json* tools, const std::string& path,
     if (network && !network->IsNull() &&
         network->GetString("type") != "disabled")
       return Unresolved(error, key + ".environment");
-    if (ResponsesToolAllows(tool, "programmatic") ||
-        !detail::HostedShellAvailable())
+    if (!detail::HostedShellAvailable())
       return Unresolved(error, key + ".environment");
   }
   return {};

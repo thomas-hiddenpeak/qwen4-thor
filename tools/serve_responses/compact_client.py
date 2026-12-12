@@ -1,9 +1,12 @@
 """Typed compaction windows and compatible Responses stream events for the OpenAI Python SDK."""
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
 from openai.types import responses
 from openai.types.responses import ResponseInputMessageItem, ResponseOutputItem, ResponseUsage
+from openai.types.responses import response_output_item
 from openai.types.responses.response_output_item import McpCall
 from pydantic import Field, create_model, field_validator
 
@@ -163,8 +166,29 @@ else:
 _item_event = next(model for model in _members
                    if "response.output_item.added" in get_args(model.model_fields["type"].annotation))
 _items = get_args(_item_event.model_fields["item"].annotation)
-_retained_items = tuple(StoredMcpCall if model is McpCall else model for model in _items)
-_RetainedOutput = Annotated[Union[_retained_items], Field(discriminator="type")]
+def _program_reader():
+    # A compaction-only installation can distribute this module by itself.
+    # In a combined installation reuse the co-located, typed program reader.
+    sibling = Path(__file__).with_name("program_client.py")
+    if not sibling.is_file():
+        return responses.Response
+    if __package__:
+        from .program_client import ProgramResponse
+        return ProgramResponse
+    spec = spec_from_file_location("_q4t_program_client", sibling)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ProgramResponse
+
+
+_program = responses.Response if hasattr(response_output_item, "ProgramOutput") else _program_reader()
+_retained_items = {get_args(model.model_fields["type"].annotation)[0]: model for model in _items}
+if _program is not responses.Response:
+    _program_union = get_args(_program.model_fields["output"].annotation)[0]
+    for _model in get_args(get_args(_program_union)[0]):
+        _retained_items[get_args(_model.model_fields["type"].annotation)[0]] = _model
+_retained_items["mcp_call"] = StoredMcpCall
+_RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discriminator="type")]
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent
@@ -211,8 +235,11 @@ for _event in _members:
             _overrides = dict(output=(list[_RetainedOutput], ...),
                               prompt_cache_retention=(_field.annotation | Literal["in_memory", "in-memory"],
                                                       ... if _field.is_required() else _field.default))
+            if _program is not responses.Response:
+                _overrides["tools"] = (_program.model_fields["tools"].annotation, ...)
+                _overrides["tool_choice"] = (_program.model_fields["tool_choice"].annotation, ...)
             if not hasattr(responses, "NamespaceTool"):
-                _tool = get_args(_response.model_fields["tools"].annotation)[0]
+                _tool = get_args(_program.model_fields["tools"].annotation)[0]
                 _retained_tool = Annotated[RetainedNamespaceTool | _tool, Field(discriminator="type")]
                 _overrides["tools"] = (list[_retained_tool], ...)
             _retained_responses[_response] = create_model(_response.__name__, __base__=_response, **_overrides)

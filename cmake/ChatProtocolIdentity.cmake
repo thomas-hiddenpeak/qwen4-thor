@@ -194,6 +194,7 @@ set(protocol_inputs
   src/server/native_python.h
   src/server/workspace_python.py
   src/server/native_shell.h
+  src/server/program_shell.h
   src/server/native_shell.cpp
   src/server/workspace_shell.js
   cmake/workspace_shell.h.in
@@ -857,6 +858,7 @@ set(protocol_inputs
   src/server/responses_python.cpp
   src/server/responses_python_execution.cpp
   src/server/responses_shell_execution.cpp
+  src/server/program_shell.cpp
   src/server/container_skills.cpp
   src/server/assistant_threads.cpp
   src/server/assistant_run_settings.cpp

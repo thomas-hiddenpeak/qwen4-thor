@@ -1,0 +1,32 @@
+{
+  "initial": {
+    "acquired": {
+      "utc": "2026-12-12T03:50:00.318756+00:00",
+      "monotonic": 5237482.83563449,
+      "pid": 4070489,
+      "event": "lease_acquired"
+    },
+    "finished": {
+      "utc": "2026-12-12T03:52:27.110700+00:00",
+      "monotonic": 5237629.627577312,
+      "pid": 4070489
+    },
+    "runtime_http_bodies": 18,
+    "seconds": 146.8
+  },
+  "reopen": {
+    "acquired": {
+      "utc": "2026-12-12T03:57:23.333324+00:00",
+      "monotonic": 5237925.850202971,
+      "pid": 4072406,
+      "event": "lease_acquired"
+    },
+    "finished": {
+      "utc": "2026-12-12T03:57:59.118765+00:00",
+      "monotonic": 5237961.635642192,
+      "pid": 4072406
+    },
+    "runtime_http_bodies": 5,
+    "seconds": 35.8
+  }
+}

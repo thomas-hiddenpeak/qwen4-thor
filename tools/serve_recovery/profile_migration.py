@@ -461,13 +461,18 @@ def semantic_capabilities(value):
             declared = responses.get('shell')
             if 'shell_call_output' in items or (type(declared) is dict and 'hosted' in declared):
                 ledger.require('shell_call_output' in items and
-                               package.same_json(declared, package.SHELL_CAPABILITY),
+                               package.qualified_shell_capability(declared),
                                'invalid hosted shell capability')
                 # Preserve the issued local-only semantic digest. The qualified
                 # expansion adds an independent hosted operation; exact recovery
                 # still requires both environments on the fallback.
                 responses['shell'] = dict(expected, hosted=responses['shell']['hosted'],
                     hosted_environments={'container_auto': True, 'container_reference': True})
+                if declared['hosted']['allowed_callers'] == ['direct', 'programmatic']:
+                    # Keep the earlier semantic fingerprint. The new grant must
+                    # be present on both sides of automatic recovery.
+                    responses['shell']['hosted'] = dict(declared['hosted'],
+                        allowed_callers=['direct'], programmatic=True)
             else:
                 ledger.require(package.same_json(responses.get('shell'), expected),
                                'invalid client shell capability')

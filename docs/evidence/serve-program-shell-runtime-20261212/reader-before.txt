@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-program-shell-runtime-20261212/device.py", line 15, in <module>
+    driver.main()
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-responses-audio-20261212/device.py", line 141, in main
+    report['business']=run(front,tls['certificate'],keys,read(args.sdks),out)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-program-shell-runtime-20261212/acceptance.py", line 191, in run
+    if proc.returncode:raise RuntimeError(label+': '+proc.stderr[-1500:].replace(keys['alpha'],'<key>'))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: python-2.8.1: Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-hosted-shell-output-20261212/reader.py", line 25, in <module>
+    identity = item.response.id
+               ^^^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'id'

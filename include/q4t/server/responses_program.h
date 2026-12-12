@@ -65,7 +65,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const io::Json& history,
                                   const StateAccess& access,
                                   std::vector<ResponsesProgramState>* programs,
                                   ResponsesMcpState* mcp = nullptr,
-                                  std::string_view application_owner = {});
+                                  std::string_view application_owner = {},
+                                  ObjectStore* objects = nullptr);
 // Replays only local computation. Emits only NEW client dispatches or the
 // terminal result; previously returned calls never become external work again.
 ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,

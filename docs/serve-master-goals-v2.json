@@ -3632,7 +3632,7 @@
         "delivery_pending": false,
         "authority_cpu_passed": 19,
         "authority_evidence": "docs/evidence/serve-programmatic-authority-cpu-20261113",
-        "next": "Native MCP and all remaining master tasks",
+        "next": "rev764 是已登记部署。下一综合发行冻结音频、离线直接与程序化 shell、可选资产和客户端。设备切换依赖一次阶段 CI 及双包资格。受控联网、12 个资源受限方法、维护窗口、听感和长稳继续保留。",
         "default_capability_delivered": true,
         "integration_evidence": "docs/evidence/serve-programmatic-integration-cpu-20261113",
         "integration_cpu_passed": 54,
@@ -22154,7 +22154,7 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Qualify offline programmatic hosted shell dispatch, persisted result ownership and resume",
+  "next_task": "Freeze the joint Responses audio and offline shell release candidate, verify primary/fallback inputs in parallel",
   "next": "rev764 继续用于部署。真实音频、直接托管 shell、可选资产封包及缺件恢复已具备源码和定向证据。接下来验证程序化托管调用的所有权、续跑和取消。正式双包与设备切换集中在综合发行。",
   "mcp_audio_result_20261211": {
     "tasks": [
@@ -29327,22 +29327,15 @@
       "declared_standard_events": 59
     },
     "bounded_next": {
-      "scope": "Offline programmatic hosted shell in Responses, including authenticated result ownership and resume",
-      "levels": [
-        "L1 declaration, program origin and result replay",
-        "L2 real tenant container, tool consumption, cancellation and exactly-once file commits"
-      ],
+      "scope": "Integrated release preparation for native Responses audio and offline shell with direct/programmatic callers",
+      "level": "L3 only at the combined milestone",
       "depends_on": [
-        "qualified offline direct shell and atomic workspace commits",
-        "existing program fingerprint, child identity, result validation and causal replay"
+        "merged candidate identities",
+        "independent fallback source and packaged assets",
+        "full phase CI and both package qualifications before registration"
       ],
-      "estimated_workdays_including_targeted_validation": [
-        1,
-        2
-      ],
+      "estimate": "1–2 hours to freeze; 0.5–1 working day to qualify and issue after inputs are available",
       "blocks_normal_development": false,
-      "preflight_evidence": "evidence/serve-program-shell-baseline-20261212/change-validation.json",
-      "production_status": "pending",
       "registered_revision": 764
     },
     "hosted_shell_input_count": {
@@ -29413,6 +29406,28 @@
       "pending": [
         "independent_primary_and_fallback_stage_issuance",
         "programmatic_hosted_execution",
+        "controlled_network_execution"
+      ]
+    },
+    "programmatic_hosted_shell": {
+      "scope": "Offline programmatic hosted shell in Responses, including authenticated result ownership and resume",
+      "state": "source_and_targeted_L2_verified",
+      "registered_revision": 764,
+      "registered_with_feature": false,
+      "levels": [
+        "L1 protocol and reader",
+        "L2 retained state, cancellation and process reopen"
+      ],
+      "preflight": "evidence/serve-program-shell-baseline-20261212/change-validation.json",
+      "evidence": "evidence/serve-program-shell-runtime-20261212/change-validation.json",
+      "cpu_cases_per_layout": 17,
+      "device_starts": 2,
+      "reopen_generations": 0,
+      "readers": 6,
+      "standard_events_observed": 55,
+      "standard_events_declared": 59,
+      "pending": [
+        "integrated_primary_and_fallback_issuance",
         "controlled_network_execution"
       ]
     }

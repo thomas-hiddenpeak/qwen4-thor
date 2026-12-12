@@ -180,7 +180,8 @@ ObjectReply WriteDelta(ObjectStore& objects, const StateAccess& access,
 template <class Run>
 ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
                              std::string_view container, bool offline_shell,
-                             Run execute) {
+                             Run execute,
+                             const ObjectRequest* claim = nullptr) {
   std::vector<FilePackageEntry> skills;
   auto opened = ReadContainerSkillFiles(objects, access, container, &skills);
   if (!opened.ok()) return opened;
@@ -254,6 +255,12 @@ ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
         String(snapshot.manifests.at(entry.GetString("id"))));
     generated.array.push_back(std::move(copy));
   }
+  if (claim) {
+    ObjectRequest completed = *claim;
+    Set(&completed.data, "state", String("completed"));
+    Set(&completed.data, "output", *run.value.GetArray("output"));
+    writes.push_back(std::move(completed));
+  }
   auto committed = container_detail::Commit(objects, access, std::move(state),
                                             std::move(writes));
   for (auto& stage : stages) {
@@ -293,18 +300,21 @@ ObjectReply ExecuteContainerShell(
     const Json& commands, size_t output_characters,
     const std::function<bool(const Json&)>& progress,
     const std::function<bool(size_t, const Json&)>& delta,
-    std::optional<size_t> per_command, std::optional<size_t> timeout_ms) {
+    std::optional<size_t> per_command, std::optional<size_t> timeout_ms,
+    const ObjectRequest* program_claim) {
   if (output_characters > 65536)
     return Error(400, "shell_action_invalid", "Shell output exceeds capacity");
   return ExecuteWorkspace(
-      objects, access, container, true, [&](Json files, const auto& owner) {
+      objects, access, container, true,
+      [&](Json files, const auto& owner) {
         auto request = Object({{"commands", commands},
                                {"output_characters", Number(output_characters)},
                                {"files", std::move(files)}});
         if (per_command) Set(&request, "per_command", Number(*per_command));
         if (timeout_ms) Set(&request, "timeout_ms", Number(*timeout_ms));
         return ExecuteShellWorker(request, owner, progress, delta);
-      });
+      },
+      program_claim);
 }
 
 std::string AssistantOutputFileId(const std::string& message,

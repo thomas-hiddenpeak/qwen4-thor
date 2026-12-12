@@ -8,6 +8,7 @@
 #include <unordered_set>
 
 #include "object_protocol.h"
+#include "program_shell.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
@@ -163,7 +164,8 @@ Json Child(const Json& program, const Json& tool, const Json& call,
                    {"call_id", String(call_id)},
                    {"status", String("completed")},
                    {"action", std::move(action)},
-                   {"environment", Object({{"type", String("local")}})},
+                   {"environment",
+                    ProgramShellEnvironment(program, *tool.Find("definition"))},
                    {"caller", Caller(program)}});
   }
   if (tool.GetString("type") == "apply_patch") {
@@ -320,10 +322,18 @@ ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
     const auto type = tool.GetString("type");
     if ((type == "apply_patch" || type == "shell") &&
         ResponsesToolAllows(tool, "programmatic")) {
-      if (type == "shell" &&
-          (!tool.Find("environment") ||
-           tool.Find("environment")->GetString("type") != "local"))
-        return Status::Fail("Program requires a local client shell");
+      if (type == "shell" && IsHostedProgramShell(tool)) {
+        const auto* env = tool.Find("environment");
+        if (env && !env->IsNull()) {
+          auto valid =
+              ValidateHostedShellEnvironment(*env, &error, "tools.environment");
+          if (!valid) return valid;
+          const auto* network = env->Find("network_policy");
+          if (network && !network->IsNull() &&
+              network->GetString("type") != "disabled")
+            return Status::Fail("Program shell requires an offline container");
+        }
+      }
       tools.array.push_back(Object(
           {{"key",
             String(type == "shell" ? kShellToolName : kApplyPatchToolName)},
@@ -427,7 +437,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                                   const StateAccess& access,
                                   std::vector<ResponsesProgramState>* programs,
                                   ResponsesMcpState* mcp,
-                                  std::string_view application_owner) {
+                                  std::string_view application_owner,
+                                  ObjectStore* objects) {
   if (!programs || !history.IsArray() || history.array.size() > 4096 ||
       OutputJson(history).size() > kHistoryBytes)
     return Invalid("Program history exceeds working set");
@@ -437,12 +448,46 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
   std::unordered_set<std::string> returned;
   std::unordered_map<std::string, Json> mcp_owned, mcp_public;
   std::unordered_map<std::string, std::vector<int64_t>> positions;
+  std::unordered_map<std::string, Json> shell_records;
+  const auto merge_positions =
+      [&](const std::string& parent,
+          const std::vector<Json>& batch) -> ObjectReply {
+    auto& merged = positions[parent];
+    if (batch.size() > kCalls) return Invalid("Program batch too large");
+    for (size_t j = 0; j < batch.size(); ++j) {
+      if (!IsInputInteger(batch[j]) || batch[j].AsInt() < 0 ||
+          batch[j].AsInt() > static_cast<int64_t>(j))
+        return Invalid("Invalid Program causal position");
+      if (j < merged.size() && merged[j] != batch[j].AsInt())
+        return Invalid("Program batches changed causal history");
+      if (j == merged.size()) merged.push_back(batch[j].AsInt());
+    }
+    return {};
+  };
   // MCP completes its item in place. The flat SDK history therefore cannot
   // tell whether a later client call was emitted before that result arrived.
   // Recover the original VM causal positions from the sealed dispatch batch,
   // never from user metadata or the current number of flattened results.
   for (const auto& item : history.array) {
     const auto type = item.GetString("type");
+    const auto* caller = item.Find("caller");
+    const auto* env = item.Find("environment");
+    if (type == "shell_call" && caller &&
+        caller->GetString("type") == "program" && env &&
+        env->GetString("type") != "local") {
+      if (!objects) return Invalid("Hosted shell requires its authority store");
+      auto owned =
+          ReadProgramShell(*objects, access, item.GetString("call_id"));
+      if (!owned.ok()) return owned;
+      const auto& data = *owned.value.Find("data");
+      const auto& intent = *data.Find("intent");
+      auto joined = merge_positions(
+          intent.Find("call")->Find("caller")->GetString("caller_id"),
+          intent.GetArray("positions")->array);
+      if (!joined.ok()) return joined;
+      shell_records.emplace(item.GetString("call_id"), data);
+      continue;
+    }
     if (type != "mcp_call" && type != "mcp_approval_request") continue;
     if (!mcp)
       return Invalid("MCP program history requires its authority store");
@@ -457,17 +502,9 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
     if (owned.value.GetString("caller") != "programmatic" ||
         !origin->GetArray("positions"))
       return Invalid("Invalid sealed MCP program origin");
-    auto& merged = positions[origin->GetString("call_id")];
-    const auto& batch = origin->GetArray("positions")->array;
-    if (batch.size() > kCalls) return Invalid("MCP program batch too large");
-    for (size_t j = 0; j < batch.size(); ++j) {
-      if (!IsInputInteger(batch[j]) || batch[j].AsInt() < 0 ||
-          batch[j].AsInt() > static_cast<int64_t>(j))
-        return Invalid("Invalid MCP program causal position");
-      if (j < merged.size() && merged[j] != batch[j].AsInt())
-        return Invalid("MCP program batches changed causal history");
-      if (j == merged.size()) merged.push_back(batch[j].AsInt());
-    }
+    auto joined = merge_positions(origin->GetString("call_id"),
+                                  origin->GetArray("positions")->array);
+    if (!joined.ok()) return joined;
     mcp_owned.insert_or_assign(item.GetString("id"), std::move(owned.value));
     mcp_public.insert_or_assign(item.GetString("id"),
                                 std::move(authenticated.value));
@@ -602,6 +639,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
               state.calls.size())
         return Invalid("Program output precedes outstanding tool results",
                        path);
+      auto owned = BindProgramShellAnswer(objects, access, state, item, false);
+      if (!owned.ok()) return owned;
       state.terminal = item;
       continue;
     }
@@ -673,6 +712,15 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                (field.first == "async" && field.second.IsBool() &&
                 !field.second.boolean);
       });
+      if (shell && IsHostedProgramShell(*tool->Find("definition"))) {
+        auto record = shell_records.find(item.GetString("call_id"));
+        if (record == shell_records.end())
+          return Invalid("Missing owned shell call", path);
+        const auto& intent = *record->second.Find("intent");
+        if (intent.GetString("program_id") != state.program.GetString("id") ||
+            !Same(*intent.Find("call"), canonical))
+          return Invalid("Shell call differs from its program receipt", path);
+      }
       const auto context = ResultContext(state, call);
       if (!context) return Invalid("Invalid program result position", path);
       const bool matches =
@@ -707,6 +755,27 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
             item.GetString(field) != call.GetString(field))
           return Invalid("Program result identity changed", path);
       const auto* output_value = item.Find("output");
+      if (shell && call.Find("environment")->GetString("type") != "local") {
+        const auto& data = shell_records.at(call.GetString("call_id"));
+        if (data.GetString("state") != "completed" || status != "completed")
+          return Invalid("Hosted shell has no committed result", path);
+        auto expected = ProgramShellOutput(call, *data.GetArray("output"));
+        auto actual = item;
+        // SDK input permits an omitted result ID, status and nullable budget.
+        for (const auto* field : {"id", "status", "max_output_length"})
+          if (!actual.Has(field)) Set(&actual, field, *expected.Find(field));
+        std::erase_if(actual.object,
+                      [](const auto& f) { return f.first == "created_by"; });
+        if (!Same(expected, actual))
+          return Invalid("Shell result differs from the committed output",
+                         path);
+        AddResult(
+            &state, index,
+            Object({{"status", String("completed")},
+                    {"max_output_length", *expected.Find("max_output_length")},
+                    {"output", *expected.Find("output")}}));
+        continue;
+      }
       if (patch || shell) {
         auto outcome = Object({{"status", String(status)}});
         if (shell && item.Has("max_output_length"))
@@ -771,8 +840,15 @@ ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
     const auto* tool = FindTool(program.tools, calls.array[i].GetString("key"));
     const auto context = ResultContext(program, calls.array[i]);
     if (!context) return Invalid("Invalid program result position");
-    result.array.push_back(
-        Child(program.program, *tool, calls.array[i], i, *context, &positions));
+    auto child =
+        Child(program.program, *tool, calls.array[i], i, *context, &positions);
+    if (tool->GetString("type") == "shell" &&
+        IsHostedProgramShell(*tool->Find("definition")))
+      child = Object({{"type", String(kProgramShellIntent)},
+                      {"program_id", *program.program.Find("id")},
+                      {"call", std::move(child)},
+                      {"positions", positions}});
+    result.array.push_back(std::move(child));
   }
   if (executed.value.GetString("status") != "suspended") {
     std::string output;

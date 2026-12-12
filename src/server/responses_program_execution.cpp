@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "object_protocol.h"
+#include "program_shell.h"
 #include "q4t/server/request_json.h"
 
 namespace q4t::server {
@@ -113,6 +114,11 @@ ObjectReply ResponsesExecution::RunPrograms(
     auto status = candidate.AppendProgramItems(emitted, &wire);
     if (!status)
       return Error(503, "response_storage_exhausted", status.message());
+    for (const auto& item : emitted.array) {
+      auto receipt =
+          BindProgramShellAnswer(&objects_, access_, program, item, true);
+      if (!receipt.ok()) return receipt;
+    }
     output_ = std::move(candidate);
     plan_.tool_contracts = std::move(contracts);
     status = RecordOutput({}, &wire);
@@ -130,9 +136,9 @@ ObjectReply ResponsesExecution::RunPrograms(
     for (const auto& item : output_.Snapshot().GetArray("output")->array)
       history.array.push_back(item);
     std::vector<ResponsesProgramState> opened;
-    auto result =
-        OpenResponsesPrograms(cipher_, history, cipher_config_, access_,
-                              &opened, mcp_state_.get(), ProgramOwner());
+    auto result = OpenResponsesPrograms(cipher_, history, cipher_config_,
+                                        access_, &opened, mcp_state_.get(),
+                                        ProgramOwner(), &objects_);
     if (!result.ok()) return result;
     const auto found =
         std::find_if(opened.begin(), opened.end(), [&](const auto& value) {
@@ -191,12 +197,42 @@ ObjectReply ResponsesExecution::RunPrograms(
       const bool finished = terminal != emitted.array.end();
       const auto before =
           program.worker_input.GetArray("results")->array.size();
+      // A history can end at a native child, including after an interrupted
+      // subscription. The VM has just validated its call prefix. Only the
+      // original durable dispatch may supply or recover that child's result.
+      bool recovered = false;
+      if (!aborted) {
+        const auto& received = program.worker_input.GetArray("results")->array;
+        for (size_t i = 0; i < program.calls.size(); ++i) {
+          const auto& prior = program.calls[i];
+          const auto* environment = prior.Find("environment");
+          if (prior.GetString("type") != "shell_call" || !environment ||
+              environment->GetString("type") == "local" ||
+              std::ranges::any_of(received, [&](const auto& row) {
+                return row.GetInt("index", -1) == static_cast<int64_t>(i);
+              }))
+            continue;
+          auto owned =
+              ReadProgramShell(objects_, access_, prior.GetString("call_id"));
+          if (!owned.ok()) return owned;
+          const auto& intent = *owned.value.Find("data")->Find("intent");
+          result = ExecuteProgramShell(program, intent, false, publish);
+          if (!result.ok()) return result;
+          recovered = true;
+        }
+      }
+      if (recovered) {
+        result = reopen(program.program.GetString("call_id"), &program);
+        if (!result.ok()) return result;
+        continue;
+      }
       if (fresh) emitted.array.insert(emitted.array.begin(), program.program);
       // Prepare each complete public batch before publishing any of it. A
       // pure program producing invalid media must not leak its code/item.
       auto public_items = Array();
       for (const auto& item : emitted.array) {
-        if (item.GetString("type") == kResponsesProgramMcpIntent) {
+        const auto type = item.GetString("type");
+        if (type == kResponsesProgramMcpIntent || type == kProgramShellIntent) {
           // An aborted VM cannot authorize new external side effects.
           if (aborted) continue;
           if (!public_items.array.empty()) {
@@ -204,7 +240,9 @@ ObjectReply ResponsesExecution::RunPrograms(
             if (!result.ok()) return result;
             public_items = Array();
           }
-          result = ExecuteProgramMcp(program, item, publish);
+          result = type == kProgramShellIntent
+                       ? ExecuteProgramShell(program, item, true, publish)
+                       : ExecuteProgramMcp(program, item, publish);
           if (!result.ok()) return result;
         } else {
           public_items.array.push_back(item);
@@ -257,9 +295,9 @@ ObjectReply ResponsesExecution::RunPrograms(
         &mcp_bindings_, ProgramOwner());
     if (!result.ok()) return result;
     std::vector<ResponsesProgramState> opened;
-    result =
-        OpenResponsesPrograms(cipher_, Array({item}), cipher_config_, access_,
-                              &opened, mcp_state_.get(), ProgramOwner());
+    result = OpenResponsesPrograms(cipher_, Array({item}), cipher_config_,
+                                   access_, &opened, mcp_state_.get(),
+                                   ProgramOwner(), &objects_);
     if (!result.ok()) return result;
     result = execute(opened.front(), true);
     if (!result.ok()) return result;
