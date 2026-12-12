@@ -1,0 +1,34 @@
+{
+  "level": 2,
+  "scope": "Local Assistants protocol projection using an actual file-search record, reopened Thor storage, native HTTP stream and six SDKs.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-assistant-search-citations-20261213/host.json"
+  },
+  "verify": "docs/evidence/serve-assistant-search-citations-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-file-search-business-20261112/hidden.sdk.json": "20f8397ace17e51202594c04d1fff727e516d6a38e17e9ec9c647c1632d769ce",
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_run_http.cpp": "70ebaa43f1c3ebb06a9b61d408474e5f186023e31bf72908e873c8f1db017f2d",
+    "src/server/assistant_run_stream.cpp": "2d7f5e4c0a71cb2514217e19340eb1b1d3cb4de65b0231e1476c482bac7657f4",
+    "src/server/assistant_run_view.cpp": "15f2bc3206d5277176e4317dd5e9ed9fc5993f07fb96943afc2e158ab250b224",
+    "src/server/assistant_runs_internal.h": "c185bbef547aaa0d4ae60c361f32dca2cc3d7ce051d406d750dcdc8e69a6fc2c",
+    "src/server/assistant_threads.cpp": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+    "src/server/assistant_threads_internal.h": "8de58c46af815916fc0a087fbc3508fbb8232c37b7b3162dba5001f6babffab4",
+    "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
+    "src/server/contracts/openai_assistant_types_v1.json": "265a9ff4cecaef4b8e81e862a202877ba83b947fe094abd79561e4191edd8fcc",
+    "src/server/responses_file_citations.cpp": "530ee3d39c8edd80cdb3df83331a7d07212c5912ead1cf3052422189ca31ffed",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "tests/server_prompt_registry_test.cpp": "cb462f87fd3cccde73c05525bec64aaa3aaaa965920f6a884057aa7fbf45b3de",
+    "tests/server_responses_output_test.cpp": "bb049e28b7e83d2b683ba916d20ecd6f592fb08ec0ad837616c504bc4d223142"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistant-search-citations-20261213/clients.json": "33bb212707bed9666b597d11747f63924d0d8bc32d4bd2924576ed4b643ddcbc",
+    "docs/evidence/serve-assistant-search-citations-20261213/contracts.txt": "3d4c03f7b75f72e765a63b4d240079fba76a61ed0701eb0211a0febac5cb2af7",
+    "docs/evidence/serve-assistant-search-citations-20261213/host.json": "3c4b273280985256260d330a5581961802079c9bbef424cb47606ecd513cd80a",
+    "docs/evidence/serve-assistant-search-citations-20261213/read_sdk.mjs": "193d27360b3652893f5931777bd5836a92e3304ae9a67cdf5553650ad4bd1b57",
+    "docs/evidence/serve-assistant-search-citations-20261213/read_sdk.py": "4151560deed608eb2baf0236d3dfda5764d8b47c359501e0e59d3a8a5411f9d6",
+    "docs/evidence/serve-assistant-search-citations-20261213/verify.py": "dab62e792b788a1c8fdb9ec19cade3b00f8475d424a0ed9071dd95786a117cf3",
+    "docs/evidence/serve-assistant-search-citations-20261213/wire.json.gz": "db11710cc420c759425917a907bbb09563e04d24f637beb0d5f80959bba59a69"
+  }
+}

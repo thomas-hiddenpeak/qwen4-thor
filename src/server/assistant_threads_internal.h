@@ -31,5 +31,7 @@ ObjectReply PageAssistantRows(const io::Json& rows, const io::Json& page,
                               bool allow_empty_page = false);
 ObjectReply PageRowsByCursor(const io::Json& rows, const io::Json& page,
                              std::size_t limit);
+// Resolve the native file-search marker in fresh or previously saved content.
+void ResolveFileCitationRanges(io::Json& content);
 ObjectReply ListMessages(const io::Json& messages, std::string_view query);
 }  // namespace q4t::server::assistant_detail

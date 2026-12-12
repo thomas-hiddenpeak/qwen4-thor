@@ -10861,7 +10861,8 @@
         "downloaded_bytes": 85,
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
-      }
+      },
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
     },
     {
       "id": "A12",
@@ -13765,7 +13766,8 @@
         "downloaded_bytes": 85,
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
-      }
+      },
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
     },
     {
       "id": "N01",
@@ -18571,7 +18573,8 @@
         "downloaded_bytes": 85,
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
-      }
+      },
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
     },
     {
       "id": "Q02",
@@ -29744,7 +29747,13 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [],
+    "conditional_deployment_blockers": [
+      {
+        "condition": "Prebuilt Assistants clients require a file_search start callback, streamed citation or exact file citation span.",
+        "until": "An applicable integrated release includes the verified Assistants projection and materialized-history reader.",
+        "scope": "evidence/serve-assistant-search-citations-20261213/README.md"
+      }
+    ],
     "programmatic_code_interpreter": {
       "state": "registered_and_qualified_on_both_roles",
       "scope": "Automatic and named Python containers called by a sealed Responses program",
@@ -29990,6 +29999,21 @@
       ],
       "estimate": "Half an engineering day after the provider inputs are available.",
       "blocks_registered_text_deployment": false
+    },
+    "assistant_search_citations": {
+      "state": "source_verified_awaiting_applicable_integrated_release",
+      "tasks": [
+        "A11",
+        "A12",
+        "Q01"
+      ],
+      "original_responses_events": 81,
+      "assistant_events": 82,
+      "clients": 6,
+      "thor_native_contracts": 7,
+      "added_model_starts": 0,
+      "publication_at_test": 770,
+      "evidence": "evidence/serve-assistant-search-citations-20261213/README.md"
     }
   }
 }

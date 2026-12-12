@@ -72,6 +72,7 @@ Json PublicMessage(const Json& item, const Json& run, int64_t created,
                             {"annotations", std::move(annotations)}})}}));
     }
   }
+  ResolveFileCitationRanges(content);
   const auto status = item.GetString("status", "in_progress");
   const bool done = status == "completed", partial = status == "incomplete";
   return Object(

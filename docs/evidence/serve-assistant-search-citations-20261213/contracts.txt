@@ -1,0 +1,15 @@
+Baseline
+  CHECK failed: refs[0].GetString("text") == "[file:a]" && refs[0].GetInt("start_index") == 11 && refs[0].GetInt("end_index") == 19 (line 4950)
+[FAIL] assistant_thread_recovers_only_exact_file_search_citation_ranges
+  CHECK failed: searches == 1 && matched == 1 && ref.GetString("text") == marker && ref.Find("file_citation")->GetString("file_id") == file_id (line 5100)
+[FAIL] assistant_run_projects_recorded_search_citation_in_message_and_stream
+2 tests, 0 passed, 2 failed, 0 skipped
+Candidate
+[PASS] assistant_thread_recovers_only_exact_file_search_citation_ranges
+[PASS] assistant_run_projects_recorded_search_citation_in_message_and_stream
+[PASS] assistant_run_queues_thread_atomically_and_projects_real_tool_state
+[PASS] assistant_run_prompt_budget_survives_queue_reopen_and_counts_only_work_done
+[PASS] responses_file_citations_bind_actual_prior_source_and_unicode_position
+[PASS] responses_file_citations_do_not_invent_sources_or_retroactive_evidence
+[PASS] responses_file_citations_preserve_repeated_occurrences_and_event_order
+7 tests, 7 passed, 0 failed, 0 skipped

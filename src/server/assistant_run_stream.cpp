@@ -78,6 +78,11 @@ class RunStream {
         return Send("thread.message.created", initial) &&
                Send("thread.message.in_progress", initial);
       }
+      if (item->GetString("type") == "file_search_call")
+        return ToolDelta(*step, Object({{"index", Number(0)},
+                                        {"id", *item->Find("id")},
+                                        {"type", String("file_search")},
+                                        {"file_search", Object()}}));
       if (item->GetString("type") == "code_interpreter_call")
         return ToolDelta(
             *step,
@@ -121,11 +126,20 @@ class RunStream {
       const auto* text = parts->array[part_index].Find("text");
       const auto* refs = text ? text->GetArray("annotations") : nullptr;
       const auto* source = event.Find("annotation");
-      if (!source || source->GetString("type") != "container_file_citation")
+      if (!source) return true;
+      const auto kind = source->GetString("type");
+      if (kind != "container_file_citation" && kind != "file_citation")
         return true;
       if (!refs) return false;
       const auto found =
           std::ranges::find_if(refs->array, [&](const Json& ref) {
+            if (kind == "file_citation") {
+              const auto* file = ref.Find("file_citation");
+              return file &&
+                     file->GetString("file_id") ==
+                         source->GetString("file_id") &&
+                     ref.GetInt("end_index") == source->GetInt("index");
+            }
             return ref.GetString("type") == "file_path" &&
                    ref.GetInt("start_index") == source->GetInt("start_index");
           });

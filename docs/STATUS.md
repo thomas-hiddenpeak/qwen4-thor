@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 文件检索已补齐工具开始与引用增量。主线源码从实际项目资料回包重建的 82 个事件可由六版 SDK 读取；旧消息也可恢复与文件 ID 匹配的 Unicode 引用区间。两项旧版失败已复现，修复后七项定向合同通过。此项等待下次适用综合发行，设备仍登记 rev770。 [实测与 Python 回调行为](evidence/serve-assistant-search-citations-20261213/README.md)
+
 rev770 主包已验证程序化 Python 生成文件的完整下载路径。客户从严格 JSON 答案和按 ID 重放的 39 帧中取得同一引用，下载的 85 字节与真实发行记录逐字节相等，其他租户得到 404。此次 L2 使用 1 次启动和 8 个请求，设备登记保持 rev770。 [实机结果](evidence/serve-program-file-citation-20261213/README.md)
 
 综合发行首轮阶段 CI 有一项对话历史合同失败。Thor 已单独复现。显式 Python 调用省略日志时需要按租户查回历史，原测试只预期 shell 查询。修正预期并新增完整输入、所有者、其他租户和身份冲突检查，六项 CPU 合同通过。原始失败已保留。设备已在修正提交的阶段 CI 通过后登记 rev770。 [失败与修正](evidence/serve-conversation-python-projection-20261212/README.md)

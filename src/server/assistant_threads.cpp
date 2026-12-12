@@ -37,12 +37,16 @@ ObjectReply ReadThread(const Json& record, Json* data) {
       record.GetString("id") != thread->GetString("id") ||
       !ValidateAssistant(*thread, AssistantShape::kThreadResource, &error))
     return Corrupt();
-  for (const auto& message : messages->array) {
+  auto loaded = *value;
+  for (auto& message : Field(loaded, "messages").array) {
     if (message.GetString("thread_id") != thread->GetString("id") ||
         !ValidateAssistant(message, AssistantShape::kMessageResource, &error))
       return Corrupt();
+    if (message.GetString("role") == "assistant" &&
+        !message.GetString("run_id").empty())
+      ResolveFileCitationRanges(Field(message, "content"));
   }
-  *data = *value;
+  *data = std::move(loaded);
   return {};
 }
 
