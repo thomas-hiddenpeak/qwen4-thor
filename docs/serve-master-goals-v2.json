@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
@@ -2689,6 +2690,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
@@ -9522,6 +9524,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
@@ -15252,6 +15255,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-chat-sse-framing-20261208/host-maintenance.json",
@@ -15363,10 +15367,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 764,
-        "receipt": "evidence/serve-chat-uploads-release-20261212/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "cf6a19b0ae393dfdc0d3d358dbbb7a46cb4db9ae3652a9654ca73b2447b452a2",
+        "revision": 766,
+        "receipt": "evidence/serve-audio-shell-release-20261212/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "1a424b653a724d92c4754aec4e5fd6068b2d679b195a77d33f74c895938f8388",
         "model_starts": 0,
         "executed": false
       },
@@ -16338,6 +16342,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
@@ -18411,13 +18416,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev764_delivered_remaining_deliveries",
+      "state": "rev766_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
@@ -18563,13 +18569,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 764,
+        "revision": 766,
         "state": "STOPPED",
-        "primary_manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
-        "fallback_manifest_sha256": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
-        "binary_sha256": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+        "primary_manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+        "fallback_manifest_sha256": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+        "binary_sha256": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-uploads-release-20261212/issued.json"
+        "evidence": "evidence/serve-audio-shell-release-20261212/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21178,6 +21184,15 @@
         "binary_sha256": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-video-software-codecs-20261211/issued.json"
+      },
+      "release_revision_764": {
+        "revision": 764,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+        "fallback_manifest_sha256": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+        "binary_sha256": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-uploads-release-20261212/issued.json"
       }
     },
     {
@@ -21190,6 +21205,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
@@ -21386,27 +21402,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "5f2414317ada64f51ae74e31407862617c542302a83db2f108d5af75df8d7ab0",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "dbd9949aaadebb023056565d800696591f62e5af75c6bccf700e8bad2372034f",
-        "checked_at": "2026-12-11T22:33:35.855182+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "41ee5307519a1ef32efaeb032a0ad75fe301cac53c689721a98feaaca0f4f5ef",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "cea5783cf63fced50477167132d8a5fee4b19bb78b6c596a75eeda5771d961de",
+        "checked_at": "2026-12-12T04:51:02.483112+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 764,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source",
+        "revision": 766,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
-          "manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/paired/primary/bundle",
+          "manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4"
         },
-        "source_commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
-        "handoff_sha256": "5acd587b53a3418efa2d495c68ca85927f42fea1c62b524fe0ee6814ead48427",
-        "source_files": 756,
+        "source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+        "handoff_sha256": "51baa25c0121da6eecfedeef882011ec7e6db9d711c463ede266615ee8dcba31",
+        "source_files": 757,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 35158671360
+          "observed_free_bytes": 30507966464
         }
       },
       "video_affine_detail_20261117": {
@@ -21815,9 +21831,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 764,
-        "receipt": "evidence/serve-chat-uploads-release-20261212/issued.json",
-        "plan_sha256": "5f2414317ada64f51ae74e31407862617c542302a83db2f108d5af75df8d7ab0",
+        "revision": 766,
+        "receipt": "evidence/serve-audio-shell-release-20261212/issued.json",
+        "plan_sha256": "41ee5307519a1ef32efaeb032a0ad75fe301cac53c689721a98feaaca0f4f5ef",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -21825,7 +21841,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 35158671360
+          "observed_free_bytes": 30507966464
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -22154,8 +22170,8 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Verify the exact stage CI, register the two qualified packages and retain the stopped user handoff",
-  "next": "两条独立原生谱系、两包签封、四份容量资格、显式迁移及实际受管服务已通过。下一步依赖最终阶段 CI 与可回退停止态登记。",
+  "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
+  "next": "rev766 综合发行已登记。下游开发使用主线；复现部署阻塞后按 L1/L2 修复。用户长稳、冷启动维护窗口、受控网络执行和后端资源分别跟踪。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29153,10 +29169,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 764,
-    "registration": "evidence/serve-chat-uploads-release-20261212/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/450",
-    "handoff": "evidence/serve-chat-uploads-release-20261212/issued.json",
+    "registered_baseline": 766,
+    "registration": "evidence/serve-audio-shell-release-20261212/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
+    "handoff": "evidence/serve-audio-shell-release-20261212/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29174,8 +29190,8 @@
       "evidence/serve-chat-usage-contract-20261211/verify_actual_wire.py",
       "evidence/serve-video-software-codecs-20261211/python-sdk.json"
     ],
-    "frozen_source_commit": "b68b54ad01c626ee84781cd6f04e54091603edc5",
-    "frozen_source_comparison": "evidence/serve-upload-media-parameters-20261212/release-scope.json",
+    "frozen_source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "frozen_source_comparison": "evidence/serve-audio-shell-release-20261212/scope.json",
     "next_integrated_release": "Only when a frozen deployment candidate changes installed runtime or payloads.",
     "deferred": [
       "12 methods requiring generation or provenance backends",
@@ -29241,7 +29257,7 @@
         1
       ],
       "blocks_normal_development": false,
-      "device_issuance": "next integrated release with actual deployment demand",
+      "device_issuance": "evidence/serve-audio-shell-release-20261212/issued.json",
       "state": "source_and_thor_validated",
       "record": "evidence/serve-maintenance-status-20261212/comparison.json",
       "unchanged_state_files": 165,
@@ -29249,7 +29265,8 @@
         571.036,
         165.194
       ],
-      "active_manager_changed": false
+      "active_manager_changed": true,
+      "registered_revision": 766
     },
     "capacity_evidence_read": {
       "scope": "Bind parsing and raw file digest to the same bounded capacity-evidence read in production verification and registration",
@@ -29269,7 +29286,7 @@
         0.5
       ],
       "blocks_normal_development": false,
-      "device_issuance": "next integrated release with actual deployment demand",
+      "device_issuance": "evidence/serve-audio-shell-release-20261212/issued.json",
       "state": "source_and_thor_validated",
       "record": "evidence/serve-capacity-snapshot-20261212/after.json",
       "device": "evidence/serve-capacity-snapshot-20261212/thor.json",
@@ -29277,7 +29294,8 @@
         14,
         7
       ],
-      "active_manager_changed": false
+      "active_manager_changed": true,
+      "registered_revision": 766
     },
     "responses_audio_output": {
       "scope": "Responses audio output request selection, genuine audio and transcript delivery through the existing speech backend",
@@ -29317,26 +29335,30 @@
         2
       ],
       "blocks_normal_development": false,
-      "state": "candidate_source_and_targeted_qualification",
-      "device_default": "rev764",
+      "state": "issued_with_real_audio_and_transcript",
+      "device_default": "rev766",
       "evidence": "evidence/serve-responses-audio-20261212/execution.json",
       "matrix": "evidence/serve-responses-audio-20261212/coverage.json",
       "successful_device_starts": 1,
       "successful_public_requests": 20,
       "real_standard_events": 53,
-      "declared_standard_events": 59
+      "declared_standard_events": 59,
+      "registered_revision": 766,
+      "registered_with_feature": true,
+      "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "bounded_next": {
-      "scope": "Integrated release preparation for native Responses audio and offline shell with direct/programmatic callers",
-      "level": "L3 only at the combined milestone",
-      "depends_on": [
-        "merged candidate identities",
-        "independent fallback source and packaged assets",
-        "full phase CI and both package qualifications before registration"
+      "scope": "One controlled hosted-shell endpoint for direct and programmatic callers; prioritize a reproduced normal-deployment blocker if one appears",
+      "levels": [
+        "L1 policy input, client and error contract",
+        "L2 tenant-scoped execution, cancellation and replay"
       ],
-      "estimate": "1–2 hours to freeze; 0.5–1 working day to qualify and issue after inputs are available",
+      "depends_on": [
+        "issued offline workspace and a controlled test endpoint with separate test credentials"
+      ],
+      "estimate": "0.5 day for the contract and 1–2 working days for the first controlled endpoint; any independent normal-deployment fix follows its L1/L2 budget",
       "blocks_normal_development": false,
-      "registered_revision": 764
+      "registered_revision": 766
     },
     "hosted_shell_input_count": {
       "state": "source_and_targeted_cpu_validation",
@@ -29389,7 +29411,7 @@
       "declared_standard_events": 59,
       "model_starts": 1,
       "sdk_readers": 6,
-      "registered_revision": 764,
+      "registered_revision": 766,
       "covered": [
         "owned_container_reference",
         "auto_container",
@@ -29401,16 +29423,16 @@
         "background_cancel_without_commit"
       ],
       "outstanding": [
-        "optional_asset_in_stage_release",
-        "programmatic_hosted_execution",
         "controlled_network_execution",
         "four_image_generation_events"
-      ]
+      ],
+      "registered_with_feature": true,
+      "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "hosted_shell_package": {
-      "state": "optional_packaging_and_live_loss_recovery_qualified",
+      "state": "paired_optional_assets_issued",
       "evidence": "evidence/serve-hosted-shell-package-20261212/change-validation.json",
-      "registered_revision": 764,
+      "registered_revision": 766,
       "real_http_observations": 7,
       "successful_model_starts": 1,
       "successful_business_generations": 2,
@@ -29419,16 +29441,16 @@
       "rejected_package_or_contract_inputs": 11,
       "cpu_regressions": 8,
       "pending": [
-        "independent_primary_and_fallback_stage_issuance",
-        "programmatic_hosted_execution",
         "controlled_network_execution"
-      ]
+      ],
+      "registered_with_feature": true,
+      "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "programmatic_hosted_shell": {
       "scope": "Offline programmatic hosted shell in Responses, including authenticated result ownership and resume",
-      "state": "source_and_targeted_L2_verified",
-      "registered_revision": 764,
-      "registered_with_feature": false,
+      "state": "offline_programmatic_execution_issued",
+      "registered_revision": 766,
+      "registered_with_feature": true,
       "levels": [
         "L1 protocol and reader",
         "L2 retained state, cancellation and process reopen"
@@ -29442,12 +29464,12 @@
       "standard_events_observed": 55,
       "standard_events_declared": 59,
       "pending": [
-        "integrated_primary_and_fallback_issuance",
         "controlled_network_execution"
-      ]
+      ],
+      "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "audio_shell_integrated_release": {
-      "state": "paired_managed_passed_awaiting_phase_and_registration",
+      "state": "issued_stopped",
       "prior_registration": 764,
       "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
       "release_source": "c9cdac3fe59232607f54595afef05acf1a0248b3",
@@ -29455,7 +29477,27 @@
       "managed": "evidence/serve-audio-shell-release-20261212/managed.json",
       "capacity_model_requests": 4,
       "managed_model_requests": 2,
-      "accepted_physical_registration": false
+      "accepted_physical_registration": true,
+      "receipt": "evidence/serve-audio-shell-release-20261212/issued.json",
+      "phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601"
+    },
+    "controlled_shell_network": {
+      "state": "next_bounded_source_scope",
+      "levels": [
+        "L1 policy contract",
+        "L2 tenant-scoped execution, cancellation and replay"
+      ],
+      "depends_on": [
+        "released offline workspace",
+        "operator-controlled endpoints and isolated test credentials"
+      ],
+      "contract_estimate_days": 0.5,
+      "first_endpoint_estimate_days": [
+        1,
+        2
+      ],
+      "external_provider_timing": "when configured",
+      "blocks_normal_development": false
     }
   }
 }

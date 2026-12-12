@@ -1,0 +1,291 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 766,
+    "version_revision": 312,
+    "profile_revision": 184,
+    "previous_profile_revision": 183,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+    "fallback": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+    "engine": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 764,
+    "version_revision": 311,
+    "profile_revision": 183,
+    "previous_profile_revision": 182,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+    "fallback": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+    "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "source_reviews": [
+    {
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
+      "head": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+      "merge": "46b80e6e1b8b77c0cac6fbefb6d8da0f1ba57758"
+    },
+    {
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/466",
+      "head": "3cf25921d89042fe404fad215f45283c88b8f16f",
+      "merge": "4ca606a05f9e24e4a197d4ae76d117617e03bbb4"
+    }
+  ],
+  "retained_after_fixture_correction": {
+    "product": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "phase_source": "3cf25921d89042fe404fad215f45283c88b8f16f",
+    "phase_run": "48936484601",
+    "code_review": 465,
+    "review": 466,
+    "qualified_inputs": 1913,
+    "changed_paths": [
+      "docs/STATUS.md",
+      "docs/evidence/serve-audio-shell-release-20261212/README.md",
+      "docs/evidence/serve-audio-shell-release-20261212/managed-lease.json",
+      "docs/evidence/serve-audio-shell-release-20261212/managed.json",
+      "docs/evidence/serve-audio-shell-release-20261212/managed.wire.tar.gz",
+      "docs/evidence/serve-audio-shell-release-20261212/managed/change-validation.json",
+      "docs/evidence/serve-audio-shell-release-20261212/verify_managed.py",
+      "docs/evidence/serve-responses-item-oracle-20261212/change-validation.json",
+      "docs/evidence/serve-responses-item-oracle-20261212/qualified-inputs.json.gz",
+      "docs/evidence/serve-responses-item-oracle-20261212/result.json",
+      "docs/evidence/serve-responses-item-oracle-20261212/verify.py",
+      "docs/log/2026-12-12.md",
+      "docs/serve-master-goals-v2.json",
+      "tests/fixtures/responses_items/README.md",
+      "tests/fixtures/responses_items/sdk_vectors.json",
+      "tests/server_responses_item_shape_test.cpp",
+      "tools/ci/check_change.py",
+      "tools/ci/responses_item_contract.py",
+      "tools/ci/test_check_change.py",
+      "tools/serve_responses/item_shape_vectors.mjs"
+    ],
+    "retained_input_list_sha256": "2484a1fa2fca9489ccf4b4d083235ceaf7d1075f9251bdd48adde070b78a1151",
+    "non_document_changes": [
+      "tests/fixtures/responses_items/README.md",
+      "tests/fixtures/responses_items/sdk_vectors.json",
+      "tests/server_responses_item_shape_test.cpp",
+      "tools/ci/check_change.py",
+      "tools/ci/responses_item_contract.py",
+      "tools/ci/test_check_change.py",
+      "tools/serve_responses/item_shape_vectors.mjs"
+    ]
+  },
+  "source_phase": {
+    "commit": "3cf25921d89042fe404fad215f45283c88b8f16f",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601",
+    "attempt": 1,
+    "checked": true
+  },
+  "phase_host_suite": {
+    "native_passed": 4220,
+    "native_total": 4220,
+    "native_skipped": 0,
+    "ctest_passed": 65,
+    "ctest_total": 65,
+    "job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601/job/150510960000"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "method_sources_sha256": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "qualification": {
+    "capacity_starts": 4,
+    "capacity_generations": 4,
+    "capacity_http_requests": 28,
+    "incomplete_capacity_starts": 1,
+    "managed_starts": 2,
+    "managed_generations": 2,
+    "managed_http_requests": 14,
+    "core_events_observed": 55,
+    "declared_standard_events": 59,
+    "managed_sha256": "76fb16b1faebbabcba8f99fb50574c22d5bb8719525e9fb47ce031285789dc40",
+    "capacity_sha256": "9deab49de152beeb97ba8e8171cd25aee3114ef8fd429457000377aace9aeb95",
+    "schema_sha256": "2700781009d2c58d91dc9f6d80ad64dc7b2b990ae4b98b6b63d18192d035579b"
+  },
+  "monitored_registration": {
+    "samples": 2973,
+    "lease_sha256": "083d98d823e25e0a3ec68bc2a0fa25b0b4a9c998f8fd9e24f18c0323f38febbc",
+    "model_starts": 0
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "4811b377520c849f7ecb00d115711704c618c5ab652c8d88f2c68f834162af47"
+        ],
+        "sha256": "6202774b8bb289714d6902c37100b65eb23c1b12d2e82baac16cf03a500faa69",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/archives/archive-generations",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "299080e1-d25c-4c82-aa9b-463dd7380d40"
+        ],
+        "sha256": "20bfab6c3e6f252ba3df501c415ceeb7eafe85783bb0ce5d02b2a576c84bc54d",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/archives/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "94a1528f-4e27-4058-8df7-ae773417c68b"
+        ],
+        "sha256": "d807349990a225c47f813f65ee33171881c40286cd70185ce6d148336a5d30db",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/archives/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "shipped_readers": {
+    "tools/serve_responses/stream_client.d.mts": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09",
+    "tools/serve_responses/stream_client.py": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9",
+    "tools/serve_responses/stream_client.mjs": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1"
+  },
+  "shipped_maintenance_modules": {
+    "tools/serve_recovery/lifecycle.py": "ea15eb02811bc11040ea1c1494fdedae559d9f19df61edb265ba84d047c71201",
+    "tools/serve_recovery/maintenance.py": "45c405500f02f4871719b0b39c32c276343623b6aa78d16d74def7d326c06138",
+    "tools/serve_recovery/model_content.py": "6e4f6bf02cfc6d972acda7798610be66ce8c27ec2e8554b710728801d490073e",
+    "tools/serve_recovery/profile_bundle.py": "2b1bc8cc77f596d0927068e4568f3dcfe2e0dc34ee3a4b4c956d54063d8f9cc0",
+    "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
+    "tools/serve_recovery/profile_live_reuse.py": "d17f3d018fd8fdbd7a51999ce96a846f11fbda113dc28c4a16d949b0685845b6",
+    "tools/serve_recovery/profile_manager.py": "b4f1e7f47b48723003dc1ef41877aaf27f113670bdf9afdca0e0aa47e1a00cef",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_recovery/version_archive.py": "c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e",
+    "tools/serve_recovery/version_contract.py": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f",
+    "tools/serve_recovery/version_registration.py": "9b29eb531772bb43c4c4efd402880be4f52a5973216a861684a028a5e5c0b745"
+  },
+  "day": {
+    "source": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "product_source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "native_source_commit": "4be8776351f612bf1b8193b89d64df8eb54bd91d",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/paired/primary/bundle",
+      "manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "41ee5307519a1ef32efaeb032a0ad75fe301cac53c689721a98feaaca0f4f5ef",
+    "handoff_sha256": "51baa25c0121da6eecfedeef882011ec7e6db9d711c463ede266615ee8dcba31",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "cea5783cf63fced50477167132d8a5fee4b19bb78b6c596a75eeda5771d961de",
+    "source_files": 757,
+    "checked": true,
+    "source_verified": true,
+    "checked_at": "2026-12-12T04:51:02.483112+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888,
+    "disk_preflight": {
+      "ready": true,
+      "required_free_bytes": 12884901888,
+      "observed_free_bytes": 30507966464
+    }
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "1a424b653a724d92c4754aec4e5fd6068b2d679b195a77d33f74c895938f8388",
+    "checked": true,
+    "source": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "product_source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+    "service_id": "6537c3fa-9903-4e89-924b-0b0241521695",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "default_shell": {
+    "generation": "11603ca3367858624316a4e63c6c963524703728dfab7410ec2cf9352cd7176f",
+    "target": "service/engine/hosted-shell",
+    "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+    "source_inventory": "939e5ffa72d0dd58824d87ba9298d651bc2735222d2a509e311741f4a58e3bd6"
+  },
+  "verified_materials": "4e37e303fb66f7ca42956f1a4e7c0ff51a4636828751ae55e128ebf92fb0d50a",
+  "delivery_timing": {
+    "capacity": {
+      "start": "2026-12-12T04:28:43.553264+00:00",
+      "end": "2026-12-12T04:33:02.593325+00:00",
+      "seconds": 259.04
+    },
+    "managed": {
+      "start": "2026-12-12T04:35:28.577222+00:00",
+      "end": "2026-12-12T04:42:32.557570+00:00",
+      "seconds": 423.98
+    },
+    "registration": {
+      "start": "2026-12-12T06:09:57.881500+00:00",
+      "end": "2026-12-12T07:00:21.194757+00:00",
+      "seconds": 3023.31
+    },
+    "first_phase": {
+      "sha": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+      "start": "2026-12-12T04:42:01Z",
+      "end": "2026-12-12T05:16:14Z",
+      "seconds": 2053.0,
+      "conclusion": "failure",
+      "overlap_with_managed_seconds": 31.56
+    },
+    "corrected_phase": {
+      "sha": "3cf25921d89042fe404fad215f45283c88b8f16f",
+      "start": "2026-12-12T05:29:43Z",
+      "end": "2026-12-12T06:09:23Z",
+      "seconds": 2380.0,
+      "conclusion": "success",
+      "overlap_with_managed_seconds": 0
+    }
+  }
+}

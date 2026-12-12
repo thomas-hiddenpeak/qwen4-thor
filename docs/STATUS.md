@@ -1,6 +1,8 @@
 # 当前状态（2026-12-12）
 
-Responses 音频与离线工具的两个候选包已签封。两条原生谱系各在主、轻量容量下通过一次真实 TLS 业务，共 4 次生成、28 次公开请求。两包各自的恢复管理器均接纳显式升级，并拒绝自动扩权与逆向迁移。两个签封包各自完成一次受管生成及官方 Node SDK 原 ID 续读。阶段 CI 和归档准备进行中，设备登记为 rev764。 [业务、资格与登记进度](evidence/serve-audio-shell-release-20261212/README.md) 首轮综合 CI 检出 SDK 对照夹具滞后，旧 665 例和新增 14 例均已通过原生定向检查。 [失败及修正](evidence/serve-responses-item-oracle-20261212/result.json)
+Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
+
+## 本次登记前的开发记录
 
 离线程序化 shell 已通过原生 Responses 与恢复短验。模型从租户文件读回随机标识，按原调用 ID 续跑仅提交一个字节；后台取消后临时文件未写入。更换进程后六版 SDK 读回原响应，未再次生成。设备保持 rev764。源码交付、下一次统一发行和受控联网分别记录。 [验收与原失败](evidence/serve-program-shell-runtime-20261212/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
 
@@ -2885,13 +2887,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev764**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev764 发行回执](evidence/serve-chat-uploads-release-20261212/issued.json)
+本机登记的发行版本为 **rev766**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev766 发行回执](evidence/serve-audio-shell-release-20261212/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c` |
-| 回退服务包清单 | `b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf` |
-| 默认引擎 | `64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b` |
+| 主服务包清单 | `da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4` |
+| 回退服务包清单 | `083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4` |
+| 默认引擎 | `0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
