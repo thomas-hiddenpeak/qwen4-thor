@@ -494,6 +494,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_python.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_python_execution.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_shell_execution.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/program_shell.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/container_skills.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/assistant_threads.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/assistant_run_settings.cpp

@@ -1,6 +1,6 @@
 # 当前状态（2026-12-12）
 
-主线已合入可选 shell 封包及故障隔离。程序化离线调用的先决基线已复核，7 项 CPU 用例通过，覆盖程序子调用身份、回填和原历史续跑。公开的程序化托管执行继续待交付。 [L1 基线](evidence/serve-program-shell-baseline-20261212/README.md)
+离线程序化 shell 已通过原生 Responses 与恢复短验。模型从租户文件读回随机标识，按原调用 ID 续跑仅提交一个字节；后台取消后临时文件未写入。更换进程后六版 SDK 读回原响应，未再次生成。设备保持 rev764。源码交付、下一次统一发行和受控联网分别记录。 [验收与原失败](evidence/serve-program-shell-runtime-20261212/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
 
 可选的离线托管 shell 已接入引擎封包、受管服务和独立默认程序。Thor 候选运行时移走模块，readiness 仍为 200，Chat 答出 42；恢复模块后，同一模型进程成功执行工具并回答。设备仍登记 rev764。源码及单包定向验收已完成，正式主包、独立回退包进入下一次综合发行。 干净构建的原生管理入口通过 21 项生命周期检查。 [封包与缺件实测](evidence/serve-hosted-shell-package-20261212/README.md)
 

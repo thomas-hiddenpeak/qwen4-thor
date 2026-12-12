@@ -118,6 +118,29 @@ class CompactReader(unittest.TestCase):
                         if "response.output_text.delta" in get_args(model.model_fields["type"].annotation))
         self.assertIs(text_delta(CompatibleStreamEvent), text_delta(ResponseStreamEvent))
 
+    def test_program_and_hosted_shell_items_remain_typed_in_the_combined_stream(self):
+        from pydantic import TypeAdapter, ValidationError
+        from tools.serve_responses.compact_client import CompatibleStreamEvent
+
+        adapter = TypeAdapter(CompatibleStreamEvent)
+        parent = dict(type="program", id="prog_1", call_id="call_1", code="text(1)", fingerprint="fp")
+        child = dict(type="shell_call", id="sh_2", call_id="call_2", status="completed",
+                     action=dict(commands=["pwd"], timeout_ms=None, max_output_length=None),
+                     environment=dict(type="container_reference", container_id="cntr_x"),
+                     caller=dict(type="program", caller_id="call_1"))
+        output = dict(type="shell_call_output", id="sho_2", call_id="call_2", status="completed",
+                      output=[], max_output_length=None, caller=child["caller"])
+        for item in (parent, child, output, dict(type="program_output", id="po", call_id="call_1",
+                                                result="1", status="completed")):
+            frame = dict(type="response.output_item.done", sequence_number=3, output_index=1, item=item)
+            parsed = adapter.validate_python(frame, strict=True)
+            self.assertEqual(parsed.model_dump(exclude_unset=True, by_alias=True), frame)
+            if "caller" in item:
+                self.assertEqual(parsed.item.caller.caller_id, "call_1")
+                with self.assertRaises(ValidationError):
+                    adapter.validate_python(dict(frame, item=dict(item, caller={"type": "program"})),
+                                            strict=True)
+
     def test_shell_data_contract_preserves_output_and_rejects_malformed_outcomes(self):
         from pydantic import TypeAdapter, ValidationError
         from tools.serve_responses.compact_client import CompatibleStreamEvent

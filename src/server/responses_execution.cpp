@@ -528,9 +528,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            (caller && caller->GetString("type") == "program");
                   })) {
     ResponsesMcpState authority(objects_, config, plan_.id);
-    auto opened =
-        OpenResponsesPrograms(cipher_, generation_history_, config, access_,
-                              &programs_, &authority, ProgramOwner());
+    auto opened = OpenResponsesPrograms(cipher_, generation_history_, config,
+                                        access_, &programs_, &authority,
+                                        ProgramOwner(), &objects_);
     if (!opened.ok()) return opened;
     for (const auto& program : programs_) {
       auto bound = BindResponsesProgramContracts(program, generation_history_,

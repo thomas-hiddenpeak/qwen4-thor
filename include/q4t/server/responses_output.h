@@ -76,11 +76,11 @@ class ResponsesOutput {
                        const SpeechEncodingReceipt& receipt, std::string* wire);
   Status StartCompaction(std::string id, std::string* wire);
   Status CompleteCompaction(const io::Json& item, std::string* wire);
-  Status StartShell(const std::string& container, const std::string& call_id,
-                    const io::Json& action, size_t* index, std::string* wire);
-  Status ShellOutput(size_t index, size_t command, const io::Json& content,
-                     bool done, std::string* wire);
-  Status EndShell(size_t index, std::string* wire);
+  Status StartShell(io::Json call, io::Json result, bool include_call,
+                    size_t* index, std::string* wire);
+  Status ShellOutput(size_t index, size_t command, size_t count,
+                     const io::Json& content, bool done, std::string* wire);
+  Status EndShell(size_t index, size_t count, std::string* wire);
   Status StartPython(std::string container, const std::string& code,
                      size_t* index, std::string* wire);
   Status EndPython(size_t index, const std::string& logs, bool failed,

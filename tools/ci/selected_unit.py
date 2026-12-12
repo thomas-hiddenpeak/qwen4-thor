@@ -1,5 +1,7 @@
 """Run one selected suite and reject an empty or entirely skipped selection."""
 from contextlib import contextmanager
+from importlib import metadata
+import json
 import os
 from pathlib import Path
 import re
@@ -36,8 +38,37 @@ def node_environment(path):
         yield dict(os.environ, Q4T_NODE_SDK_DIR=str(sdk))
 
 
+RESPONSE_READER_TESTS = {'tools/serve_responses/test_compact_client.py',
+                         'tools/serve_responses/test_program_client.py'}
+READER_SDK = '2.8.1'
+
+
+@contextmanager
+def python_reader_sdk():
+    if plan := os.environ.get('Q4T_SDK_PLAN'):
+        yield Path(json.loads(Path(plan).read_bytes())['sdks']['python-' + READER_SDK])
+        return
+    build = Path.cwd() / 'build'
+    build.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=build, prefix='reader-sdk-') as tmp:
+        subprocess.run([sys.executable, '-m', 'venv', tmp], check=True)
+        python = Path(tmp) / 'bin/python'
+        subprocess.run([python, '-m', 'pip', 'install', '--disable-pip-version-check',
+                        '--only-binary=:all:', 'openai==' + READER_SDK, 'pydantic==2.14.3'],
+                       check=True)
+        yield python
+
+
 if __name__ == '__main__':
     path = Path(sys.argv[1])
+    if path.as_posix() in RESPONSE_READER_TESTS:
+        if sys.argv[2:] != ['--reader-sdk']:
+            with python_reader_sdk() as python:
+                subprocess.run([python, '-IB', Path(__file__).resolve(), path, '--reader-sdk'],
+                               check=True)
+            sys.exit(0)
+        if metadata.version('openai') != READER_SDK:
+            sys.exit('Expected OpenAI Python SDK ' + READER_SDK)
     if path.suffix == '.py':
         sys.path.insert(0, str(Path.cwd()))
         suite = unittest.defaultTestLoader.discover(str(path.parent), pattern=path.name)

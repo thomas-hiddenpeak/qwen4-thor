@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 程序调用离线 shell
+
+在 Responses 的 `tools` 中同时声明 `programmatic_tool_calling` 与带 `allowed_callers: ["programmatic"]` 的 `shell`，可在程序中 `await tools.shell({commands: ["cat report.txt"]})`，并通过 `r.output[0].stdout` 使用调用结果。支持自动创建与引用已有租户容器。`shell_call` 和 `shell_call_output` 的 `caller.caller_id` 对应父程序的 `call_id`；从中断的子调用续跑时保留原调用 ID。Python 2.8.1、2.33.0 使用项目配套的两个 Python 读取器解码混合流。Python 3.42.1、3.55.1 及 Node 6.34.0、7.47.0 也已实测。此能力须使用本次源码或后续集成包，已登记的 rev764 仍在上一发行范围内。 [真实回包及客户端](evidence/serve-program-shell-runtime-20261212/README.md)
+
 ## 分块上传的媒体类型
 
 `uploads.create` 的 `mime_type` 可传 `text/plain; charset=utf-8` 或 `Application/JSON; profile="Q4T;Release"`。文件用途按基础类型校验，参数值、大小写及引号保存在文件元数据中。重复参数、格式错误或用途不允许的基础类型会在创建前返回 400。已登记的 rev762 使用旧实现，在该版上传这两类项目资料时请传 `text/plain` 或 `application/json`。 [HTTP 媒体类型](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3.1) · [旧版对照](evidence/serve-upload-media-parameters-20261212/baseline.json)

@@ -362,7 +362,7 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("shell":)" +
          std::string(
              hosted_shell
-                 ? R"({"executor":"by_environment","environments":["local","container_auto","container_reference"],"local":{"executor":"client","automatic_execution":false},"hosted":{"executor":"native","automatic_execution":true,"allowed_callers":["direct"],"network":"disabled","max_action_output_characters":65536},"result_item":"shell_call_output"},)"
+                 ? R"({"executor":"by_environment","environments":["local","container_auto","container_reference"],"local":{"executor":"client","automatic_execution":false},"hosted":{"executor":"native","automatic_execution":true,"allowed_callers":["direct","programmatic"],"network":"disabled","max_action_output_characters":65536},"result_item":"shell_call_output"},)"
                  : R"({"executor":"client","environments":["local"],"automatic_execution":false,"result_item":"shell_call_output"},)") +
          R"("apply_patch":{"executor":"client","automatic_execution":false,)"
          R"("operations":["create_file","update_file","delete_file"],)"

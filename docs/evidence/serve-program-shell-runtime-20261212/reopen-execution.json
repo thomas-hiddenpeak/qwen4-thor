@@ -1,0 +1,56 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  },
+  "engine": "3c7d2a6703f82c55e0cf93ef12741188da394a93c592d30daa3b5cd79b470a21",
+  "protocol": "5c0965bb371360b78faab3bb9b3bc891316c3832367253b4c0f551700b9efee0",
+  "protocol_sources": 1139,
+  "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4072415,
+  "configuration_sha256": "b7ba71c9c448c31455cf578eec46ec91b828fa82fe8ff5e1255661c620384463",
+  "business": {
+    "stored": "resp_4dac5913b0f553239d67f5c737d1ca88",
+    "cancelled": "resp_76669409cc12c521100186c13b7e966a",
+    "requests": {
+      "stored": "a64e1e29b52b2283916c6a77f85751c476de246940aabb4f7a2f8aa61064db25",
+      "cancelled": "6e126b2c80f3b8d3b218194c3834ea38bfcdafb6a2524dd20c55ed5a77c3a35d",
+      "replay": "793b8fa8f10f2d2afa24614093d8eb9d3fdfc6630088be926ebfa726a1aa0cdd",
+      "cancel-replay": "5d62ef1457e5201eccc92abaa699c6ada4b073879371548c6ad375d5feda4e38",
+      "foreign": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    "readers": [
+      "python-2.8.1",
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ],
+    "generated_responses": 0
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  }
+}

@@ -4,12 +4,38 @@ import unittest
 from unittest import mock
 
 from tools.serve_host import native
+from tools.serve_recovery import profile_migration as migration
+from tools.serve_service import package
 from tools.serve_recovery import publication_archive as archive
 from tools.serve_recovery import publication_files as files
 from tools.serve_recovery import test_publication as fixture
 
 
 class HostedShellPublication(unittest.TestCase):
+    def test_qualified_program_caller_is_an_additive_one_way_migration(self):
+        direct = package.SHELL_CAPABILITY
+        def capabilities(hosted):
+            return dict(responses=dict(shell=dict(direct, hosted=hosted),
+                                       output_items=["shell_call", "shell_call_output"]))
+
+        old = capabilities(direct["hosted"])
+        both = dict(direct["hosted"], allowed_callers=["direct", "programmatic"])
+        new = capabilities(both)
+        self.assertTrue(package.declares_hosted_shell(old))
+        self.assertTrue(package.declares_hosted_shell(new))
+        before, after = map(migration.semantic_capabilities, (old, new))
+        self.assertNotEqual(before, after)
+        self.assertTrue(migration.explicit_extension(before, after))
+        self.assertFalse(migration.explicit_extension(after, before))
+        for delta in (dict(allowed_callers=["programmatic"]), dict(allowed_callers=["direct", "other"]),
+                      dict(network="allowlist"), dict(max_action_output_characters=True)):
+            invalid = capabilities(dict(both, **delta))
+            with self.subTest(delta=delta):
+                with self.assertRaisesRegex(RuntimeError, "invalid offline hosted shell declaration"):
+                    package.declares_hosted_shell(invalid)
+                with self.assertRaisesRegex(ValueError, "invalid hosted shell capability"):
+                    migration.semantic_capabilities(invalid)
+
     def test_only_owned_relative_link_survives_generation_and_archive_checks(self):
         deployed = fixture.PublicationTests()
         deployed.setUp()

@@ -16,7 +16,9 @@ Status ResponsesExecution::BindActiveTools(const io::Json& active,
   const auto request = Object({{"tools", active}});
   Json shell;
   for (const auto& tool : active.array) {
-    if (tool.GetString("type") != "shell") continue;
+    if (tool.GetString("type") != "shell" ||
+        !ResponsesToolAllows(tool, "direct"))
+      continue;
     const auto* env = tool.Find("environment");
     if (!env || env->IsNull())
       shell = Object({{"type", String("container_auto")}});

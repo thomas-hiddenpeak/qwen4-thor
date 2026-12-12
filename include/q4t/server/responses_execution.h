@@ -345,6 +345,14 @@ class ResponsesExecution {
       const io::Json& call, const ResponsesMcpDefinition& definition,
       size_t output_index,
       const std::function<bool(const std::string&)>& publish);
+  ObjectReply RunShellAction(
+      const io::Json& call, const ObjectRequest* claim, const io::Json* replay,
+      bool include_call,
+      const std::function<bool(const std::string&)>& publish);
+  ObjectReply ExecuteProgramShell(
+      const ResponsesProgramState& program, const io::Json& intent,
+      bool include_call,
+      const std::function<bool(const std::string&)>& publish);
   ObjectReply ExecuteProgramMcp(
       const ResponsesProgramState& program, const io::Json& intent,
       const std::function<bool(const std::string&)>& publish);

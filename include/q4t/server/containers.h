@@ -38,7 +38,13 @@ ObjectReply ExecuteContainerShell(
     const std::function<bool(const io::Json&)>& progress = {},
     const std::function<bool(size_t, const io::Json&)>& delta = {},
     std::optional<size_t> per_command = {},
-    std::optional<size_t> timeout_ms = {});
+    std::optional<size_t> timeout_ms = {},
+    const ObjectRequest* program_claim = nullptr);
+// Auto container creation and its lifetime marker are one durable transaction.
+ObjectReply OpenProgramShellContainer(ObjectStore& objects,
+                                      const StateAccess& access,
+                                      const io::Json& environment,
+                                      const std::string& id, int64_t expires);
 std::string AssistantOutputFileId(const std::string& message,
                                   const std::string& container_file);
 ObjectReply ExportAssistantOutputFile(ObjectStore& objects,

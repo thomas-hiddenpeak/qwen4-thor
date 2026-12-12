@@ -6,6 +6,8 @@
 #include <stdexcept>
 
 #include "../src/server/object_protocol.h"
+#include "../src/server/program_shell.h"
+#include "q4t/server/containers.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
 #include "q4t/server/chat_prompt.h"
@@ -97,6 +99,21 @@ Json Result(const Json& response, std::string output = "{\"value\":21}") {
                  {"call_id", *call.Find("call_id")},
                  {"caller", *call.Find("caller")},
                  {"output", String(std::move(output))}});
+}
+
+Json HostedRequest(const Json& environment) {
+  auto request = Request();
+  Field(request, "tools").array[1] =
+      Object({{"type", String("shell")},
+              {"environment", environment},
+              {"allowed_callers", Array({String("programmatic")})}});
+  Set(&request, "stream", Boolean(true));
+  return request;
+}
+bool HasHostedShell() {
+  return std::filesystem::exists(
+      std::filesystem::read_symlink("/proc/self/exe").parent_path() /
+      "hosted-shell/shell.js");
 }
 
 Json AgentRequest() {
@@ -913,5 +930,244 @@ Q4T_TEST(responses_program_api_media_quota_cannot_refill_between_programs) {
             OutputJson(run.Output().Snapshot()) == first);
   ResponsesExecution::ObserveError(&run, 413, "Media budget", failure.code);
   Q4T_CHECK(Ok(run.CloseUnfinished()));
+  return true;
+}
+
+Q4T_TEST(responses_program_hosted_shell_replay_and_tenant_authority) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  for (const bool automatic : {true, false}) {
+    auto env = Parse(R"({"type":"container_auto"})");
+    if (!automatic) {
+      auto container =
+          HandleContainers(objects, Access(), "POST", "/v1/containers",
+                           R"({"name":"program-files"})");
+      Q4T_CHECK(Ok(container));
+      env = Object({{"type", String("container_reference")},
+                    {"container_id", *container.value.Find("id")}});
+    }
+    auto request = HostedRequest(env);
+    Set(&request, "max_tool_calls", Number(3));
+    ResponsesExecution run(objects);
+    auto prepared = run.Prepare(request, Config(), Access(), 42);
+    if (!HasHostedShell()) {
+      Q4T_CHECK(prepared.http_status == 503);
+      continue;
+    }
+    Q4T_CHECK(Ok(prepared));
+    std::string wire, frames;
+    bool waiting = false;
+    Q4T_CHECK(
+        Ok(run.Begin(&wire)) &&
+        run.Append(Code("const a=await tools.shell({commands:['printf X >> "
+                        "count; cat count']});"
+                        "const b=await tools.shell({commands:['cat count']});"
+                        "text(a.output[0].stdout+'|'+b.output[0].stdout);"),
+                   {}, &wire));
+    Q4T_CHECK(Ok(run.RunPrograms(1, &waiting,
+                                 [&](const auto& part) {
+                                   frames += part;
+                                   return true;
+                                 })) &&
+              !waiting);
+    Q4T_CHECK(Ok(run.Finish(false, 1, {}, 43, &wire)));
+    auto history = *run.PublicResponse().GetArray("output");
+    Q4T_CHECK(history.array.size() == 6 &&
+              history.array.front().GetString("type") == "program" &&
+              history.array.back().GetString("result") == "X|X" &&
+              frames.find("response.shell_call_output_content.delta") !=
+                  frames.npos);
+    const auto id =
+        history.array[1].Find("environment")->GetString("container_id");
+    Q4T_CHECK(
+        id == history.array[3].Find("environment")->GetString("container_id") &&
+        (automatic || id == env.GetString("container_id")));
+    for (const int i : {1, 3}) {
+      const auto& call = history.array[i];
+      const auto& output = history.array[i + 1];
+      Q4T_CHECK(call.GetString("type") == "shell_call" &&
+                output.GetString("type") == "shell_call_output" &&
+                call.GetString("call_id") == output.GetString("call_id") &&
+                output.Find("caller")->GetString("caller_id") ==
+                    history.array.front().GetString("call_id"));
+    }
+    // A new execution object uses only the public historical prefix.
+    for (size_t count : {1, 2, 3}) {
+      auto prefix = history;
+      prefix.array.resize(count);
+      Set(&request, "input", std::move(prefix));
+      ResponsesExecution resumed(objects);
+      Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 44)) &&
+                Ok(resumed.Begin(&wire)) &&
+                Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting &&
+                Ok(resumed.Finish(false, 0, {}, 45, &wire)));
+      const auto items = *resumed.PublicResponse().GetArray("output");
+      Q4T_CHECK(items.array.size() == history.array.size() - count);
+      for (size_t i = 0; i < items.array.size(); ++i)
+        Q4T_CHECK(
+            SameProgramShellValue(items.array[i], history.array[count + i]));
+    }
+    auto inspect = ExecuteContainerShell(objects, Access(), id,
+                                         Array({String("cat count")}), 32);
+    Q4T_CHECK(Ok(inspect) &&
+              inspect.value.GetArray("output")->array[0].GetString("stdout") ==
+                  "X");
+    Set(&request, "input", history);
+    ResponsesExecution original(objects);
+    Q4T_CHECK(Ok(original.Prepare(request, Config(), Access(), 45)));
+    auto skipped = Array({history.array.front(), history.array.back()});
+    Set(&request, "input", skipped);
+    ResponsesExecution missing(objects);
+    Q4T_CHECK(missing.Prepare(request, Config(), Access(), 45).code ==
+              "invalid_program_state");
+    auto answer = history;
+    Set(&answer.array.back(), "result", String("altered"));
+    Set(&request, "input", answer);
+    ResponsesExecution substituted(objects);
+    Q4T_CHECK(substituted.Prepare(request, Config(), Access(), 45).code ==
+              "invalid_program_state");
+    Set(&request, "input", history);
+    auto other = Access();
+    other.scope = "client:other";
+    ResponsesExecution outsider(objects);
+    Q4T_CHECK(!outsider.Prepare(request, Config(), other, 45).ok());
+    auto changed = history;
+    Set(&Field(changed.array[2], "output").array[0], "stdout", String("false"));
+    Set(&request, "input", changed);
+    ResponsesExecution forged(objects);
+    Q4T_CHECK(forged.Prepare(request, Config(), Access(), 45).code ==
+              "invalid_program_state");
+  }
+  return true;
+}
+
+Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto env = Parse(R"({"type":"container_auto"})");
+  auto request = HostedRequest(env);
+  ResponsesExecution run(objects);
+  auto prepared = run.Prepare(request, Config(), Access(), 42);
+  if (!HasHostedShell()) {
+    Q4T_CHECK(prepared.http_status == 503);
+    return true;
+  }
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(Ok(prepared) && Ok(run.Begin(&wire)) &&
+            run.Append(Code("const a=await tools.shell({commands:['printf Y >> "
+                            "count; printf progress; sleep 0.15; cat count']});"
+                            "text(a.output[0].stdout);"),
+                       {}, &wire));
+  auto cancel = run.RunPrograms(1, &waiting, [&](const auto& part) {
+    return part.find("response.shell_call_output_content.delta") == part.npos;
+  });
+  Q4T_CHECK(cancel.http_status == 499);
+  auto prefix = *run.PublicResponse().GetArray("output");
+  Q4T_CHECK(prefix.array.size() == 3);
+  prefix.array.resize(2);
+  auto call = prefix.array[1];
+  const auto id = call.Find("environment")->GetString("container_id");
+  auto read = ReadProgramShell(objects, Access(), call.GetString("call_id"));
+  Q4T_CHECK(Ok(read) &&
+            read.value.Find("data")->GetString("state") == "interrupted");
+  auto files = HandleContainers(objects, Access(), "GET",
+                                "/v1/containers/" + id + "/files", "");
+  Q4T_CHECK(Ok(files) && files.value.GetArray("data")->array.empty());
+  const auto intent = *read.value.Find("data")->Find("intent");
+  const auto expires = read.value.GetInt("expires_at");
+  ProgramShellClaim first, competitor;
+  Q4T_CHECK(Ok(ClaimProgramShell(objects, Access(), intent, expires, &first)));
+  Q4T_CHECK(
+      ClaimProgramShell(objects, Access(), intent, expires, &competitor).code ==
+      "program_shell_in_progress");
+  ReleaseProgramShell(objects, first);
+  auto stale = ExecuteContainerShell(objects, Access(), id,
+                                     Array({String("printf wrong > stale")}),
+                                     32, {}, {}, {}, {}, &first.write);
+  Q4T_CHECK(stale.http_status == 409);
+  files = HandleContainers(objects, Access(), "GET",
+                           "/v1/containers/" + id + "/files", "");
+  Q4T_CHECK(Ok(files) && files.value.GetArray("data")->array.empty());
+  Set(&request, "input", prefix);
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 43)) &&
+            Ok(resumed.Begin(&wire)) &&
+            Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting &&
+            Ok(resumed.Finish(false, 0, {}, 44, &wire)));
+  const auto items = *resumed.PublicResponse().GetArray("output");
+  Q4T_CHECK(items.array.size() == 2 &&
+            items.array.front().GetString("call_id") ==
+                call.GetString("call_id") &&
+            items.array.back().GetString("result") == "progressY");
+  ReleaseProgramShell(objects, first);
+  ProgramShellClaim done;
+  Q4T_CHECK(Ok(ClaimProgramShell(objects, Access(), intent, expires, &done)) &&
+            done.replay.IsArray() && done.replay.array.size() == 1 &&
+            done.replay.array[0].GetString("stdout") == "progressY");
+  Q4T_CHECK(Ok(HandleContainers(objects, Access(), "DELETE",
+                                "/v1/containers/" + id, "")));
+  Q4T_CHECK(OpenProgramShellContainer(objects, Access(), env, id, expires)
+                .http_status == 404);
+  return true;
+}
+
+Q4T_TEST(responses_program_hosted_shell_parallel_calls_and_budget) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto request = HostedRequest(Parse(R"({"type":"container_auto"})"));
+  auto direct = request;
+  Set(&direct, "tool_choice", Object({{"type", String("shell")}}));
+  ResponsesExecution unauthorized(objects);
+  Q4T_CHECK(!unauthorized.Prepare(direct, Config(), Access(), 42).ok());
+  ResponsesExecution limited(objects);
+  Set(&request, "max_tool_calls", Number(1));
+  const auto prepared = limited.Prepare(request, Config(), Access(), 42);
+  if (!HasHostedShell()) {
+    Q4T_CHECK(prepared.http_status == 503);
+    return true;
+  }
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(
+      Ok(prepared) && Ok(limited.Begin(&wire)) &&
+      limited.Append(
+          Code("await tools.shell({commands:['printf forbidden > early']});"),
+          {}, &wire));
+  Q4T_CHECK(limited.RunPrograms(1, &waiting, Silent).code ==
+            "native_tool_limit_exceeded");
+  const auto empty =
+      HandleContainers(objects, Access(), "GET", "/v1/containers", "");
+  Q4T_CHECK(Ok(empty) && empty.value.GetArray("data")->array.empty());
+  Set(&request, "max_tool_calls", Number(3));
+  ResponsesExecution parallel(objects);
+  Q4T_CHECK(
+      Ok(parallel.Prepare(request, Config(), Access(), 43)) &&
+      Ok(parallel.Begin(&wire)) &&
+      parallel.Append(
+          Code(
+              "const r=await Promise.all([tools.shell({commands:['printf A']}),"
+              "tools.shell({commands:['printf B']})]);"
+              "text(r.map(x=>x.output[0].stdout).join(''));"),
+          {}, &wire) &&
+      Ok(parallel.RunPrograms(1, &waiting, Silent)) && !waiting &&
+      Ok(parallel.Finish(false, 1, {}, 44, &wire)));
+  auto history = *parallel.PublicResponse().GetArray("output");
+  Q4T_CHECK(history.array.size() == 6 &&
+            history.array.back().GetString("result") == "AB");
+  const auto second = history.array[3];
+  const auto outcome = history.array[4];
+  history.array.resize(3);
+  Set(&request, "input", history);
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 45)) &&
+            Ok(resumed.Begin(&wire)) &&
+            Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting &&
+            Ok(resumed.Finish(false, 0, {}, 46, &wire)));
+  const auto tail = *resumed.PublicResponse().GetArray("output");
+  Q4T_CHECK(tail.array.size() == 3 &&
+            SameProgramShellValue(tail.array[0], second) &&
+            SameProgramShellValue(tail.array[1], outcome) &&
+            tail.array[2].GetString("result") == "AB");
   return true;
 }

@@ -9,7 +9,7 @@ from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
 from openai.types.responses import Response, ResponseOutputItem, ResponseStreamEvent, Tool
-from openai.types.responses import response_output_item
+from openai.types.responses import response_output_item, ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput
 from pydantic import Field, create_model
 
 
@@ -61,6 +61,8 @@ else:
                             namespace=(str | None, None))
         for model in (ResponseFunctionToolCall, ResponseCustomToolCall)
     }
+    for model in (ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput):
+        calls[model] = create_model(model.__name__, __base__=model, caller=(caller | None, None))
     definitions = {
         model: create_model(model.__name__, __base__=model,
                             allowed_callers=(list[Literal["direct", "programmatic"]] | None, None))
@@ -69,7 +71,10 @@ else:
     OutputItem = extend_union(ResponseOutputItem, calls, (Program, ProgramOutput))
     ProgramTool = extend_union(Tool, definitions, (ProgrammaticTool,))
 
+    _cache = Response.model_fields["prompt_cache_retention"]
+
     class ProgramResponse(Response):
+        prompt_cache_retention: _cache.annotation | Literal["in_memory", "in-memory"] = _cache.default
         output: list[OutputItem]
         tools: list[ProgramTool]
         tool_choice: ToolChoice | ProgrammaticTool

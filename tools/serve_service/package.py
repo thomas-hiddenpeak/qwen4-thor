@@ -709,6 +709,14 @@ SHELL_CAPABILITY = dict(
     result_item='shell_call_output')
 
 
+def qualified_shell_capability(declaration):
+    if same_json(declaration, SHELL_CAPABILITY):
+        return True
+    expanded = dict(SHELL_CAPABILITY, hosted=dict(SHELL_CAPABILITY['hosted'],
+                    allowed_callers=['direct', 'programmatic']))
+    return same_json(declaration, expanded)
+
+
 def declares_hosted_shell(capabilities):
     responses = capabilities.get('responses', {})
     require(type(responses) is dict, 'invalid Responses declaration')
@@ -718,7 +726,7 @@ def declares_hosted_shell(capabilities):
     has_output = 'shell_call_output' in items
     if 'hosted' not in shell and not has_output:
         return False
-    require(has_output and 'shell_call' in items and same_json(shell, SHELL_CAPABILITY),
+    require(has_output and 'shell_call' in items and qualified_shell_capability(shell),
             'invalid offline hosted shell declaration')
     return True
 
