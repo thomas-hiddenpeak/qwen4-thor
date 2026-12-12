@@ -1,6 +1,6 @@
 # 官方 SDK 的流式兼容记录
 
-Assistants 客户端可从 `tools/serve_responses/stream_client` 读取同一轮 Run 的最终消息。Python 用 `read_assistant_messages(stream)` 或 `await read_assistant_messages_async(stream)`，Node 用 `await readAssistantMessages(stream)`。三种入口都保留正常完成和中断时的实际 SDK 消息；工具等待或生成前取消返回空列表。须从流的开始读取。旧服务若漏发已开始消息的结束事件，读取器会报告错误。源码修复支持四版 Python、两版 Node，设备 rev772 的旧预构建服务仍有该协议缺口。 [客户端源码与逐版本回包](evidence/serve-assistant-client-readers-20261213/README.md)
+Assistants 客户端可从 `tools/serve_responses/stream_client` 读取同一轮 Run 的最终消息。Python 用 `read_assistant_messages(stream)` 或 `await read_assistant_messages_async(stream)`，Node 用 `await readAssistantMessages(stream)`。三种入口都保留正常完成和中断时的实际 SDK 消息；工具等待或生成前取消返回空列表。须从流的开始读取。旧服务若漏发已开始消息的结束事件，读取器会报告错误。源码修复支持四版 Python、两版 Node，rev774 的主包与独立回退包均已携带该修复。 [客户端源码与逐版本回包](evidence/serve-assistant-client-readers-20261213/README.md)
 
 程序化 Python 执行时可以从 `response.code_interpreter_call.interpreting` 取得子调用 ID。读取后台响应可见 `interpreting` 和空输出。取消完成后，按响应 ID 查询得到 `cancelled`，子调用为 `incomplete`。使用已保存的游标续流时，随包终态读取器可通过同一响应 ID 取回取消结果。四版 Python 和两版 Node SDK 使用实机上的原始请求结果完成了这条链。 [客户端版本与读回证据](evidence/serve-program-python-progress-20261212/README.md)
 
@@ -215,7 +215,7 @@ python3 -m tools.serve_audit.response_event_matrix
 
 rev762 的原生 TLS 入口已读回两条历史工具流。按原序号续读分别得到 9 帧和 33 帧，与完整流的后缀逐帧一致。MCP 拒绝记录保留原调用 ID 和 `mcp_approval_denied` 错误，另一租户读取两条记录均返回 404。原始 HTTP 回包现覆盖 49/59 种事件，剩余 10 种为音频与转录 4 种、图像生成 4 种和托管 shell 输出内容 2 种。 [当前逐事件矩阵](evidence/serve-stored-tool-wire-20261212/matrix.csv) · [设备回执](evidence/serve-stored-tool-wire-20261212/device.json)
 
-Node SDK 6.34.0 的类型联合缺少本地命令的新增、分片和完成事件。源码中的 `ResponseStreamEventWithShellCommands` 可用于接收官方迭代器并按标签分派。7.47.0 已声明的事件类型会原样保留。两版均通过 TypeScript 5.9.3 严格编译，并从同一份原生 HTTP 流读回命令字符串及其索引。声明随下一次综合发行进入服务包。 [可编译示例](evidence/serve-stored-tool-wire-20261212/commands.mts) · [两版编译与执行结果](evidence/serve-stored-tool-wire-20261212/typescript.json)
+Node SDK 6.34.0 的类型联合缺少本地命令的新增、分片和完成事件。源码中的 `ResponseStreamEventWithShellCommands` 可用于接收官方迭代器并按标签分派。7.47.0 已声明的事件类型会原样保留。两版均通过 TypeScript 5.9.3 严格编译，并从同一份原生 HTTP 流读回命令字符串及其索引。rev774 的主包和独立回退包均携带这份声明。 [可编译示例](evidence/serve-stored-tool-wire-20261212/commands.mts) · [两版编译与执行结果](evidence/serve-stored-tool-wire-20261212/typescript.json) · [双包文件摘要](evidence/serve-assistants-terminal-release-20261213/registration/packages.json)
 
 ```typescript
 import type { ResponseStreamEvent } from 'openai/resources/responses/responses.mjs';

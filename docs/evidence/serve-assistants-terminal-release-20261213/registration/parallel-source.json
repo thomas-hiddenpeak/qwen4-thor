@@ -1,0 +1,53 @@
+{
+  "scope": "Observed independent source work and the exact prebuilt deployment boundary. No release gate depends on this change.",
+  "frozen_manager": "01ad9d17c500e4e1643a45a450cb13a270068e94",
+  "pr": {
+    "number": 497,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
+    "headRefOid": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
+    "mergeCommit": {
+      "oid": "df0cd25ae68037eacc6929a24ec8149a5f473643"
+    },
+    "mergedAt": "2026-12-12T22:04:43Z",
+    "state": "MERGED"
+  },
+  "checks": [
+    {
+      "name": "host-contracts",
+      "conclusion": "SUCCESS",
+      "startedAt": "2026-12-12T22:04:13Z",
+      "completedAt": "2026-12-12T22:04:35Z",
+      "detailsUrl": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49032059540/job/150818130095"
+    }
+  ],
+  "native_inputs": {
+    "primary": {
+      "sealed_manifest": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+      "files": {
+        "src/server/assistant_run_settings.cpp": {
+          "frozen_native_sha256": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+          "main_sha256": "b83094950aff4e791aaf019260325997f04e9ca9cc69c242dd11000a7070bf99"
+        },
+        "src/server/responses_input.cpp": {
+          "frozen_native_sha256": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+          "main_sha256": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53"
+        }
+      }
+    },
+    "fallback": {
+      "sealed_manifest": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
+      "files": {
+        "src/server/assistant_run_settings.cpp": {
+          "frozen_native_sha256": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+          "main_sha256": "b83094950aff4e791aaf019260325997f04e9ca9cc69c242dd11000a7070bf99"
+        },
+        "src/server/responses_input.cpp": {
+          "frozen_native_sha256": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+          "main_sha256": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53"
+        }
+      }
+    }
+  },
+  "qualification": "docs/evidence/serve-assistant-refusal-history-20261213/change-validation.json",
+  "new_model_starts": 0
+}

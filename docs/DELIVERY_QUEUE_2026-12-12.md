@@ -6,11 +6,11 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-普通部署可直接使用 rev772 的原生 TLS、Chat／Responses 工具闭环和两份已验程序。两项前序预构建包缺口已随本轮交付。 [设备登记](evidence/serve-citations-provider-release-20261213/issued.json) · [双包业务](evidence/serve-citations-provider-release-20261213/README.md)
+普通部署可直接使用 rev774 的原生 TLS、Chat／Responses 工具闭环、Assistants 输出终态和随包读取器。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
 | 剩余事项 | 验收级别 | 前置条件 | 收敛时间 |
 |---|---|---|---|
-| Assistants 综合发行，交付采样默认值、空线程、中断消息／失败步骤终态和客户端读取器 | L3，完整阶段 CI、主包与独立回退包资格、设备登记各做一次 | 7 个原生输入与 3 个客户端文件已编入两个独立候选，四个容量样本已通过。精确提交的阶段 CI 与已签封包的受管业务可并行，之后一次停止态登记 | runner 与设备窗口就绪后预留 2～4 小时。上次阶段 CI 约 39 分钟，停止态登记约 52 分钟 |
+| 同一线程续问时保留历史拒答类型和混合正文的发言边界 | L2 已完成 Thor CPU 合同与直接 Chat 的提示对照，预构建交付随下一次适用的 L3 | 只在实际部署需要或已有计划发行时合批，复用本轮四份实机原件 | 源码现可用。后续发行窗口预留 2～4 小时 |
 | 私有账号的项目资料查询 | L2，针对域名、授权、分页及只读回包 | 运营方提供域名、CA、租户凭据及一条可核验记录。公开供应商、拒绝路径和 SDK 重试证据已可复用 | 配置就绪后首例约半个工作日 |
 | R07，NVML 失能时冷启动 | L2，验证独占设备判定、启动和清理 | 需要已暂缓的维护窗口以及独立设备占用证据，操作入口已预检 | 窗口就绪后预留半个工作日 |
 | R08／R09，物理硬配额、压力与宿主接管 | L2，每种故障单独取证 | 硬配额取决于平台能否归属物理资源；宿主接管取决于实际启动方式与允许中断的窗口。两者可独立安排 | 资源归属或维护窗口确认后估时 |
@@ -20,17 +20,17 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 已具备后端的其他客户或恢复组合按真实用例分别接入。新发现的局部字段或 SDK 问题走 L1，通常 1～2 小时；涉及状态、调度或推理的组合走 L2，通常半至一个工作日。下一次 L3 由阶段发行需求触发。35B-A3B 适配暂缓。
 
-本轮 L1 已完成 Assistants 客户端读回。四版 Python 同步／异步与两版 Node 的 170 次成功回放都返回原始消息或合法空列表；20 次旧流反例都报告缺少终态。客户端与已验服务源码可以直接配套使用。两份已登记包的客户端路径和各 1,148 项原生输入已逐项核对，下次发行可复用本轮 SDK 证据。 [回放与包摘要](evidence/serve-assistant-client-readers-20261213/README.md)
-
-**部署边界。** 已登记的 rev772 可承接核心 LLM、TLS 和 Chat／Responses 工具业务。客户端若依赖 Assistants 对中断消息发送结束回调、读取失败步骤的错误说明，或在写入前拒绝这两类非法输入，应使用已验源码或上述综合发行。两次实机提示产生了拒答，保留为模型质量样本。已有 CPU 普通文本、实机拒答取消和独立 Chat 分别有回包。 [终态及源码范围](evidence/serve-assistant-message-terminals-20261213/README.md)
-
-本次源码收口覆盖两个 Run 入口的采样、工具回填、旧配置修正及空线程准入。10 项 Thor 定向合同通过；rev772 对合法请求可用，依赖越界配置必须在写入时拒绝、或依赖发送 `null` 不创建线程的客户，需要携带修复的源码或后续阶段包。两项输入修复合入同一阶段发行队列。 [合同与软件包边界](evidence/serve-run-sampling-contract-20261213/README.md)
-
-两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 上述发行不需重新实现批量消息或为此单独发包。 [实际状态和双包输入](evidence/serve-run-message-atomicity-20261213/README.md)
+随包项目读取器已在四版 Python SDK（同步与异步）和两版 Node SDK 上回放，170 次读回成功，20 次正确拒绝残缺旧流。两份签封程序中实际运行的 Node 读取器已分别按源码摘要核对。用于取消验收的六次写作请求均产生拒答。若部署依赖自动撰写四段运维交接，仍需一次不取消的原提示与等价 Chat 业务质量对照，首轮短验可预留 1～2 小时。下一轮的拒答历史修复独立在主线完成。 [客户端回执](evidence/serve-assistant-client-readers-20261213/README.md) · [续轮证据](evidence/serve-assistant-refusal-history-20261213/README.md)
 
 ## 冻结版本与验收结论
 
-### rev772 当前部署
+### rev774 当前部署
+
+Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
+
+精确提交的阶段 CI 用时 49 分 0 秒，4,265 项原生合同通过。与受管业务重叠 4 分 1 秒。停止态登记用时 52 分 47 秒。从首轮容量租约到设备登记释放，总墙钟时间为 110 分 44 秒。 [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49030243192) · [并行源码修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497)
+
+### rev772 历史交接
 
 Thor 已登记 rev772。主包与独立回退包均支持 Assistants 检索开始及文件引用增量，启用托管 shell 网络时都能在供应商返回 401 后阻止默认 SDK 重复提交。签封前后的成功短验共 76 个公开请求。设备登记保持 STOPPED，0 次模型启动，13 份受保护状态逐一核对。 [登记](evidence/serve-citations-provider-release-20261213/issued.json) · [受管业务](evidence/serve-citations-provider-release-20261213/registration/managed.json)
 
@@ -131,7 +131,7 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 | 保留事项 | 验收级别 | 依赖与排期 |
 |---|---|---|
 | 私有供应商账号及后续网络兼容 | 公开 GitHub 路径已完成 L2，六版 SDK 已读回成功与 403、404、502。私有账号的授权成功、权限与分页走对应 L2 | 取得运营方指定域名、CA、租户凭据和稳定记录后，首个私有账号只读案例预计半个工作日。只阻塞使用该账号的部署。更多端点、HTTP 方法与凭据位置按具体合同冻结后估时。 [已验范围](evidence/serve-public-project-provider-20261213/README.md) |
-| 本轮阶段综合发行 | L3，一次完整 CI，主包与独立回退包均已签封、验证并登记 rev772 | 阶段 CI 用时 38 分 53 秒，与受管业务重叠 5 分 47 秒。停止态登记用时 52 分 10 秒。登记期间，消息字段的 L1 回归已独立合入主线。 [登记](evidence/serve-citations-provider-release-20261213/issued.json) |
+| rev772 阶段发行记录 | L3，一次完整 CI，主包与独立回退包均已签封、验证并登记 | 阶段 CI 用时 38 分 53 秒，与受管业务重叠 5 分 47 秒。停止态登记用时 52 分 10 秒。登记期间，消息字段的 L1 回归已独立合入主线。 [登记](evidence/serve-citations-provider-release-20261213/issued.json) |
 | 程序化工具生成文件的标准下载 | L1 已完成。四版 Python、两版 Node 用原始回包列出取消后的空容器、显式重试提交的文件，并按 ID 读取原件。 | 依赖此前 Thor 的三份回包和固定 SDK，新增设备请求 0 个。 [六版客户端](evidence/serve-python-runtime-release-20261212/registration/file-sdk.json) |
 | 程序化回答中的生成文件引用 | L2 已在 rev770 主包通过。实时与持久 SSE 的 39 帧保留同一引用，按该 ID 下载的 85 字节与登记原件相符，其他租户得到 404。 | 依赖已登记程序和短时设备窗口。1 次启动、8 个 HTTPS 请求、租约 2 分 26 秒。此次验证复用已签封包。 [结果与原始回包](evidence/serve-program-file-citation-20261213/README.md) |
 | Assistants 检索工具通知与文档引用 | L1 六版 SDK 与 L2 原生流、持久消息及跨租户隔离已通过 | 两份预构建包均已交付。 [受管业务](evidence/serve-citations-provider-release-20261213/registration/managed.json) |
@@ -148,18 +148,18 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-当前 rev772 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-citations-provider-release-20261213/issued.json)
+当前 rev774 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-assistants-terminal-release-20261213/issued.json)
 
-先在 Thor 上运行只读预检。
+登记后只读预检记录可用 16.36 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-assistants-terminal-release-20261213/registration/operator-readback.json)
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 ## 执行规则

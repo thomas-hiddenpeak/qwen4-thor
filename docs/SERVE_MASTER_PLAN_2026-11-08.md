@@ -1,14 +1,16 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-A12 的 Assistants 阅读器已在四版 Python 同步／异步和两版 Node 对照真实回包。正常、部分和空消息均按本轮 Run 读回，缺失终态时可见明确错误。Q02 下一次阶段发行沿用已冻结的七个服务文件，另带三个客户端文件。私有供应商、维护、后端和人工验收仍分别排期。 [客户端回执](evidence/serve-assistant-client-readers-20261213/README.md) · [可执行队列](DELIVERY_QUEUE_2026-12-12.md)
+Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
+
+A12 的 Assistants 读取器已在四版 Python 的同步与异步入口及两版 Node 上对照真实回包。正常、部分和空消息均能按本轮 Run 读回，缺失终态时会报错。Q02 已随 rev774 交付七个原生文件和三份客户端文件。后续线程中的拒答历史和混合正文边界已在主线通过 L2，预构建用户可在下一次适用的阶段发行取得。 [客户端回执](evidence/serve-assistant-client-readers-20261213/README.md) · [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md) · [可执行队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Thor 已登记 rev772。主包与独立回退包均支持 Assistants 检索开始及文件引用增量，启用托管 shell 网络时都能在供应商返回 401 后阻止默认 SDK 重复提交。签封前后的成功短验共 76 个公开请求。设备登记保持 STOPPED，0 次模型启动，13 份受保护状态逐一核对。 [本轮登记](evidence/serve-citations-provider-release-20261213/issued.json) · [剩余范围](DELIVERY_QUEUE_2026-12-12.md)
 
-Assistants 两个 Run 入口的采样取值、工具回填和旧配置修正已在 Thor 对象库验收，空线程的非法请求也已核对零写入。两项输入修复进下一次阶段发行。 [源码及合同](evidence/serve-run-sampling-contract-20261213/README.md)
+Assistants 两个 Run 入口的采样取值、工具回填和旧配置修正已在 Thor 对象库验收，空线程的非法请求也已核对零写入。两项输入修复已随 rev774 交付。 [源码及合同](evidence/serve-run-sampling-contract-20261213/README.md)
 
 A07、Q01 已核对带工具附件的两条消息与 Run 一起写入，A12 的 404 读取复用六版 SDK 原件。 [事务与客户端](evidence/serve-run-message-atomicity-20261213/README.md)
 
-A07、A08 和 A12 已核对 Assistants 中断消息的状态、旧记录、SSE 及 SDK 回调。12 项原生合同通过，包括失败步骤的错误码和消息。Thor 上实际取消后，同一模型继续服务。该修复与两项输入修复已冻结为下一次综合发行。 [源码与业务证据](evidence/serve-assistant-message-terminals-20261213/README.md)
+A07、A08 和 A12 已核对 Assistants 中断消息的状态、旧记录、SSE 及 SDK 回调。12 项原生合同通过，包括失败步骤的错误码和消息。Thor 上实际取消后，同一模型继续服务。该修复与两项输入修复已随 rev774 交付。 [源码与业务证据](evidence/serve-assistant-message-terminals-20261213/README.md)
 
 真实供应商账号、12 个依赖后端的方法、物理故障组合、人工听感与用户长稳继续保留。
 
