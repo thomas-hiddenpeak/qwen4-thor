@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "scope": "Direct Responses Python cancellation and lost workspace, live and persisted output, actual interpreter exception and six SDK readers.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-direct-python-terminal-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-direct-python-terminal-20261212/verify.py",
+  "inputs": {
+    "src/server/responses_python_execution.cpp": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9",
+    "tests/server_responses_api_test.cpp": "51f5c6715d8505f82948e3c1654b172dc479125bab32223cc3af875a13116232",
+    "tools/serve_audit/inventory.json": "4af95e81b0790716ce817873a3e4811f93f670090debd97d82137c56a32e967a",
+    "docs/serve-master-goals-v2.json": "8205878975558eb74bfb2e07c0c181ec86f29937c43422b2b1d8501eb70625ac",
+    "docs/evidence/serve-program-python-progress-20261212/read_sdk.py": "69dd766395bdbd1629ca1bdaf70a3fab5575ff2548f355e293b570e3a5fece24",
+    "docs/evidence/serve-program-python-progress-20261212/read_sdk.mjs": "526a537fdb8faabb2e8495a7ef86a1eb25138235f4e133328a8e8a232fb25ab4",
+    "docs/evidence/serve-responses-audio-20261212/device.py": "1230c88c0e0204365545caee434726d209501c57c03a9ed732ca824b72645fa7",
+    "tools/serve_responses/stream_client.py": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9",
+    "tools/serve_responses/stream_client.mjs": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1"
+  },
+  "artifacts": {
+    "docs/evidence/serve-direct-python-terminal-20261212/cpu.txt": "98ccbcaacbbb679152181f35892ff2052c8b696eb774ef4482155d84ca34b30d",
+    "docs/evidence/serve-direct-python-terminal-20261212/device.py": "6395d6d87c86a3a3f67bfb67566d02ccde5f5ab7e3095129a4cba2f285de6c5a",
+    "docs/evidence/serve-direct-python-terminal-20261212/execution.json": "f91e9c210de879cedfc2c954f02b4f4d5ee662cda00bcb3de2a84e66ec08dba0",
+    "docs/evidence/serve-direct-python-terminal-20261212/initial-regression.txt": "208607ecb33947c3c7beb878e0bb2be551353602662d61d4b7a19d8f7ace9bf5",
+    "docs/evidence/serve-direct-python-terminal-20261212/lease.json": "7e1786f342e5c7a19a336d0c8fb322df725132c17dd4e20e69909b5ffe1ab6ba",
+    "docs/evidence/serve-direct-python-terminal-20261212/sdk.json": "92b1fdf2172adbca518c7b9d8520e7c7a558be6685b15dc5505aefdf0a977498",
+    "docs/evidence/serve-direct-python-terminal-20261212/source.json": "5c5f9541acad88d77ca457047bd0714c143647243dba40f3b1645f26d5d53493",
+    "docs/evidence/serve-direct-python-terminal-20261212/verify.py": "9672016105f2abf6c2d22d52eb463041d72a5220c9a7a0ea9c9a76526da006cb",
+    "docs/evidence/serve-direct-python-terminal-20261212/wire.json.gz": "d3b77cd999dc88dbb59c4136da3970a02cf7e105b12655b2d51c19c6e21c776e"
+  }
+}
