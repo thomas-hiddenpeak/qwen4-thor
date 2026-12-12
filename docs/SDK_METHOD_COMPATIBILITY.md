@@ -2,7 +2,7 @@
 
 ## 程序调用离线 shell
 
-在 Responses 的 `tools` 中同时声明 `programmatic_tool_calling` 与带 `allowed_callers: ["programmatic"]` 的 `shell`，可在程序中 `await tools.shell({commands: ["cat report.txt"]})`，并通过 `r.output[0].stdout` 使用调用结果。支持自动创建与引用已有租户容器。`shell_call` 和 `shell_call_output` 的 `caller.caller_id` 对应父程序的 `call_id`；从中断的子调用续跑时保留原调用 ID。Python 2.8.1、2.33.0 使用项目配套的两个 Python 读取器解码混合流。Python 3.42.1、3.55.1 及 Node 6.34.0、7.47.0 也已实测。此能力须使用本次源码或后续集成包，已登记的 rev764 仍在上一发行范围内。 [真实回包及客户端](evidence/serve-program-shell-runtime-20261212/README.md)
+在 Responses 的 `tools` 中同时声明 `programmatic_tool_calling` 与带 `allowed_callers: ["programmatic"]` 的 `shell`，可在程序中 `await tools.shell({commands: ["cat report.txt"]})`，并通过 `r.output[0].stdout` 使用调用结果。支持自动创建与引用已有租户容器。`shell_call` 和 `shell_call_output` 的 `caller.caller_id` 对应父程序的 `call_id`；从中断的子调用续跑时保留原调用 ID。Python 2.8.1、2.33.0 使用项目配套的两个 Python 读取器解码混合流。Python 3.42.1、3.55.1 及 Node 6.34.0、7.47.0 也已实测。rev766 的主服务包与独立回退包均已实测程序调用，并各自通过官方 Node SDK 按原 ID 读回响应。 [真实回包及客户端](evidence/serve-program-shell-runtime-20261212/README.md)
 
 ## 分块上传的媒体类型
 
@@ -20,7 +20,7 @@ Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传
 
 **Responses 本地命令与 MCP 失败。** 两版 Node 均能读取原始工具事件。用 6.34.0 编写 TypeScript 应用时，可从源码客户端导入 `ResponseStreamEventWithShellCommands` 取得命令字段及索引。7.47.0 可直接使用官方类型。两版编译后的消费者都通过了相同 HTTP 回包的验证。 [调用示例和原始证据](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
-**Node Chat 原始回包与取消。** 7.47.0 和 6.34.0 均已用真实工具 JSON 和 SSE 做 HTTP 回放。选择保存回包时，应用可持有自己的字节副本。写入等待、取消、迟到的响应和超限在源码客户端中已有定向合同。已登记 rev762 随包客户端的版本可在下一次综合发行更新。 [使用方法及证据](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
+**Node Chat 原始回包与取消。** 7.47.0 和 6.34.0 均已用真实工具 JSON 和 SSE 做 HTTP 回放。选择保存回包时，应用可持有自己的字节副本。写入等待、取消、迟到的响应和超限在源码客户端中已有定向合同。该读取器随 rev764 交付，rev766 的两包也各自签封了客户端清单。 [使用方法及证据](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
 
 **Responses 视频输入。** Python 2.8.1、2.33.0、3.42.1、3.55.1 均可用命名接口上传 HEVC 文件、按文件 ID 预计输入 token、创建 JSON 响应，并流式消费内联 AV1 的结果。四版从 36 份 Thor 回包读出的输入计数均为 975，截断文件均得到 `BadRequestError`、`invalid_file_video` 和参数位置 `/content/0`。两版 Node SDK 的原生实机调用覆盖主程序、回退程序及两份受管服务。 [客户端用法与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [Python 回放结果](evidence/serve-video-software-codecs-20261211/python-sdk.json)
 

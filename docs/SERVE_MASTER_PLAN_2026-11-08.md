@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 受控网络执行、剩余 12 个媒体／来源方法、4 个图像事件及长稳仍有各自的验收条件。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
+
+## 本次登记前的阶段记录
+
 A07、A11 和 Q01 的离线程序化 shell 已通过真实模型及进程重开短验。命令输出、租户工作区变化及调用身份原子提交，取消、过时写入、并发子调用和六版 SDK 续读有独立校验。下次综合发行统一核对 Responses 音频、离线 shell、可选资产及客户端，当前设备登记为 rev764。外连策略、资源受限方法和其他总计划事项继续保留。 [业务证据](evidence/serve-program-shell-runtime-20261212/README.md)
 
 可选 shell 的封包与缺件隔离已经通过定向验收。引擎和独立默认程序均有资产入口，Thor 上恢复原模块后同一进程重新提供工具。程序化调用可以基于已合入的工作区和直接调用继续开发，正式主包与独立回退包在下一次综合发行各自签封。 [L2 证据](evidence/serve-hosted-shell-package-20261212/README.md)

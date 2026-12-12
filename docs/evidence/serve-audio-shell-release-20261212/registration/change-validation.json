@@ -1,0 +1,28 @@
+{
+  "level": 2,
+  "scope": "Verify the observed stopped publication, paired rollback identity, exact SDK readers, recorded managed business and operator handoffs.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-audio-shell-release-20261212/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-audio-shell-release-20261212/registration/verify.py",
+  "inputs": {
+    "tools/serve_recovery/publication_files.py": "d628ade23f496e5c9aa21cc58ab9e49a0e857b5b05e0183efbddd0c27b26bd69",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-audio-shell-release-20261212/issued.json": "73bfa33d6cabfc81c1e2e2db27d905e7c3b5d08aeab79b12e75883589c0a33e7",
+    "docs/evidence/serve-audio-shell-release-20261212/packages.json": "8e605611bcebf15adf9ff081f92da3ad08885a02fc684819bb8350d01e42b73c",
+    "docs/evidence/serve-audio-shell-release-20261212/device.json": "9deab49de152beeb97ba8e8171cd25aee3114ef8fd429457000377aace9aeb95",
+    "docs/evidence/serve-audio-shell-release-20261212/schema-checks.json": "2700781009d2c58d91dc9f6d80ad64dc7b2b990ae4b98b6b63d18192d035579b",
+    "docs/evidence/serve-audio-shell-release-20261212/managed.json": "76fb16b1faebbabcba8f99fb50574c22d5bb8719525e9fb47ce031285789dc40",
+    "docs/evidence/serve-audio-shell-release-20261212/managed-lease.json": "8de0f1f91989a3bc15d4545fe8e56660362bf834710b8b7fc10ae8b2d845d71a",
+    "docs/evidence/serve-audio-shell-release-20261212/managed.wire.tar.gz": "cecbdcd12200924c1d5943482d44bd32f555fbb83da58be881dcd5f49688e64c",
+    "docs/evidence/serve-audio-shell-release-20261212/verify_managed.py": "7c6470da2a1daabe21d885b17bcc3cf7643b2b89772fe330b3fa777b7d8ec77a",
+    "docs/evidence/serve-audio-shell-release-20261212/attempts.json": "4110d8ec4ea09bf8d5bd26b45d05cc299b95301bb161a9e89a955f765b6e4878",
+    "docs/evidence/serve-responses-item-oracle-20261212/result.json": "3fcd259c995370d2cfda07ffdb0cac057474d42258af03f8f5d592b79a2e607f",
+    "docs/evidence/serve-responses-item-oracle-20261212/qualified-inputs.json.gz": "e39ce474b43f7a3b696562dc5dffaad41b501f52c26aae11162c39e76d913d0d",
+    "docs/evidence/serve-audio-shell-release-20261212/registration/verify.py": "89410047eb2c8c898ff3a8a60fdc78d339098b85b46ef08c28b9385d9f7987b2",
+    "docs/evidence/serve-audio-shell-release-20261212/registration/lease.json": "083d98d823e25e0a3ec68bc2a0fa25b0b4a9c998f8fd9e24f18c0323f38febbc"
+  }
+}
