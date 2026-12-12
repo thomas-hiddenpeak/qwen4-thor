@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 创建线程时的首条消息和向现有线程追加消息，均已核对 `metadata`、`attachments` 的省略值、显式 null 和畸形输入。12 例的字段值及错误位置与固定合同一致。三项定向 CPU 回归通过，模型启动 0 次。 [两个入口的输入合同](evidence/serve-message-field-contract-20261213/README.md)
+
 Assistants 文件检索引用与托管 shell 供应商 401 两项修复已进入同一轮综合发行。主包与独立回退包各自从 rev770 复建，四个实机容量样本均从真实登记资料答出 770，流中引用与按消息 ID 读回的引用一致，跨租户读回得到 404。登记仍为 rev770。 [双包范围与原始 HTTP](evidence/serve-citations-provider-release-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 托管 shell 的供应商返回 401 时，源码版在 HTTP 错误上通知 SDK 停止重试。四版 Python、两版 Node 使用默认设置，每个客户端从 3 次 POST 降为 1 次，公开 502 正文逐字节一致。三类临时故障均可重试成功。Thor 上直接调用、程序子调用和按原调用续跑都收到了拒绝并回滚文件。设备登记 rev770，预构建包与 Assistants 检索修复一同等待适用综合发行。 [前后对照与回执](evidence/serve-shell-provider-retry-20261213/README.md)

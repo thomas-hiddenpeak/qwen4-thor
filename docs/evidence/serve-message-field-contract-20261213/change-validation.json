@@ -1,0 +1,18 @@
+{
+  "level": 1,
+  "scope": "Two existing Assistants message creation entries, nullable fields, persistent readback and field error paths.",
+  "verify": "docs/evidence/serve-message-field-contract-20261213/verify.py",
+  "inputs": {
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_threads.cpp": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+    "src/server/responses_item_shape.cpp": "4cffb0a1d8e032883e887022a502ae2d94e9ea9ecfbd11e7fb88eb88dd7cf760",
+    "src/server/contracts/openai_assistant_types_v1.json": "265a9ff4cecaef4b8e81e862a202877ba83b947fe094abd79561e4191edd8fcc",
+    "tests/server_prompt_registry_test.cpp": "0f20a4e40444a39e0133a7efa24aa51f26275033e990931d2ebc421582054484"
+  },
+  "artifacts": {
+    "docs/evidence/serve-message-field-contract-20261213/focused.txt": "34f03d6e1fa42690bc20d4490b82279507a1d17bf6768d6f37a8e223f3217b52",
+    "docs/evidence/serve-message-field-contract-20261213/messages.jsonl": "c3c5e794119cbe6ba94f98e790f0d77880b849e345ce37606efb694ea898aeb9",
+    "docs/evidence/serve-message-field-contract-20261213/source.json": "30bd923b226d9ac2f89bfa3624e0a80fe0541ce168714ea8ea81574c2af3d87a",
+    "docs/evidence/serve-message-field-contract-20261213/verify.py": "4e1530de1f62d02a126365cbd53990809a4781c3589afe4b70117253dbfede3a"
+  }
+}

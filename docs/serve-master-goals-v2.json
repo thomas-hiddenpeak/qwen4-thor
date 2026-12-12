@@ -1802,6 +1802,20 @@
         "managed_model_requests": 2,
         "managed_client_http": 20,
         "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json"
+      },
+      "assistant_message_nullable_fields_20261213": {
+        "level": 1,
+        "entries": [
+          "thread seed message",
+          "message creation"
+        ],
+        "fields": [
+          "metadata",
+          "attachments"
+        ],
+        "cases": 12,
+        "state": "verified_existing_implementation_regression_added",
+        "evidence": "evidence/serve-message-field-contract-20261213/README.md"
       }
     },
     {
