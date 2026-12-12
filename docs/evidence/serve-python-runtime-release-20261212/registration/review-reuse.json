@@ -1,0 +1,42 @@
+{
+  "original_review": "825959d272a44f009b9809723f1a39633e3b8e85",
+  "corrected_review": "8779727f44047bf5068c00e85caaddda05a997c8",
+  "original_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/482",
+  "first_phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48983411241",
+  "original_result": "4246 tests, 4245 passed, 1 failed, 0 skipped",
+  "source_delta": [
+    "docs/STATUS.md",
+    "docs/evidence/serve-conversation-python-projection-20261212/README.md",
+    "docs/evidence/serve-conversation-python-projection-20261212/after.txt",
+    "docs/evidence/serve-conversation-python-projection-20261212/before.txt",
+    "docs/evidence/serve-conversation-python-projection-20261212/change-validation.json",
+    "docs/evidence/serve-conversation-python-projection-20261212/phase-first.txt",
+    "docs/evidence/serve-conversation-python-projection-20261212/verify.py",
+    "docs/log/2026-12-12.md",
+    "tests/server_conversation_state_test.cpp"
+  ],
+  "production_files_changed": 0,
+  "model_restarts_for_rebinding": 0,
+  "device_requests_for_rebinding": 0,
+  "roles": {
+    "primary": {
+      "native_inputs": 1148,
+      "management_files": 170,
+      "client_files": 13,
+      "git_blobs_equal": true,
+      "manifest": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+      "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+      "http_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6"
+    },
+    "fallback": {
+      "native_inputs": 1148,
+      "management_files": 170,
+      "client_files": 13,
+      "git_blobs_equal": true,
+      "manifest": "ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0",
+      "engine": "6d65c5b52b421638a30ef3bdde73b5cb38c9273047e99f347b0d3c6e147124f1",
+      "http_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be"
+    }
+  },
+  "failed_receipt_sha256": "def0d79649a827000dfcc1ed492bb2595ae73b8ef7b0f84db0efc4e8db29ec9b"
+}

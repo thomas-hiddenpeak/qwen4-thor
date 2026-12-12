@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 2,
+  "http_requests": 14,
+  "physical_revision": 768,
+  "protected_files": 20,
+  "strict_samples": 465,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "7b8fd80d753efc639d5fa8c24f6729c301df392504ac45cf5d37ce85e2dec8ac",
+  "packages": {
+    "primary": {
+      "manifest": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+      "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "answer": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "file": "file_a3267c5ab2983d39e1fb7a367bbb983d",
+        "container": "cntr_0e9685eb2482276cf947da136fbd94e6",
+        "stored_tools_private": true,
+        "call_id": "ci_p_254610d0686e31069df1ff5190863ba535bde3fe88fd1b33e42088a9",
+        "final_event": "response.completed",
+        "wire_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6",
+        "official_reader_sha256": "6218911c30628875bb9eb9e104cae9c4cc2b745a8a26730e62bf9d5298434561",
+        "sdk_capture_sha256": "6ae0060ff8d56095d05a7b508b6f454b9f37c7d9def462770a37917d3c3c1a03",
+        "official_node": "6.34.0"
+      },
+      "observed": {
+        "guardian_pid": 109438,
+        "controller_pid": 109446,
+        "gateway_pid": 109442,
+        "model_pid": 109660,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+        "model_start_ticks": 527478815
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            109660,
+            527478815
+          ]
+        ],
+        "service_id": "33bd7f6f-5da0-482c-97cb-9accabf70c7b"
+      }
+    },
+    "fallback": {
+      "manifest": "ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0",
+      "engine": "6d65c5b52b421638a30ef3bdde73b5cb38c9273047e99f347b0d3c6e147124f1",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "answer": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "file": "file_dd4d0f458d65d6fbcf19e2c8236b0476",
+        "container": "cntr_46f4f14e0e9984488d04d6d30e2ecea1",
+        "stored_tools_private": true,
+        "call_id": "ci_p_755a1326e140e2a512bc598a2d92eb3b31c0b60098dc68c0d11b2b1b",
+        "final_event": "response.completed",
+        "wire_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be",
+        "official_reader_sha256": "b4dfc3fb8a8d05f1e644e95b5cedd372045cb3e609742267aeafd266a12fa022",
+        "sdk_capture_sha256": "0fa423c153cc43e5e86b2930fa5bda552565ae5998798c0cce1fd5ed177115b7",
+        "official_node": "7.47.0"
+      },
+      "observed": {
+        "guardian_pid": 105042,
+        "controller_pid": 105052,
+        "gateway_pid": 105045,
+        "model_pid": 105424,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "6d65c5b52b421638a30ef3bdde73b5cb38c9273047e99f347b0d3c6e147124f1",
+        "model_start_ticks": 527455173
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            105424,
+            527455173
+          ]
+        ],
+        "service_id": "bfb164b4-2908-4936-9daa-e5e5760fc598"
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-Thor 已登记 rev768，主包与独立回退包包含三组工具授权修复及输入计数。受控 Shell、Responses、Live 和 Evals 使用对应原生能力，既有服务意图与状态均已核验。 [设备与证据](evidence/serve-container-count-release-20261212/issued.json)
+Thor 已登记 rev770。主包与独立回退包均可执行程序化 Python 工具，返回严格 JSON 并回放持久 SSE。停止态登记核对了 13 份客户与恢复状态。 [本次登记](evidence/serve-python-runtime-release-20261212/issued.json)
 
-程序化 Code Interpreter 已独立合入主线并通过 L2，随下一次适用运行时发行交付。下一阶段的有限清单、真实依赖和排期见交付队列。12 个依赖生成／来源后端的方法、适用客户及故障组合、语音听感和用户长稳均继续跟踪。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
+六版客户端的程序工具读取及生成文件下载已做专项验证。其余工具、客户端与恢复组合按实际影响分级推进。12 个依赖真实生成或来源后端的方法、外部供应商、维护窗口、听感与用户长稳继续跟踪。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
 
 ## 本次登记前的阶段记录
 
