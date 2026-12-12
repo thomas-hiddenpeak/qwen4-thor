@@ -816,6 +816,14 @@ print(response.output_text)
 使用同一执行链，历史回填不会再次执行已完成检索。当前交付、资源
 上限与可回退证据见[原生检索说明](docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md)。
 
+Assistants 客户端可以从工具步骤增量读取检索 ID，从消息增量读取
+`file_citation`。按 Unicode 字符截取消息的 `[start_index, end_index)`
+即为引用正文。这项修复已进入源码，设备预构建包待阶段发行更新。
+在四个已核验的 Python SDK 中，`on_tool_call_done` 会对同一 ID
+重复回调。需要一次性处理结果时，可在 `on_run_step_done` 内取
+`status == "completed"` 且 `step_details.type == "tool_calls"`
+的步骤，再按调用 ID 处理。 [六版客户端与回调示例](docs/evidence/serve-assistant-search-citations-20261213/README.md)
+
 ### 独立草稿 head 与启动校验
 
 `--mtp-subset-head` 是进程启动参数，不是 HTTP 请求参数。不能与

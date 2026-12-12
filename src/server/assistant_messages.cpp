@@ -5,6 +5,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/completion_response.h"
 #include "q4t/server/files.h"
 #include "q4t/server/http_response.h"
 
@@ -17,6 +18,48 @@ Json TextBlock(const Json& text) {
        {"text", Object({{"value", text}, {"annotations", Array()}})}});
 }
 }  // namespace
+
+void ResolveFileCitationRanges(Json& content) {
+  for (auto& part : content.array) {
+    if (part.GetString("type") != "text") continue;
+    auto& text = Field(part, "text");
+    const auto* value = text.Find("value");
+    if (!value || !value->IsString() || !text.GetArray("annotations")) continue;
+    std::vector<Json*> points;
+    for (auto& ref : Field(text, "annotations").array) {
+      const auto end = ref.GetInt("end_index", -1);
+      if (ref.GetString("type") == "file_citation" && end > 0 &&
+          ref.GetInt("start_index", -1) == end && ref.GetString("text").empty())
+        points.push_back(&ref);
+    }
+    // Older public messages store only the character immediately after the
+    // marker. Walk UTF-8 once, including when citations are out of order.
+    std::ranges::sort(points, {},
+                      [](const Json* ref) { return ref->GetInt("end_index"); });
+    const std::string_view body = value->str;
+    size_t byte = 0;
+    int64_t character = 0;
+    for (auto* ref : points) {
+      const auto end = ref->GetInt("end_index");
+      while (character < end && byte < body.size()) {
+        ++byte;
+        while (byte < body.size() &&
+               (static_cast<unsigned char>(body[byte]) & 0xc0) == 0x80)
+          ++byte;
+        ++character;
+      }
+      const auto* file = ref->Find("file_citation");
+      if (character != end || !file) continue;
+      const auto id = file->GetString("file_id");
+      if (id.empty()) continue;
+      const auto marker = "[file:" + id + ']';
+      if (!body.substr(0, byte).ends_with(marker)) continue;
+      Set(ref, "start_index",
+          Number(end - static_cast<int64_t>(Utf8Characters(marker))));
+      Set(ref, "text", String(marker));
+    }
+  }
+}
 
 ObjectReply CreateMessage(ObjectStore& objects, const BinaryAccess& access,
                           const std::string& thread, const Json& input,

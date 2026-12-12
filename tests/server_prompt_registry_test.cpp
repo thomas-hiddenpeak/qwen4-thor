@@ -4903,6 +4903,207 @@ Q4T_TEST(assistant_run_settings_restore_history_and_normalize_overrides) {
   return true;
 }
 
+Q4T_TEST(assistant_thread_recovers_only_exact_file_search_citation_ranges) {
+  using namespace q4t::server::assistant_detail;
+  using namespace q4t::server::responses_detail;
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto thread = HandleAssistantThreads(
+      store, "POST", "/v1/threads",
+      R"({"messages":[{"role":"assistant","content":"证😀[file:a]、[file:a]"}]})",
+      Access(), false);
+  Q4T_CHECK(Ok(thread));
+  const auto id = thread.value.GetString("id");
+  ObjectRequest draft;
+  Q4T_CHECK(Ok(LoadThreadDraft(store, Access(), id, &draft)));
+  auto& message = Field(draft.data, "messages").array.front();
+  ::Set(&message, "run_id", String("run_old"));
+  auto& part = Field(Field(message, "content").array.front(), "text");
+  auto citation = [](std::string file, int64_t at) {
+    return Object({{"type", String("file_citation")},
+                   {"file_citation", Object({{"file_id", String(file)}})},
+                   {"start_index", Number(at)},
+                   {"end_index", Number(at)},
+                   {"text", String("")}});
+  };
+  // Materialized by an older writer. The last two markers do not match.
+  ::Set(&part, "annotations",
+        Array({citation("a", 19), citation("a", 10), citation("b", 10),
+               citation("a", 6)}));
+  const auto message_id = message.GetString("id");
+  draft.operation = ObjectOperation::kPut;
+  Q4T_CHECK(Ok(store.Execute(draft, Access().deadline)));
+  const auto path = "/v1/threads/" + id + "/messages";
+  auto single = HandleAssistantThreads(store, "GET", path + "/" + message_id,
+                                       "", Access(), false);
+  auto page = HandleAssistantThreads(store, "GET", path + "?run_id=run_old", "",
+                                     Access(), false);
+  Q4T_CHECK(Ok(single) && Ok(page) &&
+            OutputJson(single.value) ==
+                OutputJson(page.value.GetArray("data")->array.at(0)));
+  const auto& refs = single.value.GetArray("content")
+                         ->array.front()
+                         .Find("text")
+                         ->GetArray("annotations")
+                         ->array;
+  Q4T_CHECK(refs.size() == 4);
+  Q4T_CHECK(refs[0].GetString("text") == "[file:a]" &&
+            refs[0].GetInt("start_index") == 11 &&
+            refs[0].GetInt("end_index") == 19);
+  Q4T_CHECK(refs[1].GetString("text") == "[file:a]" &&
+            refs[1].GetInt("start_index") == 2 &&
+            refs[1].GetInt("end_index") == 10);
+  Q4T_CHECK(OutputJson(refs[2]) == OutputJson(citation("b", 10)) &&
+            OutputJson(refs[3]) == OutputJson(citation("a", 6)));
+  return HandleAssistantThreads(store, "GET", path + "/" + message_id, "",
+                                Access("client:other"), false)
+             .http_status == 404;
+}
+
+Q4T_TEST(
+    assistant_run_projects_recorded_search_citation_in_message_and_stream) {
+  using namespace q4t::server::assistant_detail;
+  using namespace q4t::server::responses_detail;
+  const auto input =
+      std::filesystem::path(__FILE__).parent_path().parent_path() /
+      "docs/evidence/serve-file-search-business-20261112/hidden.sdk.json";
+  std::ifstream file(input);
+  Q4T_CHECK(file);
+  const auto capture =
+      Parse(std::string(std::istreambuf_iterator<char>(file), {}));
+  const auto& response = *capture.Find("result");
+  const auto& events = *capture.GetArray("chunks");
+  const auto& native_part = response.GetArray("output")
+                                ->array.back()
+                                .GetArray("content")
+                                ->array.front();
+  const auto& source = native_part.GetArray("annotations")->array.at(0);
+  const auto file_id = source.GetString("file_id");
+  const auto marker = "[file:" + file_id + "]";
+  const auto now = response.GetInt("created_at");
+  const auto response_id = response.GetString("id");
+  const auto message_id =
+      response.GetArray("output")->array.back().GetString("id");
+  Fixture fixture;
+  Json initial;
+  std::string path;
+  {
+    ObjectStore store(fixture.options);
+    auto assistant = HandleAssistantRegistry(
+        store, "POST", "/v1/assistants",
+        R"({"model":"cpu","tools":[{"type":"file_search"}]})", Config(),
+        Access(), false);
+    Q4T_CHECK(Ok(assistant));
+    ObjectRequest lookup;
+    lookup.kind = ObjectKind::kAssistant;
+    lookup.id = assistant.value.GetString("id");
+    lookup.scope = Access().scope;
+    auto owned = store.Execute(lookup, Access().deadline);
+    ObjectRequest draft;
+    Q4T_CHECK(Ok(owned) && Ok(LoadThreadDraft(store, Access(), "", &draft)));
+    Json native;
+    Q4T_CHECK(Ok(PrepareRunSettings(
+        owned.value, draft.data, Object({{"assistant_id", String(lookup.id)}}),
+        Config(), "run_citation", now, &initial, &native)));
+    const auto entry = Object({{"run", initial},
+                               {"response_ids", Array({String(response_id)})},
+                               {"submitted", Object()}});
+    ::Set(&draft.data, "runs", Array({entry}));
+    draft.operation = ObjectOperation::kPut;
+    Q4T_CHECK(Ok(store.Execute(draft, Access().deadline)));
+    path = "/v1/threads/" + draft.id + "/messages/" + message_id;
+    ObjectRequest record;
+    record.kind = ObjectKind::kResponse;
+    record.scope = Access().scope;
+    record.operation = ObjectOperation::kPut;
+    record.id = response_id;
+    record.data =
+        Object({{"response", response},
+                {"events", events},
+                {"history", Array()},
+                {"assistant_thread_id", String(draft.id)},
+                {"assistant_run_id", String("run_citation")},
+                {"assistant_started_at", Number(now)},
+                {"assistant_finished_at", *response.Find("completed_at")}});
+    Q4T_CHECK(Ok(store.Execute(record, Access().deadline)));
+  }
+  ObjectStore reopened(fixture.options);
+  auto loaded =
+      HandleAssistantThreads(reopened, "GET", path, "", Access(), false);
+  Q4T_CHECK(Ok(loaded));
+  Q4T_CHECK(HandleAssistantThreads(reopened, "GET", path, "",
+                                   Access("client:other"), false)
+                .http_status == 404);
+  int sockets[2];
+  Q4T_CHECK(::socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0);
+  std::string wire;
+  std::jthread reader([&] {
+    char buffer[8192];
+    ssize_t n;
+    while ((n = ::read(sockets[1], buffer, sizeof(buffer))) > 0)
+      wire.append(buffer, static_cast<size_t>(n));
+  });
+  {
+    detail::HttpResponseContext http(sockets[0]);
+    StreamAssistantRun(sockets[0], reopened, Access(), initial,
+                       AssistantRunRouteKind::kRuns, response_id, false);
+  }
+  ::close(sockets[0]);
+  reader.join();
+  ::close(sockets[1]);
+  if (const auto* dir = std::getenv("Q4T_TEST_OUTPUT_DIR")) {
+    const std::filesystem::path out(dir);
+    std::ofstream(out / "assistant-search.sse", std::ios::binary) << wire;
+    std::ofstream(out / "assistant-search-message.json")
+        << OutputJson(loaded.value);
+  }
+  Q4T_CHECK(wire.starts_with("HTTP/1.1 200 ") &&
+            wire.ends_with("data: [DONE]\r\n\r\n"));
+  const auto& text =
+      *loaded.value.GetArray("content")->array.at(0).Find("text");
+  const auto& refs = text.GetArray("annotations")->array;
+  Q4T_CHECK(refs.size() == 1 &&
+            text.GetString("value") == native_part.GetString("text"));
+  const auto& ref = refs.front();
+  auto expected_delta = ref;
+  ::Set(&expected_delta, "index", Number(0));
+  size_t matched = 0, searches = 0;
+  std::istringstream stream(wire);
+  std::string line;
+  while (std::getline(stream, line)) {
+    if (line == "event: thread.run.step.delta\r") {
+      Q4T_CHECK(std::getline(stream, line) && line.starts_with("data: "));
+      const auto delta = Parse(line.substr(6));
+      const auto& calls = delta.Find("delta")
+                              ->Find("step_details")
+                              ->GetArray("tool_calls")
+                              ->array;
+      Q4T_CHECK(
+          calls.size() == 1 && calls[0].GetInt("index") == 0 &&
+          calls[0].GetString("id") ==
+              response.GetArray("output")->array.front().GetString("id") &&
+          calls[0].GetString("type") == "file_search" &&
+          OutputJson(*calls[0].Find("file_search")) == "{}");
+      ++searches;
+    }
+    if (line != "event: thread.message.delta\r") continue;
+    Q4T_CHECK(std::getline(stream, line) && line.starts_with("data: "));
+    const auto delta = Parse(line.substr(6));
+    const auto& block = delta.Find("delta")->GetArray("content")->array.at(0);
+    const auto* annotations = block.Find("text")->GetArray("annotations");
+    if (!annotations) continue;
+    Q4T_CHECK(annotations->array.size() == 1 && block.GetInt("index") == 0 &&
+              OutputJson(annotations->array.front()) ==
+                  OutputJson(expected_delta));
+    ++matched;
+  }
+  Q4T_CHECK(searches == 1 && matched == 1 && ref.GetString("text") == marker &&
+            ref.Find("file_citation")->GetString("file_id") == file_id);
+  return ref.GetInt("end_index") == source.GetInt("index") &&
+         ref.GetInt("start_index") ==
+             source.GetInt("index") - static_cast<int64_t>(marker.size());
+}
+
 Q4T_TEST(assistant_run_queues_thread_atomically_and_projects_real_tool_state) {
   using namespace q4t::server::assistant_detail;
   using q4t::server::responses_detail::Array;
