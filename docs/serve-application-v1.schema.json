@@ -9048,6 +9048,44 @@
         "image": {
           "$ref": "#/$defs/image_options"
         },
+        "q4t_audio": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "pcm16"
+            },
+            "voice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\x00]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\x00]*$"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "format",
+            "voice"
+          ],
+          "additionalProperties": false
+        },
         "personality": {
           "type": "string",
           "enum": [
@@ -10901,6 +10939,42 @@
             "policy_sha256",
             "backend_model",
             "treatment"
+          ],
+          "additionalProperties": false
+        },
+        "q4t_audio": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "pcm16"
+            },
+            "sample_rate_hz": {
+              "const": 24000
+            },
+            "channels": {
+              "const": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "data": {
+              "type": "string",
+              "minLength": 4,
+              "contentEncoding": "base64"
+            },
+            "transcript": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "format",
+            "sample_rate_hz",
+            "channels",
+            "sha256",
+            "data",
+            "transcript"
           ],
           "additionalProperties": false
         },
@@ -73613,6 +73687,44 @@
         "image": {
           "$ref": "#/$defs/image_options"
         },
+        "q4t_audio": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "pcm16"
+            },
+            "voice": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[^\\x00]*$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\x00]*$"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "format",
+            "voice"
+          ],
+          "additionalProperties": false
+        },
         "personality": {
           "type": "string",
           "enum": [
@@ -74203,6 +74315,42 @@
             "policy_sha256",
             "backend_model",
             "treatment"
+          ],
+          "additionalProperties": false
+        },
+        "q4t_audio": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "pcm16"
+            },
+            "sample_rate_hz": {
+              "const": 24000
+            },
+            "channels": {
+              "const": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "data": {
+              "type": "string",
+              "minLength": 4,
+              "contentEncoding": "base64"
+            },
+            "transcript": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "format",
+            "sample_rate_hz",
+            "channels",
+            "sha256",
+            "data",
+            "transcript"
           ],
           "additionalProperties": false
         },

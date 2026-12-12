@@ -351,6 +351,7 @@ Status ParseResponsesEnvelope(const io::Json& request,
                              "personality",
                              "previous_response_id",
                              "prompt",
+                             "q4t_audio",
                              "prompt_cache_key",
                              "prompt_cache_options",
                              "prompt_cache_retention",
@@ -386,6 +387,26 @@ Status ParseResponsesEnvelope(const io::Json& request,
     return Invalid(error, "input", "input requires text or an item array");
   ResponsesEnvelope result;
   result.request = request;
+  if (const auto* audio = request.Find("q4t_audio")) {
+    // The SDK defines audio events but has no named create parameter. Parse
+    // the explicit native opt-in with the same voice contract as Speech.
+    auto modes = Array();
+    modes.array.push_back(String("text"));
+    modes.array.push_back(String("audio"));
+    status = ParseChatAudioOptions(
+        Object({{"modalities", std::move(modes)}, {"audio", *audio}}),
+        &result.audio, error);
+    if (!status) {
+      error->param = "q4t_" + error->param;
+      return status;
+    }
+    if (result.audio.speech.format != SpeechFormat::kPcm)
+      return Invalid(error, "q4t_audio.format", "Expected pcm16 output");
+    if (!config.native_tts_enabled) {
+      *error = {"audio_output_backend_unavailable", "q4t_audio", 503};
+      return Status::Fail("Native speech output is unavailable");
+    }
+  }
   result.options = Object({{"instructions", {}},
                            {"previous_response_id", {}},
                            {"max_tool_calls", {}},
@@ -442,11 +463,16 @@ Status ParseResponsesEnvelope(const io::Json& request,
       return Invalid(error, key, "invalid sampling option");
     Set(&result.options, key, value && value->IsNumber() ? *value : Number(1));
   }
+  const auto default_output = std::min<int64_t>(
+      INT32_MAX,
+      int64_t(config.default_max_tokens) +
+          (result.audio.enabled ? std::max(0, config.native_tts_output_tokens)
+                                : 0));
   Set(&result.options, "max_output_tokens",
       Number(config.client_limits
-                 ? std::min<int64_t>(config.default_max_tokens,
+                 ? std::min<int64_t>(default_output,
                                      config.client_limits->max_output_tokens)
-                 : config.default_max_tokens));
+                 : default_output));
   status = IntegerOption(request, "max_output_tokens", 1, INT32_MAX,
                          &result.options, error);
   if (status)

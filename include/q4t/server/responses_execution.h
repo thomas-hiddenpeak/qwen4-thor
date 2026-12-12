@@ -266,6 +266,9 @@ class ResponsesExecution {
       const ConversationCompaction& conversation);
   // Storage keeps full result evidence; create-stream projection obeys include.
   std::string PublicWire(std::string_view wire) const;
+  Status AppendAudio(std::string_view pcm, std::string* wire);
+  Status CompleteAudio(std::string_view transcript,
+                       const SpeechEncodingReceipt& receipt, std::string* wire);
   io::Json PublicResponse() const;
   ObjectReply Finish(bool incomplete, size_t completed_calls,
                      const ResponsesUsage& usage, int64_t completed_at,

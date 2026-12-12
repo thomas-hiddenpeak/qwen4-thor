@@ -304,6 +304,12 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("runs":"/v1/threads/{thread_id}/runs","run_steps":true,"submit_tool_outputs":true},)"
          R"("responses":{"profile":"q4t-responses-v1",)"
          R"("endpoint":"/v1/responses","shared_native_generation":true,)"
+         R"("audio_output":{"enabled":)" +
+         (native_tts || native_tts_base ? "true" : "false") +
+         R"(,"request_field":"q4t_audio","format":"pcm16","sample_rate_hz":24000,)"
+         R"("channels":1,"shared_output_budget":true,"events":[)"
+         R"("response.audio.delta","response.audio.done",)"
+         R"("response.audio.transcript.delta","response.audio.transcript.done"]},)"
          R"("beta_query_selector":"beta=true",)"
          R"("multi_agent":{"selector":"responses_multi_agent=v1",)"
          R"("output_items":["multi_agent_call","multi_agent_call_output"],)"

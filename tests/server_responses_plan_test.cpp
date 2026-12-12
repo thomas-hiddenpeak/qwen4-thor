@@ -40,6 +40,43 @@ bool Envelope(const std::string& text, ResponsesEnvelope* result,
 }
 }  // namespace
 
+Q4T_TEST(responses_audio_explicit_selection_budget_and_errors) {
+  auto config = Config();
+  config.default_max_tokens = 256;
+  config.native_tts_output_tokens = 321;
+  ResponsesEnvelope result;
+  ChatPlanError error;
+  const auto parse = [&](std::string request) {
+    return ParseResponsesEnvelope(Read(request), config, &result, &error).ok();
+  };
+  const std::string selected =
+      R"({"input":"hi","q4t_audio":{"format":"pcm16","voice":"Ryan"}})";
+  Q4T_CHECK(!parse(selected) && error.http_status == 503);
+  config.native_tts_enabled = true;
+  Q4T_CHECK(parse(selected) && result.audio.enabled);
+  Q4T_CHECK(result.audio.speech.voice == "Ryan" &&
+            result.options.GetInt("max_output_tokens") == 577);
+  Q4T_CHECK(parse(R"({"input":"hi","max_output_tokens":48,
+                     "q4t_audio":{"format":"pcm16","voice":{"id":"my_voice"}}})"));
+  Q4T_CHECK(result.audio.speech.voice_id &&
+            result.options.GetInt("max_output_tokens") == 48);
+  Q4T_CHECK(parse(R"({"input":"hi"})") && !result.audio.enabled &&
+            result.options.GetInt("max_output_tokens") == 256);
+  for (const auto& [options, field] :
+       {std::pair{"null", "q4t_audio"},
+        {"{}", "q4t_audio.format"},
+        {R"({"format":"mp3","voice":"Ryan"})", "q4t_audio.format"},
+        {R"({"format":"pcm16","voice":""})", "q4t_audio.voice"},
+        {R"({"format":"pcm16","voice":"Ryan","extra":1})",
+         "q4t_audio.extra"}}) {
+    Q4T_CHECK(
+        !parse(std::string(R"({"input":"hi","q4t_audio":)") + options + "}") &&
+        error.param == field);
+  }
+  Q4T_CHECK(!parse(R"({"input":"hi","modalities":["audio"]})"));
+  return true;
+}
+
 Q4T_TEST(responses_plan_sdk_field_nullability_and_tier_oracle) {
   const auto path = std::filesystem::path(__FILE__).parent_path() /
                     "fixtures/responses_fields/sdk_vectors.json";

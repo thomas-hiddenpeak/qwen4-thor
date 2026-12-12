@@ -1,0 +1,178 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  },
+  "engine": "d4c29bca51981a2471c511538cbe33754a0a132bc20c2254f868912b5e275400",
+  "protocol": "f95f7e1f79634b2df7f71eafc788156a8ec535989a8782d9a6d731e56db5ffcc",
+  "protocol_sources": 1131,
+  "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4020810,
+  "configuration_sha256": "b7dcb7e24579478a5d5b3028235119b5abbf01c1fd8d58ae9a634d3a41c359c6",
+  "business": {
+    "model": "qwen3.8-flash-next",
+    "id": "resp_c7db577a43055e3e5aa08a77710d488f",
+    "events": 24,
+    "audio_frames": 9,
+    "pcm_bytes": 72960,
+    "pcm_sha256": "0eb61ea95f8c793d24629168831993f50210515f375d5a4a20f2a32305c24acb",
+    "samples": 36480,
+    "rms": 4862.309314170239,
+    "transcript": "Hello, world.",
+    "asr": "Hello world.",
+    "usage": {
+      "input_tokens": 103,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 310,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 413
+    },
+    "resume_after": 8,
+    "cancel_id": "resp_0fbd1d1af41c50283a9c640cf1fde30c",
+    "cancel_after": "response.audio.delta",
+    "sdk_versions": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "http": [
+      {
+        "label": "capabilities",
+        "method": "GET",
+        "path": "/capabilities",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "83e771036d3925fdc1334cd36f1a83bcbed38eb9575b099a579fe08e99a8d7a8"
+      },
+      {
+        "label": "replay",
+        "method": "GET",
+        "path": "/responses/resp_c7db577a43055e3e5aa08a77710d488f?stream=true&include_obfuscation=false",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "8cbe694c1e600e9ffc928b9b4d80739b2641a0c5112cd3ff2ae9a49528a4224a"
+      },
+      {
+        "label": "stored",
+        "method": "GET",
+        "path": "/responses/resp_c7db577a43055e3e5aa08a77710d488f",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "db7beab71415a85652548ac3b85ca36deed8f45a67deb65cc82ab8d593aa8920"
+      },
+      {
+        "label": "suffix",
+        "method": "GET",
+        "path": "/responses/resp_c7db577a43055e3e5aa08a77710d488f?stream=true&starting_after=8&include_obfuscation=false",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "7eba12f7156cc685d8b62de66560169db9060cbbc7f769fcd5ccb5bbdbe09bf7"
+      },
+      {
+        "label": "foreign",
+        "method": "GET",
+        "path": "/responses/resp_c7db577a43055e3e5aa08a77710d488f?stream=true",
+        "role": "beta",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "label": "nonstream",
+        "method": "POST",
+        "path": "/responses",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "57929624f36b49af66e1b36ecb7f09e51af8e00cd130e4f3ad0bead52b73ffa3"
+      },
+      {
+        "label": "unretained",
+        "method": "GET",
+        "path": "/responses/resp_4210e7da662cde223f748d5ae5885a8f",
+        "role": "alpha",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "label": "budget",
+        "method": "POST",
+        "path": "/responses",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "195f179afe4748c6a38a01d42344cfb39c8ae4f4549ec8330635d47e974a4652"
+      },
+      {
+        "label": "cancel",
+        "method": "POST",
+        "path": "/responses/resp_0fbd1d1af41c50283a9c640cf1fde30c/cancel",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "a1a00f27496b5370bf55d523a379fb3ab935f0c39395854411bed6c5657885aa"
+      },
+      {
+        "label": "cancelled",
+        "method": "GET",
+        "path": "/responses/resp_0fbd1d1af41c50283a9c640cf1fde30c",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "a1a00f27496b5370bf55d523a379fb3ab935f0c39395854411bed6c5657885aa"
+      },
+      {
+        "label": "cancel-replay",
+        "method": "GET",
+        "path": "/responses/resp_0fbd1d1af41c50283a9c640cf1fde30c?stream=true&include_obfuscation=false",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "d68354756a6520b8720b75ae8e9fd824dfacd0d4b6d5e7ef00ffce8489dc2b84"
+      },
+      {
+        "label": "chat",
+        "method": "POST",
+        "path": "/chat/completions",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "7c570644480b6973f992747485eb4407c721357dc9f4d2cc6d6eb3ef0905496f"
+      },
+      {
+        "label": "asr",
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "role": "alpha",
+        "status": 200,
+        "sha256": "a428efd270fc70cf366d1c2181dea560a7ab74670d12bdf80f7bfc33ad0b961e"
+      }
+    ],
+    "public_requests": 20
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  }
+}

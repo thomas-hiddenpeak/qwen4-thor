@@ -780,11 +780,13 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     diagnostic.BindAttribution(
         SafetyIdentifierDigest(responses ? responses->Envelope().options : req,
                                chat_state_access.scope));
-  if (audio_output.enabled && audio_output.speech.voice_id) {
+  const auto& speech_output =
+      responses ? responses->Envelope().audio : audio_output;
+  if (speech_output.enabled && speech_output.speech.voice_id) {
     RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
     VoiceSynthesisBinding voice;
     const auto resolved = VoiceRegistry(*objects_).Resolve(
-        audio_output.speech.voice,
+        speech_output.speech.voice,
         {chat_state_access.scope, deadline, cancelled}, &voice,
         native && native->Speech() && native->Speech()->live_session
             ? VoiceUse::kLive
@@ -792,7 +794,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     if (!resolved.ok()) {
       diagnostic.Outcome("error", resolved.ClientCode());
       SendError(fd, resolved.http_status, resolved.ClientMessage(), {},
-                resolved.ClientCode(), "audio.voice.id");
+                resolved.ClientCode(),
+                responses ? "q4t_audio.voice.id" : "audio.voice.id");
       return;
     }
     // Admission does not authorize a later synthesis. PlanNativeSpeech checks
@@ -1606,7 +1609,46 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         return false;
       }
     }
-    if (result.ok()) {
+    if (result.ok() && responses->Envelope().audio.enabled &&
+        !response_incomplete && !response_filtered) {
+      // Retain the request's admission, accounting and cancellation across
+      // the primary answer and speech. Both use the same event sequencer.
+      const auto emit = [&](const std::string& part) {
+        if (!stream || part.empty()) return true;
+        if (!headers_started) {
+          if (!detail::BeginStreamingResponse(fd, response_state,
+                                              {.control = control.get()}))
+            return false;
+          headers_started = true;
+        }
+        return write_stream(part);
+      };
+      if (!emit(wire)) return false;
+      wire.clear();
+      const uint64_t used = prepared_output + responses_usage.output_tokens;
+      const uint64_t limit = request_output_limit;
+      ActualUsage speech{};
+      result = SynthesizeResponseAudio(
+          fd, *responses, used < limit ? limit - used : 0,
+          {chat_state_access.scope, deadline, cancelled}, control, diagnostic,
+          rate_lease, emit, &speech);
+      responses_usage.input_tokens += speech.input;
+      responses_usage.output_tokens += speech.output;
+      // A device/workspace ceiling is a backend failure. Only exhaustion of
+      // the caller's token budget yields the standard incomplete terminal.
+      if (result.code == "tts_output_limit" && !result.commit_unknown &&
+          (used >= limit ||
+           (limit - used - 1) / audio::TtsConfig::kCodeGroups <=
+               static_cast<uint64_t>(tts_limits_.max_frames))) {
+        response_incomplete = true;
+        result = {};
+      } else if (!result.ok() &&
+                 ChatAudioWasCancelled(result, control.get(),
+                                       ObserveHealth().Healthy())) {
+        count_abort();
+      }
+    }
+    if (result.ok() && !result.commit_unknown) {
       diagnostic.Stage("storage");
       RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
       auto total_usage = responses_usage;
@@ -1618,10 +1660,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (result.ok() && conversation)
         result = responses->CommitConversationCompaction(*conversation);
     }
-    if (!result.ok()) {
+    if (!result.ok() || result.commit_unknown) {
       err_guard.ok = false;
-      SendError(fd, result.http_status, result.ClientMessage(), {},
-                result.ClientCode());
+      SendError(fd, result.http_status >= 400 ? result.http_status : 503,
+                result.ClientMessage(), {}, result.ClientCode());
       return false;
     }
     if (cache_observation && !response_filtered)
@@ -5252,6 +5294,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         cleanup();
         if (!prepare_output_review()) return;
         continue;
+      }
+      if (responses->Envelope().audio.enabled) {
+        // TTS admits its own bounded model step. Release the primary slot,
+        // including its usage observer, before it can contend on a one-slot
+        // GPU.
+        trace_outcome = trace::RequestOutcome::kSuccess;
+        finish_usage_step.Run();
+        cleanup();
+        structured.reset();
       }
       const bool success = finish_response();
       trace_outcome = success ? trace::RequestOutcome::kSuccess

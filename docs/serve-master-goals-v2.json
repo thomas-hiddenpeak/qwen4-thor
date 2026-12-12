@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
@@ -2688,6 +2689,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",
@@ -4862,6 +4864,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-chatkit-history-pages-20261211/issued.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
@@ -6597,6 +6600,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-video-software-codecs-20261211/managed.json",
         "evidence/serve-video-software-codecs-20261211/packages.json",
@@ -10801,6 +10805,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/python-sdk.json",
@@ -16333,6 +16338,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-audio-20261212/execution.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
@@ -22148,8 +22154,8 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Integrate the qualified evidence scope into one read-only stopped maintenance query and test its lifetime and invalidation on an isolated stopped state. Independent application development can proceed on main.",
-  "next": "以已登记 rev762 并行推进独立源码与局部合同。常规部署回归经复现后进行定向实机验证，下一组需上设备的运行时差异集中发行。其余 Serve 缺口保留在原任务条目。",
+  "next_task": "Hosted shell output events, first map SDK selection and existing isolated execution facilities",
+  "next": "rev764 继续用于部署。Responses 真实音频源码与定向验收就绪。先核对托管 shell 的两种输出事件与现有容器执行边界，设备切换集中到下一次综合发行。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29273,7 +29279,7 @@
       ],
       "active_manager_changed": false
     },
-    "bounded_next": {
+    "responses_audio_output": {
       "scope": "Responses audio output request selection, genuine audio and transcript delivery through the existing speech backend",
       "levels": [
         "L1 request and client contract",
@@ -29310,6 +29316,33 @@
         1,
         2
       ],
+      "blocks_normal_development": false,
+      "state": "candidate_source_and_targeted_qualification",
+      "device_default": "rev764",
+      "evidence": "evidence/serve-responses-audio-20261212/execution.json",
+      "matrix": "evidence/serve-responses-audio-20261212/coverage.json",
+      "successful_device_starts": 1,
+      "successful_public_requests": 20,
+      "real_standard_events": 53,
+      "declared_standard_events": 59
+    },
+    "bounded_next": {
+      "scope": "Hosted shell output events, first map SDK selection and existing isolated execution facilities",
+      "levels": [
+        "L1 contract and execution ownership",
+        "L2 actual sandbox, output, resource limits and cancellation"
+      ],
+      "depends_on": [
+        "owner-scoped container environment",
+        "a real isolated command producer and its recorded exit status"
+      ],
+      "estimate_workdays": {
+        "contract": 0.5,
+        "conditional_runtime_and_validation": [
+          2,
+          4
+        ]
+      },
       "blocks_normal_development": false
     }
   }

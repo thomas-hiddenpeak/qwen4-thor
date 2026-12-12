@@ -269,6 +269,19 @@ class ChatServer {
   std::string NativeTtsHealthJson(
       audio::TtsVariant variant = audio::TtsVariant::kCustomVoice17B) const;
   enum class SpeechPurpose { kSpeech, kLive, kVoiceDesign };
+  ObjectReply PrepareOutputSpeech(int fd, std::string_view transcript,
+                                  uint64_t remaining,
+                                  const BinaryAccess& access,
+                                  RequestDiagnostics& diagnostic,
+                                  ClientRateLease& rate, SpeechPurpose purpose,
+                                  SpeechRequest* request,
+                                  audio::TtsPrompt* prompt, size_t* frames);
+  ObjectReply SynthesizeResponseAudio(
+      int fd, class ResponsesExecution& responses, uint64_t remaining,
+      const BinaryAccess& access,
+      const std::shared_ptr<RequestControl>& control,
+      RequestDiagnostics& diagnostic, ClientRateLease& rate,
+      const std::function<bool(const std::string&)>& emit, ActualUsage* usage);
   ObjectReply PlanNativeSpeech(const SpeechRequest& request,
                                const BinaryAccess& access,
                                RequestDiagnostics& diagnostic,

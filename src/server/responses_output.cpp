@@ -4,7 +4,11 @@
 #include <cmath>
 #include <limits>
 
+#include "object_protocol.h"
+#include "q4t/audio/tts_config.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/speech_output.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_input.h"
@@ -656,6 +660,87 @@ Status ResponsesOutput::Append(const ResponseDelta& delta,
   return {};
 }
 
+std::string ResponsesOutput::SpeechTranscript() const {
+  const auto* output = response_.GetArray("output");
+  if (!output) return {};
+  for (auto it = output->array.rbegin(); it != output->array.rend(); ++it) {
+    if (it->GetString("type") == "reasoning" || it->Has("agent")) continue;
+    const auto* content = it->GetArray("content");
+    if (it->GetString("type") != "message" ||
+        it->GetString("role") != "assistant" || !content)
+      return {};
+    std::string text;
+    for (const auto& part : content->array) {
+      if (part.GetString("type") == "output_text")
+        text += part.GetString("text");
+      if (part.GetString("type") == "refusal")
+        text += part.GetString("refusal");
+    }
+    return text;
+  }
+  return {};
+}
+
+Status ResponsesOutput::EmitAudioBytes(size_t end, std::string* wire) {
+  // Complete groups are independently decodable and concatenate to exactly
+  // the same base64 as the terminal resource. Only real EOF permits padding.
+  while (audio_sent_ < end) {
+    const auto count = std::min<size_t>(end - audio_sent_, 48 * 1024);
+    std::string encoded;
+    auto status = io::EncodeBase64(
+        std::string_view(audio_pcm_).substr(audio_sent_, count), limit_,
+        &encoded);
+    if (!status) return status;
+    Event("response.audio.delta",
+          Object({{"delta", String(std::move(encoded))}}), wire);
+    audio_sent_ += count;
+  }
+  return {};
+}
+
+Status ResponsesOutput::AppendAudio(std::string_view pcm, std::string* wire) {
+  wire->clear();
+  if (!started_ || terminal_ || !completed_audio_.IsNull() || pcm.empty() ||
+      pcm.size() > limit_ / 3 ||
+      (audio_pcm_.empty() && SpeechTranscript().empty()))
+    return Status::Fail("Invalid Responses audio chunk");
+  auto status = Charge(pcm.size() * 3 + 256);
+  if (!status) return status;
+  audio_pcm_.append(pcm);
+  return EmitAudioBytes(audio_pcm_.size() / 3 * 3, wire);
+}
+
+Status ResponsesOutput::CompleteAudio(std::string_view transcript,
+                                      const SpeechEncodingReceipt& receipt,
+                                      std::string* wire) {
+  wire->clear();
+  if (!started_ || terminal_ || !completed_audio_.IsNull() ||
+      transcript.empty() || transcript != SpeechTranscript() ||
+      audio_pcm_.empty() || receipt.bytes != audio_pcm_.size() ||
+      receipt.bytes % 2 || receipt.output_samples != receipt.bytes / 2 ||
+      receipt.input_samples != receipt.output_samples ||
+      receipt.sha256 != object_detail::Digest(audio_pcm_))
+    return Status::Fail("Responses audio receipt does not match the utterance");
+  auto status = Charge(transcript.size() + 512);
+  std::string encoded;
+  if (status) status = io::EncodeBase64(audio_pcm_, limit_, &encoded);
+  if (status) status = EmitAudioBytes(audio_pcm_.size(), wire);
+  if (!status) return status;
+  Event("response.audio.done", Object(), wire);
+  Event("response.audio.transcript.delta",
+        Object({{"delta", String(std::string(transcript))}}), wire);
+  Event("response.audio.transcript.done", Object(), wire);
+  completed_audio_ =
+      Object({{"format", String("pcm16")},
+              {"sample_rate_hz", Number(audio::TtsConfig::kSampleRate)},
+              {"channels", Number(1)},
+              {"sha256", String(receipt.sha256)},
+              {"data", String(std::move(encoded))},
+              {"transcript", String(std::string(transcript))}});
+  std::string().swap(audio_pcm_);
+  return {};
+}
+
 Status ResponsesOutput::AppendSummary(std::string_view text,
                                       std::string* wire) {
   wire->clear();
@@ -884,6 +969,8 @@ Status ResponsesOutput::Finish(bool incomplete, size_t completed_calls,
                                bool assistant_prompt_exhausted) {
   wire->clear();
   if (!started_ || terminal_ || (content_filtered && !incomplete) ||
+      (!incomplete && !audio_pcm_.empty()) ||
+      (incomplete && !completed_audio_.IsNull()) ||
       (assistant_prompt_exhausted && !incomplete) ||
       (compaction_item_ != kMaxItems && !compaction_done_) ||
       response_.GetString("status") != "in_progress" ||
@@ -980,6 +1067,8 @@ Status ResponsesOutput::Finish(bool incomplete, size_t completed_calls,
     Set(&response_, "completed_at", Number(completed_at));
   const auto usage_status = SetUsage(usage);
   if (!usage_status) return usage_status;
+  if (!completed_audio_.IsNull())
+    Set(&response_, "q4t_audio", std::move(completed_audio_));
   Event(incomplete ? "response.incomplete" : "response.completed",
         Object({{"response", response_}}), wire);
   terminal_ = true;

@@ -17,6 +17,7 @@
 #include "q4t/status.h"
 
 namespace q4t::server {
+struct SpeechEncodingReceipt;
 struct ResponsesUsage {
   int64_t input_tokens = 0;
   int64_t cached_tokens = 0;
@@ -69,6 +70,10 @@ class ResponsesOutput {
   // delta as a summary. This creates one derived reasoning item, without raw
   // reasoning content, and preserves its identity across summary deltas.
   Status AppendSummary(std::string_view text, std::string* wire);
+  std::string SpeechTranscript() const;
+  Status AppendAudio(std::string_view pcm, std::string* wire);
+  Status CompleteAudio(std::string_view transcript,
+                       const SpeechEncodingReceipt& receipt, std::string* wire);
   Status StartCompaction(std::string id, std::string* wire);
   Status CompleteCompaction(const io::Json& item, std::string* wire);
   Status StartPython(std::string container, const std::string& code,
@@ -152,7 +157,11 @@ class ResponsesOutput {
   void EmitItemAdded(size_t index, std::string* wire);
   void CloseItem(size_t index, bool incomplete, std::string* wire);
   bool CloseInterruptedMcp(size_t index, std::string* wire);
+  Status EmitAudioBytes(size_t end, std::string* wire);
   io::Json response_;
+  std::string audio_pcm_;
+  size_t audio_sent_ = 0;
+  io::Json completed_audio_;
   std::unordered_map<size_t, size_t> calls_;
   std::unordered_map<size_t, std::string> model_names_;
   std::unordered_map<size_t, std::string> local_shell_arguments_;
