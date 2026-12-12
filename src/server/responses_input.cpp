@@ -23,6 +23,7 @@
 #include "q4t/server/responses_tool_search.h"
 #include "q4t/trace/sha256.h"
 #include "native_shell.h"
+#include "q4t/server/shell_network.h"
 #include "responses_json.h"
 
 namespace q4t::server {
@@ -87,7 +88,8 @@ Status ValidateShellDeclaration(const Json& tool, const std::string& path,
   return {};
 }
 Status RequireShellRuntime(const Json* tools, const std::string& path,
-                           ChatPlanError* error) {
+                           ChatPlanError* error,
+                           const ShellNetworkPolicy* deployment) {
   if (!tools || !tools->IsArray()) return {};
   for (size_t i = 0; i < tools->array.size(); ++i) {
     const auto& tool = tools->array[i];
@@ -98,8 +100,16 @@ Status RequireShellRuntime(const Json* tools, const std::string& path,
     const auto* env = tool.Find("environment");
     const auto* network = env ? env->Find("network_policy") : nullptr;
     if (network && !network->IsNull() &&
-        network->GetString("type") != "disabled")
-      return Unresolved(error, key + ".environment");
+        network->GetString("type") != "disabled") {
+      if (!deployment) return Unresolved(error, key + ".environment");
+      auto allowed = CheckShellNetworkPolicy(*network, deployment);
+      if (!allowed.ok()) {
+        *error = {allowed.code,
+                  key + ".environment.network_policy.allowed_domains",
+                  allowed.http_status};
+        return Status::Fail(allowed.message);
+      }
+    }
     if (!detail::HostedShellAvailable())
       return Unresolved(error, key + ".environment");
   }
@@ -1862,7 +1872,8 @@ Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
                                io::Json* choice, ChatPlanError* error,
                                io::Json* effective_tools,
                                io::Json* header_tools, io::Json* active_tools,
-                               ResponsesToolUse use) {
+                               ResponsesToolUse use,
+                               const ShellNetworkPolicy* deployment) {
   if (header_tools) *header_tools = {};
   const bool definitions_only = use == ResponsesToolUse::kRegistration;
   const auto* definitions = request.Find("tools");
@@ -1870,7 +1881,7 @@ Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
   // Check every declaration before storage, including superseded entries.
   // Input counting only renders the public tool and cannot execute it.
   if (use != ResponsesToolUse::kInputCount) {
-    auto status = RequireShellRuntime(definitions, "tools", error);
+    auto status = RequireShellRuntime(definitions, "tools", error, deployment);
     if (!status) return status;
     if (input) {
       for (size_t i = 0; i < input->array.size(); ++i) {
@@ -1880,7 +1891,7 @@ Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
           continue;
         status = RequireShellRuntime(item.GetArray("tools"),
                                      "input[" + std::to_string(i) + "].tools",
-                                     error);
+                                     error, deployment);
         if (!status) return status;
       }
     }

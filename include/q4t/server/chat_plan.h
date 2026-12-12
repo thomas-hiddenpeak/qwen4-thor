@@ -31,6 +31,7 @@ struct FileExpansionOptions;
 struct FileExpansionUsage;
 struct McpDeploymentPolicy;
 struct WebDeploymentPolicy;
+struct ShellNetworkPolicy;
 class McpTunnelBroker;
 
 inline constexpr std::string_view kPreflightProfile = "q4t-preflight-v1";
@@ -96,6 +97,7 @@ struct ChatPlanConfig {
   std::shared_ptr<const McpDeploymentPolicy> mcp_policy;
   std::shared_ptr<McpTunnelBroker> mcp_tunnels;
   std::shared_ptr<const WebDeploymentPolicy> web_policy;
+  std::shared_ptr<const ShellNetworkPolicy> shell_network;
   bool responses_multi_agent = false;
 };
 

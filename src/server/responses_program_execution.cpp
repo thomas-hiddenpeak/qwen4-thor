@@ -292,7 +292,7 @@ ObjectReply ResponsesExecution::RunPrograms(
     auto result = CreateResponsesProgram(
         cipher_, arguments.GetString("code"), program_tools_, cipher_config_,
         access_, &item, envelope_.options.GetBool("parallel_tool_calls", true),
-        &mcp_bindings_, ProgramOwner());
+        &mcp_bindings_, ProgramOwner(), &shell_credentials_);
     if (!result.ok()) return result;
     std::vector<ResponsesProgramState> opened;
     result = OpenResponsesPrograms(cipher_, Array({item}), cipher_config_,

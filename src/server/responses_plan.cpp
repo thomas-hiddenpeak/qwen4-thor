@@ -594,7 +594,8 @@ Status ParseResponsesEnvelope(const io::Json& request,
 namespace {
 Status GenerationOptions(const ResponsesEnvelope& envelope, Json* value,
                          Json* effective_tools, ChatPlanError* error,
-                         const Json& resolved_input, bool count_input_only,
+                         const Json& resolved_input,
+                         const ChatPlanConfig& config,
                          Json* header_tools = nullptr,
                          Json* active_tools = nullptr) {
   auto& chat = *value;
@@ -615,8 +616,9 @@ Status GenerationOptions(const ResponsesEnvelope& envelope, Json* value,
   Set(&resolved, "input", resolved_input);
   auto status = NormalizeResponsesTools(
       resolved, &tools, &choice, error, effective_tools, header_tools, &active,
-      count_input_only ? ResponsesToolUse::kInputCount
-                       : ResponsesToolUse::kGeneration);
+      config.count_input_only ? ResponsesToolUse::kInputCount
+                              : ResponsesToolUse::kGeneration,
+      config.shell_network.get());
   if (!status) return status;
   const auto* agents = request.Find("multi_agent");
   if (agents && agents->GetBool("enabled")) {
@@ -731,7 +733,7 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
   if (!status) return status;
   auto options = Object({{"messages", std::move(input.messages)}});
   status = GenerationOptions(envelope, &options, effective_tools, error,
-                             resolved_input, config.count_input_only);
+                             resolved_input, config);
   if (!status) return status;
   OutputConstraints constraints;
   status = PlanOutputConstraints(options, &constraints, &error->param);
@@ -815,8 +817,8 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   auto& chat = result.generation_request;
   Json header_tools;
   status = GenerationOptions(envelope, &chat, &result.effective_tools, error,
-                             resolved_input, config.count_input_only,
-                             &header_tools, &result.active_tools);
+                             resolved_input, config, &header_tools,
+                             &result.active_tools);
   if (!status) return status;
   Set(&chat, "enable_thinking", Boolean(envelope.reasoning_effort != "none"));
   std::string guidance = envelope.access_program.instructions;

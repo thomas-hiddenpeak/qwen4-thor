@@ -608,6 +608,47 @@ Realtime会话也已接通MCP：`session.tools`和`response.tools`使用真实
 数量和限额；发行同时绑定配置语义身份和原始文件字节。搜索未配置
 或失能只影响搜索请求，普通LLM请求不依赖其可用性。
 
+## 托管 shell 读取项目回执
+
+安装可选托管解释器后，部署方可以为指定客户端开放一个只读 HTTPS 文本端点。
+将策略保存为本用户持有、权限 0600 或 0400 的文件。下面的示例允许
+`alpha` 读取内网发行记录，地址、网段及受信 CA 由部署方配置。
+
+```json
+{
+  "version": 1,
+  "endpoint": "https://releases.example.internal/current",
+  "scopes": ["client:alpha"],
+  "fetch": {
+    "ports": [443],
+    "public_networks": false,
+    "allowed_networks": ["10.2.0.0/16"],
+    "ca_file": "/etc/q4t/release-ca.pem",
+    "timeout_ms": 3000
+  }
+}
+```
+
+用 `q4t shell-network-policy-check FILE` 检查文件，再用
+`q4t serve --shell-network-policy-file FILE` 启用。受管封包入口为
+`service prepare --shell-network-policy FILE`。无配置时托管解释器仍可离线执行。
+可用能力见 `GET /v1/capabilities` 的 `responses.shell.hosted.resource_reader`。
+
+Responses 的 `container_auto` 或显式创建的容器可设置
+`network_policy.type=allowlist` 和 `allowed_domains=["releases.example.internal"]`。
+若端点要求凭据，客户端在该请求的 `domain_secrets` 提交域、变量名和实际值；
+模型提示只需使用变量名。以下命令适用于直接调用和程序的 `tools.shell` 子调用。
+
+```sh
+curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.internal/current
+```
+
+读取器校验完整 URI、租户、解析地址和服务证书。每个动作最多 4 次 GET，每份 UTF-8
+正文最多 65,536 字节。可选请求头为域凭据对应的 Bearer，重定向会终止读取。
+越权返回 `shell_network_denied`，策略缺失只影响需要联网的调用。凭据和工作区
+遵循租户边界，取消未提交的动作会丢弃临时文件。设备发行与源码状态见
+[交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)。
+
 ## 目标模型
 
 - 架构: `qwen4_exp` (48 层: 36 linear_attention + 12 full_attention)

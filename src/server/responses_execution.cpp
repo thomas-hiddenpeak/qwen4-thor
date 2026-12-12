@@ -1,5 +1,6 @@
 #include "q4t/server/responses_python.h"
 #include "q4t/server/responses_execution.h"
+#include "shell_authority.h"
 #include "q4t/server/generation_style.h"
 #include "q4t/server/tool_result_contracts.h"
 
@@ -321,6 +322,10 @@ ObjectReply ResponsesExecution::Prepare(
   }
   auto required = RequiredExecutors(background_executor);
   if (!required.ok()) return required;
+  auto shell =
+      CaptureShellAuthority(envelope_.request, config.shell_network.get(),
+                            access_, &shell_credentials_);
+  if (!shell.ok()) return shell;
   auto credentials = CaptureMcpCredentials();
   if (!credentials.ok()) return credentials;
   if (!mcp_credentials_.empty()) {
@@ -332,6 +337,13 @@ ObjectReply ResponsesExecution::Prepare(
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
   if (!resolved.ok()) return resolved;
+  if (!shell_credentials_.object.empty()) {
+    auto plain = OutputJson(shell_credentials_);
+    auto sealed = cipher_.Seal(plain, ShellAuthorityBinding(plan_.id), access_,
+                               &plan_.shell_authority);
+    CryptoWipe(&plain);
+    if (!sealed.ok()) return sealed;
+  }
   plan_.chatkit_thread_id = chatkit_thread;
   plan_.chatkit_time_awareness =
       !chatkit_thread.empty() && agent_time_awareness_;
@@ -473,6 +485,20 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
     if (!restored) return Error(503, "agent_state_invalid", restored.message());
   }
   web_policy_ = config.web_policy;
+  cipher_config_.shell_network = config.shell_network;
+  if (shell_credentials_.IsNull() && !plan_.shell_authority.empty()) {
+    std::string plain;
+    auto open = cipher_.Open(plan_.shell_authority,
+                             ShellAuthorityBinding(plan_.id), access_, &plain);
+    if (!open.ok()) return open;
+    const bool valid = plain.size() <= (64 << 10) &&
+                       Parse(plain, &shell_credentials_) &&
+                       shell_credentials_.IsObject();
+    CryptoWipe(&plain);
+    if (!valid)
+      return Error(503, "shell_credential_invalid",
+                   "Invalid saved shell authority");
+  }
   envelope_.agent_time_awareness = agent_time_awareness_;
   envelope_.web_content = plan_.web_content;
   cipher_config_.model = config.model;

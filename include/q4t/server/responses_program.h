@@ -42,6 +42,7 @@ void InterruptResponsesPrograms(io::Json* history, std::string_view reason);
 struct ResponsesProgramState {
   io::Json program;
   io::Json tools;
+  io::Json shell_authority;  // Server-only, excluded from the program worker.
   io::Json worker_input;
   io::Json terminal;
   std::vector<io::Json> calls;
@@ -57,7 +58,8 @@ ObjectReply CreateResponsesProgram(
     StateCipher& cipher, std::string code, const io::Json& active_tools,
     const ChatPlanConfig& config, const StateAccess& access, io::Json* program,
     bool parallel = true, const std::vector<ResponsesMcpBinding>* mcp = nullptr,
-    std::string_view application_owner = {});
+    std::string_view application_owner = {},
+    const io::Json* shell_authority = nullptr);
 // Opens code/authority and collects exactly linked child calls and ordered
 // result events. This does not execute JavaScript or perform external tools.
 ObjectReply OpenResponsesPrograms(StateCipher& cipher, const io::Json& history,

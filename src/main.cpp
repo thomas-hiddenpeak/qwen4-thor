@@ -35,6 +35,7 @@
 #include "q4t/server/object_store.h"
 #include "q4t/server/tool_result_schema.h"
 #include "q4t/server/file_fetch.h"
+#include "q4t/server/shell_network.h"
 #include "q4t/server/webhook.h"
 #include "q4t/server/sip_webhook.h"
 #include "q4t/server/sip_service.h"
@@ -97,6 +98,8 @@ void PrintUsage(const char* prog) {
       "  mcp-policy-check FILE  Validate MCP deployment without a model\n"
       "  live-transport-check IPV4 [FILE]  Validate media settings offline\n"
       "  webhook-policy-check FILE  Validate webhook destinations offline\n"
+      "  shell-network-policy-check FILE  Validate the optional shell TLS "
+      "resource\n"
       "  web-policy-check FILE  Validate web search sources without a model\n"
       "  mcp-tunnel-agent (check|run) FILE  Native private MCP agent\n"
       "  file-input-policy-check FILE  Validate file policy without a model\n"
@@ -131,7 +134,8 @@ void PrintUsage(const char* prog) {
       "[--client-policy-file FILE] [--access-program-policy-file FILE] "
       "[--file-input-policy-file FILE] [--webhook-policy-file FILE] "
       "[--mcp-policy-file FILE] "
-      "[--web-policy-file FILE] [--webhook-policy-file FILE] "
+      "[--shell-network-policy-file FILE] [--web-policy-file FILE] "
+      "[--webhook-policy-file FILE] "
       "[--seq-capacities N,N,...] [--mtp | --no-mtp] [--mtp-suffix] "
       "[--session-cache-dir DIR] [--prefix-cache-dir DIR] "
       "[--sip-trunks-file PATH] [--live-webrtc-address IPv4] "
@@ -973,6 +977,8 @@ int main(int argc, char** argv) {
     return q4t::server::RunLiveTransportCheck(argc, argv);
   if (argc > 1 && std::strcmp(argv[1], "webhook-policy-check") == 0)
     return q4t::server::RunWebhookPolicyCheck(argc, argv);
+  if (argc > 1 && std::strcmp(argv[1], "shell-network-policy-check") == 0)
+    return q4t::server::RunShellNetworkPolicyCheck(argc, argv);
   if (argc > 1 && std::strcmp(argv[1], "web-policy-check") == 0)
     return q4t::server::RunWebDeploymentPolicyCheck(argc, argv);
   if (argc > 1 && std::strcmp(argv[1], "file-input-policy-check") == 0)
@@ -999,6 +1005,8 @@ int main(int argc, char** argv) {
   if (sip_webhook >= 0) return sip_webhook;
   const int webhook_worker = q4t::server::MaybeRunWebhookWorker(argc, argv);
   if (webhook_worker >= 0) return webhook_worker;
+  const int shell_reader = q4t::server::MaybeRunShellResourceWorker(argc, argv);
+  if (shell_reader >= 0) return shell_reader;
   const int fetch_worker = q4t::server::MaybeRunFileFetchWorker(argc, argv);
   if (fetch_worker >= 0) return fetch_worker;
   const int document_worker =

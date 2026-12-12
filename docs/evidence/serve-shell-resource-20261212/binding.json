@@ -1,0 +1,12 @@
+{
+  "actual": {
+    "profile": "q4t-shell-resource-v1",
+    "configured": true,
+    "sha256": "282f0513966bc1d3b3de5138bf5a380d11b55e953e1ed3374f0b97f779186b1a",
+    "request_override": false,
+    "mode": "allowlist",
+    "method": "GET",
+    "endpoints": 1
+  },
+  "changed_bytes_error": "native hosted shell resource policy identity differs"
+}

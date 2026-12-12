@@ -119,6 +119,7 @@ class PrivatePolicyRecoveryTests(unittest.TestCase):
                 ('file_input_policy', 'file-input-policy.json'),
                 ('mcp_policy', 'mcp-policy.json'),
                 ('web_policy', 'web-policy.json'),
+                ('shell_network_policy', 'shell-network-policy.json'),
                 ('webhook_policy', 'webhook-policy.json')):
             a, b = copy.deepcopy(first), copy.deepcopy(second)
             for value in (a, b):

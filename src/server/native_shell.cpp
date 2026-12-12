@@ -92,6 +92,25 @@ JSValue Command(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv) {
     return JS_ThrowInternalError(ctx, "Shell output closed");
   return JS_UNDEFINED;
 }
+JSValue ReadResource(JSContext* ctx, JSValueConst, int argc,
+                     JSValueConst* argv) {
+  size_t size = 0;
+  const char* bytes =
+      argc == 1 ? JS_ToCStringLen(ctx, &size, argv[0]) : nullptr;
+  if (!bytes) return JS_EXCEPTION;
+  ScopeExit release([&] { JS_FreeCString(ctx, bytes); });
+  if (!size || size > (12 << 10))
+    return JS_ThrowRangeError(ctx, "Shell resource request limit");
+  uint32_t length = size;
+  if (!WorkerTransfer(&length, sizeof(length), true) ||
+      !WorkerTransfer(const_cast<char*>(bytes), size, true) ||
+      !WorkerTransfer(&length, sizeof(length), false) || length > (64 << 10))
+    return JS_ThrowInternalError(ctx, "Shell read unavailable");
+  std::string body(length, '\0');
+  if (length && !WorkerTransfer(body.data(), length, false))
+    return JS_ThrowInternalError(ctx, "Shell read closed");
+  return JS_NewStringLen(ctx, body.data(), body.size());
+}
 int Interrupt(JSRuntime*, void* opaque) {
   return Clock::now() >= *static_cast<const Clock::time_point*>(opaque);
 }
@@ -155,6 +174,7 @@ bool RunIsolatedShell(std::string_view request, std::string* result) {
   };
   if (!bind("q4tEncode", Encode, 1) || !bind("q4tDecode", Decode, 2) ||
       !bind("q4tNow", Now, 0) || !bind("q4tCommand", Command, 1) ||
+      !bind("q4tReadResource", ReadResource, 1) ||
       !Eval(ctx, kShellBridge, "q4t workspace") ||
       !Eval(ctx, library, "hosted-shell/shell.js"))
     return false;

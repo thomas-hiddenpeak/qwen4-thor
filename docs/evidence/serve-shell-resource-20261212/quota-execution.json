@@ -1,0 +1,36 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  },
+  "engine": "4b208018dc0c982e758e0200c77f6aa302d6a3f90ec25089e1ff5d444c492a19",
+  "protocol": "1bcab93635d66289f466b93e915ebddb00656c351dae61a98750eff84196c004",
+  "protocol_sources": 1146,
+  "base_manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+  "status": "INCOMPLETE",
+  "starts": 1,
+  "pid": 4139518,
+  "configuration_sha256": "f5cb314512bde664f3c121b0f30b4915eebb8f50753b42f0cb07efdce50dcfaf",
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  }
+}

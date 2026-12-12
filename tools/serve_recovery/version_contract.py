@@ -67,6 +67,7 @@ def compatible(first, second, *, fallback_acceptance=None, read_bundle=bundle.ve
             ('file_input_policy', 'file-input-policy.json'),
             ('mcp_policy', 'mcp-policy.json'),
             ('web_policy', 'web-policy.json'),
+            ('shell_network_policy', 'shell-network-policy.json'),
             ('webhook_policy', 'webhook-policy.json')):
         ledger.require(a.get(key) == b.get(key) and
             a['files'].get(filename) == b['files'].get(filename),

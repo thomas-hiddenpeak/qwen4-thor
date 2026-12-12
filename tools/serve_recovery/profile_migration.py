@@ -468,10 +468,14 @@ def semantic_capabilities(value):
                 # still requires both environments on the fallback.
                 responses['shell'] = dict(expected, hosted=responses['shell']['hosted'],
                     hosted_environments={'container_auto': True, 'container_reference': True})
+                if 'resource_reader' in declared['hosted']:
+                    # The optional, exact TLS resource extends the offline interpreter.
+                    # The separately sealed policy must still match for automatic recovery.
+                    responses['shell']['hosted'] = dict(responses['shell']['hosted'], network='disabled')
                 if declared['hosted']['allowed_callers'] == ['direct', 'programmatic']:
                     # Keep the earlier semantic fingerprint. The new grant must
                     # be present on both sides of automatic recovery.
-                    responses['shell']['hosted'] = dict(declared['hosted'],
+                    responses['shell']['hosted'] = dict(responses['shell']['hosted'],
                         allowed_callers=['direct'], programmatic=True)
             else:
                 ledger.require(package.same_json(responses.get('shell'), expected),

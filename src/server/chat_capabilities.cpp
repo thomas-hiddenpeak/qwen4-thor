@@ -1,5 +1,6 @@
 #include "q4t/server/chat_capabilities.h"
 #include "native_shell.h"
+#include "q4t/server/shell_network.h"
 #include "q4t/audio/tts_generation.h"
 #include "q4t/server/file_limits.h"
 #include "q4t/server/file_video.h"
@@ -45,15 +46,13 @@ std::string BuiltinVoiceList(bool configured) {
 }
 }  // namespace
 
-std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
-                                 bool mtp_enabled,
-                                 uint64_t media_attention_shared_bytes,
-                                 const AccessProgramPolicy* access,
-                                 bool native_embedding, bool native_asr,
-                                 bool native_aligner, bool native_vad,
-                                 int vad_max_chunks, bool native_speaker,
-                                 bool native_separator, bool native_tts,
-                                 bool native_tts_base, bool native_tts_design) {
+std::string ChatCapabilitiesJson(
+    const std::string& model, bool allow_media, bool mtp_enabled,
+    uint64_t media_attention_shared_bytes, const AccessProgramPolicy* access,
+    bool native_embedding, bool native_asr, bool native_aligner,
+    bool native_vad, int vad_max_chunks, bool native_speaker,
+    bool native_separator, bool native_tts, bool native_tts_base,
+    bool native_tts_design, bool shell_network) {
   const bool hosted_shell = detail::HostedShellAvailable();
   const bool sample_registration =
       native_tts_base && native_asr && native_speaker && native_vad;
@@ -362,7 +361,13 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("shell":)" +
          std::string(
              hosted_shell
-                 ? R"({"executor":"by_environment","environments":["local","container_auto","container_reference"],"local":{"executor":"client","automatic_execution":false},"hosted":{"executor":"native","automatic_execution":true,"allowed_callers":["direct","programmatic"],"network":"disabled","max_action_output_characters":65536},"result_item":"shell_call_output"},)"
+                 ? R"({"executor":"by_environment","environments":["local","container_auto","container_reference"],"local":{"executor":"client","automatic_execution":false},"hosted":{"executor":"native","automatic_execution":true,"allowed_callers":["direct","programmatic"],"network":)" +
+                       Quote(shell_network ? "allowlist" : "disabled") +
+                       (shell_network
+                            ? R"(,"resource_reader":)" +
+                                  OutputJson(ShellResourceDescription())
+                            : "") +
+                       R"(,"max_action_output_characters":65536},"result_item":"shell_call_output"},)"
                  : R"({"executor":"client","environments":["local"],"automatic_execution":false,"result_item":"shell_call_output"},)") +
          R"("apply_patch":{"executor":"client","automatic_execution":false,)"
          R"("operations":["create_file","update_file","delete_file"],)"

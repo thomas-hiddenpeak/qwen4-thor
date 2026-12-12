@@ -1,0 +1,68 @@
+{
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "id": "resp_238f3b48cf94fde46122e3d264fef38e",
+    "events": [
+      {
+        "command_index": 0,
+        "delta": {
+          "stdout": "rev766-d9b6c17d00"
+        },
+        "item_id": "sho_c922c519d106890e5b79efd6c5dad19c",
+        "output_index": 1,
+        "sequence_number": 8,
+        "type": "response.shell_call_output_content.delta"
+      },
+      {
+        "command_index": 0,
+        "item_id": "sho_c922c519d106890e5b79efd6c5dad19c",
+        "output": [
+          {
+            "outcome": {
+              "exit_code": 0,
+              "type": "exit"
+            },
+            "stderr": "",
+            "stdout": "rev766-d9b6c17d00"
+          }
+        ],
+        "output_index": 1,
+        "sequence_number": 9,
+        "type": "response.shell_call_output_content.done"
+      }
+    ]
+  },
+  "node-7.47.0": {
+    "id": "resp_238f3b48cf94fde46122e3d264fef38e",
+    "version": "7.47.0",
+    "events": [
+      {
+        "item_id": "sho_c922c519d106890e5b79efd6c5dad19c",
+        "output_index": 1,
+        "command_index": 0,
+        "delta": {
+          "stdout": "rev766-d9b6c17d00"
+        },
+        "type": "response.shell_call_output_content.delta",
+        "sequence_number": 8
+      },
+      {
+        "item_id": "sho_c922c519d106890e5b79efd6c5dad19c",
+        "output_index": 1,
+        "command_index": 0,
+        "output": [
+          {
+            "stdout": "rev766-d9b6c17d00",
+            "stderr": "",
+            "outcome": {
+              "type": "exit",
+              "exit_code": 0
+            }
+          }
+        ],
+        "type": "response.shell_call_output_content.done",
+        "sequence_number": 9
+      }
+    ]
+  }
+}

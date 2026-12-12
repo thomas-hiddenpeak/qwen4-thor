@@ -570,6 +570,7 @@ class ChatServer {
   std::string file_input_policy_sha256_;
   std::shared_ptr<const McpDeploymentPolicy> mcp_policy_;
   std::shared_ptr<const WebDeploymentPolicy> web_policy_;
+  std::shared_ptr<const struct ShellNetworkPolicy> shell_network_;
   std::shared_ptr<McpTunnelBroker> mcp_tunnels_;
   bool mcp_tunnels_enabled_ = false;
   std::unique_ptr<StateKeyAdmin> state_key_admin_;

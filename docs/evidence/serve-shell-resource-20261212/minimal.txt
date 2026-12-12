@@ -1,0 +1,4 @@
+[PASS] shell_worker_reads_only_through_the_bound_resource_callback
+[PASS] shell_frozen_queue_binds_authority_to_response_and_tenant
+[PASS] shell_resource_worker_enforces_action_read_and_body_limits
+3 tests, 3 passed, 0 failed, 0 skipped
