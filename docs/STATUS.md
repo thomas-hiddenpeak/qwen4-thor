@@ -1,16 +1,18 @@
 # 当前状态（2026-12-13）
 
-Assistants 续轮已在源码修复拒答类型丢失与混合内容拆分。四次真实取消回包各做首轮、续轮、混合对照，12 份模型提示都与直接 Chat 逐字节一致。14 项 Thor CPU 定向合同通过。此项在已冻结的双包候选以外，待后续部署窗口。 [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md)
+Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
-Assistants 综合发行的两个独立候选已在 Thor 完成四个容量样本。四次在增量后取消，两个 Node SDK 读回部分消息、步骤和 Run；同一进程随后均答出 42。104 个原始资源对象通过固定官方 schema，两包已签封，受管业务和设备登记另行取证。当前已登记版本为 rev772。 [实机记录与模型拒答边界](evidence/serve-assistants-terminal-release-20261213/README.md)
+Assistants 续轮已在源码修复拒答类型丢失与混合内容拆分。四次真实取消回包各做首轮、续轮、混合对照，12 份模型提示都与直接 Chat 逐字节一致。14 项 Thor CPU 定向合同通过。此项位于 rev774 冻结范围之外，预构建交付待后续部署窗口。 [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md)
 
-Assistants 的项目客户端已修复部分消息丢失、空运行抛错及旧版 Node 快照停在进行中的问题。四版 Python 同步／异步与两版 Node 使用 19 个原始场景逐版回放，170 次读回成功，20 次正确拒绝了缺少消息终态的旧流。设备登记为 rev772、STOPPED。三份客户端文件进入已有的 Assistants 综合发行范围。 [客户端与两包输入](evidence/serve-assistant-client-readers-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+Assistants 综合发行的两个独立候选已在 Thor 完成四个容量样本。四次在增量后取消，两个 Node SDK 读回部分消息、步骤和 Run；同一进程随后均答出 42。104 个原始资源对象通过固定官方 schema，两包现已通过受管业务并登记为 rev774。 [实机记录与模型拒答边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
-Assistants 的部分消息已能正确区分执行失败、客户端取消、内容过滤与预算用尽，按消息、步骤、Run 的顺序结束 SSE。12 项 Thor 定向合同通过，包含失败步骤的 7 种错误及别名。实机在首个可见增量后取消，同一模型随后回答 42。六版官方 SDK 都收到一次消息结束回调。源码修复与两项输入变更已冻结为下一次综合发行，设备使用 rev772。 [原始业务与 SDK 边界](evidence/serve-assistant-message-terminals-20261213/README.md)
+Assistants 的项目客户端已修复部分消息丢失、空运行抛错及旧版 Node 快照停在进行中的问题。四版 Python 同步／异步与两版 Node 使用 19 个原始场景逐版回放，170 次读回成功，20 次正确拒绝了缺少消息终态的旧流。三份客户端文件已随 rev774 两包交付。 [客户端与两包输入](evidence/serve-assistant-client-readers-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
 
-两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 已核对 rev772 两个角色的输入修复补丁，后续并入综合发行。 [事务与发行输入](evidence/serve-run-message-atomicity-20261213/README.md)
+Assistants 的部分消息已能正确区分执行失败、客户端取消、内容过滤与预算用尽，按消息、步骤、Run 的顺序结束 SSE。12 项 Thor 定向合同通过，包含失败步骤的 7 种错误及别名。实机在首个可见增量后取消，同一模型随后回答 42。六版官方 SDK 都收到一次消息结束回调。源码修复与两项输入变更已随 rev774 两包交付。 [原始业务与 SDK 边界](evidence/serve-assistant-message-terminals-20261213/README.md)
 
-Assistants 已修复两项输入写入错误。源码在保存 Assistant 时精确拒绝越界的采样默认值，创建空线程时区分无请求体与 JSON `null`。10 项 Thor 定向合同通过，两个 Run 入口 34 例、工具回填及两版 SDK 均已核对。rev772 仍是已登记版本，这两项源码修复排入下一次阶段发行。 [直接证据](evidence/serve-run-sampling-contract-20261213/README.md)
+两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 已核对 rev772 两个角色的输入补丁，并随 rev774 登记。 [事务与发行输入](evidence/serve-run-message-atomicity-20261213/README.md)
+
+Assistants 已修复两项输入写入错误。源码在保存 Assistant 时精确拒绝越界的采样默认值，创建空线程时区分无请求体与 JSON `null`。10 项 Thor 定向合同通过，两个 Run 入口 34 例、工具回填及两版 SDK 均已核对。两项输入修复已随 rev774 两包交付。 [直接证据](evidence/serve-run-sampling-contract-20261213/README.md)
 
 Assistants 创建线程时的首条消息和向现有线程追加消息，均已核对 `metadata`、`attachments` 的省略值、显式 null 和畸形输入。12 例的字段值及错误位置与固定合同一致。三项定向 CPU 回归通过，模型启动 0 次。 [两个入口的输入合同](evidence/serve-message-field-contract-20261213/README.md)
 
@@ -2957,13 +2959,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev772**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev772 发行回执](evidence/serve-citations-provider-release-20261213/issued.json)
+本机登记的发行版本为 **rev774**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev774 发行回执](evidence/serve-assistants-terminal-release-20261213/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4` |
-| 回退服务包清单 | `7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a` |
-| 默认引擎 | `040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5` |
+| 主服务包清单 | `a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad` |
+| 回退服务包清单 | `5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb` |
+| 默认引擎 | `458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

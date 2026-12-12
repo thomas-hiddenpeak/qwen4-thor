@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 4,
+  "http_requests": 26,
+  "physical_revision": 772,
+  "protected_files": 20,
+  "strict_samples": 336,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "e7b0c159254c3c4baee96a31a8ff3bee5a076d197f531162e1becfd23cdd8dfa",
+  "packages": {
+    "primary": {
+      "manifest": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+      "engine": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 13,
+        "answer_matched": true,
+        "revision": 772,
+        "answer": "42",
+        "thread": "thread_c0cd9b69eddb5e554651295adaeee278",
+        "message": "msg_014704282f4c30eb48e98fab84770672",
+        "reason": "run_cancelled",
+        "step": "step_msg_014704282f4c30eb48e98fab84770672",
+        "stored_matches": true,
+        "id": "run_5f06ac0f9372c14b960d0d660cadd099",
+        "final_event": "thread.run.cancelled",
+        "partial_sha256": "41c15bdca92d2cdf93c828d0f0d279a0252a54321ee2fc51c96d27fd8a0f946e",
+        "partial_type": "refusal",
+        "invalid_requests": 3,
+        "wire_sha256": "b7b5a12e39268665c267199425d4a2183a5da7b85b1332df41745eb1b0ea8d2f",
+        "distributed_reader_sha256": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "sdk_capture_sha256": "ecfc17f66c907a4fb62d2639fe13d63eec88468a6e5e3c070aad9a4c682b6030",
+        "official_node": "6.34.0"
+      },
+      "observed": {
+        "guardian_pid": 290356,
+        "controller_pid": 290362,
+        "gateway_pid": 290359,
+        "model_pid": 290439,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+        "model_start_ticks": 530221398
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            290439,
+            530221398
+          ]
+        ],
+        "service_id": "5a6680df-8463-4585-bf16-cbe471a81cc7"
+      }
+    },
+    "fallback": {
+      "manifest": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
+      "engine": "0000896c45335529b03d8f3ac75ac90a50f24d3e71716e901382bd2100553dc5",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 13,
+        "answer_matched": true,
+        "revision": 772,
+        "answer": "42",
+        "thread": "thread_f7c0d01072451301eab9d6a3648335d9",
+        "message": "msg_299fab93b82b82d16cdba643f22f8036",
+        "reason": "run_cancelled",
+        "step": "step_msg_299fab93b82b82d16cdba643f22f8036",
+        "stored_matches": true,
+        "id": "run_e8186ee38966e0476a69e14c870cf019",
+        "final_event": "thread.run.cancelled",
+        "partial_sha256": "41c15bdca92d2cdf93c828d0f0d279a0252a54321ee2fc51c96d27fd8a0f946e",
+        "partial_type": "refusal",
+        "invalid_requests": 3,
+        "wire_sha256": "dff10c83d88f5a14c11efe1c45c0964016c26cd96382e905b4dec75cd35a61a7",
+        "distributed_reader_sha256": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "sdk_capture_sha256": "99223e593d3a198174c044ebb46b6816091bc49da4505ae139c72d017550a7ec",
+        "official_node": "7.47.0"
+      },
+      "observed": {
+        "guardian_pid": 288665,
+        "controller_pid": 288672,
+        "gateway_pid": 288668,
+        "model_pid": 288809,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "0000896c45335529b03d8f3ac75ac90a50f24d3e71716e901382bd2100553dc5",
+        "model_start_ticks": 530204421
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            288809,
+            530204421
+          ]
+        ],
+        "service_id": "62c7b51b-017a-4dbc-9177-8b6ff5c13ab0"
+      }
+    }
+  }
+}

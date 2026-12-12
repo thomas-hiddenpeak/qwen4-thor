@@ -1,0 +1,30 @@
+{
+  "level": 2,
+  "scope": "Verify actual supervised services, forward/reverse migration, exact reviewed manager, stopped registration, operator handoff and rollback.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-assistants-terminal-release-20261213/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-assistants-terminal-release-20261213/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-citations-provider-release-20261213/issued.json": "8e7553af7244d39687538cc3c348164ab9fbcb321e7836f4a4ef0e170cdb9d43",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/packages.json": "106dcee48e0387bd18b0a60044942fe63f56d9bae6daf8d12770f079a858c56e",
+    "docs/evidence/serve-assistants-terminal-release-20261213/scope.json": "f90808670b357acdec4438257d14186e506de25c7fc115f048f837f05795be4f",
+    "docs/evidence/serve-assistants-terminal-release-20261213/device.json": "db2c78d3567a50cc665bd762af579e926d36d853bfd64157d7254d11a48de978",
+    "docs/evidence/serve-assistants-terminal-release-20261213/change-validation.json": "877312f7d531eba8686c88e18afeab83931d480af1c2d5576b61b89ade98f6d4",
+    "docs/evidence/serve-assistant-client-readers-20261213/package-inputs.json": "8900b92a0f301ad831bcae5020b1388aabab5b5829a23ae5ea9a60c511e047e8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/lease.json": "1e16b6021b93ff3216d775ad409a15560ce8520e998623e78edd9f1aea8e4853",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/managed-lease.json": "e7b0c159254c3c4baee96a31a8ff3bee5a076d197f531162e1becfd23cdd8dfa",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/managed.http.tar.gz": "6f5b97aa4221e2db0fc264062641800dffd44d6ecec0dfa56d95b1a5f10a6810",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/managed.json": "fc47c9dbc0b5ca20105a653270baf33a36169c1d09cea27400da4d6f79149b0e",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/migrations.json": "ff56b79973c94e12f0353e23c37dfce0853bc4fbb398e48d619066c0834a6618",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/operator-readback.json": "c4a25fcae7b9600b762e86cae8070bfbf5f134d736a48fc32bfb07ad79ec4581",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/packages.json": "71e0036d5b1681f35108f7d42b0383acde2d486938a40fb991902d383200e51b",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/parallel-source.json": "6b7738c8c8e7ef3fbc42fb4c92e5f00436251b0964c2806309bf22ec2c249873",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/registration-samples.jsonl.gz": "7f919f91ad6a1032cd9145fee4590808dcfa532e0402a5fb632cf4b63cbd54ae",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/verify.py": "18e2231bdbe08d013b880ebc970d5fc4821c900b2bb83cb5eaf7542dcc619331"
+  }
+}

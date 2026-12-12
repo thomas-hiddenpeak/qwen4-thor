@@ -15569,10 +15569,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 772,
-        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "ee90079a51e758ae66dbc191307df5b29238a49cacf4890035a92d63959322f5",
+        "revision": 774,
+        "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "5fa9b2c3509a6b325b01b798f6010076270ff2ac06a577f9cbee6d533f122378",
         "model_starts": 0,
         "executed": false
       },
@@ -18685,7 +18685,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev772_delivered_remaining_deliveries",
+      "state": "rev774_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18840,13 +18840,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 772,
+        "revision": 774,
         "state": "STOPPED",
-        "primary_manifest_sha256": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
-        "fallback_manifest_sha256": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
-        "binary_sha256": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+        "primary_manifest_sha256": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+        "fallback_manifest_sha256": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
+        "binary_sha256": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
+        "evidence": "evidence/serve-assistants-terminal-release-20261213/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21495,6 +21495,15 @@
       "citations_provider_delivery_20261213": {
         "revision": 772,
         "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      },
+      "release_revision_772": {
+        "revision": 772,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+        "fallback_manifest_sha256": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+        "binary_sha256": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
       }
     },
     {
@@ -21705,27 +21714,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "11333c03e370c438af321234fd7a53f9ce848b83adb7e8998ad8d22189b314ff",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "b89545734cc962fb89984b88c0e3158332e240b465f138e116d50a444354d046",
-        "checked_at": "2026-12-12T18:34:59.850273+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "ece68dc50bc71f0b66a6a961220404e65b472e9daabdc83d5d350c59f7b99314",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "1720f2e31a6b0a6449e5376485808bd7fac5e8eac1ef6d9f1f3c5d5df5448777",
+        "checked_at": "2026-12-12T21:53:18.808829+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 772,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source",
+        "revision": 774,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/paired/primary/bundle",
-          "manifest_sha256": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/paired/primary/bundle",
+          "manifest_sha256": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad"
         },
-        "source_commit": "befb4efa3d1700c978cab9bdc4ec861ab1478233",
-        "handoff_sha256": "a72ea1fb50a96dd7e20745676986d03b2a5f725fca86afb9a0d5b2f31c04f7e7",
+        "source_commit": "01ad9d17c500e4e1643a45a450cb13a270068e94",
+        "handoff_sha256": "30d9176c634bd741204ebf8a0064e04611ba801b05d31c31ae1e3e1e8f5c75eb",
         "source_files": 757,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 15414591488
+          "observed_free_bytes": 18530312192
         }
       },
       "video_affine_detail_20261117": {
@@ -22134,9 +22143,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 772,
-        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
-        "plan_sha256": "11333c03e370c438af321234fd7a53f9ce848b83adb7e8998ad8d22189b314ff",
+        "revision": 774,
+        "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+        "plan_sha256": "ece68dc50bc71f0b66a6a961220404e65b472e9daabdc83d5d350c59f7b99314",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -22144,7 +22153,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 15414591488
+          "observed_free_bytes": 18530312192
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -29472,10 +29481,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 772,
-    "registration": "evidence/serve-citations-provider-release-20261213/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/489",
-    "handoff": "evidence/serve-citations-provider-release-20261213/issued.json",
+    "registered_baseline": 774,
+    "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/496",
+    "handoff": "evidence/serve-assistants-terminal-release-20261213/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29503,10 +29512,13 @@
       "evidence/serve-citations-provider-release-20261213/issued.json",
       "evidence/serve-citations-provider-release-20261213/registration/provider.json",
       "evidence/serve-citations-provider-release-20261213/registration/managed.json",
-      "evidence/serve-assistant-client-readers-20261213/change-validation.json"
+      "evidence/serve-assistant-client-readers-20261213/change-validation.json",
+      "evidence/serve-assistants-terminal-release-20261213/issued.json",
+      "evidence/serve-assistants-terminal-release-20261213/registration/managed.json",
+      "evidence/serve-assistant-refusal-history-20261213/README.md"
     ],
-    "frozen_source_commit": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
-    "frozen_source_comparison": "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
+    "frozen_source_commit": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
+    "frozen_source_comparison": "evidence/serve-assistants-terminal-release-20261213/registration/parallel-source.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -29840,14 +29852,9 @@
     },
     "conditional_deployment_blockers": [
       {
-        "condition": "Prebuilt Assistants clients require a file_search start callback, streamed citation or exact file citation span.",
-        "until": "An applicable integrated release includes the verified Assistants projection and materialized-history reader.",
-        "scope": "evidence/serve-assistant-search-citations-20261213/README.md"
-      },
-      {
-        "condition": "Prebuilt clients require default SDKs to avoid repeating a Responses POST after an upstream hosted-shell 401.",
-        "until": "Use an integrated package with the verified retry header, or disable retries per request on rev770 if all automatic retries for that request may be disabled.",
-        "scope": "evidence/serve-shell-provider-retry-20261213/README.md"
+        "condition": "Prebuilt client requires typed refusal history across a subsequent Run or a single mixed-content Responses turn.",
+        "until": "Next applicable prebuilt program includes both reviewed adapters.",
+        "scope": "evidence/serve-assistant-refusal-history-20261213/README.md"
       }
     ],
     "programmatic_code_interpreter": {
@@ -30026,8 +30033,8 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 772,
-      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+      "publication_revision": 774,
+      "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
       "hours_run": 0,
       "owned_by": "user",
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
@@ -30140,8 +30147,21 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 772,
+      "registered_revision": 774,
       "tracks": [
+        {
+          "task": "Typed Assistant history and mixed Responses content in the next applicable prebuilt package",
+          "state": "source_on_main_next_group_on_deployment_need",
+          "level": 3,
+          "source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
+          "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
+          "evidence": "evidence/serve-assistant-refusal-history-20261213/README.md",
+          "depends_on": [
+            "prebuilt deployment needs this history behavior or a scheduled integrated release",
+            "qualified independent programs, exact phase CI and supervised business before stopped registration"
+          ],
+          "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window."
+        },
         {
           "task": "Private supplier project-record read",
           "level": 2,
@@ -30151,19 +30171,6 @@
           ],
           "estimate": "Half an engineering day once configured.",
           "blocks": "Only deployments requiring that private provider."
-        },
-        {
-          "task": "One integrated Assistants release for sampling, empty threads, interrupted messages, failed steps and SDK readers",
-          "level": 3,
-          "state": "frozen",
-          "depends_on": [
-            "prebuilt deployment requiring the fixes or scheduled release window",
-            "frozen scoped changes and their L1/L2 evidence",
-            "independent packages, exact phase CI and managed business before registration"
-          ],
-          "estimate": "2–4 hours once runner and device are available.",
-          "blocks": "Only prebuilt clients relying on these corrections. Existing native Chat/Responses deployment is usable.",
-          "evidence": "evidence/serve-assistant-client-readers-20261213/package-inputs.json"
         },
         {
           "task": "R07 cold startup while NVML is unavailable",
@@ -30284,13 +30291,26 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
+      "task": "Typed Assistant history and mixed Responses content in the next applicable prebuilt package",
+      "state": "source_on_main_next_group_on_deployment_need",
+      "level": 3,
+      "source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
+      "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
+      "evidence": "evidence/serve-assistant-refusal-history-20261213/README.md",
+      "depends_on": [
+        "prebuilt deployment needs this history behavior or a scheduled integrated release",
+        "qualified independent programs, exact phase CI and supervised business before stopped registration"
+      ],
+      "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window."
+    },
+    "last_issued_group": {
       "scope": [
         "Assistant sampling-default validation at storage",
         "empty-thread request admission",
         "partial message, Run and failed step terminal projection",
         "Python sync/async and Node Assistant message readers"
       ],
-      "stage": "capacity_qualified_managed_and_issuance_pending",
+      "stage": "issued_stopped",
       "capacity_evidence": "evidence/serve-assistants-terminal-release-20261213/device.json",
       "registered_parent": 772,
       "native_source": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
@@ -30307,66 +30327,43 @@
       "estimate_hours_after_window": [
         2,
         4
-      ]
-    },
-    "last_issued_group": {
-      "scope": [
-        "Assistants file-search events and references",
-        "hosted-shell upstream 401 retry hint"
       ],
-      "source": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
-      "stage": "issued_stopped",
-      "capacity": "evidence/serve-citations-provider-release-20261213/device.json",
-      "phase_dependency": [
-        "exact manager CI and review",
-        "qualified primary and independent fallback",
-        "stopped-device compare-and-swap"
-      ],
-      "estimated_hours_from_qualification": [
-        2,
-        3
-      ],
-      "revision": 772,
-      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+      "revision": 774,
+      "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+      "source": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+      "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/496",
       "previous_queue_item": {
-        "task": "Assistants search/citations and hosted-shell provider 401 retry control in the next integrated package",
+        "task": "One integrated Assistants release for sampling, empty threads, interrupted messages, failed steps and SDK readers",
         "level": 3,
+        "state": "frozen",
         "depends_on": [
-          "deployment need or scheduled release with frozen runtime sources",
-          "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
+          "prebuilt deployment requiring the fixes or scheduled release window",
+          "frozen scoped changes and their L1/L2 evidence",
+          "independent packages, exact phase CI and managed business before registration"
         ],
-        "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
-        "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings.",
-        "state": "issued_stopped",
-        "registered_revision": 772,
-        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+        "estimate": "2–4 hours once runner and device are available.",
+        "blocks": "Only prebuilt clients relying on these corrections. Existing native Chat/Responses deployment is usable.",
+        "evidence": "evidence/serve-assistant-client-readers-20261213/package-inputs.json"
       }
     },
-    "registered_source_commit": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
-    "registered_source_comparison": "evidence/serve-citations-provider-release-20261213/scope.json",
+    "registered_source_commit": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+    "registered_source_comparison": "evidence/serve-assistants-terminal-release-20261213/scope.json",
     "last_local_contract": {
-      "task": "A01 combined thread/run and existing-thread run temperature/top_p default, explicit null and field errors",
-      "level": 1,
-      "depends_on": [
-        "pinned official shapes",
-        "native run admission and settings"
-      ],
-      "estimate_hours": [
-        1,
-        2
-      ],
-      "reuse": [
-        "tested message null and omission paths",
-        "the checked projection of 70 original response objects"
-      ],
-      "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification.",
-      "state": "source_qualified",
-      "receipt": "evidence/serve-run-sampling-contract-20261213/README.md"
+      "task": "Preserve typed refusals and a single mixed-content assistant turn on a subsequent Run",
+      "state": "source_qualified_on_main",
+      "level": 2,
+      "device": "Thor CPU with reopened object store and actual prompt renderer",
+      "model_starts": 0,
+      "tests": 14,
+      "original_capture_comparisons": 12,
+      "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
+      "receipt": "evidence/serve-assistant-refusal-history-20261213/change-validation.json",
+      "prebuilt_boundary": "evidence/serve-assistants-terminal-release-20261213/registration/parallel-source.json"
     },
     "latest_client_contract": {
       "task": "A12 official Assistants readers for complete, partial and empty messages",
       "level": 1,
-      "state": "source_qualified",
+      "state": "issued_stopped",
       "receipts": [
         "evidence/serve-assistant-client-readers-20261213/matrix.json",
         "evidence/serve-assistant-client-readers-20261213/before.json"
@@ -30375,7 +30372,98 @@
       "depends_on": [
         "recorded public Run SSE and message resources",
         "installed official client versions"
+      ],
+      "registered_revision": 774,
+      "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+    },
+    "integrated_group_history": [
+      {
+        "scope": [
+          "Assistants file-search events and references",
+          "hosted-shell upstream 401 retry hint"
+        ],
+        "source": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
+        "stage": "issued_stopped",
+        "capacity": "evidence/serve-citations-provider-release-20261213/device.json",
+        "phase_dependency": [
+          "exact manager CI and review",
+          "qualified primary and independent fallback",
+          "stopped-device compare-and-swap"
+        ],
+        "estimated_hours_from_qualification": [
+          2,
+          3
+        ],
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+        "previous_queue_item": {
+          "task": "Assistants search/citations and hosted-shell provider 401 retry control in the next integrated package",
+          "level": 3,
+          "depends_on": [
+            "deployment need or scheduled release with frozen runtime sources",
+            "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
+          ],
+          "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
+          "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings.",
+          "state": "issued_stopped",
+          "registered_revision": 772,
+          "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+        }
+      }
+    ],
+    "handover_writing_quality": {
+      "state": "observed_refusal_unaccepted_writing_result",
+      "source_scope": "Six cancelled operation-handover prompts; the four capacity captures render byte-identically to direct Chat on the initial turn.",
+      "evidence": [
+        "evidence/serve-assistants-terminal-release-20261213/device.json",
+        "evidence/serve-assistants-terminal-release-20261213/registration/managed.json",
+        "evidence/serve-assistant-refusal-history-20261213/README.md"
+      ],
+      "trigger": "A deployment requires generation of this operations handover.",
+      "acceptance": "Complete the same request without cancellation on Assistant and matched Chat; inspect the four requested topics.",
+      "level": 2,
+      "first_comparison_estimate_hours": [
+        1,
+        2
       ]
+    },
+    "issued_local_contract_history": [
+      {
+        "task": "A01 combined thread/run and existing-thread run temperature/top_p default, explicit null and field errors",
+        "level": 1,
+        "depends_on": [
+          "pinned official shapes",
+          "native run admission and settings"
+        ],
+        "estimate_hours": [
+          1,
+          2
+        ],
+        "reuse": [
+          "tested message null and omission paths",
+          "the checked projection of 70 original response objects"
+        ],
+        "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification.",
+        "state": "issued_stopped",
+        "receipt": "evidence/serve-run-sampling-contract-20261213/README.md",
+        "registered_revision": 774,
+        "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+      }
+    ],
+    "resolved_rev772_conditional_deployment_blockers": {
+      "conditions": [
+        {
+          "condition": "Prebuilt Assistants clients require a file_search start callback, streamed citation or exact file citation span.",
+          "until": "An applicable integrated release includes the verified Assistants projection and materialized-history reader.",
+          "scope": "evidence/serve-assistant-search-citations-20261213/README.md"
+        },
+        {
+          "condition": "Prebuilt clients require default SDKs to avoid repeating a Responses POST after an upstream hosted-shell 401.",
+          "until": "Use an integrated package with the verified retry header, or disable retries per request on rev770 if all automatic retries for that request may be disabled.",
+          "scope": "evidence/serve-shell-provider-retry-20261213/README.md"
+        }
+      ],
+      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
     }
   }
 }
