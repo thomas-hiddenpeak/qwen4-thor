@@ -24,6 +24,9 @@
     "docs/evidence/serve-audio-shell-release-20261212/primary-material.json": "d2614772e372bdabc7eb4dd0c21414bd3fa6818e0de48d023224f611f2b4ea08",
     "docs/evidence/serve-audio-shell-release-20261212/primary-verification.json": "1d2fe655b60415abf1eb7e95a653bc7c35510bba56ee5d276fdafd7fb9de814a",
     "docs/evidence/serve-audio-shell-release-20261212/schema-checks.json": "2700781009d2c58d91dc9f6d80ad64dc7b2b990ae4b98b6b63d18192d035579b",
-    "docs/evidence/serve-audio-shell-release-20261212/verify.py": "27f7c9af5f58ff422df6eff53249dc01ea0d8162fe11c082a81c03874f171ed0"
+    "docs/evidence/serve-audio-shell-release-20261212/verify.py": "8daa2ec3d1b926397d23861d4ba5c66a14dd668f6795a91473d74515d47511fb",
+    "docs/evidence/serve-audio-shell-release-20261212/scope.json": "2ed73174843833782dbc239e35071389d3a2d638fa8b1b666479679e8dc0aca0",
+    "docs/evidence/serve-audio-shell-release-20261212/primary-source.bundle": "2723a4a07142cbc8d9861b14c709beb55351d16410d7cdd0a5e8002964301025",
+    "docs/evidence/serve-audio-shell-release-20261212/fallback-source.bundle": "e1d7d084d2d963cbd55e8865859ec0a63e9e019ae82dd043d053d027e9a27e3b"
   }
 }

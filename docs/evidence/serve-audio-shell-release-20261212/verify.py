@@ -119,6 +119,18 @@ def verify():
         assert len(plan['protected']) == 20
         pids = set()
         for role in ('primary', 'fallback'):
+            lineage = read('scope.json')['roles'][role]
+            source = lineage['source']
+            bundle = (HERE / (role + '-source.bundle')).read_bytes()
+            assert digest(bundle) == source['source_bundle_sha256']
+            header, pack = bundle.split(b'\n\n', 1)
+            signature, parent, ref = header.decode().splitlines()
+            assert signature == '# v2 git bundle' and pack.startswith(b'PACK')
+            assert parent.split()[0] == '-' + source['parent']
+            assert ref == source['source'] + ' refs/heads/audio-shell-' + role
+            assert lineage['configured']['inputs'] == 1139
+            assert source['source'] == packages[role]['native_source']
+            assert source['registered_manifest'] == packages[role]['parent']
             material = read(role + '-material.json')
             checked = read(role + '-verification.json')
             key = 'q4t-profile-business-v199' if role == 'primary' else 'q4t-profile-business-v198'
