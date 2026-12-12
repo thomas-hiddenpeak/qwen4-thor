@@ -21,7 +21,7 @@ AUDIO_EXTENSION_FORMAT = 'q4t-profile-migration-permit-v5'
 TTS_CAPACITY_FORMAT = 'q4t-profile-migration-permit-v6'
 VOICE_FORMAT = 'q4t-profile-migration-permit-v7'
 RESPONSE_OUTPUT_TYPES = frozenset(('message', 'reasoning', 'function_call',
-    'custom_tool_call', 'local_shell_call', 'apply_patch_call', 'shell_call', 'compaction', 'file_search_call', 'web_search_call', 'tool_search_call',
+    'custom_tool_call', 'local_shell_call', 'apply_patch_call', 'shell_call', 'shell_call_output', 'compaction', 'file_search_call', 'web_search_call', 'tool_search_call',
     'tool_search_output', 'program', 'program_output', 'mcp_list_tools',
     'mcp_approval_request', 'mcp_call', 'code_interpreter_call'))
 MCP_PROVIDER_IDS = frozenset(('connector_dropbox', 'connector_gmail',
@@ -455,12 +455,23 @@ def semantic_capabilities(value):
             from tools.serve_recovery import profile_live_reuse as live
             ledger.require(package.same_json(result.get('hosted_python'), live.CODE_CAPABILITY),
                            'interpreter output lacks the qualified hosted Python contract')
-        if 'shell_call' in items or 'shell' in responses:
+        if 'shell_call' in items or 'shell_call_output' in items or 'shell' in responses:
             expected = dict(executor='client', environments=['local'],
                             automatic_execution=False, result_item='shell_call_output')
-            ledger.require('shell_call' in items and
-                           package.same_json(responses.get('shell'), expected),
-                           'invalid client shell capability')
+            declared = responses.get('shell')
+            if 'shell_call_output' in items or (type(declared) is dict and 'hosted' in declared):
+                ledger.require('shell_call_output' in items and
+                               package.same_json(declared, package.SHELL_CAPABILITY),
+                               'invalid hosted shell capability')
+                # Preserve the issued local-only semantic digest. The qualified
+                # expansion adds an independent hosted operation; exact recovery
+                # still requires both environments on the fallback.
+                responses['shell'] = dict(expected, hosted=responses['shell']['hosted'],
+                    hosted_environments={'container_auto': True, 'container_reference': True})
+            else:
+                ledger.require(package.same_json(responses.get('shell'), expected),
+                               'invalid client shell capability')
+            ledger.require('shell_call' in items, 'missing shell call type')
         if 'apply_patch_call' in items or 'apply_patch' in responses:
             expected = dict(executor='client', automatic_execution=False,
                             operations=['create_file', 'update_file', 'delete_file'],

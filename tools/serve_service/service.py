@@ -281,6 +281,7 @@ def main():
                              webhook_policy=args.webhook_policy,
                              sip_trunks_file=args.sip_trunks_file,
                              live_webrtc_address=args.live_webrtc_address,
+                             hosted_shell_dir=args.hosted_shell_dir,
                              live_workers_dir=args.live_workers_dir,
                              embedding_model_dir=args.embedding_model_dir,
                              tts_model_dir=args.tts_model_dir,

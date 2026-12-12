@@ -1,0 +1,48 @@
+{
+  "level": 2,
+  "scope": "Optional offline shell distribution, provenance, migration, publication and archive. Asset loss and restoration in the same native model process on Thor with private staged state.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-hosted-shell-package-20261212/gpu-lease.json"
+  },
+  "verify": "docs/evidence/serve-hosted-shell-package-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-hosted-shell-output-20261212/asset.json": "d941232a656b58dd36c30d382b441f55b51c9becb47622b8e0791a95d3c9475e",
+    "docs/evidence/serve-hosted-shell-output-20261212/execution.json": "096bb1ad40a148c3afa7243a0f682629797124aa58bc38b3f113c42e2683f7d2",
+    "docs/evidence/serve-hosted-shell-output-20261212/wire.json.gz": "82d22112505203e5d381ed36a09be59b4f0f100481b482b3c5fd1c706f04979b",
+    "docs/evidence/serve-responses-audio-20261212/device.py": "1230c88c0e0204365545caee434726d209501c57c03a9ed732ca824b72645fa7",
+    "src/server/chat_capabilities.cpp": "6f9c7161709ae79ea9afd41f0cd738d76e76146fb72d1ee76032514281d91ba7",
+    "src/server/contracts/shell_workspace.sha256": "b15645525712b46057b6f27788cc0f9e97be66b3872c666a1d031ca5190751c2",
+    "src/server/native_shell.cpp": "8b1a81d5cfc0980af7d138f127d8f0e70e14845bf4c866fb82c2fa8c2391a371",
+    "src/server/responses_input.cpp": "2636a8d11085219abde814fa702d8b81875dd2769439d8732df56274a53aaedb",
+    "tools/serve_recovery/bundle.py": "cefae85cc543874bf8ea0c1c53df2f3ee1b39227f08068ddd0dddce7fc380940",
+    "tools/serve_recovery/lifecycle.py": "ea15eb02811bc11040ea1c1494fdedae559d9f19df61edb265ba84d047c71201",
+    "tools/serve_recovery/profile_migration.py": "50c1caeb679128994e7ecd79f02fe313b1c91eddbdb703fe002acdeb1c6e9fe7",
+    "tools/serve_recovery/publication_archive.py": "46a3a889e04bc89c300c50d70e2d9aa45903b5a754c86dcf72f3da17397b227c",
+    "tools/serve_recovery/publication_files.py": "d628ade23f496e5c9aa21cc58ab9e49a0e857b5b05e0183efbddd0c27b26bd69",
+    "tools/serve_recovery/service.py": "fa416a7f03cec28739f64b0c5de00a260ba4dda51c3a03c35da0c6da3cc08446",
+    "tools/serve_recovery/test_hosted_shell_publication.py": "8f6c7af2acdc695f1cc58d58d2d75510846871455311305d2b8ff5635070648b",
+    "tools/serve_recovery/test_native_bundle.py": "19c8b2a5780eacf221efb6f0d937086269e906d30d0d794cb832b4a13f2f6278",
+    "tools/serve_recovery/test_profile_migration.py": "965af8e316897e7ce42be3881dade1127363108b158e25f992c8cd820cbd56f2",
+    "tools/serve_recovery/test_publication.py": "56537c750cb5b0fc71b4845f00f9096e927d3bd120aece428bac153dac71b1c8",
+    "tools/serve_recovery/test_publication_archive.py": "bedf824c8a09819d8ce7b1f532d6b61bb873f81f60f43dea2113c4620a675223",
+    "tools/serve_responses/shell_runtime/lock.json": "b5873f72815556109d4e5263a745ad4145f58023da38523b77ee1f0c63756541",
+    "tools/serve_responses/shell_runtime/prepare.mjs": "50904e70c5d3afde85794babc169d3fa3be31015f9772f45b473ff5bb1eab196",
+    "tools/serve_service/package.py": "c6ffb6e6cd0717a8dd94a72d2fa85de6befc291b3a7537674af9540a139aa025",
+    "tools/serve_service/service.py": "e3f46b41af8eb00207129783db8812828ecb037c1ff9a6c4e1d6b544d90a5ed1",
+    "tools/serve_service/test_service.py": "ac417c1e6ae3879372356164b35c0e847dd5744bae2af2be0802dc61db6f42a8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-hosted-shell-package-20261212/README.md": "1af0b218bce54f93ccd7cb2f6ba2c9322d9fdee962e1d51e12436b304245abc1",
+    "docs/evidence/serve-hosted-shell-package-20261212/contracts.txt": "715a562093c4d20f968d1bde42523159f3b526fd725adb9769bfa82b84fb89aa",
+    "docs/evidence/serve-hosted-shell-package-20261212/device.py": "c8ae39519822ed0dc78c862819f0fbe60a0c7e8a0dffe263ea43335ebadc650c",
+    "docs/evidence/serve-hosted-shell-package-20261212/execution.json": "b2cfc5db16fff64640546f32ce8721749f44c6f221bb41ebaaef23bdd4782c9b",
+    "docs/evidence/serve-hosted-shell-package-20261212/gpu-lease.json": "383192ab7373a5607304a54bd8e09e46b7249e2d693e30560824170daee265cb",
+    "docs/evidence/serve-hosted-shell-package-20261212/prior-attempts.json": "9551c730a1625008e6564cebe31cd8f2506ad87975736617a2d50e3ccb3be178",
+    "docs/evidence/serve-hosted-shell-package-20261212/qualification.json": "03047375a272b696e4cae0287134749524d602e91a19c1a3874908b9131b0a77",
+    "docs/evidence/serve-hosted-shell-package-20261212/qualify.py": "5a6045c601b6c84ea6d19011448682d3833c533e62b78c58539ffb6ac201ca33",
+    "docs/evidence/serve-hosted-shell-package-20261212/staged-package.json": "a487c160f675e11865b0317420b06014f9745e4f2211564fd8e06426184cb07f",
+    "docs/evidence/serve-hosted-shell-package-20261212/verify.py": "1042b99f131874e84350e6eec9253d10f2ce37d74920fc6993a68c08c1c07fe1",
+    "docs/evidence/serve-hosted-shell-package-20261212/wire.json.gz": "e57defd546b25cee797d1709d5a6b77887b670b00ea5f36e2bbd506247ef3b03"
+  }
+}

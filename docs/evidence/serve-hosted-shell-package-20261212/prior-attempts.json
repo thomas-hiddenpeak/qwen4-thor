@@ -1,0 +1,258 @@
+[
+  {
+    "attempt": 1,
+    "reason": "PID observation also matched two auxiliary processes. The assertion stopped the driver before it ran any business request.",
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "command": [
+        "timeout",
+        "--kill-after=45s",
+        "520s",
+        "python",
+        "-B",
+        "docs/evidence/serve-hosted-shell-package-20261212/device.py",
+        "--engine",
+        "build/serve-shell-package-20261212/first/engine/q4t",
+        "--bundle",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
+        "--host",
+        "/home/rm01/models/dev/qwen4-thor",
+        "--sdks",
+        "build/stored-tool-wire/sdk-plan.json",
+        "--out",
+        "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/.q4t-work/serve-hosted-shell-package-20261212/attempt-01/business"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 1,
+      "external_lease": false,
+      "nvml_worker_lifetime": "lease",
+      "lease_inherited_by_child": true,
+      "explicit_inherited_fd_count": 0,
+      "nvml_session": {
+        "status": "OK",
+        "shutdown": {
+          "status": "OK",
+          "pids": null,
+          "worker_lifetime": "lease",
+          "operation": "shutdown",
+          "worker_pid": 4056515,
+          "request_id": "a67bed40377c8f3b843e0ca4d193dd5f",
+          "api_calls": [
+            "shutdown"
+          ],
+          "seconds": 0.0035691894590854645
+        },
+        "worker_pid": 4056515,
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 34,
+        "completed_queries": 34
+      },
+      "finished": {
+        "utc": "2026-12-12T03:02:02.990782+00:00",
+        "monotonic": 5234605.507659068,
+        "pid": 4056509
+      }
+    },
+    "execution": {
+      "before": {
+        "desired": "STOPPED",
+        "publication": 764,
+        "hashes": {
+          "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+          "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+          "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+          "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+          "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+          "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+        }
+      },
+      "engine": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+      "protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+      "protocol_sources": 1137,
+      "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "status": "INCOMPLETE",
+      "starts": 1,
+      "pid": 4056521,
+      "configuration_sha256": "488ed73adee411b80fff400e2ad6338794c14e31b0a97a706ba403897fff1b3f",
+      "exit_code": 0,
+      "ports_free": true,
+      "after": {
+        "desired": "STOPPED",
+        "publication": 764,
+        "hashes": {
+          "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+          "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+          "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+          "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+          "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+          "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+        }
+      }
+    },
+    "wire_captured": false
+  },
+  {
+    "attempt": 2,
+    "reason": "The Thor kernel does not export /proc/self/task/PID/children. The harness stopped before fault injection.",
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "command": [
+        "timeout",
+        "--kill-after=45s",
+        "520s",
+        "python",
+        "-B",
+        "docs/evidence/serve-hosted-shell-package-20261212/device.py",
+        "--engine",
+        "build/serve-shell-package-20261212/first/engine/q4t",
+        "--bundle",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
+        "--host",
+        "/home/rm01/models/dev/qwen4-thor",
+        "--sdks",
+        "build/stored-tool-wire/sdk-plan.json",
+        "--out",
+        "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/.q4t-work/serve-hosted-shell-package-20261212/attempt-02/business"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 1,
+      "external_lease": false,
+      "nvml_worker_lifetime": "lease",
+      "lease_inherited_by_child": true,
+      "explicit_inherited_fd_count": 0,
+      "nvml_session": {
+        "status": "OK",
+        "shutdown": {
+          "status": "OK",
+          "pids": null,
+          "worker_lifetime": "lease",
+          "operation": "shutdown",
+          "worker_pid": 4058244,
+          "request_id": "3905507295f9059741c4afecb23c4c6a",
+          "api_calls": [
+            "shutdown"
+          ],
+          "seconds": 0.0025909561663866043
+        },
+        "worker_pid": 4058244,
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 34,
+        "completed_queries": 34
+      },
+      "finished": {
+        "utc": "2026-12-12T03:03:36.286773+00:00",
+        "monotonic": 5234698.803649758,
+        "pid": 4058238
+      }
+    },
+    "execution": {
+      "before": {
+        "desired": "STOPPED",
+        "publication": 764,
+        "hashes": {
+          "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+          "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+          "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+          "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+          "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+          "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+        }
+      },
+      "engine": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+      "protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+      "protocol_sources": 1137,
+      "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "status": "INCOMPLETE",
+      "starts": 1,
+      "pid": 4058250,
+      "configuration_sha256": "de6de5edcb68362416e9c1aaa46dee008b7c8550494894c7510a522f38027eec",
+      "exit_code": 0,
+      "ports_free": true,
+      "after": {
+        "desired": "STOPPED",
+        "publication": 764,
+        "hashes": {
+          "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+          "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+          "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+          "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+          "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+          "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+        }
+      }
+    },
+    "wire_captured": false
+  },
+  {
+    "attempt": 3,
+    "reason": "A relative private state path failed the absolute path requirement during command preparation, before the model was launched.",
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "command": [
+        "timeout",
+        "--kill-after=45s",
+        "520s",
+        "python",
+        "-B",
+        "docs/evidence/serve-hosted-shell-package-20261212/device.py",
+        "--engine",
+        "build/serve-shell-package-20261212/first/engine/q4t",
+        "--bundle",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
+        "--host",
+        "/home/rm01/models/dev/qwen4-thor",
+        "--sdks",
+        "build/stored-tool-wire/sdk-plan.json",
+        "--out",
+        ".q4t-work/serve-hosted-shell-package-20261212/attempt-03/business"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 1,
+      "external_lease": false,
+      "nvml_worker_lifetime": "lease",
+      "lease_inherited_by_child": true,
+      "explicit_inherited_fd_count": 0,
+      "nvml_session": {
+        "status": "OK",
+        "shutdown": {
+          "status": "OK",
+          "pids": null,
+          "worker_lifetime": "lease",
+          "operation": "shutdown",
+          "worker_pid": 4059938,
+          "request_id": "af4e34c9cdff99d38a74a8e91656176e",
+          "api_calls": [
+            "shutdown"
+          ],
+          "seconds": 0.0015221945941448212
+        },
+        "worker_pid": 4059938,
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 3,
+        "completed_queries": 3
+      },
+      "finished": {
+        "utc": "2026-12-12T03:06:58.110223+00:00",
+        "monotonic": 5234900.627099992,
+        "pid": 4059893
+      }
+    },
+    "execution": null,
+    "wire_captured": false
+  }
+]

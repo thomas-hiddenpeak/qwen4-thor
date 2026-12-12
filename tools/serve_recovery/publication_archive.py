@@ -101,9 +101,7 @@ def verify_copy(path,row,root,state,desc, *, read_bundle=None):
     files.directory(path)
     ledger.require(native.inode(path)==row['identity'],'archive directory identity changed')
     value=native.private_json(path/'generation.json')
-    ledger.require({p.name for p in path.iterdir()}==
-        {*files.FILES,'service','intent.json','generation.json'} and
-        native.private_json(path/'intent.json')==value and
+    ledger.require(native.private_json(path/'intent.json')==value and
         files.record(value)==row['selected'] and value['root']==str(root) and
         value['service_id']==desc['service_id'],'archive generation changed')
     for name in files.FILES:
@@ -112,9 +110,10 @@ def verify_copy(path,row,root,state,desc, *, read_bundle=None):
     link=path/'service'
     ledger.require(link.is_symlink() and os.readlink(link)==row['selected']['package'],
                    'archive package link changed')
-    files.accepted(path/'service.release.json',row['selected']['package'],
+    _, base = files.accepted(path/'service.release.json',row['selected']['package'],
         row['selected']['manifest_sha256'],state,desc,
         decision_copy=path/'service.acceptance.json', read_bundle=read_bundle)
+    files.check_generation_inventory(path, base)
 
 
 def prepare(state,output,generations,*,authority=None, read_bundle=None):

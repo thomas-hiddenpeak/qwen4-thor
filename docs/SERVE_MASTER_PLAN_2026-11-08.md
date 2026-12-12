@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+可选 shell 的封包与缺件隔离已经通过定向验收。引擎和独立默认程序均有资产入口，Thor 上恢复原模块后同一进程重新提供工具。程序化调用可以基于已合入的工作区和直接调用继续开发，正式主包与独立回退包在下一次综合发行各自签封。 [L2 证据](evidence/serve-hosted-shell-package-20261212/README.md)
+
 托管 shell 的 direct 离线执行和两种输出事件经过源代码与单 Thor 业务验收。实际文件查询、后台取消及六版 SDK 的同 ID 续读均通过，事件覆盖 55/59。程序化调用、受控外连和四种图像生成事件继续保留。 [原始回包与部署界限](evidence/serve-hosted-shell-output-20261212/README.md)
 
 Responses 音频已通过 L1 合同和 L2 原生短验。四版 Python、两版 Node、原 ID 续读、取消和独立 ASR 覆盖了四种新增的标准事件。累计 53/59，余下两种托管 shell 输出和四种图像生成事件继续保留。设备默认是 rev764。 [验收和原始记录](evidence/serve-responses-audio-20261212/README.md)

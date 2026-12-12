@@ -180,18 +180,38 @@ def snapshot(root, state, desc, package, digest, release, *, read_bundle=None):
     if not os.path.lexists(link):os.symlink(selected['package'], link);sync(target)
     ledger.require(link.is_symlink() and os.readlink(link) == selected['package'],
                    'generation package link changed')
+    if 'hosted_shell' in base:
+        # The standalone default executable resolves assets beside /proc/self/exe.
+        # The service symlink already pins this generation to its exact bundle.
+        asset = target/'hosted-shell'
+        destination = 'service/engine/hosted-shell'
+        if not os.path.lexists(asset):
+            os.symlink(destination, asset)
+            sync(target)
+        ledger.require(asset.is_symlink() and os.readlink(asset) == destination,
+                       'publication shell asset link changed')
     immutable_json(target/'generation.json', value)
     sync(target);sync(target.parent)
     verify(root, state, desc, selected, read_bundle=read_bundle)
     return selected
 
 
+def check_generation_inventory(path, base):
+    expected = {*FILES, 'service', 'intent.json', 'generation.json'}
+    asset = path/'hosted-shell'
+    if os.path.lexists(asset):
+        ledger.require('hosted_shell' in base and asset.is_symlink() and
+                       os.readlink(asset) == 'service/engine/hosted-shell',
+                       'unexpected generation shell asset')
+        expected.add('hosted-shell')
+    ledger.require({entry.name for entry in path.iterdir()} == expected,
+                   'generation inventory changed')
+
+
 def verify(root, state, desc, selected, *, read_bundle=None):
     target = directory(generation(root, selected))
     value = native.private_json(target/'generation.json')
-    ledger.require({p.name for p in target.iterdir()} ==
-        {*FILES,'service','intent.json','generation.json'} and
-        native.private_json(target/'intent.json') == value, 'generation inventory or intent changed')
+    ledger.require(native.private_json(target/'intent.json') == value, 'generation intent changed')
     ledger.keys(value, ('version','format','root','service_id','package','manifest_sha256','files'))
     ledger.require(type(value['files']) is dict and set(value['files']) == set(FILES),
                    'invalid generation file inventory')
@@ -205,9 +225,10 @@ def verify(root, state, desc, selected, *, read_bundle=None):
     link = target/'service'
     ledger.require(link.is_symlink() and os.readlink(link) == selected['package'] and
         link.resolve(strict=True) == Path(selected['package']), 'publication package changed')
-    manifest, _ = accepted(target/'service.release.json', selected['package'],
+    manifest, base = accepted(target/'service.release.json', selected['package'],
         selected['manifest_sha256'], state, desc, decision_copy=target/'service.acceptance.json',
         read_bundle=read_bundle)
+    check_generation_inventory(target, base)
     bind(root, state, desc, manifest)
     return target
 
