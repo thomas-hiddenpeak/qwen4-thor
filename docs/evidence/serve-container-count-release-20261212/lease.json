@@ -1,0 +1,47 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "timeout",
+    "--kill-after=45s",
+    "900s",
+    "/usr/bin/python3",
+    "-B",
+    "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/serve-container-count-release-20261212/capacity.py",
+    "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/.q4t-work/serve-container-count-release-20261212/capacity-01"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 29594,
+      "request_id": "ffd503fb916c665eacdafdef7b3e7262",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0016185864806175232
+    },
+    "worker_pid": 29594,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 143,
+    "completed_queries": 143
+  },
+  "finished": {
+    "utc": "2026-12-12T10:20:12.523989+00:00",
+    "monotonic": 5260895.040866155,
+    "pid": 29592
+  }
+}

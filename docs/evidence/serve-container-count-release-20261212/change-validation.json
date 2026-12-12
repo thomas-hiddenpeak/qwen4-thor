@@ -1,0 +1,29 @@
+{
+  "level": 2,
+  "scope": "Corrected pair, public/private counting equality, separate execution denial, four capacity qualifications and preservation of the original failed CI.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-container-count-release-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-container-count-release-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "023fa1ba041d7a8eda20b6652a1a1e336270d19a1329b3f9be1a3fc4f5583d5c",
+    "docs/evidence/serve-container-count-fix-20261212/phase-first.txt": "80fa841ba2d370c2c5317df26b4e09f2b8c43a78aa31deea323035e813728b0c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-count-release-20261212/capacity.wire.tar.gz": "82d57b45d023e99c32f389ea334775fb061d9df8377acbbc65d39a8a5e8875f8",
+    "docs/evidence/serve-container-count-release-20261212/capacity_actor.py": "e6674a0fb3a1bdaeec5b79df4c78ac0e8f7a7e74c744614fc3e232820740a01e",
+    "docs/evidence/serve-container-count-release-20261212/count_http.py": "377939b3e22ffebabd46f87119161a60008c84e8300e2218a218bdb93463b8fe",
+    "docs/evidence/serve-container-count-release-20261212/device.json": "fc351ab8ce6886da783e6fe399aae6c7519e7d039cb91f596d1a23f9a1045a9a",
+    "docs/evidence/serve-container-count-release-20261212/fallback-material.json": "6a61de7a99d4eb10e09e28fa689df8484a291039f8e174a337f3dd1da1b482a1",
+    "docs/evidence/serve-container-count-release-20261212/fallback-source.bundle": "e48073f5d6240e8ab6f6d8f39f5291205f105729573ab2cdf3be53eb7ec9e685",
+    "docs/evidence/serve-container-count-release-20261212/fallback-verification.json": "8a59cc5c7f162b5f97f3c22d81bf155cca87d1baab302d53d9460ea3efeeb628",
+    "docs/evidence/serve-container-count-release-20261212/lease.json": "a0d241ad0c518db3a120489179084e69dc65ff8f943563a04baeccb738c52371",
+    "docs/evidence/serve-container-count-release-20261212/primary-material.json": "77c44807885468cc005a4d202b6b0e88e221d952c39951ea901ca8b1fdc1e69f",
+    "docs/evidence/serve-container-count-release-20261212/primary-source.bundle": "d32e919e3e386237ebc9cc80073906e67a4282aac5a86bc3c86e08783e124423",
+    "docs/evidence/serve-container-count-release-20261212/primary-verification.json": "992b9208e83dfc9370f93d59b6e9a43df5478fea1db277793da37fb32dc9158e",
+    "docs/evidence/serve-container-count-release-20261212/reader.mjs": "2e59aa8ee5e8d62f354fb7fa919a4a0b8fd3521a88da669c8bd951bd6433cb29",
+    "docs/evidence/serve-container-count-release-20261212/scope.json": "7f5e7f6c9a241ef4d837bce9022047cda3b16a2ebbe62e81862f2bbe8a8ab0e4",
+    "docs/evidence/serve-container-count-release-20261212/verify.py": "1cffc0736712f0789d6941ac796b6f486784c0013fab898c83c77d785ed672ef"
+  }
+}

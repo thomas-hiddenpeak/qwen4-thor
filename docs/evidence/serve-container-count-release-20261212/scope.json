@@ -1,0 +1,461 @@
+{
+  "stage": "Corrected container credentials, count-only planning and optional scoped resource",
+  "native_and_client_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+  "runtime_source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/473",
+  "previous_publication": 766,
+  "roles": {
+    "primary": {
+      "configured": {
+        "role": "primary",
+        "source": "736f2fe331ca17e2a484a965c7bf713d69962c8c",
+        "inputs": 1148,
+        "manifest_sha256": "9408da4fc206d9a1e671397d124ef73e723fdb1e51b36871a572605b2b350eaa",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "primary",
+        "revision": 766,
+        "manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+        "registered_engine": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+        "candidate_engine": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+        "registered_protocol": "5c0965bb371360b78faab3bb9b3bc891316c3832367253b4c0f551700b9efee0",
+        "candidate_protocol": "43ffa0b126ceafbb2f32b52072810c6e64165d7eae1ea6ac2cd5dbf8f771bb78",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v199",
+            "sha256": "36f1b11d56f2764fd94c60ea78918ee3e4f760346f690dc1497ee2806b25518e"
+          },
+          "light": {
+            "format": "q4t-profile-business-v199",
+            "sha256": "7c54b199b01f3aad7df38ff139e1f38e5958ac90b854bd328cb7209c8000c80b"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      },
+      "source": {
+        "role": "primary",
+        "source": "736f2fe331ca17e2a484a965c7bf713d69962c8c",
+        "parent": "4b0fe52156707191e7a38c4846c8e9231c6c5309",
+        "tree": "1c52e9c9f428e4c9af80d6566f5db4ae99663176",
+        "frozen": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+        "registered_revision": 766,
+        "registered_manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+        "registered_inputs": 1139,
+        "registered_input_sha256": "939e5ffa72d0dd58824d87ba9298d651bc2735222d2a509e311741f4a58e3bd6",
+        "native_modified": [
+          "include/q4t/server/chat_capabilities.h",
+          "include/q4t/server/chat_plan.h",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/conversation_state.h",
+          "include/q4t/server/live_responses_delegate.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_program.h",
+          "include/q4t/server/responses_state.h",
+          "include/q4t/server/server_options.h",
+          "src/main.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_metrics.cpp",
+          "src/server/chat_preflight.cpp",
+          "src/server/chat_server.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/conversation_state.cpp",
+          "src/server/eval_execution.cpp",
+          "src/server/eval_runs.cpp",
+          "src/server/eval_sampling.cpp",
+          "src/server/eval_sampling.h",
+          "src/server/live_configuration.cpp",
+          "src/server/live_native_backend.cpp",
+          "src/server/live_responses_delegate.cpp",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_registry.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_execution_inputs.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_mcp_preparation.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/server_options.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "native_added": [
+          "include/q4t/server/shell_network.h",
+          "src/server/container_tool_credentials.cpp",
+          "src/server/container_tool_credentials.h",
+          "src/server/eval_tool_credentials.cpp",
+          "src/server/eval_tool_credentials.h",
+          "src/server/shell_authority.cpp",
+          "src/server/shell_authority.h",
+          "src/server/shell_network_policy.cpp",
+          "src/server/shell_resource.cpp"
+        ],
+        "build_and_source_files": [
+          "CMakeLists.txt",
+          "cmake/ChatProtocolIdentity.cmake",
+          "cmake/HostTestSources.cmake",
+          "include/q4t/server/chat_capabilities.h",
+          "include/q4t/server/chat_plan.h",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/conversation_state.h",
+          "include/q4t/server/live_responses_delegate.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_program.h",
+          "include/q4t/server/responses_state.h",
+          "include/q4t/server/server_options.h",
+          "include/q4t/server/shell_network.h",
+          "src/main.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_metrics.cpp",
+          "src/server/chat_preflight.cpp",
+          "src/server/chat_server.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/container_tool_credentials.cpp",
+          "src/server/container_tool_credentials.h",
+          "src/server/containers.cpp",
+          "src/server/conversation_state.cpp",
+          "src/server/eval_execution.cpp",
+          "src/server/eval_runs.cpp",
+          "src/server/eval_sampling.cpp",
+          "src/server/eval_sampling.h",
+          "src/server/eval_tool_credentials.cpp",
+          "src/server/eval_tool_credentials.h",
+          "src/server/live_configuration.cpp",
+          "src/server/live_native_backend.cpp",
+          "src/server/live_responses_delegate.cpp",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_registry.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_execution_inputs.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_mcp_preparation.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/server_options.cpp",
+          "src/server/shell_authority.cpp",
+          "src/server/shell_authority.h",
+          "src/server/shell_network_policy.cpp",
+          "src/server/shell_resource.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "retained_role_differences": [],
+        "source_bundle_sha256": "d32e919e3e386237ebc9cc80073906e67a4282aac5a86bc3c86e08783e124423",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      }
+    },
+    "fallback": {
+      "configured": {
+        "role": "fallback",
+        "source": "5c838a4db6c32df56668613f46366f8ff5de8c75",
+        "inputs": 1148,
+        "manifest_sha256": "a57ed3c6d157ecabf0e1f33189efb4664050ff7255132ad88f8c216952305e86",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "fallback",
+        "revision": 766,
+        "manifest": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+        "registered_engine": "107874ee100479a5a032afd54d3b5fa72eb1a3d0d656036571fa6384ef027153",
+        "candidate_engine": "de187a7df65ab942d9176659975855a3efa18a0a9915ac0ceb5f4ade1265827a",
+        "registered_protocol": "04b3140f437ad5c9acf1efaf1f338ffbcf74bdec119b53aaae81917b7cbdcd6f",
+        "candidate_protocol": "9329cf6413dbadcaf836e9f23a7a2423896abd9d04afad26bf2d66b91d939b6f",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v198",
+            "sha256": "a59be9c38d699a31dc2a49511bb72748c13d709e49ee142c603f8ee28b7a90d6"
+          },
+          "light": {
+            "format": "q4t-profile-business-v198",
+            "sha256": "f2092f0e539096d00a8e252af9407d3e580908a6e5bd7aafb2bd4033b8a4ee14"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      },
+      "source": {
+        "role": "fallback",
+        "source": "5c838a4db6c32df56668613f46366f8ff5de8c75",
+        "parent": "c76d3cfd622617f68aa58be762c13764606b60a2",
+        "tree": "5d88204749374062a7669d15665113e3defc07b5",
+        "frozen": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+        "registered_revision": 766,
+        "registered_manifest": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+        "registered_inputs": 1139,
+        "registered_input_sha256": "b310f0585a3448d77940c9aa44dcb85a5886c9c3f08514eccfe4d05e770a5e9a",
+        "native_modified": [
+          "include/q4t/server/chat_capabilities.h",
+          "include/q4t/server/chat_plan.h",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/conversation_state.h",
+          "include/q4t/server/live_responses_delegate.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_program.h",
+          "include/q4t/server/responses_state.h",
+          "include/q4t/server/server_options.h",
+          "src/main.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_metrics.cpp",
+          "src/server/chat_preflight.cpp",
+          "src/server/chat_server.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/conversation_state.cpp",
+          "src/server/eval_execution.cpp",
+          "src/server/eval_runs.cpp",
+          "src/server/eval_sampling.cpp",
+          "src/server/eval_sampling.h",
+          "src/server/live_configuration.cpp",
+          "src/server/live_native_backend.cpp",
+          "src/server/live_responses_delegate.cpp",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_registry.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_execution_inputs.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_mcp_preparation.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/server_options.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "native_added": [
+          "include/q4t/server/shell_network.h",
+          "src/server/container_tool_credentials.cpp",
+          "src/server/container_tool_credentials.h",
+          "src/server/eval_tool_credentials.cpp",
+          "src/server/eval_tool_credentials.h",
+          "src/server/shell_authority.cpp",
+          "src/server/shell_authority.h",
+          "src/server/shell_network_policy.cpp",
+          "src/server/shell_resource.cpp"
+        ],
+        "build_and_source_files": [
+          "CMakeLists.txt",
+          "cmake/ChatProtocolIdentity.cmake",
+          "cmake/HostTestSources.cmake",
+          "include/q4t/server/chat_capabilities.h",
+          "include/q4t/server/chat_plan.h",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/conversation_state.h",
+          "include/q4t/server/live_responses_delegate.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_program.h",
+          "include/q4t/server/responses_state.h",
+          "include/q4t/server/server_options.h",
+          "include/q4t/server/shell_network.h",
+          "src/main.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_metrics.cpp",
+          "src/server/chat_preflight.cpp",
+          "src/server/chat_server.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/container_tool_credentials.cpp",
+          "src/server/container_tool_credentials.h",
+          "src/server/containers.cpp",
+          "src/server/conversation_state.cpp",
+          "src/server/eval_execution.cpp",
+          "src/server/eval_runs.cpp",
+          "src/server/eval_sampling.cpp",
+          "src/server/eval_sampling.h",
+          "src/server/eval_tool_credentials.cpp",
+          "src/server/eval_tool_credentials.h",
+          "src/server/live_configuration.cpp",
+          "src/server/live_native_backend.cpp",
+          "src/server/live_responses_delegate.cpp",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_registry.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_execution_inputs.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_mcp_preparation.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_state.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/server_options.cpp",
+          "src/server/shell_authority.cpp",
+          "src/server/shell_authority.h",
+          "src/server/shell_network_policy.cpp",
+          "src/server/shell_resource.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "retained_role_differences": [
+          "src/server/eval_model_grading.cpp",
+          "src/server/eval_model_grading.h",
+          "src/server/eval_runs.cpp"
+        ],
+        "source_bundle_sha256": "e48073f5d6240e8ab6f6d8f39f5291205f105729573ab2cdf3be53eb7ec9e685",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      }
+    }
+  },
+  "capacity_plan": {
+    "model_starts": 4,
+    "public_requests": 31,
+    "target": "Four project file reads and replays. One direct comparison of private and public token counts and an execution refusal on the same startup."
+  },
+  "phase_before_admission": {
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48956995666",
+    "conclusion": "failure",
+    "reason": "One of 4239 native contracts failed on the count-only shell declaration. Physical publication was never started."
+  },
+  "issued_registration": "docs/evidence/serve-audio-shell-release-20261212/issued.json"
+}

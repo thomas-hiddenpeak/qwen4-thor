@@ -1,0 +1,17 @@
+{
+  "level": 1,
+  "scope": "Preserve and replay the rejected candidate without marking it installed.",
+  "verify": "docs/evidence/serve-container-credential-release-20261212/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-container-credential-release-20261212/verify.py": "a8066f28ab695dcf1b041b692effc465f0a4e12e896c7e447d64280686937ccd",
+    "docs/evidence/serve-container-count-fix-20261212/phase-first.txt": "80fa841ba2d370c2c5317df26b4e09f2b8c43a78aa31deea323035e813728b0c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-credential-release-20261212/registration/managed-lease.json": "d3e5037e03d6823c679812c70af9b467b654c54dae9bed67a53833299f668669",
+    "docs/evidence/serve-container-credential-release-20261212/registration/managed.http.tar.gz": "94d0de3fa57d77e5519f897a9138f4041d74ea826ab052fcd3f4bb066594e11d",
+    "docs/evidence/serve-container-credential-release-20261212/registration/managed.json": "21c9e09e53872dfc4a54e6a19d169427e5f3c8fae6ae9b96f7fe87b246e82636",
+    "docs/evidence/serve-container-credential-release-20261212/registration/migrations.json": "66e6faa1a294052ffb49359223d02115d7b37900a9897fdacd7967601507a645",
+    "docs/evidence/serve-container-credential-release-20261212/registration/packages.json": "ae773237479d88e6245d7f546bf5eb10eac8dcebe8164c30819b19b4b2ab7e6b",
+    "docs/evidence/serve-container-credential-release-20261212/registration/verify.py": "ca6808cab1b92186f785003a6dd0a803278e626184ca75f5b99e3e66abc49d56"
+  }
+}
