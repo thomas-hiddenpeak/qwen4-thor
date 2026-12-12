@@ -1,0 +1,9 @@
+test_cli_defaults_native_and_nginx_is_not_a_required_argument (tools.serve_recovery.test_native_bundle.BundleTests.test_cli_defaults_native_and_nginx_is_not_a_required_argument) ... ok
+test_commands_preserve_actual_selected_capacity_and_private_state (tools.serve_recovery.test_profile_acceptance.QualificationDriverTests.test_commands_preserve_actual_selected_capacity_and_private_state) ... ok
+test_sealed_authority_cannot_change_or_disappear_on_automatic_recovery (tools.serve_recovery.test_mcp_recovery_contract.PrivatePolicyRecoveryTests.test_sealed_authority_cannot_change_or_disappear_on_automatic_recovery) ... ok
+test_qualified_program_caller_is_an_additive_one_way_migration (tools.serve_recovery.test_hosted_shell_publication.HostedShellPublication.test_qualified_program_caller_is_an_additive_one_way_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.642s
+
+OK

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <ctime>
+#include <map>
 #include <set>
 #include <unordered_map>
 
@@ -11,6 +12,9 @@
 #include "q4t/server/file_input.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/program_worker.h"
+#include "q4t/server/shell_network.h"
+#include "q4t/server/http_response.h"
+#include "q4t/server/state_cipher.h"
 
 namespace q4t::server {
 namespace {
@@ -177,10 +181,81 @@ ObjectReply WriteDelta(ObjectStore& objects, const StateAccess& access,
   output->array.push_back(std::move(resource));
   return {};
 }
+// This session exists in the trusted process for one workspace transaction.
+struct ShellResourceSession {
+  const ShellNetworkPolicy* deployment = nullptr;
+  Json environment;
+  std::map<std::string, std::string> bearers;
+
+  ~ShellResourceSession() {
+    for (auto& [handle, value] : bearers) CryptoWipe(&value);
+  }
+
+  ObjectReply Prepare(ObjectStore& objects, const StateAccess& access,
+                      const Stored& state) {
+    const auto* resource = state.metadata.data.Find("resource");
+    const auto* policy = resource ? resource->Find("network_policy") : nullptr;
+    if (!policy) return container_detail::Corrupt();
+    auto authorized = CheckShellNetworkPolicy(*policy, deployment);
+    if (!authorized.ok() || policy->GetString("type") == "disabled")
+      return authorized;
+    const auto* hosts = policy->GetArray("allowed_domains");
+    if (!hosts || hosts->array.empty()) return {};
+    authorized =
+        AuthorizeShellResource(*deployment, access.scope, deployment->endpoint);
+    if (!authorized.ok()) return authorized;
+    environment = Object();
+    const auto* sealed = state.workspace.data.Find("execution_options");
+    if (!sealed) return {};
+    std::string plain;
+    ScopeExit wipe([&] { CryptoWipe(&plain); });
+    const auto& id = state.metadata.id;
+    auto opened = StateCipher(objects).Open(
+        sealed->str, {"q4t-containers", id, "execution-options", id}, access,
+        &plain);
+    if (!opened.ok()) return opened;
+    Json options;
+    if (!Parse(plain, &options)) return container_detail::Corrupt();
+    const auto* secrets = options.GetArray("domain_secrets");
+    if (!secrets) return {};
+    auto valid = ValidateShellResourceCredentials(*secrets, *deployment);
+    if (!valid.ok()) return valid;
+    for (const auto& secret : secrets->array) {
+      const auto name = secret.GetString("name");
+      const auto* value = secret.Find("value");
+      auto handle = detail::NewRequestId("q4t_shell_");
+      Set(&environment, name, String(handle));
+      bearers.emplace(std::move(handle), value->str);
+    }
+    return {};
+  }
+
+  ObjectReply Read(const Json& frame, BinaryAccess access) const {
+    const auto* handle = frame.Find("authorization");
+    const auto* url = frame.Find("url");
+    if (environment.IsNull() || frame.object.size() != 3 || !url ||
+        !url->IsString() || !handle || !handle->IsString() ||
+        (!handle->str.empty() && !bearers.contains(handle->str)))
+      return Error(403, "shell_resource_denied",
+                   "Shell resource request denied");
+    const std::string_view bearer =
+        handle->str.empty() ? std::string_view{} : bearers.at(handle->str);
+    auto result = ReadShellResource(*deployment, access, url->str, bearer);
+    if (result.ok())
+      for (const auto& [key, value] : bearers)
+        if (result.value.str.find(value) != std::string::npos) {
+          CryptoWipe(&result.value.str);
+          return Error(502, "shell_resource_invalid",
+                       "Invalid shell text resource");
+        }
+    return result;
+  }
+};
+
 template <class Run>
 ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
-                             std::string_view container, bool offline_shell,
-                             Run execute,
+                             std::string_view container,
+                             ShellResourceSession* shell, Run execute,
                              const ObjectRequest* claim = nullptr) {
   std::vector<FilePackageEntry> skills;
   auto opened = ReadContainerSkillFiles(objects, access, container, &skills);
@@ -190,12 +265,9 @@ ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
   if (opened.ok())
     opened = container_detail::OpenWorkspace(objects, access, &state);
   if (!opened.ok()) return opened;
-  if (offline_shell) {
-    const auto* resource = state.metadata.data.Find("resource");
-    const auto* policy = resource ? resource->Find("network_policy") : nullptr;
-    if (!policy || policy->GetString("type") != "disabled")
-      return Error(503, "shell_network_policy_unavailable",
-                   "This shell worker supports offline containers");
+  if (shell) {
+    auto ready = shell->Prepare(objects, access, state);
+    if (!ready.ok()) return ready;
   }
   Snapshot snapshot;
   for (const auto& item : skills) {
@@ -284,7 +356,7 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
     return Error(400, "code_interpreter_code_invalid",
                  "Expected a bounded Python program");
   return ExecuteWorkspace(
-      objects, access, container, false, [&](Json files, const auto& owner) {
+      objects, access, container, nullptr, [&](Json files, const auto& owner) {
         auto run =
             ExecutePythonWorker(Object({{"code", String(std::string(code))},
                                         {"files", std::move(files)}}),
@@ -301,18 +373,29 @@ ObjectReply ExecuteContainerShell(
     const std::function<bool(const Json&)>& progress,
     const std::function<bool(size_t, const Json&)>& delta,
     std::optional<size_t> per_command, std::optional<size_t> timeout_ms,
-    const ObjectRequest* program_claim) {
+    const ObjectRequest* program_claim, const ShellNetworkPolicy* deployment) {
   if (output_characters > 65536)
     return Error(400, "shell_action_invalid", "Shell output exceeds capacity");
+  ShellResourceSession session;
+  session.deployment = deployment;
   return ExecuteWorkspace(
-      objects, access, container, true,
+      objects, access, container, &session,
       [&](Json files, const auto& owner) {
         auto request = Object({{"commands", commands},
                                {"output_characters", Number(output_characters)},
                                {"files", std::move(files)}});
         if (per_command) Set(&request, "per_command", Number(*per_command));
         if (timeout_ms) Set(&request, "timeout_ms", Number(*timeout_ms));
-        return ExecuteShellWorker(request, owner, progress, delta);
+        if (session.environment.IsNull())
+          return ExecuteShellWorker(request, owner, progress, delta);
+        Set(&request, "resource_env", session.environment);
+        return ExecuteShellWorker(
+            request, owner, progress, delta,
+            [&](const Json& frame, auto deadline) {
+              auto access = owner;
+              access.deadline = std::min(access.deadline, deadline);
+              return session.Read(frame, std::move(access));
+            });
       },
       program_claim);
 }

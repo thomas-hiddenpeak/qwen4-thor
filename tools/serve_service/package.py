@@ -709,12 +709,18 @@ SHELL_CAPABILITY = dict(
     result_item='shell_call_output')
 
 
+SHELL_RESOURCE_READER = dict(profile='q4t-shell-resource-v1', method='GET', match='exact_uri',
+                             redirects=False, max_reads_per_action=4, max_body_bytes=65536)
+
+
 def qualified_shell_capability(declaration):
     if same_json(declaration, SHELL_CAPABILITY):
         return True
     expanded = dict(SHELL_CAPABILITY, hosted=dict(SHELL_CAPABILITY['hosted'],
                     allowed_callers=['direct', 'programmatic']))
-    return same_json(declaration, expanded)
+    controlled = dict(expanded, hosted=dict(expanded['hosted'], network='allowlist',
+                                        resource_reader=SHELL_RESOURCE_READER))
+    return same_json(declaration, expanded) or same_json(declaration, controlled)
 
 
 def declares_hosted_shell(capabilities):
@@ -729,6 +735,14 @@ def declares_hosted_shell(capabilities):
     require(has_output and 'shell_call' in items and qualified_shell_capability(shell),
             'invalid offline hosted shell declaration')
     return True
+
+
+def check_shell_policy_selection(capabilities, enabled):
+    hosted = declares_hosted_shell(capabilities)
+    if enabled:
+        require(hosted, 'hosted shell resource policy needs the qualified interpreter')
+    if hosted and capabilities['responses']['shell']['hosted']['network'] == 'allowlist':
+        require(enabled, 'qualified shell resource declaration needs its deployment policy')
 
 
 def shell_binding(files, metadata):
@@ -923,6 +937,11 @@ def mcp_policy_binding(binary, path, raw):
         'q4t-mcp-deployment-policy-v1', 'MCP deployment policy')
 
 
+def shell_network_policy_binding(binary, path, raw):
+    return _native_policy_binding(binary, path, raw, 'shell-network-policy-check',
+        'q4t-shell-resource-v1', 'hosted shell resource policy')
+
+
 def webhook_policy_binding(binary, path, raw):
     return _native_policy_binding(binary, path, raw, 'webhook-policy-check',
         'q4t-webhook-delivery-policy-v1', 'webhook delivery policy')
@@ -1035,7 +1054,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             asr_model_dir=None, asr_limits=None, asr_auxiliary=None,
             tts_model_dir=None, tts_limits=None, tts_base_model_dir=None, tts_design_model_dir=None,
             sip_trunks_file=None, live_webrtc_address=None, live_workers_dir=None,
-            webhook_policy=None, hosted_shell_dir=None):
+            webhook_policy=None, hosted_shell_dir=None, shell_network_policy=None):
     check_python_runtime()
     repository = ROOT if repository is None else Path(repository).resolve(strict=True)
     profile = None
@@ -1097,6 +1116,10 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
     if mcp_policy is not None:
         from tools.serve_gateway import client_policy as cp
         mcp_raw = cp.read_private(mcp_policy)
+    shell_raw, shell_binding_record = None, None
+    if shell_network_policy is not None:
+        from tools.serve_gateway import client_policy as cp
+        shell_raw = cp.read_private(shell_network_policy)
     webhook_raw, webhook_binding = None, None
     if webhook_policy is not None:
         from tools.serve_gateway import client_policy as cp
@@ -1119,6 +1142,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             'acceptance receipt mismatch')
     decision = read(acceptance)
     accepted_release(metadata, decision)
+    check_shell_policy_selection(metadata['chat_protocol'], shell_raw is not None)
     shell, shell_files = select_hosted_shell(binary, metadata, hosted_shell_dir)
     workers = None
     supports_workers = metadata.get('observed_configuration', {}).get('live_worker_profile') == 'q4t-live-workers-v1'
@@ -1161,6 +1185,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         mcp_binding = mcp_policy_binding(binary, mcp_policy, mcp_raw)
     if web_raw is not None:
         web_binding = qualified_web_policy(binary, web_policy, web_raw, declarations)
+    if shell_raw is not None:
+        shell_binding_record = shell_network_policy_binding(binary, shell_network_policy, shell_raw)
     if webhook_raw is not None:
         require(read(declarations/'capabilities.json').get('webhooks', {})
                 .get('policy_profile') == 'q4t-webhook-delivery-policy-v1',
@@ -1268,7 +1294,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             stream.write(mcp_raw)
         (target/'mcp-policy.json').chmod(0o400)
         names.append('mcp-policy.json')
-    for name, raw in (('web-policy.json', web_raw), ('webhook-policy.json', webhook_raw)):
+    for name, raw in (('web-policy.json', web_raw), ('webhook-policy.json', webhook_raw),
+                      ('shell-network-policy.json', shell_raw)):
         if raw is not None:
             with (target/name).open('xb') as stream:
                 stream.write(raw)
@@ -1294,6 +1321,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         manifest['mcp_policy'] = mcp_binding
     if web_binding is not None:
         manifest['web_policy'] = web_binding
+    if shell_binding_record is not None:
+        manifest['shell_network_policy'] = shell_binding_record
     if webhook_binding is not None:
         manifest['webhook_policy'] = webhook_binding
     manifest['release_declarations'] = metadata['release_declarations']['profile']
@@ -1425,6 +1454,8 @@ def verify(package, digest):
         expected.add('mcp-policy.json')
     if 'web_policy' in manifest:
         expected.add('web-policy.json')
+    if 'shell_network_policy' in manifest:
+        expected.add('shell-network-policy.json')
     if 'webhook_policy' in manifest:
         expected.add('webhook-policy.json')
     require(set(manifest['files']) == expected, 'package inventory differs')
@@ -1436,6 +1467,7 @@ def verify(package, digest):
     require(sha(manifest['python']['path']) == manifest['python']['sha256'],
             'Python interpreter changed')
     metadata = read(package/'q4t.release.json')
+    check_shell_policy_selection(metadata['chat_protocol'], 'shell_network_policy' in manifest)
     if declares_hosted_shell(metadata['chat_protocol']):
         selected = manifest.get('hosted_shell')
         require(type(selected) is dict and same_json(selected,
@@ -1492,6 +1524,11 @@ def verify(package, digest):
         require(manifest['web_policy'] == qualified_web_policy(
             package/'q4t', web_path, cp.read_private(web_path), package/'declarations'),
             'web search deployment policy binding differs')
+    if 'shell_network_policy' in manifest:
+        from tools.serve_gateway import client_policy as cp
+        path = package/'shell-network-policy.json'
+        require(manifest['shell_network_policy'] == shell_network_policy_binding(
+            package/'q4t', path, cp.read_private(path)), 'hosted shell resource policy binding differs')
     if 'webhook_policy' in manifest:
         from tools.serve_gateway import client_policy as cp
         require(read(package/'declarations/capabilities.json').get('webhooks', {})
@@ -1746,6 +1783,8 @@ def command(package, manifest, *, state_directory=None):
         args += ['--mcp-policy-file', str(Path(package)/'mcp-policy.json')]
     if 'web_policy' in manifest:
         args += ['--web-policy-file', str(Path(package)/'web-policy.json')]
+    if 'shell_network_policy' in manifest:
+        args += ['--shell-network-policy-file', str(Path(package)/'shell-network-policy.json')]
     if 'webhook_policy' in manifest:
         args += ['--webhook-policy-file', str(Path(package)/'webhook-policy.json')]
     if cfg.get('operations_port', 0):

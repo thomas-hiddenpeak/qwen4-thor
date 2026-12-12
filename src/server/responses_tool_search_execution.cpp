@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "object_protocol.h"
+#include "shell_authority.h"
 #include "q4t/server/tool_result_schema.h"
 
 namespace q4t::server {
@@ -23,7 +24,7 @@ Status ResponsesExecution::BindActiveTools(const io::Json& active,
     if (!env || env->IsNull())
       shell = Object({{"type", String("container_auto")}});
     else if (env->GetString("type") != "local")
-      shell = *env;
+      shell = ShellExecutionEnvironment(tool, shell_credentials_);
   }
   if (OutputJson(shell_environment_) != OutputJson(shell))
     shell_container_id_.clear();

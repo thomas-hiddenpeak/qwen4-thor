@@ -6,6 +6,7 @@
 #include "q4t/server/responses_state.h"
 
 namespace q4t::server {
+struct ShellNetworkPolicy;
 enum class ContainerShape {
   kCreate,
   kCreated,
@@ -39,7 +40,8 @@ ObjectReply ExecuteContainerShell(
     const std::function<bool(size_t, const io::Json&)>& delta = {},
     std::optional<size_t> per_command = {},
     std::optional<size_t> timeout_ms = {},
-    const ObjectRequest* program_claim = nullptr);
+    const ObjectRequest* program_claim = nullptr,
+    const ShellNetworkPolicy* deployment = nullptr);
 // Auto container creation and its lifetime marker are one durable transaction.
 ObjectReply OpenProgramShellContainer(ObjectStore& objects,
                                       const StateAccess& access,

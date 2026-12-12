@@ -69,6 +69,7 @@ struct ResponseStatePlan {
   io::Json own_input;  // New input, without inherited context/instructions.
   io::Json input_snapshots;  // Private exact-part bindings, never API items.
   io::Json tool_contracts;   // Private invocation-time result schemas.
+  std::string shell_authority;  // Sealed to this response and tenant.
   io::Json mcp_catalogs;     // Newly fetched owned catalogs, never credentials.
   io::Json web_content;     // Private acquired passages, bound to exact items.
   io::Json request;

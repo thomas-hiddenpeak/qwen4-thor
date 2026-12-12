@@ -109,6 +109,8 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
                         {"web_content", plan.web_content},
                         {"request", plan.request},
                         {"events", events}});
+  if (!Terminal(response) && !plan.shell_authority.empty())
+    Set(&result, "shell_authority", String(plan.shell_authority));
   if (!Terminal(response))
     Set(&result, "terminal_reserve", String(std::string(4096, ' ')));
   Set(&result, "events_retained", Boolean(!events.array.empty()));
@@ -895,6 +897,7 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
     auto reply = MergeWebContexts(*web, all, &plan->web_content);
     if (!reply.ok()) return reply;
   }
+  plan->shell_authority = data->GetString("shell_authority");
   if (const auto* catalogs = data->Find("mcp_catalogs"))
     plan->mcp_catalogs = *catalogs;  // Execution owner authenticates each entry.
   if (const auto* contracts = data->Find("tool_contracts")) {

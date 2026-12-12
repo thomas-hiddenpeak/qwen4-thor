@@ -66,6 +66,7 @@ ChatPlanConfig ChatServer::PlanningConfig(int fd) const {
           .mcp_policy = mcp_policy_,
           .mcp_tunnels = mcp_tunnels_,
           .web_policy = web_policy_,
+          .shell_network = shell_network_,
           .responses_multi_agent = http && http->ResponsesMultiAgent()};
 }
 

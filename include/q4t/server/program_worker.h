@@ -18,10 +18,13 @@ ObjectReply ExecuteActionWorker(
 ObjectReply ExecutePythonWorker(const io::Json& input,
                                 const BinaryAccess& access,
                                 GrammarControl control = {});
+using ShellResourceReader = std::function<ObjectReply(
+    const io::Json&, std::chrono::steady_clock::time_point)>;
 ObjectReply ExecuteShellWorker(
     const io::Json& input, const BinaryAccess& access,
     const std::function<bool(const io::Json&)>& progress = {},
-    const std::function<bool(size_t, const io::Json&)>& delta = {});
+    const std::function<bool(size_t, const io::Json&)>& delta = {},
+    const ShellResourceReader& read_resource = {});
 ObjectReply ExecuteMeteorWorker(const io::Json& input,
                                 const BinaryAccess& access);
 int MaybeRunProgramWorker(int argc, char** argv);

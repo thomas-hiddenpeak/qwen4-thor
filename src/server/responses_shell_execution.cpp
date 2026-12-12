@@ -5,6 +5,8 @@
 
 #include "object_protocol.h"
 #include "program_shell.h"
+#include "shell_authority.h"
+#include "q4t/server/shell_network.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/http_response.h"
@@ -127,9 +129,12 @@ ObjectReply ResponsesExecution::RunShell(
                                    "/v1/containers/" + shell_container_id_, "");
     if (!opened.ok()) return opened;
     const auto* policy = opened.value.Find("network_policy");
-    if (!policy || policy->GetString("type") != "disabled")
+    if (!policy)
       return Error(503, "shell_network_policy_unavailable",
-                   "Expected an offline container");
+                   "Container network policy unavailable");
+    auto allowed =
+        CheckShellNetworkPolicy(*policy, cipher_config_.shell_network.get());
+    if (!allowed.ok()) return allowed;
   } else if (shell_container_id_.empty()) {
     auto create = Object({{"name", String("responses-shell")}});
     for (const auto* field :
@@ -207,7 +212,7 @@ ObjectReply ResponsesExecution::RunShellAction(
         [&](size_t n, const Json& part) {
           return emit(output_.ShellOutput(index, n, count, part, false, &wire));
         },
-        budget, duration, claim);
+        budget, duration, claim, cipher_config_.shell_network.get());
     if (!transport.ok()) return transport;
     if (!run.ok()) return run;
   }
@@ -254,9 +259,9 @@ ObjectReply ResponsesExecution::ExecuteProgramShell(
   if (claim.replay.IsArray())
     return RunShellAction(call, nullptr, &claim.replay, include_call, publish);
   ScopeExit release([&] { ReleaseProgramShell(objects_, std::move(claim)); });
-  const auto* env = definition.Find("environment");
+  auto env = ShellExecutionEnvironment(definition, program.shell_authority);
   auto workspace = OpenProgramShellContainer(
-      objects_, access_, env ? *env : Json(),
+      objects_, access_, env,
       call.Find("environment")->GetString("container_id"), expires);
   if (!workspace.ok()) return workspace;
   auto result =

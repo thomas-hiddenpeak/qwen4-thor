@@ -9,6 +9,7 @@
 #include "program_vm.h"
 #include "native_python.h"
 #include "native_shell.h"
+#include "q4t/server/shell_network.h"
 #include "q4t/server/completion_response.h"
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/request_json.h"
@@ -56,10 +57,11 @@ bool AcceptShellCommand(const Json& row, size_t* remaining, bool timeout) {
   return true;
 }
 
-ObjectReply Execute(
-    const io::Json& input, const BinaryAccess& access, GrammarControl control,
-    Program kind, const detail::ProgramFrameSink& progress = {},
-    const std::function<bool(size_t, const Json&)>& delta = {}) {
+ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
+                    GrammarControl control, Program kind,
+                    const detail::ProgramFrameSink& progress = {},
+                    const std::function<bool(size_t, const Json&)>& delta = {},
+                    const ShellResourceReader& read_resource = {}) {
   const bool workspace = kind != Program::kJavaScript;
   const bool shell = kind == Program::kShell;
   const bool meteor = kind == Program::kMeteor;
@@ -104,6 +106,8 @@ ObjectReply Execute(
     // A zero length ends the provisional frames. CollectOutput still verifies
     // EOF and normal exit before exposing the final program response.
     size_t stream_bytes = 0;
+    unsigned resource_reads = 0;
+    auto command_started = Clock::now();
     for (unsigned count = 0;; ++count) {
       uint32_t length = 0;
       if (!worker->Transfer(&length, sizeof(length), false,
@@ -132,6 +136,28 @@ ObjectReply Execute(
         if (shell) return Failure(GrammarFailure::kWorker);
         return Error(502, "chatkit_action_invalid_result",
                      "The workflow returned an invalid streaming frame");
+      }
+      if (shell && frame.GetString("type") == "resource_read") {
+        if (!read_resource || ++resource_reads > kShellResourceReads)
+          return Error(403, "shell_resource_denied",
+                       "Shell read is not permitted");
+        auto deadline = control.compile_deadline;
+        if (input.Has("timeout_ms"))
+          deadline = std::min(
+              deadline, command_started + std::chrono::milliseconds(
+                                              input.GetInt("timeout_ms")));
+        auto read = read_resource(frame, deadline);
+        if (!read.ok()) return read;
+        if (!read.value.IsString() ||
+            read.value.str.size() > kShellResourceBytes)
+          return Failure(GrammarFailure::kWorker);
+        uint32_t size = read.value.str.size();
+        if (!worker->Transfer(&size, sizeof(size), true, deadline,
+                              control.cancelled) ||
+            (size && !worker->Transfer(read.value.str.data(), size, true,
+                                       deadline, control.cancelled)))
+          return Failure(worker->Failure());
+        continue;
       }
       if (shell) {
         if (frame.Has("index")) {
@@ -163,6 +189,7 @@ ObjectReply Execute(
                   per_command)
             return Failure(GrammarFailure::kWorker);
           commands.array.push_back(frame);
+          command_started = Clock::now();
           stdout_text.clear();
           stderr_text.clear();
           command_left = std::min(remaining, per_command);
@@ -260,7 +287,8 @@ ObjectReply ExecutePythonWorker(const io::Json& input,
 ObjectReply ExecuteShellWorker(
     const io::Json& input, const BinaryAccess& access,
     const detail::ProgramFrameSink& progress,
-    const std::function<bool(size_t, const Json&)>& delta) {
+    const std::function<bool(size_t, const Json&)>& delta,
+    const ShellResourceReader& read_resource) {
   const auto* cmds = input.GetArray("commands");
   const auto budget = input.GetInt("output_characters", -1);
   if (!cmds || cmds->array.empty() || cmds->array.size() > 64 ||
@@ -271,7 +299,8 @@ ObjectReply ExecuteShellWorker(
     return Error(400, "shell_action_invalid", "Invalid bounded shell action");
   auto request = input;
   Set(&request, "stream", Boolean(static_cast<bool>(delta)));
-  return Execute(request, access, {}, Program::kShell, progress, delta);
+  return Execute(request, access, {}, Program::kShell, progress, delta,
+                 read_resource);
 }
 
 ObjectReply ExecuteMeteorWorker(const io::Json& input,

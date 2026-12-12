@@ -4853,6 +4853,11 @@
         "evidence": "docs/evidence/serve-responses-websocket-20261211/cpu.json",
         "device_evidence": "docs/evidence/serve-responses-websocket-20261211/native-tls-sdk.json",
         "steering_evidence": "docs/evidence/serve-responses-websocket-20261211/steering-native-tls.json"
+      },
+      "scoped_shell_resource_20261212": {
+        "state": "single_endpoint_source_and_device_short_check",
+        "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
+        "device_registration_pending": true
       }
     },
     {
@@ -10772,6 +10777,11 @@
         "publication_revision": 738,
         "issuance": "evidence/serve-web-search-image-results-20261209/issued.json",
         "shape_oracle": "evidence/serve-web-search-image-results-20261209/shape-oracle.json"
+      },
+      "scoped_shell_resource_20261212": {
+        "state": "single_endpoint_source_and_device_short_check",
+        "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
+        "device_registration_pending": true
       }
     },
     {
@@ -18396,6 +18406,11 @@
         ],
         "distinct_strict_leases": 2,
         "evidence": "evidence/serve-responses-stored-terminal-20261211/followthrough.json"
+      },
+      "scoped_shell_resource_20261212": {
+        "state": "single_endpoint_source_and_device_short_check",
+        "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
+        "device_registration_pending": true
       }
     },
     {
@@ -22171,7 +22186,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev766 综合发行已登记。下游开发使用主线；复现部署阻塞后按 L1/L2 修复。用户长稳、冷启动维护窗口、受控网络执行和后端资源分别跟踪。",
+  "next": "rev766 已登记。一个受控 shell 端点已通过 L1/L2，下一次阶段综合发行交付。部署问题按实际风险并行修复；供应商账号、真实媒体后端、维护窗口与用户长稳分别跟踪。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29348,15 +29363,17 @@
       "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "bounded_next": {
-      "scope": "One controlled hosted-shell endpoint for direct and programmatic callers; prioritize a reproduced normal-deployment blocker if one appears",
+      "scope": "Batch the accepted single HTTPS reader into the next integrated release; keep independent deployment fixes and external supplier checks separate.",
       "levels": [
-        "L1 policy input, client and error contract",
-        "L2 tenant-scoped execution, cancellation and replay"
+        "L1 for reproduced field or reader issues",
+        "L2 for affected runtime or recovery combinations",
+        "L3 for one frozen integrated candidate"
       ],
       "depends_on": [
-        "issued offline workspace and a controlled test endpoint with separate test credentials"
+        "Actual provider URL, CA and tenant credentials only for the external integration",
+        "Candidate freeze, applicable qualification of both packages and required phase CI for device registration"
       ],
-      "estimate": "0.5 day for the contract and 1–2 working days for the first controlled endpoint; any independent normal-deployment fix follows its L1/L2 budget",
+      "estimate": "Independent L1 fixes 1–2 hours or L2 fixes 0.5–1 working day after reproduction; external single-endpoint contact 0.5 day once provisioned; integrated release 0.5–1 working day after freeze, excluding runner queue.",
       "blocks_normal_development": false,
       "registered_revision": 766
     },
@@ -29482,7 +29499,7 @@
       "phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601"
     },
     "controlled_shell_network": {
-      "state": "credential_history_verified_endpoint_dispatch_in_progress",
+      "state": "single_operator_endpoint_source_and_l2_accepted_pending_integrated_release",
       "credential_history_evidence": "evidence/serve-shell-credential-privacy-20261212/change-validation.json",
       "levels": [
         "L1 policy contract",
@@ -29498,7 +29515,28 @@
         2
       ],
       "external_provider_timing": "when configured",
-      "blocks_normal_development": false
+      "blocks_normal_development": false,
+      "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
+      "device_roles": [
+        "direct container_auto",
+        "programmatic container_reference and container_auto"
+      ],
+      "native_contracts": 13,
+      "package_contracts": 4,
+      "successful_device_starts": 2,
+      "successful_public_requests": 28,
+      "provider_contacts_during_replay": 0,
+      "reader_sdks": [
+        "Python 3.55.1 with project event union",
+        "Node 7.47.0"
+      ],
+      "registered_with_feature": false,
+      "remaining": [
+        "external configured provider",
+        "additional network policies and HTTP/credential forms",
+        "integrated delivery"
+      ],
+      "minimal_layout_contracts": 3
     }
   }
 }

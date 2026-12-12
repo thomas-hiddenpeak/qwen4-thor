@@ -27,6 +27,23 @@ class HostedShellPublication(unittest.TestCase):
         self.assertNotEqual(before, after)
         self.assertTrue(migration.explicit_extension(before, after))
         self.assertFalse(migration.explicit_extension(after, before))
+        controlled = capabilities(dict(both, network='allowlist', resource_reader=package.SHELL_RESOURCE_READER))
+        self.assertTrue(package.declares_hosted_shell(controlled))
+        for accepted in (old, new, controlled):
+            package.check_shell_policy_selection(accepted, True)
+        package.check_shell_policy_selection(old, False)
+        with self.assertRaisesRegex(RuntimeError, 'needs its deployment policy'):
+            package.check_shell_policy_selection(controlled, False)
+        with self.assertRaisesRegex(RuntimeError, 'qualified interpreter'):
+            package.check_shell_policy_selection({}, True)
+        projected = migration.semantic_capabilities(controlled)
+        self.assertTrue(migration.explicit_extension(after, projected))
+        self.assertFalse(migration.explicit_extension(projected, after))
+        for incorrect in (dict(method='POST'), dict(redirects=True), dict(max_reads_per_action=True)):
+            changed = capabilities(dict(both, network='allowlist',
+                resource_reader=dict(package.SHELL_RESOURCE_READER, **incorrect)))
+            with self.assertRaises(RuntimeError):
+                package.declares_hosted_shell(changed)
         for delta in (dict(allowed_callers=["programmatic"]), dict(allowed_callers=["direct", "other"]),
                       dict(network="allowlist"), dict(max_action_output_characters=True)):
             invalid = capabilities(dict(both, **delta))

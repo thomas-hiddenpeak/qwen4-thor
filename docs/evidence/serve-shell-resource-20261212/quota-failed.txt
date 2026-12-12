@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-shell-resource-20261212/device.py", line 191, in <module>
+    driver.main()
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-responses-audio-20261212/device.py", line 141, in main
+    report['business']=run(front,tls['certificate'],keys,read(args.sdks),out)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-shell-resource-20261212/device.py", line 190, in <lambda>
+    driver.run=lambda *args: acceptance(fixture,*args)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-shell-resource-20261212/device.py", line 112, in acceptance
+    call('tenant-denied', 'POST', '/responses', check, status=403, role='beta')
+  File "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/docs/evidence/serve-shell-resource-20261212/device.py", line 96, in call
+    raise RuntimeError(f'{label} returned {http.status} (expected {status}); see private fixture response')
+RuntimeError: tenant-denied returned 400 (expected 403); see private fixture response

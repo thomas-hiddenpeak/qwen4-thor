@@ -1,4 +1,5 @@
 #include "q4t/server/responses_program.h"
+#include "q4t/server/responses_execution.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/responses_output.h"
 
@@ -7,6 +8,9 @@
 #include <stdexcept>
 
 #include "../src/server/object_protocol.h"
+#include "../src/server/native_shell.h"
+#include "../src/server/shell_authority.h"
+#include "q4t/server/program_worker.h"
 #include "q4t/test.h"
 
 namespace {
@@ -586,4 +590,249 @@ Q4T_TEST(responses_program_child_identity_preserves_vm_object_key_order) {
             right.array[0].GetString("arguments") == R"({"n":3})");
   return left.array[0].GetString("call_id") !=
          right.array[0].GetString("call_id");
+}
+
+namespace {
+Json ResourceTool() {
+  return Parse(R"({"type":"shell","allowed_callers":["direct","programmatic"],
+    "environment":{"type":"container_auto","network_policy":{"type":"allowlist",
+    "allowed_domains":["release.test"],"domain_secrets":[{"domain":"release.test",
+    "name":"API_KEY","value":"only-in-trusted-worker"}]}}})");
+}
+std::shared_ptr<ShellNetworkPolicy> ResourcePolicy() {
+  auto policy = std::make_shared<ShellNetworkPolicy>();
+  if (!ParseShellNetworkPolicy(
+          R"({"version":1,"endpoint":"https://release.test/revision",
+                                   "scopes":["client:program"]})",
+          policy.get()))
+    throw std::runtime_error("fixture deployment");
+  return policy;
+}
+}  // namespace
+
+Q4T_TEST(shell_resource_policy_intersects_exact_uri_domain_and_owner) {
+  const auto policy = ResourcePolicy();
+  const auto network =
+      *ResourceTool().Find("environment")->Find("network_policy");
+  Q4T_CHECK(Ok(CheckShellNetworkPolicy(network, policy.get())));
+  Q4T_CHECK(CheckShellNetworkPolicy(network, nullptr).http_status == 503);
+  auto wider = network;
+  Field(wider, "allowed_domains").array.push_back(String("second.test"));
+  Q4T_CHECK(CheckShellNetworkPolicy(wider, policy.get()).http_status == 403);
+  Q4T_CHECK(
+      Ok(AuthorizeShellResource(*policy, "client:program", policy->endpoint)));
+  Q4T_CHECK(AuthorizeShellResource(*policy, "client:other", policy->endpoint)
+                .http_status == 403);
+  for (const auto* url :
+       {"https://release.test/other", "https://release.test/revision?q=1",
+        "https://second.test/revision", "http://release.test/revision"})
+    Q4T_CHECK(
+        AuthorizeShellResource(*policy, "client:program", url).http_status ==
+        403);
+  for (
+      const auto* invalid :
+      {R"({"version":1,"endpoint":"http://release.test/r","scopes":["a"]})",
+       R"({"version":1,"endpoint":"https://release.test/r#x","scopes":["a"]})",
+       R"({"version":1,"endpoint":"https://release.test/r","scopes":["*"]})",
+       R"({"version":1,"endpoint":"https://release.test/r","scopes":["a"],"fetch":{"allow_http":true}})",
+       R"({"version":1,"endpoint":"https://release.test/r","scopes":["a"],"fetch":{"max_redirects":1}})"}) {
+    ShellNetworkPolicy refused;
+    Q4T_CHECK(!ParseShellNetworkPolicy(invalid, &refused));
+  }
+  auto expired = BinaryAccess{"client:program", Clock::now() - 1ms, {}};
+  Q4T_CHECK(
+      ReadShellResource(*policy, expired, policy->endpoint, "").http_status ==
+      408);
+  expired.cancelled = [] { return true; };
+  Q4T_CHECK(
+      ReadShellResource(*policy, expired, policy->endpoint, "").http_status ==
+      499);
+  return true;
+}
+
+Q4T_TEST(shell_live_credentials_bind_the_authorized_declaration_only) {
+  auto policy = ResourcePolicy();
+  auto original = Object({{"tools", Array({ResourceTool()})}});
+  Json authority;
+  auto denied = original;
+  Q4T_CHECK(CaptureShellAuthority(denied, policy.get(), Access("client:other"),
+                                  &authority)
+                .http_status == 403);
+  auto without_secret = original;
+  auto& no_secret_network =
+      Field(Field(Field(without_secret, "tools").array[0], "environment"),
+            "network_policy");
+  std::erase_if(no_secret_network.object, [](const auto& entry) {
+    return entry.first == "domain_secrets";
+  });
+  Q4T_CHECK(CaptureShellAuthority(without_secret, policy.get(),
+                                  Access("client:other"), &authority)
+                .http_status == 403);
+  Q4T_CHECK(Ok(CaptureShellAuthority(without_secret, policy.get(), Access(),
+                                     &authority)) &&
+            authority.object.empty());
+  auto valid = original;
+  Q4T_CHECK(
+      Ok(CaptureShellAuthority(valid, policy.get(), Access(), &authority)));
+  Q4T_CHECK(OutputJson(valid).find("only-in-trusted-worker") ==
+            std::string::npos);
+  auto tool = valid.GetArray("tools")->array[0];
+  Q4T_CHECK(ShellToolCredentials(tool, authority));
+  Q4T_CHECK(OutputJson(ShellExecutionEnvironment(tool, authority)) ==
+            OutputJson(*ResourceTool().Find("environment")));
+  Set(&tool, "allowed_callers", Array({String("direct")}));
+  Q4T_CHECK(!ShellToolCredentials(tool, authority));
+  auto discovered =
+      Parse(R"({"input":[{"type":"additional_tools","role":"developer"}]})");
+  Set(&Field(discovered, "input").array[0], "tools", Array({ResourceTool()}));
+  Q4T_CHECK(Ok(
+      CaptureShellAuthority(discovered, policy.get(), Access(), &authority)));
+  Q4T_CHECK(OutputJson(discovered).find("only-in-trusted-worker") ==
+            std::string::npos);
+  auto fresh = ResourceTool();
+  auto& network = Field(Field(fresh, "environment"), "network_policy");
+  Set(&Field(network, "domain_secrets").array[0], "value",
+      String("second-credential"));
+  Field(original, "tools").array.push_back(fresh);
+  Q4T_CHECK(CaptureShellAuthority(original, policy.get(), Access(), &authority)
+                .http_status == 400);
+  return true;
+}
+
+Q4T_TEST(shell_program_authority_survives_reopen_outside_worker_input) {
+  Fixture fixture;
+  auto config = Config();
+  config.shell_network = ResourcePolicy();
+  Json program;
+  {
+    ObjectStore db(fixture.options);
+    StateCipher cipher(db);
+    auto request =
+        Object({{"tools",
+                 Array({Object({{"type", String("programmatic_tool_calling")}}),
+                        ResourceTool()})}});
+    Json authority;
+    Q4T_CHECK(!CreateResponsesProgram(cipher, "text(1)",
+                                      *request.GetArray("tools"), config,
+                                      Access(), &program)
+                   .ok());
+    Q4T_CHECK(program.IsNull());
+    Q4T_CHECK(Ok(CaptureShellAuthority(request, config.shell_network.get(),
+                                       Access(), &authority)));
+    Q4T_CHECK(Ok(CreateResponsesProgram(
+        cipher, "text(1)", *request.GetArray("tools"), config, Access(),
+        &program, true, nullptr, {}, &authority)));
+    Q4T_CHECK(OutputJson(program).find("only-in-trusted-worker") ==
+              std::string::npos);
+  }
+  ObjectStore db(fixture.options);
+  StateCipher cipher(db);
+  std::vector<ResponsesProgramState> states;
+  Q4T_CHECK(Ok(OpenResponsesPrograms(cipher, Array({program}), config, Access(),
+                                     &states)));
+  Q4T_CHECK(states.size() == 1 && !states[0].shell_authority.object.empty());
+  Q4T_CHECK(OutputJson(states[0].tools).find("only-in-trusted-worker") ==
+                std::string::npos &&
+            OutputJson(states[0].worker_input).find("only-in-trusted-worker") ==
+                std::string::npos);
+  Q4T_CHECK(!OpenResponsesPrograms(cipher, Array({program}), config,
+                                   Access("client:other"), &states)
+                 .ok());
+  return true;
+}
+
+Q4T_TEST(shell_worker_reads_only_through_the_bound_resource_callback) {
+  auto access = Access();
+  auto input = Parse(
+      R"({"commands":["curl -fsS -H \"Authorization: Bearer $API_KEY\" https://release.test/revision > /mnt/data/revision; cat /mnt/data/revision"],
+       "resource_env":{"API_KEY":"opaque_handle"},"output_characters":100,"files":[]})");
+  unsigned reads = 0;
+  auto reader = [&](const Json& frame, auto deadline) -> ObjectReply {
+    ++reads;
+    if (deadline > access.deadline ||
+        frame.GetString("url") != "https://release.test/revision" ||
+        frame.GetString("authorization") != "opaque_handle")
+      return object_detail::Error(403, "denied", "denied");
+    ObjectReply result;
+    result.value = String("release receipt");
+    return result;
+  };
+  BinaryAccess owner{access.scope, access.deadline, {}};
+  auto run = ExecuteShellWorker(input, owner, {}, {}, reader);
+  if (!detail::HostedShellAvailable()) {
+    Q4T_CHECK(!run.ok() && !run.value.Has("files") && reads == 0);
+    return true;
+  }
+  Q4T_CHECK(Ok(run) && reads == 1 &&
+            run.value.GetArray("output")->array.at(0).GetString("stdout") ==
+                "release receipt");
+  auto blocked = ExecuteShellWorker(input, owner);
+  Q4T_CHECK(!blocked.ok() && !blocked.value.Has("files"));
+  return true;
+}
+
+Q4T_TEST(shell_frozen_queue_binds_authority_to_response_and_tenant) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto config = Config();
+  config.shell_network = ResourcePolicy();
+  Json request = Object({{"model", String(config.model)},
+                         {"input", String("read")},
+                         {"tools", Array({ResourceTool()})}});
+  ResponsesExecution source(store);
+  auto prepared = source.Prepare(request, config, Access(), 42);
+  if (!detail::HostedShellAvailable()) return !prepared.ok();
+  Q4T_CHECK(Ok(prepared));
+  Json frozen;
+  Q4T_CHECK(Ok(source.FreezeInputs(&frozen)));
+  Q4T_CHECK(!frozen.GetString("shell_authority").empty() &&
+            OutputJson(frozen).find("only-in-trusted-worker") ==
+                std::string::npos);
+  ResponsesExecution restored(store);
+  Q4T_CHECK(Ok(restored.RestoreInputs(frozen, config, Access(), 43)));
+  Json again;
+  Q4T_CHECK(Ok(restored.FreezeInputs(&again)) &&
+            again.GetString("shell_authority") ==
+                frozen.GetString("shell_authority"));
+  ResponsesExecution wrong_owner(store);
+  Q4T_CHECK(
+      !wrong_owner.RestoreInputs(frozen, config, Access("client:other"), 43)
+           .ok());
+  Set(&frozen, "id", String("resp_changed"));
+  ResponsesExecution wrong_id(store);
+  return !wrong_id.RestoreInputs(frozen, config, Access(), 43).ok();
+}
+
+Q4T_TEST(shell_resource_worker_enforces_action_read_and_body_limits) {
+  const auto access = Access();
+  const BinaryAccess owner{access.scope, access.deadline, {}};
+  auto input = Parse(R"({"commands":[],"resource_env":{},"files":[],
+                         "output_characters":64})");
+  auto& commands = Field(input, "commands").array;
+  const auto command =
+      String("curl -s https://release.test/revision > /mnt/data/receipt");
+  commands.assign(kShellResourceReads, command);
+  unsigned reads = 0;
+  size_t size = 1;
+  auto reader = [&](const Json&, auto) {
+    ++reads;
+    ObjectReply reply;
+    reply.value = String(std::string(size, 'x'));
+    return reply;
+  };
+  auto run = [&] { return ExecuteShellWorker(input, owner, {}, {}, reader); };
+  auto exact = run();
+  if (!detail::HostedShellAvailable()) return !exact.ok() && reads == 0;
+  Q4T_CHECK(Ok(exact) && reads == kShellResourceReads);
+  commands.push_back(command);
+  reads = 0;
+  auto excess = run();
+  Q4T_CHECK(excess.http_status == 403 && reads == kShellResourceReads &&
+            !excess.value.Has("files"));
+  commands.resize(1);
+  size = kShellResourceBytes;
+  Q4T_CHECK(Ok(run()));
+  ++size;
+  auto overlong = run();
+  return !overlong.ok() && !overlong.value.Has("files");
 }

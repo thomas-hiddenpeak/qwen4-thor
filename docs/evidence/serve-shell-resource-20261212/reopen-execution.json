@@ -1,0 +1,87 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  },
+  "engine": "25629075b3ec54676960031a722918bf786941b6c38417c04ba22eb205cf1813",
+  "protocol": "ed03d45ecfc0d49a187c4a7a075c3f2dfdfc8a3230083750d7e748c086dd5343",
+  "protocol_sources": 1146,
+  "base_manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4146438,
+  "configuration_sha256": "60892d87cb840685bb455e27b6b9e09768cd1769a168e5f1b7f55a6ab0e8b7d4",
+  "business": {
+    "direct": "resp_238f3b48cf94fde46122e3d264fef38e",
+    "program": "resp_e04e8d749f6442929f63ecad72a8e3b2",
+    "cancelled": "resp_445a6c838dc299235e2c64b2135c9d3a",
+    "original_sequence": 31,
+    "reader_requests": 2,
+    "fresh": "resp_d5dc9ac312c9d74af6046f0fc5b3dc5d",
+    "fresh_receipt": "rev766-8e2a6dc849",
+    "network": [
+      {
+        "method": "GET",
+        "path": "/release",
+        "credential": "program",
+        "valid": true
+      }
+    ],
+    "requests": {
+      "capabilities": {
+        "status": 200,
+        "sha256": "30cd65f6c89e15003c46b6d25ac0ff330697884560befa0c5bef279b517fa4fb"
+      },
+      "original-stored": {
+        "status": 200,
+        "sha256": "841a71f012c4fea0da02c068c28507635d7cc7508689a3716d96e8ef11df2193"
+      },
+      "original-replay": {
+        "status": 200,
+        "sha256": "b56da3c3949edf48bd4ea31cc234d51719fb3b0605e30bb0c2e9309d4e239753"
+      },
+      "original-cancelled": {
+        "status": 200,
+        "sha256": "3c0cc84f66a921d3d895ce4fb1e19b69a45bb49e1d181230046c4f785ad92cd6"
+      },
+      "original-program": {
+        "status": 200,
+        "sha256": "919833fdae5975aa297d856573303637c44ebf3d0de979e3f5f957f64ea9fd73"
+      },
+      "foreign": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "no-secret-foreign": {
+        "status": 403,
+        "sha256": "643fafc0ce1eae97cc6469eae0c74d0ffc9bd960969d12a3e9636c9257bee12a"
+      },
+      "fresh-program-auto": {
+        "status": 200,
+        "sha256": "36742f7d052b0a67adacf4850e67f0d40861b39092b0b00035418f9bf87c1974"
+      }
+    }
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  }
+}

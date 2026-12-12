@@ -195,6 +195,7 @@ set(protocol_inputs
   src/server/workspace_python.py
   src/server/native_shell.h
   src/server/program_shell.h
+  src/server/shell_authority.h
   src/server/shell_credentials.h
   src/server/native_shell.cpp
   src/server/workspace_shell.js
@@ -511,6 +512,7 @@ set(protocol_inputs
   include/q4t/server/file_fetch.h
   include/q4t/server/web_search.h
   include/q4t/server/web_index.h
+  include/q4t/server/shell_network.h
   include/q4t/server/web_execution.h
   src/server/web_page_internal.h
   src/server/web_search_contract.cpp
@@ -861,6 +863,9 @@ set(protocol_inputs
   src/server/responses_shell_execution.cpp
   src/server/program_shell.cpp
   src/server/shell_credentials.cpp
+  src/server/shell_network_policy.cpp
+  src/server/shell_resource.cpp
+  src/server/shell_authority.cpp
   src/server/container_skills.cpp
   src/server/assistant_threads.cpp
   src/server/assistant_run_settings.cpp

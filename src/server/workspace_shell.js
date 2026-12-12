@@ -104,6 +104,30 @@ function workspaceView(fs) {
   return view;
 }
 
+// The trusted parent independently checks the exact URL, tenant and opaque
+// credential handle. The interpreter receives only the returned UTF-8 text.
+const readCommand = {
+  name: 'curl',
+  async execute(args) {
+    let url, authorization;
+    const invalid = () => ({stdout: '', stderr: 'Unsupported resource request\n', exitCode: 2});
+    for (let i = 0; i < args.length; ++i) {
+      const arg = args[i];
+      if (/^-[sfS]+$/.test(arg) || ['--silent', '--fail', '--show-error'].includes(arg)) continue;
+      if (arg === '-H' || arg === '--header') {
+        const match = /^Authorization: Bearer ([A-Za-z0-9_-]+)$/i.exec(args[++i] || '');
+        if (!match || authorization !== undefined) return invalid();
+        authorization = match[1];
+      } else if (!url && arg.startsWith('https://')) {
+        url = arg;
+      } else return invalid();
+    }
+    if (!url) return invalid();
+    const frame = {type: 'resource_read', url, authorization: authorization ?? ''};
+    return {stdout: q4tReadResource(JSON.stringify(frame)), stderr: '', exitCode: 0};
+  },
+};
+
 async function evaluateShell(request) {
   const dataRoot = '/mnt/data/';
   const fs = new q4tHostedShell.InMemoryFs({}, {maxTotalBytes: 24 << 20});
@@ -118,7 +142,9 @@ async function evaluateShell(request) {
     if (file.writable) original.set(file.path, file.data);
   }
   const shell = new q4tHostedShell.Bash({
-    fs: workspaceView(fs), cwd: '/mnt/data', env: {HOME: '/mnt/data'},
+    fs: workspaceView(fs), cwd: '/mnt/data',
+    env: {...request.resource_env, HOME: '/mnt/data'},
+    customCommands: request.resource_env ? [readCommand] : [],
     executionLimits: {maxCommandCount: 512, maxLoopIterations: 256,
                       maxWorkUnits: 100000, maxTraversalEntries: 4096,
                       maxLiveBytes: 32 << 20, maxOutputSize: 1 << 20},

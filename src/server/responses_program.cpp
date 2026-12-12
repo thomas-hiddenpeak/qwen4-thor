@@ -9,6 +9,7 @@
 
 #include "object_protocol.h"
 #include "program_shell.h"
+#include "shell_authority.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
@@ -297,13 +298,11 @@ bool ResponsesToolAllows(const Json& definition, std::string_view caller) {
                      [&](const auto& value) { return value.str == caller; });
 }
 
-ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
-                                   const Json& active_tools,
-                                   const ChatPlanConfig& config,
-                                   const StateAccess& access, Json* program,
-                                   bool parallel,
-                                   const std::vector<ResponsesMcpBinding>* mcp,
-                                   std::string_view application_owner) {
+ObjectReply CreateResponsesProgram(
+    StateCipher& cipher, std::string code, const Json& active_tools,
+    const ChatPlanConfig& config, const StateAccess& access, Json* program,
+    bool parallel, const std::vector<ResponsesMcpBinding>* mcp,
+    std::string_view application_owner, const Json* shell_authority) {
   auto active = Active(access);
   if (!active.ok()) return active;
   if (!program || !active_tools.IsArray() || active_tools.array.size() > 128 ||
@@ -315,6 +314,7 @@ ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
                                             &identities, &error);
   if (!status) return Invalid(status.message(), error.param);
   auto tools = Array();
+  auto private_shell = Object();
   bool enabled = false;
   const auto add = [&](const Json& tool, const std::string& space) -> Status {
     auto checked = ValidateResponsesAllowedCallers(tool, &error, "tools");
@@ -329,9 +329,24 @@ ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
               ValidateHostedShellEnvironment(*env, &error, "tools.environment");
           if (!valid) return valid;
           const auto* network = env->Find("network_policy");
-          if (network && !network->IsNull() &&
-              network->GetString("type") != "disabled")
-            return Status::Fail("Program shell requires an offline container");
+          if (network && !network->IsNull()) {
+            if (const auto* raw = network->GetArray("domain_secrets");
+                raw && !raw->array.empty())
+              return Status::Fail(
+                  "Program definitions require public shell declarations");
+            auto checked =
+                CheckShellNetworkPolicy(*network, config.shell_network.get());
+            if (!checked.ok()) return Status::Fail(checked.message);
+          }
+          if (shell_authority) {
+            if (const auto* secrets =
+                    ShellToolCredentials(tool, *shell_authority)) {
+              std::string key;
+              if (!InputValueIdentity(tool, &key))
+                return Status::Fail("Invalid shell authority");
+              Set(&private_shell, key, *secrets);
+            }
+          }
         }
       }
       tools.array.push_back(Object(
@@ -415,6 +430,8 @@ ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
                          {"parallel", Boolean(parallel)},
                          {"epoch_ms", Number(now * 1000)},
                          {"expires_at", Number(now + kLifetime)}});
+  if (!private_shell.object.empty())
+    Set(&payload, "shell_authority", std::move(private_shell));
   if (!application_owner.empty())
     Set(&payload, "application_owner", String(std::string(application_owner)));
   plaintext.bytes = OutputJson(payload);
@@ -553,6 +570,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
       state.legacy_child_ids = !payload.Has("result_bound_calls");
       state.program = item;
       state.tools = *payload.GetArray("tools");
+      if (const auto* authority = payload.Find("shell_authority"))
+        state.shell_authority = *authority;
       state.input_index = i;
       state.worker_input =
           Object({{"code", *item.Find("code")},

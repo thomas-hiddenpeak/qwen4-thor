@@ -1,0 +1,56 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "timeout",
+    "--kill-after=45s",
+    "500s",
+    "python3",
+    "-B",
+    "docs/evidence/serve-shell-resource-20261212/device.py",
+    "--engine",
+    "build/serve-shell-network-policy-20261212/native/q4t",
+    "--bundle",
+    "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/paired/primary/bundle",
+    "--host",
+    "/home/rm01/models/dev/qwen4-thor",
+    "--sdks",
+    "build/stored-tool-wire/sdk-plan.json",
+    "--out",
+    "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/.q4t-work/serve-shell-resource-20261212/attempt-03/business"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 4140376,
+      "request_id": "2e9e74d2fc71009cc386f8fed52d878e",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.001589571125805378
+    },
+    "worker_pid": 4140376,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 131,
+    "completed_queries": 131
+  },
+  "finished": {
+    "utc": "2026-12-12T07:51:15.650476+00:00",
+    "monotonic": 5251958.167353526,
+    "pid": 4140374
+  }
+}

@@ -62,6 +62,8 @@ ObjectReply ResponsesExecution::FreezeInputs(Json* inputs) {
               {"conversation_revision", Number(plan_.conversation_revision)},
               {"conversation", plan_.conversation}});
   if (plan_.multi_agent_beta) Set(inputs, "multi_agent_beta", Boolean(true));
+  if (!plan_.shell_authority.empty())
+    Set(inputs, "shell_authority", String(plan_.shell_authority));
   return {};
 }
 
@@ -156,6 +158,7 @@ ObjectReply ResponsesExecution::RestoreInputs(
   plan_.scope = access_.scope;
   plan_.store = store->boolean;
   plan_.ephemeral = ephemeral->boolean;
+  plan_.shell_authority = inputs.GetString("shell_authority");
   plan_.request = *request;
   RemoveShellDomainSecrets(plan_.request);
   plan_.multi_agent_beta = envelope_.multi_agent_beta;

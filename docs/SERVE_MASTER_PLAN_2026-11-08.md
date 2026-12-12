@@ -1,6 +1,8 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 受控网络执行、剩余 12 个媒体／来源方法、4 个图像事件及长稳仍有各自的验收条件。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
+Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 剩余 12 个媒体／来源方法、4 个图像事件及长稳仍有各自的验收条件。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
+
+托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。设备当前登记 rev766，受控读取随下次综合发行交付。 完整域访问及供应商实测另行跟踪。 [A07、A11、Q01 的原始证据](evidence/serve-shell-resource-20261212/README.md)
 
 ## 本次登记前的阶段记录
 

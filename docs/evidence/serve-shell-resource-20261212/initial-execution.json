@@ -1,0 +1,139 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  },
+  "engine": "4b208018dc0c982e758e0200c77f6aa302d6a3f90ec25089e1ff5d444c492a19",
+  "protocol": "1bcab93635d66289f466b93e915ebddb00656c351dae61a98750eff84196c004",
+  "protocol_sources": 1146,
+  "base_manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4140385,
+  "configuration_sha256": "c3980a4a625e7c05cc4f88f0e1e98205b1d748d352afe2ef42b51f9dfccd7637",
+  "business": {
+    "revision": "rev766-d9b6c17d00",
+    "direct": "resp_238f3b48cf94fde46122e3d264fef38e",
+    "program": "resp_e04e8d749f6442929f63ecad72a8e3b2",
+    "resumed": "resp_9f8b2f6529f2a79b5386701ba19a877a",
+    "cancelled": "resp_445a6c838dc299235e2c64b2135c9d3a",
+    "sequence": 31,
+    "cursor": 15,
+    "network": [
+      {
+        "method": "GET",
+        "path": "/release",
+        "credential": "direct",
+        "valid": true
+      },
+      {
+        "method": "GET",
+        "path": "/release",
+        "credential": "program",
+        "valid": true
+      },
+      {
+        "method": "GET",
+        "path": "/release",
+        "credential": "program",
+        "valid": true
+      }
+    ],
+    "requests": {
+      "capabilities": {
+        "status": 200,
+        "sha256": "a77707b82dec59fc8d301bf7731340a6957823a05c64ca56346e57c2e60bc2f5"
+      },
+      "tenant-denied": {
+        "status": 403,
+        "sha256": "643fafc0ce1eae97cc6469eae0c74d0ffc9bd960969d12a3e9636c9257bee12a"
+      },
+      "domain-denied": {
+        "status": 403,
+        "sha256": "8b5103572c9b229ac7b7664b99cf76c552c7f108baaee0d8baeb3e30339e8935"
+      },
+      "direct": {
+        "status": 200,
+        "sha256": "27cba6ad1c56fa9b8d1ebd379292df734d31dd926ff9756a79b11ae6f14631ac"
+      },
+      "direct-stored": {
+        "status": 200,
+        "sha256": "841a71f012c4fea0da02c068c28507635d7cc7508689a3716d96e8ef11df2193"
+      },
+      "direct-suffix": {
+        "status": 200,
+        "sha256": "64a66aa0e2c1b552b836276f8dc9f682fcf4b3c0fcee839953b7329ecd9175cd"
+      },
+      "foreign-response": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "new-container": {
+        "status": 200,
+        "sha256": "9a64b00e69185484b376b009055c61f3ae677273c2d384ab0967f2973f4c9a7f"
+      },
+      "foreign-container": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "program": {
+        "status": 200,
+        "sha256": "919833fdae5975aa297d856573303637c44ebf3d0de979e3f5f957f64ea9fd73"
+      },
+      "program-continuation": {
+        "status": 200,
+        "sha256": "6b984f6b377d0279828efe883b3cce6767e05718a75a3a673cd54e716c0d9a37"
+      },
+      "files": {
+        "status": 200,
+        "sha256": "e95119db94bc462bb6c983d166e75664ac7881e6b3f567a108662c6364c42f19"
+      },
+      "counter": {
+        "status": 200,
+        "sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+      },
+      "saved-revision": {
+        "status": 200,
+        "sha256": "7bc1104d87db11bbef619f6573fa8db2ed8597e9b8e23d0c222f3fa1b5cdbdc8"
+      },
+      "background": {
+        "status": 200,
+        "sha256": "71b8bc32379974f961412f7f84b481124de740a188cf9b1725952abba9e1e228"
+      },
+      "cancel": {
+        "status": 200,
+        "sha256": "3c0cc84f66a921d3d895ce4fb1e19b69a45bb49e1d181230046c4f785ad92cd6"
+      },
+      "cancelled": {
+        "status": 200,
+        "sha256": "3c0cc84f66a921d3d895ce4fb1e19b69a45bb49e1d181230046c4f785ad92cd6"
+      },
+      "files-after-cancel": {
+        "status": 200,
+        "sha256": "e95119db94bc462bb6c983d166e75664ac7881e6b3f567a108662c6364c42f19"
+      }
+    }
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  }
+}

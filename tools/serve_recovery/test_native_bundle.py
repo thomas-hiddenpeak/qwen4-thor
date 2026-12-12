@@ -805,6 +805,11 @@ service.main(['resume', '--help'])
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(service.main([*arguments, '--webhook-policy', str(webhook)]), 0)
         self.assertEqual(prepare.call_args.kwargs['webhook_policy'], webhook)
+        shell = self.directory/'private-shell-resource.json'
+        with mock.patch.object(service.bundle, 'prepare', return_value={}) as prepare, \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(service.main([*arguments, '--shell-network-policy', str(shell)]), 0)
+        self.assertEqual(prepare.call_args.kwargs['shell_network_policy'], shell)
 
     def test_cli_carries_application_state_limits_to_sealed_package(self):
         arguments = ['prepare']

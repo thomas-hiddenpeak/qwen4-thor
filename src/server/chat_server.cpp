@@ -1,4 +1,5 @@
 #include "q4t/server/web_execution.h"
+#include "q4t/server/shell_network.h"
 #include "q4t/server/tts_assets.h"
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/mtp/subset_head.h"
@@ -195,6 +196,14 @@ Status ChatServer::Start(const ServerOptions& opts) {
   mcp_tunnels_enabled_ = !tunnel_routes.empty();
   const auto tunnel_status = mcp_tunnels_->Configure(std::move(tunnel_routes));
   if (!tunnel_status) return tunnel_status;
+  shell_network_.reset();
+  if (!opts.shell_network_policy_file.empty()) {
+    auto policy = std::make_shared<ShellNetworkPolicy>();
+    if (LoadShellNetworkPolicy(opts.shell_network_policy_file, policy.get()))
+      shell_network_ = std::move(policy);
+    else
+      std::fprintf(stderr, "q4t: hosted shell resource policy unavailable\n");
+  }
   webhook_network_.reset();
   if (!opts.webhook_policy_file.empty()) {
     auto network = std::make_shared<FileFetchOptions>();
