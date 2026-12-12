@@ -38,6 +38,8 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 均通过了两
 
 客户端收到错误响应时可以通过请求 ID 关联服务记录。如果连接在收到任何 HTTP 响应前断开，客户端无法读取重试提示；对已取得对象 ID 的操作，可以先按 ID 查询状态再决定是否重发。正在消费 SSE 时，已取得的响应 ID 和事件序号可用于支持断点续读的 Responses 接口。 [重试实测](evidence/serve-inference-http-errors-20261127/sdk-retries.json) · [真实工具调用和续读](evidence/serve-inference-http-errors-20261127/foreground.json)
 
+供应商通过托管 shell 的只读 HTTPS 端点返回 401 时，源码版在尚未发送响应头的 `502 shell_resource_failed` 上附带 `X-Should-Retry: false`。上述六版 SDK 使用默认设置均只提交一次，公开错误正文与 rev770 完全相同。短时 503、429、带限流提示的 403 在供应商恢复后均重试成功。流已开始时仍通过原 SSE 终态报告错误。使用 rev770 安装包时，若业务要求凭据被拒后只提交一次，可按请求配置 Python `client.with_options(max_retries=0)` 或 Node 的 `{ maxRetries: 0 }`；该配置也会关闭该请求遇到临时故障时的自动重试。 [原生 TLS 对照与工具执行](evidence/serve-shell-provider-retry-20261213/README.md)
+
 ### 独立压缩的 HTTP 窗口与 Python SDK
 
 `POST /v1/responses/compact` 返回的用户消息包含原始 ID、状态、角色和输入内容。原样回填整个 `output` 可在同一客户范围内恢复加密摘要。官方 HTTP 合同与项目合同均已用包含真实 MCP 拒绝记录的 7 项窗口核对。

@@ -2800,7 +2800,8 @@
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
         "evidence/serve-web-search-image-results-20261209/packages.json",
-        "evidence/serve-program-python-progress-20261212/README.md"
+        "evidence/serve-program-python-progress-20261212/README.md",
+        "evidence/serve-shell-provider-retry-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -9649,7 +9650,8 @@
         "evidence/serve-web-search-image-results-20261209/managed.json",
         "evidence/serve-web-search-image-results-20261209/packages.json",
         "evidence/serve-program-python-progress-20261212/README.md",
-        "evidence/serve-program-python-owner-20261212/README.md"
+        "evidence/serve-program-python-owner-20261212/README.md",
+        "evidence/serve-shell-provider-retry-20261213/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11124,7 +11126,8 @@
         "evidence/serve-upload-media-parameters-20261212/thor.json",
         "evidence/serve-node-compaction-type-20261212/node.json",
         "evidence/serve-chat-uploads-release-20261212/README.md",
-        "evidence/serve-program-python-progress-20261212/README.md"
+        "evidence/serve-program-python-progress-20261212/README.md",
+        "evidence/serve-shell-provider-retry-20261213/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16648,7 +16651,8 @@
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-program-python-progress-20261212/README.md",
-        "evidence/serve-program-python-owner-20261212/README.md"
+        "evidence/serve-program-python-owner-20261212/README.md",
+        "evidence/serve-shell-provider-retry-20261213/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -29743,6 +29747,11 @@
         "condition": "Prebuilt Assistants clients require a file_search start callback, streamed citation or exact file citation span.",
         "until": "An applicable integrated release includes the verified Assistants projection and materialized-history reader.",
         "scope": "evidence/serve-assistant-search-citations-20261213/README.md"
+      },
+      {
+        "condition": "Prebuilt clients require default SDKs to avoid repeating a Responses POST after an upstream hosted-shell 401.",
+        "until": "Use an integrated package with the verified retry header, or disable retries per request on rev770 if all automatic retries for that request may be disabled.",
+        "scope": "evidence/serve-shell-provider-retry-20261213/README.md"
       }
     ],
     "programmatic_code_interpreter": {
@@ -29951,7 +29960,21 @@
     },
     "next_integrated_release": {
       "when": "Next applicable deployment or scheduled group with material runtime changes.",
-      "dependencies": "Reviewed commit, affected device evidence and reversible packages; local client work is independent."
+      "dependencies": "Reviewed commit, affected device evidence and reversible packages; local client work is independent.",
+      "verified_source_items": [
+        "assistant_search_citations",
+        "shell_provider_retry"
+      ],
+      "preflight": {
+        "source": "a65e4a2cdbfbc3f0c3c6be3e2b53749600b7cd1f",
+        "receipt": "evidence/serve-shell-provider-retry-20261213/next-package-inputs.json",
+        "roles": 2,
+        "inputs_per_role": 1148,
+        "changed_native_files": 9,
+        "unchanged_schemas_per_role": 11,
+        "preserved_role_specific_scoring_files": 3,
+        "binary_qualification": "pending L3 on the two new program identities"
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -30045,14 +30068,14 @@
           "blocks": "Only deployments requiring that private provider."
         },
         {
-          "task": "Assistants search and citation projection in the next integrated package",
+          "task": "Assistants search/citations and hosted-shell provider 401 retry control in the next integrated package",
           "level": 3,
           "depends_on": [
             "deployment need or scheduled release with frozen runtime sources",
             "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
           ],
           "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
-          "blocks": "Prebuilt clients requiring the corrected search events and spans."
+          "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings."
         },
         {
           "task": "Cold NVML, physical resource limits and host recovery composition",
@@ -30112,6 +30135,35 @@
       "independent_chat": "42",
       "readers": 6,
       "evidence": "evidence/serve-public-project-provider-20261213/README.md"
+    },
+    "shell_provider_retry": {
+      "tasks": [
+        "A07",
+        "A11",
+        "A12",
+        "Q01"
+      ],
+      "state": "source_verified_awaiting_applicable_integrated_release",
+      "level": 2,
+      "registered_package_at_test": 770,
+      "default_sdks": 6,
+      "provider_401_posts_per_client": {
+        "original": 3,
+        "corrected": 1
+      },
+      "temporary_origin_statuses_recovered": [
+        503,
+        429,
+        403
+      ],
+      "executed_paths": [
+        "direct",
+        "program",
+        "explicit resume"
+      ],
+      "native_contracts": 6,
+      "added_model_starts": 0,
+      "evidence": "evidence/serve-shell-provider-retry-20261213/README.md"
     }
   }
 }

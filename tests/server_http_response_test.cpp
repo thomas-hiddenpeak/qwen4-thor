@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "q4t/io/json.h"
+#include "q4t/server/object_store.h"
 #include "q4t/server/structured_admission.h"
 #include "q4t/server/lifetime.h"
 #include <future>
@@ -534,6 +535,39 @@ Q4T_TEST(server_http_unknown_write_receipts_suppress_sdk_retries) {
               (!item.suppress && item.status == 503));
     Q4T_CHECK(wire.substr(boundary + 4) ==
               ErrorJson(item.status, "check the existing ID", item.code, "id"));
+  }
+  return true;
+}
+
+Q4T_TEST(server_tool_error_retry_hint_keeps_public_error_and_parameter) {
+  using namespace q4t::server::detail;
+  struct Case {
+    const char* metadata;
+    bool suppress;
+  };
+  for (const auto& [metadata, suppress] :
+       {Case{R"({"param":"tools","suppress_automatic_retry":true})", true},
+        Case{R"({"param":"tools","suppress_automatic_retry":false})", false},
+        Case{R"({"param":"tools","suppress_automatic_retry":"true"})", false},
+        Case{R"({"param":"tools"})", false}}) {
+    q4t::server::ObjectReply reply;
+    reply.http_status = 502;
+    reply.code = "shell_resource_failed";
+    reply.message = "Unable to read the configured resource";
+    Q4T_CHECK(q4t::io::ParseJson(metadata, &reply.value));
+    SocketPair sockets;
+    SendError(sockets.fd[0], reply);
+    shutdown(sockets.fd[0], SHUT_WR);
+    std::array<char, 2048> bytes{};
+    const auto n = recv(sockets.fd[1], bytes.data(), bytes.size(), MSG_WAITALL);
+    Q4T_CHECK(n > 0);
+    const std::string_view wire(bytes.data(), static_cast<size_t>(n));
+    const auto split = wire.find("\r\n\r\n");
+    Q4T_CHECK(split != wire.npos);
+    Q4T_CHECK(wire.substr(0, split + 2).contains("X-Should-Retry: false\r\n") ==
+              suppress);
+    Q4T_CHECK(wire.substr(split + 4) ==
+              ErrorJson(502, reply.message, reply.code, "tools"));
   }
   return true;
 }

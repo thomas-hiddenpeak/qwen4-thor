@@ -1,5 +1,9 @@
 # 当前状态（2026-12-13）
 
+下一次综合发行的两项源码改动已在 rev770 两条谱系分别预检。9 个变动文件可直接应用，回退包独有的 3 份评分源码保留。每包 11 份公开 schema 一致；二进制与容量资格留到阶段发行。 [两个角色的源码预检](evidence/serve-shell-provider-retry-20261213/next-package-inputs.json)
+
+托管 shell 的供应商返回 401 时，源码版在 HTTP 错误上通知 SDK 停止重试。四版 Python、两版 Node 使用默认设置，每个客户端从 3 次 POST 降为 1 次，公开 502 正文逐字节一致。三类临时故障均可重试成功。Thor 上直接调用、程序子调用和按原调用续跑都收到了拒绝并回滚文件。设备登记 rev770，预构建包与 Assistants 检索修复一同等待适用综合发行。 [前后对照与回执](evidence/serve-shell-provider-retry-20261213/README.md)
+
 rev770 主包已通过 GitHub 公开发行记录的真实查询。程序化 shell 取回的 2,873 字节与租户下载一致，模型返回了本地 Git 对象中的源码树。上游拒绝凭据时 q4t 返回 502、丢弃临时文件，同一模型继续回答 42。六版 SDK 已离线核对成功响应及 403、404、502；私有账号授权另列待验。 [原始回包与首次失败](evidence/serve-public-project-provider-20261213/README.md)
 
 Assistants 文件检索已补齐工具开始与引用增量。主线源码从实际项目资料回包重建的 82 个事件可由六版 SDK 读取；旧消息也可恢复与文件 ID 匹配的 Unicode 引用区间。两项旧版失败已复现，修复后七项定向合同通过。此项等待下次适用综合发行，设备仍登记 rev770。 [实测与 Python 回调行为](evidence/serve-assistant-search-citations-20261213/README.md)

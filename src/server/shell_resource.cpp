@@ -50,9 +50,14 @@ ObjectReply Read(const Json& request) {
       url, options, "GET", headers, "", kShellResourceBytes,
       Clock::now() + std::chrono::milliseconds(options.timeout_ms), &response);
   for (auto& [key, value] : headers) CryptoWipe(&value);
-  if (!result.ok() || response->Status() != 200)
-    return Error(502, "shell_resource_failed",
-                 "Unable to read the configured resource");
+  if (!result.ok() || response->Status() != 200) {
+    auto failure = Error(502, "shell_resource_failed",
+                         "Unable to read the configured resource");
+    // Replaying the same tool request sends the same rejected credentials.
+    if (result.ok() && response->Status() == 401)
+      failure.value = Object({{"suppress_automatic_retry", Boolean(true)}});
+    return failure;
+  }
   std::string body;
   result = response->ReadAll(&body);
   if (!result.ok() || body.size() > kShellResourceBytes ||

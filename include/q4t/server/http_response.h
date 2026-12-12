@@ -23,6 +23,7 @@
 namespace q4t::io { struct Json; }
 namespace q4t::server {
 class IResponsesStreamCapture;
+struct ObjectReply;
 enum class ResponsesSdkView : unsigned char;
 }
 namespace q4t::server::detail {
@@ -74,6 +75,7 @@ struct WriteOptions {
   bool finish_response_event = false;
   // Minimum delay advertised on a temporary 503 before response headers.
   std::chrono::seconds retry_after{0};
+  bool suppress_automatic_retry = false;
 };
 
 // 128 random bits from the OS; never falls back to a process-local counter.
@@ -372,6 +374,7 @@ void SendError(int fd, int code, const std::string& message,
 void SendError(int fd, int code, const std::string& message,
                const WriteOptions& options, std::string_view error_code,
                std::string_view param, std::string_view allow, bool no_store);
+void SendError(int fd, const ObjectReply& reply);
 // An unacknowledged write or tool invocation can already have taken effect.
 bool HasUnknownOutcome(std::string_view error_code) noexcept;
 // Stable Q4T codes inside the OpenAI error envelope. No retry guarantee.

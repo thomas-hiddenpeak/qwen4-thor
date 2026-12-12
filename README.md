@@ -654,6 +654,12 @@ curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.inter
 遵循租户边界，取消未提交的动作会丢弃临时文件。设备发行与源码状态见
 [交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)。
 
+供应商拒绝凭据并返回 401 时，托管 shell 在发送响应头前返回
+`502 shell_resource_failed`。源码版附带 `X-Should-Retry: false`，
+收到错误的客户端可在更新凭据后重提。rev770 安装包的客户端若需避免自动重提，
+可对该请求设置 Python `max_retries=0` 或 Node `maxRetries: 0`。
+[SDK 重试合同](docs/SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)
+
 ## 目标模型
 
 - 架构: `qwen4_exp` (48 层: 36 linear_attention + 12 full_attention)
