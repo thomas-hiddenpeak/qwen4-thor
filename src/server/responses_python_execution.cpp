@@ -207,7 +207,7 @@ ObjectReply ResponsesExecution::RunPython(
     size_t index;
     std::string wire;
     const auto emit = [&](Status status) -> ObjectReply {
-      status = RecordOutput(status, &wire);
+      status = RecordOutput(status, &wire, true);
       if (!status)
         return Error(500, "code_interpreter_output_invalid", status.message());
       if (publish && !publish(wire))
@@ -264,9 +264,10 @@ ObjectReply ResponsesExecution::ExecuteProgramPython(
   auto held = ClaimProgramWorkspace(objects_, access_, intent, expires, &claim);
   if (!held.ok()) return held;
   ++native_tool_calls_;
+  ScopeExit release(
+      [&] { ReleaseProgramWorkspace(objects_, std::move(claim)); });
   auto receipt = std::move(claim.replay);
   if (!receipt.IsObject()) {
-    ScopeExit release([&] { ReleaseProgramWorkspace(objects_, std::move(claim)); });
     auto environment =
         BoundContainerToolOptions(definition, program.shell_authority);
     if (environment.IsString())
@@ -275,36 +276,38 @@ ObjectReply ResponsesExecution::ExecuteProgramPython(
     auto workspace = OpenProgramShellContainer(objects_, access_, environment,
                                                container, expires);
     if (!workspace.ok()) return workspace;
+  }
+  std::string wire;
+  const auto publish_phase = [&](Status status) -> ObjectReply {
+    status = RecordOutput(status, &wire, true);
+    if (!status)
+      return Error(503, "response_storage_exhausted", status.message());
+    if (publish && !publish(wire))
+      return Error(499, "request_cancelled", "Program subscriber disconnected");
+    return {};
+  };
+  size_t index;
+  auto started =
+      publish_phase(output_.StartPython(container, intent.GetString("code"),
+                                        &index, &wire, intent.GetString("id")));
+  if (!started.ok()) return started;
+  // A running child exposes its identity and code. Files and logs become
+  // visible only after the worker commits the workspace and its receipt.
+  if (!receipt.IsObject()) {
     auto run = ExecuteContainerPython(objects_, access_, container,
                                       intent.GetString("code"), &claim.write);
     if (!run.ok()) return run;
-    release.Release();
     receipt = std::move(run.value);
   }
-  // Expose the item only once its logs and workspace changes have committed.
-  // Replaying a program prefix reconstructs this same item without rerunning
-  // Python.
+  release.Release();
   auto candidate = output_;
-  size_t index;
-  std::string start, end;
-  auto status = candidate.StartPython(container, intent.GetString("code"),
-                                      &index, &start, intent.GetString("id"));
-  if (status)
-    status = candidate.EndPython(index, receipt.GetString("logs"),
-                                 receipt.GetBool("error"),
-                                 receipt.GetArray("generated_files"), &end);
+  auto status = candidate.EndPython(index, receipt.GetString("logs"),
+                                    receipt.GetBool("error"),
+                                    receipt.GetArray("generated_files"), &wire);
   if (!status)
     return Error(503, "response_storage_exhausted", status.message());
   output_ = std::move(candidate);
-  start += end;
-  status = RecordOutput({}, &start);
-  if (!status)
-    return Error(503, "response_storage_exhausted", status.message());
-  auto saved = Checkpoint();
-  if (!saved.ok()) return saved;
-  if (publish && !publish(start))
-    return Error(499, "request_cancelled", "Program subscriber disconnected");
-  return {};
+  return publish_phase({});
 }
 
 }  // namespace q4t::server

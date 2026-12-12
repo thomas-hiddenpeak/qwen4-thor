@@ -742,6 +742,10 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
       }
     } else {
       plan->history.array.insert(plan->history.array.end(), output.begin(), output.end());
+      const auto status = response->GetString("status");
+      if (status == "cancelled" || status == "failed")
+        InterruptResponsesPrograms(&plan->history,
+                                   "The previous response was interrupted.");
     }
     Json inherited;
     if (const auto* contracts = data->Find("tool_contracts")) {

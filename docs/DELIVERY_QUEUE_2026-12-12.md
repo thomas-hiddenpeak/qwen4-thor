@@ -46,6 +46,7 @@ Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手�
 | 三组工具变更及输入计数修复 | L3 已登记 rev768。两条独立谱系共 31 个容量请求和 14 个受管请求。首次阶段 CI 的计数失败保留，修复和两种组件布局的合同通过。 | 管理器校验实际容量回执，故先取得四份回执，再并行跑精确提交的 CI 与受管业务。三者全部通过后才提交停止态事务。 [设备及用时](evidence/serve-container-count-release-20261212/issued.json) · [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48962708466) |
 | 程序化工具的六版客户端 | L1 已完成，四版 Python、两版 Node 的默认读取器都读出同一子调用及 36 帧。旧版 Python 的严格类型须用随包程序化类型。 | 只依赖已固定的 SDK 和原始回包。两版先前默认结果复用，四版补验以及严格类型检查均使用 CPU。两版 Node 的程序化类型也已严格编译并回放。 [Node 严格编译](evidence/serve-program-python-sdk-20261212/node-types/node.json) · [六版回执](evidence/serve-program-python-sdk-20261212/README.md) |
 | 程序化 Python 查询真实发行记录并生成严格 JSON | L2 源码已验。Python 日志、程序结果、符合 Schema 的最终 JSON 均等于项目原件。按原 ID 重放 43 帧，其他租户收到 404。 | 依赖已有 Python 子调用和已保存的项目回执。设备登记释放租约后单独启动 1 次，5 个请求，用时 1 分 43 秒。 [业务回执](evidence/serve-program-record-schema-20261212/README.md) |
+| 客户端根据运行进度取消 Python 并续聊 | L2 已完成。10 项定向合同，Thor 1 次启动、11 个 HTTPS 请求，六版 SDK 用同一回包完成 L1。 | 只依赖成功的程序化子调用和持久状态。取消后文件数为零，显式重试写入一次。GPU 租约 1 分 59 秒。 [原始记录](evidence/serve-program-python-progress-20261212/README.md) |
 | 下一次适用的运行时综合发行 | L3 仅在需要把已合入的程序化 Python 交给设备用户，或积累到下一组实际变更时启动。 | 需要运行时冻结、适用的容量证据、回退和设备租约。预计 2～4 小时，CI 排队与设备排期另计。 |
 | 实际部署选项与长期验证 | 真实供应商和维护场景按 L2 做，语音听感由人复核，24 小时长稳由用户执行。 | 12 个媒体生成／来源方法保留。各项还需相应模型、账号或维护窗口。详见下方保留事项。 |
 

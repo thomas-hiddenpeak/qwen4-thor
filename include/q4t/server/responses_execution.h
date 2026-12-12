@@ -328,7 +328,8 @@ class ResponsesExecution {
   ObjectReply BuildPreparedGeneration(const ChatPlanConfig& config);
   ObjectReply PersistPreparedInputs();
   void ReleasePreparedInputs() noexcept;
-  Status RecordOutput(Status status, std::string* wire);
+  Status RecordOutput(Status status, std::string* wire,
+                      bool checkpoint = false);
   Status AppendWorkspaceCall(const ResponseDelta& delta, bool* handled,
                              std::string* wire);
   Status AppendFileSearch(const ResponseDelta& delta, bool* handled,

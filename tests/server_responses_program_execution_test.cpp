@@ -1201,12 +1201,27 @@ Q4T_TEST(responses_program_python_receipt_rebinds_real_container_and_output) {
       code: "with open('/mnt/data/count', 'a') as f: f.write('X')\nprint(open('/mnt/data/count').read())"
     }); text(r.logs.trim());)JS"),
                          {}, &wire));
-    Q4T_CHECK(Ok(run.RunPrograms(1, &waiting,
-                                 [&](const auto& chunk) {
-                                   events += chunk;
-                                   return true;
-                                 })) &&
-              !waiting);
+    bool observed_running = false;
+    const auto observe = [&](const std::string& chunk) {
+      events += chunk;
+      if (chunk.find("response.code_interpreter_call.interpreting") ==
+          chunk.npos)
+        return true;
+      auto record = ResponsesState(objects).Retrieve(run.Id(), Access());
+      const auto* items = record.value.GetArray("output");
+      if (!record.ok() || !items || items->array.size() != 2) return true;
+      const auto& child = items->array.back();
+      auto claim = ReadProgramPython(objects, Access(), child.GetString("id"));
+      observed_running =
+          claim.ok() &&
+          claim.value.Find("data")->GetString("state") == "running" &&
+          child.GetString("status") == "interpreting" &&
+          child.Find("outputs") && child.Find("outputs")->IsNull() &&
+          chunk.find("response.code_interpreter_call.completed") == chunk.npos;
+      return true;
+    };
+    Q4T_CHECK(Ok(run.RunPrograms(1, &waiting, observe)) && !waiting);
+    Q4T_CHECK(observed_running);
     Q4T_CHECK(Ok(run.Finish(false, 1, {}, 43, &wire)));
     const auto history = *run.PublicResponse().GetArray("output");
     Q4T_CHECK(history.array.size() == 3 &&
@@ -1270,6 +1285,94 @@ Q4T_TEST(responses_program_python_receipt_rebinds_real_container_and_output) {
               Ok(revoked.Begin(&wire)));
     Q4T_CHECK(revoked.RunPrograms(0, &waiting, Silent).code ==
               "program_python_denied");
+  }
+  return true;
+}
+
+Q4T_TEST(
+    responses_program_python_interruption_preserves_progress_and_next_turn) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  for (const bool cancel : {true, false}) {
+    auto request = Request();
+    Field(request, "tools").array[1] = Parse(
+        R"({"type":"code_interpreter","container":{"type":"auto"},"allowed_callers":["programmatic"]})");
+    Set(&request, "background", Boolean(true));
+    ResponsesExecution run(objects);
+    std::string wire;
+    bool waiting = false;
+    Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 10, true)) &&
+              Ok(run.Begin(&wire)) && Ok(run.StartRunning(&wire)) &&
+              run.Append(Code(R"JS(const r=await tools.code_interpreter({
+                code:"open('once','a').write('X')\nprint(open('once').read())"
+              });text(r.logs.trim());)JS"),
+                         {}, &wire));
+    Json progress;
+    const auto stop = [&](const std::string& chunk) {
+      if (chunk.find("response.code_interpreter_call.interpreting") ==
+          chunk.npos)
+        return true;
+      progress = *run.PublicResponse().GetArray("output");
+      return false;
+    };
+    Q4T_CHECK(run.RunPrograms(1, &waiting, stop).http_status == 499);
+    Q4T_CHECK(progress.IsArray() && progress.array.size() == 2);
+    const auto& child = progress.array.back();
+    const auto id = child.GetString("id");
+    const auto files =
+        "/v1/containers/" + child.GetString("container_id") + "/files";
+    auto receipt = ReadProgramPython(objects, Access(), id);
+    Q4T_CHECK(Ok(receipt) &&
+              receipt.value.Find("data")->GetString("state") == "interrupted");
+
+    Set(&request, "background", Boolean(false));
+    Set(&request, "input", progress);
+    ResponsesExecution pending(objects);
+    Q4T_CHECK(pending.Prepare(request, Config(), Access(), 11).code ==
+              "program_python_not_completed");
+    Set(&Field(request, "input").array.back(), "code", String("print(0)"));
+    ResponsesExecution altered(objects);
+    Q4T_CHECK(altered.Prepare(request, Config(), Access(), 11).code ==
+              "invalid_program_state");
+
+    ResponsesState state(objects);
+    auto ended = cancel ? run.Cancel()
+                        : state.Interrupt(run.Id(), Access(), "worker_lost",
+                                          "The worker stopped.");
+    Q4T_CHECK(Ok(ended));
+    auto original = state.Retrieve(run.Id(), Access());
+    Q4T_CHECK(Ok(original) && original.value.GetString("status") ==
+                                  (cancel ? "cancelled" : "failed"));
+    const auto& interrupted = original.value.GetArray("output")->array.back();
+    Q4T_CHECK(interrupted.GetString("id") == id &&
+              interrupted.GetString("status") == "incomplete" &&
+              interrupted.Find("outputs") &&
+              interrupted.Find("outputs")->IsNull());
+    Set(&request, "previous_response_id", String(run.Id()));
+    Set(&request, "input", String("Reply to the new question."));
+    ResponsesExecution next(objects);
+    Q4T_CHECK(Ok(next.Prepare(request, Config(), Access(), 12)) &&
+              !next.PendingProgramResume() && Ok(next.Begin(&wire)) &&
+              next.Append(Text("new reply"), {}, &wire) &&
+              Ok(next.Finish(false, 0, {}, 13, &wire)));
+    auto empty = HandleContainers(objects, Access(), "GET", files, "");
+    Q4T_CHECK(Ok(empty) && empty.value.GetArray("data")->array.empty());
+
+    // An explicit retry of the sealed program can acquire the same child.
+    auto retry_request = Request();
+    Set(&retry_request, "tools", *request.Find("tools"));
+    Set(&retry_request, "input", Array({progress.array.front()}));
+    ResponsesExecution retry(objects);
+    Q4T_CHECK(Ok(retry.Prepare(retry_request, Config(), Access(), 14)) &&
+              Ok(retry.Begin(&wire)) &&
+              Ok(retry.RunPrograms(0, &waiting, Silent)) && !waiting &&
+              Ok(retry.Finish(false, 0, {}, 15, &wire)));
+    const auto tail = *retry.PublicResponse().GetArray("output");
+    Q4T_CHECK(tail.array.size() == 2 && tail.array[0].GetString("id") == id &&
+              tail.array[1].GetString("result") == "X");
+    auto reread = state.Retrieve(run.Id(), Access());
+    Q4T_CHECK(Ok(reread) &&
+              SameProgramShellValue(original.value, reread.value));
   }
   return true;
 }

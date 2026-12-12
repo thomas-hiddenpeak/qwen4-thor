@@ -1,0 +1,106 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 768,
+    "hashes": {
+      "build/q4t": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+      "build/q4t.release.json": "223de4b433026b492c39b9daaf19662fc00d458dcb90af9eb33922b70825246c",
+      "build/service.release.json": "70b5318654d06009a116a565e405cacb9252a6e50ee69124db47cb183c8eb0da",
+      "build/service/manifest.json": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "8a474f13c839ef1415cbcfdc3382921aeb15aaa36b6ff89aa6968241d320b7c2"
+    }
+  },
+  "engine": "a72aeeddd755918c1ed0c2627eccc2a33a0670ad0f462b6460424fba6b5ed1cc",
+  "protocol": "f9f1d1918e9690426355a98e366fd9c43cfa26f861f932851b7d48b37a6ad3b4",
+  "protocol_sources": 1148,
+  "base_manifest": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 62973,
+  "configuration_sha256": "b55338def7c709cbb1b528a41e5d21637711d1a30d862824e3bc7898e651aa06",
+  "business": {
+    "response": "resp_5ddb5ed2b1341e9378393e9552b062c9",
+    "child": "ci_p_f0db7ee72a4ff9f570d971f937c29886f13298cfe004af5d3dd6d397",
+    "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+    "retry": "resp_8eb4d14830633d9b9f8d870879cf3a62",
+    "cursor": 8,
+    "frames": 10,
+    "observed_us": {
+      "interpreting": 83004363,
+      "running_read": 83052083,
+      "cancelled": 83095973
+    },
+    "requests": [
+      {
+        "name": "running",
+        "status": 200,
+        "sha256": "df2126a113dcbe38136a0c72ab8f665440846b64a1e0c12ea5f7e3ded47a7951"
+      },
+      {
+        "name": "cancel",
+        "status": 200,
+        "sha256": "7b5a38e34f45dec957a6c806090b77ab823873a3e0b4f5c2ee27a9b48d6e3d7a"
+      },
+      {
+        "name": "live",
+        "status": 200,
+        "sha256": "e1a8e11ab685988b3bce970e7956fa7f46a10397e48971ca2a2fd100cf178541"
+      },
+      {
+        "name": "replay",
+        "status": 200,
+        "sha256": "8da6f1fbf5f90de89b793e8ae9c086486d9cb9fd78e0bbe74e9b63ef51409028"
+      },
+      {
+        "name": "empty",
+        "status": 200,
+        "sha256": "a353fb8a216989197a8c5b0ab2ec23b3d924b0ef030f982149d1ae83a0680723"
+      },
+      {
+        "name": "foreign",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "next",
+        "status": 200,
+        "sha256": "4fd90c0e574e2e5c9d60f3806b493e1f4ff3b6652113b5ef90ad0305ebfceea8"
+      },
+      {
+        "name": "retry",
+        "status": 200,
+        "sha256": "14ea28a938e6c6e1a3cfbb2518d0ea6557a1d44062f46d98d5c51a0d43d8bcd5"
+      },
+      {
+        "name": "committed",
+        "status": 200,
+        "sha256": "4d01151d1f853e7f4e902271325a7bd87968861f73dee8fd3a2b6efab1645837"
+      },
+      {
+        "name": "content",
+        "status": 200,
+        "sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+      },
+      {
+        "name": "original",
+        "status": 200,
+        "sha256": "7b5a38e34f45dec957a6c806090b77ab823873a3e0b4f5c2ee27a9b48d6e3d7a"
+      }
+    ]
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 768,
+    "hashes": {
+      "build/q4t": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+      "build/q4t.release.json": "223de4b433026b492c39b9daaf19662fc00d458dcb90af9eb33922b70825246c",
+      "build/service.release.json": "70b5318654d06009a116a565e405cacb9252a6e50ee69124db47cb183c8eb0da",
+      "build/service/manifest.json": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "8a474f13c839ef1415cbcfdc3382921aeb15aaa36b6ff89aa6968241d320b7c2"
+    }
+  }
+}

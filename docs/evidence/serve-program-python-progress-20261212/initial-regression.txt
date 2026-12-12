@@ -1,0 +1,3 @@
+  CHECK failed: observed_running (line 1224)
+[FAIL] responses_program_python_receipt_rebinds_real_container_and_output
+1 tests, 0 passed, 1 failed, 0 skipped
