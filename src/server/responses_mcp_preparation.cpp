@@ -4,6 +4,7 @@
 #include <set>
 
 #include "object_protocol.h"
+#include "shell_credentials.h"
 #include "q4t/server/mcp_policy.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_owner.h"
@@ -66,6 +67,7 @@ ObjectReply ResponsesExecution::CaptureMcpCredentials() {
   if (!status) return PlanError(status, error);
   if (const auto* tools = envelope_.request.Find("tools"))
     Set(&envelope_.options, "tools", *tools);
+  RemoveShellDomainSecrets(envelope_.options);
   return {};
 }
 

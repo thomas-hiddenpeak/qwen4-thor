@@ -91,7 +91,7 @@ class ConversationState {
                                const ItemViewOptions& options,
                                const StateAccess& access, int64_t revision);
   ObjectReply Publish(const std::string& id, int64_t revision, io::Json data,
-                      const io::Json& new_items, const StateAccess& access,
+                      size_t added, const StateAccess& access,
                       const ItemViewOptions* view = nullptr);
   ObjectStore& objects_;
 };

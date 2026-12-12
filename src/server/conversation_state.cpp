@@ -3,9 +3,11 @@
 #include "q4t/server/tool_result_contracts.h"
 
 #include <algorithm>
+#include <span>
 #include <unordered_set>
 
 #include "object_protocol.h"
+#include "shell_credentials.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/responses_compaction.h"
@@ -168,8 +170,9 @@ Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
 
 Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
                        StoredItemView view, const Json* web_content) {
-  if (view == StoredItemView::kAgentSession) return item;
   auto result = item;
+  RemoveDiscoveredShellSecrets(result);
+  if (view == StoredItemView::kAgentSession) return result;
   const auto included = [&](std::string_view key) {
     return std::find(options.include.begin(), options.include.end(), key) !=
            options.include.end();
@@ -273,18 +276,21 @@ ObjectReply ConversationState::Read(const std::string& id,
       result.value.GetInt("revision") < 1 ||
       items->array.size() > kMaxConversationItems)
     return StateError();
+  RemoveShellHistorySecrets(Field(Field(result.value, "data"), "items"));
   return result;
 }
 
 ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
-                                       Json data, const Json& new_items,
+                                       Json data, size_t added,
                                        const StateAccess& access,
                                        const ItemViewOptions* view) {
   std::vector<ObjectRequest> mutations;
   auto bindings =
       data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
   const auto* all_items = data.GetArray("items");
-  if (!all_items) return StateError();
+  if (!all_items || added > all_items->array.size()) return StateError();
+  RemoveShellHistorySecrets(Field(data, "items"));
+  const auto new_items = std::span(all_items->array).last(added);
   auto checked = MergeInputSnapshots(Json(), *all_items, &bindings);
   if (!checked.ok()) return checked;
   auto contracts =
@@ -295,7 +301,7 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   checked = MergeToolResultContracts(Json(), *all_items, &contracts);
   if (!checked.ok()) return checked;
   std::vector<int64_t> item_revisions;
-  for (const auto& item : new_items.array) {
+  for (const auto& item : new_items) {
     ObjectRequest get;
     get.kind = ObjectKind::kConversationItem;
     get.scope = access.scope;
@@ -337,7 +343,7 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   checked = BindToolResultContracts(Object(), *all_items, &contracts);
   if (!checked.ok()) return checked;
   size_t index = 0;
-  for (const auto& item : new_items.array) {
+  for (const auto& item : new_items) {
     Json own;
     checked = SelectInputSnapshots(bindings, Array({item}), &own);
     if (!checked.ok()) return checked;
@@ -358,7 +364,7 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   }
   auto visible = Array();
   if (view)
-    for (const auto& item : new_items.array)
+    for (const auto& item : new_items)
       visible.array.push_back(
           ProjectStoredItem(item, *view, StoredItemView::kConversation, &web));
   Set(&data, "input_snapshots", std::move(bindings));
@@ -394,7 +400,8 @@ ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
                           {"created_at", Number(created_at)},
                           {"metadata", normalized.value}});
   auto written = Publish(
-      id, 0, Object({{"resource", resource}, {"items", items}}), items, access);
+      id, 0, Object({{"resource", resource}, {"items", items}}),
+      items.array.size(), access);
   if (!written.ok()) {
     // A lost receipt must be reconciled by this exact generated identity.
     if (written.commit_unknown) written.value = Object({{"id", String(id)}});
@@ -545,8 +552,8 @@ ObjectReply ConversationState::AppendAtRevision(
                    "Item already belongs to this conversation");
     current.push_back(item);
   }
-  return Publish(id, existing.value.GetInt("revision"), std::move(data), items,
-                 access, &options);
+  return Publish(id, existing.value.GetInt("revision"), std::move(data),
+                 items.array.size(), access, &options);
 }
 
 ObjectReply ConversationState::ListItems(const std::string& id,

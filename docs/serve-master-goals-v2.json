@@ -29482,7 +29482,8 @@
       "phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601"
     },
     "controlled_shell_network": {
-      "state": "next_bounded_source_scope",
+      "state": "credential_history_verified_endpoint_dispatch_in_progress",
+      "credential_history_evidence": "evidence/serve-shell-credential-privacy-20261212/change-validation.json",
       "levels": [
         "L1 policy contract",
         "L2 tenant-scoped execution, cancellation and replay"

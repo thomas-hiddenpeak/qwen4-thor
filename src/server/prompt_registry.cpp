@@ -3,6 +3,7 @@
 #include <ctime>
 
 #include "prompt_internal.h"
+#include "shell_credentials.h"
 #include "q4t/server/input_contract.h"
 
 namespace q4t::server {
@@ -75,6 +76,13 @@ ObjectReply PromptRegistry::Read(const std::string& id,
     if (version.GetString("version") != std::to_string(i + 1) ||
         !version.Find("definition") || !version.Find("definition")->IsObject())
       return Corrupt();
+  }
+  // Old prompt versions may predate credential validation. Sanitize their
+  // public view and any subsequent CAS write without changing a read revision.
+  for (auto& version : Field(Field(result.value, "data"), "versions").array) {
+    auto& definition = Field(version, "definition");
+    if (definition.Has("request"))
+      RemoveShellDomainSecrets(Field(definition, "request"));
   }
   return result;
 }

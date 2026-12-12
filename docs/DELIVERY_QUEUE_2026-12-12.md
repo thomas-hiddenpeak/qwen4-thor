@@ -60,6 +60,8 @@ rev764 业务改动的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603ed
 
 ## 部署阻塞与后续工作
 
+托管 shell 的域凭据已从可复用提示、工具发现历史、公开 Responses 及事件回放中隔离。Thor 的 7 项定向合同通过，独立核对旧提示、工具项及会话三份实际磁盘记录。旧版本按原 ID 读回，下一次成功版本写入清理旧提示内的凭据。受控联网仍需端点业务短验。 [证据](evidence/serve-shell-credential-privacy-20261212/README.md)
+
 下一批源码范围冻结为托管 shell 的一个受控端点。先对直接调用与程序子调用的策略合同做 L1 核对，再在同一租户工作区验证真实允许请求、策略拒绝、凭据隔离、取消及原 ID 续读。当前代码在请求准备、程序接入和执行器三处约束离线环境。已验输入计数及离线输出可复用。本机可控端点可以独立推进。已有 HTTP 抓取器逐跳核对服务端与请求策略，也支持超时和取消。这个入口在转发时丢弃凭据，域凭据隔离需要单独实现及实测。 [抓取合同](../include/q4t/server/file_fetch.h) · [实机主机用例](../tests/server_file_fetch_test.cpp) · [请求准备](../src/server/responses_input.cpp) · [程序接入](../src/server/responses_program.cpp) · [容器执行](../src/server/container_execution.cpp)
 
 常规单 Thor 原生 TLS、Chat、Responses、JSON/SSE、工具回填和独立回退已有实证。当前冻结范围内没有已知的实用部署阻塞。若复现核心入口失效、状态丢失、违背停止意图、错误重启或无法回退，进入上表的修复项。主线已合入的 Node 压缩进度类型独立于设备版本。 [rev766 登记](evidence/serve-audio-shell-release-20261212/issued.json) · [Node 源码交付](evidence/serve-node-compaction-type-20261212/node.json)

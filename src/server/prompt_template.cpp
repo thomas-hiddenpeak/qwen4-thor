@@ -1,4 +1,5 @@
 #include "prompt_internal.h"
+#include "shell_credentials.h"
 
 #include <algorithm>
 #include <set>
@@ -118,7 +119,8 @@ class Renderer {
     for (size_t i = 0; i < input->array.size(); ++i) {
       auto& item = input->array[i];
       const auto path = "input[" + std::to_string(i) + ']';
-      if (item.Has("role") || item.GetString("type") == "message") {
+      const auto type = item.GetString("type");
+      if (type == "message" || (type.empty() && item.Has("role"))) {
         auto* content = &Field(item, "content");
         if (content->IsString()) {
           Json parts;
@@ -294,6 +296,9 @@ ObjectReply ValidateDefinition(const Json& definition,
   }
   auto rendered = Render(definition, dummy);
   if (!rendered.ok()) return rendered;
+  if (RemoveShellDomainSecrets(rendered.value))
+    return Invalid("Supply shell domain credentials with the individual request",
+                   "definition.request");
   if (realtime) {
     auto session = rendered.value;
     std::erase_if(session.object,

@@ -16,6 +16,7 @@
 #include <unordered_set>
 
 #include "object_protocol.h"
+#include "shell_credentials.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
@@ -281,6 +282,7 @@ ObjectReply CompareStoredItem(const Json& stored, const Json& incoming,
                               const Json* web_content) {
   std::string left, right;
   auto comparable = stored;
+  RemoveDiscoveredShellSecrets(comparable);
   // Public reads spell out the approval target under both wire names.
   // Only the redundant copy can differ when an SDK reuses a stored item.
   if (stored.GetString("type") == "mcp_approval_response" &&
@@ -408,6 +410,7 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
     reply.value = Object({{"param", String(credential_error.param)}});
     return reply;
   }
+  RemoveShellDomainSecrets(private_request);
   items = std::move(Field(private_request, "input"));
   std::unordered_set<std::string> ids;
   auto snapshots = Array();
@@ -427,6 +430,7 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
       auto reference = Data(stored, "item");
       if (!reference.ok()) return reference;
       item = std::move(reference.value);
+      RemoveDiscoveredShellSecrets(item);
       if (tool_contracts && IsResultBoundToolCall(item)) {
         Json own;
         if (const auto* bound =
@@ -559,6 +563,7 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
   plan->ephemeral = envelope.background && !envelope.store;
   if (plan->store) plan->execution_owner = CurrentResponseOwner();
   plan->request = envelope.request;
+  RemoveShellDomainSecrets(plan->request);
   plan->multi_agent_beta = envelope.multi_agent_beta;
   plan->history = Array();
   const auto* input = envelope.request.Find("input");
@@ -602,6 +607,7 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
       return Error(409, "response_not_completed",
                    "Previous response is still running");
     plan->history = *history;
+    RemoveShellHistorySecrets(plan->history);
     if (const auto* bindings = data->Find("input_snapshots")) {
       auto all = plan->history;
       all.array.insert(all.array.end(), plan->own_input.array.begin(),
@@ -735,7 +741,8 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
     plan->conversation_id = envelope.conversation_id;
     plan->conversation_revision = conversation.value.GetInt("revision");
     plan->conversation = *data;
-    plan->history = *items;
+    RemoveShellHistorySecrets(Field(plan->conversation, "items"));
+    plan->history = *plan->conversation.GetArray("items");
     Json inherited;
     if (const auto* contracts = data->Find("tool_contracts")) {
       auto reply =
@@ -877,6 +884,9 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
   plan->history = *data->Find("history");
   plan->own_input = *data->Find("own_input");
   plan->request = *data->Find("request");
+  RemoveShellDomainSecrets(plan->request);
+  RemoveShellHistorySecrets(plan->history);
+  RemoveShellHistorySecrets(plan->own_input);
   if (const auto* web = data->Find("web_content")) {
     auto all = plan->history;
     const auto* output = response->GetArray("output");
@@ -939,6 +949,7 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
     if (!current || !current->GetArray("items"))
       return StateError("Invalid restored conversation");
     plan->conversation = *current;
+    RemoveShellHistorySecrets(Field(plan->conversation, "items"));
   }
   ObjectReply result;
   result.value = *data;
