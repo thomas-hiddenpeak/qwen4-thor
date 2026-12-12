@@ -1,0 +1,416 @@
+{
+  "stage": "source_frozen_recovery_admission_pending",
+  "native_and_client_commit": "9b322dfa3db9c2f1b3ccee83f1476d0e44971f2c",
+  "runtime_source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/464",
+  "issued_registration": "docs/evidence/serve-chat-uploads-release-20261212/issued.json",
+  "features": [
+    "Responses PCM output and transcript",
+    "direct and programmatic offline tenant shell",
+    "optional interpreter distribution, recovery isolation and compatible SDK readers"
+  ],
+  "previous_publication": 764,
+  "roles": {
+    "primary": {
+      "source": {
+        "role": "primary",
+        "source": "4b0fe52156707191e7a38c4846c8e9231c6c5309",
+        "parent": "b124e03d941c65a518d437af9b06d40525eef425",
+        "tree": "6cf76dcadb6ab29fe457ab7f7092ab07c352e4c8",
+        "frozen": "9b322dfa3db9c2f1b3ccee83f1476d0e44971f2c",
+        "registered_revision": 764,
+        "registered_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+        "registered_inputs": 1131,
+        "registered_input_sha256": "851a5d1b810880604d55ee88599e20369d555fb1fa11d9bb6a117120659b08d6",
+        "native_modified": [
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_item_shape.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_plan.h",
+          "include/q4t/server/responses_program.h",
+          "src/server/chat_audio_synthesis.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_generation.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/contracts/openai_item_types_v1.json",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_python.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_file_search_execution.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_item_shape.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/workspace_python.py"
+        ],
+        "native_added": [
+          "cmake/workspace_shell.h.in",
+          "src/server/contracts/shell_workspace.sha256",
+          "src/server/native_shell.cpp",
+          "src/server/native_shell.h",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "build_and_source_files": [
+          "CMakeLists.txt",
+          "cmake/ChatProtocolIdentity.cmake",
+          "cmake/HostTestSources.cmake",
+          "cmake/ServiceCLI.cmake",
+          "cmake/workspace_shell.h.in",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_item_shape.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_plan.h",
+          "include/q4t/server/responses_program.h",
+          "src/server/chat_audio_synthesis.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_generation.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/contracts/openai_item_types_v1.json",
+          "src/server/contracts/shell_workspace.sha256",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_python.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/native_shell.h",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_file_search_execution.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_item_shape.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/workspace_python.py",
+          "src/server/workspace_shell.js"
+        ],
+        "retained_role_differences": [],
+        "source_bundle_sha256": "2723a4a07142cbc8d9861b14c709beb55351d16410d7cdd0a5e8002964301025",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "configured": {
+        "role": "primary",
+        "source": "4b0fe52156707191e7a38c4846c8e9231c6c5309",
+        "inputs": 1139,
+        "manifest_sha256": "939e5ffa72d0dd58824d87ba9298d651bc2735222d2a509e311741f4a58e3bd6",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "primary",
+        "revision": 764,
+        "manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+        "registered_engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+        "candidate_engine": null,
+        "registered_protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+        "candidate_protocol": "5c0965bb371360b78faab3bb9b3bc891316c3832367253b4c0f551700b9efee0",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v197",
+            "sha256": "bd4855679c2de6eab82cf10e56c96899fde63defd0daa3d7ba522284755be95d"
+          },
+          "light": {
+            "format": "q4t-profile-business-v197",
+            "sha256": "ca7028b5c37c946356a8224206fe18d814fbd0655a36c3983f85f1e7e9a3e5f2"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": true
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": true
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    },
+    "fallback": {
+      "source": {
+        "role": "fallback",
+        "source": "c76d3cfd622617f68aa58be762c13764606b60a2",
+        "parent": "1e8f65073716d9edf0545af29eb10e164988f43b",
+        "tree": "6b33921c75794f5f8d6f2f5cc2d709c42e74f181",
+        "frozen": "9b322dfa3db9c2f1b3ccee83f1476d0e44971f2c",
+        "registered_revision": 764,
+        "registered_manifest": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+        "registered_inputs": 1131,
+        "registered_input_sha256": "b4f6caa5e4baad2100cfc2b9ddebb8985e9d47655be8a5ceb35eeb74188222bd",
+        "native_modified": [
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_item_shape.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_plan.h",
+          "include/q4t/server/responses_program.h",
+          "src/server/chat_audio_synthesis.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_generation.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/contracts/openai_item_types_v1.json",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_python.cpp",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_file_search_execution.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_item_shape.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/workspace_python.py"
+        ],
+        "native_added": [
+          "cmake/workspace_shell.h.in",
+          "src/server/contracts/shell_workspace.sha256",
+          "src/server/native_shell.cpp",
+          "src/server/native_shell.h",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/workspace_shell.js"
+        ],
+        "build_and_source_files": [
+          "CMakeLists.txt",
+          "cmake/ChatProtocolIdentity.cmake",
+          "cmake/HostTestSources.cmake",
+          "cmake/ServiceCLI.cmake",
+          "cmake/workspace_shell.h.in",
+          "include/q4t/server/chat_server.h",
+          "include/q4t/server/containers.h",
+          "include/q4t/server/program_worker.h",
+          "include/q4t/server/responses_execution.h",
+          "include/q4t/server/responses_input.h",
+          "include/q4t/server/responses_item_shape.h",
+          "include/q4t/server/responses_output.h",
+          "include/q4t/server/responses_plan.h",
+          "include/q4t/server/responses_program.h",
+          "src/server/chat_audio_synthesis.cpp",
+          "src/server/chat_capabilities.cpp",
+          "src/server/chat_generation.cpp",
+          "src/server/container_execution.cpp",
+          "src/server/containers.cpp",
+          "src/server/contracts/openai_item_types_v1.json",
+          "src/server/contracts/shell_workspace.sha256",
+          "src/server/live_responses_settings.cpp",
+          "src/server/native_python.cpp",
+          "src/server/native_shell.cpp",
+          "src/server/native_shell.h",
+          "src/server/program_shell.cpp",
+          "src/server/program_shell.h",
+          "src/server/program_worker.cpp",
+          "src/server/prompt_template.cpp",
+          "src/server/responses_execution.cpp",
+          "src/server/responses_file_search_execution.cpp",
+          "src/server/responses_input.cpp",
+          "src/server/responses_item_shape.cpp",
+          "src/server/responses_output.cpp",
+          "src/server/responses_plan.cpp",
+          "src/server/responses_program.cpp",
+          "src/server/responses_program_execution.cpp",
+          "src/server/responses_python_execution.cpp",
+          "src/server/responses_shell_execution.cpp",
+          "src/server/responses_tool_search_execution.cpp",
+          "src/server/workspace_python.py",
+          "src/server/workspace_shell.js"
+        ],
+        "retained_role_differences": [
+          "src/server/eval_model_grading.cpp",
+          "src/server/eval_model_grading.h",
+          "src/server/eval_runs.cpp"
+        ],
+        "source_bundle_sha256": "e1d7d084d2d963cbd55e8865859ec0a63e9e019ae82dd043d053d027e9a27e3b",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "configured": {
+        "role": "fallback",
+        "source": "c76d3cfd622617f68aa58be762c13764606b60a2",
+        "inputs": 1139,
+        "manifest_sha256": "b310f0585a3448d77940c9aa44dcb85a5886c9c3f08514eccfe4d05e770a5e9a",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "fallback",
+        "revision": 764,
+        "manifest": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+        "registered_engine": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78",
+        "candidate_engine": null,
+        "registered_protocol": "92a1257bb303371813d894cd06fe8b0be13329ecc2b350f72c5a6c8d692d5372",
+        "candidate_protocol": "04b3140f437ad5c9acf1efaf1f338ffbcf74bdec119b53aaae81917b7cbdcd6f",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v196",
+            "sha256": "e7952a59184b7fb11f42f53066a552e2c3fb6caeec5c43350c7ee47705d307a6"
+          },
+          "light": {
+            "format": "q4t-profile-business-v196",
+            "sha256": "6af746fa7c26d14030ef793b94118d1755309e1943be1f28d7ce62ed37837158"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": true
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": true
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    }
+  },
+  "capacity_plan": {
+    "single_gpu_lease": true,
+    "maximum_starts": 4,
+    "initial_generations_per_capacity": 1,
+    "validation": "qualify actual program, configuration and native TLS on each registered capacity; reuse unchanged SDK and audio quality evidence"
+  },
+  "phase": {
+    "status": "cancelled_before_final_manager_freeze",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48929050685",
+    "reason": "rev764 accepts its own record but rejects new capability observations under that record; the new capacity receipts need a corresponding released verifier.",
+    "prior_record_rejection": "profile differs from the qualified delivery handoff"
+  },
+  "dependencies": [
+    "native role builds and affected service/SDK input preparation may run in parallel",
+    "observed native capacity business -> final recovery admission code and manifest",
+    "exact final production commit -> one successful phase CI; sealed package checks in parallel",
+    "successful CI, primary/fallback service checks and accepted rollback -> device registration"
+  ],
+  "timing_after_native_build": {
+    "capacity_observations": "0.5–1.5 h",
+    "admission_and_sealing": "2–4 h",
+    "integrated_ci_and_managed_short_run": "0.5–1.5 h in parallel",
+    "registration": "0.5–1 h"
+  },
+  "previous_package_operable": true,
+  "model_adaptation": "deferred_by_user"
+}
