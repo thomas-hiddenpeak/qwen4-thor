@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 2,
+  "http_requests": 14,
+  "physical_revision": 766,
+  "protected_files": 20,
+  "strict_samples": 336,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "d3e5037e03d6823c679812c70af9b467b654c54dae9bed67a53833299f668669",
+  "packages": {
+    "primary": {
+      "manifest": "892d7f88d2eabc84a046c3f8c4a33ab943dda15dd8ee19c1de962806845266ef",
+      "engine": "dc2cc96e16b78ae763609d56b12c3b46ab6bb93c7a6ad075690ee4e3837ce184",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": "rev766-d158de1a45c6",
+        "answer": "rev766-d158de1a45c6",
+        "file": "file_22da3e635c07e62601845be67c90a335",
+        "container": "cntr_53d6f475f09f27ed4e79290f13f502b8",
+        "stored_tools_private": true,
+        "call_id": "ci_c5f01a7171a503e115f451e1e8aa8fe8",
+        "final_event": "response.completed",
+        "wire_sha256": "bbd6c41182e759678ba96e302a26ec01f3b9f95ce07505cd89b3f46c567633dc",
+        "official_reader_sha256": "a1f48fac5c88af7f59dff49bf04f970780066cfad1eb5c17dd29215644fea98c",
+        "sdk_capture_sha256": "aaf790edf5478949ae9fa0bb378e29438d0e737fb7387e148124157a11b17dcb",
+        "official_node": "6.34.0"
+      },
+      "observed": {
+        "guardian_pid": 4184001,
+        "controller_pid": 4184007,
+        "gateway_pid": 4184004,
+        "model_pid": 4184146,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "dc2cc96e16b78ae763609d56b12c3b46ab6bb93c7a6ad075690ee4e3837ce184",
+        "model_start_ticks": 525746916
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            4184146,
+            525746916
+          ]
+        ],
+        "service_id": "8bed9efe-da47-4fa0-ad3a-53be2b7473bd"
+      }
+    },
+    "fallback": {
+      "manifest": "a3e662b5f05b18623955445c2aeefff6d37dcc2f079ea03a1f5e0fae0bdcdde6",
+      "engine": "87ad8ee3a2139bae8a8ecc0674e9a9cc4ddfca4f4c159b4c356315c15680c034",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": "rev766-957f08866e3d",
+        "answer": "rev766-957f08866e3d",
+        "file": "file_883402ca10a66dbd5da231e43611ac0c",
+        "container": "cntr_d2d37ed0d94ba78b1ea941703b422537",
+        "stored_tools_private": true,
+        "call_id": "ci_0452b147a11564cd653d177aab2c05ed",
+        "final_event": "response.completed",
+        "wire_sha256": "e3e0de091b12df94646900e08f35f6f9eda907c055ae2d5a81dac227f3cf505e",
+        "official_reader_sha256": "bd225cacf662b1ab453ac9c8146c9248491f2500e44c95558c97251dea1f2a57",
+        "sdk_capture_sha256": "9f2022939254bf869f85aa1dee2220a237cd150268dc7feda6f78e42ea9a61e2",
+        "official_node": "7.47.0"
+      },
+      "observed": {
+        "guardian_pid": 4182647,
+        "controller_pid": 4182655,
+        "gateway_pid": 4182652,
+        "model_pid": 4182768,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "87ad8ee3a2139bae8a8ecc0674e9a9cc4ddfca4f4c159b4c356315c15680c034",
+        "model_start_ticks": 525729996
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            4182768,
+            525729996
+          ]
+        ],
+        "service_id": "2b58ba98-065f-4be5-af7f-cb9c0c7045ba"
+      }
+    }
+  }
+}

@@ -1805,6 +1805,41 @@ CONTAINER_GRANT_PROFILES = {
         }
     }
 }
+CONTAINER_GRANT_PROFILES.update({
+    'q4t-profile-business-v202': {
+        'parent': 'q4t-profile-business-v198',
+        'format': 'q4t-count-grants-fallback-v1',
+        'label': 'ACCEPT_COUNT_GRANTS_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'count-grants-fallback.json',
+        'acceptance': '6a61de7a99d4eb10e09e28fa689df8484a291039f8e174a337f3dd1da1b482a1',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': 'b0ad781f322c33cf4556e7887446f27c5434e4b7ac39b369e44e5d73cef41bbd',
+            'light': 'a475216f3c4e4e8ca50f407f1db5b6c9c507654a8cb23076f05dc232df16e972'
+        },
+        'reviewed': {
+            'primary': '3a7585e99ce32455567de466c929fe46148d060163eb8945f4127f1ae8d29c22',
+            'light': '89ecc3d67e66a6dd546e8cb25521e0e05919245b7b119ae8fd18c137ac5e1048'
+        }
+    },
+    'q4t-profile-business-v203': {
+        'parent': 'q4t-profile-business-v199',
+        'format': 'q4t-count-grants-primary-v1',
+        'label': 'ACCEPT_COUNT_GRANTS_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'count-grants-primary.json',
+        'acceptance': '77c44807885468cc005a4d202b6b0e88e221d952c39951ea901ca8b1fdc1e69f',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '19e949bf268d8f3516ac5583865d1380714cd19cd82ce76739469503d56e04cf',
+            'light': '3e7cc711c7b1431dcd96b31f2e7fa5f2fa69efd0c243ebf3730ee859114a2479'
+        },
+        'reviewed': {
+            'primary': 'ce957d51a47ba6f26338a54327e8e442d0dcd35e17aece4db9f55d128f972dd9',
+            'light': '8c22fc04559ab9ba6e85efa93eb36aadb14155a7915d31ca75d7b04f7449b99d'
+        }
+    }
+})
+
 REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 AGENT_RECORD_FORMAT: AGENT_FORMAT, REGISTRATION_RECORD: REGISTRATION_FORMAT,
                 SESSION_RECORD: SESSION_FORMAT, VAULT_RECORD: VAULT_FORMAT,
