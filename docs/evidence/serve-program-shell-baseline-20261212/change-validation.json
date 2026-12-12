@@ -1,0 +1,29 @@
+{
+  "level": 1,
+  "scope": "Requalify existing program and client-shell continuation contracts before adding tenant-hosted programmatic execution.",
+  "verify": "docs/evidence/serve-program-shell-baseline-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-hosted-shell-output-20261212/execution.json": "096bb1ad40a148c3afa7243a0f682629797124aa58bc38b3f113c42e2683f7d2",
+    "include/q4t/server/responses_program.h": "68312aaf65ab4d19375116a519a32e70e9c5168e255db5e0c9fd0a7aca9d8716",
+    "src/server/contracts/shell_workspace.sha256": "b15645525712b46057b6f27788cc0f9e97be66b3872c666a1d031ca5190751c2",
+    "src/server/program_worker.cpp": "3b6f2ca7a77db6c61616b50a3a1e35c80a1470c7fb9f4131fb6a4dcd034e6d59",
+    "src/server/responses_input.cpp": "2636a8d11085219abde814fa702d8b81875dd2769439d8732df56274a53aaedb",
+    "src/server/responses_program.cpp": "549ae9587e354b405942fb3fa5231c7c81671ae3cc35fe9a513ee96d4c8a7055",
+    "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
+    "src/server/responses_program_plan.cpp": "1498aa735b8da02fe7114b8cae6189b6f3f7879f50b7fa8da65d163779f32f8b",
+    "src/server/responses_shell_execution.cpp": "bb8785389f2ed3d2e6cb46c46061ff2ec8de6616a0dc71e945e5d56f1fa3e3c5",
+    "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
+    "tests/server_responses_program_test.cpp": "e3f962b4595fa452f68d5aec0fad728038a721a821cbbdda6ca1b420f69be8ba",
+    "tests/test_main.cpp": "00b9381f4748d13a83f2d792a73deeb94bf7010866d61d0ff9fd9c7c01825d83"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-shell-baseline-20261212/README.md": "8ab9d99d50e50e288b39ebfb338ef2b1ad88d069fc254a5150dfc9470b748ea5",
+    "docs/evidence/serve-program-shell-baseline-20261212/baseline.json": "33504f31622437d548e232910e6dcf837b3e78049ca20fcc879cce626cc76312",
+    "docs/evidence/serve-program-shell-baseline-20261212/cases.txt": "678681d844242755ec63c842bc853f4335cffcd5702a31c7346e368cf7e3c823",
+    "docs/evidence/serve-program-shell-baseline-20261212/contracts.txt": "a6ed8e9b644d2f267339638a5cc0215978cd46a2fec1212a7663730c1cd1d302",
+    "docs/evidence/serve-program-shell-baseline-20261212/initial-missing-result-worker.txt": "886e16d3fa66373d348ef16fc2d479058819d54523f2f6deb39617887918d693",
+    "docs/evidence/serve-program-shell-baseline-20261212/run.py": "fdce9453b816a5f1a9718a91b7114c6f28df784fec0d4b25c7abcd528c8edbb4",
+    "docs/evidence/serve-program-shell-baseline-20261212/verify.py": "44c072964f474ce0eccea2c8018e1d82714f70588dfffb3dbd00b50bf6a3c562",
+    "docs/evidence/serve-program-shell-baseline-20261212/workers.cpp": "a65e92cb98c9b5d0d8e5c7cbd950a6d16b9b58fb7ec032287fae1b0bc3ce3828"
+  }
+}

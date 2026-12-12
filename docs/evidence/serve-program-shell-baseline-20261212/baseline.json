@@ -1,0 +1,9 @@
+{
+  "engine": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+  "protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+  "protocol_sources": 1137,
+  "arch": "aarch64",
+  "device": "NVIDIA Jetson AGX Thor Developer Kit",
+  "gpu_starts": 0,
+  "public_hosted_programmatic": "pending"
+}
