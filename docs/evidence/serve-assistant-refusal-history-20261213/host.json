@@ -1,0 +1,34 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source_parent": "588c29c1fa709b3f28bccd8d0e8004a6c6fdb519",
+  "registered_revision": 772,
+  "model_starts": 0,
+  "device_registrations": 0,
+  "cases": [
+    "assistant_next_run_keeps_refusals_in_thread_history",
+    "assistant_run_settings_restore_history_and_normalize_overrides",
+    "assistant_run_projects_recorded_search_citation_in_message_and_stream",
+    "assistant_cancelled_message_closes_before_run",
+    "assistant_normal_and_limited_messages_close_once",
+    "assistant_cancelled_run_without_output_creates_no_message",
+    "assistant_run_queues_thread_atomically_and_projects_real_tool_state",
+    "assistant_tool_output_keeps_run_sampling_after_an_assistant_edit",
+    "responses_input_plain_text_empty_parts_and_refusal_order",
+    "responses_input_instructions_roles_and_original_metadata",
+    "responses_input_unresolved_state_explicit_and_malformed_distinct",
+    "responses_input_reasoning_parallel_calls_and_reverse_results",
+    "chat_annotations_text_parts_and_refusal_keep_original_offsets",
+    "chat_mixed_refusal_history_preserves_order_and_part_offsets"
+  ],
+  "contract_binary_sha256": "076b99c758fce3491b00106bb23bb88ced34f3c0021f9f20a15d7d34b48b6fee",
+  "native_replay": {
+    "before": "195d6f79d754be9bb4efb0dd4c898061f1683cc26a76409878ff51e633b30657",
+    "typed-only": "fa7598bcb9c173f3df5f8cb43d97db61826a969dec2ea93df9641cdc71ae169a",
+    "after": "af7e110492c6d3e6c1408963e49afcc07b605959fe3e6fda065ed11ec64578ee"
+  },
+  "original_sources": {
+    "src/server/assistant_run_settings.cpp": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+    "src/server/responses_input.cpp": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece"
+  }
+}

@@ -623,8 +623,8 @@ Status NormalizeResponsesInput(const io::Json& request,
   plan.items = Array();
   plan.messages = Array();
   const auto append = [&](Json message, std::string path) {
-    // Carry annotations through phase insertion/refusal splitting/tool order,
-    // then keep them separate from the model's closed Chat request shape.
+    // Record cache boundaries after phase insertion and tool reordering,
+    // then remove the transport fields from the model input.
     if (const auto* value = message.Find("content");
         value && value->IsArray()) {
       auto& content = Field(message, "content");
@@ -1044,25 +1044,12 @@ Status NormalizeResponsesInput(const io::Json& request,
                 {{"type", String("text")},
                  {"text", String("[Response phase: " + phase->str + "]\n")}}));
       }
-      const bool mixed_refusal =
-          content.IsArray() && content.array.size() > 1 &&
-          std::any_of(content.array.begin(), content.array.end(),
-                      [](const Json& part) {
-                        return part.GetString("type") == "refusal";
-                      });
-      if (mixed_refusal) {
-        for (auto& part : content.array)
-          append(Object({{"role", String(role)},
-                         {"content", Array({std::move(part)})}}),
-                 path);
-      } else {
-        auto message =
-            Object({{"role", String(role)}, {"content", std::move(content)}});
-        if (defer_user)
-          intervening_users.emplace_back(std::move(message), path);
-        else
-          append(std::move(message), path);
-      }
+      auto message =
+          Object({{"role", String(role)}, {"content", std::move(content)}});
+      if (defer_user)
+        intervening_users.emplace_back(std::move(message), path);
+      else
+        append(std::move(message), path);
     } else if (type == "reasoning") {
       if (!results.empty()) {
         status = flush();

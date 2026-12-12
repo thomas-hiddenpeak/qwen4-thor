@@ -256,10 +256,19 @@ Q4T_TEST(responses_input_plain_text_empty_parts_and_refusal_order) {
        {"type":"refusal","refusal":"拒绝部分"},
        {"type":"output_text","text":"之后"}]}]})",
                   &plan, &error));
-  Q4T_CHECK(plan.messages.array.size() == 4);
+  Q4T_CHECK(plan.messages.array.size() == 2);
   Q4T_CHECK(plan.messages.array[0].GetString("content") == "");
-  Q4T_CHECK(plan.messages.array[2].GetArray("content")->array[0].GetString(
-                "refusal") == "拒绝部分");
+  const auto* parts = plan.messages.array[1].GetArray("content");
+  Q4T_CHECK(parts && parts->array.size() == 3);
+  Q4T_CHECK(parts->array[0].GetString("text") == "之前" &&
+            parts->array[1].GetString("type") == "refusal" &&
+            parts->array[1].GetString("refusal") == "拒绝部分" &&
+            parts->array[2].GetString("text") == "之后");
+  Q4T_CHECK(plan.message_paths == std::vector<std::string>(
+                {"input[0]", "input[1]"}));
+  std::string param = "messages[1].content[2].text";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "input[1].content[2].text");
   Q4T_CHECK(ValidateChatMessageProfile(plan.messages));
   return true;
 }

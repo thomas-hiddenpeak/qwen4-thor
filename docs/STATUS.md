@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 续轮已在源码修复拒答类型丢失与混合内容拆分。四次真实取消回包各做首轮、续轮、混合对照，12 份模型提示都与直接 Chat 逐字节一致。14 项 Thor CPU 定向合同通过。此项在已冻结的双包候选以外，待后续部署窗口。 [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md)
+
 Assistants 综合发行的两个独立候选已在 Thor 完成四个容量样本。四次在增量后取消，两个 Node SDK 读回部分消息、步骤和 Run；同一进程随后均答出 42。104 个原始资源对象通过固定官方 schema，两包已签封，受管业务和设备登记另行取证。当前已登记版本为 rev772。 [实机记录与模型拒答边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
 Assistants 的项目客户端已修复部分消息丢失、空运行抛错及旧版 Node 快照停在进行中的问题。四版 Python 同步／异步与两版 Node 使用 19 个原始场景逐版回放，170 次读回成功，20 次正确拒绝了缺少消息终态的旧流。设备登记为 rev772、STOPPED。三份客户端文件进入已有的 Assistants 综合发行范围。 [客户端与两包输入](evidence/serve-assistant-client-readers-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)

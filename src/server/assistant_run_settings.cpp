@@ -99,7 +99,7 @@ Json NativeHistory(const Json& rows, const Json& truncation) {
         content.array.push_back(std::move(block));
       } else if (type == "refusal") {
         content.array.push_back(Object(
-            {{"type", String("input_text")}, {"text", *part.Find("refusal")}}));
+            {{"type", String("refusal")}, {"refusal", *part.Find("refusal")}}));
       }
     }
     input.array.push_back(

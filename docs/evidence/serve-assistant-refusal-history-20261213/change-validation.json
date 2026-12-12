@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "scope": "Targeted Thor CPU checks for persisted Assistant history and Responses model-input adaptation, four real captures, before/partial/final prompts and a direct Chat comparison. No model starts.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-assistant-refusal-history-20261213/host.json"
+  },
+  "verify": "docs/evidence/serve-assistant-refusal-history-20261213/verify.py",
+  "inputs": {
+    "src/server/assistant_run_settings.cpp": "b83094950aff4e791aaf019260325997f04e9ca9cc69c242dd11000a7070bf99",
+    "src/server/responses_input.cpp": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53",
+    "tests/server_prompt_registry_test.cpp": "fb684c09998c399efd63e1b9662c4158ab6c5548e039882889a4b7e7798c6ce1",
+    "tests/server_responses_input_test.cpp": "6765ca73a5b848039b4c24813a0f02faaf914caf4a2b6edf34da847a8cb1aec7",
+    "docs/evidence/serve-assistants-terminal-release-20261213/capacity.wire.tar.gz": "4ab05213bf49e39b2f5ed49fe0076b644b1516318b00b0eb0ce1e15dc873decb",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/chat_prompt.cpp": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistant-refusal-history-20261213/before.txt": "ad9e6ffa5620773802d8433a548502cfc3e93ddc93f5c180533757e0716e7c1d",
+    "docs/evidence/serve-assistant-refusal-history-20261213/checks.txt": "a05fb46f046a761ab4a1ae05d4b5872c589df54deec2820b9a768dcbc1aa6647",
+    "docs/evidence/serve-assistant-refusal-history-20261213/host.json": "6423e88613db95f32450a943d63f58db29412ba50fab39b2cf60ef7cd1ac968e",
+    "docs/evidence/serve-assistant-refusal-history-20261213/native.json.gz": "5006cebce643aff8fb357dde7258050ecb14c422b64faeaf14efcf50f41652a9",
+    "docs/evidence/serve-assistant-refusal-history-20261213/replay.cpp": "d9de281d36acd4e4c44f08dfc96ca639ce3ac3351601e0b19cb5837dfcbf0b75",
+    "docs/evidence/serve-assistant-refusal-history-20261213/typed-only.txt": "c3a4d38858241a7be519aa9e7161aee20b5c74fd05b86bc109a547f79c97198f",
+    "docs/evidence/serve-assistant-refusal-history-20261213/verify.py": "c28a9029ca5675dcdf2e9964d5154dda55bfc87a292a0df9364d1be78148aca3"
+  }
+}
