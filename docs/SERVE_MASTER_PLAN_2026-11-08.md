@@ -1,12 +1,18 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev768，主包与独立回退包包含三组工具授权修复及输入计数。受控 Shell、Responses、Live 和 Evals 使用对应原生能力，既有服务意图与状态均已核验。 [设备与证据](evidence/serve-container-count-release-20261212/issued.json)
+
+程序化 Code Interpreter 已独立合入主线并通过 L2，随下一次适用运行时发行交付。下一阶段的有限清单、真实依赖和排期见交付队列。12 个依赖生成／来源后端的方法、适用客户及故障组合、语音听感和用户长稳均继续跟踪。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
+
+## 本次登记前的阶段记录
+
+### rev766 发行后至 rev768 登记前
+
 A07、A11、A12 和 Q01 的容器凭据工作已完成本机 L2。原生 Responses、Live 及 Evals 的公开声明与执行授权分开，项目文件、受控端点与 Evals 采样均取得真实回执。目标继续保留程序化 Python 子调用、实际供应商和独立后端的待验项。 [本阶段证据](evidence/serve-container-tool-credentials-20261212/README.md)
 
 Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 剩余 12 个媒体／来源方法、4 个图像事件及长稳仍有各自的验收条件。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
 
 托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。设备当前登记 rev766，受控读取随下次综合发行交付。 完整域访问及供应商实测另行跟踪。 [A07、A11、Q01 的原始证据](evidence/serve-shell-resource-20261212/README.md)
-
-## 本次登记前的阶段记录
 
 A07、A11 和 Q01 的离线程序化 shell 已通过真实模型及进程重开短验。命令输出、租户工作区变化及调用身份原子提交，取消、过时写入、并发子调用和六版 SDK 续读有独立校验。下次综合发行统一核对 Responses 音频、离线 shell、可选资产及客户端，当前设备登记为 rev764。外连策略、资源受限方法和其他总计划事项继续保留。 [业务证据](evidence/serve-program-shell-runtime-20261212/README.md)
 

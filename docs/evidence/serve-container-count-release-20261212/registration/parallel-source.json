@@ -1,0 +1,93 @@
+{
+  "frozen_native_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+  "independent_programmatic_commit": "e98d601fff28ca4cb36cb06fd2f4851d268efa2b",
+  "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/472",
+  "client_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/475",
+  "native_files": 16,
+  "both_role_inventories": {
+    "primary": "9408da4fc206d9a1e671397d124ef73e723fdb1e51b36871a572605b2b350eaa",
+    "fallback": "a57ed3c6d157ecabf0e1f33189efb4664050ff7255132ad88f8c216952305e86"
+  },
+  "both_packages": {
+    "primary": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+    "fallback": "bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8"
+  },
+  "delta": {
+    "include/q4t/server/containers.h": {
+      "packaged": "43d5b737c500f634949be5bf1cae230970f9a50f0231a97ecc86714d5ea82f64",
+      "programmatic_source": "240ccdb92ddac71adb4c4eb2033ad2b7fc18a6fa3e1794c79476e88f07cba66d"
+    },
+    "include/q4t/server/responses_execution.h": {
+      "packaged": "d8018a7237deeff92c3a0e955f0171579d58478e1450839c3cd4e205eaaf2509",
+      "programmatic_source": "53cd607175488cdd159f0513ffad22e54a0835df3be32c8e7f79a6a12cdc847f"
+    },
+    "include/q4t/server/responses_output.h": {
+      "packaged": "d64daeaf16037f5a20bda09505c125d6c418ecae525bbbd5636424a21910ac05",
+      "programmatic_source": "793e23e7558c09f3080b19534e87ac2399d02ac39b7aae47076bb0e27631cfe4"
+    },
+    "include/q4t/server/responses_python.h": {
+      "packaged": "95807fef9a4b39311cd9208aa3f97abf2ee691e079894dfe5e86ffb42f29cb45",
+      "programmatic_source": "281e978e955153d015ffd84e5e9917c12717ac0bedee8f381fd145a758932493"
+    },
+    "src/server/container_execution.cpp": {
+      "packaged": "f5ad1b3070b520ea981ef34b7ec8cb141466277865990921b913aedddde7655b",
+      "programmatic_source": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344"
+    },
+    "src/server/containers.cpp": {
+      "packaged": "48072cdcfc7e2e2baf81d1328af2c00af7e94e332563e511a3c9003a0576da0e",
+      "programmatic_source": "b293dc576e8986f9c9be1a452e931d24320ccba3107b0b1cd503535d02c2e1e5"
+    },
+    "src/server/program_shell.cpp": {
+      "packaged": "1f10eb2da549efb1057bce93e1dc4744604373f94c77ba08bb8153ec477ae9f0",
+      "programmatic_source": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42"
+    },
+    "src/server/program_shell.h": {
+      "packaged": "4e0722bf0fa63d8ff5c2fe0591b0057800f9c1058b878f6e604109726348449f",
+      "programmatic_source": "ebc41ba6d8029fff88f1ca9ec7f3dd93f4f3b340b0f0c96bc0648e015debe3dd"
+    },
+    "src/server/program_vm.cpp": {
+      "packaged": "029970e7c089f8270fe382589cbb9610b973b61bccc1cd593e9b5700ef99b7a4",
+      "programmatic_source": "14591ea6c71e26d160e7c55b5e9c6c36ab2aa337aae6ea984b0851c1b814839d"
+    },
+    "src/server/responses_program.cpp": {
+      "packaged": "d15eafc6f8b7982c55693477fb8485ffa79585642330e01cff1c33bde8e8a2d1",
+      "programmatic_source": "2af28fbf33316c9ca42c62553b9114bbb7b072005794c82c0dae78580c2c8377"
+    },
+    "src/server/responses_program_execution.cpp": {
+      "packaged": "44d51d0a5641184a28cf11311e78e798ff2807280da2c32cca2fe0fd92603cbe",
+      "programmatic_source": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5"
+    },
+    "src/server/responses_program_plan.cpp": {
+      "packaged": "1498aa735b8da02fe7114b8cae6189b6f3f7879f50b7fa8da65d163779f32f8b",
+      "programmatic_source": "b19b3500194c312703f22495ca29f924c4d83e449b8d34ff73391c5f8ab73f90"
+    },
+    "src/server/responses_python.cpp": {
+      "packaged": "d91f8a2554ae89bcd592c78909c80d98077de74cde799491697cbf762c903bd9",
+      "programmatic_source": "1ec7eb3b25dae550aef2ef9e3dff167c6eea8641ad44f58fb1fa93d197265aaf"
+    },
+    "src/server/responses_python_execution.cpp": {
+      "packaged": "2beafc9cfc1e33843f8f368e2ae18e2303f1d17a084e3e6ac48d55c663cacd4b",
+      "programmatic_source": "5af32ce490ea870fc74fbbdf7250b570da6972384c0b63d6cf6d86e5ba129d67"
+    },
+    "src/server/responses_shell_execution.cpp": {
+      "packaged": "cc32d3a75329e36afdba7312880a98593b6c9b4556b59f4f289b44fcb9dc82d5",
+      "programmatic_source": "68a7e917b97b151e2c66f4b63a1a4e50cdb29139129c001e71cecb12ab2a4123"
+    },
+    "src/server/responses_state.cpp": {
+      "packaged": "02099d2ef17cb8836b77f7f2c954bcf1402bdb00e641156f31daa370d6b7c766",
+      "programmatic_source": "4b4050be2a63671cf6ec41c19918503110ef62b1292ffa7be7e762baead9cf04"
+    }
+  },
+  "node_program_types": {
+    "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/476",
+    "commit": "e12f2b4a0a70ade304ade5090a78912f6c3ceaa8",
+    "path": "tools/serve_responses/stream_client.d.mts",
+    "source": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+    "qualified_record": "docs/evidence/serve-program-python-sdk-20261212/node-types/node.json",
+    "sealed": {
+      "primary": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09",
+      "fallback": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09"
+    },
+    "existing_declaration_bytes_preserved": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09"
+  }
+}
