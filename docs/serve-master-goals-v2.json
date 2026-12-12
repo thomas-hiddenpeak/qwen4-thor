@@ -22140,7 +22140,7 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Prototype read-only reuse of identical historical capacity evidence on the retained registrations. Local client work can proceed independently on main. Keep the media, pressure, cold-start and user-run stability items open under their actual prerequisites.",
+  "next_task": "Integrate the qualified evidence scope into one read-only stopped maintenance query and test its lifetime and invalidation on an isolated stopped state. Independent application development can proceed on main.",
   "next": "以已登记 rev762 并行推进独立源码与局部合同。常规部署回归经复现后进行定向实机验证，下一组需上设备的运行时差异集中发行。其余 Serve 缺口保留在原任务条目。",
   "mcp_audio_result_20261211": {
     "tasks": [
@@ -29184,6 +29184,28 @@
       "final_package_correction": "evidence/serve-chat-uploads-release-20261212/schema-correction.json"
     },
     "bounded_next": {
+      "scope": "Integrate identical capacity-history proof reuse inside one read-only stopped maintenance inquiry",
+      "level": "L2 targeted stopped-management acceptance",
+      "evidence": "evidence/serve-registration-history-cpu-20261212/result.json",
+      "depends_on": [
+        "verified prototype",
+        "retained registrations",
+        "matching manager source"
+      ],
+      "required_checks": [
+        "fresh file and program bindings",
+        "changed evidence rejected",
+        "fresh independent transaction",
+        "native status equivalent"
+      ],
+      "estimated_engineer_days": [
+        0.5,
+        1
+      ],
+      "blocks_normal_development": false,
+      "device_issuance": "next integrated release with actual deployment demand"
+    },
+    "registration_history_prototype": {
       "scope": "Prototype reuse of the pure historical validation for identical bytes within one read-only registration check; verify changed evidence, program and configuration",
       "level": "L1 isolated CPU prototype and counterexamples",
       "evidence": "evidence/serve-chat-uploads-release-20261212/registration/retention-profile.json",
@@ -29193,7 +29215,19 @@
       ],
       "estimated_engineer_days": 0.5,
       "blocks_normal_development": false,
-      "device_or_state_change_level": "L2"
+      "device_or_state_change_level": "L2",
+      "state": "completed_read_only_prototype",
+      "record": "evidence/serve-registration-history-cpu-20261212/result.json",
+      "second_historical_calls": [
+        286,
+        0
+      ],
+      "second_capacity_checks": [
+        2,
+        2
+      ],
+      "negative_cases_per_mode": 4,
+      "active_manager_changed": false
     }
   }
 }
