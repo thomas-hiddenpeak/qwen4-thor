@@ -30222,7 +30222,7 @@
           "level": "operator",
           "depends_on": [
             "user-selected continuous device window",
-            "registered rev772 day handoff"
+            "source-verified day handoff for the registered primary in execution_queue.current_soak_operator"
           ],
           "estimate": "24 hours of actual execution."
         }

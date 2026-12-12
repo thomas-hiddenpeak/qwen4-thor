@@ -131,7 +131,7 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 | 保留事项 | 验收级别 | 依赖与排期 |
 |---|---|---|
 | 私有供应商账号及后续网络兼容 | 公开 GitHub 路径已完成 L2，六版 SDK 已读回成功与 403、404、502。私有账号的授权成功、权限与分页走对应 L2 | 取得运营方指定域名、CA、租户凭据和稳定记录后，首个私有账号只读案例预计半个工作日。只阻塞使用该账号的部署。更多端点、HTTP 方法与凭据位置按具体合同冻结后估时。 [已验范围](evidence/serve-public-project-provider-20261213/README.md) |
-| 本轮阶段综合发行 | L3，一次完整 CI，主包与独立回退包均已签封、验证并登记 rev772 | 阶段 CI 用时 38 分 53 秒，与受管业务重叠 5 分 47 秒。停止态登记用时 52 分 10 秒。登记期间，消息字段的 L1 回归已独立合入主线。 [登记](evidence/serve-citations-provider-release-20261213/issued.json) |
+| rev772 阶段发行记录 | L3，一次完整 CI，主包与独立回退包均已签封、验证并登记 | 阶段 CI 用时 38 分 53 秒，与受管业务重叠 5 分 47 秒。停止态登记用时 52 分 10 秒。登记期间，消息字段的 L1 回归已独立合入主线。 [登记](evidence/serve-citations-provider-release-20261213/issued.json) |
 | 程序化工具生成文件的标准下载 | L1 已完成。四版 Python、两版 Node 用原始回包列出取消后的空容器、显式重试提交的文件，并按 ID 读取原件。 | 依赖此前 Thor 的三份回包和固定 SDK，新增设备请求 0 个。 [六版客户端](evidence/serve-python-runtime-release-20261212/registration/file-sdk.json) |
 | 程序化回答中的生成文件引用 | L2 已在 rev770 主包通过。实时与持久 SSE 的 39 帧保留同一引用，按该 ID 下载的 85 字节与登记原件相符，其他租户得到 404。 | 依赖已登记程序和短时设备窗口。1 次启动、8 个 HTTPS 请求、租约 2 分 26 秒。此次验证复用已签封包。 [结果与原始回包](evidence/serve-program-file-citation-20261213/README.md) |
 | Assistants 检索工具通知与文档引用 | L1 六版 SDK 与 L2 原生流、持久消息及跨租户隔离已通过 | 两份预构建包均已交付。 [受管业务](evidence/serve-citations-provider-release-20261213/registration/managed.json) |
