@@ -503,8 +503,14 @@ Q4T_TEST(conversation_state_resolves_all_declared_input_variants) {
     }
     auto canonical = responses.ResolveItems(items, Access());
     Q4T_CHECK(Ok(canonical) && canonical.value.array.size() == 1);
-    // Only a legacy shell result looks up its owner-scoped call binding.
-    const bool lookup = input.GetString("type") == "local_shell_call_output";
+    // An explicit legacy shell result or Python call with projected logs
+    // resolves its stored identity in the caller's scope.
+    const auto type = input.GetString("type");
+    const auto* outputs = input.Find("outputs");
+    const bool lookup = !input.GetString("id").empty() &&
+                        (type == "local_shell_call_output" ||
+                         (type == "code_interpreter_call" &&
+                          (!outputs || outputs->IsNull())));
     Q4T_CHECK(objects.Health().workers_started == (lookup ? 1u : 0u));
     ++resolved;
     const auto& item = canonical.value.array.front();
@@ -537,6 +543,36 @@ Q4T_TEST(conversation_state_resolves_all_declared_input_variants) {
     ++conversation_shapes;
   }
   Q4T_CHECK(resolved == 32 && conversation_shapes == 31);
+  return true;
+}
+
+Q4T_TEST(conversation_state_resolves_python_logs_only_for_the_item_owner) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState responses(objects);
+  ConversationState conversations(objects);
+  auto full = Parse(R"json([{"type":"code_interpreter_call","id":"external_item",
+    "container_id":"cntr_project","code":"print(7)","status":"completed",
+    "outputs":[{"type":"logs","logs":"7"}]}])json");
+
+  // A complete explicit input needs no stored item or worker.
+  const auto complete = responses.ResolveItems(full, Access());
+  Q4T_CHECK(Ok(complete) && objects.Health().workers_started == 0);
+  Q4T_CHECK(Ok(conversations.Create(Json(), full, Access())));
+
+  auto projected = full;
+  Set(&projected.array[0], "outputs", Json());
+  const auto owner = responses.ResolveItems(projected, Access());
+  Q4T_CHECK(Ok(owner) && OutputJson(owner.value) == OutputJson(complete.value));
+
+  const auto foreign = responses.ResolveItems(projected, Access("client:b"));
+  Q4T_CHECK(Ok(foreign) && foreign.value.array.size() == 1);
+  Q4T_CHECK(foreign.value.array[0].Find("outputs") &&
+            foreign.value.array[0].Find("outputs")->IsNull());
+
+  Set(&projected.array[0], "code", String("print(8)"));
+  Q4T_CHECK(responses.ResolveItems(projected, Access()).code ==
+            "item_identity_conflict");
   return true;
 }
 

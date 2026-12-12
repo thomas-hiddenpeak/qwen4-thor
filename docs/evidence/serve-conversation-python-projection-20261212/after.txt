@@ -1,0 +1,7 @@
+[PASS] conversation_state_client_and_membership_isolation
+[PASS] conversation_state_include_projection_preserves_full_history
+[PASS] conversation_state_resolves_all_declared_input_variants
+[PASS] conversation_state_resolves_python_logs_only_for_the_item_owner
+[PASS] conversation_state_optional_reference_discriminator_and_scope
+[PASS] conversation_state_rejects_bad_input_before_reference_io
+6 tests, 6 passed, 0 failed, 0 skipped

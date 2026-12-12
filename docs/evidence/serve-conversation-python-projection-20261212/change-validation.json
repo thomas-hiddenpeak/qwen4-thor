@@ -1,0 +1,16 @@
+{
+  "level": 1,
+  "scope": "Fix the per-variant storage lookup expectation; verify complete and projected calls, owner isolation and identity conflicts.",
+  "verify": "docs/evidence/serve-conversation-python-projection-20261212/verify.py",
+  "inputs": {
+    "tests/server_conversation_state_test.cpp": "49d1077b3d4d80d10491bd016cfce8580a63210c7946ab30f5b00b02931d718d",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "tests/fixtures/responses_items/sdk_vectors.json": "901074871eeb9c2a02d75499b1ede05a1a3f31fc3f33ad83dbe00af7e0b091d2"
+  },
+  "artifacts": {
+    "docs/evidence/serve-conversation-python-projection-20261212/after.txt": "a4a6286066aa66ddd5db96f11e947aa558a15fa814e3ef3ed4390d5089131527",
+    "docs/evidence/serve-conversation-python-projection-20261212/before.txt": "26883a244872d4bfb60491c568130a4e26adaaf108bca0a0643781471ed9b203",
+    "docs/evidence/serve-conversation-python-projection-20261212/phase-first.txt": "def0d79649a827000dfcc1ed492bb2595ae73b8ef7b0f84db0efc4e8db29ec9b",
+    "docs/evidence/serve-conversation-python-projection-20261212/verify.py": "1304222b0e62001e2d090f6160b0a3cd41f2363e0d283c73fc32572e84239c42"
+  }
+}
