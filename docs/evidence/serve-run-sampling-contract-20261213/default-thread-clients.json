@@ -1,0 +1,32 @@
+[
+  {
+    "sdk": "2.8.1",
+    "body": "{}",
+    "content_type": "application/json"
+  },
+  {
+    "sdk": "2.33.0",
+    "body": "{}",
+    "content_type": "application/json"
+  },
+  {
+    "sdk": "3.42.1",
+    "body": "{}",
+    "content_type": "application/json"
+  },
+  {
+    "sdk": "3.55.1",
+    "body": "{}",
+    "content_type": "application/json"
+  },
+  {
+    "sdk": "6.34.0",
+    "body": "{}",
+    "content_type": "application/json"
+  },
+  {
+    "sdk": "7.47.0",
+    "body": "{}",
+    "content_type": "application/json"
+  }
+]

@@ -1816,6 +1816,17 @@
         "cases": 12,
         "state": "verified_existing_implementation_regression_added",
         "evidence": "evidence/serve-message-field-contract-20261213/README.md"
+      },
+      "assistant_run_sampling_20261213": {
+        "state": "qualified_source_pending_grouped_issue",
+        "run_entries": 2,
+        "request_cases": 34,
+        "thread_body_cases": 12,
+        "old_failures": 2,
+        "native_contracts_passed": 10,
+        "legacy_repair": true,
+        "real_model_starts": 0,
+        "evidence": "evidence/serve-run-sampling-contract-20261213/README.md"
       }
     },
     {
@@ -13803,6 +13814,14 @@
       "citations_provider_delivery_20261213": {
         "revision": 772,
         "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      },
+      "assistant_run_sampling_20261213": {
+        "state": "sdk_replay_qualified",
+        "python": "3.55.1",
+        "node": "7.47.0",
+        "requests_per_sdk": 13,
+        "older_default_thread_clients_checked": 4,
+        "evidence": "evidence/serve-run-sampling-contract-20261213/README.md"
       }
     },
     {
@@ -22425,7 +22444,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev772 已登记。下一组 L1 限定为两个运行创建入口的 temperature 与 top_p 默认值和显式 null。私有账号、媒体后端、设备维护与听感分别等待对应条件。24 小时长稳由用户运行。35B-A3B 暂缓。",
+  "next": "rev772 已登记。两项 Assistants 输入写入修复进入阶段发行队列。下一组限定已有线程追加和创建线程并运行的批量消息原子性。私有账号、媒体后端、设备维护与听感按各自条件推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",

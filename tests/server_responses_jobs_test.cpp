@@ -21,6 +21,7 @@
 #include <thread>
 
 #include "q4t/server/agent_registration.h"
+#include "q4t/server/assistant_registry.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chatkit.h"
 #include "../src/server/object_protocol.h"
@@ -1537,6 +1538,406 @@ Q4T_TEST(chatkit_http_rejects_malformed_requests_before_thread_mutation) {
   Set(&update, "extension", Parse("true"));
   Q4T_CHECK(f.Send(update, f.secret).starts_with("HTTP/1.1 200") &&
             read().value.GetString("title") == "new title");
+  return true;
+}
+
+namespace {
+struct RunHttpReply {
+  int status;
+  Json body;
+};
+
+RunHttpReply AssistantRunHttp(Fixture& f, ObjectStore& store,
+                              ResponsesJobs& jobs, const char* method,
+                              const std::string& path,
+                              const std::string& body = {}) {
+  const auto wire = Exchange([&](int fd) {
+    const auto client = f.Identity();
+    ClientLease permit;
+    if (!permit.Acquire(f.clients, client, ClientLane::kData))
+      throw std::runtime_error("Run fixture admission");
+    auto* http = detail::HttpResponseContext::Current(fd);
+    http->SetClient(client, &permit);
+    ScopeExit reset([&] { http->SetClient(client, nullptr); });
+    ServeAssistantRun(fd, store, &jobs, method, path, body, Access(), Config(),
+                      false);
+  });
+  const auto split = wire.find("\r\n\r\n");
+  if (split == wire.npos || !wire.starts_with("HTTP/1.1 "))
+    throw std::runtime_error("Missing Run HTTP response");
+  return {std::stoi(wire.substr(9, 3)), Parse(wire.substr(split + 4))};
+}
+
+void RecordRunSampling(const char* file, const Json& value) {
+  if (const char* dir = std::getenv("Q4T_TEST_OUTPUT_DIR")) {
+    std::ofstream out(std::filesystem::path(dir) / file, std::ios::app);
+    if (!(out << OutputJson(value) << '\n'))
+      throw std::runtime_error("Could not write Run sampling fixture");
+  }
+}
+}  // namespace
+
+Q4T_TEST(assistant_create_thread_distinguishes_an_absent_body_from_json_null) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  struct Case {
+    const char* body;
+    const char* error_field;
+  };
+  const Case cases[] = {{"", nullptr},
+                        {"{}", nullptr},
+                        {R"({"metadata":null})", nullptr},
+                        {"null", "body"},
+                        {"  null\n", "body"},
+                        {"[]", "body"},
+                        {"false", "body"},
+                        {"42", "body"},
+                        {R"("")", "body"},
+                        {"  ", "body"},
+                        {"{", "body"},
+                        {R"({"messages":{}})", "messages"}};
+  ObjectRequest list;
+  list.kind = ObjectKind::kThread;
+  list.operation = ObjectOperation::kList;
+  list.scope = Access().scope;
+  bool valid = true;
+  for (const auto& row : cases) {
+    const auto before = objects.Execute(list, Access().deadline);
+    Q4T_CHECK(Ok(before));
+    const auto result = HandleAssistantThreads(objects, "POST", "/v1/threads",
+                                               row.body, Access(), false);
+    const auto after = objects.Execute(list, Access().deadline);
+    Q4T_CHECK(Ok(after));
+    const auto count = before.value.GetArray("data")->array.size();
+    const auto saved = after.value.GetArray("data")->array.size();
+    RecordRunSampling(
+        "thread-bodies.jsonl",
+        object_detail::Object(
+            {{"raw", object_detail::String(row.body)},
+             {"status", object_detail::Number(result.http_status)},
+             {"reply", result.value},
+             {"before", object_detail::Number(count)},
+             {"after", object_detail::Number(saved)}}));
+    if (row.error_field) {
+      valid &= result.http_status == 400 && saved == count &&
+               result.value.GetString("param") == row.error_field;
+    } else {
+      valid &= result.http_status == 200 && saved == count + 1 &&
+               result.value.GetString("object") == "thread";
+    }
+  }
+  Q4T_CHECK(valid);
+  return true;
+}
+
+Q4T_TEST(assistant_run_sampling_http_matches_the_admitted_generation_plan) {
+  using object_detail::Number;
+  using object_detail::Object;
+  using object_detail::String;
+  constexpr auto custom = R"({"temperature":0.625,"top_p":0.875})";
+  struct Case {
+    const char* name;
+    const char* assistant;
+    const char* request;
+    double temperature;
+    double top_p;
+    const char* invalid = nullptr;
+  };
+  const Case cases[] = {
+      {"default", "{}", "{}", 1, 1},
+      {"null_default", R"({"temperature":null,"top_p":null})",
+       R"({"temperature":null,"top_p":null})", 1, 1},
+      {"inherit", custom, "{}", 0.625, 0.875},
+      {"inherit_null", custom, R"({"temperature":null,"top_p":null})", 0.625,
+       0.875},
+      {"override_temperature", custom, R"({"temperature":0,"top_p":null})", 0,
+       0.875},
+      {"override_top_p", custom, R"({"top_p":0})", 0.625, 0},
+      {"inherit_zero", R"({"temperature":0,"top_p":0})", "{}", 0, 0},
+      {"maxima", custom, R"({"temperature":2,"top_p":1})", 2, 1},
+      {"rounded_inside", custom,
+       R"({"temperature":1.99999999999999999999,"top_p":0.99999999999999999999})",
+       2, 1},
+      {"temperature_string", custom, R"({"temperature":"0"})", 0, 0,
+       "temperature"},
+      {"top_p_boolean", custom, R"({"top_p":false})", 0, 0, "top_p"},
+      {"temperature_negative", custom, R"({"temperature":-0.1})", 0, 0,
+       "temperature"},
+      {"top_p_negative", custom, R"({"top_p":-0.1})", 0, 0, "top_p"},
+      {"temperature_above", custom, R"({"temperature":2.1})", 0, 0,
+       "temperature"},
+      {"top_p_above", custom, R"({"top_p":1.1})", 0, 0, "top_p"},
+      {"temperature_rounded_outside", custom,
+       R"({"temperature":2.00000000000000000001})", 0, 0, "temperature"},
+      {"top_p_rounded_outside", custom, R"({"top_p":1.00000000000000000001})",
+       0, 0, "top_p"},
+  };
+  const auto seed = Parse(R"({"messages":[{"role":"user","content":"test"}]})");
+  for (const bool combined : {false, true}) {
+    for (const auto& row : cases) {
+      Fixture f;
+      ObjectStore objects(f.options);
+      std::atomic<int> calls{0};
+      std::atomic<double> temperature{-1}, top_p{-1};
+      ResponsesJobs jobs(objects, {}, [&](auto& job) {
+        const auto& sampling = job.run->Generation().chat.sampling;
+        temperature = sampling.temperature;
+        top_p = sampling.top_p;
+        ++calls;
+        Complete(job);
+      });
+      auto defaults = Parse(row.assistant);
+      Set(&defaults, "model", String("cpu"));
+      const auto assistant = HandleAssistantRegistry(
+          objects, "POST", "/v1/assistants", OutputJson(defaults), Config(),
+          Access(), false);
+      Q4T_CHECK(Ok(assistant));
+      auto request = Parse(row.request);
+      Set(&request, "assistant_id", *assistant.value.Find("id"));
+      std::string path = "/v1/threads/runs";
+      if (combined) {
+        Set(&request, "thread", seed);
+      } else {
+        const auto thread = HandleAssistantThreads(
+            objects, "POST", "/v1/threads", OutputJson(seed), Access(), false);
+        Q4T_CHECK(Ok(thread));
+        path = "/v1/threads/" + thread.value.GetString("id") + "/runs";
+      }
+      const auto [status, result] =
+          AssistantRunHttp(f, objects, jobs, "POST", path, OutputJson(request));
+      auto observation =
+          Object({{"case", String(row.name)},
+                  {"entry", String(combined ? "combined" : "existing")},
+                  {"path", String(path)},
+                  {"assistant", defaults},
+                  {"request", request},
+                  {"status", Number(status)},
+                  {"result", result}});
+      if (row.invalid) {
+        Q4T_CHECK(status == 400);
+        const auto* error = result.Find("error");
+        Q4T_CHECK(error && error->GetString("param") == row.invalid);
+        ObjectRequest threads;
+        threads.operation = ObjectOperation::kList;
+        threads.kind = ObjectKind::kThread;
+        threads.scope = Access().scope;
+        auto page = objects.Execute(threads, Access().deadline);
+        Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() ==
+                                  (combined ? 0u : 1u));
+        if (!combined) {
+          const auto listed = AssistantRunHttp(f, objects, jobs, "GET", path);
+          Q4T_CHECK(listed.status == 200 &&
+                    listed.body.GetArray("data")->array.empty());
+        }
+        Q4T_CHECK(calls == 0 && jobs.Health().owned == 0);
+      } else {
+        Q4T_CHECK(status == 200);
+        Q4T_CHECK(result.GetString("status") == "queued");
+        Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+        Q4T_CHECK(calls == 1 && temperature == row.temperature &&
+                  top_p == row.top_p);
+        const auto target = "/v1/threads/" + result.GetString("thread_id") +
+                            "/runs/" + result.GetString("id");
+        const auto [read_status, finished] =
+            AssistantRunHttp(f, objects, jobs, "GET", target);
+        Q4T_CHECK(read_status == 200 &&
+                  finished.GetString("status") == "completed");
+        for (const auto& [key, expected] :
+             {std::pair{"temperature", row.temperature},
+              {"top_p", row.top_p}}) {
+          Q4T_CHECK(result.GetNumber(key, -1) == expected &&
+                    finished.GetNumber(key, -1) == expected);
+          const auto* explicit_value = request.Find(key);
+          if (explicit_value && explicit_value->IsNumber()) {
+            Q4T_CHECK(OutputJson(*finished.Find(key)) ==
+                      OutputJson(*explicit_value));
+          }
+        }
+        Set(&observation, "read", finished);
+        Set(&observation, "worker_temperature",
+            Parse(std::format("{}", temperature.load())));
+        Set(&observation, "worker_top_p",
+            Parse(std::format("{}", top_p.load())));
+      }
+      Set(&observation, "calls", Number(calls.load()));
+      RecordRunSampling("run-sampling.jsonl", observation);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(assistant_sampling_rejects_out_of_range_defaults_before_saving) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const std::string collection = "/v1/assistants";
+  const auto call = [&](const char* method, const std::string& path,
+                        const std::string& body) {
+    return HandleAssistantRegistry(objects, method, path, body, Config(),
+                                   Access(), false);
+  };
+  auto good = call("POST", collection, R"({"model":"cpu","top_p":0.25})");
+  Q4T_CHECK(Ok(good));
+  const auto path = collection + "/" + good.value.GetString("id");
+  bool all_rejected = true;
+  for (const auto& [key, decimal] :
+       {std::pair{"temperature", "2.00000000000000000001"},
+        {"top_p", "1.00000000000000000001"}}) {
+    auto input = Parse("{}");
+    Set(&input, key, Parse(decimal));
+    const auto update = call("POST", path, OutputJson(input));
+    Set(&input, "model", object_detail::String("cpu"));
+    const auto create = call("POST", collection, OutputJson(input));
+    RecordRunSampling(
+        "assistant-writes.jsonl",
+        object_detail::Object(
+            {{"field", object_detail::String(key)},
+             {"request", input},
+             {"create_status", object_detail::Number(create.http_status)},
+             {"create", create.value},
+             {"update_status", object_detail::Number(update.http_status)},
+             {"update", update.value}}));
+    if (update.http_status != 400 || create.http_status != 400)
+      std::fprintf(stderr, "%s update %d, create %d\n", key, update.http_status,
+                   create.http_status);
+    all_rejected &= update.http_status == 400 && create.http_status == 400 &&
+                    update.value.GetString("param") == key &&
+                    create.value.GetString("param") == key;
+  }
+  Q4T_CHECK(all_rejected);
+  auto saved = call("GET", path, "");
+  auto list = call("GET", collection, "");
+  Q4T_CHECK(Ok(saved) && OutputJson(saved.value) == OutputJson(good.value));
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  return true;
+}
+
+Q4T_TEST(assistant_old_sampling_default_allows_override_and_in_place_repair) {
+  constexpr auto outside = "1.00000000000000000001";
+  Fixture f;
+  std::string id;
+  {
+    ObjectStore store(f.options);
+    auto created = HandleAssistantRegistry(store, "POST", "/v1/assistants",
+                                           R"({"model":"cpu"})", Config(),
+                                           Access(), false);
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    ObjectRequest old;
+    old.kind = ObjectKind::kAssistant;
+    old.scope = Access().scope;
+    old.id = id;
+    auto record = store.Execute(old, Access().deadline);
+    Q4T_CHECK(Ok(record));
+    old.operation = ObjectOperation::kPut;
+    old.data = *record.value.Find("data");
+    old.expected_revision = record.value.GetInt("revision");
+    old.expires_at = record.value.GetInt("expires_at");
+    Set(Field(&old.data, "assistant"), "top_p", Parse(outside));
+    Q4T_CHECK(Ok(store.Execute(old, Access().deadline)));
+  }
+  ObjectStore reopened(f.options);
+  std::atomic<double> observed{-1};
+  std::atomic<int> calls{0};
+  ResponsesJobs jobs(reopened, {}, [&](auto& job) {
+    observed = job.run->Generation().chat.sampling.top_p;
+    ++calls;
+    Complete(job);
+  });
+  const auto path = "/v1/assistants/" + id;
+  const auto get = HandleAssistantRegistry(reopened, "GET", path, "", Config(),
+                                           Access(), false);
+  Q4T_CHECK(Ok(get) && OutputJson(*get.value.Find("top_p")) == outside);
+  auto request =
+      Parse(R"({"thread":{"messages":[{"role":"user","content":"test"}]}})");
+  Set(&request, "assistant_id", object_detail::String(id));
+  const auto run = [&](const Json& input) {
+    return AssistantRunHttp(f, reopened, jobs, "POST", "/v1/threads/runs",
+                            OutputJson(input));
+  };
+  const auto rejected = run(request);
+  Q4T_CHECK(rejected.status == 400 && rejected.body.Find("error") &&
+            rejected.body.Find("error")->GetString("param") == "top_p" &&
+            calls == 0);
+  auto override = request;
+  Set(&override, "top_p", Parse("0"));
+  Q4T_CHECK(run(override).status == 200);
+  Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }) && calls == 1 &&
+            observed == 0);
+  const auto repaired = HandleAssistantRegistry(
+      reopened, "POST", path, R"({"top_p":0.75})", Config(), Access(), false);
+  Q4T_CHECK(Ok(repaired) && repaired.value.GetString("id") == id);
+  Q4T_CHECK(run(request).status == 200);
+  Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }) && calls == 2 &&
+            observed == 0.75);
+  return true;
+}
+
+Q4T_TEST(assistant_tool_output_keeps_run_sampling_after_an_assistant_edit) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const auto created = HandleAssistantRegistry(
+      store, "POST", "/v1/assistants",
+      R"({"model":"cpu","temperature":0,"top_p":0.75,"tools":[{"type":"function","function":{"name":"project_record","parameters":{"type":"object","properties":{}}}}]})",
+      Config(), Access(), false);
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  std::atomic<int> legs{0};
+  std::atomic<bool> sampling_matches{true};
+  ResponsesJobs jobs(store, {}, [&](auto& job) {
+    const auto& sampling = job.run->Generation().chat.sampling;
+    if (sampling.temperature != 0 || sampling.top_p != 0.75)
+      sampling_matches = false;
+    if (++legs == 1) {
+      ResponseDelta call;
+      call.kind = ResponseDelta::Kind::kTool;
+      call.call = {0, "call_sampling", "project_record", "{}"};
+      std::string wire;
+      if (!job.run->Append(call, {}, &wire) ||
+          !job.run->Finish(false, 1, {5, 0, 2, 0}, std::time(nullptr), &wire)
+               .ok())
+        throw std::runtime_error("Run fixture tool call");
+    } else {
+      Complete(job);
+    }
+  });
+  auto request =
+      Parse(R"({"thread":{"messages":[{"role":"user","content":"test"}]}})");
+  Set(&request, "assistant_id", object_detail::String(id));
+  const auto queued = AssistantRunHttp(f, store, jobs, "POST", "/v1/threads/runs",
+                                 OutputJson(request));
+  Q4T_CHECK(queued.status == 200 &&
+            Wait([&] { return jobs.Health().owned == 0; }));
+  const auto path = "/v1/threads/" + queued.body.GetString("thread_id") +
+                    "/runs/" + queued.body.GetString("id");
+  const auto required = AssistantRunHttp(f, store, jobs, "GET", path);
+  Q4T_CHECK(required.status == 200 &&
+            required.body.GetString("status") == "requires_action");
+  const auto changed = HandleAssistantRegistry(
+      store, "POST", "/v1/assistants/" + id, R"({"temperature":2,"top_p":0})",
+      Config(), Access(), false);
+  Q4T_CHECK(Ok(changed) && changed.value.GetNumber("temperature", -1) == 2 &&
+            changed.value.GetNumber("top_p", -1) == 0);
+  const auto resumed = AssistantRunHttp(
+      f, store, jobs, "POST", path + "/submit_tool_outputs",
+      R"({"tool_outputs":[{"tool_call_id":"call_sampling","output":"772"}]})");
+  Q4T_CHECK(resumed.status == 200 &&
+            Wait([&] { return jobs.Health().owned == 0; }));
+  const auto final = AssistantRunHttp(f, store, jobs, "GET", path);
+  Q4T_CHECK(final.status == 200 &&
+            final.body.GetString("status") == "completed");
+  for (const auto* row :
+       {&queued.body, &required.body, &resumed.body, &final.body}) {
+    Q4T_CHECK(row->GetString("id") == queued.body.GetString("id") &&
+              row->GetNumber("temperature", -1) == 0 &&
+              row->GetNumber("top_p", -1) == 0.75);
+  }
+  Q4T_CHECK(legs == 2 && sampling_matches);
+  RecordRunSampling("tool-sampling.jsonl",
+                    object_detail::Object({{"queued", queued.body},
+                                           {"action", required.body},
+                                           {"assistant_edit", changed.value},
+                                           {"submitted", resumed.body},
+                                           {"read", final.body}}));
   return true;
 }
 

@@ -1,0 +1,32 @@
+  CHECK failed: valid (line 1629)
+[FAIL] assistant_create_thread_distinguishes_an_absent_body_from_json_null
+[q4t][http] trace_id=req-b80e01b929c4af9372233b4d656a8ede status=400 error=invalid_request
+[q4t][http] trace_id=req-3b9f3dc1ec11d9f4df05d08dda3548e9 status=400 error=invalid_request
+[q4t][http] trace_id=req-5e6b1d1e96d8fab47e5aec8129ea8415 status=400 error=invalid_request
+[q4t][http] trace_id=req-a5ccd14a2774b2f8b132d02e1d4ecc2f status=400 error=invalid_request
+[q4t][http] trace_id=req-5594e75677ce5eea056cc2e9efc21f21 status=400 error=invalid_request
+[q4t][http] trace_id=req-e4bebd52dd00e094bdee6e004c9f8c00 status=400 error=invalid_request
+[q4t][http] trace_id=req-eec40ea2eb741ab5cd9747bc6856f9aa status=400 error=invalid_request
+[q4t][http] trace_id=req-e6ff81d44f172110d73bf2ea20149e50 status=400 error=invalid_request
+[q4t][http] trace_id=req-e603757dc47468c9117691a1a1125d69 status=400 error=invalid_request
+[q4t][http] trace_id=req-e6f102fbd5a5c9bf0c4e7c18410680f0 status=400 error=invalid_request
+[q4t][http] trace_id=req-5e7d97a47ae09319059008411fc439b9 status=400 error=invalid_request
+[q4t][http] trace_id=req-b2d166f5dec027c5bfaea4c12f64954d status=400 error=invalid_request
+[q4t][http] trace_id=req-6200cb80dde1509d29832968d5125c2f status=400 error=invalid_request
+[q4t][http] trace_id=req-a694b9101f612201198902d17a66eecb status=400 error=invalid_request
+[q4t][http] trace_id=req-32504d5a2de33d3b84fed9588f464dd7 status=400 error=invalid_request
+[q4t][http] trace_id=req-34d0d82468ffdaf16c862aee6137d825 status=400 error=invalid_request
+[PASS] assistant_run_sampling_http_matches_the_admitted_generation_plan
+temperature update 200, create 200
+top_p update 200, create 200
+  CHECK failed: all_rejected (line 1806)
+[FAIL] assistant_sampling_rejects_out_of_range_defaults_before_saving
+[q4t][http] trace_id=req-edb860fd7c83f0bf7e02e1631a817068 status=400 error=invalid_request
+[PASS] assistant_old_sampling_default_allows_override_and_in_place_repair
+[PASS] assistant_tool_output_keeps_run_sampling_after_an_assistant_edit
+[PASS] sampling_standard_defaults_and_null
+[PASS] sampling_invalid_fields_have_specific_paths
+[PASS] sampling_nucleus_zero_and_tiny_temperature
+[PASS] assistant_run_settings_restore_history_and_normalize_overrides
+[PASS] assistant_run_queues_thread_atomically_and_projects_real_tool_state
+10 tests, 8 passed, 2 failed, 0 skipped

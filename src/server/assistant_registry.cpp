@@ -9,6 +9,7 @@
 #include "q4t/server/files.h"
 #include "q4t/server/model_catalog.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/sampling.h"
 #include "q4t/server/vector_stores.h"
 
 namespace q4t::server {
@@ -148,6 +149,10 @@ ObjectReply HandleAssistantRegistry(
     auto valid = ValidateAssistant(
         input, collection ? AssistantShape::kCreate : AssistantShape::kUpdate,
         &error);
+    if (!valid) return Invalid(valid.message(), error.param);
+    // Validate supplied defaults with the same decimal bounds as Run admission.
+    SamplingOptions sampling;
+    valid = ParseSamplingOptions(input, &sampling, &error.param);
     if (!valid) return Invalid(valid.message(), error.param);
   }
   const auto execute = [&] {

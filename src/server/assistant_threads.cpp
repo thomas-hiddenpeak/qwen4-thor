@@ -216,7 +216,8 @@ ObjectReply HandleAssistantThreads(ObjectStore& objects,
     } else {
       auto parsed = io::ParseJson(body, &input, true, kSchemaJsonLimits);
       if (!parsed) return Invalid(parsed.message(), "body");
-      if (creating && input.IsNull()) input = Object();
+      if (creating && !input.IsObject())
+        return Invalid("Expected a thread object", "body");
     }
     const auto shape =
         creating                        ? AssistantShape::kThreadCreate
