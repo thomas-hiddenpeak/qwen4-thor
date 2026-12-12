@@ -1,0 +1,13 @@
+{
+  "commit": "eafe53ecd4e2606ab3c6267290c89c62a5378a61",
+  "protocol": "b929ac5e0e81e487311ad82554b43e472af0c99e541fefb63b3528aa37e03565",
+  "native_inputs": 1148,
+  "manifest_sha256": "51c4e796970d6310b4ba385c12709818f35a2c18cf726da7ca00c7b9d7ee9b8d",
+  "engine_sha256": "00e7b8704eb2ff855398898723228491bb5ab8c78eddcfd1e8da98b008879033",
+  "lease_window": {
+    "acquired": "2026-12-12T12:06:26.305453+00:00",
+    "released": "2026-12-12T12:08:09.312165+00:00",
+    "seconds": 103.007,
+    "events_sha256": "24d301ec31f3ae06f1a87344444010e244632c83c300c4fabd25210056df3551"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "level": 1,
+  "scope": "Verify the exact stopped publication, managed Node contracts, recovery permissions and operator handoff.",
+  "verify": "docs/evidence/serve-container-count-release-20261212/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-container-count-release-20261212/device.json": "fc351ab8ce6886da783e6fe399aae6c7519e7d039cb91f596d1a23f9a1045a9a",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-count-release-20261212/registration/lease.json": "9796942c50f8220eb14b800e05c7b10765b6659368a7bc8d5c3fc157f4a59765",
+    "docs/evidence/serve-container-count-release-20261212/registration/managed-lease.json": "527fec3b67a510f7995cc5d0efd86f154d897104c8e17c005adcd8f92e3fef7a",
+    "docs/evidence/serve-container-count-release-20261212/registration/managed.http.tar.gz": "444fe60384a4c61664d55ec0a6dd804b5966ee7ae44fa042a701da40a3057deb",
+    "docs/evidence/serve-container-count-release-20261212/registration/managed.json": "093719cc74267be36b4de7091d87b61cd2434c2dd9f7334f89b29e6021d7f91a",
+    "docs/evidence/serve-container-count-release-20261212/registration/migrations.json": "cfb81bd98f5dd72f1a6aeb5cfe095348b74459998e0d7b48cddef56bd4fc7c36",
+    "docs/evidence/serve-container-count-release-20261212/registration/packages.json": "30c43b8eb9456eeb5c9f32ba29fc653e550e407c1e491b33c8aee9d125b3f353",
+    "docs/evidence/serve-container-count-release-20261212/registration/parallel-source.json": "38aa7c48b09a65474dd78a454254dd78c926ec704f6be3677e6412b3100cba25",
+    "docs/evidence/serve-container-count-release-20261212/registration/verify.py": "31ace02ad398a4de9a62d48adc61ff57f60333450b95d6918b4fee6a270267ed",
+    "docs/evidence/serve-container-count-release-20261212/issued.json": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
+  }
+}

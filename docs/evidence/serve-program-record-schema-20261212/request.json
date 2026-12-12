@@ -1,0 +1,61 @@
+{
+  "model": "qwen3.8-flash-next",
+  "tools": [
+    {
+      "type": "programmatic_tool_calling"
+    },
+    {
+      "type": "code_interpreter",
+      "allowed_callers": [
+        "programmatic"
+      ],
+      "container": {
+        "type": "auto",
+        "file_ids": [
+          "file_87f75c616bc968a4e173bcaf0fb876f0"
+        ]
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "programmatic_tool_calling"
+  },
+  "temperature": 0,
+  "reasoning": {
+    "effort": "none"
+  },
+  "max_output_tokens": 550,
+  "max_tool_calls": 2,
+  "store": true,
+  "include": [
+    "code_interpreter_call.outputs"
+  ],
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "project_release",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "primary_prefix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "primary_prefix"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "stream": true,
+  "stream_options": {
+    "include_obfuscation": false
+  },
+  "input": "Use a single JavaScript program with exactly the following code. Then return its JSON result as your final answer.\nconst r=await tools.code_interpreter({code:\"import json\\np=json.load(open('/mnt/data/issued.json'))['publication']\\nprint(json.dumps(dict(revision=p['publication_revision'],primary_prefix=p['primary'][:12])))\"}); text(r.logs.trim());"
+}

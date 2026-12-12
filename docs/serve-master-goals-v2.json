@@ -15416,10 +15416,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 766,
-        "receipt": "evidence/serve-audio-shell-release-20261212/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "1a424b653a724d92c4754aec4e5fd6068b2d679b195a77d33f74c895938f8388",
+        "revision": 768,
+        "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "861cd0149ca922b1b2c179cc79f68c6bcd2676142f326a84fa4108f415b58211",
         "model_starts": 0,
         "executed": false
       },
@@ -18483,7 +18483,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev766_delivered_remaining_deliveries",
+      "state": "rev768_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18636,13 +18636,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 766,
+        "revision": 768,
         "state": "STOPPED",
-        "primary_manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
-        "fallback_manifest_sha256": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
-        "binary_sha256": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+        "primary_manifest_sha256": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+        "fallback_manifest_sha256": "bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8",
+        "binary_sha256": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-audio-shell-release-20261212/issued.json"
+        "evidence": "evidence/serve-container-count-release-20261212/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21260,6 +21260,15 @@
         "binary_sha256": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chat-uploads-release-20261212/issued.json"
+      },
+      "release_revision_766": {
+        "revision": 766,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+        "fallback_manifest_sha256": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+        "binary_sha256": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-audio-shell-release-20261212/issued.json"
       }
     },
     {
@@ -21469,27 +21478,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "41ee5307519a1ef32efaeb032a0ad75fe301cac53c689721a98feaaca0f4f5ef",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "cea5783cf63fced50477167132d8a5fee4b19bb78b6c596a75eeda5771d961de",
-        "checked_at": "2026-12-12T04:51:02.483112+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "a50cd049694a3b2d23860b416c88a4edf70d056df104ed2be309b9728245359d",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "0075a382380d803fa514128413c860a308415d3b90fd1ca6361bc9c60f6f042e",
+        "checked_at": "2026-12-12T10:32:27.957775+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 766,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/audio-shell-operator/source",
+        "revision": 768,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-shell-release-20261212/paired/primary/bundle",
-          "manifest_sha256": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/paired/primary/bundle",
+          "manifest_sha256": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a"
         },
-        "source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
-        "handoff_sha256": "51baa25c0121da6eecfedeef882011ec7e6db9d711c463ede266615ee8dcba31",
+        "source_commit": "71022c3b992cdd046fb93ad20d75678769d42023",
+        "handoff_sha256": "d51d35f4ad42e21c980b95eb2b1659fe2a649a914528d572007cfbb37ef320ea",
         "source_files": 757,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 30507966464
+          "observed_free_bytes": 20577431552
         }
       },
       "video_affine_detail_20261117": {
@@ -21898,9 +21907,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 766,
-        "receipt": "evidence/serve-audio-shell-release-20261212/issued.json",
-        "plan_sha256": "41ee5307519a1ef32efaeb032a0ad75fe301cac53c689721a98feaaca0f4f5ef",
+        "revision": 768,
+        "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+        "plan_sha256": "a50cd049694a3b2d23860b416c88a4edf70d056df104ed2be309b9728245359d",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -21908,7 +21917,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 30507966464
+          "observed_free_bytes": 20577431552
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -22238,7 +22247,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev766 已登记。一个受控 shell 端点已通过 L1/L2，下一次阶段综合发行交付。部署问题按实际风险并行修复；供应商账号、真实媒体后端、维护窗口与用户长稳分别跟踪。",
+  "next": "rev768 已登记。程序化 Python、真实项目查询的严格 JSON 终态、六版客户端和两版 Node 的严格类型均已通过源码验收。按部署需要集中交付下一批预构建包；其余本地组合、受外部条件限制项和用户长稳继续跟踪。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29236,10 +29245,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 766,
-    "registration": "evidence/serve-audio-shell-release-20261212/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
-    "handoff": "evidence/serve-audio-shell-release-20261212/issued.json",
+    "registered_baseline": 768,
+    "registration": "evidence/serve-container-count-release-20261212/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/474",
+    "handoff": "evidence/serve-container-count-release-20261212/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29255,11 +29264,20 @@
       "evidence/serve-video-software-codecs-20261211/packages.json",
       "evidence/serve-chatkit-feedback-visibility-20261211/managed.json",
       "evidence/serve-chat-usage-contract-20261211/verify_actual_wire.py",
-      "evidence/serve-video-software-codecs-20261211/python-sdk.json"
+      "evidence/serve-video-software-codecs-20261211/python-sdk.json",
+      "evidence/serve-container-count-release-20261212/issued.json",
+      "evidence/serve-container-count-release-20261212/registration/parallel-source.json",
+      "evidence/serve-program-python-sdk-20261212/matrix.json",
+      "evidence/serve-program-record-schema-20261212/change-validation.json"
     ],
-    "frozen_source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
-    "frozen_source_comparison": "evidence/serve-audio-shell-release-20261212/scope.json",
-    "next_integrated_release": "Only when a frozen deployment candidate changes installed runtime or payloads.",
+    "frozen_source_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+    "frozen_source_comparison": "evidence/serve-container-count-release-20261212/scope.json",
+    "next_integrated_release": {
+      "scope": "Programmatic Python plus the next frozen runtime group",
+      "when": "A deployment needs this capability or a scheduled integration window is selected.",
+      "estimate": "2–4 hours plus queued CI and device time",
+      "evidence": "evidence/serve-program-python-20261212/README.md"
+    },
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -29415,20 +29433,17 @@
       "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "bounded_next": {
-      "scope": "One integrated release of #468, #469 and the qualified container, Live and Evals credential corrections.",
+      "scope": "Next applicable grouped deployment of the qualified programmatic Python source. Preserve independent application, recovery and client backlog in the master plan.",
       "levels": [
-        "L1 verified SDK/public contracts",
-        "L2 targeted Thor and recovery complete for the candidate",
-        "L3 one phase CI, both build lineages, affected capacity and managed probes, then register"
+        "L1 complete: six default readers and four Python strict readers and two compiled Node clients on existing wire",
+        "L3 only at next actual runtime delivery",
+        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback"
       ],
       "depends_on": [
-        "Exact source freeze for CI and both packages",
-        "Both qualified packages, rollback and successful phase CI for publication"
+        "L1 reused the pinned SDKs and original device responses; no remaining device dependency",
+        "Frozen runtime candidate, affected evidence and a free device for the later L3"
       ],
-      "estimate": "2–4 hours after freeze plus CI queue and exclusive device availability",
-      "parallel": [
-        "Programmatic Code Interpreter caller contracts and resume design independent of registration"
-      ],
+      "estimate": "L1 already complete. Allow 2–4 hours after an applicable L3 scope freeze, plus queued CI and device time.",
       "retained_external": [
         "12 methods requiring generation or provenance backends",
         "real NVML-unavailable cold-start maintenance window",
@@ -29559,7 +29574,7 @@
       "phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601"
     },
     "controlled_shell_network": {
-      "state": "single_operator_endpoint_source_and_l2_accepted_pending_integrated_release",
+      "state": "released_operator_endpoint_actual_supplier_pending",
       "credential_history_evidence": "evidence/serve-shell-credential-privacy-20261212/change-validation.json",
       "levels": [
         "L1 policy contract",
@@ -29593,13 +29608,14 @@
       "registered_with_feature": false,
       "remaining": [
         "external configured provider",
-        "additional network policies and HTTP/credential forms",
-        "integrated delivery"
+        "additional network policies and HTTP/credential forms"
       ],
-      "minimal_layout_contracts": 3
+      "minimal_layout_contracts": 3,
+      "installed_publication": 768,
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
     "container_tool_credentials": {
-      "state": "source_qualified_device_registration_pending",
+      "state": "released",
       "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
       "targeted_native_contracts": 16,
       "real_api_requests": 15,
@@ -29609,17 +29625,18 @@
         "live",
         "evals"
       ],
-      "installed_publication": 766
+      "installed_publication": 768,
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
     "conditional_deployment_blockers": [
       {
-        "using": "domain secrets in container tools, reusable configuration or Eval sampling",
-        "until": "An integrated registration includes the qualified credential changes.",
-        "scope": "evidence/serve-container-tool-credentials-20261212/release-scope.json"
+        "condition": "Deployment requires programmatic Code Interpreter children using the issued package",
+        "until": "An applicable integrated release includes the already qualified programmatic source.",
+        "scope": "evidence/serve-program-python-20261212/README.md"
       }
     ],
     "programmatic_code_interpreter": {
-      "state": "source_and_targeted_business_qualified",
+      "state": "merged_and_qualified_for_next_grouped_release",
       "scope": "Automatic and named Python containers called by a sealed Responses program",
       "native_requests": 15,
       "native_process_starts": 2,
@@ -29641,7 +29658,85 @@
         "negative_cases_per_sdk": 4,
         "source_only_until_next_applicable_release": true,
         "receipt": "evidence/serve-program-python-sdk-20261212/node-types/node.json"
-      }
-    }
+      },
+      "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/472",
+      "schema_project_record": "evidence/serve-program-record-schema-20261212/README.md"
+    },
+    "completed_tool_release": {
+      "scope": "One integrated release of #468, #469 and the qualified container, Live and Evals credential corrections.",
+      "levels": [
+        "L1 verified SDK/public contracts",
+        "L2 targeted Thor and recovery complete for the candidate",
+        "L3 one phase CI, both build lineages, affected capacity and managed probes, then register"
+      ],
+      "depends_on": [
+        "Exact source freeze for CI and both packages",
+        "Both qualified packages, rollback and successful phase CI for publication"
+      ],
+      "estimate": "2–4 hours after freeze plus CI queue and exclusive device availability",
+      "parallel": [
+        "Programmatic Code Interpreter caller contracts and resume design independent of registration"
+      ],
+      "retained_external": [
+        "12 methods requiring generation or provenance backends",
+        "real NVML-unavailable cold-start maintenance window",
+        "physical GPU hard quota and resource-pressure combinations",
+        "external-account/client compatibility and subjective speech quality",
+        "user-run 24-hour stability"
+      ],
+      "state": "issued_stopped",
+      "installed_publication": 768,
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+      "initial_failed_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48956995666",
+      "final_phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48962708466"
+    },
+    "prior_runtime_source_qualification": {
+      "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
+      "frozen_source_commit": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+      "frozen_source_comparison": "evidence/serve-audio-shell-release-20261212/scope.json"
+    },
+    "resolved_conditional_tool_blockers": {
+      "publication": 768,
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+      "conditions": [
+        {
+          "using": "domain secrets in container tools, reusable configuration or Eval sampling",
+          "until": "An integrated registration includes the qualified credential changes.",
+          "scope": "evidence/serve-container-tool-credentials-20261212/release-scope.json"
+        }
+      ]
+    },
+    "local_application_backlog": {
+      "tasks": [
+        "A07",
+        "A11",
+        "A12",
+        "Q01"
+      ],
+      "case": "Project record lookup through programmatic Python with a schema-constrained final answer and same-ID readback.",
+      "scope": "Reuse already qualified Python execution, replay and SDK readers. Qualify only the additional combination.",
+      "effort": "1–2 hours for a client contract or half to one workday when actual generation or persistence is affected.",
+      "blocks_normal_deployment": false,
+      "blocks_programmatic_source": false,
+      "case_state": "qualified_on_main_source",
+      "receipt": "evidence/serve-program-record-schema-20261212/README.md",
+      "verified_source_commit": "eafe53ecd4e2606ab3c6267290c89c62a5378a61",
+      "model_starts": 1,
+      "requests": 5,
+      "frames": 43,
+      "seconds": 103.007,
+      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs."
+    },
+    "corrected_count_qualification": {
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+      "fixed_source_pr": 473,
+      "frozen_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
+      "installed_publication": 768,
+      "first_phase": "4238/4239",
+      "public_token_count": 411,
+      "private_token_count": 411,
+      "unconfigured_execution": 503
+    },
+    "next_integrated_release_policy": "Only when a frozen deployment candidate changes installed runtime or payloads."
   }
 }

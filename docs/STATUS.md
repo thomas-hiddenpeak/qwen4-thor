@@ -2,27 +2,29 @@
 
 ## 输入计数修复的双包资格
 
-输入计数回归修复已纳入主包和独立回退包。四个容量样本完成 4 次生成、31 个 HTTP 请求，测试租户上传的四份随机文件均由 Python 读回。复用主容量的同一次启动，携带与移除域凭据都计得 411 个 token，未授权 Shell 执行返回 503。两角色共拒绝 96 项篡改。 最终管理器提交将接受阶段 CI，受管服务可同时验证。 [证据](evidence/serve-container-count-release-20261212/README.md)
+输入计数回归修复已纳入主包和独立回退包。四个容量样本完成 4 次生成、31 个 HTTP 请求，测试租户上传的四份随机文件均由 Python 读回。复用主容量的同一次启动，携带与移除域凭据都计得 411 个 token，未授权 Shell 执行返回 503。两角色共拒绝 96 项篡改。 最终管理器提交、两份受管业务及设备登记已通过。 [证据](evidence/serve-container-count-release-20261212/README.md)
 
 ## 阶段 CI 检出输入计数回归
 
-原候选 4,239 项原生合同有一项失败，正式登记前已停下，设备仍为 rev766。计数现在只校验并渲染公开工具，生成仍执行租户与网络策略检查。两种 Shell 布局各通过 7 项 Thor 原生合同。 [回执](evidence/serve-container-count-fix-20261212/README.md)
+原候选 4,239 项原生合同有一项失败，该候选未登记，修复版已随 rev768 交付。计数现在只校验并渲染公开工具，生成仍执行租户与网络策略检查。两种 Shell 布局各通过 7 项 Thor 原生合同。 [回执](evidence/serve-container-count-fix-20261212/README.md)
 
-Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
+Thor 已登记 rev768。主、回退两包均已交付工具与持久历史的凭据隔离、受控 HTTPS 工具读取以及 Code Interpreter 和 Evals 的授权修复。登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-container-count-release-20261212/issued.json) · [双包容量与受管业务](evidence/serve-container-count-release-20261212/README.md)
 
 ## 当前源码进展
+
+主线候选已完成程序化 Python 与严格 JSON Schema 的组合短验。工具读出真实项目发行记录的版本号及主包摘要前缀，程序结果、最终 JSON、按原 ID 读回的资源及 43 帧回放均一致。1 次模型启动、5 个请求。 [L2 业务证据](evidence/serve-program-record-schema-20261212/README.md)
 
 两版 Node 的程序化 Responses 已增加严格 TypeScript 验证。6.34.0 的源码客户端可显式导入程序响应和事件类型，7.47.0 保留 SDK 原类型。两者均从同一实机原始回包读取父调用、Python 子调用和 36 帧。 [L1 回执](evidence/serve-program-python-sdk-20261212/node-types/node.json)
 
 程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)
 
-程序化 Code Interpreter 已通过主线候选的独立 L2 验收。自动和显式容器支持真实 Python 执行，按同一程序前缀续跑只提交一次文件变更；另一进程读回原响应，并在后台工作进程运行期间成功取消。两次启动共 15 个请求。 [实机与两个 SDK](evidence/serve-program-python-20261212/README.md)
+程序化 Code Interpreter 已合入主线并通过独立 L2 验收。自动和显式容器支持真实 Python 执行，按同一程序前缀续跑只提交一次文件变更；另一进程读回原响应，并在后台工作进程运行期间成功取消。两次启动共 15 个请求。 [实机与两个 SDK](evidence/serve-program-python-20261212/README.md)
 
-三组合并的工具隐私与受控联网变更已冻结。两条独立谱系均在 Thor 的主、轻容量读到真实租户文件，4 次生成覆盖 28 个请求，96 项恢复凭据反例被拒绝。阶段 CI 使用含最终四份容量回执的管理器提交，设备登记仍为 rev766。 [综合发行资格](evidence/serve-container-credential-release-20261212/README.md)
+三组合并的工具隐私与受控联网变更已冻结。两条独立谱系均在 Thor 的主、轻容量读到真实租户文件，4 次生成覆盖 28 个请求，96 项恢复凭据反例被拒绝。该候选在首轮阶段 CI 检出输入计数回归，原受管结果保留。纠正后的设备版本见上。 [综合发行资格](evidence/serve-container-credential-release-20261212/README.md)
 
-Code Interpreter 自动容器的域凭据已在 Responses、Live 和 Evals 的公开声明、恢复与采样中隔离。Thor 的 16 项定向合同通过；一次模型启动处理 15 个公开请求，Python、受控 HTTPS 端点和 Evals 均返回真实项目回执。设备仍登记 rev766。需要向工具传域凭据的部署应使用通过综合发行的新包。 [业务、边界和 SDK 结果](evidence/serve-container-tool-credentials-20261212/README.md)
+Code Interpreter 自动容器的域凭据已在 Responses、Live 和 Evals 的公开声明、恢复与采样中隔离。Thor 的 16 项定向合同通过；一次模型启动处理 15 个公开请求，Python、受控 HTTPS 端点和 Evals 均返回真实项目回执。两份 rev768 包已包含并实测该修复。 [业务、边界和 SDK 结果](evidence/serve-container-tool-credentials-20261212/README.md)
 
-托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。设备当前登记 rev766，受控读取随下次综合发行交付。 [业务、源码与失败记录](evidence/serve-shell-resource-20261212/README.md)
+托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。受控读取随 rev768 交付。 [业务、源码与失败记录](evidence/serve-shell-resource-20261212/README.md)
 
 托管 shell 的域凭据已从可复用提示、工具发现历史、公开 Responses 及事件回放中隔离。Thor 的 7 项定向合同通过，独立核对旧提示、工具项及会话三份实际磁盘记录。旧版本按原 ID 读回，下一次成功版本写入清理旧提示内的凭据。本段为联网接入前的凭据基线。 [证据](evidence/serve-shell-credential-privacy-20261212/README.md)
 
@@ -2911,13 +2913,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev766**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev766 发行回执](evidence/serve-audio-shell-release-20261212/issued.json)
+本机登记的发行版本为 **rev768**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev768 发行回执](evidence/serve-container-count-release-20261212/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4` |
-| 回退服务包清单 | `083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4` |
-| 默认引擎 | `0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83` |
+| 主服务包清单 | `bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a` |
+| 回退服务包清单 | `bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8` |
+| 默认引擎 | `3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
