@@ -1,0 +1,17 @@
+{
+  "level": 1,
+  "scope": "Strict TypeScript reader for programmatic Responses and Code Interpreter children, using both pinned Node SDKs and original Thor JSON/SSE.",
+  "verify": "docs/evidence/serve-program-python-sdk-20261212/node-types/verify.py",
+  "inputs": {
+    "tools/serve_responses/stream_client.d.mts": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+    "docs/evidence/serve-program-python-20261212/execution-wire.json.gz": "7fc59b5ab5fa8bf1a1a359e2a06855f639d13618fbebb9ddb7d572c106fd3824",
+    "docs/evidence/serve-node-compaction-type-20261212/node.json": "978b3dc2cd18335f1d1ac2bd10659e7ef92c362417ae72ad177f8ace674c3516"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/consumer.mts": "c2855a27754e2bfeb89c5bbd79c40c566e1f269f532496c12c9bc62ba6149697",
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/controls.mts": "be0f5b6b04252a3bfe18f168131ee55529e4d221b67dc11ad305294426ba8cdd",
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/replay.mjs": "93b1d2f7749ebcdba1128d5854a0a71de90d3027211e227e91ff260d86cc1884",
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/node.json": "050dd362ea9d18d0ff0c6e0ef124a4bcf77af8997ef0ef15b8237ba62b0ba336",
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/verify.py": "f722275d39588c0c28e69bd17a0ec5094dd623a54282549159952d622e702e67"
+  }
+}

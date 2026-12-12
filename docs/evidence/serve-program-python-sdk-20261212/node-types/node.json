@@ -1,0 +1,74 @@
+{
+  "compiler": "Version 5.9.3",
+  "compiler_sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419",
+  "declaration_sha256": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+  "wire_sha256": "7fc59b5ab5fa8bf1a1a359e2a06855f639d13618fbebb9ddb7d572c106fd3824",
+  "sdks": {
+    "node-6.34.0": {
+      "sdk_types_sha256": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187",
+      "native_compiled": false,
+      "compatible_compiled": true,
+      "rejected_controls": 4,
+      "observed": {
+        "stored": {
+          "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+          "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa",
+          "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+          "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+          "answer": "project-bb97065cf1689151ae"
+        },
+        "frames": 36,
+        "programItems": [
+          {
+            "type": "program",
+            "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa"
+          },
+          {
+            "type": "program_output",
+            "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa"
+          }
+        ],
+        "terminal": {
+          "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+          "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa",
+          "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+          "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+          "answer": "project-bb97065cf1689151ae"
+        }
+      }
+    },
+    "node-7.47.0": {
+      "sdk_types_sha256": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b",
+      "native_compiled": true,
+      "compatible_compiled": true,
+      "rejected_controls": 4,
+      "observed": {
+        "stored": {
+          "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+          "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa",
+          "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+          "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+          "answer": "project-bb97065cf1689151ae"
+        },
+        "frames": 36,
+        "programItems": [
+          {
+            "type": "program",
+            "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa"
+          },
+          {
+            "type": "program_output",
+            "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa"
+          }
+        ],
+        "terminal": {
+          "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+          "parent": "call_prog_dbaa070a5d02384b87924e9e44f257fa",
+          "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+          "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+          "answer": "project-bb97065cf1689151ae"
+        }
+      }
+    }
+  }
+}
