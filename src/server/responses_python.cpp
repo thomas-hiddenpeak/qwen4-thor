@@ -2,6 +2,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/containers.h"
+#include "q4t/server/request_json.h"
 #include "q4t/server/input_contract.h"
 
 namespace q4t::server {
@@ -35,6 +36,26 @@ Status ValidatePythonTool(const io::Json& tool, ChatPlanError* error,
   }
   return valid;
 }
+bool ParsePythonCode(const std::string& arguments, std::string* code) {
+  Json args;
+  if (!io::ParseJson(arguments, &args, true, kSchemaJsonLimits) ||
+      !args.IsObject() || args.object.size() != 1)
+    return false;
+  const auto* value = args.Find("code");
+  if (!value || !value->IsString() || value->str.empty() ||
+      value->str.size() > (64 << 10))
+    return false;
+  *code = value->str;
+  return true;
+}
+
+std::string ProgramPythonContainerId(const Json& program,
+                                     const Json& declaration) {
+  const auto* container = declaration.Find("container");
+  if (container && container->IsString()) return container->str;
+  return "cntr_" + Digest(program.GetString("id") + "/python").substr(0, 32);
+}
+
 io::Json PythonToolFunction() {
   return Object(
       {{"type", String("function")},

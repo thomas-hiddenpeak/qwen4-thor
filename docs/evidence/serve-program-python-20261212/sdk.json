@@ -1,0 +1,19 @@
+{
+  "python": {
+    "version": "3.55.1",
+    "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+    "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+    "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+    "answer": "project-bb97065cf1689151ae",
+    "frames": 36,
+    "parsed_type": "ResponseCodeInterpreterToolCall"
+  },
+  "node": {
+    "version": "7.47.0",
+    "id": "resp_5b00d30c2cd9bd25ff847a0e6789663a",
+    "child": "ci_p_61bc107715c43250c3cef4ef38c26855a190268e7d6f2ea8b28ed72e",
+    "container": "cntr_4e83619c288fc54cc71d70cb2b8a1169",
+    "answer": "project-bb97065cf1689151ae",
+    "frames": 36
+  }
+}

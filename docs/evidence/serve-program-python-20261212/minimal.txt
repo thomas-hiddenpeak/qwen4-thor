@@ -1,0 +1,9 @@
+[PASS] responses_program_hosted_shell_replay_and_tenant_authority
+[PASS] responses_program_hosted_shell_cancel_fences_files_and_receipt
+[PASS] responses_program_python_receipt_rebinds_real_container_and_output
+[PASS] responses_program_python_budget_cancellation_and_atomic_writeback
+[PASS] responses_program_python_keeps_parallel_results_and_real_errors
+[PASS] responses_program_callers_are_exact_and_default_direct
+[PASS] responses_program_authenticated_restart_and_real_results
+[PASS] responses_program_causal_replay_rejects_forged_arguments_and_order
+8 tests, 8 passed, 0 failed, 0 skipped

@@ -116,7 +116,7 @@ ObjectReply ResponsesExecution::RunPrograms(
       return Error(503, "response_storage_exhausted", status.message());
     for (const auto& item : emitted.array) {
       auto receipt =
-          BindProgramShellAnswer(&objects_, access_, program, item, true);
+          BindProgramWorkspaceAnswer(&objects_, access_, program, item, true);
       if (!receipt.ok()) return receipt;
     }
     output_ = std::move(candidate);
@@ -232,7 +232,8 @@ ObjectReply ResponsesExecution::RunPrograms(
       auto public_items = Array();
       for (const auto& item : emitted.array) {
         const auto type = item.GetString("type");
-        if (type == kResponsesProgramMcpIntent || type == kProgramShellIntent) {
+        if (type == kResponsesProgramMcpIntent || type == kProgramShellIntent ||
+            type == kProgramPythonIntent) {
           // An aborted VM cannot authorize new external side effects.
           if (aborted) continue;
           if (!public_items.array.empty()) {
@@ -240,9 +241,13 @@ ObjectReply ResponsesExecution::RunPrograms(
             if (!result.ok()) return result;
             public_items = Array();
           }
-          result = type == kProgramShellIntent
-                       ? ExecuteProgramShell(program, item, true, publish)
-                       : ExecuteProgramMcp(program, item, publish);
+          if (type == kProgramShellIntent) {
+            result = ExecuteProgramShell(program, item, true, publish);
+          } else if (type == kProgramPythonIntent) {
+            result = ExecuteProgramPython(program, item, publish);
+          } else {
+            result = ExecuteProgramMcp(program, item, publish);
+          }
           if (!result.ok()) return result;
         } else {
           public_items.array.push_back(item);
