@@ -3972,6 +3972,185 @@ Q4T_TEST(prompt_realtime_credentials_cannot_be_persisted_in_tools_or_prefix) {
   return true;
 }
 
+namespace {
+Json ShellCredentialFixture() {
+  return Parse(R"([{"type":"shell","environment":{"type":"container_auto",
+    "network_policy":{"type":"allowlist","allowed_domains":["release.test"],
+    "domain_secrets":[{"domain":"release.test","name":"RELEASE_TOKEN",
+                       "value":"fixture-private-shell-value"}]}}}])");
+}
+bool SanitizedShell(const Json& value) {
+  const auto text = OutputJson(value);
+  return text.find("release.test") != text.npos &&
+         text.find("fixture-private-shell-value") == text.npos &&
+         text.find("RELEASE_TOKEN") == text.npos;
+}
+}  // namespace
+
+Q4T_TEST(prompt_shell_credentials_are_rejected_before_version_storage) {
+  Fixture f;
+  ObjectStore store(f.options);
+  PromptRegistry registry(store);
+  auto base = Parse(R"({"request":{},"variables":{}})");
+  auto stored = registry.Create(Definition(), Config(), Access());
+  Q4T_CHECK(Ok(stored));
+  const auto id = stored.value.GetString("id");
+  for (const auto* api : {"responses", "realtime"}) {
+    for (const auto* source :
+         {"tools", "additional_tools", "tool_search_output"}) {
+      auto definition = base;
+      Set(&definition, "api", responses_detail::String(api));
+      if (std::string_view(source) == "tools") {
+        SetRequest(&definition, "tools", ShellCredentialFixture());
+      } else {
+        auto item = std::string_view(source) == "additional_tools"
+                        ? Parse(R"({"role":"developer"})")
+                        : Parse(R"({"call_id":"search","execution":"client"})");
+        Set(&item, "type", responses_detail::String(source));
+        Set(&item, "tools", ShellCredentialFixture());
+        SetRequest(&definition, "input", responses_detail::Array({item}));
+      }
+      const auto first = registry.Create(definition, Config(), Access());
+      const auto next = registry.Append(id, 1, definition, Config(), Access());
+      for (const auto* result : {&first, &next}) {
+        Q4T_CHECK(result->http_status == 400 &&
+                  result->code == "invalid_prompt" &&
+                  result->value.GetString("param") == "definition.request" &&
+                  result->message.find("fixture-private") == std::string::npos);
+      }
+    }
+  }
+  auto visible = registry.Retrieve(id, "", Access());
+  Q4T_CHECK(Ok(visible) && visible.value.GetInt("revision") == 1 &&
+            visible.value.GetArray("versions")->array.size() == 1);
+  return true;
+}
+
+Q4T_TEST(prompt_legacy_shell_secrets_are_private_across_read_restart_and_cas) {
+  Fixture f;
+  ObjectRequest row;
+  row.kind = ObjectKind::kPrompt;
+  row.scope = Access().scope;
+  row.id = "prompt_shell_legacy";
+  {
+    ObjectStore store(f.options);
+    auto old = Parse(R"({"api":"realtime","request":{},"variables":{}})");
+    SetRequest(&old, "tools", ShellCredentialFixture());
+    auto item = Parse(R"({"type":"additional_tools","role":"developer"})");
+    Set(&item, "tools", ShellCredentialFixture());
+    SetRequest(&old, "input", responses_detail::Array({item}));
+    auto version = Parse(R"({"version":"1","created_at":1})");
+    Set(&version, "definition", old);
+    row.data = Parse(R"({"format":1,"default_version":"1"})");
+    Set(&row.data, "versions", responses_detail::Array({version}));
+    row.operation = ObjectOperation::kPut;
+    Q4T_CHECK(Ok(store.Execute(row, Access().deadline)));
+  }
+  ObjectStore store(f.options);
+  PromptRegistry registry(store);
+  auto before = registry.Retrieve(row.id, "1", Access());
+  Q4T_CHECK(Ok(before) && SanitizedShell(before.value));
+  Q4T_CHECK(
+      registry.Retrieve(row.id, "1", Access("client:other")).http_status ==
+      404);
+  PromptSnapshot snapshot;
+  Q4T_CHECK(Ok(registry.Resolve(
+      responses_detail::Object({{"id", responses_detail::String(row.id)}}),
+      Access(), &snapshot)));
+  Q4T_CHECK(SanitizedShell(snapshot.request));
+  Q4T_CHECK(!snapshot.request.GetArray("input")->array.front().Has("content"));
+  row.operation = ObjectOperation::kGet;
+  auto raw = store.Execute(row, Access().deadline);
+  Q4T_CHECK(Ok(raw) && raw.value.GetInt("revision") == 1 &&
+            !SanitizedShell(raw.value));
+  Q4T_CHECK(registry.Append(row.id, 2, Definition(), Config(), Access())
+                .http_status == 409);
+  Q4T_CHECK(Ok(registry.Append(row.id, 1, Definition(), Config(), Access())));
+  raw = store.Execute(row, Access().deadline);
+  Q4T_CHECK(Ok(raw) && raw.value.GetInt("revision") == 2 &&
+            SanitizedShell(raw.value));
+  return true;
+}
+
+Q4T_TEST(shell_credentials_leave_only_typed_public_fields_on_json_and_events) {
+  auto tools = ShellCredentialFixture();
+  auto ordinary = Parse(R"({"type":"function","name":"document","parameters":{
+      "type":"object","properties":{"domain_secrets":{"description":"schema sentinel"}}}})");
+  tools.array.push_back(ordinary);
+  auto item = Parse(R"({"type":"tool_search_output","call_id":"found"})");
+  Set(&item, "tools", tools);
+  auto response = Parse(
+      R"({"object":"response","metadata":{"domain_secrets":"client text"}})");
+  Set(&response, "tools", tools);
+  Set(&response, "output", responses_detail::Array({item}));
+  for (auto public_value :
+       {ResponsesPublicValue(response), ResponsesWireValue(response)}) {
+    Q4T_CHECK(SanitizedShell(public_value));
+    Q4T_CHECK(public_value.Find("metadata")->GetString("domain_secrets") ==
+              "client text");
+    Q4T_CHECK(OutputJson(public_value.GetArray("tools")->array.at(1)) ==
+              OutputJson(ordinary));
+  }
+  for (auto view : {StoredItemView::kConversation, StoredItemView::kInputList,
+                    StoredItemView::kAgentSession})
+    Q4T_CHECK(SanitizedShell(ProjectStoredItem(item, {}, view)));
+  auto event = Parse(R"({"type":"response.completed"})");
+  Set(&event, "response", response);
+  Q4T_CHECK(SanitizedShell(ResponsesWireValue(event)));
+  event = Parse(R"({"type":"response.output_item.done"})");
+  Set(&event, "item", item);
+  Q4T_CHECK(SanitizedShell(ResponsesWireValue(event)));
+  auto empty = Parse(R"({"object":"response","tools":[{"type":"shell",
+    "environment":{"network_policy":{"type":"allowlist","domain_secrets":[]}}}]})");
+  Q4T_CHECK(OutputJson(ResponsesPublicValue(empty)) == OutputJson(empty));
+  auto message = Parse(R"({"type":"message","content":"domain_secrets"})");
+  Q4T_CHECK(OutputJson(ResponsesPublicValue(message)) == OutputJson(message));
+  return true;
+}
+
+Q4T_TEST(shell_discovery_state_strips_new_and_legacy_referenced_credentials) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ResponsesState state(store);
+  auto item = Parse(
+      R"({"type":"additional_tools","role":"developer","id":"item_shell_discovery"})");
+  Set(&item, "tools", ShellCredentialFixture());
+  auto resolved = state.ResolveItems(responses_detail::Array({item}), Access());
+  Q4T_CHECK(Ok(resolved) && SanitizedShell(resolved.value));
+  ObjectRequest row;
+  row.operation = ObjectOperation::kPut;
+  row.kind = ObjectKind::kConversationItem;
+  row.scope = Access().scope;
+  row.id = item.GetString("id");
+  row.data = responses_detail::Object({{"item", item}});
+  Q4T_CHECK(Ok(store.Execute(row, Access().deadline)));
+  auto reference =
+      Parse(R"([{"type":"item_reference","id":"item_shell_discovery"}])");
+  auto original = state.ResolveItems(reference, Access());
+  Q4T_CHECK(Ok(original) && SanitizedShell(original.value));
+  Q4T_CHECK(state.ResolveItems(reference, Access("client:other")).http_status ==
+            404);
+  ConversationState conversations(store);
+  auto created = conversations.Create(
+      responses_detail::Object(), responses_detail::Array({item}), Access());
+  Q4T_CHECK(Ok(created));
+  ObjectRequest saved;
+  saved.kind = ObjectKind::kConversation;
+  saved.id = created.value.GetString("id");
+  saved.scope = Access().scope;
+  auto history = store.Execute(saved, Access().deadline);
+  Q4T_CHECK(Ok(history) && SanitizedShell(history.value));
+  saved.kind = ObjectKind::kConversationItem;
+  saved.id = row.id;
+  auto entry = store.Execute(saved, Access().deadline);
+  Q4T_CHECK(Ok(entry) && SanitizedShell(entry.value));
+  Q4T_CHECK(Ok(CompareStoredItem(item, original.value.array.at(0))));
+  Set(&original.value.array.at(0), "role", responses_detail::String("user"));
+  Q4T_CHECK(CompareStoredItem(item, original.value.array.at(0)).http_status ==
+            409);
+  return true;
+}
+
 Q4T_TEST(prompt_realtime_token_limit_does_not_accept_fraction_or_overflow) {
   Fixture f;
   ObjectStore store(f.options);

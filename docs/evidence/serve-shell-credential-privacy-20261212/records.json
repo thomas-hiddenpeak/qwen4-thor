@@ -1,0 +1,167 @@
+{
+  "prompt": {
+    "record": {
+      "format": 1,
+      "owner": "6af078da20e5bbad0ec82c42593b12a6ce9fa76ec937707042164c3d361bccca",
+      "kind": "prompt",
+      "id": "prompt_shell_legacy",
+      "revision": 2,
+      "created_at": 1797060531,
+      "expires_at": 0,
+      "data": {
+        "format": 1,
+        "default_version": "2",
+        "versions": [
+          {
+            "version": "1",
+            "created_at": 1,
+            "definition": {
+              "api": "realtime",
+              "request": {
+                "tools": [
+                  {
+                    "type": "shell",
+                    "environment": {
+                      "type": "container_auto",
+                      "network_policy": {
+                        "type": "allowlist",
+                        "allowed_domains": [
+                          "release.test"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "input": [
+                  {
+                    "type": "additional_tools",
+                    "role": "developer",
+                    "tools": [
+                      {
+                        "type": "shell",
+                        "environment": {
+                          "type": "container_auto",
+                          "network_policy": {
+                            "type": "allowlist",
+                            "allowed_domains": [
+                              "release.test"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "variables": {}
+            }
+          },
+          {
+            "version": "2",
+            "created_at": 1797060531,
+            "definition": {
+              "request": {
+                "instructions": "Answer {{name}} exactly.",
+                "input": [
+                  {
+                    "role": "user",
+                    "content": "{{value}}"
+                  }
+                ],
+                "reasoning": {
+                  "effort": "none"
+                },
+                "temperature": 0
+              },
+              "variables": {
+                "name": "string",
+                "value": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sha256": "4dffc45a8ee6eee78c7bf2e515a3529e0e3ed0dbd62ef9e226a3aafa17f06f51"
+  },
+  "item": {
+    "record": {
+      "format": 1,
+      "owner": "6af078da20e5bbad0ec82c42593b12a6ce9fa76ec937707042164c3d361bccca",
+      "kind": "item",
+      "id": "item_shell_discovery",
+      "revision": 2,
+      "created_at": 1797060531,
+      "expires_at": 0,
+      "data": {
+        "item": {
+          "type": "additional_tools",
+          "role": "developer",
+          "id": "item_shell_discovery",
+          "tools": [
+            {
+              "type": "shell",
+              "environment": {
+                "type": "container_auto",
+                "network_policy": {
+                  "type": "allowlist",
+                  "allowed_domains": [
+                    "release.test"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "input_snapshots": [],
+        "tool_contracts": [],
+        "web_content": []
+      }
+    },
+    "sha256": "7899b2bcaeca892f56625f5a77625616a4e5c45ab0fbd22755cc0ba2c038588c"
+  },
+  "conversation": {
+    "record": {
+      "format": 1,
+      "owner": "6af078da20e5bbad0ec82c42593b12a6ce9fa76ec937707042164c3d361bccca",
+      "kind": "conversation",
+      "id": "conv_56bc45a75f471d962966b40676b99d86",
+      "revision": 1,
+      "created_at": 1797060531,
+      "expires_at": 0,
+      "data": {
+        "resource": {
+          "id": "conv_56bc45a75f471d962966b40676b99d86",
+          "object": "conversation",
+          "created_at": 1797060531,
+          "metadata": {}
+        },
+        "items": [
+          {
+            "type": "additional_tools",
+            "role": "developer",
+            "id": "item_shell_discovery",
+            "tools": [
+              {
+                "type": "shell",
+                "environment": {
+                  "type": "container_auto",
+                  "network_policy": {
+                    "type": "allowlist",
+                    "allowed_domains": [
+                      "release.test"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "input_snapshots": [],
+        "tool_contracts": [],
+        "web_content": []
+      }
+    },
+    "sha256": "753b114ab4c4dad3b5171bded78eafc132b0c8e5e40b1f6580a1a112e825711e"
+  }
+}

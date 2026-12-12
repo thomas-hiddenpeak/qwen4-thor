@@ -2,6 +2,10 @@
 
 Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
 
+## 当前源码进展
+
+托管 shell 的域凭据已从可复用提示、工具发现历史、公开 Responses 及事件回放中隔离。Thor 的 7 项定向合同通过，独立核对旧提示、工具项及会话三份实际磁盘记录。旧版本按原 ID 读回，下一次成功版本写入清理旧提示内的凭据。受控联网仍需端点业务短验。 [证据](evidence/serve-shell-credential-privacy-20261212/README.md)
+
 ## 本次登记前的开发记录
 
 离线程序化 shell 已通过原生 Responses 与恢复短验。模型从租户文件读回随机标识，按原调用 ID 续跑仅提交一个字节；后台取消后临时文件未写入。更换进程后六版 SDK 读回原响应，未再次生成。设备保持 rev764。源码交付、下一次统一发行和受控联网分别记录。 [验收与原失败](evidence/serve-program-shell-runtime-20261212/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)

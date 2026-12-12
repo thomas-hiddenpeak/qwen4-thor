@@ -1,0 +1,43 @@
+{
+  "level": 2,
+  "scope": "Thor host persisted shell credential boundaries in reusable prompts, discovery items, Responses and replay. No production package or GPU change.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-shell-credential-privacy-20261212/thor.json"
+  },
+  "verify": "docs/evidence/serve-shell-credential-privacy-20261212/verify.py",
+  "inputs": {
+    "CMakeLists.txt": "864c2d22678966bd760920a591045f5b0e76cbf3127abf44aeb588a834fe2cf2",
+    "cmake/ChatProtocolIdentity.cmake": "7618e20dd5424e76006e2d6aebf7952efd67a25bab952f2d50bb550f77088b63",
+    "cmake/HostTestSources.cmake": "e8e20d6419779e4a93b4a6b305d609ff6321a1565739aeb8f509a53ffaa21810",
+    "docs/evidence/serve-program-shell-baseline-20261212/workers.cpp": "a65e92cb98c9b5d0d8e5c7cbd950a6d16b9b58fb7ec032287fae1b0bc3ce3828",
+    "include/q4t/io/json.h": "65d9c93b44b2b53d70eac642d60819aae7f29c1c893ac08ca2fad49e51e53072",
+    "include/q4t/server/conversation_state.h": "0f8281dfb6cd13f4f4c2b2cc40a281dffb16ce3b61f844481302f9dc7aca681b",
+    "src/server/containers.cpp": "8c7f684280e16c8b82b87658f721c43c893d94e6a2c8afafc78f4b42806f1d34",
+    "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
+    "src/server/conversation_state.cpp": "4548f9d53e14cc595b60deb7f86eb4cb8123da316d46137793506c0ec579d099",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "src/server/prompt_internal.h": "b665ef3b0b166e4e336e6d7637a9c0456f0e715e2ecacd75b207d3d643cbbc25",
+    "src/server/prompt_registry.cpp": "452113c82d858136b3c0b37ac8b9724fcc5a8bd252268a057bd5560afc63ae7f",
+    "src/server/prompt_template.cpp": "407f9f036dee66654f340e4079256e2992b1b8024dd66553c901e50ad67b7c5a",
+    "src/server/responses_execution_inputs.cpp": "3fc6d5689fc068d0a6a722aba93bb080523d402395449d6b589acf952d713fe7",
+    "src/server/responses_json.h": "4a294c22ea40b8344fca9c238ad432cbcc6a5b93a77e05a7d49cb250fa0864b2",
+    "src/server/responses_mcp_preparation.cpp": "9577b7153de77fb3166ed28f7a2663f514821ebe2686df6b132bc7b950571c70",
+    "src/server/responses_output.cpp": "84026473ba846af63c47c3b0a26871a97c19eee38e87509e8df057f8e8a78fe8",
+    "src/server/responses_state.cpp": "c1064cbbfe027d888d4762061a183b09ff716796103a76b56b515208054cf2c1",
+    "src/server/shell_credentials.cpp": "2458ad65210072b995cda180e2ac9dcfb87c37f37020b374938bc642f99e2a1f",
+    "src/server/shell_credentials.h": "b1e73af1477eeb4fefb5def41f40e701c98bc9617e6b1c8ee0b48c7d1afaf03b",
+    "tests/server_prompt_registry_test.cpp": "ff15ff9156265db0677c47bd50f068b70428afa38fa340c04688be72b205d853",
+    "tests/test_main.cpp": "00b9381f4748d13a83f2d792a73deeb94bf7010866d61d0ff9fd9c7c01825d83",
+    "tools/serve_audit/inventory.json": "b42c3b2119752ea9fa82e0f8782b74cfbd5da40fe728b57c54aeefa9049101af"
+  },
+  "artifacts": {
+    "docs/evidence/serve-shell-credential-privacy-20261212/README.md": "fd2f93dcd60dd6360c8db0b4d901ceb67aa3ddcbe01365448cb709ef3c316b29",
+    "docs/evidence/serve-shell-credential-privacy-20261212/cases.txt": "33bcd449d007b62a0e1997591c315bd17f885408d2615e6fc49a44e478b063d4",
+    "docs/evidence/serve-shell-credential-privacy-20261212/contracts.txt": "a20e43d79ee625cd08dca7cdbc00b78c09658c3454a8b87ec1077537be403062",
+    "docs/evidence/serve-shell-credential-privacy-20261212/records.json": "3ad9c59c04a4086b784abe8eecbe64ea2cebe68682f4d3cb0a237da3b26369d9",
+    "docs/evidence/serve-shell-credential-privacy-20261212/run.py": "8aae5697cc6192ca07a9d88b734b90c9036826d814846e3b3fe04799222254d0",
+    "docs/evidence/serve-shell-credential-privacy-20261212/thor.json": "f1d3709f5afc50037dd892252b4d43fc76b1befad2d6c5f0f0ce99c1df452e5f",
+    "docs/evidence/serve-shell-credential-privacy-20261212/verify.py": "328f15f58585125d576c6cd73fbc38c877cc256af4c396e657b94aa91556b9e1"
+  }
+}

@@ -1,4 +1,5 @@
 #include "q4t/server/responses_output.h"
+#include "shell_credentials.h"
 
 #include <algorithm>
 #include <cmath>
@@ -120,6 +121,7 @@ void ProjectFailure(io::Json& error) {
 }
 
 void ProjectValue(io::Json& value, bool wire) {
+  RemoveDiscoveredShellSecrets(value);
   const auto type = value.GetString("type");
   if (type == "custom_tool_call")
     std::erase_if(value.object, [](const auto& field) {
@@ -133,6 +135,7 @@ void ProjectValue(io::Json& value, bool wire) {
         Set(&part, "logprobs", Array());
   const auto object = value.GetString("object");
   if (object == "response" || object == "response.compaction") {
+    RemoveShellDomainSecrets(value);
     if (wire && object == "response")
       SetResponseCacheRetentionSpelling(
           value, detail::HttpResponseContext::LegacyCacheRetention());

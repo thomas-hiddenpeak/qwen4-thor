@@ -595,6 +595,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/responses_python_execution.cpp
   src/server/responses_shell_execution.cpp
   src/server/program_shell.cpp
+  src/server/shell_credentials.cpp
   src/server/container_skills.cpp
   src/server/assistant_threads.cpp
   src/server/assistant_run_settings.cpp

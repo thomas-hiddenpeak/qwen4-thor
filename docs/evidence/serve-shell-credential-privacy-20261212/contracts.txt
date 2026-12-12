@@ -1,0 +1,8 @@
+[PASS] prompt_scope_isolates_lookup_mutation_and_pagination
+[PASS] prompt_registry_restart_preserves_versions_and_default
+[PASS] prompt_realtime_credentials_cannot_be_persisted_in_tools_or_prefix
+[PASS] prompt_shell_credentials_are_rejected_before_version_storage
+[PASS] prompt_legacy_shell_secrets_are_private_across_read_restart_and_cas
+[PASS] shell_credentials_leave_only_typed_public_fields_on_json_and_events
+[PASS] shell_discovery_state_strips_new_and_legacy_referenced_credentials
+7 tests, 7 passed, 0 failed, 0 skipped
