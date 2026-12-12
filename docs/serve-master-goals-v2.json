@@ -30164,6 +30164,24 @@
       "native_contracts": 6,
       "added_model_starts": 0,
       "evidence": "evidence/serve-shell-provider-retry-20261213/README.md"
+    },
+    "current_group": {
+      "scope": [
+        "Assistants file-search events and references",
+        "hosted-shell upstream 401 retry hint"
+      ],
+      "source": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
+      "stage": "paired capacity checked; managed and stage release pending",
+      "capacity": "evidence/serve-citations-provider-release-20261213/device.json",
+      "phase_dependency": [
+        "exact manager CI and review",
+        "qualified primary and independent fallback",
+        "stopped-device compare-and-swap"
+      ],
+      "estimated_hours_from_qualification": [
+        2,
+        3
+      ]
     }
   }
 }

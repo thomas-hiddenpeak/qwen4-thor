@@ -1,6 +1,6 @@
 # 当前状态（2026-12-13）
 
-下一次综合发行的两项源码改动已在 rev770 两条谱系分别预检。9 个变动文件可直接应用，回退包独有的 3 份评分源码保留。每包 11 份公开 schema 一致；二进制与容量资格留到阶段发行。 [两个角色的源码预检](evidence/serve-shell-provider-retry-20261213/next-package-inputs.json)
+Assistants 文件检索引用与托管 shell 供应商 401 两项修复已进入同一轮综合发行。主包与独立回退包各自从 rev770 复建，四个实机容量样本均从真实登记资料答出 770，流中引用与按消息 ID 读回的引用一致，跨租户读回得到 404。登记仍为 rev770。 [双包范围与原始 HTTP](evidence/serve-citations-provider-release-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 托管 shell 的供应商返回 401 时，源码版在 HTTP 错误上通知 SDK 停止重试。四版 Python、两版 Node 使用默认设置，每个客户端从 3 次 POST 降为 1 次，公开 502 正文逐字节一致。三类临时故障均可重试成功。Thor 上直接调用、程序子调用和按原调用续跑都收到了拒绝并回滚文件。设备登记 rev770，预构建包与 Assistants 检索修复一同等待适用综合发行。 [前后对照与回执](evidence/serve-shell-provider-retry-20261213/README.md)
 
