@@ -1,0 +1,31 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "entry_sha256": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+  "manager_sha256": "a7e20f3936767d400737713a5bc8976ff4dd709d2b3b500ffd24b7cd66ea49c6",
+  "model_history_sha256": "d8ace3b9f1333c0c339d536e6f4d1e64ffb95397122a30a1ecaced11e753760f",
+  "stdout_sha256": "f56aa35556568ebfca3714cb4f6becd42f06dc106b7114c2def3e63d9656cb79",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "exit_code": 0,
+  "seconds": 165.194,
+  "before": {
+    "state_files": 165,
+    "state_sha256": "3de17b968cf518de85b803368694dfe09b7c6809ac65ddf1c45e5f515e4edc4e",
+    "runs": 0,
+    "runs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "aliases_sha256": "8e9dabce6258ed7d92f687d7e5bd83922fbe4b9f259d5f15db89b8502ff6620d",
+    "desired": "STOPPED",
+    "publication_revision": 764,
+    "phase": "stable"
+  },
+  "after": {
+    "state_files": 165,
+    "state_sha256": "3de17b968cf518de85b803368694dfe09b7c6809ac65ddf1c45e5f515e4edc4e",
+    "runs": 0,
+    "runs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "aliases_sha256": "8e9dabce6258ed7d92f687d7e5bd83922fbe4b9f259d5f15db89b8502ff6620d",
+    "desired": "STOPPED",
+    "publication_revision": 764,
+    "phase": "stable"
+  }
+}

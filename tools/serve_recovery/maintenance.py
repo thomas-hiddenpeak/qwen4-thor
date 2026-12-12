@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 from tools.serve_host import native
-from tools.serve_recovery import access_store, bundle, ledger, model_content, service
+from tools.serve_recovery import access_store, bundle, ledger, model_content, profile_evidence, service
 from tools.serve_recovery import publication_archive as generations
 from tools.serve_recovery import publication_intent_archive as intents
 from tools.serve_recovery import version_archive as versions
@@ -60,7 +60,8 @@ def status(state, package, digest, *, read_bundle=None):
         registered = pool([], set(), registration.MAX_CYCLES, initialized=False)
         if registration.present(state):
             binding = access_store.binding(state, desc['service_id'])
-            with versions.version_store.open_bound(binding) as writer:
+            with (versions.version_store.open_bound(binding) as writer,
+                  profile_evidence.maintenance_query_scope()):
                 selected = writer.head['state']['policy']
                 versions.verify_selected(state, desc, current, selected, read_bundle=read_bundle)
                 entries = versions.entries(state, binding, selected, read_bundle=read_bundle)

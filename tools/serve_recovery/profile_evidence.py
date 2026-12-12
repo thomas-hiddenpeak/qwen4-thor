@@ -1640,11 +1640,23 @@ def business(value, identity, selected=None, capabilities=None):
 # selected model and fallback. Share only the pure historical proof check.
 # All file, registry, ingress, current observation and asset checks still run.
 _verified_live_records = ContextVar('verified_live_records', default=None)
+_maintenance_live_records = ContextVar('maintenance_live_records', default=None)
+
+
+@contextmanager
+def maintenance_query_scope():
+    """Let registrations in one locked, read-only inquiry share verified history."""
+    token = _maintenance_live_records.set(set())
+    try:
+        yield
+    finally:
+        _maintenance_live_records.reset(token)
 
 
 @contextmanager
 def qualification_scope():
-    token = _verified_live_records.set(set())
+    inquiry = _maintenance_live_records.get()
+    token = _verified_live_records.set(set() if inquiry is None else inquiry)
     try:
         yield
     finally:
@@ -1671,7 +1683,7 @@ def _validate_live_record(value):
         profile_live_reuse.validate(value, on_verified_predecessor=verified.append)
         # A retained fallback can predate several staged releases. Each
         # successful history walk reports its reconstructed ancestors. Bound
-        # the scope to one chain per capacity in the three registered packages.
+        # the scope to six chains, including when an inquiry visits more packages.
         limit = 6 * (1 + len(profile_live_reuse.PACKED_DUPLEX_RECORDS))
         for identity in verified:
             if len(seen) < limit:

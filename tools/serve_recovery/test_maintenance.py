@@ -15,6 +15,7 @@ from unittest import mock
 import uuid
 
 from tools.serve_recovery import maintenance, service
+from tools.serve_recovery import profile_evidence, profile_live_reuse, version_contract
 from tools.serve_recovery import test_publication_archive as copies
 from tools.serve_recovery import test_publication_intent_archive as intents
 from tools.serve_recovery import test_version_archive as versions
@@ -143,6 +144,58 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_cli_version_status_plan_archive_restore_preserves_consumed_budget(self):
         self.round_trip('versions')
+
+    def test_only_one_status_shares_history_between_actual_registration_reads(self):
+        self.fixture('versions')
+        original_payload = version_contract.payload
+        record = {'history': ['synthetic registration witness']}
+        digest = profile_live_reuse.record_hash(record)
+        hits = []
+
+        def read_payload(*args, **kwargs):
+            result = original_payload(*args, **kwargs)
+            hits.append(profile_evidence.live_record_verified(digest))
+            profile_evidence._validate_live_record(record)
+            return result
+
+        with (mock.patch.object(version_contract, 'payload', read_payload),
+              mock.patch.object(profile_live_reuse, 'validate') as walk):
+            first = self.call('maintenance-status')
+            self.assertGreaterEqual(len(hits), 6)  # Selected cycle plus two entries.
+            self.assertEqual(hits, [False] + [True] * (len(hits) - 1))
+            self.assertEqual(walk.call_count, 1)
+            hits.clear()
+            self.assertEqual(self.call('maintenance-status'), first)
+            self.assertEqual(hits, [False] + [True] * (len(hits) - 1))
+            self.assertEqual(walk.call_count, 2)
+
+            hits.clear()
+            plan = self.plan()
+            self.assertGreaterEqual(hits.count(False), 2)
+            for restore in (False, True):
+                hits.clear()
+                self.action(plan, restore=restore)
+                self.assertGreaterEqual(hits.count(False), 2)
+        self.assertFalse(profile_evidence.live_record_verified(digest))
+
+    def test_failed_query_and_nested_inquiry_do_not_export_verified_records(self):
+        item = {'history': ['first']}
+        digest = profile_live_reuse.record_hash(item)
+        with mock.patch.object(profile_live_reuse, 'validate') as walk:
+            with profile_evidence.qualification_scope():
+                with self.assertRaisesRegex(ValueError, 'interrupted inquiry'):
+                    with profile_evidence.maintenance_query_scope():
+                        with profile_evidence.qualification_scope():
+                            profile_evidence._validate_live_record(item)
+                            with profile_evidence.maintenance_query_scope():
+                                with profile_evidence.qualification_scope():
+                                    self.assertFalse(profile_evidence.live_record_verified(digest))
+                                    profile_evidence._validate_live_record(item)
+                            self.assertTrue(profile_evidence.live_record_verified(digest))
+                            raise ValueError('interrupted inquiry')
+                self.assertFalse(profile_evidence.live_record_verified(digest))
+                profile_evidence._validate_live_record(item)
+            self.assertEqual(walk.call_count, 3)
 
     def test_wrong_package_or_digest_rejects_before_planning(self):
         self.fixture()
