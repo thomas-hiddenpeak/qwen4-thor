@@ -4878,6 +4878,17 @@
         "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
         "frozen_source": "602e11252888f69051127ad7383bc4de849f47f7",
         "tested": "Programmatic document lookup, strict result, JSON, SSE, two managed packages and six client versions. Cancellation and owner loss retain their separate source-level receipts."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -6259,6 +6270,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -10828,6 +10850,17 @@
         "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
         "frozen_source": "602e11252888f69051127ad7383bc4de849f47f7",
         "tested": "Programmatic document lookup, strict result, JSON, SSE, two managed packages and six client versions. Cancellation and owner loss retain their separate source-level receipts."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -13721,6 +13754,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -18516,6 +18560,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -22310,7 +22365,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev770 已登记。既有端点的应用与恢复组合按影响单独推进；12 个媒体后端方法、真实供应商、物理故障、人工听感和用户长稳分别保留。",
+  "next": "rev770 已登记。程序化 Python 回答的文件引用、持久回放、下载原件及跨租户隔离已完成 L2。保留总任务中的应用、后端、真实供应商、故障、试听与长稳项，继续按交付队列依赖推进。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29775,14 +29830,16 @@
       "effort": "1–2 hours for a client contract or half to one workday when actual generation or persistence is affected.",
       "blocks_normal_deployment": false,
       "blocks_programmatic_source": false,
-      "case_state": "qualified_on_main_source",
+      "case_state": "qualified_on_both_registered_roles",
       "receipt": "evidence/serve-program-record-schema-20261212/README.md",
       "verified_source_commit": "eafe53ecd4e2606ab3c6267290c89c62a5378a61",
       "model_starts": 1,
       "requests": 5,
       "frames": 43,
       "seconds": 103.007,
-      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs."
+      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs.",
+      "registered_publication": 770,
+      "registered_receipt": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "corrected_count_qualification": {
       "receipt": "evidence/serve-container-count-release-20261212/issued.json",
@@ -29896,7 +29953,7 @@
       "when": "Next applicable deployment or scheduled group with material runtime changes.",
       "dependencies": "Reviewed commit, affected device evidence and reversible packages; local client work is independent."
     },
-    "next_application_acceptance": {
+    "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
       "completed_level1": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
       "level": 2,
@@ -29910,7 +29967,29 @@
         "Real artifact bytes match",
         "Native citation in JSON and stored SSE",
         "File read denied to a second tenant"
-      ]
+      ],
+      "state": "accepted_on_registered_primary",
+      "publication_revision": 770,
+      "model_starts": 1,
+      "public_requests": 8,
+      "lease_seconds": 145.726,
+      "sse_events": 39,
+      "downloaded_bytes": 85,
+      "foreign_status": 404,
+      "evidence": "evidence/serve-program-file-citation-20261213/README.md"
+    },
+    "next_application_acceptance": {
+      "task": "One real provider read-only project-record query from the controlled tool endpoint",
+      "state": "waiting_for_provider_configuration",
+      "level": 2,
+      "scope": "One authorized GET, expected record, tenant isolation, upstream error and cleanup.",
+      "dependencies": [
+        "designated provider URL and CA policy",
+        "tenant-scoped credential supplied through device configuration",
+        "known stable record for the oracle"
+      ],
+      "estimate": "Half an engineering day after the provider inputs are available.",
+      "blocks_registered_text_deployment": false
     }
   }
 }
