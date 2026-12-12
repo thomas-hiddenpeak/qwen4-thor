@@ -29630,7 +29630,18 @@
       "sdk_default_readers": 6,
       "strict_python_shipped": 4,
       "legacy_strict_native_frames": "29/36 on Python 2.8.1 and 2.33.0",
-      "client_matrix": "evidence/serve-program-python-sdk-20261212/README.md"
+      "client_matrix": "evidence/serve-program-python-sdk-20261212/README.md",
+      "strict_node_consumer": {
+        "versions": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "resource_and_frames": 36,
+        "native_newer_types_preserved": true,
+        "negative_cases_per_sdk": 4,
+        "source_only_until_next_applicable_release": true,
+        "receipt": "evidence/serve-program-python-sdk-20261212/node-types/node.json"
+      }
     }
   }
 }

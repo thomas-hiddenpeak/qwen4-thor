@@ -12,6 +12,8 @@ Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM �
 
 ## 当前源码进展
 
+两版 Node 的程序化 Responses 已增加严格 TypeScript 验证。6.34.0 的源码客户端可显式导入程序响应和事件类型，7.47.0 保留 SDK 原类型。两者均从同一实机原始回包读取父调用、Python 子调用和 36 帧。 [L1 回执](evidence/serve-program-python-sdk-20261212/node-types/node.json)
+
 程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)
 
 程序化 Code Interpreter 已通过主线候选的独立 L2 验收。自动和显式容器支持真实 Python 执行，按同一程序前缀续跑只提交一次文件变更；另一进程读回原响应，并在后台工作进程运行期间成功取消。两次启动共 15 个请求。 [实机与两个 SDK](evidence/serve-program-python-20261212/README.md)
