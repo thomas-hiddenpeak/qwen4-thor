@@ -102,7 +102,7 @@ class _Terminal:
         if self.response is not None:
             raise ResponseStreamProtocolError(
                 'Event after terminal response', self.response_id)
-        if (self.cursor is not None or self.can_retrieve) and (not isinstance(kind, str) or not kind):
+        if not isinstance(kind, str) or not kind:
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
         if kind in _TERMINALS or kind in (
                 'response.created', 'response.queued', 'response.in_progress'):

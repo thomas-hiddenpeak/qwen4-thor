@@ -146,6 +146,8 @@ python -I -B tools/serve_audit/assistant_run_sdk.py --workspace /path/to/accepta
 | Node 6.34.0 | `create` 抛出 `TypeError`，`stream` 抛出 `OpenAIError` | 读取器的 `ResponseStreamError` 含响应 ID 和错误事件序号 |
 | Node 7.47.0 | `create` 抛出 `TypeError`，`stream` 抛出 `OpenAIError` | SDK 抛出 `APIError`，响应 ID 和最后确认序号可从游标读取 |
 
+Python 的同步和异步终态读取器以及 Node 的 `readResponseTerminal` 遇到缺少类型、类型为空或类型为非字符串的事件，会抛出项目的协议异常并保留已取得的响应 ID。带有新类型名的中间事件可继续读取。三个入口均已回放同一份 111 帧的原始压缩流。 [回放与反例](evidence/serve-response-event-type-20261212/after.json)
+
 这份写入结果未知的回包在第 16 号事件报错，所有游标都保留了第 15 号事件。显式查询原 ID 可核对写入结果。主包和独立回退包也各从真实后台工具请求的第 2 号事件续读成功。 [Python 与 Node 调用示例](SDK_METHOD_COMPATIBILITY.md#按原响应-id-恢复中断的流) · [双包 HTTP 记录](evidence/serve-responses-stream-recovery-20261210/packaged.json)
 
 ### Responses 失败回包

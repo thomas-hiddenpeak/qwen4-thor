@@ -1,0 +1,37 @@
+{
+  "source_sha256": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+  "frames": 111,
+  "response_id": "resp_42a9820aa0f9c88f62a1a72409aca39d",
+  "readers": {
+    "python_sync": {
+      "original": "terminal",
+      "missing": "terminal",
+      "null_tag": "terminal",
+      "empty": "terminal",
+      "numeric": "terminal",
+      "array": "type_error",
+      "null_event": "terminal",
+      "future": "terminal"
+    },
+    "python_async": {
+      "original": "terminal",
+      "missing": "terminal",
+      "null_tag": "terminal",
+      "empty": "terminal",
+      "numeric": "terminal",
+      "array": "type_error",
+      "null_event": "terminal",
+      "future": "terminal"
+    },
+    "node": {
+      "original": "terminal",
+      "missing": "terminal",
+      "null_tag": "terminal",
+      "empty": "terminal",
+      "numeric": "terminal",
+      "array": "terminal",
+      "null_event": "type_error",
+      "future": "terminal"
+    }
+  }
+}

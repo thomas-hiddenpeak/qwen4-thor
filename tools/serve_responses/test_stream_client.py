@@ -1,11 +1,19 @@
 import unittest
 from types import SimpleNamespace
 
-from .stream_client import (ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
-                            read_response_terminal, read_response_terminal_async)
+from tools.serve_responses.stream_client import (
+    ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
+    read_response_terminal, read_response_terminal_async)
 
 
 class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
+    def test_default_reader_rejects_an_untagged_frame_before_success(self):
+        created = {'type': 'response.created', 'response': {'id': 'resp_1'}}
+        final = {'type': 'response.completed', 'response': {'id': 'resp_1', 'status': 'completed'}}
+        with self.assertRaises(ResponseStreamProtocolError) as raised:
+            read_response_terminal([created, {}, final])
+        self.assertEqual(raised.exception.response_id, 'resp_1')
+
     def test_all_final_resources_preserve_identity_and_output(self):
         for status in ('completed', 'failed', 'incomplete'):
             with self.subTest(status=status):
