@@ -2,7 +2,7 @@
 
 Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
-Assistants 续轮已在源码修复拒答类型丢失与混合内容拆分。四次真实取消回包各做首轮、续轮、混合对照，12 份模型提示都与直接 Chat 逐字节一致。14 项 Thor CPU 定向合同通过。此项位于 rev774 冻结范围之外，预构建交付待后续部署窗口。 [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md)
+Assistants 续轮已在源码修复拒答类型丢失与混合内容拆分。四次真实取消回包各做首轮、续轮、混合对照，12 份模型提示都与直接 Chat 逐字节一致。14 项 Thor CPU 定向合同通过。部署若依赖此修复的预构建版本，可在下一次适用的综合发行取得。 [续轮对照](evidence/serve-assistant-refusal-history-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Assistants 综合发行的两个独立候选已在 Thor 完成四个容量样本。四次在增量后取消，两个 Node SDK 读回部分消息、步骤和 Run；同一进程随后均答出 42。104 个原始资源对象通过固定官方 schema，两包现已通过受管业务并登记为 rev774。 [实机记录与模型拒答边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 

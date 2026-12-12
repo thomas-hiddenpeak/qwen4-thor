@@ -22483,7 +22483,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev772 已登记。下一次 Assistants 综合发行冻结七个原生输入和三份客户端文件。依赖修复的预构建部署或阶段发行窗口触发一次 L3。独立源码开发可直接使用 L1/L2 回执。私有账号、媒体后端、设备维护、物理资源计量和听感按各自条件推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
+  "next": "rev774 已登记，七个原生输入和三份随包客户端文件已交付。PR #497 的 Assistants 续轮历史修复已在主线完成 L2，预构建交付取决于具体部署需要或下一次阶段发行窗口。私有账号、媒体后端、设备维护、物理资源计量和听感按各自条件推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
