@@ -1,0 +1,13 @@
+test_only_owned_relative_link_survives_generation_and_archive_checks (tools.serve_recovery.test_hosted_shell_publication.HostedShellPublication.test_only_owned_relative_link_survives_generation_and_archive_checks) ... ok
+test_response_readers_ship_independently_of_the_engine (tools.serve_service.test_service.PackageTests.test_response_readers_ship_independently_of_the_engine) ... ok
+test_recovery_wrapper_repackages_readers_from_its_bound_engine (tools.serve_service.test_service.PackageTests.test_recovery_wrapper_repackages_readers_from_its_bound_engine) ... ok
+test_publish_replay_and_actual_old_generation_rollback_preserve_business_state (tools.serve_recovery.test_publication.PublicationTests.test_publish_replay_and_actual_old_generation_rollback_preserve_business_state) ... ok
+test_archive_replay_restore_preserve_current_budgets_and_all_original_bytes (tools.serve_recovery.test_publication_archive.ArchiveTests.test_archive_replay_restore_preserve_current_budgets_and_all_original_bytes) ... ok
+test_feature_extension_requires_explicit_deployment_and_cannot_be_automatic (tools.serve_recovery.test_profile_migration.MigrationTests.test_feature_extension_requires_explicit_deployment_and_cannot_be_automatic) ... ok
+test_extension_keeps_pending_work_budget_and_original_capability_evidence (tools.serve_recovery.test_profile_migration.MigrationTests.test_extension_keeps_pending_work_budget_and_original_capability_evidence) ... ok
+test_program_extension_and_recovery_preserve_capabilities_and_budgets (tools.serve_recovery.test_profile_migration.MigrationTests.test_program_extension_and_recovery_preserve_capabilities_and_budgets) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.699s
+
+OK

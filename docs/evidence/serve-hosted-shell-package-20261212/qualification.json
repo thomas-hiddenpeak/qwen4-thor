@@ -1,0 +1,40 @@
+{
+  "binary": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+  "fixture": true,
+  "migration": "explicit_extension_only",
+  "observed_protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+  "negative": {
+    "missing_result": "LedgerError: invalid hosted shell capability",
+    "enabled_network": "LedgerError: invalid hosted shell capability",
+    "local_runs_server": "LedgerError: invalid hosted shell capability",
+    "missing_call": "RuntimeError: invalid offline hosted shell declaration",
+    "local_package_with_asset": "RuntimeError: selected engine does not declare a hosted shell",
+    "notice_changed": "RuntimeError: hosted shell distribution digest differs",
+    "notice_symlink": "OSError: [Errno 40] Too many levels of symbolic links: 'NOTICE'",
+    "notice_fifo": "RuntimeError: invalid hosted shell component: licenses/NOTICE",
+    "different_engine_pin": "RuntimeError: shell runtime differs from the pin in this engine build",
+    "repack_missing_runtime": "FileNotFoundError: [Errno 2] No such file or directory: 'shell.js'",
+    "changed_sealed_binding": "RuntimeError: qualified hosted shell declaration differs"
+  },
+  "binding": {
+    "profile": "q4t-hosted-shell-package-v1",
+    "engine_sha256": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+    "source_manifest_sha256": "842471e4b5098fda3439df33704817d416f086bd9db455bf9bad1e4101743f2f",
+    "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+    "files": {
+      "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+      "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+      "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+      "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+      "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+      "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+      "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+    }
+  },
+  "package_manifest": "d4332c55c42f329c2ba7c676b735835b244da80eb692b06392c82ad8722ea454",
+  "initial": "verified",
+  "repacked": true,
+  "lost_module": "unavailable",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64"
+}

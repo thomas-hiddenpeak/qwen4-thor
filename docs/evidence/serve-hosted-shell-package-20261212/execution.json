@@ -1,0 +1,43 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  },
+  "engine": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+  "protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+  "protocol_sources": 1137,
+  "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4060000,
+  "configuration_sha256": "640d21dc40869852ed56f6ba29825a73817b711e4a32c641cc95d13ceb523f92",
+  "business": {
+    "pid": 4060000,
+    "start_ticks": 523492386,
+    "asset_sha256": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389",
+    "fixture_manifest": "6a59d7548c58ac169056fd0ae70165a35632e647ca6c31841d8c1cf355934caf",
+    "case_count": 7
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  }
+}

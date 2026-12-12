@@ -166,6 +166,7 @@ def add_application_options(parser):
     parser.add_argument('--sip-trunks-file', type=Path)
     parser.add_argument('--live-webrtc-address')
     parser.add_argument('--live-workers-dir', type=Path)
+    parser.add_argument('--hosted-shell-dir', type=Path)
     for key in APPLICATION_LIMITS:
         parser.add_argument('--object-'+key.replace('_', '-'), type=int)
 
@@ -694,6 +695,122 @@ def _native_policy_binding(binary, path, raw, command, profile, label,
     return value
 
 
+# The distributed offline interpreter is a single reproducible artifact.
+# Pin its metadata and notices together with the JS verified by the engine.
+SHELL_NAMES = ('licenses/NOTICE', 'licenses/just-bash', 'licenses/re2js',
+               'licenses/sprintf-js', 'licenses/sprintf-js-CONTRIBUTORS.md',
+               'manifest.json', 'shell.js')
+HOSTED_SHELL_DISTRIBUTION_SHA256 = 'bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf'
+SHELL_CAPABILITY = dict(
+    executor='by_environment', environments=['local', 'container_auto', 'container_reference'],
+    local=dict(executor='client', automatic_execution=False),
+    hosted=dict(executor='native', automatic_execution=True, allowed_callers=['direct'],
+                network='disabled', max_action_output_characters=65536),
+    result_item='shell_call_output')
+
+
+def declares_hosted_shell(capabilities):
+    responses = capabilities.get('responses', {})
+    require(type(responses) is dict, 'invalid Responses declaration')
+    shell = responses.get('shell', {})
+    items = responses.get('output_items', [])
+    require(type(shell) is dict and type(items) is list, 'invalid shell declaration')
+    has_output = 'shell_call_output' in items
+    if 'hosted' not in shell and not has_output:
+        return False
+    require(has_output and 'shell_call' in items and same_json(shell, SHELL_CAPABILITY),
+            'invalid offline hosted shell declaration')
+    return True
+
+
+def shell_binding(files, metadata):
+    require(type(files) is dict and files.keys() == set(SHELL_NAMES) and
+            all(type(h) is str and len(h) == 64 and
+                all(c in '0123456789abcdef' for c in h) for h in files.values()),
+            'invalid hosted shell inventory')
+    data = ''.join(files[name] + '  ' + name + '\n' for name in SHELL_NAMES).encode()
+    require(hashlib.sha256(data).hexdigest() == HOSTED_SHELL_DISTRIBUTION_SHA256,
+            'hosted shell distribution digest differs')
+    return dict(profile='q4t-hosted-shell-package-v1', engine_sha256=metadata['binary_sha256'],
+                source_manifest_sha256=metadata['tested_source_manifest_sha256'],
+                distribution_sha256=HOSTED_SHELL_DISTRIBUTION_SHA256, files=files)
+
+
+def read_shell_files(directory):
+    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW
+    root = os.open(directory, flags | os.O_DIRECTORY)
+    try:
+        licenses = os.open('licenses', flags | os.O_DIRECTORY, dir_fd=root)
+        try:
+            files = {}
+            for name in SHELL_NAMES:
+                parent, _, base = name.rpartition('/')
+                fd = os.open(base, flags | os.O_NONBLOCK, dir_fd=licenses if parent else root)
+                with os.fdopen(fd, 'rb') as stream:
+                    info = os.fstat(fd)
+                    maximum = (4 << 20) if name == 'shell.js' else (256 << 10)
+                    require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= maximum,
+                            'invalid hosted shell component: ' + name)
+                    raw = stream.read(info.st_size + 1)
+                    require(len(raw) == info.st_size, 'hosted shell file changed while reading')
+                    files[name] = raw
+            return files
+        finally:
+            os.close(licenses)
+    finally:
+        os.close(root)
+
+
+def select_hosted_shell(binary, metadata, directory=None):
+    if not declares_hosted_shell(metadata['chat_protocol']):
+        require(directory is None, 'selected engine does not declare a hosted shell')
+        return None, {}
+    root = directory if directory is not None else Path(binary).parent/'hosted-shell'
+    images = read_shell_files(root)
+    binding = shell_binding({n: hashlib.sha256(raw).hexdigest() for n, raw in images.items()},
+                            metadata)
+    # A repack can use the provenance copy from the sealed engine package,
+    # even after the original build checkout has gone away.
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    try:
+        fd = os.open(Path(root)/'engine-sources.json', flags)
+    except FileNotFoundError:
+        fd = os.open(metadata['tested_source_manifest'], flags)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= 2 << 20,
+                'invalid hosted shell source manifest')
+        raw = stream.read(info.st_size + 1)
+    require(len(raw) == info.st_size and hashlib.sha256(raw).hexdigest() ==
+            binding['source_manifest_sha256'], 'hosted shell source manifest changed')
+    sources = decode_metadata(raw.decode())
+    pin = hashlib.sha256((binding['files']['shell.js'] + '\n').encode()).hexdigest()
+    require(type(sources) is dict and sources.get('src/server/contracts/shell_workspace.sha256')
+            == pin, 'shell runtime differs from the pin in this engine build')
+    images['engine-sources.json'] = raw
+    return binding, images
+
+
+def install_hosted_shell(target, images):
+    if images:
+        root = Path(target)/'hosted-shell'
+        root.mkdir(mode=0o700)
+        (root/'licenses').mkdir(mode=0o700)
+        for name, raw in images.items():
+            with (root/name).open('xb') as stream:
+                stream.write(raw)
+            (root/name).chmod(0o400)
+
+
+def hosted_shell_health(directory, binding):
+    try:
+        files = read_shell_files(directory)
+        actual = {n: hashlib.sha256(raw).hexdigest() for n, raw in files.items()}
+        return 'verified' if actual == binding['files'] else 'unavailable'
+    except (OSError, ValueError, RuntimeError):
+        return 'unavailable'
+
+
 LIVE_WORKERS = ('q4t-live-webrtc', 'q4t-live-sip', 'q4t-sip-media')
 MAX_WORKER_BYTES = 8 * 1024 * 1024
 
@@ -910,7 +1027,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             asr_model_dir=None, asr_limits=None, asr_auxiliary=None,
             tts_model_dir=None, tts_limits=None, tts_base_model_dir=None, tts_design_model_dir=None,
             sip_trunks_file=None, live_webrtc_address=None, live_workers_dir=None,
-            webhook_policy=None):
+            webhook_policy=None, hosted_shell_dir=None):
     check_python_runtime()
     repository = ROOT if repository is None else Path(repository).resolve(strict=True)
     profile = None
@@ -994,6 +1111,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             'acceptance receipt mismatch')
     decision = read(acceptance)
     accepted_release(metadata, decision)
+    shell, shell_files = select_hosted_shell(binary, metadata, hosted_shell_dir)
     workers = None
     supports_workers = metadata.get('observed_configuration', {}).get('live_worker_profile') == 'q4t-live-workers-v1'
     if supports_workers:
@@ -1089,6 +1207,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         reader_root = reader_package/'clients'
     reader_paths = [*response_paths, *terminal_paths, *chat_paths, *eval_paths]
     target = private_directory(output, repository)
+    install_hosted_shell(target, shell_files)
     for name, image in images.items():
         with (target/name).open('xb') as stream:
             stream.write(image)
@@ -1153,6 +1272,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         python=dict(path=str(python), sha256=sha(python)),
         files={name: sha(target/name) for name in names},
         weight_shards_rehashed=False, managed_service_accepted=False)
+    if shell is not None:
+        manifest['hosted_shell'] = shell
     if workers is not None:
         manifest['live_workers'] = workers
     if live is not None:
@@ -1307,6 +1428,13 @@ def verify(package, digest):
     require(sha(manifest['python']['path']) == manifest['python']['sha256'],
             'Python interpreter changed')
     metadata = read(package/'q4t.release.json')
+    if declares_hosted_shell(metadata['chat_protocol']):
+        selected = manifest.get('hosted_shell')
+        require(type(selected) is dict and same_json(selected,
+            shell_binding(selected.get('files'), metadata)),
+            'qualified hosted shell declaration differs')
+    else:
+        require('hosted_shell' not in manifest, 'undeclared hosted shell package')
     require(('release_declarations' in metadata) ==
             ('release_declarations' in manifest),
             'package declaration profile differs')

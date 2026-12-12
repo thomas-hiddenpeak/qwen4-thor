@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 import uuid
 from unittest import mock
@@ -18,8 +19,6 @@ from tools.serve_recovery.test_gateway import config
 from tools.serve_service import package as engine, test_service as old
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = Path(os.environ.get('Q4T_SERVICE_CLI',
-    ROOT/'.q4t-work/serve-access-20261109/host/q4t_service_cli_fixture'))
 
 
 class LifecycleTests(unittest.TestCase):
@@ -140,6 +139,22 @@ class NativeEntryTests(unittest.TestCase):
     setUp = old.Case.setUp
     fixture = old.PackageTests.fixture
 
+    @classmethod
+    def setUpClass(cls):
+        configured = os.environ.get('Q4T_SERVICE_CLI')
+        if configured:
+            cls.cli = Path(configured).resolve(strict=True)
+            return
+        build = ROOT / 'build'
+        build.mkdir(exist_ok=True)
+        directory = Path(cls.enterClassContext(
+            tempfile.TemporaryDirectory(prefix='service-entry-', dir=build)))
+        subprocess.run(['cmake', '-S', ROOT/'tests/service_cli_host', '-B', directory,
+                        '-DCMAKE_CXX_COMPILER=g++-14'], check=True)
+        subprocess.run(['cmake', '--build', directory, '--target', 'q4t_service_cli_fixture',
+                        '--parallel', '2'], check=True)
+        cls.cli = directory / 'q4t_service_cli_fixture'
+
     def invoke(self, cli, *args, ok=0, env=None):
         result = subprocess.run([str(cli), 'service', *map(str,args)], capture_output=True,
                                 text=True, timeout=30, env=env)
@@ -148,7 +163,7 @@ class NativeEntryTests(unittest.TestCase):
 
     def setup_inputs(self):
         binary, release, model = self.fixture()
-        shutil.copyfile(CLI, binary);binary.chmod(0o500)
+        shutil.copyfile(self.cli, binary);binary.chmod(0o500)
         value = engine.read(release)
         value['binary_sha256'] = value['release_declarations']['binary_sha256'] = engine.sha(binary)
         engine.save(release, value)
@@ -166,13 +181,13 @@ class NativeEntryTests(unittest.TestCase):
             '--guardian',binary,'--cuda-probe',binary,'--native-ingress',binary,
             '--policy',policy,'--backend-policy',clients,'--native-receipt',native]
 
-    def prepare(self, output, *, cli=CLI, args=None, extra=()):
+    def prepare(self, output, *, cli=None, args=None, extra=()):
         args = self.setup_inputs() if args is None else args
-        return json.loads(self.invoke(cli, *args, '--output', output, *extra).stdout), args
+        return json.loads(self.invoke(cli or self.cli, *args, '--output', output, *extra).stdout), args
 
     def test_fresh_build_entry_really_prepares_and_checks_a_package(self):
         receipt, _ = self.prepare(self.root/'package')
-        result=self.invoke(CLI,'check','--package',receipt['package'],
+        result=self.invoke(self.cli,'check','--package',receipt['package'],
                            '--manifest-sha256',receipt['manifest_sha256'])
         value=json.loads(result.stdout)
         self.assertEqual(value['status'], 'PASS')
@@ -309,15 +324,15 @@ class NativeEntryTests(unittest.TestCase):
         engine.save(path, dict(trunks=[]))
         path.chmod(0o600)
         with self.assertRaisesRegex(RuntimeError, 'native Live transport'):
-            engine.live_transport_binding(CLI, None, path)
+            engine.live_transport_binding(self.cli, None, path)
         for invalid in ('0.0.0.0', '255.255.255.255', '239.1.2.3', 'localhost', ''):
             with self.subTest(address=invalid), self.assertRaisesRegex(RuntimeError, 'WebRTC address'):
-                engine.live_transport_binding(CLI, invalid, None)
-            check = subprocess.run([CLI, 'live-transport-check', invalid], capture_output=True)
+                engine.live_transport_binding(self.cli, invalid, None)
+            check = subprocess.run([self.cli, 'live-transport-check', invalid], capture_output=True)
             self.assertNotEqual(check.returncode, 0)
-        selected = engine.live_transport_binding(CLI, '127.0.0.2', None)
+        selected = engine.live_transport_binding(self.cli, '127.0.0.2', None)
         self.assertEqual(selected, dict(profile='q4t-live-transport-v1', webrtc_address='127.0.0.2'))
-        self.assertIsNone(engine.live_transport_binding(CLI, None, None))
+        self.assertIsNone(engine.live_transport_binding(self.cli, None, None))
 
     def test_recording_opt_in_survives_sealed_parent_prepare(self):
         args = self.setup_inputs()
@@ -334,7 +349,7 @@ class NativeEntryTests(unittest.TestCase):
         entry = self.root/'entry'
         build_tools.prepare(entry/'service-tools')
         cli = entry/'q4t'
-        shutil.copy2(CLI, cli)
+        shutil.copy2(self.cli, cli)
         for name, opt_in in [('first', False), ('second', True)]:
             receipt, _ = self.prepare(self.root/name, cli=cli, args=args,
                                       extra=('--live-recordings',) if opt_in else ())
@@ -348,7 +363,7 @@ class NativeEntryTests(unittest.TestCase):
         altered = engine.read(native)
         altered['source_files']['src/service/guardian_main.cpp'] = '0'*64
         engine.save(native, altered)
-        self.invoke(cli, *args, '--output', self.root/'unbound', ok=1)
+        self.invoke(cli or self.cli, *args, '--output', self.root/'unbound', ok=1)
         self.assertFalse((self.root/'unbound').exists())
 
     def test_packaged_native_entry_prepares_new_target_and_round_trips_without_state_reset(self):
@@ -381,9 +396,9 @@ class NativeEntryTests(unittest.TestCase):
 
     def relocate_tools(self):
         directory=self.root/'entry';directory.mkdir()
-        cli=directory/'q4t';shutil.copyfile(CLI,cli);cli.chmod(0o500)
+        cli=directory/'q4t';shutil.copyfile(self.cli,cli);cli.chmod(0o500)
         tools=directory/'service-tools/current';tools.parent.mkdir()
-        shutil.copytree(CLI.parent/'service-tools/current',tools)
+        shutil.copytree(self.cli.parent/'service-tools/current',tools)
         return cli,tools
 
     def test_source_tampering_refuses_before_import_and_ignores_pythonpath(self):
@@ -403,12 +418,12 @@ class NativeEntryTests(unittest.TestCase):
         self.assertIn('Service entry unavailable or changed',result.stderr)
 
     def test_no_tools_is_explicit_error_without_model_or_fallback_command(self):
-        cli=self.root/'q4t';shutil.copyfile(CLI,cli);cli.chmod(0o500)
+        cli=self.root/'q4t';shutil.copyfile(self.cli,cli);cli.chmod(0o500)
         result=self.invoke(cli,'--help',ok=1)
         self.assertIn('Keep the verified service package',result.stderr)
 
     def test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals(self):
-        snapshot=(CLI.parent/'service-tools/current').resolve()
+        snapshot=(self.cli.parent/'service-tools/current').resolve()
         manifest=engine.read(snapshot/'manifest.json')
         code='''import contextlib,fcntl,os,sys
 sys.path.insert(0,sys.argv[1])
@@ -451,7 +466,7 @@ print('PASS_MEMFD_SEALS')
     def test_default_engine_and_service_identity_cannot_diverge(self):
         receipt,_=self.prepare(self.root/'package')
         directory=self.root/'default';directory.mkdir()
-        cli=directory/'q4t';shutil.copyfile(CLI,cli)
+        cli=directory/'q4t';shutil.copyfile(self.cli,cli)
         with cli.open('ab') as stream:stream.write(b'unselected engine identity')
         cli.chmod(0o500);(directory/'service').symlink_to(receipt['package'])
         result=self.invoke(cli,'check',ok=1)

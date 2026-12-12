@@ -22154,8 +22154,8 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Hosted shell output events, first map SDK selection and existing isolated execution facilities",
-  "next": "rev764 继续用于部署。Responses 真实音频源码与定向验收就绪。先核对托管 shell 的两种输出事件与现有容器执行边界，设备切换集中到下一次综合发行。",
+  "next_task": "Qualify offline programmatic hosted shell dispatch, persisted result ownership and resume",
+  "next": "rev764 继续用于部署。真实音频、直接托管 shell、可选资产封包及缺件恢复已具备源码和定向证据。接下来验证程序化托管调用的所有权、续跑和取消。正式双包与设备切换集中在综合发行。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29399,6 +29399,23 @@
         "programmatic_hosted_execution",
         "controlled_network_execution",
         "four_image_generation_events"
+      ]
+    },
+    "hosted_shell_package": {
+      "state": "optional_packaging_and_live_loss_recovery_qualified",
+      "evidence": "evidence/serve-hosted-shell-package-20261212/change-validation.json",
+      "registered_revision": 764,
+      "real_http_observations": 7,
+      "successful_model_starts": 1,
+      "successful_business_generations": 2,
+      "preparation_attempts": 3,
+      "prior_model_starts": 2,
+      "rejected_package_or_contract_inputs": 11,
+      "cpu_regressions": 8,
+      "pending": [
+        "independent_primary_and_fallback_stage_issuance",
+        "programmatic_hosted_execution",
+        "controlled_network_execution"
       ]
     }
   }

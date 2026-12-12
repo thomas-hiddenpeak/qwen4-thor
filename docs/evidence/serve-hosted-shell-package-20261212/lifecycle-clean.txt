@@ -1,0 +1,54 @@
+test_bound_entry_can_select_a_different_explicit_deployment_target (test_lifecycle.LifecycleTests.test_bound_entry_can_select_a_different_explicit_deployment_target) ... ok
+test_check_preserves_all_journals_and_never_launches (test_lifecycle.LifecycleTests.test_check_preserves_all_journals_and_never_launches) ... ok
+test_missing_core_lock_or_active_grant_cannot_confirm_stop (test_lifecycle.LifecycleTests.test_missing_core_lock_or_active_grant_cannot_confirm_stop) ... ok
+test_pending_policy_or_bad_envelope_stays_unknown_without_repair (test_lifecycle.LifecycleTests.test_pending_policy_or_bad_envelope_stays_unknown_without_repair) ... ok
+test_reload_limits_reports_durable_commit_separate_from_live_application (test_lifecycle.LifecycleTests.test_reload_limits_reports_durable_commit_separate_from_live_application) ... ok
+test_reload_routes_tls_without_model_actions_and_validates_arguments (test_lifecycle.LifecycleTests.test_reload_routes_tls_without_model_actions_and_validates_arguments) ... ok
+test_status_and_repeated_stop_confirm_durable_stopped (test_lifecycle.LifecycleTests.test_status_and_repeated_stop_confirm_durable_stopped) ... ok
+test_writer_and_guardian_ownership_prevent_false_stopped (test_lifecycle.LifecycleTests.test_writer_and_guardian_ownership_prevent_false_stopped) ... ok
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+PASS_SERVICE_PYTHON
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/service-entry-yeizn3k3
+[  7%] Generating service-tools/snapshot.done
+{"snapshot": "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/service-entry-yeizn3k3/service-tools/7f61c5d3f5014a4de716da922b310cbc03ae44beff2359181297e4f2032b0382", "manifest_sha256": "7f61c5d3f5014a4de716da922b310cbc03ae44beff2359181297e4f2032b0382", "model_actions": false}
+[  7%] Built target q4t_service_tools
+[ 14%] Building CXX object CMakeFiles/q4t_service_cli.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/service/service_cli.cpp.o
+[ 21%] Linking CXX static library libq4t_service_cli.a
+[ 21%] Built target q4t_service_cli
+[ 28%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/tests/service_cli_fixture.cpp.o
+[ 35%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/sip_service.cpp.o
+[ 42%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/mcp_policy.cpp.o
+[ 50%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/server_options.cpp.o
+[ 57%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/output_schema.cpp.o
+[ 64%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/http_response.cpp.o
+[ 71%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/server/native_crypto.cpp.o
+[ 78%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/service/live_worker_exec.cpp.o
+[ 85%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/io/json.cpp.o
+[ 92%] Building CXX object CMakeFiles/q4t_service_cli_fixture.dir/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/src/trace/sha256.cpp.o
+[100%] Linking CXX executable q4t_service_cli_fixture
+[100%] Built target q4t_service_cli_fixture
+test_audited_rollback_covers_only_reviewed_stat_and_original_bytes (test_lifecycle.NativeEntryTests.test_audited_rollback_covers_only_reviewed_stat_and_original_bytes) ... ok
+test_default_engine_and_service_identity_cannot_diverge (test_lifecycle.NativeEntryTests.test_default_engine_and_service_identity_cannot_diverge) ... ok
+test_fresh_build_entry_really_prepares_and_checks_a_package (test_lifecycle.NativeEntryTests.test_fresh_build_entry_really_prepares_and_checks_a_package) ... ok
+test_interpreter_identity_change_refuses_native_dispatch (test_lifecycle.NativeEntryTests.test_interpreter_identity_change_refuses_native_dispatch) ... ok
+test_live_transport_is_pinned_and_optional_during_service_check (test_lifecycle.NativeEntryTests.test_live_transport_is_pinned_and_optional_during_service_check) ... ok
+test_live_transport_rejects_invalid_options_offline (test_lifecycle.NativeEntryTests.test_live_transport_rejects_invalid_options_offline) ... ok
+test_no_tools_is_explicit_error_without_model_or_fallback_command (test_lifecycle.NativeEntryTests.test_no_tools_is_explicit_error_without_model_or_fallback_command) ... ok
+test_packaged_native_entry_prepares_new_target_and_round_trips_without_state_reset (test_lifecycle.NativeEntryTests.test_packaged_native_entry_prepares_new_target_and_round_trips_without_state_reset) ... ok
+test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals (test_lifecycle.NativeEntryTests.test_pinned_interpreter_enforces_diagnostic_and_tls_memfd_seals) ... ok
+test_recording_opt_in_survives_sealed_parent_prepare (test_lifecycle.NativeEntryTests.test_recording_opt_in_survives_sealed_parent_prepare) ... ok
+test_runtime_requirement_refuses_incomplete_python_before_creating_tools (test_lifecycle.NativeEntryTests.test_runtime_requirement_refuses_incomplete_python_before_creating_tools) ... ok
+test_selected_workers_execute_only_the_qualified_image (test_lifecycle.NativeEntryTests.test_selected_workers_execute_only_the_qualified_image) ... ok
+test_source_tampering_refuses_before_import_and_ignores_pythonpath (test_lifecycle.NativeEntryTests.test_source_tampering_refuses_before_import_and_ignores_pythonpath) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 20.157s
+
+OK
