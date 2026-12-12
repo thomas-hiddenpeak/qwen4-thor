@@ -1,7 +1,7 @@
 #include "q4t/server/responses_execution.h"
 
 #include "object_protocol.h"
-#include "shell_credentials.h"
+#include "container_tool_credentials.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_owner.h"
@@ -120,7 +120,10 @@ ObjectReply ResponsesExecution::RestoreInputs(
     if (!selected->IsBool()) return Invalid();
     selected_config.responses_multi_agent = selected->boolean;
   }
-  auto status = ParseResponsesEnvelope(*request, selected_config, &envelope_, &error);
+  auto public_request = *request;
+  RemoveContainerToolSecrets(public_request);
+  auto status = ParseResponsesEnvelope(public_request, selected_config,
+                                       &envelope_, &error);
   if (!status) {
     auto reply = Error(error.http_status, error.code, status.message());
     reply.value = Object({{"param", String(error.param)}});
@@ -159,15 +162,14 @@ ObjectReply ResponsesExecution::RestoreInputs(
   plan_.store = store->boolean;
   plan_.ephemeral = ephemeral->boolean;
   plan_.shell_authority = inputs.GetString("shell_authority");
-  plan_.request = *request;
-  RemoveShellDomainSecrets(plan_.request);
+  plan_.request = std::move(public_request);
   plan_.multi_agent_beta = envelope_.multi_agent_beta;
   if (const auto* catalogs = inputs.Find("mcp_catalogs"))
     plan_.mcp_catalogs = *catalogs;
   plan_.history = *history;
   plan_.own_input = *own;
-  RemoveShellHistorySecrets(plan_.history);
-  RemoveShellHistorySecrets(plan_.own_input);
+  RemoveContainerHistorySecrets(plan_.history);
+  RemoveContainerHistorySecrets(plan_.own_input);
   if (const auto* content = inputs.Find("web_content")) {
     auto restored = MergeWebContexts(*content, plan_.history,
                                     &plan_.web_content);
@@ -177,7 +179,7 @@ ObjectReply ResponsesExecution::RestoreInputs(
   plan_.conversation_revision = revision->AsInt();
   plan_.conversation = *conversation;
   if (plan_.conversation.GetArray("items"))
-    RemoveShellHistorySecrets(Field(plan_.conversation, "items"));
+    RemoveContainerHistorySecrets(Field(plan_.conversation, "items"));
   auto reply =
       MergeInputSnapshots(*bindings, plan_.history, &plan_.input_snapshots);
   if (!reply.ok()) return reply;
@@ -216,8 +218,8 @@ ObjectReply ResponsesExecution::RestoreInputs(
   reply = PlanGeneration(config, created);
   if (!reply.ok()) return reply;
   auto public_options = *options;
-  RemoveShellDomainSecrets(public_options);
-  RemoveShellDomainSecrets(envelope_.options);
+  RemoveContainerToolSecrets(public_options);
+  RemoveContainerToolSecrets(envelope_.options);
   if (!Same(public_options, envelope_.options)) {
     prepared_ = false;
     return Error(409, "response_prepared_policy_changed",

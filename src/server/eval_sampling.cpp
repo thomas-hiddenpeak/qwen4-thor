@@ -5,6 +5,8 @@
 #include <charconv>
 #include <ctime>
 
+#include "container_tool_credentials.h"
+#include "eval_tool_credentials.h"
 #include "eval_grading.h"
 #include "eval_trajectory.h"
 #include "eval_run_state.h"
@@ -165,6 +167,7 @@ ObjectReply ProjectEvalSample(const Json& response, const Json& request,
        {"max_completion_tokens", Copy(request, "max_output_tokens", Number(0))},
        {"seed", Copy(request, "seed", Number(0))},
        {"error", Json()}});
+  RemovePrivateToolFields(Field(*sample, "input_tools"));
   Json object;
   const auto* options = request.Find("text");
   const auto* format = options ? options->Find("format") : nullptr;
@@ -237,7 +240,8 @@ ObjectReply SamplingRequest(const Json& source, const Json& row,
 
 ObjectReply SampleRow(ObjectStore& objects, const StateAccess& access,
                       SamplingOwner& owner, ObjectRequest& write,
-                      const Json& source, Json* row, ObjectRequest* consumed) {
+                      const Json& source, Json* row, ObjectRequest* consumed,
+                      bool sampling_source) {
   const auto id = write.data.GetString("pending_response");
   if (id.empty()) {
     Json request;
@@ -246,6 +250,16 @@ ObjectReply SampleRow(ObjectStore& objects, const StateAccess& access,
           write.data.GetInt("interruption_retries") != 1)
         return InvalidRecord();
       request = *frozen;
+    } else if (sampling_source && write.data.Has("sampling_tool_credentials")) {
+      // Never bind the sampling grant to a grader, prior result or replay.
+      Json scoped = Object();
+      for (const auto key :
+           {"type", "input_messages", "model", "sampling_params"})
+        if (const auto* field = source.Find(key)) Set(&scoped, key, *field);
+      auto bound = BindEvalSamplingTools(objects, access, write, scoped);
+      if (!bound.ok()) return bound;
+      auto translated = SamplingRequest(scoped, *row, owner.config, &request);
+      if (!translated.ok()) return translated;
     } else {
       auto translated = SamplingRequest(source, *row, owner.config, &request);
       if (!translated.ok()) return translated;
@@ -281,6 +295,10 @@ ObjectReply SampleRow(ObjectStore& objects, const StateAccess& access,
     auto claim = write;
     Set(&claim.data, "pending_response", String(child->Id()));
     Set(&claim.data, "pending_input", *row);
+    if (request.GetArray("tools"))
+      RemovePrivateToolFields(Field(request, "tools"));
+    if (request.GetArray("input"))
+      RemovePrivateDiscoveryFields(Field(request, "input"));
     Set(&claim.data, "sampling_request", std::move(request));
     auto bound = child->BindEvalSampling(std::move(claim));
     if (!bound.ok()) return bound;
@@ -349,8 +367,9 @@ void ClearSampling(Json& data) {
 ObjectReply ReleaseSampling(ObjectStore& objects, const StateAccess& access,
                             ResponsesJobs* jobs, ObjectRequest& parent) {
   const auto id = parent.data.GetString("pending_response");
+  if (id.empty() && !parent.data.Has("pending_input")) return {};
+  RetireEvalToolCredentials(parent.data);
   if (id.empty()) {
-    if (!parent.data.Has("pending_input")) return {};
     ClearSampling(parent.data);
     auto result = objects.Execute(parent, access.deadline, access.cancelled);
     if (result.ok()) ++parent.expected_revision;

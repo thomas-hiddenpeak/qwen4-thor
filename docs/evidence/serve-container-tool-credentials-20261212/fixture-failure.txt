@@ -1,0 +1,13 @@
+[PASS] prompt_shell_credentials_are_rejected_before_version_storage
+[PASS] shell_credentials_leave_only_typed_public_fields_on_json_and_events
+[PASS] shell_discovery_state_strips_new_and_legacy_referenced_credentials
+[PASS] interpreter_public_tools_and_discovery_preserve_client_fields
+[PASS] interpreter_reusable_prompt_rejects_live_credentials_and_keeps_version
+[PASS] interpreter_live_resource_does_not_publish_domain_credentials
+[PASS] interpreter_live_fork_strips_pending_and_legacy_discovery
+[PASS] interpreter_queue_retains_private_grant_without_public_plaintext
+[PASS] evals_sampling_container_credentials_stay_private_across_reads
+[PASS] evals_private_sampling_binds_original_run_tenant_and_declarations
+  CHECK failed: outputs.ok() && OutputJson(outputs.value).find("receipt.test") != std::string::npos && OutputJson(outputs.value).find("test-only-private") == std::string::npos (line 578)
+[FAIL] evals_model_samples_bind_one_worker_and_release_parent_and_child
+11 tests, 10 passed, 1 failed, 0 skipped

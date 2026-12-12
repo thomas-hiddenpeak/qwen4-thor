@@ -17,6 +17,8 @@
 #include "q4t/server/agent_vault.h"
 #include "q4t/server/files.h"
 #include "q4t/server/prompt_registry.h"
+#include "q4t/server/live_responses_settings.h"
+#include "q4t/server/live_responses_delegate.h"
 #include "q4t/server/state_cipher.h"
 #include "q4t/server/vector_stores.h"
 
@@ -4149,6 +4151,181 @@ Q4T_TEST(shell_discovery_state_strips_new_and_legacy_referenced_credentials) {
   Q4T_CHECK(CompareStoredItem(item, original.value.array.at(0)).http_status ==
             409);
   return true;
+}
+
+namespace {
+Json InterpreterTools() {
+  return Parse(R"([{"type":"code_interpreter","container":{"type":"auto",
+    "network_policy":{"type":"allowlist","allowed_domains":["receipt.test"],
+    "domain_secrets":[{"name":"RECEIPT_KEY","domain":"receipt.test",
+                       "value":"test-only-private-interpreter-marker"}]}}}])");
+}
+bool PrivateInterpreter(const Json& item) {
+  const auto text = OutputJson(item);
+  return text.find("receipt.test") != text.npos &&
+         text.find("test-only-private-interpreter-marker") == text.npos &&
+         text.find("RECEIPT_KEY") == text.npos;
+}
+}  // namespace
+
+Q4T_TEST(interpreter_public_tools_and_discovery_preserve_client_fields) {
+  auto tools = InterpreterTools();
+  const auto ordinary = Parse(R"({"type":"function","name":"receipt",
+    "parameters":{"type":"object","properties":{"domain_secrets":{"type":"string"}}}})");
+  tools.array.push_back(ordinary);
+  auto item = Parse(R"({"type":"additional_tools","role":"developer"})");
+  Set(&item, "tools", tools);
+  auto response = Parse(
+      R"({"object":"response","metadata":{"domain_secrets":"ordinary text"}})");
+  Set(&response, "tools", tools);
+  Set(&response, "output", responses_detail::Array({item}));
+  for (const auto& value :
+       {ResponsesPublicValue(response), ResponsesWireValue(response)}) {
+    Q4T_CHECK(PrivateInterpreter(value));
+    Q4T_CHECK(value.Find("metadata")->GetString("domain_secrets") ==
+              "ordinary text");
+    Q4T_CHECK(OutputJson(value.GetArray("tools")->array.back()) ==
+              OutputJson(ordinary));
+  }
+  for (auto view : {StoredItemView::kConversation, StoredItemView::kInputList,
+                    StoredItemView::kAgentSession})
+    Q4T_CHECK(PrivateInterpreter(ProjectStoredItem(item, {}, view)));
+  return true;
+}
+
+Q4T_TEST(
+    interpreter_reusable_prompt_rejects_live_credentials_and_keeps_version) {
+  Fixture f;
+  ObjectStore store(f.options);
+  PromptRegistry registry(store);
+  auto base = Parse(R"({"request":{},"variables":{}})");
+  auto created = registry.Create(Definition(), Config(), Access());
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  for (const auto* source :
+       {"tools", "additional_tools", "tool_search_output"}) {
+    auto definition = base;
+    if (std::string_view(source) == "tools") {
+      SetRequest(&definition, "tools", InterpreterTools());
+    } else {
+      auto item =
+          std::string_view(source) == "additional_tools"
+              ? Parse(R"({"type":"additional_tools","role":"developer"})")
+              : Parse(
+                    R"({"type":"tool_search_output","call_id":"search","execution":"client"})");
+      Set(&item, "tools", InterpreterTools());
+      SetRequest(&definition, "input", responses_detail::Array({item}));
+    }
+    auto saved = registry.Create(definition, Config(), Access());
+    auto next = registry.Append(id, 1, definition, Config(), Access());
+    Q4T_CHECK(saved.code == "invalid_prompt" && next.code == "invalid_prompt");
+  }
+  auto visible = registry.Retrieve(id, "", Access());
+  return Ok(visible) && visible.value.GetInt("revision") == 1;
+}
+
+Q4T_TEST(interpreter_live_resource_does_not_publish_domain_credentials) {
+  auto session = Parse(
+      R"({"delegation":{"type":"responses","responses":{"model":"cpu"}}})");
+  auto& settings = responses_detail::Field(
+      responses_detail::Field(session, "delegation"), "responses");
+  Set(&settings, "tools", InterpreterTools());
+  Q4T_CHECK(RedactLiveResponseCredentials(&session));
+  Q4T_CHECK(PrivateInterpreter(session));
+  return !RedactLiveResponseCredentials(&session);
+}
+
+Q4T_TEST(interpreter_live_fork_strips_pending_and_legacy_discovery) {
+  LiveResponsesDelegate active({}, {}, {});
+  auto item = Parse(R"({"type":"additional_tools","role":"developer"})");
+  Set(&item, "tools", InterpreterTools());
+  Q4T_CHECK(active.Add(item).ok());
+  bool rebind = false;
+  auto saved = active.ForkHistory(&rebind);
+  Q4T_CHECK(rebind && PrivateInterpreter(saved));
+  // Imports from an older recorder cannot grant a new fork authorization.
+  Set(&saved, "added", responses_detail::Array({item}));
+  Set(&saved, "history", responses_detail::Array({item}));
+  auto turn = Parse(R"({"completed":false,"results":[],"output":[]})");
+  Set(&turn, "results", responses_detail::Array({item}));
+  Set(&saved, "turn", turn);
+  LiveResponsesDelegate fork({}, {}, {});
+  Q4T_CHECK(fork.Restore(saved).ok());
+  return PrivateInterpreter(fork.ForkHistory());
+}
+
+Q4T_TEST(interpreter_queue_retains_private_grant_without_public_plaintext) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ResponsesExecution run(store);
+  auto request = Parse(R"({"input":"Read the project receipt","store":true})");
+  Set(&request, "tools", InterpreterTools());
+  Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 42)));
+  Json frozen;
+  Q4T_CHECK(Ok(run.FreezeInputs(&frozen)));
+  Q4T_CHECK(PrivateInterpreter(frozen) &&
+            !frozen.GetString("shell_authority").empty());
+  ResponsesExecution restored(store);
+  Q4T_CHECK(Ok(restored.RestoreInputs(frozen, Config(), Access(), 43)));
+  Json next;
+  Q4T_CHECK(Ok(restored.FreezeInputs(&next)));
+  Q4T_CHECK(PrivateInterpreter(next) &&
+            next.GetString("shell_authority") ==
+                frozen.GetString("shell_authority"));
+  ResponsesExecution foreign(store);
+  return !foreign.RestoreInputs(frozen, Config(), Access("client:other"), 43)
+              .ok();
+}
+
+Q4T_TEST(interpreter_legacy_queue_and_event_recovery_never_reissue_raw_grants) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto base =
+      Parse(R"({"input":"Read release receipt","store":true,"stream":true})");
+  ResponsesExecution run(store);
+  Q4T_CHECK(Ok(run.Prepare(base, Config(), Access(), 42)));
+  Json frozen;
+  Q4T_CHECK(Ok(run.FreezeInputs(&frozen)));
+  Set(&responses_detail::Field(frozen, "request"), "tools", InterpreterTools());
+  Set(&responses_detail::Field(frozen, "options"), "tools", InterpreterTools());
+  ResponsesExecution restored(store);
+  Q4T_CHECK(Ok(restored.RestoreInputs(frozen, Config(), Access(), 43)));
+  Json next;
+  Q4T_CHECK(Ok(restored.FreezeInputs(&next)) && PrivateInterpreter(next) &&
+            !next.Has("shell_authority"));
+  std::string wire;
+  Q4T_CHECK(Ok(restored.Begin(&wire)));
+  ObjectRequest row;
+  row.scope = Access().scope;
+  row.id = restored.Id();
+  row.kind = ObjectKind::kResponse;
+  auto read = store.Execute(row, Access().deadline);
+  Q4T_CHECK(Ok(read));
+  row.operation = ObjectOperation::kPut;
+  row.expected_revision = read.value.GetInt("revision");
+  row.data = *read.value.Find("data");
+  auto& response = responses_detail::Field(row.data, "response");
+  Set(&response, "tools", InterpreterTools());
+  auto discovery = Parse(
+      R"({"type":"tool_search_output","call_id":"lookup","execution":"client"})");
+  Set(&discovery, "tools", InterpreterTools());
+  Set(&row.data, "events",
+      responses_detail::Array(
+          {responses_detail::Object(
+               {{"type", responses_detail::String("response.created")},
+                {"response", response}}),
+           responses_detail::Object(
+               {{"type", responses_detail::String("response.output_item.done")},
+                {"item", discovery}})}));
+  Q4T_CHECK(Ok(store.Execute(row, Access().deadline)));
+  ResponsesState state(store);
+  ResponseStatePlan plan;
+  auto load = state.LoadPlan(row.id, Access(), &plan);
+  auto raw = state.ReadRecord(row.id, Access());
+  Q4T_CHECK(Ok(raw) && Ok(load) && PrivateInterpreter(raw.value) &&
+            PrivateInterpreter(load.value));
+  return plan.shell_authority.empty() &&
+         raw.value.GetArray("events")->array.size() == 2;
 }
 
 Q4T_TEST(prompt_realtime_token_limit_does_not_accept_fraction_or_overflow) {

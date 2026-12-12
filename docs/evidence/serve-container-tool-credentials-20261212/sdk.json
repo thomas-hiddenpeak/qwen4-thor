@@ -1,0 +1,30 @@
+{
+  "sdk": "3.55.1",
+  "response": "resp_f5f2d602f2b37f9f8dbf9c1984e6f601",
+  "run": "evalrun_3fb7eb3d8544c5bde56716abbea38c83",
+  "output": "outputitem_55483e96fa7dd5581642af54b133b09b",
+  "sdk_routes": [
+    "/v1/responses/resp_f5f2d602f2b37f9f8dbf9c1984e6f601",
+    "/v1/evals/eval_abb1bda8f123365806942ad6a5ca9fd0/runs/evalrun_3fb7eb3d8544c5bde56716abbea38c83",
+    "/v1/evals/eval_abb1bda8f123365806942ad6a5ca9fd0/runs/evalrun_3fb7eb3d8544c5bde56716abbea38c83/output_items"
+  ],
+  "body_sha256": [
+    "c1f73c1e66aa6742606f42c3a03c0222eea5c73339d1e02d338ead200e9ca27b",
+    "976e2a9f4a35ef79edd20525eacfbfb5f121ad367b87adb88ee06df90d23eabf",
+    "9fba4c2cf7270cd7a30c0e4ebd2d0f102fff7a635cd806c19cc54ea11e5d142a"
+  ],
+  "strict_eval_type_limits": {
+    "RunRetrieveResponse": [
+      "error",
+      "name"
+    ],
+    "OutputItemRetrieveResponse": [
+      "sample.error"
+    ]
+  },
+  "answer": "project-rev766-edb0c5030e",
+  "allowed_domains": [
+    "127.0.0.1"
+  ],
+  "returned_private_grants": 0
+}

@@ -1,0 +1,11 @@
+{
+  "inventory_current": true,
+  "semantics_certified": false,
+  "fields": 53,
+  "completion_fields": 21,
+  "routes": 248,
+  "native_routes": 410,
+  "reviewed_source_anchors": 1449,
+  "mutation_checks": 41,
+  "errors": []
+}

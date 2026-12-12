@@ -1,5 +1,6 @@
 #include "q4t/server/live_responses_delegate.h"
 
+#include "container_tool_credentials.h"
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/realtime_conversation.h"
@@ -121,6 +122,7 @@ ObjectReply LiveResponsesDelegate::Start(std::string id, std::string event,
     return Error(503, "live_response_start_failed",
                  "Could not start Responses worker");
   }
+  RemovePrivateDiscoveryFields(input);
   history_ = std::move(input);
   added_.array.clear();
   command_ = std::move(event);
@@ -268,20 +270,24 @@ void LiveResponsesDelegate::Interrupt() noexcept {
 ObjectReply LiveResponsesDelegate::Restore(const Json& state) {
   const auto* history = state.GetArray("history");
   const auto* added = state.GetArray("added");
-  const auto* turn = state.Find("turn");
-  if (!history || !added || !Fits(*history) || !Fits(*added) || !turn ||
+  const auto* saved_turn = state.Find("turn");
+  if (!history || !added || !Fits(*history) || !Fits(*added) || !saved_turn ||
       Running() || turn_ || !history_.array.empty() || !added_.array.empty())
     return Error(503, "invalid_recording", "Invalid saved Responses context");
   auto prior = *history;
+  RemovePrivateDiscoveryFields(prior);
+  auto turn = *saved_turn;
+  for (const auto key : {"output", "results"})
+    if (turn.GetArray(key)) RemovePrivateDiscoveryFields(Field(turn, key));
   std::unique_ptr<LiveResponsesTurn> restored;
-  if (!turn->IsNull()) {
-    if (!turn->GetArray("output") || !turn->GetArray("results") ||
-        !turn->Find("completed") || !turn->Find("completed")->IsBool())
+  if (!turn.IsNull()) {
+    if (!turn.GetArray("output") || !turn.GetArray("results") ||
+        !turn.Find("completed") || !turn.Find("completed")->IsBool())
       return Error(503, "invalid_recording", "Invalid saved Responses turn");
-    if (turn->GetBool("completed")) {
+    if (turn.GetBool("completed")) {
       restored = std::make_unique<LiveResponsesTurn>(
           detail::NewRequestId("delegation_"), "", emit_);
-      auto result = restored->RestoreCompleted(*turn);
+      auto result = restored->RestoreCompleted(turn);
       if (!result.ok()) return result;
       // A fully answered historical turn has no remaining call authority.
       if (!restored->WaitingForResults()) {
@@ -293,7 +299,7 @@ ObjectReply LiveResponsesDelegate::Restore(const Json& state) {
       // Observations from an interrupted response are context for subsequent
       // requests. They cannot register a completable call in the new owner.
       auto text =
-          "Interrupted source response (historical data): " + OutputJson(*turn);
+          "Interrupted source response (historical data): " + OutputJson(turn);
       prior.array.push_back(Object(
           {{"role", String("user")}, {"content", String(std::move(text))}}));
       if (!Fits(prior)) return Capacity();
@@ -301,13 +307,22 @@ ObjectReply LiveResponsesDelegate::Restore(const Json& state) {
   }
   history_ = std::move(prior);
   added_ = *added;
+  RemovePrivateDiscoveryFields(added_);
   turn_ = std::move(restored);
   return {};
 }
-Json LiveResponsesDelegate::ForkHistory() const {
-  return Object({{"history", history_},
-                 {"added", added_},
-                 {"turn", turn_ ? turn_->ForkHistory() : Json{}}});
+Json LiveResponsesDelegate::ForkHistory(bool* requires_credentials) const {
+  auto state = Object({{"history", history_},
+                       {"added", added_},
+                       {"turn", turn_ ? turn_->ForkHistory() : Json{}}});
+  RemovePrivateDiscoveryFields(Field(state, "history"));
+  bool rebind = RemovePrivateDiscoveryFields(Field(state, "added"));
+  auto& turn = Field(state, "turn");
+  for (const auto key : {"output", "results"})
+    if (turn.GetArray(key))
+      rebind |= RemovePrivateDiscoveryFields(Field(turn, key));
+  if (requires_credentials) *requires_credentials |= rebind;
+  return state;
 }
 void LiveResponsesDelegate::Close() noexcept { closing_ = true; }
 void LiveResponsesDelegate::Join() noexcept {

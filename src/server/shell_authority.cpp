@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <set>
 
+#include "container_tool_credentials.h"
 #include "object_protocol.h"
+#include "q4t/server/responses_python.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_item_shape.h"
 
@@ -18,15 +20,19 @@ ObjectReply Capture(Json& owner, const std::string& path,
   auto& tools = Field(owner, "tools").array;
   for (size_t i = 0; i < tools.size(); ++i) {
     auto& tool = tools[i];
-    if (tool.GetString("type") != "shell" || !tool.Has("environment")) continue;
-    auto& env = Field(tool, "environment");
+    const auto* options = ContainerToolOptionsField(tool);
+    if (!options || !tool.Has(options)) continue;
+    const bool shell = tool.GetString("type") == "shell";
+    auto& env = Field(tool, options);
     if (!env.Has("network_policy")) continue;
     auto& network = Field(env, "network_policy");
     if (network.IsNull()) continue;
-    const auto at = (path.empty() ? "tools[" : path + ".tools[") +
-                    std::to_string(i) + "].environment";
+    const auto at =
+        (path.empty() ? "tools[" : path + ".tools[") + std::to_string(i) + "]";
     ChatPlanError error;
-    auto valid = ValidateHostedShellEnvironment(env, &error, at);
+    auto valid =
+        shell ? ValidateHostedShellEnvironment(env, &error, at + ".environment")
+              : ValidatePythonTool(tool, &error, at);
     if (!valid) {
       auto failed = Error(error.http_status, error.code, valid.message());
       failed.value = Object({{"param", String(error.param)}});
@@ -34,7 +40,7 @@ ObjectReply Capture(Json& owner, const std::string& path,
     }
     const auto* secrets = network.GetArray("domain_secrets");
     const auto* domains = network.GetArray("allowed_domains");
-    if (network.GetString("type") == "allowlist" && domains &&
+    if (shell && network.GetString("type") == "allowlist" && domains &&
         !domains->array.empty()) {
       auto allowed = CheckShellNetworkPolicy(network, deployment);
       if (allowed.ok())
@@ -44,11 +50,22 @@ ObjectReply Capture(Json& owner, const std::string& path,
     }
     Json values;
     if (secrets && !secrets->array.empty()) {
-      if (!deployment || !domains || domains->array.empty())
-        return Error(400, "shell_credential_invalid",
-                     "Invalid shell credential domain");
-      auto valid = ValidateShellResourceCredentials(*secrets, *deployment);
-      if (!valid.ok()) return valid;
+      if (!DomainSecretsMatchAllowlist(network)) {
+        auto reply =
+            Error(400, shell ? "shell_credential_invalid" : "invalid_container",
+                  "Secret domain must be in allowed_domains");
+        reply.value =
+            Object({{"param", String(at + "." + options +
+                                     ".network_policy.domain_secrets")}});
+        return reply;
+      }
+      if (shell) {
+        if (!deployment)
+          return Error(400, "shell_credential_invalid",
+                       "Invalid shell credential domain");
+        auto bound = ValidateShellResourceCredentials(*secrets, *deployment);
+        if (!bound.ok()) return bound;
+      }
       values = *secrets;
       std::erase_if(network.object, [](const auto& field) {
         return field.first == "domain_secrets";
@@ -56,19 +73,24 @@ ObjectReply Capture(Json& owner, const std::string& path,
     }
     std::string key;
     if (!InputValueIdentity(tool, &key))
-      return Error(400, "shell_credential_invalid",
-                   "Invalid shell declaration");
+      return Error(400,
+                   shell ? "shell_credential_invalid" : "invalid_container",
+                   "Invalid container tool declaration");
     if (values.IsNull()) unbound->insert(key);
     if (unbound->contains(key)) {
       if (authority->Has(key) || !values.IsNull())
-        return Error(400, "shell_credential_conflict",
-                     "Ambiguous shell credential binding");
+        return Error(400,
+                     shell ? "shell_credential_conflict"
+                           : "container_credential_conflict",
+                     "Ambiguous container tool credential binding");
       continue;
     }
     if (const auto* previous = authority->Find(key)) {
       if (OutputJson(*previous) != OutputJson(values))
-        return Error(400, "shell_credential_conflict",
-                     "Ambiguous shell credential binding");
+        return Error(400,
+                     shell ? "shell_credential_conflict"
+                           : "container_credential_conflict",
+                     "Ambiguous container tool credential binding");
     } else {
       Set(authority, key, std::move(values));
     }
@@ -77,9 +99,10 @@ ObjectReply Capture(Json& owner, const std::string& path,
 }
 }  // namespace
 
-ObjectReply CaptureShellAuthority(Json& request,
-                                  const ShellNetworkPolicy* deployment,
-                                  const StateAccess& access, Json* authority) {
+ObjectReply CaptureContainerToolAuthority(Json& request,
+                                          const ShellNetworkPolicy* deployment,
+                                          const StateAccess& access,
+                                          Json* authority) {
   *authority = Object();
   std::set<std::string> unbound;
   auto result = Capture(request, "", deployment, access, authority, &unbound);
@@ -96,22 +119,24 @@ ObjectReply CaptureShellAuthority(Json& request,
   }
   if (!authority->object.empty() && OutputJson(*authority).size() > (64 << 10))
     return Error(413, "shell_credential_capacity",
-                 "Shell credential capacity exceeded");
+                 "Container tool credential capacity exceeded");
   return {};
 }
 
-const Json* ShellToolCredentials(const Json& declaration,
-                                 const Json& authority) {
+const Json* ContainerToolCredentials(const Json& declaration,
+                                     const Json& authority) {
   if (authority.object.empty()) return nullptr;
   std::string key;
   return InputValueIdentity(declaration, &key) ? authority.Find(key) : nullptr;
 }
-Json ShellExecutionEnvironment(const Json& declaration, const Json& authority) {
-  const auto* value = declaration.Find("environment");
+Json BoundContainerToolOptions(const Json& declaration, const Json& authority) {
+  const auto* field = ContainerToolOptionsField(declaration);
+  if (!field) return {};
+  const auto* value = declaration.Find(field);
   auto env = value && !value->IsNull()
                  ? *value
                  : Object({{"type", String("container_auto")}});
-  if (const auto* secrets = ShellToolCredentials(declaration, authority);
+  if (const auto* secrets = ContainerToolCredentials(declaration, authority);
       secrets && env.Has("network_policy"))
     Set(&Field(env, "network_policy"), "domain_secrets", *secrets);
   return env;

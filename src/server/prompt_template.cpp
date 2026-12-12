@@ -1,5 +1,5 @@
 #include "prompt_internal.h"
-#include "shell_credentials.h"
+#include "container_tool_credentials.h"
 
 #include <algorithm>
 #include <set>
@@ -296,9 +296,10 @@ ObjectReply ValidateDefinition(const Json& definition,
   }
   auto rendered = Render(definition, dummy);
   if (!rendered.ok()) return rendered;
-  if (RemoveShellDomainSecrets(rendered.value))
-    return Invalid("Supply shell domain credentials with the individual request",
-                   "definition.request");
+  if (RemoveContainerToolSecrets(rendered.value))
+    return Invalid(
+        "Supply container tool credentials with the individual request",
+        "definition.request");
   if (realtime) {
     auto session = rendered.value;
     std::erase_if(session.object,

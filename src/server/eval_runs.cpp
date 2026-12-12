@@ -1,6 +1,7 @@
 #include "eval_run_state.h"
 #include "eval_model_grading.h"
 #include "eval_sampling.h"
+#include "eval_tool_credentials.h"
 
 #include <algorithm>
 #include <ctime>
@@ -52,6 +53,7 @@ ObjectReply Public(const Json& record, const EvalRoute& route, bool output) {
     return InvalidRecord();
   ObjectReply result;
   result.value = *item;
+  CleanEvalResource(result.value);
   if (!output) PublicRunTemplate(&result.value);
   return result;
 }
@@ -119,6 +121,9 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
                      {"row", Number(0)},
                      {"chunk", Number(0)},
                      {"offset", Number(0)}});
+  auto protected_run = ProtectEvalRun(objects, access, run);
+  if (!protected_run.ok()) return protected_run;
+  resource = Field(run.data, "resource");
   auto& ids = Field(parent.data, "run_ids");
   if (ids.IsNull()) ids = Array();
   if (!ids.IsArray()) return InvalidRecord();
@@ -240,6 +245,7 @@ ObjectReply DeleteRun(ObjectStore& objects, const StateAccess& access,
   const auto* resource = run.data.Find("resource");
   if (!children || !children->IsArray() || !resource) return InvalidRecord();
   if (resource->GetString("eval_id") != parent.id) return NotFound();
+  RetireEvalToolCredentials(run.data);
   if (!run.data.GetBool("deleting") && run.data.Has("pending_response")) {
     Set(&run.data, "deleting", Boolean(true));
     auto fenced = objects.Execute(run, access.deadline, access.cancelled);
@@ -366,6 +372,7 @@ ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
     Set(&result.value, "status", String("canceled"));
     Set(&Field(write.data, "resource"), "status", String("canceled"));
     ClearModelGrades(write.data);
+    RetireEvalToolCredentials(write.data);
     auto saved = objects.Execute(write, access.deadline, access.cancelled);
     if (!saved.ok()) return saved;
     ++write.expected_revision;

@@ -476,6 +476,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/eval_runs.cpp
   src/server/eval_dispatcher.cpp
   src/server/eval_sampling.cpp
+  src/server/eval_tool_credentials.cpp
   src/server/eval_trajectory.cpp
   src/server/eval_stored_inputs.cpp
   src/server/eval_similarity.cpp
@@ -595,7 +596,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/responses_python_execution.cpp
   src/server/responses_shell_execution.cpp
   src/server/program_shell.cpp
-  src/server/shell_credentials.cpp
+  src/server/container_tool_credentials.cpp
   src/server/shell_network_policy.cpp
   src/server/shell_resource.cpp
   src/server/shell_authority.cpp

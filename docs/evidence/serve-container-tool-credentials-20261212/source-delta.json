@@ -1,0 +1,16 @@
+{
+  "gpu_protocol": "6c4ae0ebf918a25e0128178298c0e57eac42fbfb2c2c577d8573a43efa936e81",
+  "final_protocol": "4faf423a818f7888ee11f9887d6c1dc2c9de794cae2390cc9cfd0003acdb45c9",
+  "sources": 1148,
+  "changed_after_gpu": {
+    "src/server/eval_runs.cpp": {
+      "gpu_tested": "5f19522f64361dc300c4ebb616227adf550b96f185517a9a9236a151f9312487",
+      "final_thor_contracts": "0bd85ac625eb5ec82e9d5b349857e6e2197e643203906525212fde4712dfe8a1"
+    },
+    "src/server/eval_sampling.cpp": {
+      "gpu_tested": "107862d85ada026ddd15295cd17fee25f52fba8bd4aa71e06ab95b9cd871f325",
+      "final_thor_contracts": "e55b7e42f0d846c97c74659d4d37a2c56e9f082857b9a6eed099ce288af92aa6"
+    }
+  },
+  "scope": "Legacy Evals delete fence and terminal child cleanup only."
+}

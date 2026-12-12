@@ -196,7 +196,7 @@ set(protocol_inputs
   src/server/native_shell.h
   src/server/program_shell.h
   src/server/shell_authority.h
-  src/server/shell_credentials.h
+  src/server/container_tool_credentials.h
   src/server/native_shell.cpp
   src/server/workspace_shell.js
   cmake/workspace_shell.h.in
@@ -539,8 +539,10 @@ set(protocol_inputs
   src/server/eval_dispatcher.cpp
   include/q4t/server/eval_dispatcher.h
   src/server/eval_sampling.cpp
+  src/server/eval_tool_credentials.cpp
   src/server/eval_trajectory.cpp
   src/server/eval_sampling.h
+  src/server/eval_tool_credentials.h
   src/server/eval_trajectory.h
   src/server/eval_stored_inputs.cpp
   src/server/eval_similarity.cpp
@@ -862,7 +864,7 @@ set(protocol_inputs
   src/server/responses_python_execution.cpp
   src/server/responses_shell_execution.cpp
   src/server/program_shell.cpp
-  src/server/shell_credentials.cpp
+  src/server/container_tool_credentials.cpp
   src/server/shell_network_policy.cpp
   src/server/shell_resource.cpp
   src/server/shell_authority.cpp

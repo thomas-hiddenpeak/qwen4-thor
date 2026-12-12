@@ -5,14 +5,14 @@
 #include "q4t/server/state_cipher.h"
 
 namespace q4t::server {
-ObjectReply CaptureShellAuthority(io::Json& request,
-                                  const ShellNetworkPolicy* deployment,
-                                  const StateAccess& access,
-                                  io::Json* authority);
-io::Json ShellExecutionEnvironment(const io::Json& declaration,
+ObjectReply CaptureContainerToolAuthority(io::Json& request,
+                                          const ShellNetworkPolicy* deployment,
+                                          const StateAccess& access,
+                                          io::Json* authority);
+io::Json BoundContainerToolOptions(const io::Json& declaration,
                                    const io::Json& authority);
-const io::Json* ShellToolCredentials(const io::Json& declaration,
-                                     const io::Json& authority);
+const io::Json* ContainerToolCredentials(const io::Json& declaration,
+                                         const io::Json& authority);
 inline StateCipherBinding ShellAuthorityBinding(const std::string& response) {
   return {"q4t-responses", response, "hosted-shell-credentials", response};
 }

@@ -14,6 +14,7 @@
 #include "../src/server/eval_runs.h"
 #include "../src/server/eval_sampling.h"
 #include "../src/server/eval_trajectory.h"
+#include "../src/server/eval_tool_credentials.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/http_connection.h"
@@ -364,6 +365,161 @@ Q4T_TEST(evals_grader_tool_variables_match_chat_choices_and_array_paths) {
   return true;
 }
 
+const char* kPrivateSamplingRun =
+    R"({"data_source":{"type":"responses","model":"cpu",
+    "input_messages":{"type":"template","template":[{"role":"user","content":"Read receipt"}]},
+    "sampling_params":{"tools":[{"type":"code_interpreter","container":{"type":"auto",
+      "network_policy":{"type":"allowlist","allowed_domains":["receipt.test"],
+      "domain_secrets":[{"name":"RECEIPT_KEY","domain":"receipt.test",
+      "value":"test-only-private-eval-marker"}]}}}]},
+    "source":{"type":"file_content","content":[{"item":{"count":157}}]}}})";
+
+Q4T_TEST(evals_sampling_container_credentials_stay_private_across_reads) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto definition = Request(store, "POST", "/v1/evals", kDefinition);
+  Q4T_CHECK(definition.ok());
+  const auto base = "/v1/evals/" + definition.value.GetString("id") + "/runs";
+
+  auto created = Request(store, "POST", base, kPrivateSamplingRun);
+  Q4T_CHECK(created.ok());
+  const auto clean = [](const Json& item) {
+    auto text = OutputJson(item);
+    return text.find("receipt.test") != text.npos &&
+           text.find("test-only-private-eval-marker") == text.npos &&
+           text.find("RECEIPT_KEY") == text.npos;
+  };
+  Q4T_CHECK(clean(created.value));
+  auto path = base + "/" + created.value.GetString("id");
+  for (const auto& result :
+       {Request(store, "GET", path), Request(store, "GET", base)})
+    Q4T_CHECK(result.ok() && clean(result.value));
+  ObjectRequest record;
+  record.kind = ObjectKind::kEvalRun;
+  record.scope = "client:alpha";
+  record.id = created.value.GetString("id");
+  auto read = store.Execute(record, std::chrono::steady_clock::now() + 3s);
+  Q4T_CHECK(read.ok() && clean(read.value));
+  return Request(store, "GET", path, "", "client:other").http_status == 404;
+}
+
+Q4T_TEST(evals_private_sampling_binds_original_run_tenant_and_declarations) {
+  Fixture f;
+  ObjectStore store(f.options);
+  StateAccess owner{"client:alpha", std::chrono::steady_clock::now() + 10s, {}};
+  auto definition = Request(store, "POST", "/v1/evals", kDefinition);
+  Q4T_CHECK(definition.ok());
+  const auto base = "/v1/evals/" + definition.value.GetString("id") + "/runs";
+  auto created = Request(store, "POST", base, kPrivateSamplingRun);
+  Q4T_CHECK(created.ok());
+  auto get = eval_detail::Read(ObjectKind::kEvalRun, owner,
+                               created.value.GetString("id"));
+  auto initial = store.Execute(get, owner.deadline);
+  Q4T_CHECK(initial.ok());
+  auto run = eval_detail::Update(ObjectKind::kEvalRun, owner, initial.value);
+  const auto public_source = *run.data.Find("resource")->Find("data_source");
+  auto opened = public_source;
+  Q4T_CHECK(eval_detail::BindEvalSamplingTools(store, owner, run, opened).ok());
+  const auto original = OutputJson(opened);
+  Q4T_CHECK(original.find("test-only-private-eval-marker") != original.npos);
+  Json sample;
+  auto req =
+      Object({{"tools", *opened.Find("sampling_params")->Find("tools")}});
+  Q4T_CHECK(eval_detail::ProjectEvalSample(Object({{"output", Array()}}), req,
+                                           &sample)
+                .ok());
+  Q4T_CHECK(OutputJson(*sample.Find("input_tools")) ==
+            OutputJson(*public_source.Find("sampling_params")->Find("tools")));
+  auto wrong = public_source;
+  Set(&Field(wrong, "sampling_params"), "tools", Array());
+  Q4T_CHECK(!eval_detail::BindEvalSamplingTools(store, owner, run, wrong).ok());
+  wrong = public_source;
+  auto other = owner;
+  other.scope = "client:other";
+  Q4T_CHECK(!eval_detail::BindEvalSamplingTools(store, other, run, wrong).ok());
+  auto different = run;
+  different.id = NewObjectId(ObjectKind::kEvalRun);
+  Q4T_CHECK(
+      !eval_detail::BindEvalSamplingTools(store, owner, different, wrong).ok());
+  // Seed an old authenticated record and use its actual read and CAS paths.
+  eval_detail::RetireEvalToolCredentials(run.data);
+  Set(&Field(run.data, "resource"), "data_source", opened);
+  Q4T_CHECK(store.Execute(run, owner.deadline).ok());
+  const auto path = base + "/" + get.id;
+  auto visible = Request(store, "GET", path);
+  Q4T_CHECK(visible.ok() &&
+            OutputJson(visible.value).find("test-only-private") ==
+                std::string::npos);
+  auto legacy = store.Execute(get, owner.deadline);
+  Q4T_CHECK(legacy.value.GetInt("revision") == run.expected_revision + 1);
+  Q4T_CHECK(eval_detail::AdvanceRun(store, owner, legacy.value).ok());
+  auto migrated = store.Execute(get, owner.deadline);
+  Q4T_CHECK(migrated.ok() &&
+            OutputJson(migrated.value).find("test-only-private") ==
+                std::string::npos);
+  run = eval_detail::Update(ObjectKind::kEvalRun, owner, migrated.value);
+  opened = public_source;
+  Q4T_CHECK(
+      eval_detail::BindEvalSamplingTools(store, owner, run, opened).ok() &&
+      OutputJson(opened) == original);
+  Q4T_CHECK(Request(store, "POST", path + "/cancel").ok());
+  return !store.Execute(get, owner.deadline)
+              .value.Find("data")
+              ->Has("sampling_tool_credentials");
+}
+
+Q4T_TEST(
+    evals_legacy_credentials_retired_during_interrupted_deletion_and_cleanup) {
+  Fixture f;
+  ObjectStore store(f.options);
+  StateAccess owner{"client:alpha", std::chrono::steady_clock::now() + 10s, {}};
+  auto def = Request(store, "POST", "/v1/evals", kDefinition);
+  Q4T_CHECK(def.ok());
+  auto base = "/v1/evals/" + def.value.GetString("id") + "/runs";
+  Json input;
+  Q4T_CHECK(io::ParseJson(kPrivateSamplingRun, &input, true));
+  for (bool removing : {false, true}) {
+    auto made = Request(store, "POST", base, kPrivateSamplingRun);
+    Q4T_CHECK(made.ok());
+    const auto id = made.value.GetString("id");
+    auto get = eval_detail::Read(ObjectKind::kEvalRun, owner, id);
+    auto read = store.Execute(get, owner.deadline);
+    Q4T_CHECK(read.ok());
+    auto write = eval_detail::Update(ObjectKind::kEvalRun, owner, read.value);
+    eval_detail::RetireEvalToolCredentials(write.data);
+    Set(&Field(write.data, "resource"), "data_source",
+        *input.Find("data_source"));
+    Set(&write.data, "pending_input", Object());
+    auto child = eval_detail::Read(ObjectKind::kResponse, owner,
+                                   NewObjectId(ObjectKind::kResponse));
+    child.operation = ObjectOperation::kPut;
+    child.data =
+        Object({{"eval_run_id", String(id)},
+                {"response", Object({{"id", String(child.id)},
+                                     {"status", String("in_progress")}})}});
+    if (removing) {
+      Q4T_CHECK(store.Execute(child, owner.deadline).ok());
+      Set(&write.data, "pending_response", String(child.id));
+    } else {
+      Set(&Field(write.data, "resource"), "status", String("canceled"));
+    }
+    Q4T_CHECK(store.Execute(write, owner.deadline).ok());
+    if (removing) {
+      Q4T_CHECK(Request(store, "DELETE", base + "/" + id).http_status == 503);
+    } else {
+      Q4T_CHECK(eval_detail::AdvanceRun(
+                    store, owner, store.Execute(get, owner.deadline).value)
+                    .ok());
+    }
+    auto fenced = store.Execute(get, owner.deadline);
+    Q4T_CHECK(fenced.ok() &&
+              OutputJson(fenced.value).find("test-only-private") ==
+                  std::string::npos);
+    Q4T_CHECK(fenced.value.Find("data")->GetBool("deleting") == removing);
+  }
+  return true;
+}
+
 Q4T_TEST(evals_model_samples_bind_one_worker_and_release_parent_and_child) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -397,12 +553,17 @@ Q4T_TEST(evals_model_samples_bind_one_worker_and_release_parent_and_child) {
     "input_messages":{"type":"template","template":[{"role":"user","content":"Report {{item.count}}"}]},
     "sampling_params":{"temperature":0,"reasoning_effort":"none"},
     "source":{"type":"file_content","content":[{"item":{"count":157}}]}}})";
-  for (const bool cancel : {false, true}) {
+  for (const int mode : {0, 1, 2}) {
+    const bool cancel = mode == 1;
+    const bool private_tools = mode == 2;
     deliver = false;
-    auto run = Request(objects, "POST", base, body, scope);
+    auto run = Request(objects, "POST", base,
+                       private_tools ? kPrivateSamplingRun : body, scope);
     Q4T_CHECK(run.ok());
     const auto& part = *run.value.Find("data_source")->Find("input_messages")->GetArray("template")->array[0].Find("content");
-    Q4T_CHECK(part.GetString("type") == "input_text" && part.GetString("text") == "Report {{item.count}}");
+    Q4T_CHECK(part.GetString("type") == "input_text" &&
+              part.GetString("text") ==
+                  (private_tools ? "Read receipt" : "Report {{item.count}}"));
     const auto id = run.value.GetString("id");
     const auto path = base + "/" + id;
     ObjectRequest get;
@@ -424,13 +585,23 @@ Q4T_TEST(evals_model_samples_bind_one_worker_and_release_parent_and_child) {
     const auto& input = *data.Find("sampling_request");
     Q4T_CHECK(input.GetInt("max_output_tokens") == 32 &&
               input.GetInt("seed", -1) >= 0 &&
-              input.GetArray("input")->array[0].GetString("content") == "Report 157");
+              input.GetArray("input")->array[0].GetString("content") ==
+                  (private_tools ? "Read receipt" : "Report 157"));
+    if (private_tools) {
+      Q4T_CHECK(OutputJson(data).find("test-only-private") ==
+                std::string::npos);
+      auto child_record = ResponsesState(objects).ReadRecord(child, access);
+      Q4T_CHECK(child_record.ok() &&
+                !child_record.value.GetString("shell_authority").empty());
+      Q4T_CHECK(OutputJson(child_record.value).find("test-only-private") ==
+                std::string::npos);
+    }
     Q4T_CHECK(advance().http_status == 202);
     auto stale = eval_detail::AdvanceRun(objects, access, previous.value, &owner);
     Q4T_CHECK(stale.http_status == 409);
-    for (int i = 0; calls < (cancel ? 2 : 1) && i < 1000; ++i)
+    for (int i = 0; calls < mode + 1 && i < 1000; ++i)
       std::this_thread::sleep_for(1ms);
-    Q4T_CHECK(calls == (cancel ? 2 : 1));
+    Q4T_CHECK(calls == mode + 1);
     if (cancel) {
       // Simulate cancellation while the model owner is unavailable. A later
       // dispatcher observes the durable fence and releases the original child.
@@ -458,9 +629,23 @@ Q4T_TEST(evals_model_samples_bind_one_worker_and_release_parent_and_child) {
       auto outputs = Request(objects, "GET", path + "/output_items", {}, scope);
       Q4T_CHECK(outputs.ok() && outputs.value.GetArray("data")->array.size() == 1);
       const auto& sample = *outputs.value.GetArray("data")->array[0].Find("sample");
+      if (private_tools) {
+        Q4T_CHECK(!sample.Has("input_tools") &&
+                  OutputJson(outputs.value).find("test-only-private") ==
+                      std::string::npos);
+        Q4T_CHECK(input.GetArray("tools")
+                      ->array.front()
+                      .Find("container")
+                      ->Find("network_policy")
+                      ->GetArray("allowed_domains")
+                      ->array.front()
+                      .str == "receipt.test");
+      }
       Q4T_CHECK(sample.GetInt("seed") == input.GetInt("seed") &&
                 sample.GetInt("max_completion_tokens") == 32);
     }
+    if (private_tools)
+      Q4T_CHECK(!read().value.Find("data")->Has("sampling_tool_credentials"));
     Q4T_CHECK(!read().value.Find("data")->Has("pending_response"));
     Q4T_CHECK(ResponsesState(objects).Retrieve(child, access).http_status == 404);
     Q4T_CHECK(Request(objects, "DELETE", path, {}, scope).ok());

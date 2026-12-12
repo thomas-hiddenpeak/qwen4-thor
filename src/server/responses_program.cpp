@@ -340,7 +340,7 @@ ObjectReply CreateResponsesProgram(
           }
           if (shell_authority) {
             if (const auto* secrets =
-                    ShellToolCredentials(tool, *shell_authority)) {
+                    ContainerToolCredentials(tool, *shell_authority)) {
               std::string key;
               if (!InputValueIdentity(tool, &key))
                 return Status::Fail("Invalid shell authority");

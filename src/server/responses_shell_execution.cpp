@@ -259,7 +259,7 @@ ObjectReply ResponsesExecution::ExecuteProgramShell(
   if (claim.replay.IsArray())
     return RunShellAction(call, nullptr, &claim.replay, include_call, publish);
   ScopeExit release([&] { ReleaseProgramShell(objects_, std::move(claim)); });
-  auto env = ShellExecutionEnvironment(definition, program.shell_authority);
+  auto env = BoundContainerToolOptions(definition, program.shell_authority);
   auto workspace = OpenProgramShellContainer(
       objects_, access_, env,
       call.Find("environment")->GetString("container_id"), expires);

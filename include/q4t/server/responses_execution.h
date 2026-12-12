@@ -420,8 +420,8 @@ class ResponsesExecution {
   std::map<size_t, NativeMcpCall> mcp_pending_;
   size_t mcp_argument_bytes_ = 0;
   io::Json mcp_resume_;
-  io::Json
-      shell_credentials_;  // Private live bindings outside the model input.
+  io::Json container_tool_credentials_;  // Private live bindings outside the
+                                         // model input.
   io::Json shell_environment_;
   std::string shell_container_id_;
   std::map<size_t, ResponseToolCall> shell_pending_;

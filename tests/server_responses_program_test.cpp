@@ -655,8 +655,8 @@ Q4T_TEST(shell_live_credentials_bind_the_authorized_declaration_only) {
   auto original = Object({{"tools", Array({ResourceTool()})}});
   Json authority;
   auto denied = original;
-  Q4T_CHECK(CaptureShellAuthority(denied, policy.get(), Access("client:other"),
-                                  &authority)
+  Q4T_CHECK(CaptureContainerToolAuthority(denied, policy.get(),
+                                          Access("client:other"), &authority)
                 .http_status == 403);
   auto without_secret = original;
   auto& no_secret_network =
@@ -665,28 +665,28 @@ Q4T_TEST(shell_live_credentials_bind_the_authorized_declaration_only) {
   std::erase_if(no_secret_network.object, [](const auto& entry) {
     return entry.first == "domain_secrets";
   });
-  Q4T_CHECK(CaptureShellAuthority(without_secret, policy.get(),
-                                  Access("client:other"), &authority)
+  Q4T_CHECK(CaptureContainerToolAuthority(without_secret, policy.get(),
+                                          Access("client:other"), &authority)
                 .http_status == 403);
-  Q4T_CHECK(Ok(CaptureShellAuthority(without_secret, policy.get(), Access(),
-                                     &authority)) &&
+  Q4T_CHECK(Ok(CaptureContainerToolAuthority(without_secret, policy.get(),
+                                             Access(), &authority)) &&
             authority.object.empty());
   auto valid = original;
-  Q4T_CHECK(
-      Ok(CaptureShellAuthority(valid, policy.get(), Access(), &authority)));
+  Q4T_CHECK(Ok(CaptureContainerToolAuthority(valid, policy.get(), Access(),
+                                             &authority)));
   Q4T_CHECK(OutputJson(valid).find("only-in-trusted-worker") ==
             std::string::npos);
   auto tool = valid.GetArray("tools")->array[0];
-  Q4T_CHECK(ShellToolCredentials(tool, authority));
-  Q4T_CHECK(OutputJson(ShellExecutionEnvironment(tool, authority)) ==
+  Q4T_CHECK(ContainerToolCredentials(tool, authority));
+  Q4T_CHECK(OutputJson(BoundContainerToolOptions(tool, authority)) ==
             OutputJson(*ResourceTool().Find("environment")));
   Set(&tool, "allowed_callers", Array({String("direct")}));
-  Q4T_CHECK(!ShellToolCredentials(tool, authority));
+  Q4T_CHECK(!ContainerToolCredentials(tool, authority));
   auto discovered =
       Parse(R"({"input":[{"type":"additional_tools","role":"developer"}]})");
   Set(&Field(discovered, "input").array[0], "tools", Array({ResourceTool()}));
-  Q4T_CHECK(Ok(
-      CaptureShellAuthority(discovered, policy.get(), Access(), &authority)));
+  Q4T_CHECK(Ok(CaptureContainerToolAuthority(discovered, policy.get(), Access(),
+                                             &authority)));
   Q4T_CHECK(OutputJson(discovered).find("only-in-trusted-worker") ==
             std::string::npos);
   auto fresh = ResourceTool();
@@ -694,7 +694,8 @@ Q4T_TEST(shell_live_credentials_bind_the_authorized_declaration_only) {
   Set(&Field(network, "domain_secrets").array[0], "value",
       String("second-credential"));
   Field(original, "tools").array.push_back(fresh);
-  Q4T_CHECK(CaptureShellAuthority(original, policy.get(), Access(), &authority)
+  Q4T_CHECK(CaptureContainerToolAuthority(original, policy.get(), Access(),
+                                          &authority)
                 .http_status == 400);
   return true;
 }
@@ -717,8 +718,8 @@ Q4T_TEST(shell_program_authority_survives_reopen_outside_worker_input) {
                                       Access(), &program)
                    .ok());
     Q4T_CHECK(program.IsNull());
-    Q4T_CHECK(Ok(CaptureShellAuthority(request, config.shell_network.get(),
-                                       Access(), &authority)));
+    Q4T_CHECK(Ok(CaptureContainerToolAuthority(
+        request, config.shell_network.get(), Access(), &authority)));
     Q4T_CHECK(Ok(CreateResponsesProgram(
         cipher, "text(1)", *request.GetArray("tools"), config, Access(),
         &program, true, nullptr, {}, &authority)));

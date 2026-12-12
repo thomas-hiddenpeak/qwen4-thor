@@ -4,6 +4,8 @@ Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM �
 
 ## 当前源码进展
 
+Code Interpreter 自动容器的域凭据已在 Responses、Live 和 Evals 的公开声明、恢复与采样中隔离。Thor 的 16 项定向合同通过；一次模型启动处理 15 个公开请求，Python、受控 HTTPS 端点和 Evals 均返回真实项目回执。设备仍登记 rev766。需要向工具传域凭据的部署应使用通过综合发行的新包。 [业务、边界和 SDK 结果](evidence/serve-container-tool-credentials-20261212/README.md)
+
 托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。设备当前登记 rev766，受控读取随下次综合发行交付。 [业务、源码与失败记录](evidence/serve-shell-resource-20261212/README.md)
 
 托管 shell 的域凭据已从可复用提示、工具发现历史、公开 Responses 及事件回放中隔离。Thor 的 7 项定向合同通过，独立核对旧提示、工具项及会话三份实际磁盘记录。旧版本按原 ID 读回，下一次成功版本写入清理旧提示内的凭据。本段为联网接入前的凭据基线。 [证据](evidence/serve-shell-credential-privacy-20261212/README.md)

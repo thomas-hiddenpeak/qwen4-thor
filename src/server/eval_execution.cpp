@@ -6,6 +6,7 @@
 #include "eval_grading.h"
 #include "eval_model_grading.h"
 #include "eval_sampling.h"
+#include "eval_tool_credentials.h"
 #include "q4t/server/binary_store.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/schema_graph.h"
@@ -130,6 +131,7 @@ ObjectReply Finish(ObjectStore& objects, const StateAccess& access,
         Object({{"code", String(error.code)},
                 {"message", String(error.message)}}));
   Set(&write.data, "resource", std::move(resource));
+  RetireEvalToolCredentials(write.data);
   return objects.Execute(write, access.deadline, access.cancelled);
 }
 
@@ -194,10 +196,12 @@ ObjectReply AdvanceRun(ObjectStore& objects, const StateAccess& access,
                              owner ? &owner->jobs : nullptr);
   const auto* original = write.data.Find("resource");
   if (!original) return InvalidRecord();
-  auto resource = *original;
-  const auto status = resource.GetString("status");
+  const auto status = original->GetString("status");
   if (status != "queued" && status != "in_progress")
     return ReleaseSampling(objects, access, owner ? &owner->jobs : nullptr, write);
+  auto protected_run = ProtectEvalRun(objects, access, write);
+  if (!protected_run.ok()) return protected_run;
+  auto resource = Field(write.data, "resource");
   auto& totals = Field(resource, "per_testing_criteria_results");
   const auto* criteria = write.data.GetArray("criteria");
   const auto* data_source = resource.Find("data_source");
@@ -260,8 +264,8 @@ ObjectReply AdvanceRun(ObjectStore& objects, const StateAccess& access,
     if (!owner)
       return Error(503, "eval_sample_unavailable",
                    "Model sampling owner is unavailable");
-    auto sampled =
-        SampleRow(objects, access, *owner, write, *data_source, &row, &consumed);
+    auto sampled = SampleRow(objects, access, *owner, write, *data_source, &row,
+                             &consumed, true);
     if (!sampled.ok()) {
       if (sampled.http_status >= 500 || sampled.http_status == 409 ||
           sampled.http_status == 429 || sampled.http_status == 499 ||
@@ -312,6 +316,7 @@ ObjectReply AdvanceRun(ObjectStore& objects, const StateAccess& access,
                       {"status", String(!scored.ok() ? "error"
                                         : passed     ? "pass"
                                                      : "fail")}});
+  CleanEvalResource(item);
   if (!Shape(item, "output_item").ok())
     return Finish(
         objects, access, write, resource,
