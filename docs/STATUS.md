@@ -1,5 +1,9 @@
 # 当前状态（2026-12-12）
 
+## 阶段 CI 检出输入计数回归
+
+原候选 4,239 项原生合同有一项失败，正式登记前已停下，设备仍为 rev766。计数现在只校验并渲染公开工具，生成仍执行租户与网络策略检查。两种 Shell 布局各通过 7 项 Thor 原生合同。 [回执](evidence/serve-container-count-fix-20261212/README.md)
+
 Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM 音频、离线 shell 直接及程序子调用、持久回放和可选解释器。切换时设备保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-audio-shell-release-20261212/issued.json) · [业务、双包及回退证据](evidence/serve-audio-shell-release-20261212/README.md)
 
 ## 当前源码进展

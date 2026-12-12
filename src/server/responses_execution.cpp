@@ -324,7 +324,7 @@ ObjectReply ResponsesExecution::Prepare(
   if (!required.ok()) return required;
   auto container_authority = CaptureContainerToolAuthority(
       envelope_.request, config.shell_network.get(), access_,
-      &container_tool_credentials_);
+      config.count_input_only ? nullptr : &container_tool_credentials_);
   if (!container_authority.ok()) return container_authority;
   auto credentials = CaptureMcpCredentials();
   if (!credentials.ok()) return credentials;

@@ -487,6 +487,46 @@ Q4T_TEST(responses_tokens_hosted_shell_rejects_invalid_fields_at_source) {
   return true;
 }
 
+Q4T_TEST(responses_tokens_discovery_credentials_count_without_a_grant) {
+  Fixture f;
+  auto request =
+      Read(R"({"input":[{"type":"additional_tools","role":"developer",
+    "tools":[{"type":"shell","environment":{"type":"container_auto",
+    "network_policy":{"type":"allowlist","allowed_domains":["count.test"],
+    "domain_secrets":[{"domain":"count.test","name":"TOKEN",
+                       "value":"count-private-marker"}]}}}]},
+    {"role":"user","content":"count these tools"}]})");
+  Q4T_CHECK(Ok(f.Prepare(request)));
+  const auto prompt = Prompt(f.plan, true);
+  const auto& tool = f.envelope.request.GetArray("input")
+                         ->array.front()
+                         .GetArray("tools")
+                         ->array.front();
+  Q4T_CHECK(
+      !tool.Find("environment")->Find("network_policy")->Has("domain_secrets"));
+  Q4T_CHECK(prompt.find("hosted shell") != std::string::npos &&
+            prompt.find("count-private-marker") == std::string::npos);
+  auto generation = f.config;
+  generation.count_input_only = false;
+  ResponsesExecution run(f.objects);
+  const auto denied = run.Prepare(request, generation, f.access, 42);
+  Q4T_CHECK(denied.http_status == 503 &&
+            denied.value.GetString("param") == "input[0].tools[0].environment");
+  auto& original = request.object.front().second.array.front();
+  auto tools = *original.GetArray("tools");
+  auto env = *tools.array.front().Find("environment");
+  auto network = *env.Find("network_policy");
+  Set(&network, "allowed_domains", Read(R"(["other.test"])"));
+  Set(&env, "network_policy", network);
+  Set(&tools.array.front(), "environment", env);
+  Set(&original, "tools", tools);
+  const auto bad = f.Prepare(request);
+  Q4T_CHECK(bad.http_status == 400 &&
+            bad.value.GetString("param") ==
+                "input[0].tools[0].environment.network_policy.domain_secrets");
+  return true;
+}
+
 Q4T_TEST(responses_tokens_hosted_shell_file_and_skill_count_limits) {
   Fixture f;
   for (const bool skills : {false, true}) {
