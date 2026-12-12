@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+rev770 主包已通过 GitHub 公开发行记录的真实查询。程序化 shell 取回的 2,873 字节与租户下载一致，模型返回了本地 Git 对象中的源码树。上游拒绝凭据时 q4t 返回 502、丢弃临时文件，同一模型继续回答 42。六版 SDK 已离线核对成功响应及 403、404、502；私有账号授权另列待验。 [原始回包与首次失败](evidence/serve-public-project-provider-20261213/README.md)
+
 Assistants 文件检索已补齐工具开始与引用增量。主线源码从实际项目资料回包重建的 82 个事件可由六版 SDK 读取；旧消息也可恢复与文件 ID 匹配的 Unicode 引用区间。两项旧版失败已复现，修复后七项定向合同通过。此项等待下次适用综合发行，设备仍登记 rev770。 [实测与 Python 回调行为](evidence/serve-assistant-search-citations-20261213/README.md)
 
 rev770 主包已验证程序化 Python 生成文件的完整下载路径。客户从严格 JSON 答案和按 ID 重放的 39 帧中取得同一引用，下载的 85 字节与真实发行记录逐字节相等，其他租户得到 404。此次 L2 使用 1 次启动和 8 个请求，设备登记保持 rev770。 [实机结果](evidence/serve-program-file-citation-20261213/README.md)

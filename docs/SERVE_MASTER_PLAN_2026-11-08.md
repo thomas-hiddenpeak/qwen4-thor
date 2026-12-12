@@ -2,7 +2,7 @@
 
 Thor 已登记 rev770。主包与独立回退包均可执行程序化 Python 工具，返回严格 JSON 并回放持久 SSE。停止态登记核对了 13 份客户与恢复状态。 [本次登记](evidence/serve-python-runtime-release-20261212/issued.json)
 
-六版客户端的程序工具读取及生成文件下载已做专项验证。其余工具、客户端与恢复组合按实际影响分级推进。12 个依赖真实生成或来源后端的方法、外部供应商、维护窗口、听感与用户长稳继续跟踪。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
+六版客户端已验证程序工具读取、生成文件下载及真实供应商错误。rev770 主包可从 GitHub 查询本项目的发行提交；供应商拒绝凭据后原模型继续服务。私有账号授权、12 个依赖生成或来源后端的方法、维护窗口、听感与用户长稳继续跟踪。 [供应商实测](evidence/serve-public-project-provider-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
 
 ## 本次登记前的阶段记录
 

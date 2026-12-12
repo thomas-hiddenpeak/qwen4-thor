@@ -1,0 +1,182 @@
+{
+  "python-2.8.1": {
+    "version": "2.8.1",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  },
+  "python-2.33.0": {
+    "version": "2.33.0",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  },
+  "python-3.42.1": {
+    "version": "3.42.1",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  },
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  },
+  "node-6.34.0": {
+    "version": "6.34.0",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  },
+  "node-7.47.0": {
+    "version": "7.47.0",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "calls": [
+      "stored",
+      "denied",
+      "foreign-response",
+      "upstream-error"
+    ],
+    "errors": [
+      {
+        "case": "denied",
+        "status": 403,
+        "code": "shell_network_denied",
+        "exception": "PermissionDeniedError"
+      },
+      {
+        "case": "foreign-response",
+        "status": 404,
+        "code": "object_not_found",
+        "exception": "NotFoundError"
+      },
+      {
+        "case": "upstream-error",
+        "status": 502,
+        "code": "shell_resource_failed",
+        "exception": "InternalServerError"
+      }
+    ]
+  }
+}

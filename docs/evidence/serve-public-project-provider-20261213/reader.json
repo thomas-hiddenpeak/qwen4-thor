@@ -1,0 +1,65 @@
+[
+  {
+    "case": "public-only",
+    "status": 502,
+    "code": "shell_resource_failed",
+    "fetch": {
+      "ports": [
+        443
+      ],
+      "allowed_hosts": [
+        "api.github.com"
+      ],
+      "public_networks": true,
+      "allow_http": false,
+      "max_redirects": 0,
+      "ca_file": "/etc/ssl/certs/ca-certificates.crt",
+      "timeout_ms": 10000
+    }
+  },
+  {
+    "case": "pinned",
+    "status": 200,
+    "code": "",
+    "fetch": {
+      "ports": [
+        443
+      ],
+      "allowed_hosts": [
+        "api.github.com"
+      ],
+      "public_networks": false,
+      "allow_http": false,
+      "max_redirects": 0,
+      "ca_file": "/etc/ssl/certs/ca-certificates.crt",
+      "timeout_ms": 10000,
+      "allowed_networks": [
+        "198.18.0.23/32"
+      ]
+    },
+    "commit": "29b9ccf67dbaf6e25ea435025b9aaee59917a90f",
+    "bytes": 2873,
+    "sha256": "07d649ae2e7d72c9722320c0a654799d1c240130f2e0d158643ea39f1ef27e2f"
+  },
+  {
+    "case": "pinned-rejection",
+    "status": 502,
+    "code": "shell_resource_failed",
+    "fetch": {
+      "ports": [
+        443
+      ],
+      "allowed_hosts": [
+        "api.github.com"
+      ],
+      "public_networks": false,
+      "allow_http": false,
+      "max_redirects": 0,
+      "ca_file": "/etc/ssl/certs/ca-certificates.crt",
+      "timeout_ms": 10000,
+      "allowed_networks": [
+        "198.18.0.23/32"
+      ]
+    }
+  }
+]

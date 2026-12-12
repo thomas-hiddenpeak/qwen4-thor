@@ -1,0 +1,59 @@
+[
+  {
+    "case": "anonymous",
+    "status": 200,
+    "request_id": "B6F0:3B08E1:B81075:C5A2AD:6B1D818E",
+    "sha256": "07d649ae2e7d72c9722320c0a654799d1c240130f2e0d158643ea39f1ef27e2f",
+    "body": {
+      "sha": "29b9ccf67dbaf6e25ea435025b9aaee59917a90f",
+      "node_id": "C_kwDOUNPGTNoAKDI5YjljY2Y2N2RiYWY2ZTI1ZWE0MzUwMjViOWFhZWU1OTkxN2E5MGY",
+      "url": "https://api.github.com/repos/thomas-hiddenpeak/qwen4-thor/git/commits/29b9ccf67dbaf6e25ea435025b9aaee59917a90f",
+      "html_url": "https://github.com/thomas-hiddenpeak/qwen4-thor/commit/29b9ccf67dbaf6e25ea435025b9aaee59917a90f",
+      "author": {
+        "name": "Thomas Hiddenpeak",
+        "email": "118246850+thomas-hiddenpeak@users.noreply.github.com",
+        "date": "2026-12-12T16:30:12Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-12T16:30:12Z"
+      },
+      "tree": {
+        "sha": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+        "url": "https://api.github.com/repos/thomas-hiddenpeak/qwen4-thor/git/trees/e338b351dcbd24c047f612f5c43a11f33c3d6d60"
+      },
+      "message": "Merge pull request #484 from thomas-hiddenpeak/codex/serve-chat-uploads-qualification\n\nRecord Thor rev770 interpreter deployment and operator handoff",
+      "parents": [
+        {
+          "sha": "76609068ddd234281e1c5fe98dc8b40ca38abf6a",
+          "url": "https://api.github.com/repos/thomas-hiddenpeak/qwen4-thor/git/commits/76609068ddd234281e1c5fe98dc8b40ca38abf6a",
+          "html_url": "https://github.com/thomas-hiddenpeak/qwen4-thor/commit/76609068ddd234281e1c5fe98dc8b40ca38abf6a"
+        },
+        {
+          "sha": "bb3fe9e6769d7ce71ea99716f595335d0a38a7ba",
+          "url": "https://api.github.com/repos/thomas-hiddenpeak/qwen4-thor/git/commits/bb3fe9e6769d7ce71ea99716f595335d0a38a7ba",
+          "html_url": "https://github.com/thomas-hiddenpeak/qwen4-thor/commit/bb3fe9e6769d7ce71ea99716f595335d0a38a7ba"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrHXaUCRC1aQ7uu5UhlAAAtikQACFOivxU0pQPRTrGxeB4zOqD\nKd0Z+0Z1pJvLK1Js8w75juyvc7dcRbW/XjvKzj8FO2GiERs3yAvRLfJt6r3oYG9G\n4kNC1xu1vslJNEGB41FUxIpbbE4Ta5dsMb0/dqNka8DNBYcGfIekbfK2qWyPQLza\nxf7kZoaJwXzQIX9WsWpe9SA44hgj+S14cEvMs1JVC2XRbhPERHOinW9IeRJ44VMl\nyBwD0C4BqXldIyd64xp5yll59YZ92WcuLbveJ1U24kePZSyXKqM8pCcM5cJoRbO4\nw8jqaH7Inq7c0UglQAPKywYgKluVk3zLwxNLaj5Qno5Y+rHMF8OlxWMtwbXoxHaC\n3HMSXhgYE5mf9IzffmRWiN4mKWtFQu98EWLCtBaSu7YEf0bXb3+oFtVtbuxTYH+V\nX2EpW5q8fZlivV9w3IiqANzMLTMLjConQdlGSr5+u8YVgl2gmwwfPNwF/Yh30PhT\nqdVum4JM8nPyGLDklodOaKl57C4W2KeGYLbQQQ6+2cy2QATNYI2gclLSfOIogp8G\nlCAtktft4KMvFWnAS7fW7kNVOyPRnepyMU5Z6DzBbGemVfviPPWLhzdBH+PM4vWm\nQH1l3DYzXShSy+6fVhKlO/v0W1mrRvvxrz1SVUrbGsEQcvBfrH95yZ0mwq44qVxV\nzbDQ9gq4H3LmUPfh98kJ\n=8MBm\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree e338b351dcbd24c047f612f5c43a11f33c3d6d60\nparent 76609068ddd234281e1c5fe98dc8b40ca38abf6a\nparent bb3fe9e6769d7ce71ea99716f595335d0a38a7ba\nauthor Thomas Hiddenpeak <118246850+thomas-hiddenpeak@users.noreply.github.com> 1797093012 -0800\ncommitter GitHub <noreply@github.com> 1797093012 -0800\n\nMerge pull request #484 from thomas-hiddenpeak/codex/serve-chat-uploads-qualification\n\nRecord Thor rev770 interpreter deployment and operator handoff",
+        "verified_at": "2026-12-12T16:30:13Z"
+      }
+    }
+  },
+  {
+    "case": "rejected",
+    "status": 401,
+    "request_id": "B708:196A90:B5BA13:C351B8:6B1D8191",
+    "sha256": "15cefd0528700471275adcd28427cb4efc001367156b099ea3300fc79d9c1292",
+    "body": {
+      "message": "Bad credentials",
+      "documentation_url": "https://docs.github.com/rest",
+      "status": "401"
+    }
+  }
+]

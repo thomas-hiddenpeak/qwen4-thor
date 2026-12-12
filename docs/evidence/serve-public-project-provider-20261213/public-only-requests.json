@@ -1,0 +1,17 @@
+[
+  {
+    "name": "denied",
+    "http": 403,
+    "sha256": "ca926597e9cc6675f10e6fb5b5c01ceda1e6d0c2fea4719f52b69871c6947d94"
+  },
+  {
+    "name": "workspace",
+    "http": 200,
+    "sha256": "d465d738c72cdb766021049f8ed76bf1226cd683c6b224f1bf783d9cd90efd68"
+  },
+  {
+    "name": "query",
+    "http": 502,
+    "sha256": "bdee867b9b6e0a21bc8ff17192d43dae3ddcfec15308435c8cab401ce29d6f14"
+  }
+]

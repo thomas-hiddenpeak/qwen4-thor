@@ -1,0 +1,40 @@
+{
+  "level": 2,
+  "scope": "Use the registered programmatic shell to obtain a real public project release commit via TLS, independently verify Git content and tenant boundaries, roll back a failed upstream read and serve Chat on the same model.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-public-project-provider-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-public-project-provider-20261213/verify.py",
+  "inputs": {
+    "src/server/shell_resource.cpp": "dedb3e863c8629c9591a21bda915d2f2dcd0a017b2d1a03b00cab82221e31894",
+    "src/server/shell_network_policy.cpp": "3565f4208a454ddacc490bfecd4f509388c2d57607ba8f4f62751186355e137a",
+    "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
+    "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
+    "src/server/container_execution.cpp": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344",
+    "src/server/workspace_shell.js": "29f7b916835993768d231a8b10473829528c2207115b857a3b9dc9201a68d7be",
+    "docs/evidence/serve-program-file-citation-20261213/device.py": "2f07c77e75d84ce68f4da3350d74de15da7822e1960fa657f2e73713439e4a25",
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188"
+  },
+  "artifacts": {
+    "docs/evidence/serve-public-project-provider-20261213/clients.json": "be0060e4ab6c29717c361269f431ee4b130b852672c6ad70a4bb9c6a6c73f6a0",
+    "docs/evidence/serve-public-project-provider-20261213/device.py": "022f75677686562e493cc63ca073a5d3daa74cc58a5929297346e971c3c7a0f5",
+    "docs/evidence/serve-public-project-provider-20261213/http.json.gz": "825313d1356696619c5955964a3947f37f753902157143ce7c0834fc7bb25602",
+    "docs/evidence/serve-public-project-provider-20261213/lease.json": "408e2fad7a2c285bb56d32ae7fe94ee72a1430c48ae65d35706f1e763c141c75",
+    "docs/evidence/serve-public-project-provider-20261213/nvml.jsonl.gz": "4d7a8ee14fc981746c203cc849bd1a720138acb8ae8ab8dd616590c96d054843",
+    "docs/evidence/serve-public-project-provider-20261213/origin.json": "b0c75d9372ca60c1bd0dd566e0ed70ec7f661debf17b24953bbb404a271498cc",
+    "docs/evidence/serve-public-project-provider-20261213/provider-policy.json": "2d3f79f4d90d252596a7fe854990d3ff7a8862970a2c6ed6d5a75ca8fd53dfff",
+    "docs/evidence/serve-public-project-provider-20261213/public-only-http.json.gz": "0e418e41488c7afa51994c5bf81e8138ed5205b5b41d2ab1dadea4c18de0d21a",
+    "docs/evidence/serve-public-project-provider-20261213/public-only-lease.json": "444047aa0dca70f80ee974afa34c9f73660a8c92dbe176b5963813a6116ab989",
+    "docs/evidence/serve-public-project-provider-20261213/public-only-requests.json": "8ed281f024293ceaffae33fcb8bc183695369af5892b63a895b46faf503f1d42",
+    "docs/evidence/serve-public-project-provider-20261213/public-only-result.json": "5f57a63043397c958d959fcd65e53825dab6361504bd9f890dd879f254b52d7f",
+    "docs/evidence/serve-public-project-provider-20261213/read_sdk.mjs": "5d7c2ed77832cfebc5eda5da04d99faeed9c3b8565234253aa6ee938c027b270",
+    "docs/evidence/serve-public-project-provider-20261213/read_sdk.py": "4354bcc36c831c8b1cc2545cd44071348a7c2c9b91b631ce76bc19df8bd5e002",
+    "docs/evidence/serve-public-project-provider-20261213/reader.json": "621fda96a8ff68cd4a75fedccd1eadac3b8acc041219d7775464d29d29e70a2a",
+    "docs/evidence/serve-public-project-provider-20261213/reader.py": "f148c45af04b54cdc168a01cbbc87a878583daa44a2f3ab47dd758b690079e91",
+    "docs/evidence/serve-public-project-provider-20261213/release-commit.raw.gz": "7374c3bbae18c344950172669c088eb5b900add36c60aa9505030f1f203379b0",
+    "docs/evidence/serve-public-project-provider-20261213/result.json": "8401580a2ee3045da04bb1ffa357bfe3694e87c1522205ec1a5eecebcd2ceed3",
+    "docs/evidence/serve-public-project-provider-20261213/timing.json": "9cd8f213d31c8e626da22850ded2baa75bdc53132b964d9dceb95bf5a84b3f21",
+    "docs/evidence/serve-public-project-provider-20261213/verify.py": "5ece2caef99a4cc83671cbcf879847f03c4e10d570dad254277ed95e8c22411a"
+  }
+}
