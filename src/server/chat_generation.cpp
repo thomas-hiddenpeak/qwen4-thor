@@ -1899,8 +1899,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                         });
       if (result.ok()) result = prepare_tool_media();
       if (!result.ok()) {
-        SendError(fd, result.http_status, result.ClientMessage(), {},
-                  result.ClientCode(), result.value.GetString("param"));
+        SendError(fd, result);
         return;
       }
       bool independent = false;
@@ -5205,8 +5204,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         }
         if (!result.ok()) {
           err_guard.ok = false;
-          SendError(fd, result.http_status, result.ClientMessage(), {},
-                    result.ClientCode(), result.value.GetString("param"));
+          SendError(fd, result);
           return;
         }
         if (answer && responses_usage.output_tokens < request_output_limit) {

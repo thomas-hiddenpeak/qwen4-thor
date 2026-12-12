@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "scope": "Control default Responses SDK re-submission after a hosted-shell provider HTTP 401 while preserving the public envelope, temporary failure recovery, existing SSE terminal and workspace rollback; validate native Thor transport and real executors.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-shell-provider-retry-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-shell-provider-retry-20261213/verify.py",
+  "inputs": {
+    "include/q4t/server/http_response.h": "f572723b84d807f62ed085d70823d1d4d9332792a3abe3a9e458d9b29f60a1ae",
+    "include/q4t/server/object_store.h": "6dd0ad095c9db2e3223b0a088b0920f9b1ad49d3d19c8f1ce0eb04e45716164a",
+    "include/q4t/server/responses_execution.h": "8f7bf6d6b24ee28f37226d5e7b87063fb260dde73b743dd8804731215ae67c58",
+    "src/server/chat_generation.cpp": "0c0115c7faf43a206692d3bb20ccd77220f5d25f4bf9c9c83a79cd3a35c4cfb2",
+    "src/server/http_response.cpp": "1b58fb72ae9021fb93fd419cb51611d30b98ea9fc3f0e7a92ba5af3e7d561cdf",
+    "src/server/shell_resource.cpp": "f907f3a9a54bc6035212983ad8b01567620f7c641a0e8b748dff622353da33cc",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "src/server/shell_network_policy.cpp": "3565f4208a454ddacc490bfecd4f509388c2d57607ba8f4f62751186355e137a",
+    "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
+    "src/server/container_execution.cpp": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344",
+    "src/server/program_shell.cpp": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42",
+    "src/server/responses_program_execution.cpp": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5",
+    "src/server/responses_shell_execution.cpp": "68a7e917b97b151e2c66f4b63a1a4e50cdb29139129c001e71cecb12ab2a4123",
+    "src/server/workspace_shell.js": "29f7b916835993768d231a8b10473829528c2207115b857a3b9dc9201a68d7be",
+    "src/service/ingress_transport.cpp": "d10f4d4ad1d7ec08fd5db7c65584f80101cd06ccc485e2dc9cd0f70cc377b4d8",
+    "tests/server_http_response_test.cpp": "694a1b669a74bf23237f5b8bbb011a8fcd886377ce4a117845842e8d96b54ecd",
+    "tools/serve_audit/inventory.json": "3d13b158c57cab759be2780c30e0b2383fce88cf0d1b4163dd03ef758fa356d7",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "docs/evidence/serve-python-runtime-release-20261212/scope.json": "5bf66ddc251e23c2791cfa81da4ddb1d07d3410b09d329095810dce7837ffb14",
+    "docs/evidence/serve-public-project-provider-20261213/http.json.gz": "825313d1356696619c5955964a3947f37f753902157143ce7c0834fc7bb25602",
+    "docs/evidence/serve-public-project-provider-20261213/result.json": "8401580a2ee3045da04bb1ffa357bfe3694e87c1522205ec1a5eecebcd2ceed3",
+    "docs/evidence/serve-public-project-provider-20261213/change-validation.json": "79d85e4c600ac9794625be9476580056d936cd82ee2a6872db80e0699c8d38e0"
+  },
+  "artifacts": {
+    "docs/evidence/serve-shell-provider-retry-20261213/after.json.gz": "6655c73366c51f5615e4dc051b64941a962edefa47714982f7d260019de53831",
+    "docs/evidence/serve-shell-provider-retry-20261213/before.json.gz": "bdd1671defb21f76d085b4a0b9be75b21540714a5db89b0c361013516e96b12b",
+    "docs/evidence/serve-shell-provider-retry-20261213/dispatch-lease.json": "6a57a45404146437c7ab17098620cd0b012b67a7db556494c3fefdd697a4ffdb",
+    "docs/evidence/serve-shell-provider-retry-20261213/dispatch-nvml.jsonl.gz": "c711d3b60bc3dc137289e7f2a0fa0cc9f2114fcfb5c471a4e58bcacccae563d1",
+    "docs/evidence/serve-shell-provider-retry-20261213/dispatch.cpp": "36c894296b0aeb1679ff0096859a20947a4c2d640317d126a81e715488ab245c",
+    "docs/evidence/serve-shell-provider-retry-20261213/dispatch.json": "6163f3f4e5e04adb9d986a887cdd6190722e67e89a4e92669fc2fa09e96a6f47",
+    "docs/evidence/serve-shell-provider-retry-20261213/dispatch.py": "890b970cb05eca30e7826eb5de3144bcfde5bd4ac4699ce6ae6590202e5a81e6",
+    "docs/evidence/serve-shell-provider-retry-20261213/fixture.py": "7cddd8a95b4948fceb55314f3e3326b76299f48d79440641eb0bdb13164dfac0",
+    "docs/evidence/serve-shell-provider-retry-20261213/host.json": "77507f9eb5406d2542e5e3dfb82114d4c5a12241e1e8a9bf4098834d12b83d25",
+    "docs/evidence/serve-shell-provider-retry-20261213/lease.json": "acaf2bf074542c021d9064664f8a80b5e796ca8275a9db3e786d6612532b33c9",
+    "docs/evidence/serve-shell-provider-retry-20261213/native-tests.txt": "68027879a4343fafc9a3fd2aed644dab6a25e9e908a303212fd95dd2310961b4",
+    "docs/evidence/serve-shell-provider-retry-20261213/native.cpp": "eff41218a926e5ad3deb913e19b5d001a4cc4be5ccbc61b22154eaab6cd123f1",
+    "docs/evidence/serve-shell-provider-retry-20261213/nvml.jsonl.gz": "4c3764a1e82d494079f8170d48adb9e83be52586a4b25c285b9ace00b406ac95",
+    "docs/evidence/serve-shell-provider-retry-20261213/sdk.mjs": "2464f70adf62dbb8019fe700eef639a171c4c4f5fc015663a70674396b066bde",
+    "docs/evidence/serve-shell-provider-retry-20261213/sdk.py": "0b751e19f5592bf1863c03647cad2c7c6d24b1a50f51cca8ad3646a92a2f32c4",
+    "docs/evidence/serve-shell-provider-retry-20261213/verify.py": "fefca3a6601546c50af886dc52b18180d35e3854dcf674ca6ee65d27ef8b22a0"
+  }
+}

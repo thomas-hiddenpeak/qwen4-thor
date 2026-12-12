@@ -1,0 +1,23 @@
+{
+  "arch": "aarch64",
+  "executor": {
+    "rejected": [
+      "direct",
+      "program",
+      "resume"
+    ],
+    "rolled_back_files": {
+      "object": "list",
+      "data": [],
+      "first_id": "",
+      "last_id": "",
+      "has_more": false
+    }
+  },
+  "provider_statuses": [
+    401,
+    401,
+    401
+  ],
+  "model_starts": 0
+}

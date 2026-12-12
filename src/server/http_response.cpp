@@ -2,6 +2,7 @@
 
 #include "q4t/server/application_routes.h"
 #include "q4t/server/native_responses_stream.h"
+#include "q4t/server/object_store.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/serve_fault.h"
 
@@ -958,6 +959,14 @@ std::string HttpResponseContext::StreamError(int status,
          "\r\n\r\ndata: [DONE]\r\n\r\n";
 }
 
+void SendError(int fd, const ObjectReply& reply) {
+  WriteOptions options;
+  options.suppress_automatic_retry =
+      reply.value.GetBool("suppress_automatic_retry");
+  SendError(fd, reply.http_status, reply.ClientMessage(), options,
+            reply.ClientCode(), reply.value.GetString("param"));
+}
+
 void SendError(int fd, int code, const std::string& message,
                const WriteOptions& options, std::string_view error_code,
                std::string_view param, std::string_view allow) {
@@ -988,7 +997,8 @@ void SendError(int fd, int code, const std::string& message,
   SendFixedResponse(fd, code, ErrorForStatus(code).reason,
                     ErrorJson(code, message, error_code, param),
                     "application/json", options, allow, {}, no_store,
-                    HasUnknownOutcome(error_code));
+                    options.suppress_automatic_retry ||
+                        HasUnknownOutcome(error_code));
 }
 
 void SendStreamError(int fd, ResponseState* state, int status,
