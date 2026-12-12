@@ -1,0 +1,20 @@
+{
+  "schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "wire_sha256": "98a50c7598401b8f565d68ea1dad989f12f464458816d9f7ea8ce715e8653fec",
+  "cases": 70,
+  "findings": [],
+  "operations": [
+    "AssistantObject",
+    "ThreadObject",
+    "MessageObject",
+    "RunStepObject",
+    "VectorStoreFileObject",
+    "RunObject",
+    "MessageDeltaObject",
+    "RunStepDeltaObject"
+  ],
+  "source_revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+  "sample": "primary/primary/http.json.gz",
+  "device_requests": 0,
+  "model_starts": 0
+}

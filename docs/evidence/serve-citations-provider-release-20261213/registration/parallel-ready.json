@@ -1,0 +1,24 @@
+{
+  "observed_utc": "2026-12-12T18:48:26.670717+00:00",
+  "phase_commit": "befb4efa3d1700c978cab9bdc4ec861ab1478233",
+  "phase_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49009858909",
+  "phase_state": "in_progress",
+  "active_steps": [
+    "Run all public host contracts"
+  ],
+  "installed_revision": 770,
+  "desired": "STOPPED",
+  "active_processes": {
+    "controller": null,
+    "gateway": null,
+    "model": null
+  },
+  "local_readiness": {
+    "operator-checked.json": "1332dfd34ffde46682852ca65ebd212e65bd4d996cfc5a7f5e332deb5797be9e",
+    "qualification-candidate/pair.json": "304c47030bdf6fe8058a14106292ac9611f33f44da72333cb67cdc3b9ca9e66c",
+    "planning-finished.json": "ea7a60517c135d4e4112b59abf37f4a9c20c60a454e4204284697693a56f0fed",
+    "method-surface.json": "bac474a336d9f9d281be8027c0b2f9518e8b22ab920c8c9c250a1bf602daba0c"
+  },
+  "managed_sha256": "ca01c127dfac15f0ebe381f042b1d2b1a1dd74b085d1a887a11edf6f7d1cbfdd",
+  "provider_sha256": "90b0512bfe26ab93e61798090b876c9cf1b99c123520ef8be033929177a3c00f"
+}

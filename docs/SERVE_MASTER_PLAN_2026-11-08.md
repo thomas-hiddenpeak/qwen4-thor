@@ -1,12 +1,19 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev772。主包与独立回退包均支持 Assistants 检索开始及文件引用增量，启用托管 shell 网络时都能在供应商返回 401 后阻止默认 SDK 重复提交。签封前后的成功短验共 76 个公开请求。设备登记保持 STOPPED，0 次模型启动，13 份受保护状态逐一核对。 [本轮登记](evidence/serve-citations-provider-release-20261213/issued.json) · [剩余范围](DELIVERY_QUEUE_2026-12-12.md)
+
+真实供应商账号、12 个依赖后端的方法、物理故障组合、人工听感与用户长稳继续保留。
+
+## 本次登记前的阶段记录
+
+### rev770 登记记录
+
 Thor 已登记 rev770。主包与独立回退包均可执行程序化 Python 工具，返回严格 JSON 并回放持久 SSE。停止态登记核对了 13 份客户与恢复状态。 [本次登记](evidence/serve-python-runtime-release-20261212/issued.json)
 
 六版客户端已验证程序工具读取、生成文件下载及真实供应商错误。rev770 主包可从 GitHub 查询本项目的发行提交；供应商拒绝凭据后原模型继续服务。私有账号授权、12 个依赖生成或来源后端的方法、维护窗口、听感与用户长稳继续跟踪。 [供应商实测](evidence/serve-public-project-provider-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [全量目标](serve-master-goals-v2.json)
 
 主线跟踪的两个预构建包差距是 Assistants 检索回调／文档引用，以及托管 shell 供应商返回 401 时阻止 SDK 自动重复提交。两项均已完成针对性验证，接入下一次适用的综合发行。 [交付队列及依赖](DELIVERY_QUEUE_2026-12-12.md#部署阻塞与后续工作)
 
-## 本次登记前的阶段记录
 
 ### rev766 发行后至 rev768 登记前
 

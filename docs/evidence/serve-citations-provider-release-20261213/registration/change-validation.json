@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Verify the managed SDK retrieval, optional provider refusal and actual stopped transaction on the same qualified program pair.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-citations-provider-release-20261213/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-citations-provider-release-20261213/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "docs/evidence/serve-public-project-provider-20261213/http.json.gz": "825313d1356696619c5955964a3947f37f753902157143ce7c0834fc7bb25602",
+    "docs/evidence/serve-citations-provider-release-20261213/capacity_actor.py": "527cec80ef6b30f7049cdf76fcb7560bcfa871d044db10985321f73d58bc33b0",
+    "docs/evidence/serve-citations-provider-release-20261213/device.json": "b4cea2b73612601a557cc01f1847a9d6eeb411f40a1c766317abf7ea329a1c3d",
+    "docs/evidence/serve-citations-provider-release-20261213/verify.py": "d8aef29cca630ba6ca20432e5ffcaa70aeeea4fc4824c41010acfb94c3cad9f4",
+    "docs/evidence/serve-citations-provider-release-20261213/scope.json": "981ebdb2ff0ef85805ce7c353a8f1d34b41fd4027098f5cf33cacaeedd4cfcac",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-material.json": "4862655c12065623636076a617a23f606ef703812465ebd68b57bb182497d325",
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-material.json": "b43cb382d8e3f9721c64bd99cd7a5abc04c2d37d68949b291d13aa8fe9281294",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-verification.json": "fb208c2ee6c52ab94cd1d61b03541a0c6481e3d799ab5603787c59382a59fe8a",
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-verification.json": "fd9be42fa12540e865b6d363315993bd9ed4e6d75102dc758e033498599397bc"
+  },
+  "artifacts": {
+    "docs/evidence/serve-citations-provider-release-20261213/issued.json": "8e7553af7244d39687538cc3c348164ab9fbcb321e7836f4a4ef0e170cdb9d43",
+    "docs/evidence/serve-citations-provider-release-20261213/provider.py": "a5f966ea56774ff7f1f47f2b9f867e614b5d4e283b0abda5abbe8aa5ad8daae6",
+    "docs/evidence/serve-citations-provider-release-20261213/provider_client.py": "97b360fe9c8cff2a400b0b9b68a5fec477f669563458e8801e00b4c8e71738ab",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/check_projections.py": "5419f1b8451d8c278356a1a9f2e5116604e640a5a0b0284bc29e59ee0af815f4",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/lease.json": "c878fd20c5c7a0df6883342bfcdceb20cfdf1b7e5e8a2779c4e737cbc867946d",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/managed-lease.json": "1c84dcf2227ff845d43c032a9aa5cf3a8bc1fcb819f6209c45b73f3e0a8b33b2",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/managed.http.tar.gz": "ac1f09f6287b4e12ea1f15f0e6b647ceb4b0fbd45972cb39b7333f090850ed3d",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/managed.json": "ca01c127dfac15f0ebe381f042b1d2b1a1dd74b085d1a887a11edf6f7d1cbfdd",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/migrations.json": "64c48be5be4046f99a2fef699294852e550c84b7edaaeabde1aa3d7a306123d7",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/packages.json": "106dcee48e0387bd18b0a60044942fe63f56d9bae6daf8d12770f079a858c56e",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/parallel-ready.json": "e473e4ee4c92bfd9a610948b883d9a238e7c95b312c94a805bcb577ff3d7d34f",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/parallel-source.json": "20589e8cceced4817c25ee8eaa7ca695d98fad61764693bd8e685b3dafbc7c87",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/projection.json": "b635904ae292b9265537639a7ef7c070357b732916fee84661f27781613e6091",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/provider-lease.json": "f5e123fe4732ad0ae6386ac772eadbb34ac1756473ba9d0662828ddc76f0a29d",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/provider.http.tar.gz": "1e955977491f58a76310f24d3c8179f4cdff04c580f2f3a4cf6accc2bab66be6",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/provider.json": "90b0512bfe26ab93e61798090b876c9cf1b99c123520ef8be033929177a3c00f",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/registration-samples.jsonl.gz": "187cf3a6cceb20f7d117aeefca399813448d41dcfe9eff4e532c9d3cdadb00b0",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/verify.py": "a0815a0f5d7405b3729f809570889e907765704c12ae7ae248981016aa06a6de"
+  }
+}

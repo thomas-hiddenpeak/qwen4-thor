@@ -1,0 +1,34 @@
+{
+  "number": 490,
+  "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/490",
+  "headRefOid": "a7c3bb51e8627aa6a72ffd830294586b048f86ad",
+  "mergeCommit": {
+    "oid": "7e77f3e72ba3ab489b78e6a6222051442147996b"
+  },
+  "mergedAt": "2026-12-12T19:12:20Z",
+  "state": "MERGED",
+  "observed_at": "2026-12-12T19:12:55.477495+00:00",
+  "reviewed_check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49014562351/job/150761499113",
+  "check_conclusion": "SUCCESS",
+  "staged_publication_revision": 770,
+  "desired": "STOPPED",
+  "admitted_publication": true,
+  "published": false,
+  "level": 1,
+  "model_starts": 0,
+  "device_registrations": 0,
+  "changed_paths": [
+    "docs/STATUS.md",
+    "docs/evidence/serve-message-field-contract-20261213/README.md",
+    "docs/evidence/serve-message-field-contract-20261213/change-validation.json",
+    "docs/evidence/serve-message-field-contract-20261213/focused.txt",
+    "docs/evidence/serve-message-field-contract-20261213/messages.jsonl",
+    "docs/evidence/serve-message-field-contract-20261213/source.json",
+    "docs/evidence/serve-message-field-contract-20261213/verify.py",
+    "docs/log/2026-12-13.md",
+    "docs/serve-master-goals-v2.json",
+    "tests/server_prompt_registry_test.cpp"
+  ],
+  "receipt": "docs/evidence/serve-message-field-contract-20261213/change-validation.json",
+  "receipt_sha256": "af2a0f62356e27710ca85dc39a32b5111822ce7414c2ca3f032974c458c2f17b"
+}
