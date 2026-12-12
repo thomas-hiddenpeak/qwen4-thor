@@ -30,8 +30,20 @@ add_dependencies(q4t_service_cli q4t_service_tools)
 if(NOT DEFINED Q4T_BUILD_TESTS OR Q4T_BUILD_TESTS)
   add_executable(q4t_service_cli_fixture
     "${q4t_service_root}/tests/service_cli_fixture.cpp"
+    "${q4t_service_root}/src/server/sip_service.cpp"
+    "${q4t_service_root}/src/server/mcp_policy.cpp"
+    "${q4t_service_root}/src/server/server_options.cpp"
+    "${q4t_service_root}/src/server/output_schema.cpp"
+    "${q4t_service_root}/src/server/http_response.cpp"
+    "${q4t_service_root}/src/server/native_crypto.cpp"
+    "${q4t_service_root}/src/service/live_worker_exec.cpp"
     "${q4t_service_root}/src/io/json.cpp"
     "${q4t_service_root}/src/trace/sha256.cpp")
   target_link_libraries(q4t_service_cli_fixture PRIVATE q4t_service_cli)
-  target_compile_options(q4t_service_cli_fixture PRIVATE -Wall -Wextra -Werror)
+  # Only the offline validators and pinned worker launcher run in this fixture.
+  include(${CMAKE_CURRENT_LIST_DIR}/NativeCrypto.cmake)
+  q4t_link_native_crypto(q4t_service_cli_fixture)
+  target_compile_options(q4t_service_cli_fixture PRIVATE
+    -ffunction-sections -fdata-sections -Wall -Wextra -Werror)
+  target_link_options(q4t_service_cli_fixture PRIVATE -Wl,--gc-sections)
 endif()

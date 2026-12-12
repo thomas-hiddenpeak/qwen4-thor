@@ -95,7 +95,14 @@ def main():
     assert message['content'][0]['text'].strip() == 'RESTORED'
     assert 'Ran 8 tests' in (HERE / 'contracts.txt').read_text()
     assert (HERE / 'contracts.txt').read_text().rstrip().endswith('OK')
-    print('Thor package and repack, 11 rejected inputs, 8 publication, reader and migration regressions, '
+    lifecycle = (HERE / 'lifecycle-clean.txt').read_text()
+    assert 'Built target q4t_service_cli_fixture' in lifecycle and 'Ran 21 tests' in lifecycle
+    assert lifecycle.rstrip().endswith('OK')
+    for name in ('test_selected_workers_execute_only_the_qualified_image',
+                 'test_live_transport_rejects_invalid_options_offline',
+                 'test_packaged_native_entry_prepares_new_target_and_round_trips_without_state_reset'):
+        assert any(line.startswith(name) and line.endswith(' ... ok') for line in lifecycle.splitlines())
+    print('Thor package and repack, 11 rejected inputs, 8 regressions and 21 portable lifecycle tests, '
           '7 HTTP observations, 2 real generations, same model process, rev764 preserved.')
 
 
