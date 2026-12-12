@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 已修复两项输入写入错误。源码在保存 Assistant 时精确拒绝越界的采样默认值，创建空线程时区分无请求体与 JSON `null`。10 项 Thor 定向合同通过，两个 Run 入口 34 例、工具回填及两版 SDK 均已核对。rev772 仍是已登记版本，这两项源码修复排入下一次阶段发行。 [直接证据](evidence/serve-run-sampling-contract-20261213/README.md)
+
 Assistants 创建线程时的首条消息和向现有线程追加消息，均已核对 `metadata`、`attachments` 的省略值、显式 null 和畸形输入。12 例的字段值及错误位置与固定合同一致。三项定向 CPU 回归通过，模型启动 0 次。 [两个入口的输入合同](evidence/serve-message-field-contract-20261213/README.md)
 
 Thor 已登记 rev772。主包与独立回退包均支持 Assistants 检索开始及文件引用增量，启用托管 shell 网络时都能在供应商返回 401 后阻止默认 SDK 重复提交。签封前后的成功短验共 76 个公开请求。设备登记保持 STOPPED，0 次模型启动，13 份受保护状态逐一核对。 [本轮登记](evidence/serve-citations-provider-release-20261213/issued.json) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)

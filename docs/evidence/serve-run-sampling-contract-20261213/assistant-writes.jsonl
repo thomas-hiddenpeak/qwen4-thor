@@ -1,0 +1,2 @@
+{"field":"temperature","request":{"temperature":2.00000000000000000001,"model":"cpu"},"create_status":400,"create":{"param":"temperature"},"update_status":400,"update":{"param":"temperature"}}
+{"field":"top_p","request":{"top_p":1.00000000000000000001,"model":"cpu"},"create_status":400,"create":{"param":"top_p"},"update_status":400,"update":{"param":"top_p"}}

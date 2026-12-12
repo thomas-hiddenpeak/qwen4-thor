@@ -1,0 +1,42 @@
+{
+  "source_base": "22e72b9d84ce9af5bdeb51d43fb912ac36d42e40",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "revision": 772,
+  "phase": "stable",
+  "desired": "STOPPED",
+  "active": {
+    "controller": null,
+    "gateway": null,
+    "model": null
+  },
+  "model_starts": 0,
+  "device_registrations": 0,
+  "tests": [
+    "assistant_sampling_rejects_out_of_range_defaults_before_saving",
+    "assistant_run_sampling_http_matches_the_admitted_generation_plan",
+    "assistant_run_settings_restore_history_and_normalize_overrides",
+    "assistant_run_queues_thread_atomically_and_projects_real_tool_state",
+    "sampling_standard_defaults_and_null",
+    "sampling_invalid_fields_have_specific_paths",
+    "sampling_nucleus_zero_and_tiny_temperature",
+    "assistant_old_sampling_default_allows_override_and_in_place_repair",
+    "assistant_tool_output_keeps_run_sampling_after_an_assistant_edit",
+    "assistant_create_thread_distinguishes_an_absent_body_from_json_null"
+  ],
+  "native_test_binary": "c20c04693ee473b85afbbfc43d69618bcd84526a4ec78c7b818c31fda59c9d50",
+  "native_library": "4c98c5ff45e07ebfc06f3202c78b957dff1649d07d5e935b38834fa9ac8464a9",
+  "old_comparison_binary": "142e4bed1cfac73780b4802c2612650dae38a85ca88d160cd00017208461484a",
+  "input_sources": {
+    "src/server/assistant_registry.cpp": {
+      "before": "9dd60f3bcd49b81ba92d39555778bca0ef035404d0c84d18010f0b31aed6ae56",
+      "after": "72202f23b93873172fcf36d8170a5fea05f6890da24c2b73598eec81e2d65966"
+    },
+    "src/server/assistant_threads.cpp": {
+      "before": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+      "after": "b457ce88a66875ea8636367a08c17d2e583799876d4bb9f579ac939d7766412e"
+    }
+  },
+  "schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "schema_revision": "926a7b8133226630bac025350e84b0ca5c31d45a"
+}

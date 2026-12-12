@@ -1,0 +1,28 @@
+[PASS] assistant_create_thread_distinguishes_an_absent_body_from_json_null
+[q4t][http] trace_id=req-d710da2d41367f6c58060a48a059a296 status=400 error=invalid_request
+[q4t][http] trace_id=req-b3c1252ac0de847db67815b46dad3a68 status=400 error=invalid_request
+[q4t][http] trace_id=req-3edf2169c39e2a3d96edc26571d4daac status=400 error=invalid_request
+[q4t][http] trace_id=req-784b43c25cefa34c02c3839a8394bfaf status=400 error=invalid_request
+[q4t][http] trace_id=req-6b0b199983d7b4e58355a8cf464192ee status=400 error=invalid_request
+[q4t][http] trace_id=req-6d678c7346d01296e2cf37b57ad639fa status=400 error=invalid_request
+[q4t][http] trace_id=req-d1696cad561065ed78543ff1f289cfd5 status=400 error=invalid_request
+[q4t][http] trace_id=req-d4eedc539e7e64fde7a3467216bc9dbf status=400 error=invalid_request
+[q4t][http] trace_id=req-20f57fd8810d23649649fe4cdd4ffd4e status=400 error=invalid_request
+[q4t][http] trace_id=req-7d3fbd620ec4e06fa1c17111615e7080 status=400 error=invalid_request
+[q4t][http] trace_id=req-58f0587b7ced30f79570d1e1638f2fd9 status=400 error=invalid_request
+[q4t][http] trace_id=req-7998c93c27fff3883b957149bc6cfa2f status=400 error=invalid_request
+[q4t][http] trace_id=req-173daadfc497ac59c6348049264d9bac status=400 error=invalid_request
+[q4t][http] trace_id=req-5b86b3fbceea996620663ac53a6ca183 status=400 error=invalid_request
+[q4t][http] trace_id=req-3061b4f39e50a77dae430a39019cb7ac status=400 error=invalid_request
+[q4t][http] trace_id=req-f041c3c0864280d36c5bf91ab98c9603 status=400 error=invalid_request
+[PASS] assistant_run_sampling_http_matches_the_admitted_generation_plan
+[PASS] assistant_sampling_rejects_out_of_range_defaults_before_saving
+[q4t][http] trace_id=req-540fcee8599015a371547511c2f53c11 status=400 error=invalid_request
+[PASS] assistant_old_sampling_default_allows_override_and_in_place_repair
+[PASS] assistant_tool_output_keeps_run_sampling_after_an_assistant_edit
+[PASS] sampling_standard_defaults_and_null
+[PASS] sampling_invalid_fields_have_specific_paths
+[PASS] sampling_nucleus_zero_and_tiny_temperature
+[PASS] assistant_run_settings_restore_history_and_normalize_overrides
+[PASS] assistant_run_queues_thread_atomically_and_projects_real_tool_state
+10 tests, 10 passed, 0 failed, 0 skipped
