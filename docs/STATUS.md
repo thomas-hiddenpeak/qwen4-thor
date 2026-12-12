@@ -12,6 +12,8 @@ Thor 已登记 rev768。主、回退两包均已交付工具与持久历史的�
 
 ## 当前源码进展
 
+主线候选已完成程序化 Python 与严格 JSON Schema 的组合短验。工具读出真实项目发行记录的版本号及主包摘要前缀，程序结果、最终 JSON、按原 ID 读回的资源及 43 帧回放均一致。1 次模型启动、5 个请求。 [L2 业务证据](evidence/serve-program-record-schema-20261212/README.md)
+
 两版 Node 的程序化 Responses 已增加严格 TypeScript 验证。6.34.0 的源码客户端可显式导入程序响应和事件类型，7.47.0 保留 SDK 原类型。两者均从同一实机原始回包读取父调用、Python 子调用和 36 帧。 [L1 回执](evidence/serve-program-python-sdk-20261212/node-types/node.json)
 
 程序化 Python 的同一份真实响应已由四版 Python 和两版 Node 默认读取器读出，36 帧连续。Python 2.8.1 和 2.33.0 的原生严格类型各拒绝 7 帧，随包程序化类型可读详情与全部 36 帧，也能拒绝缺少父调用 ID 的反例。 [六版回放](evidence/serve-program-python-sdk-20261212/README.md)

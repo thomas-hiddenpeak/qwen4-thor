@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "scope": "One actual project release record read by programmatic Python into strict Responses JSON, same-ID SSE replay and tenant isolation.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-program-record-schema-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-program-record-schema-20261212/verify.py",
+  "inputs": {
+    "src/server/responses_plan.cpp": "f7675b49c2b54ff81fa51eb88aaa5c7c7a0f1fe2f66c14e112c2a08f89b7a5ea",
+    "src/server/responses_program_execution.cpp": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5",
+    "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
+    "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+    "docs/evidence/serve-audio-shell-release-20261212/issued.json": "73bfa33d6cabfc81c1e2e2db27d905e7c3b5d08aeab79b12e75883589c0a33e7",
+    "docs/evidence/serve-program-python-20261212/device.py": "485605451cd7b6c8afd31aff6b94eb22426b231e43f9edde4dae54c2fdbc983f",
+    "docs/evidence/serve-responses-audio-20261212/device.py": "1230c88c0e0204365545caee434726d209501c57c03a9ed732ca824b72645fa7"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-record-schema-20261212/device.py": "921102951d6f822ec3db3dc5b572f345493ba60d54dcc2daa1834aa85c5b6035",
+    "docs/evidence/serve-program-record-schema-20261212/verify.py": "a5582bfdbb4b4e07c7640da9e300b74e4ac760b907b548bb54cf695b2132f9ae",
+    "docs/evidence/serve-program-record-schema-20261212/request.json": "a9bd59205fbd10d009f13a50a50fd815b41c4d738528faee5a81b91693c89d0a",
+    "docs/evidence/serve-program-record-schema-20261212/execution.json": "49967c1a297113528474d6ad4948b0e24248048d4ab3344c6c1cb8905fe787ad",
+    "docs/evidence/serve-program-record-schema-20261212/lease.json": "7cf25530ed32794db8a460bb941da9cb89a2776b3a20c6e85c00b5f2e7ccebd9",
+    "docs/evidence/serve-program-record-schema-20261212/wire.json.gz": "55f323ae9545854b0c7ad943b16c92b221564c1191f700cf59ed79b37f25d482",
+    "docs/evidence/serve-program-record-schema-20261212/source.json": "cf1cbe119c8a29ab40e7ff2ad8e4b9fd73bb002977b2252069602e25a870eb78"
+  }
+}

@@ -22247,7 +22247,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev768 已登记。主线程序化 Python 的 L2 与六版客户端 L1 已通过，下一次适用的运行时发行统一交付。普通开发可并行，真实供应商、媒体后端、维护窗口、听感和长稳继续单列。",
+  "next": "rev768 已登记。程序化 Python、真实项目查询的严格 JSON 终态、六版客户端和两版 Node 的严格类型均已通过源码验收。按部署需要集中交付下一批预构建包；其余本地组合、受外部条件限制项和用户长稳继续跟踪。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29267,7 +29267,8 @@
       "evidence/serve-video-software-codecs-20261211/python-sdk.json",
       "evidence/serve-container-count-release-20261212/issued.json",
       "evidence/serve-container-count-release-20261212/registration/parallel-source.json",
-      "evidence/serve-program-python-sdk-20261212/matrix.json"
+      "evidence/serve-program-python-sdk-20261212/matrix.json",
+      "evidence/serve-program-record-schema-20261212/change-validation.json"
     ],
     "frozen_source_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
     "frozen_source_comparison": "evidence/serve-container-count-release-20261212/scope.json",
@@ -29435,7 +29436,8 @@
       "scope": "Next applicable grouped deployment of the qualified programmatic Python source. Preserve independent application, recovery and client backlog in the master plan.",
       "levels": [
         "L1 complete: six default readers and four Python strict readers and two compiled Node clients on existing wire",
-        "L3 only at next actual runtime delivery"
+        "L3 only at next actual runtime delivery",
+        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback"
       ],
       "depends_on": [
         "L1 reused the pinned SDKs and original device responses; no remaining device dependency",
@@ -29657,7 +29659,8 @@
         "source_only_until_next_applicable_release": true,
         "receipt": "evidence/serve-program-python-sdk-20261212/node-types/node.json"
       },
-      "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/472"
+      "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/472",
+      "schema_project_record": "evidence/serve-program-record-schema-20261212/README.md"
     },
     "completed_tool_release": {
       "scope": "One integrated release of #468, #469 and the qualified container, Live and Evals credential corrections.",
@@ -29714,7 +29717,15 @@
       "scope": "Reuse already qualified Python execution, replay and SDK readers. Qualify only the additional combination.",
       "effort": "1–2 hours for a client contract or half to one workday when actual generation or persistence is affected.",
       "blocks_normal_deployment": false,
-      "blocks_programmatic_source": false
+      "blocks_programmatic_source": false,
+      "case_state": "qualified_on_main_source",
+      "receipt": "evidence/serve-program-record-schema-20261212/README.md",
+      "verified_source_commit": "eafe53ecd4e2606ab3c6267290c89c62a5378a61",
+      "model_starts": 1,
+      "requests": 5,
+      "frames": 43,
+      "seconds": 103.007,
+      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs."
     },
     "corrected_count_qualification": {
       "receipt": "evidence/serve-container-count-release-20261212/issued.json",
