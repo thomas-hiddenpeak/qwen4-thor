@@ -29830,14 +29830,16 @@
       "effort": "1–2 hours for a client contract or half to one workday when actual generation or persistence is affected.",
       "blocks_normal_deployment": false,
       "blocks_programmatic_source": false,
-      "case_state": "qualified_on_main_source",
+      "case_state": "qualified_on_both_registered_roles",
       "receipt": "evidence/serve-program-record-schema-20261212/README.md",
       "verified_source_commit": "eafe53ecd4e2606ab3c6267290c89c62a5378a61",
       "model_starts": 1,
       "requests": 5,
       "frames": 43,
       "seconds": 103.007,
-      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs."
+      "remaining": "Other required tool, client and backend combinations remain in A07, A11, A12 and Q01. Scope each further case using actual inputs.",
+      "registered_publication": 770,
+      "registered_receipt": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "corrected_count_qualification": {
       "receipt": "evidence/serve-container-count-release-20261212/issued.json",
@@ -29951,7 +29953,7 @@
       "when": "Next applicable deployment or scheduled group with material runtime changes.",
       "dependencies": "Reviewed commit, affected device evidence and reversible packages; local client work is independent."
     },
-    "next_application_acceptance": {
+    "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
       "completed_level1": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
       "level": 2,
@@ -29975,6 +29977,19 @@
       "downloaded_bytes": 85,
       "foreign_status": 404,
       "evidence": "evidence/serve-program-file-citation-20261213/README.md"
+    },
+    "next_application_acceptance": {
+      "task": "One real provider read-only project-record query from the controlled tool endpoint",
+      "state": "waiting_for_provider_configuration",
+      "level": 2,
+      "scope": "One authorized GET, expected record, tenant isolation, upstream error and cleanup.",
+      "dependencies": [
+        "designated provider URL and CA policy",
+        "tenant-scoped credential supplied through device configuration",
+        "known stable record for the oracle"
+      ],
+      "estimate": "Half an engineering day after the provider inputs are available.",
+      "blocks_registered_text_deployment": false
     }
   }
 }
