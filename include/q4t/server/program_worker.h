@@ -18,6 +18,9 @@ ObjectReply ExecuteActionWorker(
 ObjectReply ExecutePythonWorker(const io::Json& input,
                                 const BinaryAccess& access,
                                 GrammarControl control = {});
+ObjectReply ExecuteShellWorker(
+    const io::Json& input, const BinaryAccess& access,
+    const std::function<bool(const io::Json&)>& progress = {});
 ObjectReply ExecuteMeteorWorker(const io::Json& input,
                                 const BinaryAccess& access);
 int MaybeRunProgramWorker(int argc, char** argv);

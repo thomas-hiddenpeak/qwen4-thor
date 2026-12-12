@@ -2752,7 +2752,8 @@
         "src/server/container_files.cpp",
         "src/server/files_http.cpp",
         "src/service/ingress_main.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-shell-workspace-20261212/README.md"
       ]
     },
     "POST /v1/containers/{container_id}/files": {
@@ -3950,8 +3951,8 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "c4e7aadf6c8a7b7d10c531ec088a705387ba92cdf6cdeda7a42892386cd5c2d8",
-    "cmake/ChatProtocolIdentity.cmake": "17693a894995f9dc7750deb7d3f09022f3ca080d3c34e0b66633f0332ef06773",
+    "CMakeLists.txt": "7a2ca53898357699a205269574a069ea6f1035b3d2c54884aa10ad62b77b2dd3",
+    "cmake/ChatProtocolIdentity.cmake": "0883cab80c28298502f7fd463aef7fc0c9472c0038f1a5fc7a6bcddd9a9ca49d",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
@@ -4100,7 +4101,7 @@
     "include/q4t/server/client_request.h": "d08159942c0f0f95c5040546b3aab647eac435546767e96a1c922f3d88957998",
     "include/q4t/server/completion_plan.h": "3974785c56eb107ef29c4904f7d04476080c1d11315f8d621b7ea49a8856d896",
     "include/q4t/server/completion_response.h": "4728686120ce9577aa66f60460982212d0450c429eb27d0e2ecdfa9e2b355f98",
-    "include/q4t/server/containers.h": "4b89e11521b5e2dd2f236be046ede009516f7a7a839f21ba52a3b9bab30cc8bf",
+    "include/q4t/server/containers.h": "02408fb50d2ab6800bf09627b2589a845a349f9175c099eb1a8c1e6349b1a7aa",
     "include/q4t/server/conversation_api.h": "c92d048091c1000ef06a6611dbb9168185901f61e9adb6966781596ce2a4eb6d",
     "include/q4t/server/conversation_state.h": "aab1438aab79422aebf2f7707775f2dd08b6a5c0652f35b72d719386a6312cc7",
     "include/q4t/server/cuda_quota_metrics.h": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
@@ -4206,7 +4207,7 @@
     "include/q4t/server/overlapping_output.h": "ae658bf128494bb49738ac8f48387f4db7c2af8b4ecfafac58e0b6c0aacf277f",
     "include/q4t/server/prediction.h": "2b641a3cb00cb9c788d4418e3a4719e8b4c884352fee4068a7f6f47b9be049fb",
     "include/q4t/server/prefix_cache_policy.h": "91ef4f963c51a8098f1e333a74ac3cc56c046cf87f987b0e026a1e27d4c304c4",
-    "include/q4t/server/program_worker.h": "c63b020268c641f98f64c71fa9d8198196d2fe586e632f764bd159128bfbe03c",
+    "include/q4t/server/program_worker.h": "19389596800d2e227d3e0fb44d428bbabe7eef8eed2d90c98510f6ade6a22beb",
     "include/q4t/server/progress_context.h": "fc6ed010388bd5e33951d0c585a1b33f7edb07570866cc38c66e7cbee16bcbb3",
     "include/q4t/server/progress_transport.h": "7d666b84ec90eab6663232eda1d85b6d30096a1af1676897311d65a1f68a8856",
     "include/q4t/server/prompt_cache_diagnostics.h": "f6701c9eaabda5c613121c6b0d9f4a441e203d03ab4d5cec020cda56dc50cedd",
@@ -4654,7 +4655,7 @@
     "src/server/client_request.cpp": "ccfe14d1f7cb8df2c840222c39f24d5226fa344a9faf598fcbae94971ec920a2",
     "src/server/completion_plan.cpp": "949f6908057707c0a3892012adf98387429a5a7d73539ffc10038aa5e7ba76d5",
     "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
-    "src/server/container_execution.cpp": "0929782c4e1d506a9f18bf06cea18fa0f8c3bae6715fced9b23c9f6ae6045db6",
+    "src/server/container_execution.cpp": "7c471428ddbcc05bd4ad481dc7efcbd8b00ad70066224ace21b3de379e24e81b",
     "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4",
     "src/server/container_skills.cpp": "2cf9f6a7818a7ac59f361d72f4fafbdc2368fb3d5f26a53a345cb9e1221385e2",
     "src/server/containers.cpp": "1a9ddadb06da95335da2f03f14e8be8f325ed0ed6612674be8f7e5c9129444bd",
@@ -4677,6 +4678,7 @@
     "src/server/contracts/openai_skill_types_v1.json": "37485c913a3a5d7593880b72f889c7fe9a00db5dd8623bbb03f223dc50cb9dfe",
     "src/server/contracts/openai_vault_credential_types_v1.json": "f3c5a9a4be6e274325fd214d4e2ea7094f1fa0408f91107384abcfcec72456a2",
     "src/server/contracts/openai_webhook_types_v1.json": "eb26dfeed54d544ca1d820ab2d95b19c3ac811cef50a4f5746839b5b74e9f739",
+    "src/server/contracts/shell_workspace.sha256": "07c25a9d5382d83e10f1ef53576c090dba0d66a9987f70086da2af47aebe6a74",
     "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
     "src/server/conversation_state.cpp": "ce7d7f0f9bdd16cf2e74a3be2f44888de0aec6aee0aec1082bdb7ed7d2451a4d",
     "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
@@ -4855,9 +4857,11 @@
     "src/server/multipart.cpp": "1b788b8a24a447f85dedb2b864e9daf482afba6cfef79581305f1b61454920c5",
     "src/server/native_chat_generation.cpp": "4f223e5f912d2382df67a5258aba6dec0328e4199bf04621da8012fbdd5b183b",
     "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
-    "src/server/native_python.cpp": "da6c06e2c1826fbb51a37db256b15708545100798e8790b99662924bca9643d9",
+    "src/server/native_python.cpp": "16a705e2f5983eb6ed78691c9da6ee1ff4f46d911123f60ed042c83f7c06c3e4",
     "src/server/native_python.h": "adc82bd7d129a59ac7e75da0bcde623e37670d28d9e1e3552da1198bcd9c11c6",
     "src/server/native_responses_stream.cpp": "03e8de5a66592106ddf3fe82765652f9a1d1d96ae3a7c9da73e08c29714abff1",
+    "src/server/native_shell.cpp": "21b5d6c9257c2e45f0820d83bd3c51d4c61df33acdbfb1d2cbdc0495f78c7369",
+    "src/server/native_shell.h": "80b731b2442dccf49a380dad850dd0b05583199d839b0aa36fdfb38af1630d45",
     "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
     "src/server/object_retention.cpp": "104455090c03fd50cccddcd69cb1d0c4e3161578ef843428420bde785e8b45cb",
     "src/server/object_store.cpp": "21be1c598287e4f21c712ffa3c76ba1ce8b7dc0de8f67fcce99174ac59e72423",
@@ -4869,7 +4873,7 @@
     "src/server/prediction.cpp": "7e8ccdf7c44dd5c8245230577d42eb7d4cd17c6e2efcf5534a02e6744815733f",
     "src/server/program_vm.cpp": "029970e7c089f8270fe382589cbb9610b973b61bccc1cd593e9b5700ef99b7a4",
     "src/server/program_vm.h": "44b15ba4c8270bf2940934bfc1cc0042e0a5f82e64f6bd8f53e96b979ba4cbc6",
-    "src/server/program_worker.cpp": "cb696f472ae2d0c4750a54301e72a0beb5d2c041eefd06dfab3dce29489e80e9",
+    "src/server/program_worker.cpp": "37fcb1f08fe4b1ade96887e02e82a4ff09e4c4912ddd20125423828f4df3925b",
     "src/server/progress_transport.cpp": "d8081508033fb7c0c86e4a121a87107466330b2d10c2ba70b37ab02e266e8922",
     "src/server/prompt_api.cpp": "03b07433d0586bd24cc9bda3fe99fa647a82527c18a20cbfd820dff1068d22d7",
     "src/server/prompt_cache_diagnostics.cpp": "521e46dbe3259d0d267bc295fe6a14c9c1923e425a754a32dac4efa13d5cc6d7",
@@ -5109,7 +5113,8 @@
     "src/server/websocket_session.cpp": "fad5d850a9c4e6854a57e4faefd91f5cbc2b86815826ab8412c63123795ba90a",
     "src/server/worker_io_broker.cpp": "bb7ead8d038868af5bdca8148bec08d313eeb685fefaf57c502ee97e0a29830a",
     "src/server/worker_io_broker.h": "9a0b353822159b61b40899c5fb78b2691f51a66283ae429d7916f83191b41387",
-    "src/server/workspace_python.py": "29110788a82efa9e825619262d1e2085be76de4ac80caf764c712a285657a522",
+    "src/server/workspace_python.py": "66680e89bd4b3a9786f0b421ba5a81a92fe20726bdaf8c15e8be88a18bbbba17",
+    "src/server/workspace_shell.js": "e73b8ca70750615636dd960df2868b80fa9a43514ae3a20d28cff9eeb82e2d77",
     "src/service/cuda_probe.cu": "f91663d4098aa6365db6cf3d3fc437b5b32ee20280b65cc1ee34cb796a48e7fb",
     "src/service/device_admission.cpp": "7b86f30ec2dd986cda4886187ce42719ecfd09af213be1044e8a49c4a91faf10",
     "src/service/device_control_main.cpp": "df56297c3469b0b60e5dcacd398ae747a31e3c66df8062641b02cf8f2b347fbc",
@@ -9088,7 +9093,8 @@
         "src/server/container_files.cpp",
         "src/server/files_http.cpp",
         "src/service/ingress_main.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-shell-workspace-20261212/README.md"
       ]
     },
     "POST /v1/containers/{container_id}/files": {

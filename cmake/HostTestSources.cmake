@@ -198,6 +198,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../tests/stream_resample_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/asr_features_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/native_python.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/native_shell.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/program_worker.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_program.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_program_plan.cpp

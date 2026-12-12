@@ -28,6 +28,12 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
                                    const StateAccess& access,
                                    std::string_view container,
                                    std::string_view code);
+// Commands see the same private file snapshot. A false progress result
+// cancels the action before any file changes can be committed.
+ObjectReply ExecuteContainerShell(
+    ObjectStore& objects, const StateAccess& access, std::string_view container,
+    const io::Json& commands, size_t output_characters,
+    const std::function<bool(const io::Json&)>& progress = {});
 std::string AssistantOutputFileId(const std::string& message,
                                   const std::string& container_file);
 ObjectReply ExportAssistantOutputFile(ObjectStore& objects,

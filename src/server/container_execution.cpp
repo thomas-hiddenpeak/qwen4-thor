@@ -177,15 +177,10 @@ ObjectReply WriteDelta(ObjectStore& objects, const StateAccess& access,
   output->array.push_back(std::move(resource));
   return {};
 }
-}  // namespace
-
-ObjectReply ExecuteContainerPython(ObjectStore& objects,
-                                   const StateAccess& access,
-                                   std::string_view container,
-                                   std::string_view code) {
-  if (code.empty() || code.size() > (64 << 10))
-    return Error(400, "code_interpreter_code_invalid",
-                 "Expected a bounded Python program");
+template <class Run>
+ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
+                             std::string_view container, bool offline_shell,
+                             Run execute) {
   std::vector<FilePackageEntry> skills;
   auto opened = ReadContainerSkillFiles(objects, access, container, &skills);
   if (!opened.ok()) return opened;
@@ -194,6 +189,13 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
   if (opened.ok())
     opened = container_detail::OpenWorkspace(objects, access, &state);
   if (!opened.ok()) return opened;
+  if (offline_shell) {
+    const auto* resource = state.metadata.data.Find("resource");
+    const auto* policy = resource ? resource->Find("network_policy") : nullptr;
+    if (!policy || policy->GetString("type") != "disabled")
+      return Error(503, "shell_network_policy_unavailable",
+                   "This shell worker supports offline containers");
+  }
   Snapshot snapshot;
   for (const auto& item : skills) {
     auto added = snapshot.Add("/mnt/skills/" + item.name, item.bytes, false);
@@ -203,15 +205,13 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
   const auto skill_files = snapshot.paths.size();
   auto loaded = LoadFiles(objects, access, state, &snapshot);
   if (!loaded.ok()) return loaded;
-  Json request = Object({{"code", String(std::string(code))},
-                         {"files", std::move(snapshot.files)}});
-  auto run = ExecutePythonWorker(
-      request, {access.scope, access.deadline, access.cancelled});
+  auto run =
+      execute(std::move(snapshot.files),
+              BinaryAccess{access.scope, access.deadline, access.cancelled});
   if (!run.ok()) return run;
-  const auto& changes = run.value.GetArray("files")->array;
-  if (changes.size() > kEntries ||
-      run.value.GetString("logs").size() > (68 << 10))
-    return InvalidWorker();
+  const auto* files = run.value.GetArray("files");
+  if (!files || files->array.size() > kEntries) return InvalidWorker();
+  const auto& changes = files->array;
   std::set<std::string> paths;
   std::vector<ObjectRequest> writes;
   std::vector<BinaryStage> stages;
@@ -265,6 +265,43 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
   Set(&run.value, "generated_files", std::move(generated));
   Set(&run.value, "container_id", String(std::string(container)));
   return run;
+}
+
+}  // namespace
+
+ObjectReply ExecuteContainerPython(ObjectStore& objects,
+                                   const StateAccess& access,
+                                   std::string_view container,
+                                   std::string_view code) {
+  if (code.empty() || code.size() > (64 << 10))
+    return Error(400, "code_interpreter_code_invalid",
+                 "Expected a bounded Python program");
+  return ExecuteWorkspace(
+      objects, access, container, false, [&](Json files, const auto& owner) {
+        auto run =
+            ExecutePythonWorker(Object({{"code", String(std::string(code))},
+                                        {"files", std::move(files)}}),
+                                owner);
+        if (run.ok() && run.value.GetString("logs").size() > (68 << 10))
+          return InvalidWorker();
+        return run;
+      });
+}
+
+ObjectReply ExecuteContainerShell(
+    ObjectStore& objects, const StateAccess& access, std::string_view container,
+    const Json& commands, size_t output_characters,
+    const std::function<bool(const Json&)>& progress) {
+  if (output_characters > 65536)
+    return Error(400, "shell_action_invalid", "Shell output exceeds capacity");
+  return ExecuteWorkspace(
+      objects, access, container, true, [&](Json files, const auto& owner) {
+        return ExecuteShellWorker(
+            Object({{"commands", commands},
+                    {"output_characters", Number(output_characters)},
+                    {"files", std::move(files)}}),
+            owner, progress);
+      });
 }
 
 std::string AssistantOutputFileId(const std::string& message,

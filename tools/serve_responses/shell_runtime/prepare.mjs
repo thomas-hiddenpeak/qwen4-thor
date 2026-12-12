@@ -12,7 +12,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const lock = JSON.parse(fs.readFileSync(path.join(here, 'lock.json'), 'utf8'));
 const names = ['upstream', 'modules', 'typescript', 'output'];
 const {values} = parseArgs({
-  options: Object.fromEntries(names.map(name => [name, {type: 'string'}])),
+  options: {...Object.fromEntries(names.map(name => [name, {type: 'string'}])),
+            workspace: {type: 'boolean', default: false}},
 });
 if (names.some(name => !values[name])) {
   throw new Error('Use --upstream GIT_CHECKOUT --modules NODE_MODULES ' +
@@ -98,6 +99,21 @@ async function build(work, pending) {
       contents: offlineRegistry(fs.readFileSync(input.path, 'utf8')),
       loader: 'ts', resolveDir: path.dirname(input.path),
     }));
+    if (values.workspace) {
+      // Upstream treats unknown redirection errnos as an interpreter failure.
+      // Keep the shell's ordinary per-statement status for our readonly mounts
+      // and for a full virtual filesystem, including inside compound commands.
+      context.onLoad({filter: /[/\\]interpreter[/\\]redirections\.ts$/}, input => {
+        const source = fs.readFileSync(input.path, 'utf8');
+        const anchor = '  ["ENOTDIR", "Not a directory"],';
+        if (source.split(anchor).length !== 2)
+          throw new Error('Upstream redirection error table changed');
+        const extra = [anchor, '  ["EROFS", "Read-only file system"],',
+                       '  ["ENOSPC", "No space left on device"],'].join('\n');
+        return {contents: source.replace(anchor, extra), loader: 'ts',
+                resolveDir: path.dirname(input.path)};
+      });
+    }
     context.onResolve({filter: /^node:(async_hooks|dns|module)$/},
                       () => ({path: browserShim}));
   }};
@@ -126,7 +142,10 @@ async function build(work, pending) {
     throw new Error('The runtime has an unresolved import');
   const bytes = result.outputFiles[0].contents;
   const digest = sha(bytes);
-  if (digest !== lock.runtime_sha256)
+  const expected = values.workspace
+    ? fs.readFileSync(path.join(here, '../../../src/server/contracts/shell_workspace.sha256'), 'utf8').trim()
+    : lock.runtime_sha256;
+  if (digest !== expected)
     throw new Error('Runtime digest mismatch: ' + digest);
   fs.writeFileSync(path.join(pending, 'shell.js'), bytes);
   fs.mkdirSync(path.join(pending, 'licenses'));
@@ -136,6 +155,7 @@ async function build(work, pending) {
       lock.upstream_commit + '\n' +
       'q4t modifies command registration during bundling to select the offline ' +
       'command list in manifest.json. The browser stubs are from upstream.\n' +
+      (values.workspace ? 'q4t also maps readonly and full virtual filesystem errors to command exit status.\n' : '') +
       'Includes re2js (MIT) and sprintf-js (BSD-3-Clause). See the accompanying licenses.\n');
   fs.copyFileSync(path.join(root, 'LICENSE'), path.join(pending, 'licenses/just-bash'));
   for (const name of Object.keys(lock.packages)) {

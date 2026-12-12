@@ -1,0 +1,22 @@
+{
+  "first": {
+    "licenses/NOTICE": "b81be54850ad60a0c8d682f9b7fbbc2d9c14b7859b65a07f322ef24db59652b6",
+    "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+    "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+    "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+    "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+    "manifest.json": "0766d04facdb4bca00a9f946b15c12eae642228d78854697f97cc31d0ed71ed8",
+    "shell.js": "1826865ce9fd2c3cb2d65d3e85ab54180b3a8d38daeb7a2287c0a72f1dac016f"
+  },
+  "second": {
+    "licenses/NOTICE": "b81be54850ad60a0c8d682f9b7fbbc2d9c14b7859b65a07f322ef24db59652b6",
+    "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+    "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+    "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+    "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+    "manifest.json": "0766d04facdb4bca00a9f946b15c12eae642228d78854697f97cc31d0ed71ed8",
+    "shell.js": "1826865ce9fd2c3cb2d65d3e85ab54180b3a8d38daeb7a2287c0a72f1dac016f"
+  },
+  "base_sha256": "af5f29dc5b8dac8e835e901a010d345b1731502f0018125616a373984c9d7485",
+  "base_with_errno_table_sha256": "1826865ce9fd2c3cb2d65d3e85ab54180b3a8d38daeb7a2287c0a72f1dac016f"
+}
