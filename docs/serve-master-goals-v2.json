@@ -29795,6 +29795,17 @@
       "next": "Qualify the appropriate capacities and real binaries independently for each lineage at the grouped release.",
       "evidence": "evidence/serve-program-python-owner-20261212/next-package-preflight.json"
     },
+    "direct_python_terminal": {
+      "tasks": ["A07", "A11", "R09", "Q01"],
+      "level": 2,
+      "device_revision": 768,
+      "model_starts": 1,
+      "public_requests": 11,
+      "lease_seconds": 44.947,
+      "scope": "Direct interpreter cancellation and lost workspace retain an incomplete child. Committed Python exceptions retain genuine logs. Live and stored results verified.",
+      "evidence": "evidence/serve-direct-python-terminal-20261212/README.md",
+      "delivery": "Grouped Python runtime and client release"
+    },
     "current_soak_operator": {
       "publication_revision": 768,
       "receipt": "evidence/serve-program-python-owner-20261212/day-entry.json",

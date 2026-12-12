@@ -294,6 +294,91 @@ Q4T_TEST(responses_interpreter_outputs_follow_each_readers_include) {
   return true;
 }
 
+bool InterruptedDirectPython(bool cancel) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ResponsesExecution run(objects);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  auto request = Parse(R"({"input":"calculate","stream":true,"background":true,
+    "include":["code_interpreter_call.outputs"],
+    "tools":[{"type":"code_interpreter","container":{"type":"auto"}}],
+    "tool_choice":{"type":"code_interpreter"}})");
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42, true)));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartRunning(&wire)));
+  bool cancelled = false;
+  run.BindCancellation(Clock::now() + 5s, [&] { return cancelled; });
+  ResponseDelta call;
+  call.kind = ResponseDelta::Kind::kTool;
+  call.call = {0, "call_calc", kPythonToolName,
+               R"json({"code":"print(42)"})json"};
+  Q4T_CHECK(run.Append(call, "null", &wire));
+
+  std::string item_id;
+  std::string live;
+  const auto result = run.RunPython(1, [&](const std::string& part) {
+    live += run.PublicWire(part);
+    if (part.find("response.code_interpreter_call.interpreting") == part.npos)
+      return true;
+    const auto& output = run.Output().Snapshot().GetArray("output")->array;
+    Q4T_CHECK(output.size() == 1);
+    item_id = output.front().GetString("id");
+    if (cancel)
+      cancelled = true;
+    else
+      Q4T_CHECK(Ok(HandleContainers(
+          objects, Access(), "DELETE",
+          "/v1/containers/" + output.front().GetString("container_id"), "")));
+    return true;
+  });
+  Q4T_CHECK(!item_id.empty());
+  Q4T_CHECK(result.http_status == (cancel ? 499 : 404));
+  if (cancel) {
+    Q4T_CHECK(Ok(run.Cancel()));
+  } else {
+    live += ResponsesExecution::RenderStreamError(
+        &run, result.http_status, result.ClientMessage(), result.code, "");
+    Q4T_CHECK(Ok(run.CloseUnfinished()));
+  }
+  const auto path =
+      "/v1/responses/" + run.Id() + "?include[]=code_interpreter_call.outputs";
+  const auto saved = Read(objects, "GET", path);
+  Q4T_CHECK(Ok(saved));
+  Q4T_CHECK(saved.value.GetString("status") ==
+            (cancel ? "cancelled" : "failed"));
+  if (!cancel) {
+    const auto* error = saved.value.Find("error");
+    Q4T_CHECK(error && error->GetString("code") == "server_error" &&
+              error->GetString("type") == result.code);
+  }
+  const auto& items = saved.value.GetArray("output")->array;
+  Q4T_CHECK(items.size() == 1 && items.front().GetString("id") == item_id);
+  Q4T_CHECK(items.front().GetString("status") == "incomplete");
+  Q4T_CHECK(items.front().Find("outputs") &&
+            items.front().Find("outputs")->IsNull());
+  ResponsesReplay replay;
+  Q4T_CHECK(Ok(Read(objects, "GET", path + "&stream=true", &replay)));
+  Q4T_CHECK(replay.terminal);
+  for (const auto* events : {&live, &replay.wire}) {
+    Q4T_CHECK(events->find("response.code_interpreter_call.interpreting") !=
+              events->npos);
+    Q4T_CHECK(events->find("response.code_interpreter_call.completed") ==
+              events->npos);
+    Q4T_CHECK(events->find("response.output_item.done") == events->npos);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_direct_python_cancel_keeps_unfinished_item) {
+  return InterruptedDirectPython(true);
+}
+
+Q4T_TEST(responses_direct_python_missing_workspace_preserves_failure) {
+  return InterruptedDirectPython(false);
+}
+
 std::string Receive(int fd) {
   std::string wire;
   char bytes[4096];

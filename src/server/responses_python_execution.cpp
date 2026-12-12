@@ -221,12 +221,13 @@ ObjectReply ResponsesExecution::RunPython(
     ++native_tool_calls_;
     auto run =
         ExecuteContainerPython(objects_, access_, python_container_id_, code);
-    auto ended = emit(output_.EndPython(
-        index, run.ok() ? run.value.GetString("logs") : run.ClientMessage(),
-        !run.ok() || run.value.GetBool("error"),
-        run.ok() ? run.value.GetArray("generated_files") : nullptr, &wire));
-    if (!ended.ok()) return ended;
+    // Only a committed workspace result contains interpreter output. The
+    // response lifecycle closes an unfinished item on cancellation or failure.
     if (!run.ok()) return run;
+    auto ended = emit(output_.EndPython(
+        index, run.value.GetString("logs"), run.value.GetBool("error"),
+        run.value.GetArray("generated_files"), &wire));
+    if (!ended.ok()) return ended;
   }
   return {};
 }

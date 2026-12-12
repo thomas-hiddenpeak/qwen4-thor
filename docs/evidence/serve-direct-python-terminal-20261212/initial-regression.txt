@@ -1,0 +1,5 @@
+  CHECK failed: result.http_status == (cancel ? 499 : 404) (line 337)
+[FAIL] responses_direct_python_cancel_keeps_unfinished_item
+  CHECK failed: items.front().GetString("status") == "incomplete" (line 358)
+[FAIL] responses_direct_python_missing_workspace_preserves_failure
+2 tests, 0 passed, 2 failed, 0 skipped

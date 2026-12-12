@@ -1,0 +1,18 @@
+{
+  "base_commit": "fd3a92bb0dfefe44cd282f678c96d53c145d00ee",
+  "base_engine": "a72aeeddd755918c1ed0c2627eccc2a33a0670ad0f462b6460424fba6b5ed1cc",
+  "candidate_engine": "b8899480b57d3c3ea950cf2ef4ee8df62160baa2b07c65831eae196b2bcef856",
+  "protocol_manifest_sha256": "7517cbeb600815ef87f32b143e3e4782468a4d01934f3be4b70102a9d820e23d",
+  "inputs": 1148,
+  "changed_protocol_inputs": {
+    "src/server/responses_python_execution.cpp": {
+      "base": "fccc75eed6f245046fa94c6b135ce49d60c18da214fd83e3a131e5823b60abc3",
+      "candidate": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9"
+    }
+  },
+  "lease": {
+    "acquired": "2026-12-12T13:22:00.336826+00:00",
+    "released": "2026-12-12T13:22:45.283803+00:00",
+    "seconds": 44.947
+  }
+}

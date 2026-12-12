@@ -40,6 +40,8 @@ Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手�
 
 ## 本期冻结范围和剩余时限
 
+下一组运行时交付收敛为直接及程序化 Code Interpreter、六版客户端对工具结果的读取、取消、执行进程接手和项目记录查询。直接调用取消、工作区消失及真实异常已用一次 Thor 租约验证。使用已签封 rev768 的客户，若要求直接调用的准确中断终态，或需要程序化执行，可以从本组源码集成；预构建发行依赖下表列出的两条包谱系。 [直接调用实测](evidence/serve-direct-python-terminal-20261212/README.md) · [程序化业务](evidence/serve-program-record-schema-20261212/README.md)
+
 | 事项 | 验收级别和结果 | 实际依赖与时间 |
 |---|---|---|
 | 主线独立开发 | L1 只回归受影响字段和客户端。L2 验证持久状态、授权、取消和重开。程序化 Code Interpreter 已合入 #472，15 个 HTTP 请求与两版 SDK 已验。 | 源码开发已解阻。需要在设备上部署程序化 Python 的客户使用下一次适用的综合包。 [源码与回执](evidence/serve-program-python-20261212/README.md) |
