@@ -24,6 +24,8 @@
 #include "q4t/server/assistant_registry.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chatkit.h"
+#include "q4t/server/files.h"
+#include "q4t/server/vector_stores.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/http_request.h"
@@ -1550,7 +1552,8 @@ struct RunHttpReply {
 RunHttpReply AssistantRunHttp(Fixture& f, ObjectStore& store,
                               ResponsesJobs& jobs, const char* method,
                               const std::string& path,
-                              const std::string& body = {}) {
+                              const std::string& body = {},
+                              bool ingestion = false) {
   const auto wire = Exchange([&](int fd) {
     const auto client = f.Identity();
     ClientLease permit;
@@ -1560,7 +1563,7 @@ RunHttpReply AssistantRunHttp(Fixture& f, ObjectStore& store,
     http->SetClient(client, &permit);
     ScopeExit reset([&] { http->SetClient(client, nullptr); });
     ServeAssistantRun(fd, store, &jobs, method, path, body, Access(), Config(),
-                      false);
+                      ingestion);
   });
   const auto split = wire.find("\r\n\r\n");
   if (split == wire.npos || !wire.starts_with("HTTP/1.1 "))
@@ -1568,14 +1571,188 @@ RunHttpReply AssistantRunHttp(Fixture& f, ObjectStore& store,
   return {std::stoi(wire.substr(9, 3)), Parse(wire.substr(split + 4))};
 }
 
-void RecordRunSampling(const char* file, const Json& value) {
+void RecordRunObservation(const char* file, const Json& value) {
   if (const char* dir = std::getenv("Q4T_TEST_OUTPUT_DIR")) {
     std::ofstream out(std::filesystem::path(dir) / file, std::ios::app);
     if (!(out << OutputJson(value) << '\n'))
-      throw std::runtime_error("Could not write Run sampling fixture");
+      throw std::runtime_error("Could not write Run contract fixture");
   }
 }
 }  // namespace
+
+Q4T_TEST(assistant_batched_message_and_attachment_writes_follow_run_admission) {
+  using object_detail::Array;
+  using object_detail::Number;
+  using object_detail::Object;
+  using object_detail::String;
+  for (const bool combined : {false, true}) {
+    Fixture f;
+    std::string thread_id, store_id, file_id, run_id;
+    {
+      ObjectStore store(f.options);
+      const auto access = Access();
+      const BinaryAccess binary{access.scope, access.deadline, {}};
+      const auto upload = [&](const StateAccess& who) {
+        FileUpload file(store, {who.scope, who.deadline, {}},
+                        "multipart/form-data; boundary=test");
+        auto fed = file.Feed(
+            "--test\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+            "assistants\r\n--test\r\nContent-Disposition: form-data; "
+            "name=\"file\"; "
+            "filename=\"record.txt\"\r\n\r\nproject record\r\n--test--\r\n",
+            who.deadline);
+        return fed.ok() ? file.Finish() : fed;
+      };
+      const auto own = upload(access), foreign = upload(Access("beta"));
+      Q4T_CHECK(Ok(own) && Ok(foreign));
+      file_id = own.value.GetString("id");
+      const auto assistant = HandleAssistantRegistry(
+          store, "POST", "/v1/assistants", R"({"model":"cpu"})", Config(),
+          Access(), false);
+      Q4T_CHECK(Ok(assistant));
+      const auto with_attachment = [&](std::string text,
+                                       const std::string& id) {
+        auto msg =
+            Object({{"role", String("user")}, {"content", String(text)}});
+        auto types =
+            Parse(R"([{"type":"file_search"},{"type":"code_interpreter"}])");
+        Set(&msg, "attachments",
+            Array({Object({{"file_id", String(id)}, {"tools", types}})}));
+        return msg;
+      };
+      std::string path = "/v1/threads/runs";
+      if (!combined) {
+        const auto vector = VectorStores(store).Create(binary, Parse("{}"));
+        Q4T_CHECK(Ok(vector));
+        store_id = vector.value.GetString("id");
+        auto seed =
+            Parse(R"({"messages":[{"role":"user","content":"original"}]})");
+        Set(&seed, "tool_resources",
+            Object({{"file_search", Object({{"vector_store_ids",
+                                             Array({String(store_id)})}})}}));
+        const auto thread = HandleAssistantThreads(
+            store, "POST", "/v1/threads", OutputJson(seed), Access(), true);
+        Q4T_CHECK(Ok(thread));
+        thread_id = thread.value.GetString("id");
+        path = "/v1/threads/" + thread_id + "/runs";
+      }
+      const auto snapshot = [&] {
+        auto result = Object();
+        for (const auto& [name, kind] :
+             {std::pair{"threads", ObjectKind::kThread},
+              {"stores", ObjectKind::kVectorStore},
+              {"members", ObjectKind::kVectorStoreFile},
+              {"responses", ObjectKind::kResponse}}) {
+          ObjectRequest list;
+          list.kind = kind;
+          list.operation = ObjectOperation::kList;
+          list.scope = access.scope;
+          const auto page = store.Execute(list, Access().deadline);
+          if (!Ok(page) || page.value.GetBool("has_more"))
+            throw std::runtime_error("Incomplete Run transaction snapshot");
+          Set(&result, name, *page.value.GetArray("data"));
+        }
+        return result;
+      };
+      std::atomic<int> executed{0};
+      ResponsesJobs jobs(store, {}, [&](auto& job) {
+        ++executed;
+        Complete(job);
+      });
+      for (const std::string_view scenario :
+           {"bad_content", "foreign_file", "missing_file", "unknown_model",
+            "valid"}) {
+        auto second =
+            Object({{"role", String("user")}, {"content", String("second")}});
+        if (scenario == "bad_content") Set(&second, "content", Number(42));
+        if (scenario == "foreign_file")
+          second = with_attachment("second", foreign.value.GetString("id"));
+        if (scenario == "missing_file")
+          second = with_attachment("second", "file_missing");
+        auto messages = Array({with_attachment("first", file_id), second});
+        auto req = Object({{"assistant_id", *assistant.value.Find("id")}});
+        if (combined)
+          Set(&req, "thread", Object({{"messages", messages}}));
+        else
+          Set(&req, "additional_messages", messages);
+        if (scenario == "unknown_model") Set(&req, "model", String("unserved"));
+        const auto before = snapshot();
+        const auto reply = AssistantRunHttp(f, store, jobs, "POST", path,
+                                            OutputJson(req), true);
+        Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+        const auto after = snapshot();
+        RecordRunObservation(
+            "run-messages.jsonl",
+            Object({{"entry", String(combined ? "combined" : "existing")},
+                    {"case", String(std::string(scenario))},
+                    {"request", req},
+                    {"status", Number(reply.status)},
+                    {"reply", reply.body},
+                    {"calls", Number(executed.load())},
+                    {"before", before},
+                    {"after", after}}));
+        if (scenario == "valid") {
+          Q4T_CHECK(reply.status == 200 && executed == 1);
+          run_id = reply.body.GetString("id");
+          Q4T_CHECK(combined || thread_id == reply.body.GetString("thread_id"));
+          thread_id = reply.body.GetString("thread_id");
+        } else {
+          Q4T_CHECK(executed == 0 && OutputJson(before) == OutputJson(after));
+          if (scenario == "bad_content") {
+            const auto* error = reply.body.Find("error");
+            const auto field = combined ? "thread.messages[1].content"
+                                        : "additional_messages[1].content";
+            Q4T_CHECK(reply.status == 400 && error &&
+                      error->GetString("param") == field);
+          } else {
+            Q4T_CHECK(reply.status == 404);
+          }
+        }
+      }
+    }
+    ObjectStore reopened(f.options);
+    const auto path = "/v1/threads/" + thread_id;
+    const auto thread =
+        HandleAssistantThreads(reopened, "GET", path, "", Access(), true);
+    const auto messages = HandleAssistantThreads(
+        reopened, "GET", path + "/messages?order=asc", "", Access(), true);
+    Q4T_CHECK(Ok(thread) && Ok(messages));
+    const auto& rows = messages.value.GetArray("data")->array;
+    Q4T_CHECK(rows.size() == (combined ? 3u : 4u));
+    std::vector<std::string> contents;
+    for (const auto& msg : rows)
+      contents.push_back(
+          msg.GetArray("content")->array.front().Find("text")->GetString(
+              "value"));
+    const auto expected =
+        combined ? std::vector<std::string>{"first", "second",
+                                            "actual worker output"}
+                 : std::vector<std::string>{"original", "first", "second",
+                                            "actual worker output"};
+    Q4T_CHECK(contents == expected &&
+              rows.back().GetString("run_id") == run_id);
+    const auto* resources = thread.value.Find("tool_resources");
+    const auto& stores =
+        resources->Find("file_search")->GetArray("vector_store_ids")->array;
+    const auto& files =
+        resources->Find("code_interpreter")->GetArray("file_ids")->array;
+    Q4T_CHECK(files.size() == 1 && files.front().str == file_id);
+    Q4T_CHECK(stores.size() == 1 &&
+              (combined || stores.front().str == store_id));
+    const auto io = Access();
+    const auto member = VectorStores(reopened).RetrieveFile(
+        {io.scope, io.deadline, {}}, stores.front().str, file_id);
+    Q4T_CHECK(Ok(member) && member.value.GetString("id") == file_id);
+    RecordRunObservation(
+        "run-messages-read.jsonl",
+        Object({{"entry", String(combined ? "combined" : "existing")},
+                {"thread", thread.value},
+                {"messages", messages.value},
+                {"member", member.value},
+                {"run_id", String(run_id)}}));
+  }
+  return true;
+}
 
 Q4T_TEST(assistant_create_thread_distinguishes_an_absent_body_from_json_null) {
   Fixture f;
@@ -1610,7 +1787,7 @@ Q4T_TEST(assistant_create_thread_distinguishes_an_absent_body_from_json_null) {
     Q4T_CHECK(Ok(after));
     const auto count = before.value.GetArray("data")->array.size();
     const auto saved = after.value.GetArray("data")->array.size();
-    RecordRunSampling(
+    RecordRunObservation(
         "thread-bodies.jsonl",
         object_detail::Object(
             {{"raw", object_detail::String(row.body)},
@@ -1760,7 +1937,7 @@ Q4T_TEST(assistant_run_sampling_http_matches_the_admitted_generation_plan) {
             Parse(std::format("{}", top_p.load())));
       }
       Set(&observation, "calls", Number(calls.load()));
-      RecordRunSampling("run-sampling.jsonl", observation);
+      RecordRunObservation("run-sampling.jsonl", observation);
     }
   }
   return true;
@@ -1787,7 +1964,7 @@ Q4T_TEST(assistant_sampling_rejects_out_of_range_defaults_before_saving) {
     const auto update = call("POST", path, OutputJson(input));
     Set(&input, "model", object_detail::String("cpu"));
     const auto create = call("POST", collection, OutputJson(input));
-    RecordRunSampling(
+    RecordRunObservation(
         "assistant-writes.jsonl",
         object_detail::Object(
             {{"field", object_detail::String(key)},
@@ -1932,7 +2109,7 @@ Q4T_TEST(assistant_tool_output_keeps_run_sampling_after_an_assistant_edit) {
               row->GetNumber("top_p", -1) == 0.75);
   }
   Q4T_CHECK(legs == 2 && sampling_matches);
-  RecordRunSampling("tool-sampling.jsonl",
+  RecordRunObservation("tool-sampling.jsonl",
                     object_detail::Object({{"queued", queued.body},
                                            {"action", required.body},
                                            {"assistant_edit", changed.value},

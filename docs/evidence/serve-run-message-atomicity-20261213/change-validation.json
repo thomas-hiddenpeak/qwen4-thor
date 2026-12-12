@@ -1,0 +1,37 @@
+{
+  "level": 2,
+  "scope": "Real Thor object transactions for batched Assistant messages and tool attachments with scoped lookup, validation and post-preparation failure. Source-only handoff of two qualified guards for each rev772 role.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-run-message-atomicity-20261213/host.json"
+  },
+  "verify": "docs/evidence/serve-run-message-atomicity-20261213/verify.py",
+  "inputs": {
+    "tests/server_responses_jobs_test.cpp": "2e2b1712bd221a9756fc274dce1d0baf72cfaeae7c9802eff1fb0a2d563dd82a",
+    "src/server/assistant_run_http.cpp": "70ebaa43f1c3ebb06a9b61d408474e5f186023e31bf72908e873c8f1db017f2d",
+    "src/server/assistant_run_admission.cpp": "115a0f18689f12e6cd29c02695f1c54b232352270fc046faff32ca8ca3a03496",
+    "src/server/assistant_threads.cpp": "b457ce88a66875ea8636367a08c17d2e583799876d4bb9f579ac939d7766412e",
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/vector_store_files.cpp": "9e9516a6a0f9651bd3d720c826c79d9d13f8acf05ab8aa7a97e9e401cc85c4af",
+    "src/server/vector_stores.cpp": "0e4e312d40fa405cca07b20acd821663f32c4790f700e3602fdc6311d7e8ac23",
+    "src/server/responses_execution.cpp": "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+    "src/server/assistant_registry.cpp": "72202f23b93873172fcf36d8170a5fea05f6890da24c2b73598eec81e2d65966",
+    "src/server/sampling.cpp": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
+    "include/q4t/server/sampling.h": "85eb9ed0b00b1092e715f81c4fad9ab26b91c164f4bf575c9e0b21c585f85598"
+  },
+  "artifacts": {
+    "docs/evidence/serve-citations-provider-release-20261213/fallback-material.json": "b43cb382d8e3f9721c64bd99cd7a5abc04c2d37d68949b291d13aa8fe9281294",
+    "docs/evidence/serve-citations-provider-release-20261213/issued.json": "8e7553af7244d39687538cc3c348164ab9fbcb321e7836f4a4ef0e170cdb9d43",
+    "docs/evidence/serve-citations-provider-release-20261213/primary-material.json": "4862655c12065623636076a617a23f606ef703812465ebd68b57bb182497d325",
+    "docs/evidence/serve-public-project-provider-20261213/clients.json": "be0060e4ab6c29717c361269f431ee4b130b852672c6ad70a4bb9c6a6c73f6a0",
+    "docs/evidence/serve-public-project-provider-20261213/http.json.gz": "825313d1356696619c5955964a3947f37f753902157143ce7c0834fc7bb25602",
+    "docs/evidence/serve-public-project-provider-20261213/result.json": "8401580a2ee3045da04bb1ffa357bfe3694e87c1522205ec1a5eecebcd2ceed3",
+    "docs/evidence/serve-run-message-atomicity-20261213/focused.txt": "7ad5c1cd6faf94151d139b4be00998ac58e2e04c6337b0d7d4ca2d26ee38f120",
+    "docs/evidence/serve-run-message-atomicity-20261213/host.json": "958c6275daf1934a8002be1c593f89deb3e7f313424185e823aa54a1327e5d91",
+    "docs/evidence/serve-run-message-atomicity-20261213/next-release-inputs.json": "5bb94446e0ed774b34e14a9c859132c6b5a4058e9d06159a89d4e8d666d33a31",
+    "docs/evidence/serve-run-message-atomicity-20261213/reopened.jsonl": "6bf08f61a158e0432b1332f612067830faa127214021f5f515c57adc5516c3e1",
+    "docs/evidence/serve-run-message-atomicity-20261213/requests.jsonl.gz": "60ee8ddd57dc955699b798a2bcb99bcc31630c039f83d68cac80d06326511ddb",
+    "docs/evidence/serve-run-message-atomicity-20261213/verify.py": "ae7f32439d17caf4490d8103e4cf4f594cdc7a7a21c8a691f5e91b0c24101665",
+    "docs/evidence/serve-run-sampling-contract-20261213/host.json": "06e799ebf2095ae30d4dd03cb88b9edfa996809006e2f3aac1be1f5407365a0f"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "source_base": "04d19337370498de6db4e2cb76b08ad52acec43f",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "device_registrations": 0,
+  "device_revision": 772,
+  "tests": [
+    "assistant_batched_message_and_attachment_writes_follow_run_admission",
+    "assistant_thread_vector_attachment_rolls_back_message_and_membership",
+    "assistant_run_queues_thread_atomically_and_projects_real_tool_state"
+  ],
+  "test_executable_sha256": "4c434c8c965aa1d8980dee4555a4dded71283b44441f829e9251a12b6a88e522",
+  "server_library_sha256": "4c98c5ff45e07ebfc06f3202c78b957dff1649d07d5e935b38834fa9ac8464a9",
+  "raw_requests_sha256": "c2cff1119c1c743f600225651980ccba1663eea3b054435ec869224101c1c1b7"
+}

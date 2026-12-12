@@ -1,0 +1,12 @@
+[q4t][http] trace_id=req-e991677ca2406f1afd53a76bc5da9da3 status=400 error=invalid_request
+[q4t][http] trace_id=req-bbb23ec523a63050242339405819d479 status=404 error=object_not_found
+[q4t][http] trace_id=req-b3b8c32d7acf84dcab2e0a38bda01b75 status=404 error=object_not_found
+[q4t][http] trace_id=req-1329fe000bae20531235a32b6d2a9c0d status=404 error=model_not_found
+[q4t][http] trace_id=req-ef4b3bad397fe1dc7a456d2f3756e253 status=400 error=invalid_request
+[q4t][http] trace_id=req-17631229abdfbd73a562018302b5e09d status=404 error=object_not_found
+[q4t][http] trace_id=req-d04f412d46fdf5afbdd48c489f6ed7a4 status=404 error=object_not_found
+[q4t][http] trace_id=req-d2095dd66b5a8f338adfbf92e0ffddc4 status=404 error=model_not_found
+[PASS] assistant_batched_message_and_attachment_writes_follow_run_admission
+[PASS] assistant_thread_vector_attachment_rolls_back_message_and_membership
+[PASS] assistant_run_queues_thread_atomically_and_projects_real_tool_state
+3 tests, 3 passed, 0 failed, 0 skipped
