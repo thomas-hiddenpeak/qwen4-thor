@@ -1,0 +1,68 @@
+{
+  "revision": 772,
+  "native_freeze_sha256": "30b555d34c96d2aef0ef170177daaf343a23aba19b759f5c112d16a2e4828f37",
+  "roles": {
+    "primary": {
+      "manifest": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+      "engine": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+      "native_inputs": 1148,
+      "native_changes": [
+        "include/q4t/server/responses_output.h",
+        "src/server/assistant_registry.cpp",
+        "src/server/assistant_run_stream.cpp",
+        "src/server/assistant_run_view.cpp",
+        "src/server/assistant_runs_internal.h",
+        "src/server/assistant_threads.cpp",
+        "src/server/responses_output.cpp"
+      ],
+      "retained_role_differences": {},
+      "readers": {
+        "tools/serve_responses/stream_client.py": {
+          "registered": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9",
+          "candidate": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb"
+        },
+        "tools/serve_responses/stream_client.mjs": {
+          "registered": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1",
+          "candidate": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+        },
+        "tools/serve_responses/stream_client.d.mts": {
+          "registered": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+          "candidate": "c1ff0733cb3846c910bddebc05c19b7960df7e1a8072aebda0a16a1592385005"
+        }
+      }
+    },
+    "fallback": {
+      "manifest": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+      "engine": "b67326814635ab715cf496fcc4f7f15bcba50d500c27f109aaf1ae10a9614dfb",
+      "native_inputs": 1148,
+      "native_changes": [
+        "include/q4t/server/responses_output.h",
+        "src/server/assistant_registry.cpp",
+        "src/server/assistant_run_stream.cpp",
+        "src/server/assistant_run_view.cpp",
+        "src/server/assistant_runs_internal.h",
+        "src/server/assistant_threads.cpp",
+        "src/server/responses_output.cpp"
+      ],
+      "retained_role_differences": {
+        "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+        "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+        "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+      },
+      "readers": {
+        "tools/serve_responses/stream_client.py": {
+          "registered": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9",
+          "candidate": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb"
+        },
+        "tools/serve_responses/stream_client.mjs": {
+          "registered": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1",
+          "candidate": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+        },
+        "tools/serve_responses/stream_client.d.mts": {
+          "registered": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+          "candidate": "c1ff0733cb3846c910bddebc05c19b7960df7e1a8072aebda0a16a1592385005"
+        }
+      }
+    }
+  }
+}

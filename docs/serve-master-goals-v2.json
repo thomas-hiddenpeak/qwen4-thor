@@ -11172,7 +11172,8 @@
         "evidence/serve-node-compaction-type-20261212/node.json",
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-program-python-progress-20261212/README.md",
-        "evidence/serve-shell-provider-retry-20261213/README.md"
+        "evidence/serve-shell-provider-retry-20261213/README.md",
+        "evidence/serve-assistant-client-readers-20261213/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18816,7 +18817,8 @@
         "evidence/serve-chat-media-source-errors-20261207/capacity.json",
         "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
         "evidence/serve-upload-media-parameters-20261212/release-scope.json",
-        "evidence/serve-chat-uploads-release-20261212/README.md"
+        "evidence/serve-chat-uploads-release-20261212/README.md",
+        "evidence/serve-assistant-client-readers-20261213/package-inputs.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22472,7 +22474,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev772 已登记。下一次综合发行冻结采样默认值、空线程及中断消息终态三项修复；两个角色已对完七个变动文件。部分消息、失败步骤错误、持久化、六版 SDK 和真实取消已按影响验收。需预构建修复的部署安排一次 L3。私有账号、媒体后端、设备维护、资源计量和听感依各自条件推进；24 小时长稳由用户运行。35B-A3B 暂缓。",
+  "next": "rev772 已登记。下一次 Assistants 综合发行冻结七个原生输入和三份客户端文件。依赖修复的预构建部署或阶段发行窗口触发一次 L3。独立源码开发可直接使用 L1/L2 回执。私有账号、媒体后端、设备维护、物理资源计量和听感按各自条件推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29500,10 +29502,11 @@
       "evidence/serve-public-project-provider-20261213/change-validation.json",
       "evidence/serve-citations-provider-release-20261213/issued.json",
       "evidence/serve-citations-provider-release-20261213/registration/provider.json",
-      "evidence/serve-citations-provider-release-20261213/registration/managed.json"
+      "evidence/serve-citations-provider-release-20261213/registration/managed.json",
+      "evidence/serve-assistant-client-readers-20261213/change-validation.json"
     ],
-    "frozen_source_commit": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
-    "frozen_source_comparison": "evidence/serve-citations-provider-release-20261213/scope.json",
+    "frozen_source_commit": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
+    "frozen_source_comparison": "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -30095,7 +30098,7 @@
       "public_provider_evidence": "evidence/serve-public-project-provider-20261213/README.md"
     },
     "assistant_search_citations": {
-      "state": "source_verified_awaiting_applicable_integrated_release",
+      "state": "issued_on_both_registered_roles",
       "tasks": [
         "A11",
         "A12",
@@ -30150,35 +30153,62 @@
           "blocks": "Only deployments requiring that private provider."
         },
         {
-          "task": "Assistants search/citations and hosted-shell provider 401 retry control in the next integrated package",
+          "task": "One integrated Assistants release for sampling, empty threads, interrupted messages, failed steps and SDK readers",
           "level": 3,
+          "state": "frozen",
           "depends_on": [
-            "deployment need or scheduled release with frozen runtime sources",
-            "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
+            "prebuilt deployment requiring the fixes or scheduled release window",
+            "frozen scoped changes and their L1/L2 evidence",
+            "independent packages, exact phase CI and managed business before registration"
           ],
-          "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
-          "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings.",
-          "state": "issued_stopped",
-          "registered_revision": 772,
-          "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+          "estimate": "2–4 hours once runner and device are available.",
+          "blocks": "Only prebuilt clients relying on these corrections. Existing native Chat/Responses deployment is usable.",
+          "evidence": "evidence/serve-assistant-client-readers-20261213/package-inputs.json"
         },
         {
-          "task": "Cold NVML, physical resource limits and host recovery composition",
+          "task": "R07 cold startup while NVML is unavailable",
           "level": 2,
           "depends_on": [
-            "maintenance window and current device owners",
-            "platform evidence for physical accounting and pressure"
+            "maintenance window and independent evidence of exclusive device ownership"
           ],
-          "estimate": "Half a day for the cold-start case after the window opens. Physical accounting is separately conditional."
+          "estimate": "Half a day after the maintenance window opens.",
+          "blocks": "Deployments requiring this cold-start guarantee."
         },
         {
-          "task": "Backend-dependent success and speech quality",
+          "task": "R08 physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "real generation or provenance backend for 12 methods and 4 image events",
-            "human listener for subjective speech separately"
+            "a verified physical-memory attribution mechanism on the device"
           ],
-          "estimate": "After backend or listener availability."
+          "estimate": "Size the fault trial once attribution is demonstrated.",
+          "blocks": "Deployments requiring a physical per-workload GPU/DRAM cap."
+        },
+        {
+          "task": "R09 host ownership recovery",
+          "level": 2,
+          "depends_on": [
+            "actual host launch method and a window permitting takeover"
+          ],
+          "estimate": "Size the host takeover once the entry point and window are known.",
+          "blocks": "Deployments requiring this host takeover composition."
+        },
+        {
+          "task": "Twelve generation/provenance methods and their dependent Batch/events",
+          "level": 2,
+          "depends_on": [
+            "matching real generation model, provenance service or authorized account"
+          ],
+          "estimate": "Per backend after availability.",
+          "blocks": "Only clients requiring those methods."
+        },
+        {
+          "task": "Speech playback and similarity",
+          "level": "human",
+          "depends_on": [
+            "listener feedback on retained audio"
+          ],
+          "estimate": "At the listening session.",
+          "blocks": "Subjective audio quality acceptance."
         },
         {
           "task": "Day stability",
@@ -30228,7 +30258,7 @@
         "A12",
         "Q01"
       ],
-      "state": "source_verified_awaiting_applicable_integrated_release",
+      "state": "issued_on_both_registered_roles",
       "level": 2,
       "registered_package_at_test": 770,
       "default_sdks": 6,
@@ -30255,6 +30285,31 @@
     },
     "current_group": {
       "scope": [
+        "Assistant sampling-default validation at storage",
+        "empty-thread request admission",
+        "partial message, Run and failed step terminal projection",
+        "Python sync/async and Node Assistant message readers"
+      ],
+      "stage": "source_qualified_frozen_for_integrated_release",
+      "registered_parent": 772,
+      "native_source": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
+      "native_inputs": "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
+      "client_inputs": "evidence/serve-assistant-client-readers-20261213/package-inputs.json",
+      "client_qualification": "evidence/serve-assistant-client-readers-20261213/matrix.json",
+      "trigger": "Prebuilt deployment requiring these fixes or a scheduled integrated release.",
+      "phase_dependency": [
+        "frozen native and client inputs",
+        "qualified primary and independent fallback",
+        "exact release CI and managed journeys may run concurrently",
+        "stopped-device registration after all release gates pass"
+      ],
+      "estimate_hours_after_window": [
+        2,
+        4
+      ]
+    },
+    "last_issued_group": {
+      "scope": [
         "Assistants file-search events and references",
         "hosted-shell upstream 401 retry hint"
       ],
@@ -30271,9 +30326,24 @@
         3
       ],
       "revision": 772,
-      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+      "previous_queue_item": {
+        "task": "Assistants search/citations and hosted-shell provider 401 retry control in the next integrated package",
+        "level": 3,
+        "depends_on": [
+          "deployment need or scheduled release with frozen runtime sources",
+          "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
+        ],
+        "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
+        "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings.",
+        "state": "issued_stopped",
+        "registered_revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      }
     },
-    "next_local_contract": {
+    "registered_source_commit": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
+    "registered_source_comparison": "evidence/serve-citations-provider-release-20261213/scope.json",
+    "last_local_contract": {
       "task": "A01 combined thread/run and existing-thread run temperature/top_p default, explicit null and field errors",
       "level": 1,
       "depends_on": [
@@ -30288,7 +30358,23 @@
         "tested message null and omission paths",
         "the checked projection of 70 original response objects"
       ],
-      "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification."
+      "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification.",
+      "state": "source_qualified",
+      "receipt": "evidence/serve-run-sampling-contract-20261213/README.md"
+    },
+    "latest_client_contract": {
+      "task": "A12 official Assistants readers for complete, partial and empty messages",
+      "level": 1,
+      "state": "source_qualified",
+      "receipts": [
+        "evidence/serve-assistant-client-readers-20261213/matrix.json",
+        "evidence/serve-assistant-client-readers-20261213/before.json"
+      ],
+      "model_starts": 0,
+      "depends_on": [
+        "recorded public Run SSE and message resources",
+        "installed official client versions"
+      ]
     }
   }
 }

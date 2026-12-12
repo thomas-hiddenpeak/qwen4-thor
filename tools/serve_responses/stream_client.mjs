@@ -119,3 +119,61 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor) cursor._record(responseId, terminalSequence, true);
   return terminal;
 }
+
+const assistantRunEnd = new Set(['requires_action', 'cancelled', 'failed', 'completed',
+  'incomplete', 'expired'].map(status => 'thread.run.' + status));
+const messageEvents = new Set(['created', 'in_progress', 'delta', 'completed', 'incomplete']
+  .map(status => 'thread.message.' + status));
+const runSnapshots = new Set([...assistantRunEnd, 'thread.run.created', 'thread.run.queued',
+  'thread.run.in_progress', 'thread.run.cancelling']);
+
+export class AssistantStreamError extends Error {
+  constructor(event) {
+    super(event.data?.message || 'Assistants stream error', {cause: event.data});
+    this.name = 'AssistantStreamError';
+    this.event = event;
+    this.data = event.data;
+  }
+}
+
+/** Read the authoritative message events from one official SDK Run stream. */
+export async function readAssistantMessages(events) {
+  const byId = new Map();
+  let run, ended = false;
+  for await (const frame of events) {
+    const {event, data} = frame;
+    if (event === 'error') throw new AssistantStreamError(frame);
+    if (ended && event !== 'done') throw new Error('Event after the final Assistant run');
+    if (runSnapshots.has(event)) {
+      if (typeof data?.id !== 'string' || !data.id || typeof data.thread_id !== 'string' || !data.thread_id) {
+        throw new Error('Missing Assistant run or thread ID');
+      }
+      if (run && (run.id !== data.id || run.thread_id !== data.thread_id)) {
+        throw new Error('Assistant run or thread changed in stream');
+      }
+      run = data;
+      if (assistantRunEnd.has(event)) {
+        if (event !== 'thread.run.' + data.status) throw new Error('Invalid final Assistant run');
+        ended = true;
+      }
+    }
+    if (messageEvents.has(event)) {
+      if (typeof data?.id !== 'string' || !data.id) throw new Error('Missing Assistant message ID');
+      if (byId.get(data.id)) throw new Error('Event after the final Assistant message');
+      if (event === 'thread.message.completed' || event === 'thread.message.incomplete') {
+        if (event !== 'thread.message.' + data.status) throw new Error('Assistant message and event status differ');
+        byId.set(data.id, data);
+      } else {
+        byId.set(data.id, null);
+      }
+    }
+  }
+  if (!ended) throw new Error('Stream ended before the final Assistant run');
+  for (const message of byId.values()) {
+    if (!message) throw new Error('Stream ended before the final Assistant message');
+    if (message.run_id !== run.id || message.thread_id !== run.thread_id) {
+      throw new Error('Assistant message belongs to a different run or thread');
+    }
+  }
+  return [...byId.values()];
+}

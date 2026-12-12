@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readAssistantMessages} from '../serve_responses/stream_client.mjs';
 
 const cfg = JSON.parse(readFileSync(0, 'utf8'));
 const root = resolve(process.argv[2]);
@@ -41,9 +42,9 @@ async function observe(input, init) {
 async function consume(stream) {
   const events = [];
   stream.on('event', event => events.push(event.event));
+  const messages = await readAssistantMessages(stream);
   const run = await stream.finalRun();
-  return {events, run, steps: (await stream.finalRunSteps()).map(s => s.id),
-    messages: await stream.finalMessages()};
+  return {events, run, steps: (await stream.finalRunSteps()).map(s => s.id), messages};
 }
 const client = key => new OpenAI({apiKey: key, baseURL: cfg.base, maxRetries: 0, timeout: 65000, fetch: observe});
 const owner = client(cfg.owner), other = client(cfg.other);

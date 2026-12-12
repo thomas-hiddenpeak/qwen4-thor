@@ -2,8 +2,62 @@ import unittest
 from types import SimpleNamespace
 
 from tools.serve_responses.stream_client import (
-    ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
+    AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
+    read_assistant_messages, read_assistant_messages_async,
     read_response_terminal, read_response_terminal_async)
+
+
+class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
+    run_cancelled = dict(event='thread.run.cancelled', data=dict(id='r', thread_id='t', status='cancelled'))
+    first = dict(id='one', thread_id='t', run_id='r', status='incomplete',
+                 incomplete_details={'reason': 'run_cancelled'}, content=[{'type': 'refusal'}])
+    second = dict(id='two', thread_id='t', run_id='r', status='completed')
+    delta = dict(event='thread.message.delta', data={'id': 'one'})
+    incomplete = dict(event='thread.message.incomplete', data=first)
+    completed = dict(event='thread.message.completed', data=second)
+
+    async def test_interleaved_messages_keep_their_objects_and_first_seen_order(self):
+        events = [self.delta, self.completed, self.incomplete, self.run_cancelled]
+
+        async def stream():
+            for event in events:
+                yield event
+
+        for result in (read_assistant_messages(events), await read_assistant_messages_async(stream())):
+            self.assertEqual(len(result), 2)
+            self.assertIs(result[0], self.first)
+            self.assertIs(result[1], self.second)
+        self.assertEqual(read_assistant_messages([self.run_cancelled]), [])
+
+    def test_incomplete_streams_and_wrong_message_owners_are_rejected(self):
+        other = dict(event='thread.run.created', data={'id': 'other', 'thread_id': 't'})
+        for invalid in ([], [self.delta, self.run_cancelled], [self.incomplete],
+                        [other, self.run_cancelled],
+                        [self.incomplete, self.incomplete, self.run_cancelled],
+                        [self.run_cancelled, self.completed], [self.incomplete, self.run_cancelled, self.run_cancelled],
+                        [dict(self.incomplete, data=self.second), self.run_cancelled],
+                        [dict(self.incomplete, data=dict(self.first, run_id='other')), self.run_cancelled],
+                        [dict(self.incomplete, data=dict(self.first, thread_id='other')), self.run_cancelled]):
+            with self.subTest(events=invalid), self.assertRaises(ValueError):
+                read_assistant_messages(invalid)
+
+    def test_in_band_error_preserves_payload(self):
+        event = dict(event='error', data={'message': 'lookup required', 'code': 'lookup'})
+        with self.assertRaisesRegex(AssistantStreamError, 'lookup required') as raised:
+            read_assistant_messages([self.delta, event])
+        self.assertIs(raised.exception.event, event)
+        self.assertIs(raised.exception.data, event['data'])
+
+    async def test_sdk_transport_error_survives_a_late_disconnect(self):
+        problem = ConnectionError('lost upstream')
+
+        async def interrupted():
+            yield self.run_cancelled
+            raise problem
+
+        with self.assertRaises(ConnectionError) as raised:
+            await read_assistant_messages_async(interrupted())
+        self.assertIs(raised.exception, problem)
 
 
 class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):

@@ -8,16 +8,24 @@ from urllib.parse import urlsplit
 
 import openai
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.serve_responses.stream_client import read_assistant_messages
+
 
 def consume(manager):
     with manager as stream:
-        events = [event.event for event in stream]
+        events = []
+
+        def observed():
+            for event in stream:
+                events.append(event.event)
+                yield event
+
+        messages = [m.model_dump(mode='json', exclude_unset=True)
+                    for m in read_assistant_messages(observed())]
         run = stream.get_final_run()
-        steps = [s.id for s in stream.get_final_run_steps()]
-        messages = []
-        if 'thread.message.completed' in events:
-            messages = [m.model_dump(mode='json', exclude_unset=True)
-                        for m in stream.get_final_messages()]
+        steps = ([s.id for s in stream.get_final_run_steps()]
+                 if any(kind.startswith('thread.run.step.') for kind in events) else [])
     return dict(events=events, run=run.model_dump(mode='json', exclude_unset=True),
                 steps=steps, messages=messages)
 
