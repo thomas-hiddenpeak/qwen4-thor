@@ -29327,25 +29327,23 @@
       "declared_standard_events": 59
     },
     "bounded_next": {
-      "scope": "Hosted shell execution in an isolated worker, owned container commit, real command output, cancellation and durable event replay",
+      "scope": "Offline programmatic hosted shell in Responses, including authenticated result ownership and resume",
       "levels": [
-        "L1 contract and execution ownership",
-        "L2 actual sandbox, output, resource limits and cancellation"
+        "L1 declaration, program origin and result replay",
+        "L2 real tenant container, tool consumption, cancellation and exactly-once file commits"
       ],
       "depends_on": [
-        "authenticated container snapshots and revision-checked file commits",
-        "bounded partial output and per-command outcome publication",
-        "actual multi-tenant HTTP cancellation and durable replay"
+        "qualified offline direct shell and atomic workspace commits",
+        "existing program fingerprint, child identity, result validation and causal replay"
       ],
-      "estimate_workdays": {
-        "contract": 0.5,
-        "conditional_runtime_and_validation": [
-          2,
-          4
-        ]
-      },
+      "estimated_workdays_including_targeted_validation": [
+        1,
+        2
+      ],
       "blocks_normal_development": false,
-      "preflight_evidence": "evidence/serve-hosted-shell-count-20261212/portable.json"
+      "preflight_evidence": "evidence/serve-program-shell-baseline-20261212/change-validation.json",
+      "production_status": "pending",
+      "registered_revision": 764
     },
     "hosted_shell_input_count": {
       "state": "source_and_targeted_cpu_validation",
