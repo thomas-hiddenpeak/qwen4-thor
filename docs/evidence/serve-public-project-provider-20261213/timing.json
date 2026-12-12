@@ -1,0 +1,20 @@
+[
+  {
+    "acquired": {
+      "utc": "2026-12-12T17:11:34.418172+00:00",
+      "monotonic": 5285576.935050559,
+      "pid": 188224,
+      "event": "lease_acquired"
+    },
+    "seconds": 139.629
+  },
+  {
+    "acquired": {
+      "utc": "2026-12-12T17:17:02.198485+00:00",
+      "monotonic": 5285904.715363903,
+      "pid": 189726,
+      "event": "lease_acquired"
+    },
+    "seconds": 154.857
+  }
+]

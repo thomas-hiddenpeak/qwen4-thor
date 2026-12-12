@@ -4858,7 +4858,9 @@
       "scoped_shell_resource_20261212": {
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
-        "device_registration_pending": true
+        "device_registration_pending": false,
+        "installed_publication": 768,
+        "receipt": "evidence/serve-container-count-release-20261212/issued.json"
       },
       "container_credentials_20261212": {
         "state": "source_qualified_device_registration_pending",
@@ -4889,7 +4891,8 @@
         "downloaded_bytes": 85,
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
-      }
+      },
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
     },
     {
       "id": "A08",
@@ -10830,7 +10833,9 @@
       "scoped_shell_resource_20261212": {
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
-        "device_registration_pending": true
+        "device_registration_pending": false,
+        "installed_publication": 768,
+        "receipt": "evidence/serve-container-count-release-20261212/issued.json"
       },
       "container_credentials_20261212": {
         "state": "source_qualified_device_registration_pending",
@@ -10862,7 +10867,8 @@
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
-      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
     },
     {
       "id": "A12",
@@ -13767,7 +13773,8 @@
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
-      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
     },
     {
       "id": "N01",
@@ -18537,7 +18544,9 @@
       "scoped_shell_resource_20261212": {
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
-        "device_registration_pending": true
+        "device_registration_pending": false,
+        "installed_publication": 768,
+        "receipt": "evidence/serve-container-count-release-20261212/issued.json"
       },
       "container_credentials_20261212": {
         "state": "source_qualified_device_registration_pending",
@@ -18574,7 +18583,8 @@
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
-      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md"
+      "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
     },
     {
       "id": "Q02",
@@ -29392,7 +29402,8 @@
       "evidence/serve-program-record-schema-20261212/change-validation.json",
       "evidence/serve-python-runtime-release-20261212/issued.json",
       "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json",
-      "evidence/serve-python-runtime-release-20261212/registration/migrations.json"
+      "evidence/serve-python-runtime-release-20261212/registration/migrations.json",
+      "evidence/serve-public-project-provider-20261213/change-validation.json"
     ],
     "frozen_source_commit": "602e11252888f69051127ad7383bc4de849f47f7",
     "frozen_source_comparison": "evidence/serve-python-runtime-release-20261212/scope.json",
@@ -29550,27 +29561,6 @@
       "registered_with_feature": true,
       "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
-    "bounded_next": {
-      "scope": "Next applicable grouped deployment of the qualified programmatic Python source. Preserve independent application, recovery and client backlog in the master plan.",
-      "levels": [
-        "L1 complete: six default readers and four Python strict readers and two compiled Node clients on existing wire",
-        "L3 only at next actual runtime delivery",
-        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback",
-        "L2 complete: early durable Python progress, public cancellation, continuation and explicit same-child retry; L1 six SDK clients on the original bytes."
-      ],
-      "depends_on": [
-        "L1 reused the pinned SDKs and original device responses; no remaining device dependency",
-        "Frozen runtime candidate, affected evidence and a free device for the later L3"
-      ],
-      "estimate": "L1 already complete. Allow 2–4 hours after an applicable L3 scope freeze, plus queued CI and device time.",
-      "retained_external": [
-        "12 methods requiring generation or provenance backends",
-        "real NVML-unavailable cold-start maintenance window",
-        "physical GPU hard quota and resource-pressure combinations",
-        "external-account/client compatibility and subjective speech quality",
-        "user-run 24-hour stability"
-      ]
-    },
     "hosted_shell_input_count": {
       "state": "source_and_targeted_cpu_validation",
       "scope": "Responses hosted-shell declarations, SDK shapes, resource-free count planning and scoped metadata invariance",
@@ -29693,7 +29683,7 @@
       "phase": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48936484601"
     },
     "controlled_shell_network": {
-      "state": "released_operator_endpoint_actual_supplier_pending",
+      "state": "released_operator_endpoint_and_real_public_provider_accepted",
       "credential_history_evidence": "evidence/serve-shell-credential-privacy-20261212/change-validation.json",
       "levels": [
         "L1 policy contract",
@@ -29708,7 +29698,7 @@
         1,
         2
       ],
-      "external_provider_timing": "when configured",
+      "external_provider_timing": "Private provider: half an engineering day for the first read after configuration.",
       "blocks_normal_development": false,
       "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
       "device_roles": [
@@ -29724,14 +29714,15 @@
         "Python 3.55.1 with project event union",
         "Node 7.47.0"
       ],
-      "registered_with_feature": false,
+      "registered_with_feature": true,
       "remaining": [
-        "external configured provider",
+        "private provider authorized success, permissions and pagination",
         "additional network policies and HTTP/credential forms"
       ],
       "minimal_layout_contracts": 3,
       "installed_publication": 768,
-      "receipt": "evidence/serve-container-count-release-20261212/issued.json"
+      "receipt": "evidence/serve-container-count-release-20261212/issued.json",
+      "public_provider_evidence": "evidence/serve-public-project-provider-20261213/README.md"
     },
     "container_tool_credentials": {
       "state": "released",
@@ -29988,17 +29979,18 @@
       "evidence": "evidence/serve-program-file-citation-20261213/README.md"
     },
     "next_application_acceptance": {
-      "task": "One real provider read-only project-record query from the controlled tool endpoint",
-      "state": "waiting_for_provider_configuration",
+      "task": "One private-account project record through an operator-supplied provider",
+      "state": "public_provider_accepted_private_authorization_pending",
       "level": 2,
-      "scope": "One authorized GET, expected record, tenant isolation, upstream error and cleanup.",
+      "scope": "Authorized private read using the tenant account, compare a known record, check account permissions and exercise pagination where applicable.",
       "dependencies": [
         "designated provider URL and CA policy",
         "tenant-scoped credential supplied through device configuration",
         "known stable record for the oracle"
       ],
       "estimate": "Half an engineering day after the provider inputs are available.",
-      "blocks_registered_text_deployment": false
+      "blocks_registered_text_deployment": false,
+      "public_provider_evidence": "evidence/serve-public-project-provider-20261213/README.md"
     },
     "assistant_search_citations": {
       "state": "source_verified_awaiting_applicable_integrated_release",
@@ -30014,6 +30006,112 @@
       "added_model_starts": 0,
       "publication_at_test": 770,
       "evidence": "evidence/serve-assistant-search-citations-20261213/README.md"
+    },
+    "programmatic_python_pre_rev770_plan": {
+      "scope": "Next applicable grouped deployment of the qualified programmatic Python source. Preserve independent application, recovery and client backlog in the master plan.",
+      "levels": [
+        "L1 complete: six default readers and four Python strict readers and two compiled Node clients on existing wire",
+        "L3 only at next actual runtime delivery",
+        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback",
+        "L2 complete: early durable Python progress, public cancellation, continuation and explicit same-child retry; L1 six SDK clients on the original bytes."
+      ],
+      "depends_on": [
+        "L1 reused the pinned SDKs and original device responses; no remaining device dependency",
+        "Frozen runtime candidate, affected evidence and a free device for the later L3"
+      ],
+      "estimate": "L1 already complete. Allow 2–4 hours after an applicable L3 scope freeze, plus queued CI and device time.",
+      "retained_external": [
+        "12 methods requiring generation or provenance backends",
+        "real NVML-unavailable cold-start maintenance window",
+        "physical GPU hard quota and resource-pressure combinations",
+        "external-account/client compatibility and subjective speech quality",
+        "user-run 24-hour stability"
+      ],
+      "state": "issued_stopped",
+      "receipt": "evidence/serve-python-runtime-release-20261212/issued.json"
+    },
+    "bounded_next": {
+      "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
+      "registered_revision": 770,
+      "tracks": [
+        {
+          "task": "Private supplier project-record read",
+          "level": 2,
+          "depends_on": [
+            "operator-approved private endpoint, TLS trust and tenant credential",
+            "known read-only record"
+          ],
+          "estimate": "Half an engineering day once configured.",
+          "blocks": "Only deployments requiring that private provider."
+        },
+        {
+          "task": "Assistants search and citation projection in the next integrated package",
+          "level": 3,
+          "depends_on": [
+            "deployment need or scheduled release with frozen runtime sources",
+            "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
+          ],
+          "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
+          "blocks": "Prebuilt clients requiring the corrected search events and spans."
+        },
+        {
+          "task": "Cold NVML, physical resource limits and host recovery composition",
+          "level": 2,
+          "depends_on": [
+            "maintenance window and current device owners",
+            "platform evidence for physical accounting and pressure"
+          ],
+          "estimate": "Half a day for the cold-start case after the window opens. Physical accounting is separately conditional."
+        },
+        {
+          "task": "Backend-dependent success and speech quality",
+          "level": 2,
+          "depends_on": [
+            "real generation or provenance backend for 12 methods and 4 image events",
+            "human listener for subjective speech separately"
+          ],
+          "estimate": "After backend or listener availability."
+        },
+        {
+          "task": "Day stability",
+          "level": "operator",
+          "depends_on": [
+            "user-selected continuous device window",
+            "registered rev770 day handoff"
+          ],
+          "estimate": "24 hours of actual execution."
+        }
+      ],
+      "independent_work": "L1 client or protocol changes use affected tests and identity-matched evidence. CI or device registration does not gate source work.",
+      "deferred_by_user": [
+        "Qwen4-35B-A3B adaptation"
+      ]
+    },
+    "public_project_provider": {
+      "level": 2,
+      "state": "accepted_on_rev770_registered_primary",
+      "tasks": [
+        "A07",
+        "A11",
+        "A12",
+        "Q01"
+      ],
+      "provider": "GitHub public Git REST API; no valid operator credential was used.",
+      "publication": 770,
+      "accepted_requests": 18,
+      "accepted_starts": 1,
+      "prior_failed_requests": 3,
+      "prior_failed_starts": 1,
+      "lease_seconds": [
+        139.629,
+        154.857
+      ],
+      "record_bytes": 2873,
+      "upstream_unauthorized": 401,
+      "client_failure": 502,
+      "independent_chat": "42",
+      "readers": 6,
+      "evidence": "evidence/serve-public-project-provider-20261213/README.md"
     }
   }
 }

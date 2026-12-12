@@ -1,0 +1,128 @@
+{
+  "status": "PASS",
+  "manifest": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+  "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+  "starts": 1,
+  "registered_revision": 770,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 189740,
+  "protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+  "business": {
+    "endpoint": "https://api.github.com/repos/thomas-hiddenpeak/qwen4-thor/git/commits/29b9ccf67dbaf6e25ea435025b9aaee59917a90f",
+    "tree": "e338b351dcbd24c047f612f5c43a11f33c3d6d60",
+    "response_id": "resp_ec049d1ec2ec07f7ea0ea82290610023",
+    "workspace": "cntr_59429f7f1c0a446a63ad9bcf763aea17",
+    "file_id": "cfile_1d08c1f8ed0b5d2fad23af715f62ccb8",
+    "file_bytes": 2873,
+    "error_workspace": "cntr_554b972f71179bd4eda447478f0c800f",
+    "requests": [
+      {
+        "name": "denied",
+        "http": 403,
+        "sha256": "ca926597e9cc6675f10e6fb5b5c01ceda1e6d0c2fea4719f52b69871c6947d94"
+      },
+      {
+        "name": "workspace",
+        "http": 200,
+        "sha256": "ab7164111471240b5cd586f29e171a11b558f9edfb18400ecb008a8da8794aae"
+      },
+      {
+        "name": "query",
+        "http": 200,
+        "sha256": "e10d098ab11fb39e907cf5203d65330a2cebd8e411c17dcf576149ae81da6f3a"
+      },
+      {
+        "name": "stored",
+        "http": 200,
+        "sha256": "e10d098ab11fb39e907cf5203d65330a2cebd8e411c17dcf576149ae81da6f3a"
+      },
+      {
+        "name": "foreign-response",
+        "http": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "files",
+        "http": 200,
+        "sha256": "52ab5014331ced20218bf7d60479c63c8719b64756b47a57019fe31bda7c1656"
+      },
+      {
+        "name": "download",
+        "http": 200,
+        "sha256": "07d649ae2e7d72c9722320c0a654799d1c240130f2e0d158643ea39f1ef27e2f"
+      },
+      {
+        "name": "foreign-download",
+        "http": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "error-workspace",
+        "http": 200,
+        "sha256": "499bb14e983db1c085eb97c939645820ac3c6bc0a43afbf85d3ee251cd8b3c88"
+      },
+      {
+        "name": "upstream-error",
+        "http": 502,
+        "sha256": "bdee867b9b6e0a21bc8ff17192d43dae3ddcfec15308435c8cab401ce29d6f14"
+      },
+      {
+        "name": "rolled-back",
+        "http": 200,
+        "sha256": "a353fb8a216989197a8c5b0ab2ec23b3d924b0ef030f982149d1ae83a0680723"
+      },
+      {
+        "name": "independent-chat",
+        "http": 200,
+        "sha256": "1f9d292bc0bdf9e4891b879edf2bf34427d506600687e385038695c2815ba7dc"
+      },
+      {
+        "name": "delete-response",
+        "http": 200,
+        "sha256": "55b4303d40f910669b826e80f039c87fdad0fef4525ccd4791c63ebeb6f1d1c2"
+      },
+      {
+        "name": "gone-response",
+        "http": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "delete-container",
+        "http": 200,
+        "sha256": "f7ade3c222cf85506faa41a0ebee71082cc6440f7dbbcdf58bc7acfea207cefb"
+      },
+      {
+        "name": "gone-container",
+        "http": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "delete-error-container",
+        "http": 200,
+        "sha256": "17a4914624966ade4b51d180c7c0967600c01f5311ba086761267eae3bf6f7d1"
+      },
+      {
+        "name": "gone-error-container",
+        "http": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ]
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

@@ -634,6 +634,11 @@ Realtime会话也已接通MCP：`session.tools`和`response.tools`使用真实
 `service prepare --shell-network-policy FILE`。无配置时托管解释器仍可离线执行。
 可用能力见 `GET /v1/capabilities` 的 `responses.shell.hosted.resource_reader`。
 
+部署网络若将供应商域名解析到专用出口地址，`public_networks` 会拒绝保留网段。
+先核实出口归属，再用 `allowed_hosts` 绑定供应商域名、用 `allowed_networks`
+绑定经批准的出口地址（单个 IPv4 用 `/32`），并保留对域名和 CA 的 TLS 校验。
+出口地址发生变化时需要重新核实。公开只读端点可以省略 `domain_secrets`。
+
 Responses 的 `container_auto` 或显式创建的容器可设置
 `network_policy.type=allowlist` 和 `allowed_domains=["releases.example.internal"]`。
 若端点要求凭据，客户端在该请求的 `domain_secrets` 提交域、变量名和实际值；
