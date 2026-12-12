@@ -281,7 +281,9 @@ ObjectReply OpenProgramShellContainer(ObjectStore& objects,
   marker.expires_at = marker.mutate_before = expires;
   marker.data = Object({{"format", String("q4t.program_workspace.v1")},
                         {"container_id", String(id)}});
-  auto create = Object({{"name", String("responses-shell")}});
+  auto create = Object({{"name", String(environment.GetString("type") == "auto"
+                                            ? "code-interpreter"
+                                            : "responses-shell")}});
   for (const auto* field :
        {"file_ids", "skills", "memory_limit", "network_policy"})
     if (const auto* value = environment.Find(field); value && !value->IsNull())

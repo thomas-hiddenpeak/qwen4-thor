@@ -1,4 +1,5 @@
 #include "q4t/server/responses_program.h"
+#include "q4t/server/responses_python.h"
 
 #include <algorithm>
 #include <array>
@@ -156,6 +157,22 @@ Json Child(const Json& program, const Json& tool, const Json& call,
   const auto call_id =
       "call_p_" +
       InvocationDigest(program.GetString("call_id"), index, context);
+  if (tool.GetString("type") == "code_interpreter") {
+    std::string code;
+    if (!ParsePythonCode(call.GetString("arguments"), &code)) return {};
+    return Object(
+        {{"type", String(kProgramPythonIntent)},
+         {"id", String("ci_p_" + InvocationDigest(program.GetString("call_id"),
+                                                  index, context))},
+         {"program_id", *program.Find("id")},
+         {"parent_call_id", *program.Find("call_id")},
+         {"index", Number(index)},
+         {"invocation", call},
+         {"positions", positions ? *positions : Array()},
+         {"container_id",
+          String(ProgramPythonContainerId(program, *tool.Find("definition")))},
+         {"code", String(std::move(code))}});
+  }
   if (tool.GetString("type") == "shell") {
     Json action;
     if (!ParseResponsesShellAction(call.GetString("arguments"), &action))
@@ -206,8 +223,12 @@ ObjectReply CallsContract(const ResponsesProgramState& program,
     if (!tool) return Invalid("Program called a tool outside its authority");
     const auto& definition = *tool->Find("definition");
     const auto param = "program.calls[" + std::to_string(i) + ']';
-    if (tool->GetString("type") == "apply_patch" ||
-        tool->GetString("type") == "shell") {
+    if (tool->GetString("type") == "code_interpreter") {
+      std::string code;
+      if (!ParsePythonCode(call.GetString("arguments"), &code))
+        return Invalid("Invalid program Python arguments", param);
+    } else if (tool->GetString("type") == "apply_patch" ||
+               tool->GetString("type") == "shell") {
       const auto item = Child(program.program, *tool, call, i, {});
       ChatPlanError error;
       if (!ValidateResponsesItemShape(item, ResponsesItemShape::kOutput, &error,
@@ -320,42 +341,51 @@ ObjectReply CreateResponsesProgram(
     auto checked = ValidateResponsesAllowedCallers(tool, &error, "tools");
     if (!checked) return checked;
     const auto type = tool.GetString("type");
-    if ((type == "apply_patch" || type == "shell") &&
+    if ((type == "apply_patch" || type == "shell" ||
+         type == "code_interpreter") &&
         ResponsesToolAllows(tool, "programmatic")) {
-      if (type == "shell" && IsHostedProgramShell(tool)) {
-        const auto* env = tool.Find("environment");
-        if (env && !env->IsNull()) {
+      const bool python = type == "code_interpreter";
+      const bool hosted_shell = IsHostedProgramShell(tool);
+      if (python || hosted_shell) {
+        const auto* env = tool.Find(python ? "container" : "environment");
+        if (python) {
+          auto valid = ValidatePythonTool(tool, &error, "tools");
+          if (!valid) return valid;
+        } else if (env && !env->IsNull()) {
           auto valid =
               ValidateHostedShellEnvironment(*env, &error, "tools.environment");
           if (!valid) return valid;
-          const auto* network = env->Find("network_policy");
-          if (network && !network->IsNull()) {
-            if (const auto* raw = network->GetArray("domain_secrets");
-                raw && !raw->array.empty())
-              return Status::Fail(
-                  "Program definitions require public shell declarations");
-            auto checked =
+        }
+        const auto* network = env ? env->Find("network_policy") : nullptr;
+        if (network && !network->IsNull()) {
+          if (const auto* raw = network->GetArray("domain_secrets");
+              raw && !raw->array.empty())
+            return Status::Fail(
+                "Program definitions require public container declarations");
+          if (hosted_shell) {
+            auto allowed =
                 CheckShellNetworkPolicy(*network, config.shell_network.get());
-            if (!checked.ok()) return Status::Fail(checked.message);
+            if (!allowed.ok()) return Status::Fail(allowed.message);
           }
-          if (shell_authority) {
-            if (const auto* secrets =
-                    ContainerToolCredentials(tool, *shell_authority)) {
-              std::string key;
-              if (!InputValueIdentity(tool, &key))
-                return Status::Fail("Invalid shell authority");
-              Set(&private_shell, key, *secrets);
-            }
+        }
+        if (shell_authority) {
+          if (const auto* secret =
+                  ContainerToolCredentials(tool, *shell_authority)) {
+            std::string key;
+            if (!InputValueIdentity(tool, &key))
+              return Status::Fail("Invalid container authority");
+            Set(&private_shell, key, *secret);
           }
         }
       }
-      tools.array.push_back(Object(
-          {{"key",
-            String(type == "shell" ? kShellToolName : kApplyPatchToolName)},
-           {"type", String(type)},
-           {"name", String(type)},
-           {"namespace", String("")},
-           {"definition", tool}}));
+      const char* key = python            ? kPythonToolName
+                        : type == "shell" ? kShellToolName
+                                          : kApplyPatchToolName;
+      tools.array.push_back(Object({{"key", String(key)},
+                                    {"type", String(type)},
+                                    {"name", String(type)},
+                                    {"namespace", String("")},
+                                    {"definition", tool}}));
     } else if ((tool.GetString("type") == "function" ||
                 tool.GetString("type") == "custom") &&
                ResponsesToolAllows(tool, "programmatic"))
@@ -465,7 +495,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
   std::unordered_set<std::string> returned;
   std::unordered_map<std::string, Json> mcp_owned, mcp_public;
   std::unordered_map<std::string, std::vector<int64_t>> positions;
-  std::unordered_map<std::string, Json> shell_records;
+  std::unordered_map<std::string, Json> shell_records, python_records;
   const auto merge_positions =
       [&](const std::string& parent,
           const std::vector<Json>& batch) -> ObjectReply {
@@ -489,6 +519,21 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
     const auto type = item.GetString("type");
     const auto* caller = item.Find("caller");
     const auto* env = item.Find("environment");
+    if (type == "code_interpreter_call" &&
+        item.GetString("id").starts_with("ci_p_")) {
+      if (!objects)
+        return Invalid("Program Python requires its authority store");
+      auto owned = ReadProgramPython(*objects, access, item.GetString("id"));
+      if (!owned.ok()) return owned;
+      const auto& data = *owned.value.Find("data");
+      const auto& intent = *data.Find("intent");
+      auto joined = merge_positions(intent.GetString("parent_call_id"),
+                                    intent.GetArray("positions")->array);
+      if (!joined.ok()) return joined;
+      if (!python_records.emplace(item.GetString("id"), data).second)
+        return Invalid("Duplicate program Python output");
+      continue;
+    }
     if (type == "shell_call" && caller &&
         caller->GetString("type") == "program" && env &&
         env->GetString("type") != "local") {
@@ -587,6 +632,52 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
     }
     const auto* caller = item.Find("caller");
     const bool program_call = caller && caller->GetString("type") == "program";
+    if (type == "code_interpreter_call" &&
+        python_records.contains(item.GetString("id"))) {
+      const auto& data = python_records.at(item.GetString("id"));
+      const auto& intent = *data.Find("intent");
+      const auto owner = owners.find(intent.GetString("parent_call_id"));
+      if (owner == owners.end() || data.GetString("state") != "completed")
+        return Invalid("Program Python has no committed parent or result",
+                       path);
+      auto& state = states[owner->second];
+      const auto& call = *intent.Find("invocation");
+      const auto* tool = FindTool(state.tools, call.GetString("key"));
+      const auto context = ResultContext(state, call);
+      const auto index = state.calls.size();
+      if (!state.terminal.IsNull() || !context || index >= kCalls ||
+          intent.GetInt("index", -1) != static_cast<int64_t>(index) || !tool ||
+          tool->GetString("type") != "code_interpreter" ||
+          !Same(Child(state.program, *tool, call, index, *context,
+                      intent.GetArray("positions")),
+                intent))
+        return Invalid("Python child differs from its sealed program", path);
+      const auto& result = *data.Find("result");
+      auto expected = Object(
+          {{"type", String("code_interpreter_call")},
+           {"id", *intent.Find("id")},
+           {"container_id", *intent.Find("container_id")},
+           {"code", *intent.Find("code")},
+           {"status", String(result.GetBool("error") ? "failed" : "completed")},
+           {"outputs", Array({Object({{"type", String("logs")},
+                                      {"logs", *result.Find("logs")}})})}});
+      // The public include filter may omit the logs. Always deliver the
+      // authenticated value to the VM, including when reopening that view.
+      if (!item.Has("outputs"))
+        std::erase_if(expected.object, [](const auto& field) {
+          return field.first == "outputs";
+        });
+      else if (item.Find("outputs")->IsNull())
+        Set(&expected, "outputs", Json{});
+      if (!Same(expected, item))
+        return Invalid("Program Python output differs from its receipt", path);
+      state.calls.push_back(item);
+      Field(state.worker_input, "calls").array.push_back(call);
+      AddResult(&state, index,
+                Object({{"logs", *result.Find("logs")},
+                        {"error", *result.Find("error")}}));
+      continue;
+    }
     if (const auto owned = mcp_owned.find(item.GetString("id"));
         (type == "mcp_call" || type == "mcp_approval_request") &&
         owned != mcp_owned.end()) {
@@ -658,7 +749,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
               state.calls.size())
         return Invalid("Program output precedes outstanding tool results",
                        path);
-      auto owned = BindProgramShellAnswer(objects, access, state, item, false);
+      auto owned = BindProgramWorkspaceAnswer(objects, access, state, item, false);
       if (!owned.ok()) return owned;
       state.terminal = item;
       continue;

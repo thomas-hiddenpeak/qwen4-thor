@@ -253,12 +253,12 @@ ObjectReply ResponsesExecution::ExecuteProgramShell(
     return Error(403, "program_shell_denied",
                  "Current workflow no longer authorizes this shell");
   const auto expires = program.worker_input.GetInt("expires_at");
-  ProgramShellClaim claim;
-  auto held = ClaimProgramShell(objects_, access_, intent, expires, &claim);
+  ProgramWorkspaceClaim claim;
+  auto held = ClaimProgramWorkspace(objects_, access_, intent, expires, &claim);
   if (!held.ok()) return held;
   if (claim.replay.IsArray())
     return RunShellAction(call, nullptr, &claim.replay, include_call, publish);
-  ScopeExit release([&] { ReleaseProgramShell(objects_, std::move(claim)); });
+  ScopeExit release([&] { ReleaseProgramWorkspace(objects_, std::move(claim)); });
   auto env = BoundContainerToolOptions(definition, program.shell_authority);
   auto workspace = OpenProgramShellContainer(
       objects_, access_, env,

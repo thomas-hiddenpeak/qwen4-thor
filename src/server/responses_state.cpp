@@ -490,16 +490,26 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
     const auto id = item.GetString("id");
     if (!ValidId(id) || !ids.insert(id).second)
       return Error(400, "invalid_request", "Invalid or repeated input item ID");
-    if (explicit_item && item.GetString("type") == "local_shell_call_output") {
-      // SDKs can reuse an owned output without serializing its call_id.
-      // Recover its exact binding before storing it in another conversation.
+    const bool shell_output =
+        item.GetString("type") == "local_shell_call_output";
+    const bool projected_python =
+        item.GetString("type") == "code_interpreter_call" &&
+        !Nonnull(item, "outputs");
+    if (explicit_item && (shell_output || projected_python)) {
+      // Public SDK views may omit a shell target or Python logs. Restore from
+      // the authenticated owner's item before comparing and persisting it.
       auto existing = Get(ObjectKind::kConversationItem, id, access);
       if (existing.ok()) {
         auto original = Data(existing, "item");
         if (!original.ok()) return original;
-        if (!item.Has("call_id"))
+        if (shell_output && !item.Has("call_id")) {
           if (const auto* target = original.value.Find("call_id"))
             Set(&item, "call_id", *target);
+        } else if (projected_python && original.value.GetString("type") ==
+                                           "code_interpreter_call") {
+          if (const auto* logs = original.value.Find("outputs"))
+            Set(&item, "outputs", *logs);
+        }
         auto same = CompareStoredItem(original.value, item);
         if (!same.ok()) return same;
       } else if (existing.http_status != 404) {

@@ -15,16 +15,17 @@
     "src/server/shell_network_policy.cpp": "3565f4208a454ddacc490bfecd4f509388c2d57607ba8f4f62751186355e137a",
     "tests/server_responses_tokens_test.cpp": "e6aece9a271715c019b56446a065c545b2f0d5e7771bc309266bd4c4c1e0d136",
     "tests/server_responses_program_test.cpp": "77879f9d1ccd0b867b3512c6fd1bb61cce484936e9c447f5a369e4dabed028f6",
-    "tools/serve_audit/inventory.json": "223f84cb4765a20e72dea7561283a5a64e392dc5a0afae90b9ff969d99b91ac7",
+    "tools/serve_audit/inventory.json": "b50c5a7cc0ac1a43bdae7d2e53497369a835d8a807d21b1984c5c9a853281c6c",
     "docs/evidence/serve-program-shell-baseline-20261212/workers.cpp": "a65e92cb98c9b5d0d8e5c7cbd950a6d16b9b58fb7ec032287fae1b0bc3ce3828"
   },
   "artifacts": {
     "docs/evidence/serve-container-count-fix-20261212/cases.txt": "cdab850808e88c9a5d67a7c2062cc0275d6e4d5a695ca5e8a7b4e7f891c1559c",
     "docs/evidence/serve-container-count-fix-20261212/cpu.py": "30571a3462818e8b21ec0bcfa1f907be8b7c699f0f13fdebfee8ab2e864d878b",
     "docs/evidence/serve-container-count-fix-20261212/phase-first.txt": "80fa841ba2d370c2c5317df26b4e09f2b8c43a78aa31deea323035e813728b0c",
-    "docs/evidence/serve-container-count-fix-20261212/thor.json": "f57d0dbfae99ae442ef0762c19c45d4e57d9cd12467c88d0231a0c393ac588dc",
+    "docs/evidence/serve-container-count-fix-20261212/thor.json": "369dccb5e1a9ae900f9aa7c1948d16caf25ec709c579e98e3a3954459f5de328",
     "docs/evidence/serve-container-count-fix-20261212/verify.py": "e5e7bc452806bf6b97cc84da709867399371d06adfc2b5cd263fee889ee30cd6",
     "docs/evidence/serve-container-count-fix-20261212/with-shell.txt": "d0611d15105f10c40b0447656766d51289cdbe847cc172daa4665049d435b69b",
-    "docs/evidence/serve-container-count-fix-20261212/without-shell.txt": "d0611d15105f10c40b0447656766d51289cdbe847cc172daa4665049d435b69b"
+    "docs/evidence/serve-container-count-fix-20261212/without-shell.txt": "d0611d15105f10c40b0447656766d51289cdbe847cc172daa4665049d435b69b",
+    "docs/evidence/serve-container-count-fix-20261212/thor-frozen.json": "f57d0dbfae99ae442ef0762c19c45d4e57d9cd12467c88d0231a0c393ac588dc"
   }
 }
