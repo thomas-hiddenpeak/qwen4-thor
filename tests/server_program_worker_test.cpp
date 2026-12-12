@@ -236,3 +236,28 @@ Q4T_TEST(hosted_python_worker_reads_skill_and_writes_scoped_result) {
   Q4T_CHECK(files->array[0].GetString("path") == "/mnt/data/answer.txt");
   return true;
 }
+
+Q4T_TEST(hosted_python_workspace_utf8_and_missing_file_errno) {
+  auto request = Object({
+      {"files", Array()},
+      {"code", String("from pathlib import Path\n"
+                      "text = Path('报告.txt')\n"
+                      "print(text.exists(), text.is_file())\n"
+                      "text.write_text('上海🚀')\n"
+                      "print(text.read_text(), text.read_bytes().hex())\n"
+                      "try:\n Path('missing').stat()\n"
+                      "except FileNotFoundError as error:\n"
+                      " print(error.errno, error.filename)\n"
+                      "try:\n text.read_text(encoding='ascii')\n"
+                      "except UnicodeDecodeError:\n print('explicit ascii')")},
+  });
+  auto result =
+      ExecutePythonWorker(request, {"client:python", Clock::now() + 10s, {}});
+  if (result.value.GetBool("error"))
+    std::fprintf(stderr, "%s\n", result.value.GetString("logs").c_str());
+  Q4T_CHECK(result.ok() && !result.value.GetBool("error"));
+  Q4T_CHECK(result.value.GetString("logs") ==
+            "False False\n上海🚀 e4b88ae6b5b7f09f9a80\n"
+            "2 /mnt/data/missing\nexplicit ascii\n");
+  return true;
+}

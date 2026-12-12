@@ -1,0 +1,17 @@
+{
+  "redirection": "rejection: Error: EROFS: read-only shell path: /mnt/skills/visit/note.txt",
+  "python_read": {
+    "error": true,
+    "logs": "00ff8041\nUnicodeDecodeError: 'ascii' codec can't decode byte 0xe4 in position 0: ordinal not in range(128)\n"
+  },
+  "after_interruptions": {
+    "error": true,
+    "logs": "FileNotFoundError: /mnt/data/uncommitted\n"
+  },
+  "reopened": {
+    "error": true,
+    "logs": "FileNotFoundError: /mnt/data/lost\n"
+  },
+  "initial_timer_error": "Initial native module load failed because the pinned interpreter also binds interval timers.",
+  "fixture_reopen": "146 object_unavailable Object controller unavailable"
+}

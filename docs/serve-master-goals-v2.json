@@ -29367,6 +29367,14 @@
       "native_workers_reaped": 4,
       "model_starts": 0,
       "public_hosted_execution": false
+    },
+    "hosted_shell_workspace": {
+      "state": "native_scoped_storage_and_worker_verified_on_thor_cpu",
+      "evidence": "evidence/serve-shell-workspace-20261212/change-validation.json",
+      "model_starts": 0,
+      "verified": ["owner_binary_roundtrip", "readonly_skill", "stable_file_id", "delete", "unicode_budget", "cancel_without_commit", "timeout_without_commit", "revision_conflict", "foreign_404", "optional_asset_failure_isolation"],
+      "public_hosted_execution": false,
+      "next": ["partial_output_within_compound_command", "responses_dispatch_and_model_feedback", "owned_http_stream_resume_and_cancellation"]
     }
   }
 }

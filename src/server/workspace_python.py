@@ -1,5 +1,6 @@
 """In-memory IO for a single isolated interpreter run. The parent owns writeback."""
 
+import encodings.ascii
 import encodings.cp437
 import encodings.utf_8
 import base64
@@ -9,6 +10,7 @@ import contextlib
 import csv
 import datetime
 import decimal
+import errno
 import fractions
 import hashlib
 import io
@@ -71,9 +73,11 @@ class Workspace:
         if not path.startswith(ROOT + '/') or (
             path in self.initial and path not in self.writable
         ):
-            raise PermissionError(path)
+            raise PermissionError(errno.EACCES, 'Permission denied', path)
         if posixpath.dirname(path) not in self.dirs:
-            raise FileNotFoundError(posixpath.dirname(path))
+            raise FileNotFoundError(
+                errno.ENOENT, 'No such file or directory', posixpath.dirname(path)
+            )
 
     def open(
         self,
@@ -104,11 +108,11 @@ class Workspace:
         if writable:
             self.check_writable(path)
         if path in self.dirs:
-            raise IsADirectoryError(path)
+            raise IsADirectoryError(errno.EISDIR, 'Is a directory', path)
         if flag == 'r' and path not in self.files:
-            raise FileNotFoundError(path)
+            raise FileNotFoundError(errno.ENOENT, 'No such file or directory', path)
         if flag == 'x' and path in self.files:
-            raise FileExistsError(path)
+            raise FileExistsError(errno.EEXIST, 'File exists', path)
         if 'b' in mode and any(v is not None for v in (encoding, errors, newline)):
             raise ValueError('binary mode forbids encoding, errors and newline')
         if flag in 'wx' or (flag == 'a' and path not in self.files):
@@ -127,7 +131,7 @@ class Workspace:
     def listdir(self, path='.'):
         directory = self.resolve(path)
         if directory not in self.dirs:
-            raise NotADirectoryError(directory)
+            raise NotADirectoryError(errno.ENOTDIR, 'Not a directory', directory)
         return sorted(
             {
                 posixpath.basename(n)
@@ -146,7 +150,7 @@ class Workspace:
             mode = stat.S_IFREG | (0o644 if path.startswith(ROOT + '/') else 0o444)
             size = len(self.files[path])
         else:
-            raise FileNotFoundError(path)
+            raise FileNotFoundError(errno.ENOENT, 'No such file or directory', path)
         return os.stat_result((mode, 0, 0, 1, 0, 0, size, 0, 0, 0))
 
     def mkdir(self, path, mode=0o777, *, dir_fd=None):
@@ -155,7 +159,7 @@ class Workspace:
         path = self.resolve(path)
         self.check_writable(path)
         if path in self.dirs or path in self.files:
-            raise FileExistsError(path)
+            raise FileExistsError(errno.EEXIST, 'File exists', path)
         if len(self.dirs) >= MAX_FILES * 4:
             raise OSError('workspace directory limit')
         self.dirs.add(path)
@@ -166,15 +170,15 @@ class Workspace:
         path = self.resolve(path)
         self.check_writable(path)
         if path in self.dirs:
-            raise IsADirectoryError(path)
+            raise IsADirectoryError(errno.EISDIR, 'Is a directory', path)
         if path not in self.files:
-            raise FileNotFoundError(path)
+            raise FileNotFoundError(errno.ENOENT, 'No such file or directory', path)
         del self.files[path]
 
     def chdir(self, path):
         path = self.resolve(path)
         if path not in self.dirs:
-            raise NotADirectoryError(path)
+            raise NotADirectoryError(errno.ENOTDIR, 'Not a directory', path)
         self.cwd = path
 
     def scandir(self, path='.'):

@@ -8,6 +8,8 @@
 #include "object_protocol.h"
 #include "program_vm.h"
 #include "native_python.h"
+#include "native_shell.h"
+#include "q4t/server/completion_response.h"
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/request_json.h"
 
@@ -15,7 +17,7 @@ namespace q4t::server {
 namespace {
 using namespace object_detail;
 using Clock = std::chrono::steady_clock;
-constexpr size_t kPythonBytes = 32 * 1024 * 1024;
+constexpr size_t kWorkspaceBytes = 32 * 1024 * 1024;
 constexpr size_t kInputBytes = 8 * 1024 * 1024;
 constexpr size_t kOutputBytes = 10 * 1024 * 1024;
 ObjectReply Failure(GrammarFailure failure) {
@@ -29,18 +31,40 @@ ObjectReply Failure(GrammarFailure failure) {
                    : "program_execution_unavailable",
                "Program executor unavailable");
 }
-enum class Program { kJavaScript, kPython, kMeteor };
+enum class Program { kJavaScript, kPython, kMeteor, kShell };
+
+bool AcceptShellCommand(const Json& row, size_t* remaining) {
+  const auto* out = row.Find("stdout");
+  const auto* err = row.Find("stderr");
+  const auto* outcome = row.Find("outcome");
+  if (!row.IsObject() || row.object.size() != 3 || !out || !out->IsString() ||
+      !err || !err->IsString() || !outcome || !outcome->IsObject() ||
+      outcome->object.size() != 2 || outcome->GetString("type") != "exit")
+    return false;
+  const auto* code = outcome->Find("exit_code");
+  const auto exit_code = outcome->GetInt("exit_code", -1);
+  const size_t used = Utf8Characters(out->str) + Utf8Characters(err->str);
+  if (!code || !code->IsNumber() || exit_code < 0 || exit_code > 255 ||
+      code->number != static_cast<double>(exit_code) || used > *remaining)
+    return false;
+  *remaining -= used;
+  return true;
+}
 
 ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
                     GrammarControl control, Program kind,
                     const detail::ProgramFrameSink& progress = {}) {
-  const bool python = kind != Program::kJavaScript;
+  const bool workspace = kind != Program::kJavaScript;
+  const bool shell = kind == Program::kShell;
   const bool meteor = kind == Program::kMeteor;
-  const char* entry = python ? "--hosted-python-worker" : "--program-worker";
-  if (progress) entry = "--chatkit-action-worker";
+  const char* entry = workspace ? "--hosted-python-worker" : "--program-worker";
+  if (shell)
+    entry = "--hosted-shell-worker";
+  else if (progress)
+    entry = "--chatkit-action-worker";
   if (meteor) entry = "--eval-meteor-worker";
-  const auto input_limit = python ? kPythonBytes : kInputBytes;
-  const auto output_limit = python ? kPythonBytes : kOutputBytes;
+  const auto input_limit = workspace ? kWorkspaceBytes : kInputBytes;
+  const auto output_limit = workspace ? kWorkspaceBytes : kOutputBytes;
   const auto bytes = OutputJson(input);
   if (bytes.size() > input_limit) return Failure(GrammarFailure::kResource);
   control.domain = IsolatedWorkerDomain::kPrograms;
@@ -48,7 +72,7 @@ ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
       std::min<uint64_t>(control.address_space_bytes, 1024ULL * 1024 * 1024);
   control.compile_deadline =
       std::min({control.compile_deadline, access.deadline,
-                Clock::now() + std::chrono::seconds(python ? 10 : 2)});
+                Clock::now() + std::chrono::seconds(workspace ? 10 : 2)});
   const auto cancelled = control.cancelled;
   control.cancelled = [&] {
     return (cancelled && cancelled()) ||
@@ -65,7 +89,9 @@ ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
       !worker->Transfer(const_cast<char*>(bytes.data()), size, true,
                         control.compile_deadline, control.cancelled))
     return Failure(worker->Failure());
-  if (progress) {
+  Json commands = Array();
+  size_t remaining = shell ? input.GetInt("output_characters") : 0;
+  if (shell || progress) {
     // A zero length ends the provisional frames. CollectOutput still verifies
     // EOF and normal exit before exposing the final program response.
     size_t stream_bytes = 0;
@@ -75,9 +101,13 @@ ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
                             control.compile_deadline, control.cancelled))
         return Failure(worker->Failure());
       if (length == 0) break;
-      if (length > detail::kMaxActionFrameBytes ||
-          length > detail::kMaxActionStreamBytes - stream_bytes ||
-          count >= detail::kMaxActionProgressFrames)
+      if (shell) {
+        if (length > (1 << 20) ||
+            count >= input.GetArray("commands")->array.size())
+          return Failure(GrammarFailure::kWorker);
+      } else if (length > detail::kMaxActionFrameBytes ||
+                 length > detail::kMaxActionStreamBytes - stream_bytes ||
+                 count >= detail::kMaxActionProgressFrames)
         return Error(502, "chatkit_action_invalid_result",
                      "The workflow exceeded its streaming limit");
       stream_bytes += length;
@@ -86,19 +116,30 @@ ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
                             control.compile_deadline, control.cancelled))
         return Failure(worker->Failure());
       Json frame;
-      if (!io::ParseJson(encoded, &frame, true, kApplicationJsonLimits))
+      auto limits = kApplicationJsonLimits;
+      if (shell) limits.max_string_bytes = 4 * 65536;
+      if (!io::ParseJson(encoded, &frame, true, limits)) {
+        if (shell) return Failure(GrammarFailure::kWorker);
         return Error(502, "chatkit_action_invalid_result",
                      "The workflow returned an invalid streaming frame");
-      const bool component = frame.IsArray() && frame.array.size() == 2 &&
-                             frame.array[0].IsString() &&
-                             !frame.array[0].str.empty() &&
-                             frame.array[1].IsObject();
-      if (!frame.IsObject() && !component &&
-          (!frame.IsString() ||
-           frame.str.size() > detail::kMaxActionProgressBytes))
-        return Error(502, "chatkit_action_invalid_result",
-                     "The workflow returned an invalid streaming frame");
-      if (!progress(frame)) return Failure(GrammarFailure::kCancelled);
+      }
+      if (shell) {
+        if (!AcceptShellCommand(frame, &remaining))
+          return Failure(GrammarFailure::kWorker);
+        commands.array.push_back(frame);
+      } else {
+        const bool component = frame.IsArray() && frame.array.size() == 2 &&
+                               frame.array[0].IsString() &&
+                               !frame.array[0].str.empty() &&
+                               frame.array[1].IsObject();
+        if (!frame.IsObject() && !component &&
+            (!frame.IsString() ||
+             frame.str.size() > detail::kMaxActionProgressBytes))
+          return Error(502, "chatkit_action_invalid_result",
+                       "The workflow returned an invalid streaming frame");
+      }
+      if (progress && !progress(frame))
+        return Failure(GrammarFailure::kCancelled);
       uint8_t accepted = 1;
       if (!worker->Transfer(&accepted, sizeof(accepted), true,
                             control.compile_deadline, control.cancelled))
@@ -129,13 +170,18 @@ ObjectReply Execute(const io::Json& input, const BinaryAccess& access,
              : !score->IsNumber() ||
                    !(score->number >= 0 && score->number <= 1)))
       return Failure(GrammarFailure::kWorker);
-  } else if (python && input.Has("grader")) {
+  } else if (shell) {
+    if (!value.GetArray("files") || value.object.size() != 1 ||
+        commands.array.size() != input.GetArray("commands")->array.size())
+      return Failure(GrammarFailure::kWorker);
+    Set(&value, "output", std::move(commands));
+  } else if (workspace && input.Has("grader")) {
     const auto* score = value.Find("score");
     const auto* error = value.Find("error");
     if (!error || !error->IsBool() || !score || value.object.size() != 2 ||
         (value.GetBool("error") ? !score->IsNull() : !score->IsNumber()))
       return Failure(GrammarFailure::kWorker);
-  } else if (python) {
+  } else if (workspace) {
     if (!value.GetArray("files") || !value.Find("logs") ||
         !value.Find("logs")->IsString() || !value.Find("error") ||
         !value.Find("error")->IsBool() || value.object.size() != 3)
@@ -171,6 +217,20 @@ ObjectReply ExecutePythonWorker(const io::Json& input,
   return Execute(input, access, std::move(control), Program::kPython);
 }
 
+ObjectReply ExecuteShellWorker(const io::Json& input,
+                               const BinaryAccess& access,
+                               const detail::ProgramFrameSink& progress) {
+  const auto* cmds = input.GetArray("commands");
+  const auto budget = input.GetInt("output_characters", -1);
+  if (!cmds || cmds->array.empty() || cmds->array.size() > 64 ||
+      !input.GetArray("files") || budget < 0 || budget > 65536 ||
+      !std::ranges::all_of(cmds->array, [](const auto& cmd) {
+        return cmd.IsString() && cmd.str.size() <= (64 << 10);
+      }))
+    return Error(400, "shell_action_invalid", "Invalid bounded shell action");
+  return Execute(input, access, {}, Program::kShell, progress);
+}
+
 ObjectReply ExecuteMeteorWorker(const io::Json& input,
                                 const BinaryAccess& access) {
   return Execute(input, access, {}, Program::kMeteor);
@@ -181,16 +241,27 @@ int MaybeRunProgramWorker(int argc, char** argv) {
   const bool meteor = std::strcmp(argv[1], "--eval-meteor-worker") == 0;
   const bool python =
       meteor || std::strcmp(argv[1], "--hosted-python-worker") == 0;
+  const bool shell = std::strcmp(argv[1], "--hosted-shell-worker") == 0;
   const bool action = std::strcmp(argv[1], "--chatkit-action-worker") == 0;
-  if (!python && !action && std::strcmp(argv[1], "--program-worker")) return -1;
+  if (!shell && !python && !action && std::strcmp(argv[1], "--program-worker"))
+    return -1;
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
   try {
     uint64_t size = 0;
     if (!detail::WorkerTransfer(&size, sizeof(size), false) || !size ||
-        size > (python ? kPythonBytes : kInputBytes))
+        size > (python || shell ? kWorkspaceBytes : kInputBytes))
       return 3;
     std::string bytes(size, '\0');
     if (!detail::WorkerTransfer(bytes.data(), bytes.size(), false)) return 3;
+    if (shell) {
+      std::string result;
+      if (!detail::RunIsolatedShell(bytes, &result)) return 4;
+      uint32_t end = 0;
+      return detail::WorkerTransfer(&end, sizeof(end), true) &&
+                     detail::WorkerTransfer(result.data(), result.size(), true)
+                 ? 0
+                 : 3;
+    }
     if (python) {
       std::string result;
       if (!detail::RunIsolatedPython(bytes, &result, meteor)) return 4;

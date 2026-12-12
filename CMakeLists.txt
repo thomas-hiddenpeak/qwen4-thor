@@ -853,6 +853,7 @@ q4t_link_native_crypto(q4t_server)
 q4t_link_native_documents(q4t_server)
 include(cmake/NativeProgrammatic.cmake)
 target_sources(q4t_server PRIVATE src/server/native_python.cpp
+  src/server/native_shell.cpp
   src/server/program_worker.cpp
   src/server/responses_program.cpp
   src/server/responses_program_plan.cpp
