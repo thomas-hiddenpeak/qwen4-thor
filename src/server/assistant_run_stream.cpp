@@ -59,8 +59,8 @@ class RunStream {
       seen_.insert(step->GetString("id"));
       auto start = *step;
       Set(&start, "status", String("in_progress"));
-      for (const auto* key :
-           {"completed_at", "failed_at", "cancelled_at", "expired_at"})
+      for (const auto* key : {"completed_at", "failed_at", "cancelled_at",
+                              "expired_at", "last_error"})
         Set(&start, key, {});
       if (auto& details = Field(start, "step_details");
           details.GetString("type") == "tool_calls")

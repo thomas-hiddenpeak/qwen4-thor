@@ -9,7 +9,7 @@ const {default: OpenAI} = await import(pathToFileURL(resolve(sdk, 'index.mjs')))
 const version = JSON.parse(readFileSync(resolve(sdk, 'package.json'))).version;
 const rows = JSON.parse(gunzipSync(readFileSync(fixture)));
 const cases = {};
-for (const [name, {sse, message, run}] of Object.entries(rows)) {
+for (const [name, {sse, message, run, step}] of Object.entries(rows)) {
   const callbacks = [], events = [], requests = [];
   const fetch = async (input, init) => {
     const method = init?.method ?? input.method;
@@ -26,7 +26,14 @@ for (const [name, {sse, message, run}] of Object.entries(rows)) {
   const client = new OpenAI({apiKey: 'fixture', baseURL: 'https://fixture.invalid/v1', maxRetries: 0, fetch});
   const stream = client.beta.threads.createAndRunStream({assistant_id: run.assistant_id});
   stream.on('messageDone', data => callbacks.push(structuredClone(data)));
-  stream.on('event', event => events.push(event.event));
+  const failedSteps = [];
+  stream.on('event', event => {
+    events.push(event.event);
+    if (event.event === 'thread.run.step.failed') failedSteps.push(structuredClone(event.data));
+    if (['thread.run.step.created', 'thread.run.step.in_progress'].includes(event.event)) {
+      assert.equal(event.data.last_error, null);
+    }
+  });
   const final = await stream.finalRun();
   const messages = await stream.finalMessages();
   assert.deepEqual(final, run);
@@ -43,5 +50,9 @@ for (const [name, {sse, message, run}] of Object.entries(rows)) {
   }
   assert.equal(requests.length, message ? 2 : 1);
   cases[name] = {frames: events.length, done: callbacks.length, snapshot: messages[0]?.status ?? null};
+  if (step) {
+    assert.deepEqual(failedSteps, [step]);
+    cases[name].step_code = failedSteps[0].last_error.code;
+  }
 }
 console.log(JSON.stringify({version, cases}));

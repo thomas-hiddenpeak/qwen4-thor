@@ -118,24 +118,28 @@ Json PublicMessage(const Json& item, const Json& response, const Json& run,
 }
 
 Json Step(const Json& run, const Json& item, std::string type, Json detail,
-          std::string status, int64_t created, int64_t ended) {
+          std::string status, int64_t created, int64_t ended,
+          const Json& execution_error) {
   const auto step_id = "step_" + item.GetString("id");
-  return Object({{"id", String(step_id)},
-                 {"object", String("thread.run.step")},
-                 {"thread_id", *run.Find("thread_id")},
-                 {"assistant_id", *run.Find("assistant_id")},
-                 {"run_id", *run.Find("id")},
-                 {"type", String(std::move(type))},
-                 {"step_details", std::move(detail)},
-                 {"status", String(status)},
-                 {"created_at", Number(created)},
-                 {"expired_at", status == "expired" ? At(ended) : Json()},
-                 {"cancelled_at", status == "cancelled" ? At(ended) : Json()},
-                 {"failed_at", status == "failed" ? At(ended) : Json()},
-                 {"completed_at", status == "completed" ? At(ended) : Json()},
-                 {"last_error", {}},
-                 {"metadata", Object()},
-                 {"usage", {}}});
+  return Object(
+      {{"id", String(step_id)},
+       {"object", String("thread.run.step")},
+       {"thread_id", *run.Find("thread_id")},
+       {"assistant_id", *run.Find("assistant_id")},
+       {"run_id", *run.Find("id")},
+       {"type", String(std::move(type))},
+       {"step_details", std::move(detail)},
+       {"status", String(status)},
+       {"created_at", Number(created)},
+       {"expired_at", status == "expired" ? At(ended) : Json()},
+       {"cancelled_at", status == "cancelled" ? At(ended) : Json()},
+       {"failed_at", status == "failed" ? At(ended) : Json()},
+       {"completed_at", status == "completed" ? At(ended) : Json()},
+       {"last_error", status == "failed" && item.GetString("status") != "failed"
+                          ? execution_error
+                          : Json()},
+       {"metadata", Object()},
+       {"usage", {}}});
 }
 
 Json SearchDetails(const Json& item) {
@@ -190,6 +194,22 @@ ObjectReply ProjectRun(ObjectStore& objects, const StateAccess& access,
       Set(&run, "started_at", Number(data.GetInt("assistant_started_at")));
     const auto stage = response->GetString("status");
     Set(&run, "status", String(stage));
+    Json step_error;
+    if (stage == "failed") {
+      const auto* error = response->Find("error");
+      const auto native_code = error ? error->GetString("code") : "";
+      const auto code = ResponsesFailureCode(native_code);
+      const auto message =
+          error ? error->GetString("message", "Run failed") : "Run failed";
+      const bool limited = code == "rate_limit_exceeded";
+      step_error = Object(
+          {{"code", String(limited ? "rate_limit_exceeded" : "server_error")},
+           {"message", String(message)}});
+      auto run_error = step_error;
+      if (code == "invalid_prompt")
+        Set(&run_error, "code", String("invalid_prompt"));
+      Set(&run, "last_error", std::move(run_error));
+    }
     if (const auto* usage = response->Find("usage");
         usage && usage->IsObject()) {
       input += usage->GetInt("input_tokens");
@@ -213,7 +233,7 @@ ObjectReply ProjectRun(ObjectStore& objects, const StateAccess& access,
         view->messages.array.push_back(std::move(message));
         view->steps.array.push_back(Step(run, item, "message_creation",
                                          std::move(detail), state, created,
-                                         finished));
+                                         finished, step_error));
       } else if (type == "function_call" || type == "file_search_call" ||
                  type == "code_interpreter_call") {
         Json tool;
@@ -255,15 +275,8 @@ ObjectReply ProjectRun(ObjectStore& objects, const StateAccess& access,
                               {"tool_calls", Array({std::move(tool)})}});
         view->steps.array.push_back(Step(run, item, "tool_calls",
                                          std::move(detail), state, created,
-                                         step_end));
+                                         step_end, step_error));
       }
-    }
-    if (stage == "failed") {
-      const auto* e = response->Find("error");
-      Set(&run, "last_error",
-          Object({{"code", String("server_error")},
-                  {"message", String(e ? e->GetString("message", "Run failed")
-                                       : "Run failed")}}));
     }
     if (stage == "incomplete") {
       // The Run schema only names token budgets. The message carries the

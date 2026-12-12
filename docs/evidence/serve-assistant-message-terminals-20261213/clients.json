@@ -36,6 +36,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "incomplete"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
       }
     }
   },
@@ -76,6 +118,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "incomplete"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
       }
     }
   },
@@ -116,6 +200,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "incomplete"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
       }
     }
   },
@@ -156,6 +282,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "incomplete"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
       }
     }
   },
@@ -196,6 +364,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "in_progress"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "in_progress",
+        "step_code": "server_error"
       }
     }
   },
@@ -236,6 +446,48 @@
         "frames": 15,
         "done": 1,
         "snapshot": "incomplete"
+      },
+      "error_server_error": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_client_rpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_client_tpm_exhausted": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_rate_limit_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "rate_limit_exceeded"
+      },
+      "error_context_length_exceeded": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_invalid_prompt": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
+      },
+      "error_storage_unavailable": {
+        "frames": 12,
+        "done": 1,
+        "snapshot": "incomplete",
+        "step_code": "server_error"
       }
     }
   }

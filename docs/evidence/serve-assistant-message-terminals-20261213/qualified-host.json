@@ -1,0 +1,28 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "message_candidate": "e37a3227e5f74ac375738051827aa01907d227b3",
+  "gpu_tested_engine": "80d3cae82ad0f87276844206ce82edd4e7bed7893e89ea5f85ca5aefded7308c",
+  "final_engine": "44ecaf40e1a1a43b7b4ed22bd74c5e6fab4173dbe6853d496be783bf76d79818",
+  "final_server_library": "f7af43da374f41755455c8714d17b90989d076448a97bde74feccfcaea9b1b7e",
+  "test_binary": "392b793ef35211488b575d438143ee7df42d43e49052adfa2cfc44471e9aabca",
+  "responses_test_binary": "9314c37805678429896f993d691c6b4f4824180d596b66805951cf769d7ac498",
+  "native_contracts": [
+    "assistant_failed_message_closes_before_run",
+    "assistant_cancelled_message_closes_before_run",
+    "assistant_filtered_message_closes_without_a_token_limit",
+    "assistant_normal_and_limited_messages_close_once",
+    "assistant_cancelled_run_without_output_creates_no_message",
+    "assistant_legacy_message_reads_preserve_tenant_text_and_metadata",
+    "assistant_run_prompt_budget_survives_queue_reopen_and_counts_only_work_done",
+    "assistant_run_queues_thread_atomically_and_projects_real_tool_state",
+    "assistant_run_projects_recorded_search_citation_in_message_and_stream",
+    "assistant_submit_failure_settles_only_the_new_message",
+    "assistant_tool_output_keeps_run_sampling_after_an_assistant_edit",
+    "assistant_failed_run_step_reports_the_public_error"
+  ],
+  "responses_contracts": [
+    "responses_output_failure_classification",
+    "responses_output_failure_has_no_success_or_tool_done"
+  ]
+}

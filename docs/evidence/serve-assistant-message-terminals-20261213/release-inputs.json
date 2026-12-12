@@ -2,7 +2,7 @@
   "stage": "frozen_source_inputs",
   "revision": 772,
   "base": "22e72b9d84ce9af5bdeb51d43fb912ac36d42e40",
-  "patch": "33db43ca8f2f9ea6293866a4617a340f4ce0a1eaa1ec273cf879009d337f18d4",
+  "patch": "2456b3d53d1220537825e99c16e697b482d70b74af624987dbdd1b672ae39fd4",
   "roles": {
     "primary": {
       "source": "9626de840c183dbb3ac70b1593c9c95c4854741b",
@@ -23,11 +23,19 @@
         },
         "src/server/assistant_run_view.cpp": {
           "before": "15f2bc3206d5277176e4317dd5e9ed9fc5993f07fb96943afc2e158ab250b224",
-          "after": "81519eda25fe5f0bfcd60b6f979effef1070e17c0220b13794538f1efdfefacc"
+          "after": "74faae7015de34b74a21b185c6a489ef51e366c57a17d16e3b61cd97599f53e9"
         },
         "src/server/assistant_run_stream.cpp": {
           "before": "2d7f5e4c0a71cb2514217e19340eb1b1d3cb4de65b0231e1476c482bac7657f4",
-          "after": "266273b37670af047037441e86bb65098582d380f82bace28f87e8ccd29cdf96"
+          "after": "d01358526112a4257fdf7f9dc50c71640c77138a07c4bc3b083c38d644432333"
+        },
+        "src/server/responses_output.cpp": {
+          "before": "d84f777e53a0369141238cc8759c93ae00381129d47c2e13ea5b2e89c0ad309f",
+          "after": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8"
+        },
+        "include/q4t/server/responses_output.h": {
+          "before": "793e23e7558c09f3080b19534e87ac2399d02ac39b7aae47076bb0e27631cfe4",
+          "after": "78044703b62458baf85a7a1b2eeb88c7f34e263ce4a069c87cee54c5a843fe29"
         }
       },
       "other_differences": {}
@@ -51,11 +59,19 @@
         },
         "src/server/assistant_run_view.cpp": {
           "before": "15f2bc3206d5277176e4317dd5e9ed9fc5993f07fb96943afc2e158ab250b224",
-          "after": "81519eda25fe5f0bfcd60b6f979effef1070e17c0220b13794538f1efdfefacc"
+          "after": "74faae7015de34b74a21b185c6a489ef51e366c57a17d16e3b61cd97599f53e9"
         },
         "src/server/assistant_run_stream.cpp": {
           "before": "2d7f5e4c0a71cb2514217e19340eb1b1d3cb4de65b0231e1476c482bac7657f4",
-          "after": "266273b37670af047037441e86bb65098582d380f82bace28f87e8ccd29cdf96"
+          "after": "d01358526112a4257fdf7f9dc50c71640c77138a07c4bc3b083c38d644432333"
+        },
+        "src/server/responses_output.cpp": {
+          "before": "d84f777e53a0369141238cc8759c93ae00381129d47c2e13ea5b2e89c0ad309f",
+          "after": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8"
+        },
+        "include/q4t/server/responses_output.h": {
+          "before": "793e23e7558c09f3080b19534e87ac2399d02ac39b7aae47076bb0e27631cfe4",
+          "after": "78044703b62458baf85a7a1b2eeb88c7f34e263ce4a069c87cee54c5a843fe29"
         }
       },
       "other_differences": {

@@ -1,0 +1,4 @@
+  CHECK failed: step_error && step_error->GetString("code") == (run_error->GetString("code") == "rate_limit_exceeded" ? "rate_limit_exceeded" : "server_error") && step_error->GetString("message") == run_error->GetString("message") (line 1700)
+  CHECK failed: CheckAssistantTerminal({"failed", "run_failed", "failed", true, f.native, f.status, f.published}) (line 1796)
+[FAIL] assistant_failed_run_step_reports_the_public_error
+1 tests, 0 passed, 1 failed, 0 skipped

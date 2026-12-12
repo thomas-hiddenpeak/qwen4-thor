@@ -1592,6 +1592,9 @@ void RecordRunObservation(const char* file, const Json& value) {
 struct AssistantTerminalCase {
   std::string run, message_reason, step;
   bool emit_text = true;
+  const char* native_error = "server_error";
+  int failure_status = 500;
+  const char* run_error = nullptr;
 };
 
 bool RunAssistantTerminal(Fixture& fixture,
@@ -1619,8 +1622,8 @@ bool RunAssistantTerminal(Fixture& fixture,
       else
         job.control->Cancel();
     } else if (expected.run == "failed") {
-      ResponsesExecution::ObserveError(job.run.get(), 500, "Worker stopped",
-                                       "server_error");
+      ResponsesExecution::ObserveError(job.run.get(), expected.failure_status,
+                                       "Worker stopped", expected.native_error);
     } else if (!job.run
                     ->Finish(expected.run == "incomplete", 0, {5, 0, 2, 0},
                              std::time(nullptr), &wire,
@@ -1686,6 +1689,36 @@ bool RunAssistantTerminal(Fixture& fixture,
   Q4T_CHECK(rows.size() == 1 && steps.body.GetArray("data")->array.size() == 1);
   const auto& message = rows.front();
   const auto& step = steps.body.GetArray("data")->array.front();
+  if (expected.run_error) {
+    RecordRunObservation("step-errors.jsonl",
+                         Object({{"native", String(expected.native_error)},
+                                 {"run", run.body},
+                                 {"step", step},
+                                 {"wire", String(wire)}}));
+    const auto* run_error = run.body.Find("last_error");
+    const auto* step_error = step.Find("last_error");
+    Q4T_CHECK(run_error && run_error->GetString("code") == expected.run_error &&
+              run_error->GetString("message") == "Worker stopped");
+    Q4T_CHECK(step_error &&
+              step_error->GetString("code") ==
+                  (run_error->GetString("code") == "rate_limit_exceeded"
+                       ? "rate_limit_exceeded"
+                       : "server_error") &&
+              step_error->GetString("message") ==
+                  run_error->GetString("message"));
+    for (const auto* name : {"created", "in_progress"}) {
+      const auto prefix =
+          std::string("event: thread.run.step.") + name + "\r\ndata: ";
+      const auto pos = wire.find(prefix);
+      Q4T_CHECK(pos != wire.npos);
+      const auto start = pos + prefix.size();
+      const auto opened =
+          Parse(wire.substr(start, wire.find("\r\n", start) - start));
+      Q4T_CHECK(opened.Find("last_error")->IsNull());
+    }
+    Q4T_CHECK(wire.contains(
+        "event: thread.run.step.failed\r\ndata: " + OutputJson(step) + "\r\n"));
+  }
   const auto path = thread_path + "/messages/" + message.GetString("id");
   if (legacy_path) {
     // Recreate the previously shipped snapshot after a customer metadata edit.
@@ -1752,6 +1785,26 @@ bool CheckAssistantTerminal(const AssistantTerminalCase& expected) {
 
 Q4T_TEST(assistant_failed_message_closes_before_run) {
   return CheckAssistantTerminal({"failed", "run_failed", "failed"});
+}
+Q4T_TEST(assistant_failed_run_step_reports_the_public_error) {
+  struct Failure {
+    const char* native;
+    int status;
+    const char* published;
+  };
+  const Failure failures[] = {
+      {"server_error", 500, "server_error"},
+      {"client_rpm_exhausted", 429, "rate_limit_exceeded"},
+      {"client_tpm_exhausted", 429, "rate_limit_exceeded"},
+      {"rate_limit_exceeded", 429, "rate_limit_exceeded"},
+      {"context_length_exceeded", 400, "invalid_prompt"},
+      {"invalid_prompt", 400, "invalid_prompt"},
+      {"storage_unavailable", 503, "server_error"}};
+  for (const auto& f : failures) {
+    Q4T_CHECK(CheckAssistantTerminal({"failed", "run_failed", "failed", true,
+                                      f.native, f.status, f.published}));
+  }
+  return true;
 }
 Q4T_TEST(assistant_cancelled_message_closes_before_run) {
   return CheckAssistantTerminal({"cancelled", "run_cancelled", "cancelled"});

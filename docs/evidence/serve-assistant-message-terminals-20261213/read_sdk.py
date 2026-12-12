@@ -34,7 +34,16 @@ def check(row):
                                http_client=http, max_retries=0)
         with client.beta.threads.create_and_run_stream(
                 assistant_id=run['assistant_id'], event_handler=Events()) as stream:
-            names = [event.event for event in stream]
+            names = []
+            failed_steps = []
+            for event in stream:
+                names.append(event.event)
+                if event.event == 'thread.run.step.failed':
+                    failed_steps.append(event.data.model_dump(exclude_unset=True))
+                if event.event in ('thread.run.step.created', 'thread.run.step.in_progress'):
+                    assert event.data.last_error is None
+            if 'step' in row:
+                assert failed_steps == [row['step']]
             if expected:
                 messages = stream.get_final_messages()
             else:
@@ -53,8 +62,11 @@ def check(row):
             stored = client.beta.threads.messages.retrieve(expected['id'], thread_id=run['thread_id'])
             assert stored.model_dump(exclude_unset=True) == expected
         assert len(requests) == (2 if expected else 1)
-    return dict(frames=len(names), done=len(callbacks),
-                snapshot=messages[0].status if messages else None)
+    result = dict(frames=len(names), done=len(callbacks),
+                  snapshot=messages[0].status if messages else None)
+    if 'step' in row:
+        result['step_code'] = failed_steps[0]['last_error']['code']
+    return result
 
 
 if __name__ == '__main__':

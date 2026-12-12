@@ -34,6 +34,9 @@ using ResponsesReasoningSeal =
 // use the base type; Responses input_items preserves the Item lifecycle.
 io::Json ResponsesPublicValue(io::Json value);
 
+// Canonical wire code for a stored execution error, including older records.
+std::string_view ResponsesFailureCode(std::string_view code);
+
 // Change only the deprecated retention enum on a Response envelope.
 void SetResponseCacheRetentionSpelling(io::Json& response, bool legacy);
 
