@@ -15,6 +15,39 @@ def compressed(path):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
+def verify_next_package(issued):
+    stage = json.loads((HERE/'next-package-inputs.json').read_bytes())
+    previous = HERE.parent/'serve-python-runtime-freeze-20261212'
+    frozen = json.loads((previous/'scope.json').read_bytes())
+    baseline = compressed(previous/'baseline-inputs.json.gz')
+    packages = json.loads((HERE.parent/'serve-python-runtime-release-20261212/registration/packages.json').read_bytes())
+    assert len(stage['inputs']) == 9 and set(stage['roles']) == {'primary', 'fallback'}
+    assert set(stage['retained_role_differences']) == set(frozen['retained'])
+    assert not stage['inputs'].keys() & frozen['retained'].keys()
+    for index, role in enumerate(('primary', 'fallback')):
+        registered = dict(baseline)
+        registered.update({k:v[index] for k,v in frozen['retained'].items()})
+        registered.update({k:v[1] for k,v in frozen['roles'][role]['changes'].items()})
+        report = stage['roles'][role]
+        actual = report['comparison']
+        package = packages[role]
+        assert len(registered) == report['input_count'] == 1148
+        assert report['source'] == package['native_source']
+        assert actual['manifest'] == issued[role] and actual['registered_engine'] == package['binary']
+        assert actual['program_identity'] == 'changed' and actual['candidate_engine'] is None
+        assert set(actual['registered_capacity_records']) == {'primary', 'light'}
+        assert len(actual['schemas']) == 11 and all(
+            row['candidate'] == row['registered'] and not row['changed'] for row in actual['schemas'].values())
+        def identity(files):
+            return hashlib.sha256(''.join(f'{k}:{v}\n' for k,v in sorted(files.items())).encode()).hexdigest()
+        assert identity(registered) == package['protocol'] == actual['registered_protocol']
+        for path, (old, new) in stage['inputs'].items():
+            assert registered[path] == old != new
+            assert hashlib.sha256((HERE.parents[2]/path).read_bytes()).hexdigest() == new
+            registered[path] = new
+        assert identity(registered) == actual['candidate_protocol'] != actual['registered_protocol']
+
+
 def main():
     prior = HERE.parent/'serve-public-project-provider-20261213'
     wire = compressed(prior/'http.json.gz')
@@ -26,6 +59,7 @@ def main():
     assert host['arch'] == 'aarch64' and 'Thor' in host['model']
     assert host['registered'] == issued['publication_revision'] == 770
     assert host['manifest'] == issued['primary'] and host['registered_engine'] == issued['engine']
+    verify_next_package(issued)
     assert host['desired'] == 'STOPPED' and not any(host['active'].values())
     assert host['protected'] == accepted['protected'] and host['gpu_lock_available_after']
     scope = json.loads((issue/'scope.json').read_bytes())

@@ -30,7 +30,16 @@
     "docs/evidence/serve-python-runtime-release-20261212/scope.json": "5bf66ddc251e23c2791cfa81da4ddb1d07d3410b09d329095810dce7837ffb14",
     "docs/evidence/serve-public-project-provider-20261213/http.json.gz": "825313d1356696619c5955964a3947f37f753902157143ce7c0834fc7bb25602",
     "docs/evidence/serve-public-project-provider-20261213/result.json": "8401580a2ee3045da04bb1ffa357bfe3694e87c1522205ec1a5eecebcd2ceed3",
-    "docs/evidence/serve-public-project-provider-20261213/change-validation.json": "79d85e4c600ac9794625be9476580056d936cd82ee2a6872db80e0699c8d38e0"
+    "docs/evidence/serve-public-project-provider-20261213/change-validation.json": "79d85e4c600ac9794625be9476580056d936cd82ee2a6872db80e0699c8d38e0",
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_run_stream.cpp": "2d7f5e4c0a71cb2514217e19340eb1b1d3cb4de65b0231e1476c482bac7657f4",
+    "src/server/assistant_run_view.cpp": "15f2bc3206d5277176e4317dd5e9ed9fc5993f07fb96943afc2e158ab250b224",
+    "src/server/assistant_threads.cpp": "29590a47d2e9cc4d94450762e020e47ce99013608371bb39d961b61d998caa6f",
+    "src/server/assistant_threads_internal.h": "8de58c46af815916fc0a087fbc3508fbb8232c37b7b3162dba5001f6babffab4",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "docs/evidence/serve-python-runtime-freeze-20261212/baseline-inputs.json.gz": "6a2fa1bd9d65d7931da5b3112d7f5aeea6bf938cf87e09698e4811eac3392efd",
+    "docs/evidence/serve-python-runtime-freeze-20261212/scope.json": "d5b45c78b7e9da1567c9d79a345e5abbe5dbb56bb762d4786de386a2c1256fa3",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/packages.json": "e71ae12aa51b67de75608898f97768615ddf62bedf45794ccf406ce7d828b1c2"
   },
   "artifacts": {
     "docs/evidence/serve-shell-provider-retry-20261213/after.json.gz": "6655c73366c51f5615e4dc051b64941a962edefa47714982f7d260019de53831",
@@ -48,6 +57,7 @@
     "docs/evidence/serve-shell-provider-retry-20261213/nvml.jsonl.gz": "4c3764a1e82d494079f8170d48adb9e83be52586a4b25c285b9ace00b406ac95",
     "docs/evidence/serve-shell-provider-retry-20261213/sdk.mjs": "2464f70adf62dbb8019fe700eef639a171c4c4f5fc015663a70674396b066bde",
     "docs/evidence/serve-shell-provider-retry-20261213/sdk.py": "0b751e19f5592bf1863c03647cad2c7c6d24b1a50f51cca8ad3646a92a2f32c4",
-    "docs/evidence/serve-shell-provider-retry-20261213/verify.py": "fefca3a6601546c50af886dc52b18180d35e3854dcf674ca6ee65d27ef8b22a0"
+    "docs/evidence/serve-shell-provider-retry-20261213/verify.py": "cfa80696e6f3dbd56ad8d5480c9d32263809c6279559bbe0768b59b7d4be8e6d",
+    "docs/evidence/serve-shell-provider-retry-20261213/next-package-inputs.json": "7da89c01283edf1df3e1f690387dbb0dd65f6a6ad72bb37d39cc90f268061689"
   }
 }

@@ -29964,7 +29964,17 @@
       "verified_source_items": [
         "assistant_search_citations",
         "shell_provider_retry"
-      ]
+      ],
+      "preflight": {
+        "source": "a65e4a2cdbfbc3f0c3c6be3e2b53749600b7cd1f",
+        "receipt": "evidence/serve-shell-provider-retry-20261213/next-package-inputs.json",
+        "roles": 2,
+        "inputs_per_role": 1148,
+        "changed_native_files": 9,
+        "unchanged_schemas_per_role": 11,
+        "preserved_role_specific_scoring_files": 3,
+        "binary_qualification": "pending L3 on the two new program identities"
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
