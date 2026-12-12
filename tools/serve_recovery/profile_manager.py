@@ -26,10 +26,9 @@ def evidence(package, manifest):
     for name in profile_contract.NAMES:
         filename = 'profile-'+name+'.json'
         path = Path(package)/filename
-        digest = engine.sha(path)
-        ledger.require(digest == manifest['files'][filename],
-                       'migration qualification file changed')
-        result[name] = dict(record=profile_record.read(path), sha256=digest)
+        record, digest = profile_record.read_with_digest(
+            path, expected_sha256=manifest['files'][filename])
+        result[name] = dict(record=record, sha256=digest)
     return result
 
 

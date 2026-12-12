@@ -1,0 +1,32 @@
+{
+  "level": 2,
+  "scope": "Three capacity evidence consumers including managed registry hashing; real rev386 and rev764 files and the stopped, sealed primary and fallback.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-capacity-snapshot-20261212/thor.json"
+  },
+  "verify": "docs/evidence/serve-capacity-snapshot-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_bundle.py": "2b1bc8cc77f596d0927068e4568f3dcfe2e0dc34ee3a4b4c956d54063d8f9cc0",
+    "tools/serve_recovery/profile_manager.py": "b4f1e7f47b48723003dc1ef41877aaf27f113670bdf9afdca0e0aa47e1a00cef",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
+    "tools/serve_recovery/model_content.py": "6e4f6bf02cfc6d972acda7798610be66ce8c27ec2e8554b710728801d490073e",
+    "tools/serve_recovery/lifecycle.py": "9e9a9acdb2510bd33f0187770fe8cb72f75511a15b7cb14a8753710fb3e54fe5",
+    "tools/serve_recovery/test_profile_prompt_targeted.py": "1b3f8661d7257ebf6c16f293a2e3401cda951540a95309010eab6ae89b57aeb9",
+    "tools/serve_recovery/test_profile_refusal.py": "ddd3532c7eac3c7cd6d801fc4332a28734e081ea2db4eefd5b59a9efe8c812a7",
+    "tools/serve_gateway/gateway.py": "8bc325987c1019bd4434d4d38317a987eed6ab640a398996a34c1b821c4f8888",
+    "tools/serve_service/package.py": "54dada263aa76777e2993418a4fee276005d73b7c36f7c28700fc1e233cee835",
+    "docs/evidence/serve-realtime-duplex-delivery-20261120/acceptance.json": "804fa7c6b6e49f3a211a321fdddbcf8f55fbe0fa8f6862c6f3a9b6487c1a4eb0",
+    "docs/evidence/serve-chat-uploads-release-20261212/issued.json": "b4b47997fd0e15212c6dd88425670e77f7ec63b9b6b12ccf588a8f3d9aa31c48"
+  },
+  "artifacts": {
+    "docs/evidence/serve-capacity-snapshot-20261212/before.json": "950fe715b0a290be10e0399d59ce6492a38a0578a798c2dd1ed824709ecde9fc",
+    "docs/evidence/serve-capacity-snapshot-20261212/after.json": "995126d8896e6525c10bf57f00e3ff1b9edacc4f4ab3206eed95a56e0cd3cbcb",
+    "docs/evidence/serve-capacity-snapshot-20261212/thor.json": "2115ffe43bfe791aff711a44d92dda001b2f482ab6fe8e3069964911f319ef13",
+    "docs/evidence/serve-capacity-snapshot-20261212/managers.json": "aae130abe659b70c57a471f7106514f49ca6e3ef01a6aeeecd28bf2d64d13beb",
+    "docs/evidence/serve-capacity-snapshot-20261212/native_check.py": "d716d2cfddea107735ee080218f3d16918c072960d366b419e948b20f0a4ea9c",
+    "docs/evidence/serve-capacity-snapshot-20261212/observe_reads.py": "158c99769afb40347631a6844400a56ca893eedab164d18dd08cf3995b088f90",
+    "docs/evidence/serve-capacity-snapshot-20261212/verify.py": "361e35ea0759f5575450bdfad8ba0ebbf4968997e10d5a93534cc174d31f6805"
+  }
+}

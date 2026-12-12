@@ -1,5 +1,6 @@
 """CPU evidence transport and bounded-work checks; no model is launched."""
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,6 +46,31 @@ class Targeted(unittest.TestCase):
         link = self.directory / 'link.json'; link.symlink_to(path)
         with self.assertRaises(RuntimeError): profile_record.read(link)
         self.assertEqual(profile_record.read(path), {})
+
+    def test_digest_binds_file_bytes_and_reopen_observes_replacement(self):
+        path = self.directory / 'profile.json'
+        first = b'{"profile":"light"}\n'
+        second = b'{ "profile": "light" }\n'
+        original_digest = hashlib.sha256(first).hexdigest()
+        path.write_bytes(first)
+        self.assertEqual(profile_record.read_with_digest(path),
+                         ({'profile': 'light'}, original_digest))
+        replacement = self.directory / 'updated.json'
+        replacement.write_bytes(second)
+        replacement.replace(path)
+        self.assertEqual(profile_record.read_with_digest(path),
+                         ({'profile': 'light'}, hashlib.sha256(second).hexdigest()))
+        with self.assertRaisesRegex(ValueError, 'migration qualification file changed'):
+            profile_record.read_with_digest(path, expected_sha256=original_digest)
+
+    def test_migration_checks_its_pin_before_decoding(self):
+        path = self.directory / 'profile.json'
+        path.write_bytes(b'not JSON')
+        for bad in (None, '0' * 64):
+            with self.subTest(pin=bad), self.assertRaisesRegex(ValueError, 'migration qualification file changed'):
+                profile_record.read_with_digest(path, expected_sha256=bad)
+        with self.assertRaises(json.JSONDecodeError):
+            profile_record.read_with_digest(path, expected_sha256=package.sha(path))
 
     def test_packaging_and_migration_use_profile_reader_and_keep_digest_gate(self):
         value = dict(format='q4t-profile-business-v18', business={},

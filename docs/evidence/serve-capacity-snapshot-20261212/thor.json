@@ -1,0 +1,53 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "manager_sha256": "966e4167fa25b13796462ee912e95f90ef7672dcab6086f7568527dac946d890",
+  "roles": {
+    "primary": {
+      "package": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "before": {
+        "files": 13,
+        "sha256": "90c99d78e150f50f43965770174e60e774c71c9676b02b32c11f19bcbb4b3701"
+      },
+      "after": {
+        "files": 13,
+        "sha256": "90c99d78e150f50f43965770174e60e774c71c9676b02b32c11f19bcbb4b3701"
+      },
+      "flags": {
+        "status": "PASS",
+        "desired": "STOPPED",
+        "package_verified": true,
+        "state_checked": true,
+        "model_actions": false,
+        "gpu_queries": false,
+        "automatic_start": false,
+        "active_grants": false
+      },
+      "reference_stdout_sha256": "caeff43906291e53fbadde743a18bb782a8d22998536b1f45da73bd9227f3871",
+      "stdout_sha256": "caeff43906291e53fbadde743a18bb782a8d22998536b1f45da73bd9227f3871"
+    },
+    "fallback": {
+      "package": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+      "before": {
+        "files": 13,
+        "sha256": "c4f1dbc3784f8db69e37a81b7411405e67acf1d06fd32613fa23137a4d4286d5"
+      },
+      "after": {
+        "files": 13,
+        "sha256": "c4f1dbc3784f8db69e37a81b7411405e67acf1d06fd32613fa23137a4d4286d5"
+      },
+      "flags": {
+        "status": "PASS",
+        "desired": "STOPPED",
+        "package_verified": true,
+        "state_checked": true,
+        "model_actions": false,
+        "gpu_queries": false,
+        "automatic_start": false,
+        "active_grants": false
+      },
+      "reference_stdout_sha256": "0728dea38572205048db949a43b0ef468897f57a4ecb611633a20c94868061ef",
+      "stdout_sha256": "0728dea38572205048db949a43b0ef468897f57a4ecb611633a20c94868061ef"
+    }
+  }
+}
