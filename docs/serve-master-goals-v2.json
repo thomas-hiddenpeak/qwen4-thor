@@ -4878,6 +4878,17 @@
         "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
         "frozen_source": "602e11252888f69051127ad7383bc4de849f47f7",
         "tested": "Programmatic document lookup, strict result, JSON, SSE, two managed packages and six client versions. Cancellation and owner loss retain their separate source-level receipts."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -6259,6 +6270,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -10828,6 +10850,17 @@
         "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
         "frozen_source": "602e11252888f69051127ad7383bc4de849f47f7",
         "tested": "Programmatic document lookup, strict result, JSON, SSE, two managed packages and six client versions. Cancellation and owner loss retain their separate source-level receipts."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -13721,6 +13754,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -18516,6 +18560,17 @@
         "evidence": "evidence/serve-python-runtime-release-20261212/registration/file-sdk.json",
         "level": 1,
         "surface": "Six pinned SDKs consumed the actual original empty and committed container listings and fetched the byte by ID."
+      },
+      "program_python_file_citation_20261213": {
+        "state": "accepted_on_registered_primary",
+        "publication_revision": 770,
+        "model_starts": 1,
+        "public_requests": 8,
+        "lease_seconds": 145.726,
+        "sse_events": 39,
+        "downloaded_bytes": 85,
+        "foreign_status": 404,
+        "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       }
     },
     {
@@ -22310,7 +22365,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev770 已登记。既有端点的应用与恢复组合按影响单独推进；12 个媒体后端方法、真实供应商、物理故障、人工听感和用户长稳分别保留。",
+  "next": "rev770 已登记。程序化 Python 回答的文件引用、持久回放、下载原件及跨租户隔离已完成 L2。保留总任务中的应用、后端、真实供应商、故障、试听与长稳项，继续按交付队列依赖推进。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29910,7 +29965,16 @@
         "Real artifact bytes match",
         "Native citation in JSON and stored SSE",
         "File read denied to a second tenant"
-      ]
+      ],
+      "state": "accepted_on_registered_primary",
+      "publication_revision": 770,
+      "model_starts": 1,
+      "public_requests": 8,
+      "lease_seconds": 145.726,
+      "sse_events": 39,
+      "downloaded_bytes": 85,
+      "foreign_status": 404,
+      "evidence": "evidence/serve-program-file-citation-20261213/README.md"
     }
   }
 }

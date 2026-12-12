@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "manifest": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+  "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+  "starts": 1,
+  "registered_revision": 770,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 175616,
+  "protocol": "50d0c64fd8a339c78a714f14fb9d16d95aa602c5a34ffbe143b59195d3ae728f",
+  "business": {
+    "receipt_sha256": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "response": "resp_ae09e572af2e1d14262d9c738a05f676",
+    "parent": "call_prog_7f6458d71929a934cb63b5efb7ddc110",
+    "child": "ci_p_092f3214633eb3e2e5744555cbf559469b20cba6bc574f5fc89b1541",
+    "annotation": {
+      "type": "container_file_citation",
+      "container_id": "cntr_1b47f5f74a7fdaae7b65749761263436",
+      "file_id": "cfile_71e0a05516b130566c47072d416f82d3",
+      "filename": "release.txt",
+      "start_index": 31,
+      "end_index": 60
+    },
+    "frames": 39,
+    "revision": 770,
+    "model_requests": 1,
+    "requests": [
+      {
+        "name": "upload",
+        "status": 200,
+        "sha256": "b6f9bcbd91df2a9e2696b034f71f29c2136f483b5240da949227db208f631b66"
+      },
+      {
+        "name": "live",
+        "status": 200,
+        "sha256": "23fb299a6069be0d165376f3fe9bf5cf91c06e6c6172d54a7fe08f4c730615f7"
+      },
+      {
+        "name": "stored",
+        "status": 200,
+        "sha256": "b8675a5b6c497575afb3e55bc5bfc5da9c6166ed716500d39bf08778405f9fb4"
+      },
+      {
+        "name": "replay",
+        "status": 200,
+        "sha256": "23fb299a6069be0d165376f3fe9bf5cf91c06e6c6172d54a7fe08f4c730615f7"
+      },
+      {
+        "name": "metadata",
+        "status": 200,
+        "sha256": "ceb7ca461178b60b8d98903e366fb8c2f00e4b0ea9590e98d73ee536c688d211"
+      },
+      {
+        "name": "content",
+        "status": 200,
+        "sha256": "c9e5f812e1a604b59430f6c555fa4d52a2c7fc5fc7d7f9a58cb24291275d04e9"
+      },
+      {
+        "name": "foreign",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "name": "absent",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ]
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

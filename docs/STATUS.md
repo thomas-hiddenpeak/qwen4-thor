@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+rev770 主包已验证程序化 Python 生成文件的完整下载路径。客户从严格 JSON 答案和按 ID 重放的 39 帧中取得同一引用，下载的 85 字节与真实发行记录逐字节相等，其他租户得到 404。此次 L2 使用 1 次启动和 8 个请求，设备登记保持 rev770。 [实机结果](evidence/serve-program-file-citation-20261213/README.md)
+
 综合发行首轮阶段 CI 有一项对话历史合同失败。Thor 已单独复现。显式 Python 调用省略日志时需要按租户查回历史，原测试只预期 shell 查询。修正预期并新增完整输入、所有者、其他租户和身份冲突检查，六项 CPU 合同通过。原始失败已保留。设备已在修正提交的阶段 CI 通过后登记 rev770。 [失败与修正](evidence/serve-conversation-python-projection-20261212/README.md)
 
 Thor 已登记 rev770。主包及独立回退包均可通过程序工具调用 Python，读取项目文件并返回严格 JSON。四个容量样本、两次受管服务共完成 6 次生成和 42 个公开请求。两个 Node 版本分别直连受管服务，四个 Python 版本用各包原始 JSON 和 SSE 验证了默认读取及随包严格类型。设备登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态均经核对。 [登记](evidence/serve-python-runtime-release-20261212/issued.json) · [容量和受管业务](evidence/serve-python-runtime-release-20261212/README.md)

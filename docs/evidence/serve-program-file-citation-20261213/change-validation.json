@@ -1,0 +1,26 @@
+{
+  "level": 2,
+  "scope": "Read an actual issued project record through a programmatic Python child, then follow the native file citation, compare immutable bytes and enforce tenant-scoped access.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-program-file-citation-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-program-file-citation-20261213/verify.py",
+  "inputs": {
+    "src/server/responses_python_execution.cpp": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9",
+    "src/server/responses_file_citations.cpp": "530ee3d39c8edd80cdb3df83331a7d07212c5912ead1cf3052422189ca31ffed",
+    "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4",
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/packages.json": "e71ae12aa51b67de75608898f97768615ddf62bedf45794ccf406ce7d828b1c2",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/file-sdk.json": "669e9f80c9d17cb1aa4ce247cfa63a238e1eafa17c0c4869c462e2ecaa6ccf41"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-file-citation-20261213/business.py": "035b02a2750a8a80677e2821b47235e4596af39ccce95c9bc882de3a9bd6adc7",
+    "docs/evidence/serve-program-file-citation-20261213/device.py": "2f07c77e75d84ce68f4da3350d74de15da7822e1960fa657f2e73713439e4a25",
+    "docs/evidence/serve-program-file-citation-20261213/http.json.gz": "c1c69c76c9b381aa143bc7f229b372d939a05f3b1a1e0fe422836a7a2228ae33",
+    "docs/evidence/serve-program-file-citation-20261213/lease.json": "e96e176d35aafc1211e2f31c3f4b2722a359e34d05253acc20143377ed3e9e70",
+    "docs/evidence/serve-program-file-citation-20261213/nvml.jsonl.gz": "e747eaf6c68b4344568d6b3803e9cbee630528bef91a09e9839286d11c703c4a",
+    "docs/evidence/serve-program-file-citation-20261213/result.json": "ab785fecd5c23b497d789949ff2f3fb2d5eb3b13b26a1252027faee8a19fd843",
+    "docs/evidence/serve-program-file-citation-20261213/verify.py": "04fc0a4dfd44ca735a07fcd065ae0f63e4ccd744e78b28eaaec5bcbd6dd7b541"
+  }
+}
