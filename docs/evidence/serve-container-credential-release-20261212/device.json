@@ -1,0 +1,78 @@
+{
+  "previous": 766,
+  "lease_sha256": "ef764830b19aeda57a0cdd7f62599951c438bcd1f97772a37f508f55091b9f39",
+  "pid_samples": 142,
+  "programs": {
+    "primary": {
+      "primary": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "primary",
+        "caller": "direct",
+        "id": "resp_3d0eacdf6af28c46eb1c6c66a54d288e",
+        "call_id": "ci_7e0bc9a4eb187c765ba2127c41d25720",
+        "container": "cntr_4e4130f05283e0a9f820e7c3aa2ce9ea",
+        "file": "file_d35c346600a329f3e149ae739baa168b",
+        "proof": "rev766-0ef53dfa3340",
+        "answer": "rev766-0ef53dfa3340",
+        "stored_tools_private": true,
+        "events": 29,
+        "replay_matches": true,
+        "foreign_status": 404
+      },
+      "light": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "light",
+        "caller": "direct",
+        "id": "resp_7497e25f3198c283907bfb2fd7b702c1",
+        "call_id": "ci_aa3a218b1e1b6322af2ccb0e38751e4a",
+        "container": "cntr_3336b6f36b7f85e966559a85f3545976",
+        "file": "file_067d7920b7e910c341d25a2027e83d14",
+        "proof": "rev766-89a626268c31",
+        "answer": "rev766-89a626268c31",
+        "stored_tools_private": true,
+        "events": 32,
+        "replay_matches": true,
+        "foreign_status": 404
+      }
+    },
+    "fallback": {
+      "primary": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "primary",
+        "caller": "direct",
+        "id": "resp_4dfa813c686a470f5ac1deb77ca43c35",
+        "call_id": "ci_7992e20437fd283b8130069513a2623b",
+        "container": "cntr_92a59b63e3f40ac4a688c9bbc3f9d5c6",
+        "file": "file_0c22843e5572e8bd3511a2358a227240",
+        "proof": "rev766-37aeaec9c7ce",
+        "answer": "rev766-37aeaec9c7ce",
+        "stored_tools_private": true,
+        "events": 28,
+        "replay_matches": true,
+        "foreign_status": 404
+      },
+      "light": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "light",
+        "caller": "direct",
+        "id": "resp_b4b58cf2747ab573a1f670c67ec29a94",
+        "call_id": "ci_22d9436bae8a0de9f86cc56ac416f93e",
+        "container": "cntr_c597f768f0f3af536877f7c6fcaecbe3",
+        "file": "file_88031bf5dd4f7b337d79ea29edc6f584",
+        "proof": "rev766-9cc7d06b8277",
+        "answer": "rev766-9cc7d06b8277",
+        "stored_tools_private": true,
+        "events": 31,
+        "replay_matches": true,
+        "foreign_status": 404
+      }
+    }
+  },
+  "starts": 4,
+  "model_requests": 4,
+  "public_requests": 28
+}
