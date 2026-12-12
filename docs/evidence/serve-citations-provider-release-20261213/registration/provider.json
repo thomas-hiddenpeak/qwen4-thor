@@ -1,0 +1,65 @@
+{
+  "roles": {
+    "primary": {
+      "role": "primary",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 222526,
+      "http_calls": 5,
+      "model_requests": 2,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122797236224
+      },
+      "engine": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+      "protocol": "3bae7e86749404bd04cc17b2104cbce4778cc94d20e02b0f6803c290004f91a2",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "customer_sha256": "218bb007bce1a7592d091a16de43b82f3c8fcc81806e9faf084cbf9f19027fec",
+      "wire_sha256": "835703b0f606847fad747808b8a60d343aa7d99ba024317534b35435074000e7",
+      "capabilities": "179a938fb7889df4ef98bde42110c4f9618140662b9c9c4765cae0ce0c499503",
+      "configuration": "38747d402c93d890788ec3796fee6f621f786b9b06396e2b2da579759c50a495",
+      "normalized_arguments": "b1e75de5f5b7258b5ddda9b87ddeda9d6a50eb574047bcd8f0f98057cf8430e7",
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "fallback": {
+      "role": "fallback",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 223349,
+      "http_calls": 5,
+      "model_requests": 2,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121967943680
+      },
+      "engine": "b67326814635ab715cf496fcc4f7f15bcba50d500c27f109aaf1ae10a9614dfb",
+      "protocol": "2f40b6754f84be77923a74c6dd726669bc5c90efafc0090e195dbd2daf9ceea4",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "customer_sha256": "29e8efdd1978452b6abc179aab661cb49af4aaed917ffc9122f4a3c688c59608",
+      "wire_sha256": "0766a3366eaddce797d5b28b6a262c695c408e3b58076d6f11a3b03eb1b348b4",
+      "capabilities": "15d50ba69cddaeb52441388f01cf06e304b23531e1a32abaaaf30b7efbcef8ff",
+      "configuration": "b11232b61caf187a3b26a7683b866a4709600a271af089f46d70f371d2b1d1df",
+      "normalized_arguments": "b1e75de5f5b7258b5ddda9b87ddeda9d6a50eb574047bcd8f0f98057cf8430e7",
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    }
+  },
+  "provider_statuses": [
+    401,
+    401
+  ],
+  "protected_unchanged": true
+}

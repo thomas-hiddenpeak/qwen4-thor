@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 2,
+  "http_requests": 22,
+  "physical_revision": 770,
+  "protected_files": 20,
+  "strict_samples": 358,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "1c84dcf2227ff845d43c032a9aa5cf3a8bc1fcb819f6209c45b73f3e0a8b33b2",
+  "packages": {
+    "primary": {
+      "manifest": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+      "engine": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 11,
+        "answer_matched": true,
+        "revision": 770,
+        "answer": "The publication_revision is **770**.\n\nCitation: [file:file_70161c91349d412484d20b8afd6a2b3a]",
+        "file": "file_70161c91349d412484d20b8afd6a2b3a",
+        "thread": "thread_11e6a1fe75d36163a21827d9a74fdaed",
+        "message": "msg_589d7690aff262604286521bd420f826",
+        "citation": {
+          "type": "file_citation",
+          "text": "[file:file_70161c91349d412484d20b8afd6a2b3a]",
+          "start_index": 48,
+          "end_index": 92,
+          "file_citation": {
+            "file_id": "file_70161c91349d412484d20b8afd6a2b3a"
+          }
+        },
+        "stored_matches": true,
+        "call_id": "fs_f580d4f83d33329d014d2e60d7172dbe",
+        "final_event": "thread.run.completed",
+        "wire_sha256": "2cd76af1514c92f0d6dfa0b738add4b9eebedb5e5417689d7019c81a690ad1c5",
+        "official_reader_sha256": "2cf7ab640dfdd11b56b5067db9b3370a9b351b523a61b4ffc55eeb03dab83e58",
+        "sdk_capture_sha256": "4a20484c0988f62d68dca643f5a35167362543b081c7eabb1f21a837f6cc36b8",
+        "official_node": "6.34.0"
+      },
+      "observed": {
+        "guardian_pid": 228155,
+        "controller_pid": 228161,
+        "gateway_pid": 228158,
+        "model_pid": 228188,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+        "model_start_ticks": 529030556
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            228188,
+            529030556
+          ]
+        ],
+        "service_id": "03749cff-0f61-4c0f-bafd-81db1051dbe0"
+      }
+    },
+    "fallback": {
+      "manifest": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+      "engine": "b67326814635ab715cf496fcc4f7f15bcba50d500c27f109aaf1ae10a9614dfb",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 11,
+        "answer_matched": true,
+        "revision": 770,
+        "answer": "The publication_revision is **770**.\n\nCitation: [file:file_1ea55a9fe61c0ab4bf687f75355fcc17]",
+        "file": "file_1ea55a9fe61c0ab4bf687f75355fcc17",
+        "thread": "thread_aa7408f3b6628295763675fa0fbdc6f1",
+        "message": "msg_f92bdf3ffd8ab4c12723414e9de161b2",
+        "citation": {
+          "type": "file_citation",
+          "text": "[file:file_1ea55a9fe61c0ab4bf687f75355fcc17]",
+          "start_index": 48,
+          "end_index": 92,
+          "file_citation": {
+            "file_id": "file_1ea55a9fe61c0ab4bf687f75355fcc17"
+          }
+        },
+        "stored_matches": true,
+        "call_id": "fs_01df62838387c3b77cf8d4dd9e43ed28",
+        "final_event": "thread.run.completed",
+        "wire_sha256": "bbc952ff721177055d2c9df53ebadd02730f7f446083b161c4abc2b2226fea23",
+        "official_reader_sha256": "a5163d615b4ab574c415e4188b9705b1bf60593858513c1b909d9412e2ae8a59",
+        "sdk_capture_sha256": "7915b8a624eb397d44f80a8761824e75c65152e510b786b0007725446aad3935",
+        "official_node": "7.47.0"
+      },
+      "observed": {
+        "guardian_pid": 226753,
+        "controller_pid": 226759,
+        "gateway_pid": 226756,
+        "model_pid": 226808,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "b67326814635ab715cf496fcc4f7f15bcba50d500c27f109aaf1ae10a9614dfb",
+        "model_start_ticks": 529012545
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            226808,
+            529012545
+          ]
+        ],
+        "service_id": "647a882d-063e-4c4a-8bf9-418517ecb0f8"
+      }
+    }
+  }
+}

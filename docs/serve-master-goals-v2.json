@@ -4907,7 +4907,11 @@
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
-      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md",
+      "citations_provider_delivery_20261213": {
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      }
     },
     {
       "id": "A08",
@@ -10884,7 +10888,11 @@
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
       "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
-      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md",
+      "citations_provider_delivery_20261213": {
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      }
     },
     {
       "id": "A12",
@@ -13791,7 +13799,11 @@
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
       "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
-      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md",
+      "citations_provider_delivery_20261213": {
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      }
     },
     {
       "id": "N01",
@@ -15519,10 +15531,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 770,
-        "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "908d967d310ed018616aa83f52c0dcc885017957f24e36decbc4e5f8a0dff603",
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "ee90079a51e758ae66dbc191307df5b29238a49cacf4890035a92d63959322f5",
         "model_starts": 0,
         "executed": false
       },
@@ -18602,7 +18614,11 @@
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
       },
       "assistant_search_citations_20261213": "evidence/serve-assistant-search-citations-20261213/README.md",
-      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md"
+      "public_project_provider_20261213": "evidence/serve-public-project-provider-20261213/README.md",
+      "citations_provider_delivery_20261213": {
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      }
     },
     {
       "id": "Q02",
@@ -18622,7 +18638,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev770_delivered_remaining_deliveries",
+      "state": "rev772_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18775,13 +18791,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 770,
+        "revision": 772,
         "state": "STOPPED",
-        "primary_manifest_sha256": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
-        "fallback_manifest_sha256": "ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0",
-        "binary_sha256": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+        "primary_manifest_sha256": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+        "fallback_manifest_sha256": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+        "binary_sha256": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
+        "evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21417,6 +21433,19 @@
         "binary_sha256": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-container-count-release-20261212/issued.json"
+      },
+      "release_revision_770": {
+        "revision": 770,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+        "fallback_manifest_sha256": "ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0",
+        "binary_sha256": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
+      },
+      "citations_provider_delivery_20261213": {
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
       }
     },
     {
@@ -21627,27 +21656,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "7b19447774efc5b196d1c8532eb52632d44ea02edc0333c7d05afdbc4416a7a3",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "6f936298c0dd15d8eb1c10eb764d1da2d64c6020f6e3fc01f49fc3f9a93eb6cd",
-        "checked_at": "2026-12-12T14:57:27.252080+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "11333c03e370c438af321234fd7a53f9ce848b83adb7e8998ad8d22189b314ff",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "b89545734cc962fb89984b88c0e3158332e240b465f138e116d50a444354d046",
+        "checked_at": "2026-12-12T18:34:59.850273+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 770,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source",
+        "revision": 772,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/citations-provider-operator-befb4efa3d17/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/paired/primary/bundle",
-          "manifest_sha256": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-citations-provider-release-20261213/paired/primary/bundle",
+          "manifest_sha256": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4"
         },
-        "source_commit": "8779727f44047bf5068c00e85caaddda05a997c8",
-        "handoff_sha256": "0418c8c6e977b4da8385d7308f14069f3f3eda7720cce6ef1fc10e1e24ff68c0",
+        "source_commit": "befb4efa3d1700c978cab9bdc4ec861ab1478233",
+        "handoff_sha256": "a72ea1fb50a96dd7e20745676986d03b2a5f725fca86afb9a0d5b2f31c04f7e7",
         "source_files": 757,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 17795100672
+          "observed_free_bytes": 15414591488
         }
       },
       "video_affine_detail_20261117": {
@@ -22056,9 +22085,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 770,
-        "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
-        "plan_sha256": "7b19447774efc5b196d1c8532eb52632d44ea02edc0333c7d05afdbc4416a7a3",
+        "revision": 772,
+        "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
+        "plan_sha256": "11333c03e370c438af321234fd7a53f9ce848b83adb7e8998ad8d22189b314ff",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -22066,7 +22095,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 17795100672
+          "observed_free_bytes": 15414591488
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -22396,7 +22425,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev770 已登记。程序化 Python 回答的文件引用、持久回放、下载原件及跨租户隔离已完成 L2。保留总任务中的应用、后端、真实供应商、故障、试听与长稳项，继续按交付队列依赖推进。",
+  "next": "rev772 已登记。下一组 L1 限定为两个运行创建入口的 temperature 与 top_p 默认值和显式 null。私有账号、媒体后端、设备维护与听感分别等待对应条件。24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29394,10 +29423,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 770,
-    "registration": "evidence/serve-python-runtime-release-20261212/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/483",
-    "handoff": "evidence/serve-python-runtime-release-20261212/issued.json",
+    "registered_baseline": 772,
+    "registration": "evidence/serve-citations-provider-release-20261213/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/489",
+    "handoff": "evidence/serve-citations-provider-release-20261213/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29421,10 +29450,13 @@
       "evidence/serve-python-runtime-release-20261212/issued.json",
       "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json",
       "evidence/serve-python-runtime-release-20261212/registration/migrations.json",
-      "evidence/serve-public-project-provider-20261213/change-validation.json"
+      "evidence/serve-public-project-provider-20261213/change-validation.json",
+      "evidence/serve-citations-provider-release-20261213/issued.json",
+      "evidence/serve-citations-provider-release-20261213/registration/provider.json",
+      "evidence/serve-citations-provider-release-20261213/registration/managed.json"
     ],
-    "frozen_source_commit": "602e11252888f69051127ad7383bc4de849f47f7",
-    "frozen_source_comparison": "evidence/serve-python-runtime-release-20261212/scope.json",
+    "frozen_source_commit": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
+    "frozen_source_comparison": "evidence/serve-citations-provider-release-20261213/scope.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -29944,8 +29976,8 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 770,
-      "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
+      "publication_revision": 772,
+      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json",
       "hours_run": 0,
       "owned_by": "user",
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
@@ -29973,22 +30005,8 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "when": "Next applicable deployment or scheduled group with material runtime changes.",
-      "dependencies": "Reviewed commit, affected device evidence and reversible packages; local client work is independent.",
-      "verified_source_items": [
-        "assistant_search_citations",
-        "shell_provider_retry"
-      ],
-      "preflight": {
-        "source": "a65e4a2cdbfbc3f0c3c6be3e2b53749600b7cd1f",
-        "receipt": "evidence/serve-shell-provider-retry-20261213/next-package-inputs.json",
-        "roles": 2,
-        "inputs_per_role": 1148,
-        "changed_native_files": 9,
-        "unchanged_schemas_per_role": 11,
-        "preserved_role_specific_scoring_files": 3,
-        "binary_qualification": "pending L3 on the two new program identities"
-      }
+      "when": "Next grouped deployment with material runtime changes.",
+      "dependencies": "Reviewed candidate, affected device results and reversible bundles."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -30042,7 +30060,10 @@
       "thor_native_contracts": 7,
       "added_model_starts": 0,
       "publication_at_test": 770,
-      "evidence": "evidence/serve-assistant-search-citations-20261213/README.md"
+      "evidence": "evidence/serve-assistant-search-citations-20261213/README.md",
+      "delivery": "qualified on both registered packages",
+      "registered_revision": 772,
+      "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "programmatic_python_pre_rev770_plan": {
       "scope": "Next applicable grouped deployment of the qualified programmatic Python source. Preserve independent application, recovery and client backlog in the master plan.",
@@ -30069,7 +30090,7 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 770,
+      "registered_revision": 772,
       "tracks": [
         {
           "task": "Private supplier project-record read",
@@ -30089,7 +30110,10 @@
             "passed affected evidence, independently qualified primary and fallback, protected CI for that revision"
           ],
           "estimate": "Half to one engineering day from freeze, plus queued CI or device time.",
-          "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings."
+          "blocks": "Prebuilt clients requiring corrected search events and spans, or per-cause retry control with default SDK settings.",
+          "state": "issued_stopped",
+          "registered_revision": 772,
+          "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
         },
         {
           "task": "Cold NVML, physical resource limits and host recovery composition",
@@ -30114,7 +30138,7 @@
           "level": "operator",
           "depends_on": [
             "user-selected continuous device window",
-            "registered rev770 day handoff"
+            "registered rev772 day handoff"
           ],
           "estimate": "24 hours of actual execution."
         }
@@ -30177,7 +30201,10 @@
       ],
       "native_contracts": 6,
       "added_model_starts": 0,
-      "evidence": "evidence/serve-shell-provider-retry-20261213/README.md"
+      "evidence": "evidence/serve-shell-provider-retry-20261213/README.md",
+      "delivery": "qualified on both registered packages",
+      "registered_revision": 772,
+      "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
       "scope": [
@@ -30185,7 +30212,7 @@
         "hosted-shell upstream 401 retry hint"
       ],
       "source": "545d8b96d182a7da34e676a23f6f15a30df8a6b8",
-      "stage": "paired capacity checked; managed and stage release pending",
+      "stage": "issued_stopped",
       "capacity": "evidence/serve-citations-provider-release-20261213/device.json",
       "phase_dependency": [
         "exact manager CI and review",
@@ -30195,7 +30222,26 @@
       "estimated_hours_from_qualification": [
         2,
         3
-      ]
+      ],
+      "revision": 772,
+      "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+    },
+    "next_local_contract": {
+      "task": "A01 combined thread/run and existing-thread run temperature/top_p default, explicit null and field errors",
+      "level": 1,
+      "depends_on": [
+        "pinned official shapes",
+        "native run admission and settings"
+      ],
+      "estimate_hours": [
+        1,
+        2
+      ],
+      "reuse": [
+        "tested message null and omission paths",
+        "the checked projection of 70 original response objects"
+      ],
+      "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification."
     }
   }
 }
