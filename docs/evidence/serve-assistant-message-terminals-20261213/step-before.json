@@ -1,0 +1,60 @@
+{
+  "run": {
+    "id": "run_2670ac1b50bad04265327f39088c4cb2",
+    "object": "thread.run",
+    "thread_id": "thread_e1fa2f25bf0370c73449eb295f3b93a2",
+    "assistant_id": "asst_8c89d39a3bd6ccca3ef39af0674d9e1f",
+    "created_at": 1797109078,
+    "started_at": 1797109078,
+    "cancelled_at": null,
+    "completed_at": null,
+    "failed_at": 1797109078,
+    "expires_at": 1797109678,
+    "status": "failed",
+    "required_action": null,
+    "last_error": {
+      "code": "server_error",
+      "message": "Worker stopped"
+    },
+    "incomplete_details": null,
+    "usage": null,
+    "model": "cpu",
+    "instructions": "",
+    "tools": [],
+    "metadata": {},
+    "parallel_tool_calls": true,
+    "response_format": "auto",
+    "tool_choice": "auto",
+    "truncation_strategy": {
+      "type": "auto",
+      "last_messages": null
+    },
+    "max_prompt_tokens": null,
+    "max_completion_tokens": null,
+    "temperature": 1,
+    "top_p": 1
+  },
+  "step": {
+    "id": "step_msg_bbecf87547464e770df9dee73595e9c6",
+    "object": "thread.run.step",
+    "thread_id": "thread_e1fa2f25bf0370c73449eb295f3b93a2",
+    "assistant_id": "asst_8c89d39a3bd6ccca3ef39af0674d9e1f",
+    "run_id": "run_2670ac1b50bad04265327f39088c4cb2",
+    "type": "message_creation",
+    "step_details": {
+      "type": "message_creation",
+      "message_creation": {
+        "message_id": "msg_bbecf87547464e770df9dee73595e9c6"
+      }
+    },
+    "status": "failed",
+    "created_at": 1797109078,
+    "expired_at": null,
+    "cancelled_at": null,
+    "failed_at": 1797109078,
+    "completed_at": null,
+    "last_error": null,
+    "metadata": {},
+    "usage": null
+  }
+}

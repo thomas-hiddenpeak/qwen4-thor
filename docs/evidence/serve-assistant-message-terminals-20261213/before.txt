@@ -1,0 +1,14 @@
+  CHECK failed: message.GetString("status") == status && message.GetInt(partial ? "incomplete_at" : "completed_at") > 0 && step.GetString("status") == expected.step && pos != wire.npos && wire.find(terminal, pos + terminal.size()) == wire.npos && wire.find("event: thread.message.delta\r\n") < pos && pos < wire.find("event: thread.run.step." + expected.step + "\r\n") && wire.find("event: thread.run.step." + expected.step + "\r\n") < wire.find("event: thread.run." + expected.run + "\r\n") (line 1710)
+[FAIL] assistant_failed_message_closes_before_run
+  CHECK failed: message.GetString("status") == status && message.GetInt(partial ? "incomplete_at" : "completed_at") > 0 && step.GetString("status") == expected.step && pos != wire.npos && wire.find(terminal, pos + terminal.size()) == wire.npos && wire.find("event: thread.message.delta\r\n") < pos && pos < wire.find("event: thread.run.step." + expected.step + "\r\n") && wire.find("event: thread.run.step." + expected.step + "\r\n") < wire.find("event: thread.run." + expected.run + "\r\n") (line 1710)
+[FAIL] assistant_cancelled_message_closes_before_run
+  CHECK failed: message.Find("incomplete_details")->GetString("reason") == expected.message_reason (line 1718)
+[FAIL] assistant_filtered_message_closes_without_a_token_limit
+[PASS] assistant_normal_and_limited_messages_close_once
+[PASS] assistant_cancelled_run_without_output_creates_no_message
+  CHECK failed: Ok(read) && Ok(page) && read.value.Find("incomplete_details")->GetString("reason") == "run_failed" && OutputJson(read.value) == OutputJson(page.value.GetArray("data")->array.at(0)) && read.value.GetArray("content")->array.at(0).Find("text")->GetString("value") == "Partial project record" && read.value.Find("metadata")->GetString("ticket") == "case-42" && HandleAssistantThreads(reopened, "GET", path, "", Access("beta"), false).http_status == 404 (line 1760)
+[FAIL] assistant_legacy_message_reads_preserve_tenant_text_and_metadata
+[PASS] assistant_run_projects_recorded_search_citation_in_message_and_stream
+[PASS] assistant_run_queues_thread_atomically_and_projects_real_tool_state
+[PASS] assistant_run_prompt_budget_survives_queue_reopen_and_counts_only_work_done
+9 tests, 5 passed, 4 failed, 0 skipped

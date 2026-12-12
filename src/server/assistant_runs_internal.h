@@ -1,5 +1,7 @@
 #pragma once
 
+#include <span>
+
 #include "assistant_threads_internal.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/responses_jobs.h"
@@ -38,4 +40,8 @@ bool ActiveRun(const io::Json& run);
 // persist a terminal projection with their own thread CAS.
 ObjectReply ObserveLastRun(ObjectStore& objects, const StateAccess& access,
                            io::Json* thread_data, bool require_idle);
+ObjectReply RestoreMessageTerminals(ObjectStore& objects,
+                                    const StateAccess& access,
+                                    const io::Json& thread_data,
+                                    std::span<io::Json> messages);
 }  // namespace q4t::server::assistant_detail

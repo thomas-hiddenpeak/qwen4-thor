@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "scope": "Interrupted Assistant messages, terminal step error classification and legacy reads. Isolated live cancellation on the message-state candidate, focused native CPU fault paths on the final code and SDK replay.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-assistant-message-terminals-20261213/qualified-host.json"
+  },
+  "verify": "docs/evidence/serve-assistant-message-terminals-20261213/verify.py",
+  "inputs": {
+    "src/server/assistant_run_stream.cpp": "d01358526112a4257fdf7f9dc50c71640c77138a07c4bc3b083c38d644432333",
+    "src/server/assistant_run_view.cpp": "74faae7015de34b74a21b185c6a489ef51e366c57a17d16e3b61cd97599f53e9",
+    "src/server/assistant_runs_internal.h": "7b38443415d94318d5f2ce9031369ab09b453ad0e8ab59f66bcec4d441c62bca",
+    "src/server/assistant_threads.cpp": "b804222cab6649149aaeb3d1b8028481e36460dde53c22bfeef05b798641e5cd",
+    "src/server/assistant_messages.cpp": "aeb77da3321f72a1db6c47c93c5b3decdda45aad592ebe591894672c2867e150",
+    "src/server/assistant_run_http.cpp": "70ebaa43f1c3ebb06a9b61d408474e5f186023e31bf72908e873c8f1db017f2d",
+    "src/server/assistant_run_admission.cpp": "115a0f18689f12e6cd29c02695f1c54b232352270fc046faff32ca8ca3a03496",
+    "src/server/assistant_registry.cpp": "72202f23b93873172fcf36d8170a5fea05f6890da24c2b73598eec81e2d65966",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "src/server/responses_execution.cpp": "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+    "src/server/contracts/openai_assistant_types_v1.json": "265a9ff4cecaef4b8e81e862a202877ba83b947fe094abd79561e4191edd8fcc",
+    "tests/server_responses_jobs_test.cpp": "d374f4680b6c9f382e510488742789f0db3f7f9ed56bd425c8d0a23395e52614",
+    "docs/evidence/serve-responses-audio-20261212/device.py": "1230c88c0e0204365545caee434726d209501c57c03a9ed732ca824b72645fa7",
+    "include/q4t/server/responses_output.h": "78044703b62458baf85a7a1b2eeb88c7f34e263ce4a069c87cee54c5a843fe29",
+    "tests/server_responses_output_test.cpp": "bb049e28b7e83d2b683ba916d20ecd6f592fb08ec0ad837616c504bc4d223142"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistant-message-terminals-20261213/after.jsonl.gz": "ef3ee5000ce0d229112914fb677ac521127534dc1e6a7f15739f2b505b05aeaa",
+    "docs/evidence/serve-assistant-message-terminals-20261213/after.txt": "454b5e6d8b8074a360fa5c234aad31b84cb3e586a4686903e674a32cef7e8756",
+    "docs/evidence/serve-assistant-message-terminals-20261213/before.jsonl.gz": "2aa2ecd74738420e0ad4cb09b9a4f615282bdca0859cfc599d562be90cb9f634",
+    "docs/evidence/serve-assistant-message-terminals-20261213/before.txt": "950e6d8a2d3215d65334c0cd8ff0422908c614dfc5d0775e136b4751b573aa96",
+    "docs/evidence/serve-assistant-message-terminals-20261213/clients.json": "2d9fa722e80dc16b4683dae4990957a110fb1d5ca17035c7acd8d2afbcb44607",
+    "docs/evidence/serve-assistant-message-terminals-20261213/device.py": "a31e67418bc76d2ec614657b6a8ea073f3eb687ede991744fbaf7f6ee3ae0f63",
+    "docs/evidence/serve-assistant-message-terminals-20261213/execution.json": "95d1d92aa6560b9883da03013feb312dfc87c8bef50cd3707f7defaf85fca920",
+    "docs/evidence/serve-assistant-message-terminals-20261213/first-execution.json": "ecb896312a489c940a6dd625cde7caf1f2cfb254ef14b939f4c16c7fc5a9ecf4",
+    "docs/evidence/serve-assistant-message-terminals-20261213/first-lease.json": "3957e245d5a7fb111177232ca1193d439c0c654dbfa37ee20be7dd4a3ada0d4e",
+    "docs/evidence/serve-assistant-message-terminals-20261213/first-live.sse.gz": "789e6f42042a2ad409f586924a6c8bcce22a1ca96756152b85c093f91b0a882c",
+    "docs/evidence/serve-assistant-message-terminals-20261213/host.json": "e4d762469639d75840b9e105f0810ec1a8306df85fa52a6209d925184b2c3765",
+    "docs/evidence/serve-assistant-message-terminals-20261213/http.json.gz": "7b5d27147fce20b329387ee25fd246a705e359b40266c2a1efaa91efb958a519",
+    "docs/evidence/serve-assistant-message-terminals-20261213/lease.json": "8bce3ebcc1ec73662fba0fb5708709ba6eeb5270b918b97af1e3fa04dd4b2a02",
+    "docs/evidence/serve-assistant-message-terminals-20261213/qualified-host.json": "4a9e3d014728f1470408f55be7b7d309c880f387f8c3d8a745573815cf3f8ddd",
+    "docs/evidence/serve-assistant-message-terminals-20261213/qualified.txt": "e57fe0400e9d54aa9f35782cad8612fefb899dc3473ca2746bc62f3d7bb2cd36",
+    "docs/evidence/serve-assistant-message-terminals-20261213/read_sdk.mjs": "6451396f22b60e3d6f89178d0409ecdd02aefd1bf13bb17dd76c35e1e07681ac",
+    "docs/evidence/serve-assistant-message-terminals-20261213/read_sdk.py": "786cf9b5c647ad7a539c2aed2710af217487fc8961c3c2c64fab067a435a5b12",
+    "docs/evidence/serve-assistant-message-terminals-20261213/release-inputs.json": "30b555d34c96d2aef0ef170177daaf343a23aba19b759f5c112d16a2e4828f37",
+    "docs/evidence/serve-assistant-message-terminals-20261213/responses.txt": "aa0bb17af742b371daf7923fa795f26b6a4312093d370a90f90b37fed0b96a49",
+    "docs/evidence/serve-assistant-message-terminals-20261213/sdk-inputs.json.gz": "e3651454965e4a18c4ff3a0efe0eb3b9acff0fd6188a628d87c176a0c6b51fa0",
+    "docs/evidence/serve-assistant-message-terminals-20261213/step-before.json": "029527d38cc37fec8aa6c12a53a73da98f1302a1c049f3b3169c5d433ca4674f",
+    "docs/evidence/serve-assistant-message-terminals-20261213/step-before.txt": "005ef7a9b51cde507a8d69eb4e894704d056586ba46f7beed6c32ca98a3b4ecd",
+    "docs/evidence/serve-assistant-message-terminals-20261213/step-errors.jsonl.gz": "65b3e4d02122a7cf4cb119c4dfb0676ade4f5444eeb201e81cc3dab64062421e",
+    "docs/evidence/serve-assistant-message-terminals-20261213/verify.py": "31092f76b22b20867c7fa2427f061d806c2752d5a7b23ed8d18494b531924b7d"
+  }
+}

@@ -59,8 +59,8 @@ class RunStream {
       seen_.insert(step->GetString("id"));
       auto start = *step;
       Set(&start, "status", String("in_progress"));
-      for (const auto* key :
-           {"completed_at", "failed_at", "cancelled_at", "expired_at"})
+      for (const auto* key : {"completed_at", "failed_at", "cancelled_at",
+                              "expired_at", "last_error"})
         Set(&start, key, {});
       if (auto& details = Field(start, "step_details");
           details.GetString("type") == "tool_calls")
@@ -186,19 +186,22 @@ class RunStream {
                          {"type", String("function")},
                          {"function",
                           Object({{"arguments", *event.Find("delta")}})}}));
-    if (type == "response.output_item.done" && step) {
-      if (message && message->GetString("status") != "in_progress" &&
-          !Send("thread.message." + message->GetString("status"), *message))
-        return false;
-      if (step->GetString("status") != "in_progress")
-        return EndStep(*step, include);
-    }
+    if (type == "response.output_item.done" && step)
+      return EndStep(*step, view.messages, include);
     return true;
   }
-  bool EndStep(Json step, bool include) {
-    if (!seen_.contains(step.GetString("id")) ||
+  bool EndStep(Json step, const Json& messages, bool include) {
+    if (step.GetString("status") == "in_progress" ||
+        !seen_.contains(step.GetString("id")) ||
         !finished_.insert(step.GetString("id")).second)
       return true;
+    if (const auto* creation =
+            step.Find("step_details")->Find("message_creation")) {
+      const auto* message = Row(messages, creation->GetString("message_id"));
+      if (!message ||
+          !Send("thread.message." + message->GetString("status"), *message))
+        return false;
+    }
     if (!include) {
       auto& detail = Field(step, "step_details");
       if (detail.Has("tool_calls"))
@@ -336,9 +339,7 @@ void StreamAssistantRun(int fd, ObjectStore& objects, const StateAccess& access,
     if (phase != "queued" && phase != "in_progress" && status != "queued" &&
         status != "in_progress" && status != "cancelling") {
       for (const auto& step : view.steps.array)
-        if (step.GetString("status") != "in_progress" &&
-            !stream.EndStep(step, include))
-          return;
+        if (!stream.EndStep(step, view.messages, include)) return;
       if (!stream.Send("thread.run." + status, view.run)) return;
       http->BeforeTerminal();
       if (detail::WriteAll(fd, "event: done\r\ndata: [DONE]\r\n\r\n",

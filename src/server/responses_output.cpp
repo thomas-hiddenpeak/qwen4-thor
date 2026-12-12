@@ -18,6 +18,39 @@
 #include "responses_json.h"
 
 namespace q4t::server {
+// ResponseErrorCode from the pinned Responses contract. Keep recognized
+// provider codes, including image failures, intact when replaying records.
+std::string_view ResponsesFailureCode(std::string_view code) {
+  constexpr std::string_view known[] = {"server_error",
+                                        "rate_limit_exceeded",
+                                        "invalid_prompt",
+                                        "data_residency_mismatch",
+                                        "bio_policy",
+                                        "misalignment_policy_violation",
+                                        "vector_store_timeout",
+                                        "invalid_image",
+                                        "invalid_image_format",
+                                        "invalid_base64_image",
+                                        "invalid_image_url",
+                                        "image_too_large",
+                                        "image_too_small",
+                                        "image_parse_error",
+                                        "image_content_policy_violation",
+                                        "invalid_image_mode",
+                                        "image_file_too_large",
+                                        "unsupported_image_media_type",
+                                        "empty_image_file",
+                                        "failed_to_download_image",
+                                        "image_file_not_found"};
+  if (std::ranges::find(known, code) != std::end(known)) return code;
+  if (code == "client_rpm_exhausted" || code == "client_tpm_exhausted")
+    return "rate_limit_exceeded";
+  if (code == "context_length_exceeded" ||
+      code == "client_prompt_limit_exceeded")
+    return "invalid_prompt";
+  return "server_error";
+}
+
 namespace {
 using namespace responses_detail;
 constexpr size_t kNoCall = std::numeric_limits<size_t>::max();
@@ -78,41 +111,9 @@ io::Json EventProbabilities(io::Json probabilities) {
   }
   return probabilities;
 }
-// ResponseErrorCode from the pinned Responses contract. Keep recognized
-// provider codes, including image failures, intact when replaying records.
-std::string_view PublicFailureCode(std::string_view code) {
-  constexpr std::string_view known[] = {"server_error",
-                                        "rate_limit_exceeded",
-                                        "invalid_prompt",
-                                        "data_residency_mismatch",
-                                        "bio_policy",
-                                        "misalignment_policy_violation",
-                                        "vector_store_timeout",
-                                        "invalid_image",
-                                        "invalid_image_format",
-                                        "invalid_base64_image",
-                                        "invalid_image_url",
-                                        "image_too_large",
-                                        "image_too_small",
-                                        "image_parse_error",
-                                        "image_content_policy_violation",
-                                        "invalid_image_mode",
-                                        "image_file_too_large",
-                                        "unsupported_image_media_type",
-                                        "empty_image_file",
-                                        "failed_to_download_image",
-                                        "image_file_not_found"};
-  if (std::ranges::find(known, code) != std::end(known)) return code;
-  if (code == "client_rpm_exhausted" || code == "client_tpm_exhausted")
-    return "rate_limit_exceeded";
-  if (code == "context_length_exceeded" ||
-      code == "client_prompt_limit_exceeded")
-    return "invalid_prompt";
-  return "server_error";
-}
 void ProjectFailure(io::Json& error) {
   const auto code = error.GetString("code");
-  const auto public_code = PublicFailureCode(code);
+  const auto public_code = ResponsesFailureCode(code);
   if (public_code == code) return;
   const auto* type = error.Find("type");
   if (!code.empty() && (!type || type->IsNull()))

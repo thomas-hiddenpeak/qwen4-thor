@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 的部分消息已能正确区分执行失败、客户端取消、内容过滤与预算用尽，按消息、步骤、Run 的顺序结束 SSE。12 项 Thor 定向合同通过，包含失败步骤的 7 种错误及别名。实机在首个可见增量后取消，同一模型随后回答 42。六版官方 SDK 都收到一次消息结束回调。源码修复与两项输入变更已冻结为下一次综合发行，设备使用 rev772。 [原始业务与 SDK 边界](evidence/serve-assistant-message-terminals-20261213/README.md)
+
 两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 已核对 rev772 两个角色的输入修复补丁，后续并入综合发行。 [事务与发行输入](evidence/serve-run-message-atomicity-20261213/README.md)
 
 Assistants 已修复两项输入写入错误。源码在保存 Assistant 时精确拒绝越界的采样默认值，创建空线程时区分无请求体与 JSON `null`。10 项 Thor 定向合同通过，两个 Run 入口 34 例、工具回填及两版 SDK 均已核对。rev772 仍是已登记版本，这两项源码修复排入下一次阶段发行。 [直接证据](evidence/serve-run-sampling-contract-20261213/README.md)

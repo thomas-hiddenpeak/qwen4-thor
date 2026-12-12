@@ -240,9 +240,14 @@ ObjectReply HandleAssistantThreads(ObjectStore& objects,
   auto& thread = Field(write.data, "thread");
   auto& messages = Field(write.data, "messages");
   const BinaryAccess binary{access.scope, access.deadline, access.cancelled};
-  if (listing)
-    return ListMessages(messages,
-                        split == target.npos ? "" : target.substr(split + 1));
+  if (listing) {
+    auto page = ListMessages(
+        messages, split == target.npos ? "" : target.substr(split + 1));
+    if (!page.ok()) return page;
+    auto restored = RestoreMessageTerminals(objects, access, write.data,
+                                            Field(page.value, "data").array);
+    return restored.ok() ? std::move(page) : std::move(restored);
+  }
   Json response;
   Attachments files;
   const bool thread_route = creating || route.kind == Kind::kThread;
@@ -278,11 +283,14 @@ ObjectReply HandleAssistantThreads(ObjectStore& objects,
     if (it == messages.array.end())
       return Error(404, "message_not_found",
                    "Message not found in this thread");
-    if (method == "GET") return Success(*it);
     if (method == "DELETE") {
       response = Deleted(it->GetString("id"), "thread.message.deleted");
       messages.array.erase(it);
     } else {
+      auto restored =
+          RestoreMessageTerminals(objects, access, write.data, {&*it, 1});
+      if (!restored.ok()) return restored;
+      if (method == "GET") return Success(*it);
       if (const auto* metadata = input.Find("metadata"))
         Set(&*it, "metadata", *metadata);
       response = *it;
