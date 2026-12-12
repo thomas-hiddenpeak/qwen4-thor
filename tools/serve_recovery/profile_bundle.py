@@ -19,8 +19,7 @@ def compatible(base, assets, registry):
 
 
 def verify_record(path, registry, name, base, *, ingress_sha256, require_live=True):
-    value = profile_record.read(path)
-    digest = engine.sha(path)
+    value, digest = profile_record.read_with_digest(path)
     profile_evidence.validate(value, registry, name, digest)
     live = value['business'].get('live')
     if live is not None or (require_live and base.get('live_workers') is not None):

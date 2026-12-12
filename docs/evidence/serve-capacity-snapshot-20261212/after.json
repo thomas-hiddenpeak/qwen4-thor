@@ -1,0 +1,33 @@
+{
+  "modules": {
+    "tools.serve_recovery.profile_record": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools.serve_recovery.profile_bundle": "2b1bc8cc77f596d0927068e4568f3dcfe2e0dc34ee3a4b4c956d54063d8f9cc0",
+    "tools.serve_recovery.profile_manager": "b4f1e7f47b48723003dc1ef41877aaf27f113670bdf9afdca0e0aa47e1a00cef"
+  },
+  "current_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+  "current_files": {
+    "primary": "bd4855679c2de6eab82cf10e56c96899fde63defd0daa3d7ba522284755be95d",
+    "light": "ca7028b5c37c946356a8224206fe18d814fbd0655a36c3983f85f1e7e9a3e5f2"
+  },
+  "historical_manifest": "1fbaf0cb3cf106cc6b165810559697f9085d463499ead41e2af445b5fbfb12b8",
+  "historical_files": {
+    "primary": "21273f6370d5264403fdae3f3375133748a8027cc189cc1c30ab17198e6a12b8",
+    "light": "3b07ae60d3dca92494e5629df45046e6028e102bd2eae7a31a8139aca16cd8dd"
+  },
+  "historical_plan": "a708ca40c19e3ccf5d2dc59c2cd796463b0d6cc4b405a499fbd2551bf4d904d9",
+  "opens": {
+    "package": {
+      "primary": 1,
+      "light": 1
+    },
+    "migration": {
+      "primary": 1,
+      "light": 1
+    },
+    "managed_source": {
+      "registry": 1,
+      "primary": 1,
+      "light": 1
+    }
+  }
+}

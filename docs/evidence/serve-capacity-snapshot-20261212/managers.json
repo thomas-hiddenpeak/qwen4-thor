@@ -1,0 +1,11 @@
+{
+  "native_manager": "966e4167fa25b13796462ee912e95f90ef7672dcab6086f7568527dac946d890",
+  "final_manager": "b5b05e00b1c6c59acaa2da8b5320df1bcbd1333692a17402becd1e7137ef96e8",
+  "files": 294,
+  "changed": [
+    "source/tools/serve_recovery/profile_record.py"
+  ],
+  "prefix_sha256": "a0b1239e22a63315e9127e189f527c9413486e9a1008e1bf783ebe42e58e6d18",
+  "native_record": "790a9e42f7fc1ce9904287e0a8e07c4b166b400c8d805667956cb9fa091f092d",
+  "final_record": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b"
+}

@@ -29245,7 +29245,7 @@
       ],
       "active_manager_changed": false
     },
-    "bounded_next": {
+    "capacity_evidence_read": {
       "scope": "Bind parsing and raw file digest to the same bounded capacity-evidence read in production verification and registration",
       "level": "L2 targeted stopped management and file integrity",
       "depends_on": [
@@ -29263,7 +29263,54 @@
         0.5
       ],
       "blocks_normal_development": false,
-      "device_issuance": "next integrated release with actual deployment demand"
+      "device_issuance": "next integrated release with actual deployment demand",
+      "state": "source_and_thor_validated",
+      "record": "evidence/serve-capacity-snapshot-20261212/after.json",
+      "device": "evidence/serve-capacity-snapshot-20261212/thor.json",
+      "file_opens": [
+        14,
+        7
+      ],
+      "active_manager_changed": false
+    },
+    "bounded_next": {
+      "scope": "Responses audio output request selection, genuine audio and transcript delivery through the existing speech backend",
+      "levels": [
+        "L1 request and client contract",
+        "L2 real media, stream termination, replay and cancellation"
+      ],
+      "depends_on": [
+        "pinned Responses create and event schemas",
+        "local speech synthesis backend",
+        "actual original audio and transcript for event qualification"
+      ],
+      "preflight": {
+        "python": [
+          "2.8.1",
+          "2.33.0",
+          "3.42.1",
+          "3.55.1"
+        ],
+        "node": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "absent_named_create_fields": [
+          "audio",
+          "modalities",
+          "output_modalities"
+        ],
+        "present_named_create_fields": [
+          "model",
+          "stream"
+        ]
+      },
+      "estimated_contract_days": 0.5,
+      "estimated_implementation_and_device_days_if_backend_reusable": [
+        1,
+        2
+      ],
+      "blocks_normal_development": false
     }
   }
 }
