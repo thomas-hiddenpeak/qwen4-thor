@@ -29191,28 +29191,6 @@
       "managed_record": "evidence/serve-chat-uploads-release-20261212/managed.json",
       "final_package_correction": "evidence/serve-chat-uploads-release-20261212/schema-correction.json"
     },
-    "bounded_next": {
-      "scope": "Integrate identical capacity-history proof reuse inside one read-only stopped maintenance inquiry",
-      "level": "L2 targeted stopped-management acceptance",
-      "evidence": "evidence/serve-registration-history-cpu-20261212/result.json",
-      "depends_on": [
-        "verified prototype",
-        "retained registrations",
-        "matching manager source"
-      ],
-      "required_checks": [
-        "fresh file and program bindings",
-        "changed evidence rejected",
-        "fresh independent transaction",
-        "native status equivalent"
-      ],
-      "estimated_engineer_days": [
-        0.5,
-        1
-      ],
-      "blocks_normal_development": false,
-      "device_issuance": "next integrated release with actual deployment demand"
-    },
     "registration_history_prototype": {
       "scope": "Prototype reuse of the pure historical validation for identical bytes within one read-only registration check; verify changed evidence, program and configuration",
       "level": "L1 isolated CPU prototype and counterexamples",
@@ -29236,6 +29214,56 @@
       ],
       "negative_cases_per_mode": 4,
       "active_manager_changed": false
+    },
+    "stopped_maintenance_history": {
+      "scope": "Integrate identical capacity-history proof reuse inside one read-only stopped maintenance inquiry",
+      "level": "L2 targeted stopped-management acceptance",
+      "evidence": "evidence/serve-registration-history-cpu-20261212/result.json",
+      "depends_on": [
+        "verified prototype",
+        "retained registrations",
+        "matching manager source"
+      ],
+      "required_checks": [
+        "fresh file and program bindings",
+        "changed evidence rejected",
+        "fresh independent transaction",
+        "native status equivalent"
+      ],
+      "estimated_engineer_days": [
+        0.5,
+        1
+      ],
+      "blocks_normal_development": false,
+      "device_issuance": "next integrated release with actual deployment demand",
+      "state": "source_and_thor_validated",
+      "record": "evidence/serve-maintenance-status-20261212/comparison.json",
+      "unchanged_state_files": 165,
+      "native_query_seconds": [
+        571.036,
+        165.194
+      ],
+      "active_manager_changed": false
+    },
+    "bounded_next": {
+      "scope": "Bind parsing and raw file digest to the same bounded capacity-evidence read in production verification and registration",
+      "level": "L2 targeted stopped management and file integrity",
+      "depends_on": [
+        "retained signed capacities",
+        "sealed service manager source"
+      ],
+      "required_checks": [
+        "identical raw bytes and parsed record",
+        "historical and current capacities",
+        "changed file rejected",
+        "native sealed package verification"
+      ],
+      "estimated_engineer_days": [
+        0.25,
+        0.5
+      ],
+      "blocks_normal_development": false,
+      "device_issuance": "next integrated release with actual deployment demand"
     }
   }
 }

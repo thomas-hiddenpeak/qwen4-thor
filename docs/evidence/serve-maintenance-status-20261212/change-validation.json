@@ -1,0 +1,36 @@
+{
+  "level": 2,
+  "scope": "Read-only stopped maintenance inquiry, fresh independent registration and archive transactions, actual retained histories and native CLI equality.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-maintenance-status-20261212/thor.json"
+  },
+  "verify": "docs/evidence/serve-maintenance-status-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/maintenance.py": "45c405500f02f4871719b0b39c32c276343623b6aa78d16d74def7d326c06138",
+    "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
+    "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+    "tools/serve_recovery/profile_bundle.py": "a4d7f8c62177777b15dc83df8ba4cd06fb483fbc73d5c41dd17b712d35eaf0b3",
+    "tools/serve_recovery/profile_record.py": "9ddeab350ec4805b0f26f4768dc98aa7dfdfdd3ad62cdd1e187d2e8fc5f3e9b5",
+    "tools/serve_recovery/version_contract.py": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f",
+    "tools/serve_recovery/version_archive.py": "c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e",
+    "tools/serve_recovery/version_registration.py": "9b29eb531772bb43c4c4efd402880be4f52a5973216a861684a028a5e5c0b745",
+    "tools/serve_recovery/build_tools.py": "01719007624aadaa2837f71854e6dc1f9de912a80a8036d79629f5e9ed1c22cc",
+    "tools/serve_recovery/test_maintenance.py": "f3fcd77e8220a178957f10c3d51ef56c81985203b15cc6788e178bf2c14a362d",
+    "tools/serve_recovery/test_version_registration.py": "b022b470cf1ea0c6836046fbe9b98e5745b37438f1064f3b7d8080119f99952b",
+    "src/service/service_cli.cpp": "8050277163189b926b27b9b4ca88282c65ce7593fc26309c8e415febd01c987e",
+    "docs/evidence/serve-chat-uploads-release-20261212/issued.json": "b4b47997fd0e15212c6dd88425670e77f7ec63b9b6b12ccf588a8f3d9aa31c48",
+    "docs/evidence/serve-registration-history-cpu-20261212/measure.py": "4b2f748b73814cb22536c4b08d02f223dd6c89d995e6888bda013cffc65d5716",
+    "docs/evidence/serve-registration-history-cpu-20261212/inputs.json": "701cbfc105fc3080031a883100e7e3b07aed37556a0d976ed616e6ce6be2540e",
+    "docs/evidence/serve-registration-history-cpu-20261212/result.json": "7a24d2eddf07dbcba83ec0a33b19bca7110fa5ddccdbf4da219f999f2a66cdc9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-maintenance-status-20261212/verify.py": "0a67a9a30cbcdb983b1dc9b0aaf508e8e79b7467086721b74f4105057b154aa4",
+    "docs/evidence/serve-maintenance-status-20261212/capture.py": "f2449028a1b1e6950f9b302893cee31875e805c9fe29680375bd895117a2ca91",
+    "docs/evidence/serve-maintenance-status-20261212/exercise.py": "34df6ed03e535a4fbd594c6baeb8e1c59f74bf4b7fd6e0cd235cb8dc1ccfbf5a",
+    "docs/evidence/serve-maintenance-status-20261212/baseline.json": "0ef36af9cabecd34332ced23bf0f1b91043c0de19a6c9fbd8f30156946058c89",
+    "docs/evidence/serve-maintenance-status-20261212/thor.json": "dc91b058e4c8922a095cfa6ee41785da5480eb3ae7a499df5fa4f2811eaff64f",
+    "docs/evidence/serve-maintenance-status-20261212/comparison.json": "0c85a008756582402385dfbc908ec0529e4596d5296b09cae3ce055672534577",
+    "docs/evidence/serve-maintenance-status-20261212/history.json": "6d9b88a30520b48ad31fdfbdea6d8674db70bcef44e89ba21db3bd12a240975e"
+  }
+}

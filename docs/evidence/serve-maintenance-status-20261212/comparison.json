@@ -1,0 +1,48 @@
+{
+  "status": {
+    "format": "q4t-service-maintenance-v1",
+    "desired": "STOPPED",
+    "model_actions": false,
+    "deleted_files": 0,
+    "publication_revision": 764,
+    "manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+    "pools": {
+      "intents": {
+        "capacity": 128,
+        "used": 128,
+        "protected": 16,
+        "candidates": 112
+      },
+      "generations": {
+        "capacity": 32,
+        "used": 32,
+        "protected": 17,
+        "candidates": 15
+      },
+      "versions": {
+        "capacity": 18,
+        "used": 18,
+        "protected": 17,
+        "candidates": 1
+      }
+    }
+  },
+  "common_python_modules": 170,
+  "only_in_snapshot": [
+    "source/tools/serve_recovery/build_tools.py"
+  ],
+  "changed": {
+    "source/tools/serve_recovery/maintenance.py": [
+      "7c8ba8dd41113cef2a5a734ee1c4822d3fb5a3113c2bdb894dd42136d0848480",
+      "45c405500f02f4871719b0b39c32c276343623b6aa78d16d74def7d326c06138"
+    ],
+    "source/tools/serve_recovery/profile_evidence.py": [
+      "f7761c28931be7b50abeb379a357201b744a2a8369aec9894abab6ead5349a16",
+      "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998"
+    ]
+  },
+  "managers": [
+    "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+    "a7e20f3936767d400737713a5bc8976ff4dd709d2b3b500ffd24b7cd66ea49c6"
+  ]
+}
