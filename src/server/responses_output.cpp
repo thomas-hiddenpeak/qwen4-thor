@@ -403,7 +403,7 @@ Status ResponsesOutput::Cancel() {
       const auto type = Items().array[i].GetString("type");
       if (type == "file_search_call" || type == "mcp_call" ||
           type == "code_interpreter_call" || type == "web_search_call" ||
-          type == "shell_call")
+          type == "shell_call" || type == "shell_call_output")
         Set(&Items().array[i], "status", String("incomplete"));
       else if (type == "mcp_list_tools")
         Set(&Items().array[i], "error", String("MCP listing cancelled"));
@@ -1011,6 +1011,7 @@ Status ResponsesOutput::Finish(bool incomplete, size_t completed_calls,
     for (size_t i = 0; i < Items().array.size(); ++i)
       if ((Items().array[i].GetString("type") == "file_search_call" ||
            Items().array[i].GetString("type") == "tool_search_call" ||
+           Items().array[i].GetString("type") == "shell_call_output" ||
            Items().array[i].GetString("type") == "code_interpreter_call" ||
            Items().array[i].GetString("type") == "web_search_call" ||
            Items().array[i].GetString("type") == "mcp_call" ||
@@ -1026,6 +1027,7 @@ Status ResponsesOutput::Finish(bool incomplete, size_t completed_calls,
         incomplete &&
         (Items().array[i].GetString("type") == "file_search_call" ||
          Items().array[i].GetString("type") == "tool_search_call" ||
+         Items().array[i].GetString("type") == "shell_call_output" ||
          Items().array[i].GetString("type") == "code_interpreter_call" ||
          Items().array[i].GetString("type") == "web_search_call" ||
          Items().array[i].GetString("type") == "mcp_call" ||

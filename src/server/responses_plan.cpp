@@ -643,6 +643,11 @@ Status GenerationOptions(const ResponsesEnvelope& envelope, Json* value,
     std::unordered_set<std::string> disabled{
         std::string(kResponsesToolSearchModelName), kResponsesProgramModelName,
         kPythonToolName};
+    for (const auto& tool : active.array) {
+      const auto* env = tool.Find("environment");
+      if (tool.GetString("type") == "shell" && (!env || env->GetString("type") != "local"))
+        disabled.insert(kShellToolName);
+    }
     if (envelope.session_automations)
       disabled.insert(automation_detail::kToolName);
     if (envelope.session_skill_reader)

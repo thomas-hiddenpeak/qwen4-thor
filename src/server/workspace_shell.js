@@ -51,6 +51,26 @@ globalThis.q4tNextTimer = () => {
   return next === Infinity ? -1 : Math.min(8, Math.ceil(next));
 };
 
+// The upstream command facade creates and revokes its own child signal.
+// Only the abort event is needed in this offline worker.
+globalThis.AbortController = class {
+  #listeners = new Set();
+  constructor() {
+    this.signal = {
+      aborted: false, reason: undefined,
+      addEventListener: (type, fn) => { if (type === 'abort') this.#listeners.add(fn); },
+      removeEventListener: (_, fn) => this.#listeners.delete(fn),
+    };
+  }
+  abort(reason = new Error('Command aborted')) {
+    if (this.signal.aborted) return;
+    this.signal.aborted = true;
+    this.signal.reason = reason;
+    for (const notify of this.#listeners) notify();
+    this.#listeners.clear();
+  }
+};
+
 function workspaceView(fs) {
   // The interpreter receives only these operations. Snapshot initialization
   // and final inspection use the private backing filesystem.
@@ -104,20 +124,89 @@ async function evaluateShell(request) {
                       maxLiveBytes: 32 << 20, maxOutputSize: 1 << 20},
   });
   let remaining = request.output_characters;
-  function take(text) {
-    let end = 0;
-    for (const scalar of text) {
-      if (!remaining) break;
-      end += scalar.length;
-      --remaining;
+  let timedOut = false;
+  let earlyFrames = 0;
+  for (const [index, command] of request.commands.entries()) {
+    let allowance = request.per_command ?? remaining;
+    const sent = {stdout: '', stderr: ''};
+    const observed = {stdout: '', stderr: ''};
+    const deferred = {stdout: false, stderr: false};
+    const take = text => {
+      let end = 0;
+      for (const scalar of text) {
+        if (!allowance) break;
+        if (!remaining) throw new RangeError('Shell action output capacity');
+        end += scalar.length;
+        --allowance;
+        --remaining;
+      }
+      return text.slice(0, end);
+    };
+    function emit(out, err) {
+      const stdout = take(out);
+      const stderr = take(err);
+      if (!stdout && !stderr) return;
+      sent.stdout += stdout;
+      sent.stderr += stderr;
+      if (request.stream)
+        q4tCommand(JSON.stringify({index, stdout, stderr}));
     }
-    return text.slice(0, end);
+    // The upstream final decoder may reinterpret a Latin-1 shaped stream.
+    // Publish invariant ASCII prefixes immediately. Hold ambiguous tails
+    // until its decoder supplies the canonical string.
+    function prefix(key, text) {
+      observed[key] += text;
+      if (deferred[key]) return '';
+      const pos = text.search(/[^\x00-\x7f]/);
+      if (pos < 0) return text;
+      deferred[key] = true;
+      return text.slice(0, pos);
+    }
+    const until = request.timeout_ms == null ? Infinity : q4tNow() + request.timeout_ms;
+    const listeners = new Set();
+    const signal = {
+      get aborted() { return q4tNow() >= until; },
+      addEventListener(_, fn) { listeners.add(fn); },
+      removeEventListener(_, fn) { listeners.delete(fn); },
+    };
+    const timer = Number.isFinite(until)
+      ? setTimeout(() => { for (const fn of listeners) fn(); }, request.timeout_ms)
+      : 0;
+    let result;
+    try {
+      result = await shell.exec(command, {
+        signal: timer ? signal : undefined,
+        q4tTopOutput: request.stream || timer ? (out, err) => {
+          const stdout = prefix('stdout', out);
+          const stderr = prefix('stderr', err);
+          if (request.stream && earlyFrames < 384 && (stdout || stderr)) {
+            emit(stdout, stderr);
+            ++earlyFrames;
+          }
+        } : undefined,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    const expired = signal.aborted;
+    timedOut ||= expired;
+    const tail = key => {
+      let text = result[key];
+      // On abort upstream can omit already executed statements. Recover
+      // only output actually observed at its outer statement boundary.
+      if (expired && (!text.startsWith(sent[key]) || !text))
+        text = observed[key];
+      if (!text.startsWith(sent[key]))
+        throw new Error('Shell final text differs from emitted output');
+      return text.slice(sent[key].length);
+    };
+    emit(tail('stdout'), tail('stderr'));
+    const outcome = expired ? {type: 'timeout'} : {type: 'exit', exit_code: result.exitCode};
+    q4tCommand(JSON.stringify({stdout: sent.stdout, stderr: sent.stderr, outcome}));
   }
-  for (const command of request.commands) {
-    const {stdout, stderr, exitCode} = await shell.exec(command);
-    q4tCommand(JSON.stringify({stdout: take(stdout), stderr: take(stderr),
-                                outcome: {type: 'exit', exit_code: exitCode}}));
-  }
+  // Limits on individual commands yield a tool outcome. An action with a
+  // timeout never publishes a partially modified workspace.
+  if (timedOut) return {files: []};
   const files = [];
   let count = 0;
   let total = 0;

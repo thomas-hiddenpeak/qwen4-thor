@@ -976,7 +976,7 @@ Status ResponsesExecution::Append(const ResponseDelta& delta,
   bool handled = false;
   auto status = AppendAgent(delta, &handled, wire);
   if (!status || handled) return status;
-  status = AppendPython(delta, &handled, wire);
+  status = AppendWorkspaceCall(delta, &handled, wire);
   if (!status || handled) return status;
   status = AppendWebSearch(delta, &handled, wire);
   if (!status || handled) return status;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "q4t/server/file_document.h"
 #include "q4t/server/responses_state.h"
 
@@ -33,7 +35,10 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
 ObjectReply ExecuteContainerShell(
     ObjectStore& objects, const StateAccess& access, std::string_view container,
     const io::Json& commands, size_t output_characters,
-    const std::function<bool(const io::Json&)>& progress = {});
+    const std::function<bool(const io::Json&)>& progress = {},
+    const std::function<bool(size_t, const io::Json&)>& delta = {},
+    std::optional<size_t> per_command = {},
+    std::optional<size_t> timeout_ms = {});
 std::string AssistantOutputFileId(const std::string& message,
                                   const std::string& container_file);
 ObjectReply ExportAssistantOutputFile(ObjectStore& objects,

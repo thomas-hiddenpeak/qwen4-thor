@@ -1,0 +1,16 @@
+{
+  "prior": "docs/evidence/serve-responses-audio-20261212/coverage.json",
+  "prior_sha256": "a1f8f137594aac0647820b4ce0e2b7b23d127c7fe86f22548b3c892130cc1feb",
+  "declared": 59,
+  "observed": 55,
+  "added": [
+    "response.shell_call_output_content.delta",
+    "response.shell_call_output_content.done"
+  ],
+  "unobserved": [
+    "response.image_generation_call.completed",
+    "response.image_generation_call.generating",
+    "response.image_generation_call.in_progress",
+    "response.image_generation_call.partial_image"
+  ]
+}

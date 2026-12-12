@@ -10,6 +10,7 @@
 #include <fstream>
 #include <thread>
 
+#include "q4t/server/containers.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/lifetime.h"
@@ -108,6 +109,95 @@ ObjectReply Read(ObjectStore& objects, std::string method, std::string target,
   if (!result.ok()) return result;
   ResponsesReplay local;
   return ReadResponsesState(objects, plan, access, replay ? replay : &local);
+}
+
+Q4T_TEST(responses_hosted_shell_streams_real_commands_and_resumes) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  auto request = Parse(R"({"input":"inspect data","store":true,"stream":true,
+      "stream_options":{"include_obfuscation":false},
+      "tools":[{"type":"shell"}],"tool_choice":{"type":"shell"}})");
+  ResponsesExecution run(objects);
+  auto prepared = run.Prepare(request, config, Access(), 42);
+  if (!prepared.ok()) {
+    // Minimal installs deliberately have no optional interpreter. The Thor
+    // fixture executes this test a second time beside the verified asset.
+    const auto asset = fs::read_symlink("/proc/self/exe").parent_path() /
+                       "hosted-shell/shell.js";
+    Q4T_CHECK(!fs::exists(asset) && prepared.http_status == 503 &&
+              prepared.value.GetString("param") == "tools[0].environment");
+    return true;
+  }
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kTool;
+  delta.call = {0, "call_check", kShellToolName, R"json({
+    "commands":["printf abc; printf SECRET > data; v=$(printf HIDDEN); sleep 0.32; printf xyz; exit 7",
+                "cat data | wc -c; printf ok >&2","printf '上海🚀abcd'"],
+    "max_output_length":5})json"};
+  Q4T_CHECK(run.Append(delta, "null", &wire) && run.PendingShell());
+  std::string frames;
+  Clock::time_point first, last;
+  Q4T_CHECK(Ok(run.RunShell(1, [&](const std::string& part) {
+    frames += part;
+    if (part.find(R"("stdout":"abc")") != part.npos) first = Clock::now();
+    if (part.find("response.shell_call_output_content.done") != part.npos &&
+        last == Clock::time_point{})
+      last = Clock::now();
+    return true;
+  })));
+  Q4T_CHECK(first != Clock::time_point{} && last - first >= 200ms);
+  Q4T_CHECK(!run.PendingShell());
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(20, config, {}, &next)));
+  Q4T_CHECK(Finish(&run, &wire));
+  auto response = Read(objects, "GET", "/v1/responses/" + run.Id());
+  Q4T_CHECK(Ok(response));
+  const auto& items = response.value.GetArray("output")->array;
+  Q4T_CHECK(items.size() == 3 && items[0].GetString("type") == "shell_call" &&
+            items[1].GetString("type") == "shell_call_output" &&
+            items[0].GetString("call_id") == items[1].GetString("call_id") &&
+            items[0].Find("environment")->GetString("type") ==
+                "container_reference" &&
+            items[0].GetString("status") == "completed" &&
+            items[1].GetString("status") == "completed" &&
+            items[1].GetInt("max_output_length") == 5);
+  const auto& rows = items[1].GetArray("output")->array;
+  Q4T_CHECK(rows.size() == 3 && rows[0].GetString("stdout") == "abcxy" &&
+            rows[0].Find("outcome")->GetInt("exit_code") == 7 &&
+            rows[1].GetString("stdout") == "6\n" &&
+            rows[1].GetString("stderr") == "ok" &&
+            rows[2].GetString("stdout") == "上海🚀ab");
+  const auto container =
+      items[0].Find("environment")->GetString("container_id");
+  auto commands =
+      Parse(R"(["printf partial; printf dirty > temp; sleep 1; printf late",
+                           "printf 'next command'"])");
+  auto partial = ExecuteContainerShell(
+      objects, Access(), container, commands, 300, {},
+      [](size_t, const Json&) { return true; }, 12, 90);
+  Q4T_CHECK(Ok(partial));
+  const auto& timed = partial.value.GetArray("output")->array;
+  Q4T_CHECK(timed.size() == 2 && timed[0].GetString("stdout") == "partial" &&
+            timed[0].Find("outcome")->GetString("type") == "timeout" &&
+            timed[1].GetString("stdout") == "next command" &&
+            timed[1].Find("outcome")->GetInt("exit_code", -1) == 0);
+  auto persisted =
+      ExecuteContainerShell(objects, Access(), container,
+                            Parse(R"(["cat data; test ! -e temp"])"), 100);
+  Q4T_CHECK(Ok(persisted));
+  const auto& stored = persisted.value.GetArray("output")->array.front();
+  Q4T_CHECK(stored.GetString("stdout") == "SECRET" &&
+            stored.Find("outcome")->GetInt("exit_code", -1) == 0);
+  auto foreign = Access();
+  foreign.scope = "client:other";
+  Q4T_CHECK(ExecuteContainerShell(objects, foreign, container, commands, 50)
+                .http_status == 404);
+  return true;
 }
 
 Q4T_TEST(responses_interpreter_outputs_follow_each_readers_include) {

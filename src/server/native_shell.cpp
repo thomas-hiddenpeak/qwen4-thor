@@ -126,6 +126,11 @@ bool Run(JSContext* ctx, JSValue root, Clock::time_point deadline) {
 }
 }  // namespace
 
+bool HostedShellAvailable() {
+  std::string bytes;
+  return ReadRuntime(&bytes);
+}
+
 bool RunIsolatedShell(std::string_view request, std::string* result) {
   std::string library;
   if (!ReadRuntime(&library) || setenv("TZ", "UTC0", 1) != 0) return false;

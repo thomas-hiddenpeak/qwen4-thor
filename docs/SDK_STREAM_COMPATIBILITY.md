@@ -203,6 +203,8 @@ python3 -m tools.serve_audit.response_event_matrix
 
 ## 工具事件与跨版本历史回放
 
+直接调用离线托管 shell 时，四个 Python 版本用下文的 `CompatibleStreamEvent`，两个 Node 版本用官方读取器。已验证它们按原响应 ID 得到相同的 stdout/stderr 增量、结束载荷和 call_id。 [实测回包与客户端](evidence/serve-hosted-shell-output-20261212/README.md)
+
 在 TypeScript 客户端中可从 `tools/serve_responses/stream_client.mjs` 导入 `CompatibleResponseStreamEvent`，将官方的 `ResponseStreamEvent` 作为类型参数。它为旧版官方 SDK 补齐压缩进度和本地命令事件，保留新版的原生类型。Node 6.34 原声明会在分派 `response.compaction.compacting` 时报 TS2678。6.34.0 与 7.47.0 的新消费者分别从同一条 Thor 原始 SSE 读完 111 帧，均读到序号 3 的压缩项及同一终态。当前已实测的 49 个事件标签也通过了两版的编译期覆盖检查。 [可编译示例](evidence/serve-node-compaction-type-20261212/consumer.mts) · [编译与回放结果](evidence/serve-node-compaction-type-20261212/node.json)
 
 rev762 的原生 TLS 入口已读回两条历史工具流。按原序号续读分别得到 9 帧和 33 帧，与完整流的后缀逐帧一致。MCP 拒绝记录保留原调用 ID 和 `mcp_approval_denied` 错误，另一租户读取两条记录均返回 404。原始 HTTP 回包现覆盖 49/59 种事件，剩余 10 种为音频与转录 4 种、图像生成 4 种和托管 shell 输出内容 2 种。 [当前逐事件矩阵](evidence/serve-stored-tool-wire-20261212/matrix.csv) · [设备回执](evidence/serve-stored-tool-wire-20261212/device.json)

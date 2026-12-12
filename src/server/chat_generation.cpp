@@ -5171,6 +5171,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           result = responses->RunFileSearches(
               response_parser.CompletedToolCalls(), callbacks, &query_usage,
               &answer, publish);
+        if (result.ok() && responses->PendingShell())
+          result = responses->RunShell(response_parser.CompletedToolCalls(),
+                                       publish);
         if (result.ok() && responses->PendingPython())
           result = responses->RunPython(response_parser.CompletedToolCalls(),
                                         publish);

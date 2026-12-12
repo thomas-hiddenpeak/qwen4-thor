@@ -856,6 +856,7 @@ set(protocol_inputs
   src/server/container_execution.cpp
   src/server/responses_python.cpp
   src/server/responses_python_execution.cpp
+  src/server/responses_shell_execution.cpp
   src/server/container_skills.cpp
   src/server/assistant_threads.cpp
   src/server/assistant_run_settings.cpp

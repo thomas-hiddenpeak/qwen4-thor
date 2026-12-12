@@ -177,7 +177,7 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
   const auto limit = envelope_.options.GetInt("max_output_tokens");
   if (!begun_ || plan_.finished || commit_unknown_ || PendingFileSearch() ||
       PendingSessionTools() || PendingToolSearch() || PendingPrograms() ||
-      PendingMcp() || PendingWebSearch() || PendingPython() ||
+      PendingMcp() || PendingWebSearch() || PendingPython() || PendingShell() ||
       output_used < 0 || output_used >= limit)
     return Error(500, "response_state_invalid", "Invalid tool continuation");
   auto envelope = envelope_;
@@ -232,7 +232,8 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
                                 "max_tool_calls", INT64_MAX));
   if (choice.IsString() && choice.str == "required") choice = String("auto");
   if (IsWebSearchType(choice.GetString("type")) ||
-      choice.GetString("type") == "code_interpreter")
+      choice.GetString("type") == "code_interpreter" ||
+      (choice.GetString("type") == "shell" && !shell_environment_.IsNull()))
     choice = Object({{"type", String("allowed_tools")}, {"mode", String("auto")},
                       {"tools", Array({choice})}});
   if (choice.GetString("type") == "file_search")
@@ -268,7 +269,7 @@ ObjectReply ResponsesExecution::ContinueAsyncTools(
   const auto limit = envelope_.options.GetInt("max_output_tokens");
   if (!begun_ || plan_.finished || commit_unknown_ || PendingFileSearch() ||
       PendingSessionTools() || PendingToolSearch() || PendingPrograms() ||
-      PendingWebSearch() || PendingPython() || output_used < 0 ||
+      PendingWebSearch() || PendingPython() || PendingShell() || output_used < 0 ||
       output_used >= limit)
     return Error(500, "response_state_invalid", "Invalid async continuation");
   if (async_continued_) return {};
