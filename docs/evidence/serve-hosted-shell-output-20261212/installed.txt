@@ -1,0 +1,10 @@
+[PASS] responses_api_cancel_route_and_owner_boundary
+[PASS] responses_hosted_shell_streams_real_commands_and_resumes
+[PASS] responses_interpreter_outputs_follow_each_readers_include
+[PASS] chat_capabilities_native_file_search_conditions_and_output_types
+[PASS] responses_tokens_hosted_shell_renders_without_opening_a_workspace
+[PASS] responses_tokens_hosted_shell_rejects_invalid_fields_at_source
+[PASS] responses_tokens_hosted_shell_file_and_skill_count_limits
+[PASS] responses_tokens_hosted_shell_added_in_history_is_counted_in_place
+[PASS] responses_local_shell_environment_selection_and_skill_metadata
+9 tests, 9 passed, 0 failed, 0 skipped

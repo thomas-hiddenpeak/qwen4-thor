@@ -100,6 +100,30 @@ async function build(work, pending) {
       loader: 'ts', resolveDir: path.dirname(input.path),
     }));
     if (values.workspace) {
+      // Only the outer exec receives the observer. Piped, redirected and
+      // substituted intermediate streams must stay private to their command.
+      const observer = (source, before, after) => {
+        if (source.split(before).length !== 2)
+          throw new Error('Upstream shell output boundary changed');
+        return source.replace(before, after);
+      };
+      context.onLoad({filter: /[/\\]Bash\.ts$/}, input => {
+        let source = fs.readFileSync(input.path, 'utf8');
+        source = observer(source, 'export interface ExecOptions {',
+          'export interface ExecOptions {\n  q4tTopOutput?: (out: string, err: string) => void;');
+        source = observer(source, 'await interpreter.executeScript(ast);',
+          'await interpreter.executeScript(ast, execDepth === 0 ? effectiveOptions.q4tTopOutput : undefined);');
+        return {contents: source, loader: 'ts', resolveDir: path.dirname(input.path)};
+      });
+      context.onLoad({filter: /[/\\]interpreter[/\\]interpreter\.ts$/}, input => {
+        let source = fs.readFileSync(input.path, 'utf8');
+        source = observer(source, 'async executeScript(node: ScriptNode)',
+          'async executeScript(node: ScriptNode, observe?: (out: string, err: string) => void)');
+        source = observer(source, 'output.appendResult(result, decodedTextFromResult(result));',
+          'const text = decodedTextFromResult(result);\n' +
+          '        output.appendResult(result, text);\n        observe?.(text, result.stderr);');
+        return {contents: source, loader: 'ts', resolveDir: path.dirname(input.path)};
+      });
       // Upstream treats unknown redirection errnos as an interpreter failure.
       // Keep the shell's ordinary per-statement status for our readonly mounts
       // and for a full virtual filesystem, including inside compound commands.
@@ -155,7 +179,7 @@ async function build(work, pending) {
       lock.upstream_commit + '\n' +
       'q4t modifies command registration during bundling to select the offline ' +
       'command list in manifest.json. The browser stubs are from upstream.\n' +
-      (values.workspace ? 'q4t also maps readonly and full virtual filesystem errors to command exit status.\n' : '') +
+      (values.workspace ? 'q4t observes outer statement output and maps readonly and full filesystem errors to exit status.\n' : '') +
       'Includes re2js (MIT) and sprintf-js (BSD-3-Clause). See the accompanying licenses.\n');
   fs.copyFileSync(path.join(root, 'LICENSE'), path.join(pending, 'licenses/just-bash'));
   for (const name of Object.keys(lock.packages)) {

@@ -1,0 +1,100 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  },
+  "engine": "6f6d7a6623b2c0ca80eba19bde4e46a5f3bb6340abe99f0326437932c1809ef4",
+  "protocol": "a29a061557cb51a306a611fdac6bfe0fa6fdab351b64d7cdf6b07301a8155dda",
+  "protocol_sources": 1137,
+  "base_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4051133,
+  "configuration_sha256": "738d084e699ab4a0a612781cffbb42cce58627480f97670373cace216d2d96d6",
+  "business": {
+    "stored": "resp_955fff1e7a8e7bf91706a479b6b38539",
+    "cancelled": "resp_df5fa97c69e1e2c2833305d52962db73",
+    "auto": "resp_feb9f881dc296b89457cec0cd4bce4d6",
+    "token": "REL-1D7A6D8C00",
+    "early_to_done_ms": 903.6000000000004,
+    "event_times_ms": [
+      0.1,
+      0.2,
+      5286.2,
+      5286.2,
+      5286.2,
+      5286.2,
+      5286.3,
+      5286.3,
+      5454.4,
+      6357.5,
+      6357.8,
+      6358.0,
+      6378.4,
+      7072.3,
+      7072.6,
+      7072.6,
+      7126.4,
+      7180.0,
+      7234.5,
+      7288.4,
+      7342.0,
+      7395.8,
+      7449.6,
+      7503.5,
+      7557.0,
+      7613.3,
+      7666.8,
+      7727.5,
+      7727.5,
+      7727.6,
+      7727.6
+    ],
+    "requests": {
+      "capabilities": "c23b167057aa09a24edf0e81785f1a3137e07bed0b1f01e2b7a624e02b0e8ce3",
+      "container": "53567f362e112669c0f9799fbed021658c77460f24a9d8fb3c51a327ca09a3dc",
+      "uploaded": "d643127f008f3116cb30512b81c8985688609f3355fa711f31841cadbfe167fc",
+      "live": "9bb510a39d7e4590b53dc52ba664299966fc8d22804ae19021510d6a720f9b33",
+      "stored": "be964c20301e279d8da3c3afd352e7c43b6e69fca6c0a5c5dc6e18e4fa8281dc",
+      "replay": "7259164b403b43d997c15057d1c24062fdda75a8b81ad2ee95a08cc1312a78d6",
+      "suffix": "5d80f0b45532db67c050d8fb4ec957ffd90dd89f82182f0abeef1b928ccb7510",
+      "foreign": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "auto": "026329317eda8f162040d83d4a79d2223b4fb57c9830ac67268a00450a98f484",
+      "cancel": "391280dfee20fe9e1af611ec4083967fe83a720e5f08079fd4d101cda6fd5cf7",
+      "cancel-prefix": "efee5d263f266ecf5702b8d2c1aafa4d90282b3ab4058d47b01c4647885fc9f8",
+      "cancelled": "391280dfee20fe9e1af611ec4083967fe83a720e5f08079fd4d101cda6fd5cf7",
+      "cancel-replay": "52192550684d424386d18a25f8d6a123fddab8d15d3707fe7eeb32373b34e912",
+      "files-after-cancel": "b6ce54c0e184c28784614f970316574f6e75bfca0efb6bc63f3fcd94f2681525"
+    },
+    "readers": [
+      "python-2.8.1",
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ]
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 764,
+    "hashes": {
+      "build/q4t": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "build/q4t.release.json": "29b5c0c207bd59062339ea20f5f59be32ab6765dccac12a8cbe4da3809352bf1",
+      "build/service.release.json": "75d60079549d3474347c0bed86efaed6734f893ade1e2a61e40ea66ed08790de",
+      "build/service/manifest.json": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "69a6051daba63fe5aca056363d890c3d09324a50e0e954038d14c33012c6924a"
+    }
+  }
+}

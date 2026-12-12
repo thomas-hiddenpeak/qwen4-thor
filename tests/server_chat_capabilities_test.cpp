@@ -137,12 +137,21 @@ Q4T_TEST(chat_capabilities_native_file_search_conditions_and_output_types) {
     Q4T_CHECK(search->GetString("results_include") ==
               "file_search_call.results");
     const auto* shell = response->Find("shell");
-    Q4T_CHECK(shell && shell->GetString("executor") == "client" &&
-              !shell->GetBool("automatic_execution", true) &&
-              shell->GetString("result_item") == "shell_call_output");
+    Q4T_CHECK(shell && shell->GetString("result_item") == "shell_call_output");
+    const auto* hosted = shell->Find("hosted");
     const auto* environments = shell->GetArray("environments");
-    Q4T_CHECK(environments && environments->array.size() == 1 &&
+    Q4T_CHECK(environments && !environments->array.empty() &&
               environments->array.front().str == "local");
+    if (hosted) {
+      Q4T_CHECK(hosted->GetBool("automatic_execution") &&
+                hosted->GetString("network") == "disabled" &&
+                shell->GetString("executor") == "by_environment" &&
+                environments->array.size() == 3);
+    } else {
+      Q4T_CHECK(shell->GetString("executor") == "client" &&
+                !shell->GetBool("automatic_execution", true) &&
+                environments->array.size() == 1);
+    }
     const auto* items = response->GetArray("output_items");
     constexpr const char* expected[] = {
         "message",          "reasoning",
@@ -154,7 +163,8 @@ Q4T_TEST(chat_capabilities_native_file_search_conditions_and_output_types) {
         "program",          "program_output",
         "mcp_list_tools",   "mcp_approval_request",
         "mcp_call",         "code_interpreter_call"};
-    Q4T_CHECK(items && items->array.size() == std::size(expected));
+    Q4T_CHECK(items &&
+              items->array.size() == std::size(expected) + (hosted ? 1 : 0));
     for (const auto* type : expected)
       Q4T_CHECK(std::count_if(items->array.begin(), items->array.end(),
                               [&](const auto& item) {

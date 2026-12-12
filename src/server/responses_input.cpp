@@ -22,6 +22,7 @@
 #include "q4t/server/responses_program.h"
 #include "q4t/server/responses_tool_search.h"
 #include "q4t/trace/sha256.h"
+#include "native_shell.h"
 #include "responses_json.h"
 
 namespace q4t::server {
@@ -94,7 +95,14 @@ Status RequireShellRuntime(const Json* tools, const std::string& path,
     const auto key = path + '[' + std::to_string(i) + ']';
     auto status = ValidateShellDeclaration(tool, key, error);
     if (!status) return status;
-    return Unresolved(error, key + ".environment");
+    const auto* env = tool.Find("environment");
+    const auto* network = env ? env->Find("network_policy") : nullptr;
+    if (network && !network->IsNull() &&
+        network->GetString("type") != "disabled")
+      return Unresolved(error, key + ".environment");
+    if (ResponsesToolAllows(tool, "programmatic") ||
+        !detail::HostedShellAvailable())
+      return Unresolved(error, key + ".environment");
   }
   return {};
 }
@@ -1860,9 +1868,8 @@ Status NormalizeResponsesTools(const io::Json& request, io::Json* tools,
   const bool definitions_only = use == ResponsesToolUse::kRegistration;
   const auto* definitions = request.Find("tools");
   const auto* input = request.GetArray("input");
-  // Even a superseded declaration in stored history can carry private
-  // container options. Keep generation and reusable registrations gated at
-  // their original input paths until hosted execution owns those options.
+  // Check every declaration before storage, including superseded entries.
+  // Input counting only renders the public tool and cannot execute it.
   if (use != ResponsesToolUse::kInputCount) {
     auto status = RequireShellRuntime(definitions, "tools", error);
     if (!status) return status;

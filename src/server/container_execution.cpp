@@ -291,16 +291,19 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
 ObjectReply ExecuteContainerShell(
     ObjectStore& objects, const StateAccess& access, std::string_view container,
     const Json& commands, size_t output_characters,
-    const std::function<bool(const Json&)>& progress) {
+    const std::function<bool(const Json&)>& progress,
+    const std::function<bool(size_t, const Json&)>& delta,
+    std::optional<size_t> per_command, std::optional<size_t> timeout_ms) {
   if (output_characters > 65536)
     return Error(400, "shell_action_invalid", "Shell output exceeds capacity");
   return ExecuteWorkspace(
       objects, access, container, true, [&](Json files, const auto& owner) {
-        return ExecuteShellWorker(
-            Object({{"commands", commands},
-                    {"output_characters", Number(output_characters)},
-                    {"files", std::move(files)}}),
-            owner, progress);
+        auto request = Object({{"commands", commands},
+                               {"output_characters", Number(output_characters)},
+                               {"files", std::move(files)}});
+        if (per_command) Set(&request, "per_command", Number(*per_command));
+        if (timeout_ms) Set(&request, "timeout_ms", Number(*timeout_ms));
+        return ExecuteShellWorker(request, owner, progress, delta);
       });
 }
 

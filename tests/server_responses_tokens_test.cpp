@@ -413,8 +413,16 @@ Q4T_TEST(responses_tokens_hosted_shell_renders_without_opening_a_workspace) {
     config.count_input_only = false;
     ResponsesExecution create(f.objects);
     const auto result = create.Prepare(request, config, f.access, 42);
-    Q4T_CHECK(result.http_status == 503 &&
-              result.value.GetString("param") == "tools[0].environment");
+    const auto asset =
+        std::filesystem::read_symlink("/proc/self/exe").parent_path() /
+        "hosted-shell/shell.js";
+    const auto* env = request.GetArray("tools")->array[0].Find("environment");
+    const auto* net = env ? env->Find("network_policy") : nullptr;
+    if (std::filesystem::exists(asset) && !net)
+      Q4T_CHECK(Ok(result));
+    else
+      Q4T_CHECK(result.http_status == 503 &&
+                result.value.GetString("param") == "tools[0].environment");
   }
   for (const auto* secret : {"unavailable", "private", "PRIVATE_"})
     Q4T_CHECK(baseline.find(secret) == std::string::npos);
@@ -518,9 +526,16 @@ Q4T_TEST(responses_tokens_hosted_shell_added_in_history_is_counted_in_place) {
   auto config = f.config;
   config.count_input_only = false;
   ResponsesExecution run(f.objects);
-  const auto blocked = run.Prepare(request, config, f.access, 42);
-  Q4T_CHECK(blocked.http_status == 503 && blocked.value.GetString("param") ==
-                                              "input[1].tools[0].environment");
+  const auto prepared = run.Prepare(request, config, f.access, 42);
+  const auto asset =
+      std::filesystem::read_symlink("/proc/self/exe").parent_path() /
+      "hosted-shell/shell.js";
+  if (std::filesystem::exists(asset))
+    Q4T_CHECK(Ok(prepared));
+  else
+    Q4T_CHECK(prepared.http_status == 503 &&
+              prepared.value.GetString("param") ==
+                  "input[1].tools[0].environment");
   return true;
 }
 

@@ -14,6 +14,18 @@ Status ResponsesExecution::BindActiveTools(const io::Json& active,
                                            const io::Json* input) {
   const auto& history = input ? *input : generation_history_;
   const auto request = Object({{"tools", active}});
+  Json shell;
+  for (const auto& tool : active.array) {
+    if (tool.GetString("type") != "shell") continue;
+    const auto* env = tool.Find("environment");
+    if (!env || env->IsNull())
+      shell = Object({{"type", String("container_auto")}});
+    else if (env->GetString("type") != "local")
+      shell = *env;
+  }
+  if (OutputJson(shell_environment_) != OutputJson(shell))
+    shell_container_id_.clear();
+  shell_environment_ = std::move(shell);
   python_container_ = {};
   for (const auto& tool : active.array)
     if (tool.GetString("type") == "code_interpreter" && tool.Has("container"))

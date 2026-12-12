@@ -29375,6 +29375,31 @@
       "verified": ["owner_binary_roundtrip", "readonly_skill", "stable_file_id", "delete", "unicode_budget", "cancel_without_commit", "timeout_without_commit", "revision_conflict", "foreign_404", "optional_asset_failure_isolation"],
       "public_hosted_execution": false,
       "next": ["partial_output_within_compound_command", "responses_dispatch_and_model_feedback", "owned_http_stream_resume_and_cancellation"]
+    },
+    "hosted_shell_direct": {
+      "state": "native_direct_offline_qualified_on_thor",
+      "evidence": "evidence/serve-hosted-shell-output-20261212/change-validation.json",
+      "public_standard_events": 55,
+      "declared_standard_events": 59,
+      "model_starts": 1,
+      "sdk_readers": 6,
+      "registered_revision": 764,
+      "covered": [
+        "owned_container_reference",
+        "auto_container",
+        "statement_level_stdout_stderr",
+        "exit_and_timeout",
+        "per_command_unicode_budget",
+        "model_followup",
+        "durable_resume",
+        "background_cancel_without_commit"
+      ],
+      "outstanding": [
+        "optional_asset_in_stage_release",
+        "programmatic_hosted_execution",
+        "controlled_network_execution",
+        "four_image_generation_events"
+      ]
     }
   }
 }

@@ -13,34 +13,40 @@
 namespace q4t::server {
 using namespace object_detail;
 
-Status ResponsesExecution::AppendPython(const ResponseDelta& delta,
-                                        bool* handled, std::string* wire) {
+Status ResponsesExecution::AppendWorkspaceCall(const ResponseDelta& delta,
+                                               bool* handled,
+                                               std::string* wire) {
   *handled = false;
   if (delta.kind != ResponseDelta::Kind::kTool) return {};
   const auto& chunk = delta.call;
-  auto found = python_pending_.find(chunk.index);
+  const bool shell = delta.tool_start ? chunk.name == kShellToolName
+                                      : shell_pending_.contains(chunk.index);
   if (delta.tool_start &&
-      (python_container_.IsNull() || chunk.name != kPythonToolName))
+      (shell ? shell_environment_.IsNull()
+             : (python_container_.IsNull() || chunk.name != kPythonToolName)))
     return {};
-  if (!delta.tool_start && found == python_pending_.end()) return {};
+  auto& pending = shell ? shell_pending_ : python_pending_;
+  auto found = pending.find(chunk.index);
+  if (!delta.tool_start && found == pending.end()) return {};
   size_t pending_bytes = chunk.arguments.size();
-  for (const auto& entry : python_pending_)
+  for (const auto& entry : pending)
     pending_bytes += entry.second.arguments.size();
   if (pending_bytes > ChatResponseParser::kMaxToolBytes)
     return Status::Fail("Pending interpreter arguments exceed capacity");
   if (delta.tool_start) {
-    if (found != python_pending_.end() || chunk.custom || chunk.id.empty() ||
-        python_pending_.size() >= kMaxNativeToolCalls ||
+    if (found != pending.end() || chunk.custom || chunk.id.empty() ||
+        pending.size() >= kMaxNativeToolCalls ||
         chunk.arguments.size() > ChatResponseParser::kMaxToolBytes)
-      return Status::Fail("Invalid Python call identity or capacity");
-    python_pending_.emplace(chunk.index, chunk);
-  } else if (found != python_pending_.end()) {
+      return Status::Fail("Invalid Workspace call identity or capacity");
+    pending.emplace(chunk.index, chunk);
+  } else if (found != pending.end()) {
     auto& call = found->second;
     if (chunk.custom || (!chunk.id.empty() && chunk.id != call.id) ||
         (!chunk.name.empty() && chunk.name != call.name) ||
         chunk.arguments.size() >
             ChatResponseParser::kMaxToolBytes - call.arguments.size())
-      return Status::Fail("Python call changed identity or exceeded capacity");
+      return Status::Fail(
+          "Workspace call changed identity or exceeded capacity");
     call.arguments += chunk.arguments;
   } else {
     return {};
