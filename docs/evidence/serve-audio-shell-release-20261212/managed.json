@@ -1,0 +1,114 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 2,
+  "http_requests": 14,
+  "physical_revision": 764,
+  "protected_files": 20,
+  "strict_samples": 418,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "8de0f1f91989a3bc15d4545fe8e56660362bf834710b8b7fc10ae8b2d845d71a",
+  "services": {
+    "fallback": {
+      "package": "083090bb9c16f19ada0e8755e1672ebe179d3e5eb8f83d8049db04c2129d5fb4",
+      "binary": "107874ee100479a5a032afd54d3b5fa72eb1a3d0d656036571fa6384ef027153",
+      "observed": {
+        "guardian_pid": 4097835,
+        "controller_pid": 4097841,
+        "gateway_pid": 4097838,
+        "model_pid": 4097874,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "107874ee100479a5a032afd54d3b5fa72eb1a3d0d656036571fa6384ef027153",
+        "model_start_ticks": 524031743
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": "Hello, Cedar.",
+        "answer": "Hello, Cedar.",
+        "pcm_bytes": 42240,
+        "pcm_sha256": "4f6bab6f51866d6b8b13dc05cf85fec3c0212b29538f17dac87b02452876229f",
+        "program": "call_prog_d743052674239438e2d8185e3d7aec4d",
+        "call_id": "call_p_b215c2c96ae6c8bc225dc892e5643d410660ef3498a7078ef60f9ab9",
+        "final_event": "response.completed",
+        "wire_sha256": "302777d6e630d7eca22c6ff688033700fd3a1d5b7bcb2b412bbc0e4ed18a481e",
+        "official_reader_sha256": "189c526f98e13927e13c1194978cd907a0c29cc61e70723bf7512d620273bac3",
+        "sdk_capture_sha256": "a470d107951b1fbe7b4c46f9662a19f53d8e9a1c0af2a04b271dec19cc35e1e2",
+        "official_node": "7.47.0"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            4097874,
+            524031743
+          ]
+        ],
+        "service_id": "2c1315da-6b4c-44c1-b09f-15239dd0c59e"
+      },
+      "member_sha256": {
+        "fallback/client/http.json.gz": "302777d6e630d7eca22c6ff688033700fd3a1d5b7bcb2b412bbc0e4ed18a481e",
+        "fallback/client/sdk.json": "a470d107951b1fbe7b4c46f9662a19f53d8e9a1c0af2a04b271dec19cc35e1e2",
+        "fallback/client/reader.json": "189c526f98e13927e13c1194978cd907a0c29cc61e70723bf7512d620273bac3",
+        "fallback/observed.json": "944d9d72be96b9943575c4b040d077e2716d0abdd67242f1ce19aeee7420a667",
+        "fallback/cleanup.json": "727b446161229021899e87e3f76dc6e4a5b53dd8f8069bcb6bd2d05fb132c6dd"
+      }
+    },
+    "primary": {
+      "package": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "binary": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "observed": {
+        "guardian_pid": 4099075,
+        "controller_pid": 4099081,
+        "gateway_pid": 4099078,
+        "model_pid": 4099270,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+        "model_start_ticks": 524052922
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 1,
+        "http_requests": 7,
+        "answer_matched": true,
+        "proof": "Hello, Robin.",
+        "answer": "Hello, Robin.",
+        "pcm_bytes": 88320,
+        "pcm_sha256": "555571b9152197aeb0c6719b736514d91e071dfc92aacc6f105cf7313eefcfbf",
+        "program": "call_prog_1c44ec644427741786dbdaed7932895f",
+        "call_id": "call_p_a7f5048a09ff44c74b4e73a8f6d899777f15aa912a488a635b1680b4",
+        "final_event": "response.completed",
+        "wire_sha256": "f6c986d3ab3439c776262926ba0cf00fbdf2aaa96b7b0f18e5fb2bc58c0eac48",
+        "official_reader_sha256": "94b1b28d4a511dff1d46e92c32f0d6f94c9a99317d7f68e9752a8f1c3bbbb851",
+        "sdk_capture_sha256": "6530e4b140d4d9cabc05a32f837e8c2c4cce51c300d05b191605c5f7f639252a",
+        "official_node": "6.34.0"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            4099270,
+            524052922
+          ]
+        ],
+        "service_id": "730e3d97-eac0-4119-bd41-425350e8fd49"
+      },
+      "member_sha256": {
+        "primary/client/http.json.gz": "f6c986d3ab3439c776262926ba0cf00fbdf2aaa96b7b0f18e5fb2bc58c0eac48",
+        "primary/client/sdk.json": "6530e4b140d4d9cabc05a32f837e8c2c4cce51c300d05b191605c5f7f639252a",
+        "primary/client/reader.json": "94b1b28d4a511dff1d46e92c32f0d6f94c9a99317d7f68e9752a8f1c3bbbb851",
+        "primary/observed.json": "c3695ee2b074c0752d26b674a3ef14744aa98107d4470dd4c855220c5a19b80f",
+        "primary/cleanup.json": "3f2f9f5718dfeb029a172d8dab7cfc1e037a421afa7643961ab37ac570ca19a5"
+      }
+    }
+  }
+}

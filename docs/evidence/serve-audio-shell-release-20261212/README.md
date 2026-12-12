@@ -13,3 +13,9 @@
 首次尝试在主包主容量的回放字节比较处停止。原流多了 4 帧保活注释，36 个业务事件的顺序和字节完全一致。验证器只跳过完整的已知保活注释，五项反例覆盖缺帧、调序、字段变化、陌生注释和截断。首次与正式资格共启动 5 次模型。 [原失败记录](attempts.json) · [可执行复核](verify.py)
 
 两侧管理器分别核验两份容量记录，各拒绝 46 项更改。两包分别签封了 7 份解释器资产、来源记录和 13 份客户端文件。每侧 11 份独立 schema 均与阶段源码一致。随包管理器接纳从 rev764 到各自候选的显式迁移，拒绝自动扩权及逆向迁移。 [主包资格](primary-verification.json) · [回退包资格](fallback-verification.json) · [两份包身份](packages.json) · [schema 检查](schema-checks.json) · [迁移许可](migrations.json)
+
+## 受管服务和并行交接
+
+从两个已签封包各自的 `q4t service run` 启动实际服务，经原生网关从私有文件读取句子并以语音返回。主包的 Node SDK 6.34.0、回退包的 7.47.0 均按原 ID 读回完整响应。合计 2 次启动、2 次生成、14 个 HTTP 请求，418 份 GPU 采样，各自经正常停止命令回收。受管测试使用隔离的环回网络，四组合容量测试另外覆盖原生 TLS。 [受管业务](managed.json) · [原始回包](managed.wire.tar.gz) · [租约](managed-lease.json) · [复核程序](verify_managed.py)
+
+主线已经包含两个资格管理器。最终候选的阶段 CI 与受管检查并行。长稳预检及冷启动操作入口已完成零模型启动检查，长稳实跑由用户安排。停止态登记需要给三类已满的历史登记各腾出一个槽位，计划同时核对摘要、引用和受保护状态。 [源码合入](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465) · [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48932157180)

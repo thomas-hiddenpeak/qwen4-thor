@@ -22154,8 +22154,8 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Freeze the joint Responses audio and offline shell release candidate, verify primary/fallback inputs in parallel",
-  "next": "rev764 继续用于部署。真实音频、直接托管 shell、可选资产封包及缺件恢复已具备源码和定向证据。接下来验证程序化托管调用的所有权、续跑和取消。正式双包与设备切换集中在综合发行。",
+  "next_task": "Verify the exact stage CI, register the two qualified packages and retain the stopped user handoff",
+  "next": "两条独立原生谱系、两包签封、四份容量资格、显式迁移及实际受管服务已通过。下一步依赖最终阶段 CI 与可回退停止态登记。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29363,9 +29363,24 @@
       "state": "native_scoped_storage_and_worker_verified_on_thor_cpu",
       "evidence": "evidence/serve-shell-workspace-20261212/change-validation.json",
       "model_starts": 0,
-      "verified": ["owner_binary_roundtrip", "readonly_skill", "stable_file_id", "delete", "unicode_budget", "cancel_without_commit", "timeout_without_commit", "revision_conflict", "foreign_404", "optional_asset_failure_isolation"],
+      "verified": [
+        "owner_binary_roundtrip",
+        "readonly_skill",
+        "stable_file_id",
+        "delete",
+        "unicode_budget",
+        "cancel_without_commit",
+        "timeout_without_commit",
+        "revision_conflict",
+        "foreign_404",
+        "optional_asset_failure_isolation"
+      ],
       "public_hosted_execution": false,
-      "next": ["partial_output_within_compound_command", "responses_dispatch_and_model_feedback", "owned_http_stream_resume_and_cancellation"]
+      "next": [
+        "partial_output_within_compound_command",
+        "responses_dispatch_and_model_feedback",
+        "owned_http_stream_resume_and_cancellation"
+      ]
     },
     "hosted_shell_direct": {
       "state": "native_direct_offline_qualified_on_thor",
@@ -29430,6 +29445,17 @@
         "integrated_primary_and_fallback_issuance",
         "controlled_network_execution"
       ]
+    },
+    "audio_shell_integrated_release": {
+      "state": "paired_managed_passed_awaiting_phase_and_registration",
+      "prior_registration": 764,
+      "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/465",
+      "release_source": "c9cdac3fe59232607f54595afef05acf1a0248b3",
+      "capacity": "evidence/serve-audio-shell-release-20261212/device.json",
+      "managed": "evidence/serve-audio-shell-release-20261212/managed.json",
+      "capacity_model_requests": 4,
+      "managed_model_requests": 2,
+      "accepted_physical_registration": false
     }
   }
 }
