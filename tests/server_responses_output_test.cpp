@@ -9,7 +9,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include "q4t/io/base64.h"
 #include "q4t/server/chat_capabilities.h"
+#include "q4t/server/speech_output.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/output_schema.h"
@@ -115,6 +117,90 @@ bool Save(std::string_view name, const ResponsesOutput& output,
   return stream.good() && json.good();
 }
 }  // namespace
+
+Q4T_TEST(responses_audio_pcm_receipt_and_event_order) {
+  ResponsesOutput output;
+  std::string wire, part;
+  Q4T_CHECK(output.Init(Options(), "resp_audio", 42, false));
+  Q4T_CHECK(output.Start(&wire));
+  Q4T_CHECK(output.Append(Text("silent reasoning", true), "", &part));
+  wire += part;
+  Q4T_CHECK(output.SpeechTranscript().empty());
+  Q4T_CHECK(output.Append(Text("Hello"), "", &part));
+  wire += part;
+  Q4T_CHECK(output.SpeechTranscript() == "Hello");
+  const std::string pcm = "abcdefgh";
+  for (auto chunk : {"a", "bcde", "fgh"}) {
+    Q4T_CHECK(output.AppendAudio(chunk, &part));
+    wire += part;
+  }
+  Q4T_CHECK(!output.Finish(false, 0, {}, 44, &part));
+  SpeechEncodingReceipt receipt;
+  receipt.input_samples = receipt.output_samples = 4;
+  receipt.bytes = pcm.size();
+  Q4T_CHECK(!output.CompleteAudio("Hello", receipt, &part) && part.empty());
+  receipt.sha256 =
+      "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab";
+  Q4T_CHECK(!output.CompleteAudio("different", receipt, &part));
+  Q4T_CHECK(output.CompleteAudio("Hello", receipt, &part));
+  wire += part;
+  Q4T_CHECK(!output.AppendAudio("x", &part));
+  Q4T_CHECK(!output.CompleteAudio("Hello", receipt, &part));
+  Q4T_CHECK(!output.Snapshot().Has("q4t_audio"));
+  Q4T_CHECK(output.Finish(false, 0, {8, 0, 16}, 44, &part));
+  wire += part;
+  std::vector<Json> events;
+  Q4T_CHECK(Events(wire, &events));
+  std::string encoded, decoded;
+  std::vector<std::string> types;
+  for (const auto& event : events) {
+    const auto tag = event.GetString("type");
+    if (!tag.starts_with("response.audio.")) continue;
+    types.push_back(tag);
+    Q4T_CHECK(event.object.size() == (tag.ends_with(".done") ? 2 : 3));
+    if (tag == "response.audio.delta") encoded += event.GetString("delta");
+    if (tag == "response.audio.transcript.delta")
+      Q4T_CHECK(event.GetString("delta") == "Hello");
+  }
+  const std::vector<std::string> expected{"response.audio.delta",
+                                          "response.audio.delta",
+                                          "response.audio.delta",
+                                          "response.audio.done",
+                                          "response.audio.transcript.delta",
+                                          "response.audio.transcript.done"};
+  Q4T_CHECK(types == expected &&
+            events.back().GetString("type") == "response.completed");
+  const auto* audio = output.Snapshot().Find("q4t_audio");
+  Q4T_CHECK(audio && audio->GetString("data") == encoded &&
+            audio->GetString("transcript") == "Hello" &&
+            q4t::io::DecodeBase64(encoded, pcm.size(), &decoded) &&
+            decoded == pcm);
+  return true;
+}
+
+Q4T_TEST(responses_audio_partial_and_tool_only_never_publish_waveform) {
+  for (bool cancelled : {true, false}) {
+    ResponsesOutput output;
+    std::string wire;
+    Json options;
+    Q4T_CHECK(
+        q4t::io::ParseJson(R"({"background":true,"tools":[]})", &options));
+    Q4T_CHECK(output.Init(options, "resp_partial", 42, false));
+    Q4T_CHECK(output.Start(&wire));
+    Q4T_CHECK(output.StartRunning(&wire));
+    Q4T_CHECK(output.Append(Text("preamble"), "", &wire));
+    Q4T_CHECK(output.Append(Tool(0, "{}", true), "", &wire));
+    Q4T_CHECK(output.SpeechTranscript().empty());
+    Q4T_CHECK(!output.AppendAudio("unspoken", &wire));
+    Q4T_CHECK(output.Append(Text("answer"), "", &wire));
+    Q4T_CHECK(output.AppendAudio("partial", &wire));
+    Q4T_CHECK(cancelled ? output.Cancel()
+                        : output.Finish(true, 1, {5, 0, 4}, 43, &wire));
+    Q4T_CHECK(!output.Snapshot().Has("q4t_audio") &&
+              wire.find("response.audio.done") == wire.npos);
+  }
+  return true;
+}
 
 Q4T_TEST(responses_output_text_reasoning_full_lifecycle) {
   ResponsesOutput output;

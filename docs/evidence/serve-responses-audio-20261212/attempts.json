@@ -1,0 +1,52 @@
+[
+  {
+    "attempt": "01",
+    "status": "COMMAND_FAILED",
+    "exited": 1,
+    "starts": 1,
+    "service_exit": 0,
+    "ports_free": true,
+    "registered_unchanged": true,
+    "status_sha256": "70c0855af46d48278fec50dde311abb4c0391d99e83bb84b3021b47cfb1203f7",
+    "seconds": 34.833,
+    "failure": "Python 3.55.1 fixture imported httpx; this SDK uses httpx2. No Responses create was sent."
+  },
+  {
+    "attempt": "02",
+    "status": "ENV_ABORT",
+    "exited": -2,
+    "starts": 1,
+    "service_exit": 0,
+    "ports_free": true,
+    "registered_unchanged": true,
+    "status_sha256": "4845f687640ea1bf85728f85b4a8cf5bce8319b4e4588651dcedc37c016d9099",
+    "seconds": 61.359,
+    "failure": "Strict NVML compute_v3[0] deadline during first Responses request",
+    "query": {
+      "status": "TIMEOUT",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "query",
+      "worker_pid": 4019791,
+      "request_id": "488b819859a59e6b341cb17f0cce36d8",
+      "api_calls": [
+        "device_count",
+        "handle[0]",
+        "compute_v3[0]"
+      ],
+      "error": "timed out",
+      "seconds": 5.005275483243167
+    }
+  },
+  {
+    "attempt": "03",
+    "status": "COMPLETED",
+    "exited": 0,
+    "starts": 1,
+    "service_exit": 0,
+    "ports_free": true,
+    "registered_unchanged": true,
+    "status_sha256": "f84db5c76b8476c33c30c2dbc14245622c9f3e7582c9b65647277b4b997dbf30",
+    "seconds": 75.248
+  }
+]

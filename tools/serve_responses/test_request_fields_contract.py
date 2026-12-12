@@ -18,7 +18,7 @@ class RequestFieldsContract(unittest.TestCase):
         vectors = fixture['vectors']
         self.assertEqual(len(vectors), 44)
         properties = resolve(SCHEMA['$defs']['response_create'])['properties']
-        later_fields = {'image', 'personality', 'seed', 'request_id', 'cancel_token', 'request_timeout_ms'}
+        later_fields = {'image', 'personality', 'seed', 'request_id', 'cancel_token', 'request_timeout_ms', 'q4t_audio'}
         self.assertEqual({r['name'][:-5] for r in vectors
                           if r['name'].endswith('-null') and '.' not in r['name']},
                          set(properties) - later_fields)
@@ -37,6 +37,19 @@ class RequestFieldsContract(unittest.TestCase):
                 actual = {key: properties[key]['default'] for key in expected}
                 self.assertEqual(json.dumps(actual), json.dumps(expected))
                 self.assertEqual(errors(dict(input='Hello', **actual), name), [])
+
+    def test_native_audio_is_explicit_and_create_only(self):
+        for kind in ('response_create', 'agent_history_response_create'):
+            for voice in ('Ryan', {'id': 'voice_owned'}):
+                self.assertEqual(errors(dict(input='hi', q4t_audio=dict(
+                    format='pcm16', voice=voice)), kind), [])
+            for bad in (None, {}, {'format': 'mp3', 'voice': 'Ryan'},
+                        {'format': 'pcm16', 'voice': ''},
+                        {'format': 'pcm16', 'voice': {'id': 'x', 'extra': 0}}):
+                self.assertTrue(errors(dict(input='hi', q4t_audio=bad), kind))
+        for kind in ('input_tokens_request', 'response_compact'):
+            self.assertTrue(errors(dict(model='base', input='hi', q4t_audio=dict(
+                format='pcm16', voice='Ryan')), kind))
 
     def test_saved_prompt_does_not_supply_create_defaults(self):
         definition = resolve(SCHEMA['$defs']['prompt_definition'])

@@ -1,0 +1,107 @@
+{
+  "previous_matrix": "docs/evidence/serve-stored-tool-wire-20261212/matrix.csv",
+  "previous_matrix_sha256": "7ee22d648481375f80fbd6c0c6be75c97b41f4da2d59a5857924c4d2051305ec",
+  "previous_types": 49,
+  "direct_types": 53,
+  "declared_types": 59,
+  "new_types": [
+    "response.audio.delta",
+    "response.audio.done",
+    "response.audio.transcript.delta",
+    "response.audio.transcript.done"
+  ],
+  "official_consumers": {
+    "python-3.55.1": {
+      "response.audio.delta": [
+        "ResponseAudioDeltaEvent"
+      ],
+      "response.audio.done": [
+        "ResponseAudioDoneEvent"
+      ],
+      "response.audio.transcript.delta": [
+        "ResponseAudioTranscriptDeltaEvent"
+      ],
+      "response.audio.transcript.done": [
+        "ResponseAudioTranscriptDoneEvent"
+      ]
+    },
+    "python-2.8.1": {
+      "response.audio.delta": [
+        "ResponseAudioDeltaEvent"
+      ],
+      "response.audio.done": [
+        "ResponseAudioDoneEvent"
+      ],
+      "response.audio.transcript.delta": [
+        "ResponseAudioTranscriptDeltaEvent"
+      ],
+      "response.audio.transcript.done": [
+        "ResponseAudioTranscriptDoneEvent"
+      ]
+    },
+    "python-2.33.0": {
+      "response.audio.delta": [
+        "ResponseAudioDeltaEvent"
+      ],
+      "response.audio.done": [
+        "ResponseAudioDoneEvent"
+      ],
+      "response.audio.transcript.delta": [
+        "ResponseAudioTranscriptDeltaEvent"
+      ],
+      "response.audio.transcript.done": [
+        "ResponseAudioTranscriptDoneEvent"
+      ]
+    },
+    "python-3.42.1": {
+      "response.audio.delta": [
+        "ResponseAudioDeltaEvent"
+      ],
+      "response.audio.done": [
+        "ResponseAudioDoneEvent"
+      ],
+      "response.audio.transcript.delta": [
+        "ResponseAudioTranscriptDeltaEvent"
+      ],
+      "response.audio.transcript.done": [
+        "ResponseAudioTranscriptDoneEvent"
+      ]
+    },
+    "node-6.34.0": {
+      "response.audio.delta": [
+        "JavaScript object"
+      ],
+      "response.audio.done": [
+        "JavaScript object"
+      ],
+      "response.audio.transcript.delta": [
+        "JavaScript object"
+      ],
+      "response.audio.transcript.done": [
+        "JavaScript object"
+      ]
+    },
+    "node-7.47.0": {
+      "response.audio.delta": [
+        "JavaScript object"
+      ],
+      "response.audio.done": [
+        "JavaScript object"
+      ],
+      "response.audio.transcript.delta": [
+        "JavaScript object"
+      ],
+      "response.audio.transcript.done": [
+        "JavaScript object"
+      ]
+    }
+  },
+  "remaining_types": [
+    "response.image_generation_call.completed",
+    "response.image_generation_call.generating",
+    "response.image_generation_call.in_progress",
+    "response.image_generation_call.partial_image",
+    "response.shell_call_output_content.delta",
+    "response.shell_call_output_content.done"
+  ]
+}

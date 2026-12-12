@@ -1,0 +1,224 @@
+{
+  "sdks": {
+    "python-2.8.1": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "5e7edcc070b3cbaac8211ec23c97796ee950844dbca1729c5b16bcf020717c78"
+    },
+    "python-2.33.0": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "d29fdb9a6e9f0a1aedca372da349f119d451741ff322510d3cf9766bd84fd8b1"
+    },
+    "python-3.42.1": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "ce72d2035cffd146d598fb548ed36ff17e47cf758ea1faa784bc245095b8a2d8"
+    },
+    "python-3.55.1": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "82f1e3d6f9d72ffe03408462649ca30b07041e395d02e857602b7149ffe183e7"
+    },
+    "node-6.34.0": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187"
+    },
+    "node-7.47.0": {
+      "create": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "event_fields": {
+        "response.audio.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.done": [
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.delta": [
+          "delta",
+          "sequence_number",
+          "type"
+        ],
+        "response.audio.transcript.done": [
+          "sequence_number",
+          "type"
+        ]
+      },
+      "source": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b"
+    }
+  },
+  "q4t_schema_sha256": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+  "request_shapes": {
+    "response_create": {
+      "properties": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "additional_properties": false
+    },
+    "agent_history_response_create": {
+      "properties": {
+        "audio": false,
+        "modalities": false,
+        "output_modalities": false,
+        "model": true,
+        "stream": true
+      },
+      "additional_properties": false
+    }
+  },
+  "audio_backends": {
+    "primary": {
+      "manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "configured": {
+        "native_tts": "qwen3-tts-12hz-1.7b-customvoice",
+        "native_asr": "qwen3-asr-0.6b"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+      "configured": {
+        "native_tts": "qwen3-tts-12hz-1.7b-customvoice",
+        "native_asr": "qwen3-asr-0.6b"
+      }
+    }
+  },
+  "actual_new_response_audio_events": 0
+}

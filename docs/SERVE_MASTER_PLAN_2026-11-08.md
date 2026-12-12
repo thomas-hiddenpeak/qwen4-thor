@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Responses 音频已通过 L1 合同和 L2 原生短验。四版 Python、两版 Node、原 ID 续读、取消和独立 ASR 覆盖了四种新增的标准事件。累计 53/59，余下两种托管 shell 输出和四种图像生成事件继续保留。设备默认是 rev764。 [验收和原始记录](evidence/serve-responses-audio-20261212/README.md)
+
 Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)
 
 上一版单 Thor 常规部署基线为 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，已交接的独立管理入口曾完成 rev760 到 rev762 的实际事务。rev764 随包管理器也已核对这条显式迁移。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)

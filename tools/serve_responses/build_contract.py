@@ -580,6 +580,17 @@ def schema(graph):
         required=['usage'], properties=dict(usage=dict(type='object')))}]
 
     request = root('response_create')
+    # SDKs expose these four stream events, but no named create selector.
+    # Keep the opt-in and recoverable PCM explicitly in the native namespace.
+    voice = dict(type='string', minLength=1, maxLength=256, pattern=r'^[^\x00]*$')
+    request['properties']['q4t_audio'] = obj(dict(
+        format=dict(const='pcm16'),
+        voice=dict(anyOf=[voice, obj(dict(id=voice), ['id'])])), ['format', 'voice'])
+    audio = dict(format=dict(const='pcm16'), sample_rate_hz=dict(const=24000),
+                 channels=dict(const=1), sha256=dict(type='string', pattern='^[0-9a-f]{64}$'),
+                 data=dict(type='string', minLength=4, contentEncoding='base64'),
+                 transcript=dict(type='string', minLength=1))
+    response['properties']['q4t_audio'] = obj(audio, list(audio))
     # The SDK exposes this model style option only on count. Native create
     # accepts the same real preset so counted and generated prompts agree.
     personality = dict(type='string', enum=['friendly', 'pragmatic'], maxLength=64)

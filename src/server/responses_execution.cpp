@@ -1008,6 +1008,23 @@ Status ResponsesExecution::AppendSummary(std::string_view text,
   return RecordOutput(output_.AppendSummary(text, wire), wire);
 }
 
+Status ResponsesExecution::AppendAudio(std::string_view pcm,
+                                       std::string* wire) {
+  if (!begun_ || plan_.finished || commit_unknown_ || moderation_safe_ ||
+      !envelope_.audio.enabled)
+    return Status::Fail("Response cannot accept speech output");
+  return RecordOutput(output_.AppendAudio(pcm, wire), wire);
+}
+
+Status ResponsesExecution::CompleteAudio(std::string_view transcript,
+                                         const SpeechEncodingReceipt& receipt,
+                                         std::string* wire) {
+  if (!begun_ || plan_.finished || commit_unknown_ || moderation_safe_ ||
+      !envelope_.audio.enabled)
+    return Status::Fail("Response cannot complete speech output");
+  return RecordOutput(output_.CompleteAudio(transcript, receipt, wire), wire);
+}
+
 Status ResponsesExecution::RecordOutput(Status status, std::string* wire) {
   if (!status) {
     if (moderation_safe_) wire->clear();

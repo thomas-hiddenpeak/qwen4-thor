@@ -21,6 +21,37 @@ The published graph above includes compact and input-token types. The initial
 2026-11-08 graph lacks them and cannot regenerate the current schema. New SDK
 extractions require review before replacing this source-bound graph.
 
+
+## Spoken Responses
+
+A client can request a spoken copy of the final assistant message when
+`GET /v1/capabilities` reports `responses.audio_output.enabled`. Pass the
+q4t extension through the ordinary OpenAI SDK request options.
+
+```python
+events = client.responses.create(
+    model="qwen3.8-flash-next",
+    input="Say hello.",
+    stream=True,
+    max_output_tokens=1600,
+    extra_body={"q4t_audio": {"voice": "Ryan", "format": "pcm16"}},
+)
+```
+
+Consume `response.audio.delta` as base64-encoded 24 kHz mono signed PCM16
+little-endian audio. The deltas concatenate to the same base64 as
+`response.q4t_audio.data`. The corresponding `response.audio.transcript.delta`
+carries the spoken text. Each stream ends with its own `.done` event after the
+native encoder confirms the waveform. A completed response includes its
+transcript and SHA-256 in `q4t_audio`. A stored streaming response supports
+authenticated replay with `starting_after`.
+
+Text generation and speech codes share `max_output_tokens` and the original
+client's rate lease. Tool-only, filtered and budget-incomplete turns carry
+their ordinary Responses terminal state. An authorized custom voice uses
+`{"id": "…"}` in place of the built-in voice name. Voice consent is checked
+again at synthesis.
+
 Both publishers accept `--check`. The graph includes standard SDK input, output,
 and event shapes; a structurally valid request still requires its real executor.
 Pending executors remain implementation tasks in the master plan. The schema

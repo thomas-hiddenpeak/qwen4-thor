@@ -1,0 +1,36 @@
+{
+  "responses": [
+    "responses_audio_explicit_selection_budget_and_errors",
+    "responses_plan_sdk_field_nullability_and_tier_oracle",
+    "responses_audio_pcm_receipt_and_event_order",
+    "responses_audio_partial_and_tool_only_never_publish_waveform",
+    "responses_output_text_reasoning_full_lifecycle",
+    "responses_summary_has_distinct_item_deltas_and_actual_usage",
+    "responses_output_failure_has_no_success_or_tool_done",
+    "responses_output_usage_limits_and_no_double_terminal"
+  ],
+  "chat": [
+    "chat_audio_output_options_keep_all_formats_and_actual_voice_identity",
+    "chat_audio_output_invalid_contract_is_atomic_and_has_original_paths",
+    "chat_audio_output_attachment_preserves_tool_refusal_and_schema_text",
+    "chat_audio_output_stream_is_concatenable_at_arbitrary_byte_boundaries",
+    "chat_audio_output_usage_adds_actual_codes_without_recounting_text",
+    "chat_speech_partial_usage_survives_cancel_and_exception_unwind",
+    "chat_speech_usage_unknown_or_regression_cannot_become_zero",
+    "chat_speech_usage_zero_and_completed_eos_preserve_original_counts"
+  ],
+  "schema_cases": 7,
+  "wire_schema": {
+    "replay": 24,
+    "suffix": 15,
+    "cancel-prefix": 27,
+    "cancel-replay": 33,
+    "stored": 1,
+    "nonstream": 1,
+    "budget": 1,
+    "cancel": 1,
+    "cancelled": 1
+  },
+  "compiler_warnings": 0,
+  "published_schema_sha256": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138"
+}

@@ -1,0 +1,46 @@
+{
+  "level": 2,
+  "scope": "Native Responses PCM output, genuine events, authenticated replay, budget and cancellation on one unregistered Thor candidate.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-responses-audio-20261212/gpu-lease.json"
+  },
+  "verify": "docs/evidence/serve-responses-audio-20261212/verify.py",
+  "inputs": {
+    "docs/serve-application-v1.schema.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+    "docs/serve-input-semantics-v1.json": "c28301f1abe8646337b119a0fe6e2922e3a684844d7ef35f1657c25ccf572ffd",
+    "docs/serve-openapi-bundle-v1.json": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+    "include/q4t/server/chat_server.h": "3520d3036ad289a16fdd30e2cb6dcadfe7894cc46d81f774d65555fa6d8c900e",
+    "include/q4t/server/responses_execution.h": "015c750fec2e8c870fc968800653067ec0e2d476283b3c89eaf75b5c3cde6af3",
+    "include/q4t/server/responses_output.h": "6c77785d1f1fb6ac94b5b1bd6e2170848239f3de773d59661433b50bfad10759",
+    "include/q4t/server/responses_plan.h": "644e0bff526f3874ac8ab5167c71f1f5459b012439bc8479ee08dc0ca2af6c01",
+    "src/server/chat_audio_synthesis.cpp": "6cb38946de41583488313c38b232cd21b37e44b905ff9a9955ae95a2799922fa",
+    "src/server/chat_capabilities.cpp": "6de698aba323afb65e869f12bdcca2f21d7fc41a4949af444449a6565011f984",
+    "src/server/chat_generation.cpp": "96e62a72bdd5e815dbdf30c7076e61d434a6179747480cc535094bccd2678623",
+    "src/server/responses_execution.cpp": "79ecec2c833e10dd73c03e9d461015868930f9c8d04a9a20a07c068299c9107c",
+    "src/server/responses_output.cpp": "d48d0099190acbd6344630bab369d1398f73d917c7924b32b0477de34a8c92de",
+    "src/server/responses_plan.cpp": "e5e0e2be625e4f511a15f2a78c49af095814f0c996747e084dccf25bec586d3f",
+    "tests/server_responses_output_test.cpp": "bb049e28b7e83d2b683ba916d20ecd6f592fb08ec0ad837616c504bc4d223142",
+    "tests/server_responses_plan_test.cpp": "4de5e1b5fac98c9d63717d9332bbc4ad02edd09647ae041fec954de3175bdde2",
+    "tools/serve_audit/inventory.json": "d3ca756e876aa5d0213655b49cde65fc7050fa1a7b9e45c6d8185df2c618ab26",
+    "tools/serve_responses/build_contract.py": "16154de1a67752e1527e568e0a757f567af933155c78c8f434af03ec73070beb",
+    "tools/serve_responses/test_request_fields_contract.py": "067cd70b1953b7bb02f9286bc05725c7d4123bff933d56ead2e7ebea02573f2e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-audio-20261212/attempts.json": "5cef4ff4be414c77f208a880c3b8c5ff4ee775a6263af122e98538970460b61b",
+    "docs/evidence/serve-responses-audio-20261212/business.py": "595d0ba583cdc45564b803714b0cc0b9bd5c335305f84e1eff38322d45a510a3",
+    "docs/evidence/serve-responses-audio-20261212/coverage.json": "a1f8f137594aac0647820b4ce0e2b7b23d127c7fe86f22548b3c892130cc1feb",
+    "docs/evidence/serve-responses-audio-20261212/cpu.json": "41036fe4d4120e63bceaf04b2be8b2845e129a87faed13ef05727ebb37e3887f",
+    "docs/evidence/serve-responses-audio-20261212/device.py": "1230c88c0e0204365545caee434726d209501c57c03a9ed732ca824b72645fa7",
+    "docs/evidence/serve-responses-audio-20261212/execution.json": "8feae3e5321ae9c52e9a856b13eafb145f416bc71e4b9b92b090d17caf475cda",
+    "docs/evidence/serve-responses-audio-20261212/fixture-lease.json": "70c0855af46d48278fec50dde311abb4c0391d99e83bb84b3021b47cfb1203f7",
+    "docs/evidence/serve-responses-audio-20261212/gpu-lease.json": "f84db5c76b8476c33c30c2dbc14245622c9f3e7582c9b65647277b4b997dbf30",
+    "docs/evidence/serve-responses-audio-20261212/nvml-abort-lease.json": "4845f687640ea1bf85728f85b4a8cf5bce8319b4e4588651dcedc37c016d9099",
+    "docs/evidence/serve-responses-audio-20261212/readers.json": "e76cadc8cdd87e45cffd3057e57feb46be03fda323a8ca0c45f087765914158c",
+    "docs/evidence/serve-responses-audio-20261212/request-contract-before.json": "b85cd0651daea13365a01af74de3bb7aaa84d2fe8535efd1e33a09fb9768a657",
+    "docs/evidence/serve-responses-audio-20261212/sdk_reader.mjs": "0b58e1117765b693708c69a4610ba33455f9cab30bd7dc41ea72e60e257f94aa",
+    "docs/evidence/serve-responses-audio-20261212/sdk_reader.py": "fdf176a399c8b6dfd531d32aca1d2a95f03cccddb68a82344b80c5a8efa6130f",
+    "docs/evidence/serve-responses-audio-20261212/verify.py": "5ecb79d1daaa4e4b55f6f3757ec6a02105f2107deebbb649d415768128526fb0",
+    "docs/evidence/serve-responses-audio-20261212/wire.json.gz": "f808cfa090d70f6d160fe2d9fdb4e06f36915f5244553cf4384ee0abbbdd1312"
+  }
+}
