@@ -100,6 +100,22 @@ rev764 业务改动的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603ed
 
 上述时间为相应条件满足后的工程预算。新模型适配按用户决定暂缓。
 
+## 当前设备的长稳入口
+
+每次设备登记的回执都在 `day.operator` 记录对应的操作脚本，`day.plan_sha256` 与主包摘要标识本次计划。这里列出当前 rev768 的独立快照；以后选择新版时，以本页最新设备登记回执的这两个字段为准。已实地核对操作脚本、计划、交接文件、登记主包和设备上已安装的主包。 [发行回执](evidence/serve-container-count-release-20261212/issued.json) · [入口核对](evidence/serve-program-python-owner-20261212/day-entry.json)
+
+先在 Thor 上运行只读预检。
+
+```sh
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh check
+```
+
+用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
+
+```sh
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh run
+```
+
 ## 执行规则
 
 * **L1 局部变更。** 运行受影响单元、合同、正反例。复用证据时核对依赖源码、测试、输入及相关协议版本。客户端回放标明传输方式。改文档只检查新增引用和机器可读文件。

@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-12T13:03:05.066556+00:00",
+  "revision": 768,
+  "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh",
+  "digests": {
+    "operator": "0075a382380d803fa514128413c860a308415d3b90fd1ca6361bc9c60f6f042e",
+    "plan": "a50cd049694a3b2d23860b416c88a4edf70d056df104ed2be309b9728245359d",
+    "handoff": "d51d35f4ad42e21c980b95eb2b1659fe2a649a914528d572007cfbb37ef320ea",
+    "issued_primary": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+    "installed_primary": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a"
+  },
+  "executable": true,
+  "plan_seconds": 86400,
+  "periods": 1440,
+  "audio_pairs": 25,
+  "first_hour_requests": 304,
+  "total_requests": 7250,
+  "user_runs_day": true,
+  "execution_directory_present": false,
+  "model_starts": 0,
+  "hours_executed": 0
+}

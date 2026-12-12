@@ -21398,7 +21398,8 @@
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-program-python-owner-20261212/day-entry.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -29793,6 +29794,13 @@
       ],
       "next": "Qualify the appropriate capacities and real binaries independently for each lineage at the grouped release.",
       "evidence": "evidence/serve-program-python-owner-20261212/next-package-preflight.json"
+    },
+    "current_soak_operator": {
+      "publication_revision": 768,
+      "receipt": "evidence/serve-program-python-owner-20261212/day-entry.json",
+      "hours_run": 0,
+      "owned_by": "user",
+      "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
     }
   }
 }

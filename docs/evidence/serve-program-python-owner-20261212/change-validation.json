@@ -24,7 +24,8 @@
     "docs/evidence/serve-program-python-owner-20261212/result.json": "cf3ba2f3922851e9f870fdb050d5635a2904fd79284434f06d2a84e192f1bce4",
     "docs/evidence/serve-program-python-owner-20261212/run.py": "260db49fd3eb3e564ea4f9baaee48ae0db2d55f75724236a51b241749cf88f47",
     "docs/evidence/serve-program-python-owner-20261212/source.json": "95083d96c762d87f299ee2a6e2d539974d7d92bbaf097ab500cc7b702df6f655",
-    "docs/evidence/serve-program-python-owner-20261212/verify.py": "d3b58bddc1b995c73ba64df73355d51dea36f634423890e950bf07f3bb7c03a2",
-    "docs/evidence/serve-program-python-owner-20261212/next-package-preflight.json": "21d703747bc195075614c98422319b2305e905e20211fbc7954692b462645487"
+    "docs/evidence/serve-program-python-owner-20261212/verify.py": "2cc9d885b0074dacdb7885397ef90c20ca852871ac7ff1add28820ee288ba2e4",
+    "docs/evidence/serve-program-python-owner-20261212/next-package-preflight.json": "21d703747bc195075614c98422319b2305e905e20211fbc7954692b462645487",
+    "docs/evidence/serve-program-python-owner-20261212/day-entry.json": "5f540edb5ee6edfa66fd406879fb55c30ade885710defc465757c7e450a709c2"
   }
 }
