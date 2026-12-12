@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Assistants 的项目客户端已修复部分消息丢失、空运行抛错及旧版 Node 快照停在进行中的问题。四版 Python 同步／异步与两版 Node 使用 19 个原始场景逐版回放，170 次读回成功，20 次正确拒绝了缺少消息终态的旧流。设备登记为 rev772、STOPPED。三份客户端文件进入已有的 Assistants 综合发行范围。 [客户端与两包输入](evidence/serve-assistant-client-readers-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+
 Assistants 的部分消息已能正确区分执行失败、客户端取消、内容过滤与预算用尽，按消息、步骤、Run 的顺序结束 SSE。12 项 Thor 定向合同通过，包含失败步骤的 7 种错误及别名。实机在首个可见增量后取消，同一模型随后回答 42。六版官方 SDK 都收到一次消息结束回调。源码修复与两项输入变更已冻结为下一次综合发行，设备使用 rev772。 [原始业务与 SDK 边界](evidence/serve-assistant-message-terminals-20261213/README.md)
 
 两个 Run 入口的批量消息与工具附件已验证。八次请求失败后，线程、向量库、成员和响应的完整记录均保持原值；两个成功 Run 重开后消息顺序及文件关联正确。跨租户 404 与六版 SDK 已验回包相同。 已核对 rev772 两个角色的输入修复补丁，后续并入综合发行。 [事务与发行输入](evidence/serve-run-message-atomicity-20261213/README.md)

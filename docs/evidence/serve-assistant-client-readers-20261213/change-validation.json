@@ -1,0 +1,31 @@
+{
+  "level": 1,
+  "scope": "Source SDK readers alone. Replay the original terminal and tool streams using four Python sync/async and two Node SDKs, strict Node types and focused regressions. Inventory comparison reads the registered bundles without loading a model.",
+  "verify": "docs/evidence/serve-assistant-client-readers-20261213/verify.py",
+  "inputs": {
+    "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+    "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+    "tools/serve_responses/stream_client.d.mts": "c1ff0733cb3846c910bddebc05c19b7960df7e1a8072aebda0a16a1592385005",
+    "tools/serve_responses/test_stream_client.py": "26fae6155dea22b4752d928f0c842f0a986e3ce85fc92c2fe5d7d67901a34c9f",
+    "tools/serve_responses/test_stream_client.mjs": "3f31900bf91e5ee93ae2ceee793233887c4bd0c3e2c9fec21bbc319c5205ab34",
+    "tools/serve_audit/assistant_stream_reader.py": "dcff981c94348735b03f7d6af5a34416ff3c946a6341c1125acb8af3578ee893",
+    "tools/serve_audit/assistant_stream_reader.mjs": "a911f641d8a5f7efd1eadbc9bdf671b7e367183b68e88b1c69d46d063c13b333"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistant-client-readers-20261213/before.json": "853f43d1c33ace84d04da86cca8124a10c95053faaa3c548c16197a3c537788d",
+    "docs/evidence/serve-assistant-client-readers-20261213/consumer.mts": "839e9865fd5efa86edc45e16f7eba890023da04a4684b2a73ff4bb5a912d59da",
+    "docs/evidence/serve-assistant-client-readers-20261213/matrix.json": "4ac873d3da341f7dcc41c9d25b493fdeda91083d044b8757165badf722308397",
+    "docs/evidence/serve-assistant-client-readers-20261213/package-inputs.json": "8900b92a0f301ad831bcae5020b1388aabab5b5829a23ae5ea9a60c511e047e8",
+    "docs/evidence/serve-assistant-client-readers-20261213/package_inputs.py": "83cf932b9ca7405b6a94a3fb49f619c3509f530d91acc1b9c24eef66ca1de238",
+    "docs/evidence/serve-assistant-client-readers-20261213/replay.mjs": "9278b1a64b016e3ca5623d81ae89688010f5eeff4ebd6f5a5ab01e52dccf76d6",
+    "docs/evidence/serve-assistant-client-readers-20261213/replay.py": "264c5ddc8a4c863c783f38e2ed302fb78dbbfd71c0f0af10504423bb96d02567",
+    "docs/evidence/serve-assistant-client-readers-20261213/verify.py": "4bc27e368cad3bc900d159e6b7b3ea1e45f97c0dc30c04d8ba884ab4907ed468",
+    "docs/evidence/serve-assistant-message-terminals-20261213/sdk-inputs.json.gz": "e3651454965e4a18c4ff3a0efe0eb3b9acff0fd6188a628d87c176a0c6b51fa0",
+    "docs/evidence/serve-assistant-message-terminals-20261213/before.jsonl.gz": "2aa2ecd74738420e0ad4cb09b9a4f615282bdca0859cfc599d562be90cb9f634",
+    "docs/evidence/serve-assistant-message-terminals-20261213/clients.json": "2d9fa722e80dc16b4683dae4990957a110fb1d5ca17035c7acd8d2afbcb44607",
+    "docs/evidence/serve-assistant-message-terminals-20261213/release-inputs.json": "30b555d34c96d2aef0ef170177daaf343a23aba19b759f5c112d16a2e4828f37",
+    "docs/evidence/serve-assistant-streams-20261205/wire.json.gz": "14c6c841de097385e737aa04ca78b1c6165b46e02d2e38372120fd87f53a1402",
+    "docs/evidence/serve-citations-provider-release-20261213/issued.json": "8e7553af7244d39687538cc3c348164ab9fbcb321e7836f4a4ef0e170cdb9d43",
+    "docs/evidence/serve-citations-provider-release-20261213/registration/packages.json": "106dcee48e0387bd18b0a60044942fe63f56d9bae6daf8d12770f079a858c56e"
+  }
+}

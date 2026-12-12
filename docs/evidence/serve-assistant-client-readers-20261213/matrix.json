@@ -1,0 +1,608 @@
+{
+  "terminal_inputs_sha256": "e3651454965e4a18c4ff3a0efe0eb3b9acff0fd6188a628d87c176a0c6b51fa0",
+  "tool_inputs_sha256": "14c6c841de097385e737aa04ca78b1c6165b46e02d2e38372120fd87f53a1402",
+  "old_inputs_sha256": "2aa2ecd74738420e0ad4cb09b9a4f615282bdca0859cfc599d562be90cb9f634",
+  "compiler_version": "Version 5.9.3",
+  "sdks": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 2
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 2
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        }
+      }
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 2
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 2
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        }
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 2
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 2
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        }
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 2
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 2
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 2
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 2
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 2
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 2
+        }
+      }
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 1
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 1
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 1
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 1
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 1
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        }
+      }
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "cases": {
+        "run_failed": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "run_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "content_filter": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 1
+        },
+        "completed": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        },
+        "max_tokens": {
+          "messages": 1,
+          "status": "incomplete",
+          "requests": 1
+        },
+        "cancelled": {
+          "messages": 0,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "device_cancelled": {
+          "messages": 1,
+          "status": "cancelled",
+          "requests": 1
+        },
+        "error_server_error": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_client_rpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_client_tpm_exhausted": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_rate_limit_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_context_length_exceeded": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_invalid_prompt": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "error_storage_unavailable": {
+          "messages": 1,
+          "status": "failed",
+          "requests": 1
+        },
+        "missing_run_failed": {
+          "messages": "missing_terminal",
+          "status": "failed",
+          "requests": 1
+        },
+        "missing_run_cancelled": {
+          "messages": "missing_terminal",
+          "status": "cancelled",
+          "requests": 1
+        },
+        "tool_create": {
+          "messages": 0,
+          "status": "requires_action",
+          "requests": 1
+        },
+        "tool_submit": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        },
+        "tool_stream": {
+          "messages": 1,
+          "status": "completed",
+          "requests": 1
+        }
+      }
+    }
+  }
+}

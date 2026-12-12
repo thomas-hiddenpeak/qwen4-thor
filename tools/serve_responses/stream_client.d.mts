@@ -106,3 +106,19 @@ export function readResponseTerminal<R extends Resource>(
     retrieveStored?: (responseId: string) => R | PromiseLike<R>;
   },
 ): Promise<R>;
+
+interface AssistantErrorEvent {
+  event: 'error';
+  data: { message?: string; code?: string | null; param?: string | null };
+}
+
+export class AssistantStreamError extends Error {
+  constructor(event: AssistantErrorEvent);
+  readonly event: AssistantErrorEvent;
+  readonly data: AssistantErrorEvent['data'];
+}
+
+/** Preserve the installed Assistants SDK's message type and partial content. */
+export function readAssistantMessages<E extends { event: string; data: unknown }>(
+  events: AsyncIterable<E> | Iterable<E>,
+): Promise<Extract<E, { event: 'thread.message.completed' | 'thread.message.incomplete' }>['data'][]>;

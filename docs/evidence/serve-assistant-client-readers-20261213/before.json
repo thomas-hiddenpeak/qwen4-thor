@@ -1,0 +1,33 @@
+{
+  "commit": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
+  "original_python_reader_sha256": "d068c789593aec81d100b14d636fd5694bd5d1896f0dffd5c9672a50f833ca50",
+  "python": "3.55.1",
+  "cases": {
+    "device_cancelled": {
+      "stored": "incomplete",
+      "returned": [],
+      "error": null,
+      "node_6_34_native_snapshot": "in_progress"
+    },
+    "run_failed": {
+      "stored": "incomplete",
+      "returned": [],
+      "error": null,
+      "node_6_34_native_snapshot": "in_progress"
+    },
+    "cancelled": {
+      "stored": null,
+      "returned": null,
+      "error": "No run steps found",
+      "node_6_34_native_snapshot": null
+    },
+    "completed": {
+      "stored": "completed",
+      "returned": [
+        "completed"
+      ],
+      "error": null,
+      "node_6_34_native_snapshot": "in_progress"
+    }
+  }
+}

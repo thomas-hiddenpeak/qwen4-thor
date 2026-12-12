@@ -1,4 +1,4 @@
-"""Read the final resource from an OpenAI Responses event stream."""
+"""Read final resources from OpenAI Responses and Assistants streams."""
 from collections.abc import Mapping
 
 
@@ -158,3 +158,81 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     if resource is None:
         return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id)
     return resource
+
+
+_ASSISTANT_RUN_END = frozenset('thread.run.' + status for status in (
+    'requires_action', 'cancelled', 'failed', 'completed', 'incomplete', 'expired'))
+_MESSAGE_EVENTS = frozenset('thread.message.' + status for status in (
+    'created', 'in_progress', 'delta', 'completed', 'incomplete'))
+_RUN_SNAPSHOTS = _ASSISTANT_RUN_END | {
+    'thread.run.created', 'thread.run.queued', 'thread.run.in_progress', 'thread.run.cancelling'}
+
+
+class AssistantStreamError(RuntimeError):
+    """An Assistants error event with its original SDK payload."""
+
+    def __init__(self, event):
+        self.event = event
+        self.data = _field(event, 'data')
+        super().__init__(_field(self.data, 'message') or 'Assistants stream error')
+
+
+class _AssistantMessages:
+    def __init__(self):
+        self.by_id = {}
+        self.identity = None
+        self.ended = False
+
+    def accept(self, event):
+        kind, data = _field(event, 'event'), _field(event, 'data')
+        if kind == 'error':
+            raise AssistantStreamError(event)
+        if self.ended and kind != 'done':
+            raise ValueError('Event after the final Assistant run')
+        if kind in _RUN_SNAPSHOTS:
+            identity = (_field(data, 'id'), _field(data, 'thread_id'))
+            if not all(isinstance(part, str) and part for part in identity):
+                raise ValueError('Missing Assistant run or thread ID')
+            if self.identity is not None and self.identity != identity:
+                raise ValueError('Assistant run or thread changed in stream')
+            self.identity = identity
+            if kind in _ASSISTANT_RUN_END:
+                if _field(data, 'status') != kind.removeprefix('thread.run.'):
+                    raise ValueError('Invalid final Assistant run')
+                self.ended = True
+        if kind in _MESSAGE_EVENTS:
+            message_id = _field(data, 'id')
+            if not isinstance(message_id, str) or not message_id:
+                raise ValueError('Missing Assistant message ID')
+            if self.by_id.setdefault(message_id, None) is not None:
+                raise ValueError('Event after the final Assistant message')
+            if kind in ('thread.message.completed', 'thread.message.incomplete'):
+                if _field(data, 'status') != kind.removeprefix('thread.message.'):
+                    raise ValueError('Assistant message and event status differ')
+                self.by_id[message_id] = data
+
+    def finish(self):
+        if not self.ended:
+            raise ValueError('Stream ended before the final Assistant run')
+        for message in self.by_id.values():
+            if message is None:
+                raise ValueError('Stream ended before the final Assistant message')
+            if (_field(message, 'run_id'), _field(message, 'thread_id')) != self.identity:
+                raise ValueError('Assistant message belongs to a different run or thread')
+        return list(self.by_id.values())
+
+
+def read_assistant_messages(events):
+    """Consume one Run stream and return its completed and incomplete SDK messages."""
+    messages = _AssistantMessages()
+    for event in events:
+        messages.accept(event)
+    return messages.finish()
+
+
+async def read_assistant_messages_async(events):
+    """Consume one asynchronous Run stream, including a tool-only leg with no messages."""
+    messages = _AssistantMessages()
+    async for event in events:
+        messages.accept(event)
+    return messages.finish()

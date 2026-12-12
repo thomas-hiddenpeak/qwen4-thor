@@ -1,7 +1,51 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
+import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   ResponseStreamProtocolError } from './stream_client.mjs';
+
+const runCancelled = { event: 'thread.run.cancelled', data: { id: 'r', thread_id: 't', status: 'cancelled' } };
+const partial = { id: 'one', thread_id: 't', run_id: 'r', status: 'incomplete',
+  incomplete_details: { reason: 'run_cancelled' }, content: [{ type: 'refusal' }] };
+const messageIncomplete = { event: 'thread.message.incomplete', data: partial };
+const messageCompleted = { event: 'thread.message.completed',
+  data: { id: 'two', thread_id: 't', run_id: 'r', status: 'completed' } };
+const messageDelta = { event: 'thread.message.delta', data: { id: 'one' } };
+
+test('Assistants return zero or more original messages in first-seen order', async () => {
+  const result = await readAssistantMessages([messageDelta, messageCompleted, messageIncomplete, runCancelled]);
+  assert.equal(result.length, 2);
+  assert.equal(result[0], partial);
+  assert.equal(result[1], messageCompleted.data);
+  assert.deepEqual(await readAssistantMessages([runCancelled]), []);
+});
+
+test('truncated streams, duplicate terminals and cross-run or cross-thread messages fail', async () => {
+  const other = { event: 'thread.run.created', data: { id: 'other', thread_id: 't' } };
+  for (const events of [[], [messageDelta, runCancelled], [messageIncomplete],
+    [other, runCancelled],
+    [messageIncomplete, messageIncomplete, runCancelled], [runCancelled, messageCompleted],
+    [messageIncomplete, runCancelled, runCancelled], [{ ...messageIncomplete, data: messageCompleted.data }, runCancelled],
+    [{ ...messageIncomplete, data: { ...partial, run_id: 'other' } }, runCancelled],
+    [{ ...messageIncomplete, data: { ...partial, thread_id: 'other' } }, runCancelled]]) {
+    await assert.rejects(readAssistantMessages(events), /Assistant/);
+  }
+});
+
+test('an Assistants error retains the original SDK event and payload', async () => {
+  const frame = { event: 'error', data: { message: 'lookup required', code: 'lookup' } };
+  await assert.rejects(readAssistantMessages([messageDelta, frame]), error =>
+    error instanceof AssistantStreamError && error.message === frame.data.message &&
+    error.event === frame && error.data === frame.data);
+});
+
+test('a late Assistants transport error propagates with its identity', async () => {
+  const failure = new Error('lost upstream');
+  async function* interrupted() {
+    yield runCancelled;
+    throw failure;
+  }
+  await assert.rejects(readAssistantMessages(interrupted()), error => error === failure);
+});
 
 test('the default reader rejects an untagged event before success', async () => {
   const response = { id: 'resp_1', status: 'completed' };
