@@ -1,0 +1,41 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source_commit": "372d4936ceb170c1652fb12d2de6c16a3f8330cc",
+  "binary_sha256": "28ae6a3793ac89800fe41f37ac3a7d438cbd5ad2e8ff18a74564edd9fc519f43",
+  "writer_pid": 66100,
+  "python_worker_pid": 66103,
+  "writer_exit": -9,
+  "python_worker_exit": -9,
+  "original": {
+    "child": "ci_p_f0db7ee72a4ff9f570d971f937c29886f13298cfe004af5d3dd6d397",
+    "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+    "revision": 1,
+    "claim_until": 1797080084
+  },
+  "busy": {
+    "status": 409,
+    "code": "program_python_in_progress",
+    "files": 0,
+    "independent_logs": "42\n",
+    "foreign_status": 404,
+    "claim_until": 1797080084
+  },
+  "remaining_at_conflict_s": 58.99,
+  "retry_at_unix_s": 1797080084.0800836,
+  "retry": {
+    "child": "ci_p_f0db7ee72a4ff9f570d971f937c29886f13298cfe004af5d3dd6d397",
+    "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+    "revision": 2,
+    "read_bytes_repr": "b'X'\n",
+    "logs": "X\n",
+    "replayed_logs": "X\n",
+    "path": "/mnt/data/runs.txt"
+  },
+  "retry_after_exit_s": 59.996,
+  "elapsed_s": 60.033,
+  "all_children_reaped": true,
+  "model_starts": 0,
+  "gpu_leases": 0,
+  "recorded_at": "2026-12-12T12:54:44.958805+00:00"
+}

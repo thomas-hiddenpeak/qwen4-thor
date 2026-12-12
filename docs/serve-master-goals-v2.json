@@ -9612,7 +9612,8 @@
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
         "evidence/serve-web-search-image-results-20261209/packages.json",
-        "evidence/serve-program-python-progress-20261212/README.md"
+        "evidence/serve-program-python-progress-20261212/README.md",
+        "evidence/serve-program-python-owner-20261212/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -14381,7 +14382,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-program-python-owner-20261212/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -15962,7 +15964,8 @@
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-version-prepare-history-20261205/cpu.json",
         "evidence/serve-version-prepare-history-20261205/profiles.json",
-        "evidence/serve-version-prepare-history-20261205/business.json"
+        "evidence/serve-version-prepare-history-20261205/business.json",
+        "evidence/serve-program-python-owner-20261212/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -16557,7 +16560,8 @@
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
-        "evidence/serve-program-python-progress-20261212/README.md"
+        "evidence/serve-program-python-progress-20261212/README.md",
+        "evidence/serve-program-python-owner-20261212/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -29761,6 +29765,23 @@
       "device_publication": 768,
       "delivery": "Qualified runtime candidate for the next applicable grouped release.",
       "blocks_normal_deployment": false
+    },
+    "program_python_owner_exit": {
+      "tasks": [
+        "R01",
+        "R09",
+        "A11",
+        "Q01"
+      ],
+      "level": 2,
+      "kind": "thor-host",
+      "scope": "Original Python workspace writer and its real subprocess killed; independent work, unexpired claim and actual clock expiry on private Thor state.",
+      "seconds": 60.033,
+      "model_starts": 0,
+      "gpu_leases": 0,
+      "source": "372d4936ceb170c1652fb12d2de6c16a3f8330cc",
+      "evidence": "evidence/serve-program-python-owner-20261212/README.md",
+      "remaining": "Device cold-start and physical memory-pressure combinations remain in R07–R09."
     }
   }
 }
