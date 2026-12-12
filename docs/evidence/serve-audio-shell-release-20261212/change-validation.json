@@ -1,0 +1,29 @@
+{
+  "level": 2,
+  "scope": "Bind the two sealed Responses audio and offline shell engines to four real capacity qualifications, verify their exact replay and explicit migration.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-audio-shell-release-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-audio-shell-release-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "d17f3d018fd8fdbd7a51999ce96a846f11fbda113dc28c4a16d949b0685845b6",
+    "tools/serve_audit/inventory.json": "34e631fd7ebb0ddc6dc73b8d1a77960c0fd8c9ddda790d0b9c22fb24b9072a07"
+  },
+  "artifacts": {
+    "docs/evidence/serve-audio-shell-release-20261212/attempts.json": "4110d8ec4ea09bf8d5bd26b45d05cc299b95301bb161a9e89a955f765b6e4878",
+    "docs/evidence/serve-audio-shell-release-20261212/capacity.wire.tar.gz": "64da41af81db1797e0730a7d878da5cec0860f1fd7facc0ccb602d232e96abad",
+    "docs/evidence/serve-audio-shell-release-20261212/capacity_actor.py": "68c45cb48154061e1484306dd85797526ce6db277673323b1de9688bf1714263",
+    "docs/evidence/serve-audio-shell-release-20261212/device.json": "9deab49de152beeb97ba8e8171cd25aee3114ef8fd429457000377aace9aeb95",
+    "docs/evidence/serve-audio-shell-release-20261212/fallback-material.json": "728c1ba5df3e717e9bcb1b346dbd1356bcfb75f70b7727d3afbc63a28f143fa7",
+    "docs/evidence/serve-audio-shell-release-20261212/fallback-verification.json": "bdbed48ca80e4654a7b8296bbd191fd8ae2101dcc40024445819876b5075b87d",
+    "docs/evidence/serve-audio-shell-release-20261212/first-lease.json": "bac1cf174034144389cc6e6175705e6407a7b8ea1e6ddcc75085658153f7ca97",
+    "docs/evidence/serve-audio-shell-release-20261212/lease.json": "a3b6878644f3a97d8c1e5bb378314d4320a8e72583730447943ba824e3279952",
+    "docs/evidence/serve-audio-shell-release-20261212/migrations.json": "6fae85c9a87eba37bf08f9a161d594d02e2cc6206338770189b0e5916a12fab8",
+    "docs/evidence/serve-audio-shell-release-20261212/packages.json": "8e605611bcebf15adf9ff081f92da3ad08885a02fc684819bb8350d01e42b73c",
+    "docs/evidence/serve-audio-shell-release-20261212/primary-material.json": "d2614772e372bdabc7eb4dd0c21414bd3fa6818e0de48d023224f611f2b4ea08",
+    "docs/evidence/serve-audio-shell-release-20261212/primary-verification.json": "1d2fe655b60415abf1eb7e95a653bc7c35510bba56ee5d276fdafd7fb9de814a",
+    "docs/evidence/serve-audio-shell-release-20261212/schema-checks.json": "2700781009d2c58d91dc9f6d80ad64dc7b2b990ae4b98b6b63d18192d035579b",
+    "docs/evidence/serve-audio-shell-release-20261212/verify.py": "27f7c9af5f58ff422df6eff53249dc01ea0d8162fe11c082a81c03874f171ed0"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "previous": 764,
+  "lease_sha256": "a3b6878644f3a97d8c1e5bb378314d4320a8e72583730447943ba824e3279952",
+  "pid_samples": 255,
+  "programs": {
+    "primary": {
+      "primary": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "primary",
+        "caller": "program",
+        "id": "resp_b21da7328f2df006d750fe26139d07db",
+        "call_id": "call_p_f5ae5ed688cedcf2865d9deeea01111e05946d81ef0d6453385a41ef",
+        "proof": "Hello, Maple.",
+        "answer": "Hello, Maple.",
+        "pcm_bytes": 65280,
+        "pcm_sha256": "846280cb878e50eefe006e025292f2bfb1ef9bd3e6deed0de0d9948192959dd8",
+        "events": 36,
+        "replay_matches": true,
+        "foreign_status": 404
+      },
+      "light": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "light",
+        "caller": "direct",
+        "id": "resp_a1b2ba1c8ab026ffce63be606f2e4e63",
+        "call_id": "call_resp_a1b2ba1c8ab026ffce63be606f2e4e63_0",
+        "proof": "Hello, Cedar.",
+        "answer": "Hello, Cedar.",
+        "pcm_bytes": 42240,
+        "pcm_sha256": "4f6bab6f51866d6b8b13dc05cf85fec3c0212b29538f17dac87b02452876229f",
+        "events": 29,
+        "replay_matches": true,
+        "foreign_status": 404
+      }
+    },
+    "fallback": {
+      "primary": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "primary",
+        "caller": "program",
+        "id": "resp_4c490546fdbe934078dd0b8a695fb0e0",
+        "call_id": "call_p_499c7a07e12d01ddaa7978d98ccaf8e08449866f33597b1106eb1d71",
+        "proof": "Hello, Willow.",
+        "answer": "Hello, Willow.",
+        "pcm_bytes": 72960,
+        "pcm_sha256": "8ad3c62fa91a6321b1f411a805bac4555a0b3293c0fa612d701fd8edabad2caa",
+        "events": 37,
+        "replay_matches": true,
+        "foreign_status": 404
+      },
+      "light": {
+        "model_requests": 1,
+        "requests": 6,
+        "capacity": "light",
+        "caller": "direct",
+        "id": "resp_367efe79941b9612b04809deb56cbb0a",
+        "call_id": "call_resp_367efe79941b9612b04809deb56cbb0a_0",
+        "proof": "Hello, Amber.",
+        "answer": "Hello, Amber.",
+        "pcm_bytes": 42240,
+        "pcm_sha256": "79fb0e03dc22194f27a853f32edd84012402e0d22fd41bbb03d1a5f8d7d4af1e",
+        "events": 29,
+        "replay_matches": true,
+        "foreign_status": 404
+      }
+    }
+  },
+  "starts": 4,
+  "model_requests": 4,
+  "public_requests": 28
+}

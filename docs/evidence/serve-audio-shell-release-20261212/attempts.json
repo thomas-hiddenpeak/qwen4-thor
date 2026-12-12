@@ -1,0 +1,16 @@
+{
+  "failed": {
+    "lease_sha256": "bac1cf174034144389cc6e6175705e6407a7b8ea1e6ddcc75085658153f7ca97",
+    "model_starts": 1,
+    "status": "INCOMPLETE",
+    "scope": "Exact raw comparison included four real-time SSE keep-alive comments. The stored GET matched. The foreign tenant GET had not run.",
+    "archived": "capacity.wire.tar.gz#first-attempt"
+  },
+  "accepted": {
+    "lease_sha256": "a3b6878644f3a97d8c1e5bb378314d4320a8e72583730447943ba824e3279952",
+    "model_starts": 4,
+    "model_requests": 4,
+    "public_requests": 28,
+    "actor_sha256": "68c45cb48154061e1484306dd85797526ce6db277673323b1de9688bf1714263"
+  }
+}
