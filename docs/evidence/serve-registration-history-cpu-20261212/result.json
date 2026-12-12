@@ -1,0 +1,57 @@
+{
+  "first_manifest": "8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7",
+  "second_manifest": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+  "program": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+  "other_program": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78",
+  "capacity_files": {
+    "primary": "9a710baa6bd5707a2063ce2c78954b6d115c2c337a65c631219bf1b9992e20f8",
+    "light": "c950df0dbd3e945fca01f5156b319bbfb0149131a6ef89e2df15827d6f427bad"
+  },
+  "per_package_scope": {
+    "packages": [
+      {
+        "seconds": 18.407,
+        "history": 286,
+        "capacity": 2,
+        "program_binding": 1
+      },
+      {
+        "seconds": 18.316,
+        "history": 286,
+        "capacity": 2,
+        "program_binding": 1
+      }
+    ],
+    "controls": {
+      "program": "qualified profiles do not belong to this engine/assets/capacity",
+      "capacity": "qualified profiles do not belong to this engine/assets/capacity",
+      "same_path_changed_bytes": "profile receipt does not match retained observations",
+      "rebound_failed_environment": "profile differs from the qualified delivery handoff"
+    }
+  },
+  "shared_read_only_scope": {
+    "packages": [
+      {
+        "seconds": 18.322,
+        "history": 286,
+        "capacity": 2,
+        "program_binding": 1
+      },
+      {
+        "seconds": 0.259,
+        "history": 0,
+        "capacity": 2,
+        "program_binding": 1
+      }
+    ],
+    "controls": {
+      "program": "qualified profiles do not belong to this engine/assets/capacity",
+      "capacity": "qualified profiles do not belong to this engine/assets/capacity",
+      "same_path_changed_bytes": "profile receipt does not match retained observations",
+      "rebound_failed_environment": "profile differs from the qualified delivery handoff"
+    }
+  },
+  "model_starts": 0,
+  "live_state_writes": 0,
+  "scratch_removed": true
+}

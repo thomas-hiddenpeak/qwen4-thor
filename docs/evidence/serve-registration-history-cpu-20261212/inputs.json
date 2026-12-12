@@ -1,0 +1,20 @@
+{
+  "first": {
+    "registration": "3c2a6a05-fc7d-49ca-bd56-cdc502e0b614",
+    "registration_sha256": "0c532ef5d7ad96a51334f31832065bac75e4a84468cb0a45df65f39f3d49ffa0",
+    "manifest_sha256": "8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7",
+    "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/project-review-host-fix-20261130/build/chat-optional-usage/service/primary/bundle",
+    "engine_manifest": "de45fd2899b6bd6fcd8543a8c83d4633e4b70112519284c3a23820c34fc420ca"
+  },
+  "second": {
+    "registration": "299080e1-d25c-4c82-aa9b-463dd7380d40",
+    "registration_sha256": "6df10c9c83bb84a5dfbc60e95736af62de68b2319fd768f9fffeffc08b2a6423",
+    "manifest_sha256": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+    "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src/build/chat-truncated-tools/service/primary/bundle",
+    "engine_manifest": "3e3c908b93254b5329cd4cdb985ef2fc29b9720ad73fc52ba07c0de831231c6a"
+  },
+  "other_program": {
+    "path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/fallback/bundle/engine/q4t",
+    "sha256": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78"
+  }
+}

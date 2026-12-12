@@ -1,5 +1,7 @@
 # 当前状态（2026-12-12）
 
+停止态登记的 CPU 原型已完成。两个真实包的容量证据相同，共用一次只读校验范围后，第二包的纯历史校验从 286 次降至 0 次，单次用时从 18.316 秒变为 0.259 秒。两份容量检查、程序绑定和四项拒绝反例均保留。 当前设备仍使用 rev764；正式管理器接入按 L2 单独验收。 [原型与结果](evidence/serve-registration-history-cpu-20261212/README.md)
+
 Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)
 
 两套程序各有两档容量资格。四组容量与两个受管服务合计 6 次成功启动、14 次生成、64 个公开请求；首次 NVML 超时中止单列记录。发布预检可在模型启动前指出哪一份随包声明偏离冻结源码。 [容量与业务](evidence/serve-chat-uploads-release-20261212/README.md) · [签封校验](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
