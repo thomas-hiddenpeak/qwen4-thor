@@ -4,6 +4,8 @@
 
 程序化 Python 的实时进度与取消修复已合入主线。Thor 上另外验证了执行进程突然退出时的接手：原进程和解释器均已回收；原任务在 60 秒的执行权期限内返回 409，期间独立工作得到 42。到期后显式重试沿用原子调用并只写入一个字节。此次恢复验证启动模型 0 次。 [主线修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/478) · [恢复回执](evidence/serve-program-python-owner-20261212/README.md)
 
+下一次集中发行已做只读预检：主包、回退包各自的 11 份 schema 都与拟交付源码一致，原生程序身份均已变化。两条谱系在发行时各自验证实际程序和容量。 [两份签封包对照](evidence/serve-program-python-owner-20261212/next-package-preflight.json)
+
 ## Responses 工具运行进度与取消
 
 程序化 Python 的 `interpreting` 事件现在先于执行发布。客户端可用同一响应 ID 查询运行状态和取消。取消后，新问题得到独立回答，显式重试复用同一子调用并只提交一次文件。Thor 短验共 1 次启动、11 个 HTTPS 请求，四版 Python 和两版 Node SDK 均从游标读回取消终态。当前设备登记为停止态 rev768，程序化 Python 及本次修复进入下一次适用的综合发行。 [实机与客户端证据](evidence/serve-program-python-progress-20261212/README.md)

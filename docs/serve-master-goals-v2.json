@@ -29782,6 +29782,17 @@
       "source": "372d4936ceb170c1652fb12d2de6c16a3f8330cc",
       "evidence": "evidence/serve-program-python-owner-20261212/README.md",
       "remaining": "Device cold-start and physical memory-pressure combinations remain in R07–R09."
+    },
+    "program_python_release_preflight": {
+      "previous_revision": 768,
+      "candidate_source": "372d4936ceb170c1652fb12d2de6c16a3f8330cc",
+      "schemas_equal_per_role": 11,
+      "native_identity_changed_for": [
+        "primary",
+        "fallback"
+      ],
+      "next": "Qualify the appropriate capacities and real binaries independently for each lineage at the grouped release.",
+      "evidence": "evidence/serve-program-python-owner-20261212/next-package-preflight.json"
     }
   }
 }

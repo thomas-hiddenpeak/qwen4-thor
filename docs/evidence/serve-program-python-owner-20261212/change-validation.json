@@ -14,7 +14,9 @@
     "src/server/native_python.cpp": "16a705e2f5983eb6ed78691c9da6ee1ff4f46d911123f60ed042c83f7c06c3e4",
     "src/server/program_shell.cpp": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42",
     "src/server/program_worker.cpp": "d5848d35ba033f23101039a522badcb723c68f70380abc2244463659aa62323f",
-    "src/server/responses_python_execution.cpp": "fccc75eed6f245046fa94c6b135ce49d60c18da214fd83e3a131e5823b60abc3"
+    "src/server/responses_python_execution.cpp": "fccc75eed6f245046fa94c6b135ce49d60c18da214fd83e3a131e5823b60abc3",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "docs/evidence/serve-container-count-release-20261212/issued.json": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
   },
   "artifacts": {
     "docs/evidence/serve-program-python-owner-20261212/intent.json": "f3215e1534572bb93484d352b8bcea59bd411a42d195196e1fe76df565e14945",
@@ -22,6 +24,7 @@
     "docs/evidence/serve-program-python-owner-20261212/result.json": "cf3ba2f3922851e9f870fdb050d5635a2904fd79284434f06d2a84e192f1bce4",
     "docs/evidence/serve-program-python-owner-20261212/run.py": "260db49fd3eb3e564ea4f9baaee48ae0db2d55f75724236a51b241749cf88f47",
     "docs/evidence/serve-program-python-owner-20261212/source.json": "95083d96c762d87f299ee2a6e2d539974d7d92bbaf097ab500cc7b702df6f655",
-    "docs/evidence/serve-program-python-owner-20261212/verify.py": "5ff508ec7433ff0245bd649772c7944ab269c4058287484783c5cab3bb885cbb"
+    "docs/evidence/serve-program-python-owner-20261212/verify.py": "d3b58bddc1b995c73ba64df73355d51dea36f634423890e950bf07f3bb7c03a2",
+    "docs/evidence/serve-program-python-owner-20261212/next-package-preflight.json": "21d703747bc195075614c98422319b2305e905e20211fbc7954692b462645487"
   }
 }

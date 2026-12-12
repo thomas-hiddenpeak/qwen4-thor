@@ -39,6 +39,16 @@ def main():
     source = read(HERE / 'source.json')
     assert source['baseline'] == result['source_commit'] and source['native_manifest'] == read(BASE / 'source.json')['native_manifest']
     assert source['intent_sha256'] == hashlib.sha256((HERE / 'intent.json').read_bytes()).hexdigest()
+    preflight = read(HERE / 'next-package-preflight.json')
+    issued = read(HERE.parent / 'serve-container-count-release-20261212/issued.json')['publication']
+    assert set(preflight) == {'primary', 'fallback'} and issued['publication_revision'] == 768
+    for role, entry in preflight.items():
+        assert entry['role'] == role and entry['revision'] == 768 and entry['manifest'] == issued[role]
+        assert entry['program_identity'] == 'changed' and entry['candidate_engine'] is None
+        assert entry['candidate_protocol'] == read(BASE / 'execution.json')['protocol'] != entry['registered_protocol']
+        assert set(entry['registered_capacity_records']) == {'primary', 'light'}
+        assert len(entry['schemas']) == 11 and all(
+            row['registered'] == row['candidate'] for row in entry['schemas'].values())
     print('Verified real Thor writer/worker death, isolated work during the claim, expiry and one durable file.')
 
 
