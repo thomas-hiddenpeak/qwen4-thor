@@ -29282,10 +29282,13 @@
     "frozen_source_commit": "8a787ee76a4de944d2d5c0dd6b56f644804eb683",
     "frozen_source_comparison": "evidence/serve-container-count-release-20261212/scope.json",
     "next_integrated_release": {
-      "scope": "Programmatic Python plus the next frozen runtime group",
+      "scope": "Direct and programmatic Python, client readers, structured project-record lookup, cancellation and execution-owner takeover",
       "when": "A deployment needs this capability or a scheduled integration window is selected.",
       "estimate": "2–4 hours plus queued CI and device time",
-      "evidence": "evidence/serve-program-python-20261212/README.md"
+      "frozen_native_commit": "602e11252888f69051127ad7383bc4de849f47f7",
+      "source_state": "Both independent incremental source bundles restored from their own rev768 prerequisites",
+      "dependencies": "Actual per-role programs and applicable capacity, managed business, rollback and phase CI before registration; independent source work can continue.",
+      "evidence": "evidence/serve-python-runtime-freeze-20261212/README.md"
     },
     "deferred": [
       "12 methods requiring generation or provenance backends",

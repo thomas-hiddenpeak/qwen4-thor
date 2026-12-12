@@ -1,0 +1,22 @@
+{
+  "level": 1,
+  "scope": "Freeze and reconstruct both native source lineages and the validated Node reader for the grouped release. Source preparation only.",
+  "verify": "docs/evidence/serve-python-runtime-freeze-20261212/verify.py",
+  "inputs": {
+    "docs/serve-master-goals-v2.json": "4213705b1fb1b7dbe07513e4ee12105ce3b406dde8be75941716e414652be297",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "tools/serve_responses/stream_client.d.mts": "b101f332a189f13fb9d6d3b81ceb97b2af1c96ea6c090dc6b7ccd239c599d62d",
+    "docs/evidence/serve-container-count-release-20261212/issued.json": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04",
+    "docs/evidence/serve-container-count-release-20261212/primary-material.json": "77c44807885468cc005a4d202b6b0e88e221d952c39951ea901ca8b1fdc1e69f",
+    "docs/evidence/serve-container-count-release-20261212/fallback-material.json": "6a61de7a99d4eb10e09e28fa689df8484a291039f8e174a337f3dd1da1b482a1",
+    "docs/evidence/serve-direct-python-terminal-20261212/execution.json": "f91e9c210de879cedfc2c954f02b4f4d5ee662cda00bcb3de2a84e66ec08dba0",
+    "docs/evidence/serve-direct-python-terminal-20261212/source.json": "5c5f9541acad88d77ca457047bd0714c143647243dba40f3b1645f26d5d53493",
+    "docs/evidence/serve-program-python-sdk-20261212/node-types/node.json": "050dd362ea9d18d0ff0c6e0ef124a4bcf77af8997ef0ef15b8237ba62b0ba336"
+  },
+  "artifacts": {
+    "docs/evidence/serve-python-runtime-freeze-20261212/prepare.py": "de4f252cd9e80ef35f6f54b593fd10761da17f0c06888b0a168a887e47b26e29",
+    "docs/evidence/serve-python-runtime-freeze-20261212/verify.py": "4105321d501a6f521adfe24d07def7bb5dc5bd1da2c0efd5529182e8d02878ed",
+    "docs/evidence/serve-python-runtime-freeze-20261212/scope.json": "d5b45c78b7e9da1567c9d79a345e5abbe5dbb56bb762d4786de386a2c1256fa3",
+    "docs/evidence/serve-python-runtime-freeze-20261212/baseline-inputs.json.gz": "6a2fa1bd9d65d7931da5b3112d7f5aeea6bf938cf87e09698e4811eac3392efd"
+  }
+}
