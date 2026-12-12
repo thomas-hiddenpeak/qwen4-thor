@@ -224,10 +224,22 @@ Q4T_TEST(responses_interpreter_outputs_follow_each_readers_include) {
                         : R"json({"code":"print(6 * 7)"})json"};
     Q4T_CHECK(run.Append(call, "null", &wire));
     std::string item_events;
+    bool stored_running = false;
     Q4T_CHECK(Ok(run.RunPython(1, [&](const std::string& part) {
       item_events += run.PublicWire(part);
+      if (part.find("response.code_interpreter_call.interpreting") !=
+          part.npos) {
+        auto saved = Read(objects, "GET", "/v1/responses/" + run.Id());
+        const auto* output = saved.value.GetArray("output");
+        stored_running =
+            saved.ok() && output && output->array.size() == 1 &&
+            output->array[0].GetString("status") == "interpreting" &&
+            output->array[0].Find("outputs") &&
+            output->array[0].Find("outputs")->IsNull();
+      }
       return true;
     })));
+    Q4T_CHECK(stored_running);
     ResponsesGenerationPlan next;
     Q4T_CHECK(Ok(run.ContinueFileSearch(20, config, {}, &next)));
     ResponseDelta text;

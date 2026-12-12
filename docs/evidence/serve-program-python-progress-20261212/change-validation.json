@@ -1,0 +1,37 @@
+{
+  "level": 2,
+  "scope": "Report Python progress before workspace commit and safely continue a cancelled or interrupted Responses turn. Includes six SDK readers on the original Thor wire.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-program-python-progress-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-program-python-progress-20261212/verify.py",
+  "inputs": {
+    "include/q4t/server/responses_execution.h": "8f7bf6d6b24ee28f37226d5e7b87063fb260dde73b743dd8804731215ae67c58",
+    "src/server/container_execution.cpp": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344",
+    "src/server/program_shell.cpp": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42",
+    "src/server/responses_api.cpp": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
+    "src/server/responses_execution.cpp": "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+    "src/server/responses_program.cpp": "f56323602d3881b32a9b6b8d64db771c4c339e259384301b503ffac8d480e029",
+    "src/server/responses_python_execution.cpp": "fccc75eed6f245046fa94c6b135ce49d60c18da214fd83e3a131e5823b60abc3",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "tests/server_responses_api_test.cpp": "59555140d7d919b1a3eca9dfaf22d9eebdbea0af1bb2b7d65bf72222e5b2b41f",
+    "tests/server_responses_program_execution_test.cpp": "6873e11334b3fd4eabbebcd412609ee91af9fc11656cb80f36f9639bb3f67681",
+    "tools/serve_audit/inventory.json": "4e82d0524cf0b8b7cae7192e813abbe61ad59bbe28bb5111c6d32f4003e438d2",
+    "tools/serve_responses/stream_client.mjs": "6cc3f4e0fa6dd15a2c08f204163f7d55671e2043bbfb4dafda4239a07d0b44d1",
+    "tools/serve_responses/stream_client.py": "1bc2eb92fe5fbb70d77514b2f2acb68625839a54ff5e4ee274f99f81d21b0fa9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-python-progress-20261212/cpu.txt": "abcde82e9b1093511c3fdbe031cce1a3419a7d5a16bd786072481d213b401725",
+    "docs/evidence/serve-program-python-progress-20261212/device.py": "651f588df86341cff06d730f680919b62341c9d29bd4741bdeae20fe1571a01f",
+    "docs/evidence/serve-program-python-progress-20261212/execution.json": "d806af57badcff2f43a75bd859c56aaa65c52e01c4d25e715b9607bb803014f9",
+    "docs/evidence/serve-program-python-progress-20261212/initial-regression.txt": "4cbd0472801d7956b4645b2cf5c1bd8264df181c3db18235465b9dde81b140bb",
+    "docs/evidence/serve-program-python-progress-20261212/lease.json": "0a379d471eaea8e965c1cc8bc4917e15fe1c33b4dc5e819258a693c0e6b14a0d",
+    "docs/evidence/serve-program-python-progress-20261212/read_sdk.mjs": "526a537fdb8faabb2e8495a7ef86a1eb25138235f4e133328a8e8a232fb25ab4",
+    "docs/evidence/serve-program-python-progress-20261212/read_sdk.py": "69dd766395bdbd1629ca1bdaf70a3fab5575ff2548f355e293b570e3a5fece24",
+    "docs/evidence/serve-program-python-progress-20261212/sdk.json": "106f96b802988a4be6cc4d53221861aad5e1446128a4e3cdb4a3d0f60ba3eadb",
+    "docs/evidence/serve-program-python-progress-20261212/source.json": "75ded020c688e927fb64983f283a49688827ba586c2f496d9758be38210a8a6b",
+    "docs/evidence/serve-program-python-progress-20261212/verify.py": "bd7b2e62e854afd867d4b984f00249320a17bbf7fcd7109083c57284a809f40e",
+    "docs/evidence/serve-program-python-progress-20261212/wire.json.gz": "031ad6c458d3ca77e0841b934e31fdf24aff9ab10519461eb164b97b6b606462"
+  }
+}

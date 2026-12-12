@@ -496,6 +496,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
   std::unordered_map<std::string, Json> mcp_owned, mcp_public;
   std::unordered_map<std::string, std::vector<int64_t>> positions;
   std::unordered_map<std::string, Json> shell_records, python_records;
+  std::vector<size_t> unfinished_python;
   const auto merge_positions =
       [&](const std::string& parent,
           const std::vector<Json>& batch) -> ObjectReply {
@@ -637,9 +638,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
       const auto& data = python_records.at(item.GetString("id"));
       const auto& intent = *data.Find("intent");
       const auto owner = owners.find(intent.GetString("parent_call_id"));
-      if (owner == owners.end() || data.GetString("state") != "completed")
-        return Invalid("Program Python has no committed parent or result",
-                       path);
+      if (owner == owners.end()) return Invalid("Orphan program Python", path);
       auto& state = states[owner->second];
       const auto& call = *intent.Find("invocation");
       const auto* tool = FindTool(state.tools, call.GetString("key"));
@@ -652,23 +651,36 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                       intent.GetArray("positions")),
                 intent))
         return Invalid("Python child differs from its sealed program", path);
+      const auto status = item.GetString("status");
+      auto expected = Object({{"type", String("code_interpreter_call")},
+                              {"id", *intent.Find("id")},
+                              {"container_id", *intent.Find("container_id")},
+                              {"code", *intent.Find("code")},
+                              {"status", String(status)}});
+      if (status == "in_progress" || status == "interpreting" ||
+          status == "incomplete") {
+        if (status == "in_progress") Set(&expected, "code", Json{});
+        if (item.Has("outputs")) Set(&expected, "outputs", Json{});
+        if (!Same(expected, item))
+          return Invalid("Python progress differs from its sealed call", path);
+        state.calls.push_back(item);
+        Field(state.worker_input, "calls").array.push_back(call);
+        unfinished_python.push_back(owner->second);
+        continue;
+      }
+      if (data.GetString("state") != "completed")
+        return Invalid("Program Python has no committed result", path);
       const auto& result = *data.Find("result");
-      auto expected = Object(
-          {{"type", String("code_interpreter_call")},
-           {"id", *intent.Find("id")},
-           {"container_id", *intent.Find("container_id")},
-           {"code", *intent.Find("code")},
-           {"status", String(result.GetBool("error") ? "failed" : "completed")},
-           {"outputs", Array({Object({{"type", String("logs")},
-                                      {"logs", *result.Find("logs")}})})}});
+      Set(&expected, "status",
+          String(result.GetBool("error") ? "failed" : "completed"));
       // The public include filter may omit the logs. Always deliver the
       // authenticated value to the VM, including when reopening that view.
-      if (!item.Has("outputs"))
-        std::erase_if(expected.object, [](const auto& field) {
-          return field.first == "outputs";
-        });
-      else if (item.Find("outputs")->IsNull())
-        Set(&expected, "outputs", Json{});
+      if (const auto* outputs = item.Find("outputs"))
+        Set(&expected, "outputs",
+            outputs->IsNull()
+                ? Json{}
+                : Array({Object({{"type", String("logs")},
+                                 {"logs", *result.Find("logs")}})}));
       if (!Same(expected, item))
         return Invalid("Program Python output differs from its receipt", path);
       state.calls.push_back(item);
@@ -912,6 +924,13 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
       AddResult(&state, index, std::move(value));
     }
   }
+  // An interrupted turn can be continued, but a progress item is never a
+  // worker result or permission to execute that child again.
+  for (const auto owner : unfinished_python)
+    if (states[owner].terminal.GetString("status") != "incomplete")
+      return Error(
+          409, "program_python_not_completed",
+          "Retrieve the terminal response or retry the sealed program");
   auto validated = ValidateToolResultSchemas(
       checks, {access.scope, access.deadline, access.cancelled});
   if (!validated.ok()) return validated;

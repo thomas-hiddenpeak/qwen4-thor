@@ -2799,7 +2799,8 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-program-python-progress-20261212/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -9610,7 +9611,8 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-program-python-progress-20261212/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11063,7 +11065,8 @@
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-upload-media-parameters-20261212/thor.json",
         "evidence/serve-node-compaction-type-20261212/node.json",
-        "evidence/serve-chat-uploads-release-20261212/README.md"
+        "evidence/serve-chat-uploads-release-20261212/README.md",
+        "evidence/serve-program-python-progress-20261212/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16553,7 +16556,8 @@
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
-        "evidence/serve-chat-mixed-history-20261212/device.json"
+        "evidence/serve-chat-mixed-history-20261212/device.json",
+        "evidence/serve-program-python-progress-20261212/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -22247,7 +22251,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev768 已登记。程序化 Python、真实项目查询的严格 JSON 终态、六版客户端和两版 Node 的严格类型均已通过源码验收。按部署需要集中交付下一批预构建包；其余本地组合、受外部条件限制项和用户长稳继续跟踪。",
+  "next": "rev768 已登记。程序化 Python 的生成、结构化回答、实时进度、取消和后续对话已完成定向源码验收，六版客户端已读回。按部署需要成组交付；其余本地组合、外部条件和用户长稳保留。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29437,7 +29441,8 @@
       "levels": [
         "L1 complete: six default readers and four Python strict readers and two compiled Node clients on existing wire",
         "L3 only at next actual runtime delivery",
-        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback"
+        "L2 complete: project release file through Python and strict JSON Schema with same-ID readback",
+        "L2 complete: early durable Python progress, public cancellation, continuation and explicit same-child retry; L1 six SDK clients on the original bytes."
       ],
       "depends_on": [
         "L1 reused the pinned SDKs and original device responses; no remaining device dependency",
@@ -29737,6 +29742,25 @@
       "private_token_count": 411,
       "unconfigured_execution": 503
     },
-    "next_integrated_release_policy": "Only when a frozen deployment candidate changes installed runtime or payloads."
+    "next_integrated_release_policy": "Only when a frozen deployment candidate changes installed runtime or payloads.",
+    "program_python_live_progress": {
+      "tasks": [
+        "A07",
+        "A11",
+        "A12",
+        "Q01"
+      ],
+      "scope": "Stored and streaming direct/programmatic Python phases, cancellation, continued history and explicit idempotent retry.",
+      "receipt": "evidence/serve-program-python-progress-20261212/README.md",
+      "acceptance_level": 2,
+      "native_tests": 10,
+      "model_starts": 1,
+      "public_requests": 11,
+      "lease_seconds": 119.239,
+      "sdk_readers": 6,
+      "device_publication": 768,
+      "delivery": "Qualified runtime candidate for the next applicable grouped release.",
+      "blocks_normal_deployment": false
+    }
   }
 }

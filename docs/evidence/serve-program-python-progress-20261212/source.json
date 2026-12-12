@@ -1,0 +1,24 @@
+{
+  "baseline": "f26ef4bbf2103c0cf8c181416252bbf11bbca537",
+  "baseline_binary": "00e7b8704eb2ff855398898723228491bb5ab8c78eddcfd1e8da98b008879033",
+  "native_manifest": "74504364ed80bc38009cf9cceac9ff401f2278491f924858eafcfada9469d96e",
+  "inventory_checks": 41,
+  "lease": {
+    "acquired": "2026-12-12T12:37:19.963467+00:00",
+    "released": "2026-12-12T12:39:19.202673+00:00",
+    "seconds": 119.239
+  },
+  "first_attempt": {
+    "reason": "application directory must be absolute without dot components",
+    "lease_state": "COMMAND_FAILED",
+    "starts": 0,
+    "requests": 0,
+    "lease": {
+      "acquired": "2026-12-12T12:36:42.992753+00:00",
+      "released": "2026-12-12T12:36:44.141320+00:00",
+      "seconds": 1.149
+    }
+  },
+  "engine": "a72aeeddd755918c1ed0c2627eccc2a33a0670ad0f462b6460424fba6b5ed1cc",
+  "protocol": "f9f1d1918e9690426355a98e366fd9c43cfa26f861f932851b7d48b37a6ad3b4"
+}

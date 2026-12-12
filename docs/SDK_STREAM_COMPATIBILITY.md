@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+程序化 Python 执行时可以从 `response.code_interpreter_call.interpreting` 取得子调用 ID。读取后台响应可见 `interpreting` 和空输出。取消完成后，按响应 ID 查询得到 `cancelled`，子调用为 `incomplete`。使用已保存的游标续流时，随包终态读取器可通过同一响应 ID 取回取消结果。四版 Python 和两版 Node SDK 使用实机上的原始请求结果完成了这条链。 [客户端版本与读回证据](evidence/serve-program-python-progress-20261212/README.md)
+
 Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
 
 ChatKit 在 `response.output_text.done` 时发送一个 `assistant_message.content_part.done`。该事件携带完整文本及空引用数组。引用单独发送，`thread.item.done` 含完整引用。旧日志若只含 `response.content_part.done`，仍可从该事件读取文本和当时保存的引用。六条实测消息的完整投影共有 243 个浏览器事件，另对截至文本结束的前缀核对了 237 个。 [固定上游与逐消息回执](evidence/serve-chatkit-content-terminal-20261209/terminal.json) 两条原生 TLS 流另有 84 个助手消息事件与同一转换器逐项吻合，Node 6.34.0 和 7.47.0 均读回了持久化引用。 [实机回包](evidence/serve-chatkit-content-terminal-20261209/business.json)

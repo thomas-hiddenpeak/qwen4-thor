@@ -1,5 +1,9 @@
 # 当前状态（2026-12-12）
 
+## Responses 工具运行进度与取消
+
+程序化 Python 的 `interpreting` 事件现在先于执行发布。客户端可用同一响应 ID 查询运行状态和取消。取消后，新问题得到独立回答，显式重试复用同一子调用并只提交一次文件。Thor 短验共 1 次启动、11 个 HTTPS 请求，四版 Python 和两版 Node SDK 均从游标读回取消终态。当前设备登记为停止态 rev768，程序化 Python 及本次修复进入下一次适用的综合发行。 [实机与客户端证据](evidence/serve-program-python-progress-20261212/README.md)
+
 ## 输入计数修复的双包资格
 
 输入计数回归修复已纳入主包和独立回退包。四个容量样本完成 4 次生成、31 个 HTTP 请求，测试租户上传的四份随机文件均由 Python 读回。复用主容量的同一次启动，携带与移除域凭据都计得 411 个 token，未授权 Shell 执行返回 503。两角色共拒绝 96 项篡改。 最终管理器提交、两份受管业务及设备登记已通过。 [证据](evidence/serve-container-count-release-20261212/README.md)

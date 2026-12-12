@@ -1051,7 +1051,8 @@ Status ResponsesExecution::CompleteAudio(std::string_view transcript,
   return RecordOutput(output_.CompleteAudio(transcript, receipt, wire), wire);
 }
 
-Status ResponsesExecution::RecordOutput(Status status, std::string* wire) {
+Status ResponsesExecution::RecordOutput(Status status, std::string* wire,
+                                        bool checkpoint) {
   if (!status) {
     if (moderation_safe_) wire->clear();
     return status;
@@ -1073,7 +1074,8 @@ Status ResponsesExecution::RecordOutput(Status status, std::string* wire) {
     return {};
   }
   if (status && plan_.store &&
-      (event_bytes_ - checkpoint_bytes_ >= 64 * 1024 ||
+      ((checkpoint && event_bytes_ != checkpoint_bytes_) ||
+       event_bytes_ - checkpoint_bytes_ >= 64 * 1024 ||
        std::chrono::steady_clock::now() - checkpoint_time_ >=
            std::chrono::milliseconds(500))) {
     auto saved = Checkpoint();
