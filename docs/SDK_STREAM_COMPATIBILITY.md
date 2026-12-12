@@ -254,3 +254,7 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 主包和独立回退包分别由 Python 2.8.1 与 3.55.1 发出 Responses 流式请求。两次都收到了 `response.mcp_list_tools.failed`，按响应 ID 读回原失败项，工具执行次数为零。各自随后在同一代模型上通过 Chat 回答 42。两个原始流又经六版 SDK 的 12 个 HTTP 请求读取，四版 Python 的项目读取器另经 8 个请求校验原始字段。累计观测 49/59 种事件，10 种仍缺实机回包。[逐项对照](evidence/serve-optional-mcp-isolation-20261209/matrix.csv) · [实机记录](evidence/serve-optional-mcp-isolation-20261209/business.json)
 
 合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计逐项对照](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [两组回包的来源](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
+
+## 程序化 Code Interpreter
+
+声明授权 programmatic 时，程序可以调用 `tools.code_interpreter({code})`，返回 `{logs, error}`。公共 Python 项包含标准的 `id`、`container_id`、`code`、`outputs` 和 `status`。客户端按标准 include 选项读取日志，使用原程序前缀续跑时服务端核对既有结果。Python 3.55.1 与 Node 7.47.0 对同一真实响应完成读回与回放。 [实测](evidence/serve-program-python-20261212/README.md)

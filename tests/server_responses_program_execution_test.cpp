@@ -1076,12 +1076,12 @@ Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
   Q4T_CHECK(Ok(files) && files.value.GetArray("data")->array.empty());
   const auto intent = *read.value.Find("data")->Find("intent");
   const auto expires = read.value.GetInt("expires_at");
-  ProgramShellClaim first, competitor;
-  Q4T_CHECK(Ok(ClaimProgramShell(objects, Access(), intent, expires, &first)));
+  ProgramWorkspaceClaim first, competitor;
+  Q4T_CHECK(Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &first)));
   Q4T_CHECK(
-      ClaimProgramShell(objects, Access(), intent, expires, &competitor).code ==
+      ClaimProgramWorkspace(objects, Access(), intent, expires, &competitor).code ==
       "program_shell_in_progress");
-  ReleaseProgramShell(objects, first);
+  ReleaseProgramWorkspace(objects, first);
   auto stale = ExecuteContainerShell(objects, Access(), id,
                                      Array({String("printf wrong > stale")}),
                                      32, {}, {}, {}, {}, &first.write);
@@ -1100,9 +1100,9 @@ Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
             items.array.front().GetString("call_id") ==
                 call.GetString("call_id") &&
             items.array.back().GetString("result") == "progressY");
-  ReleaseProgramShell(objects, first);
-  ProgramShellClaim done;
-  Q4T_CHECK(Ok(ClaimProgramShell(objects, Access(), intent, expires, &done)) &&
+  ReleaseProgramWorkspace(objects, first);
+  ProgramWorkspaceClaim done;
+  Q4T_CHECK(Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &done)) &&
             done.replay.IsArray() && done.replay.array.size() == 1 &&
             done.replay.array[0].GetString("stdout") == "progressY");
   Q4T_CHECK(Ok(HandleContainers(objects, Access(), "DELETE",
@@ -1169,5 +1169,233 @@ Q4T_TEST(responses_program_hosted_shell_parallel_calls_and_budget) {
             SameProgramShellValue(tail.array[0], second) &&
             SameProgramShellValue(tail.array[1], outcome) &&
             tail.array[2].GetString("result") == "AB");
+  return true;
+}
+
+Q4T_TEST(responses_program_python_receipt_rebinds_real_container_and_output) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  for (const bool automatic : {true, false}) {
+    Json container = Parse(R"({"type":"auto"})");
+    if (!automatic) {
+      auto created =
+          HandleContainers(objects, Access(), "POST", "/v1/containers",
+                           R"({"name":"program-python"})");
+      Q4T_CHECK(Ok(created));
+      container = *created.value.Find("id");
+    }
+    auto request = Request();
+    Field(request, "tools").array[1] =
+        Object({{"type", String("code_interpreter")},
+                {"container", container},
+                {"allowed_callers", Array({String("programmatic")})}});
+    Set(&request, "include", Array({String("code_interpreter_call.outputs")}));
+    Set(&request, "stream", Boolean(true));
+    Set(&request, "max_tool_calls", Number(2));
+    ResponsesExecution run(objects);
+    std::string wire, events;
+    bool waiting = false;
+    Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 42)) &&
+              Ok(run.Begin(&wire)));
+    Q4T_CHECK(run.Append(Code(R"JS(const r = await tools.code_interpreter({
+      code: "with open('/mnt/data/count', 'a') as f: f.write('X')\nprint(open('/mnt/data/count').read())"
+    }); text(r.logs.trim());)JS"),
+                         {}, &wire));
+    Q4T_CHECK(Ok(run.RunPrograms(1, &waiting,
+                                 [&](const auto& chunk) {
+                                   events += chunk;
+                                   return true;
+                                 })) &&
+              !waiting);
+    Q4T_CHECK(Ok(run.Finish(false, 1, {}, 43, &wire)));
+    const auto history = *run.PublicResponse().GetArray("output");
+    Q4T_CHECK(history.array.size() == 3 &&
+              history.array[0].GetString("type") == "program" &&
+              history.array[2].GetString("result") == "X");
+    const auto& item = history.array[1];
+    const auto id = item.GetString("id");
+    const auto workspace = item.GetString("container_id");
+    Q4T_CHECK(item.GetString("type") == "code_interpreter_call" &&
+              id.starts_with("ci_p_") && !item.Has("caller") &&
+              !item.Has("call_id") && item.GetString("status") == "completed" &&
+              item.GetArray("outputs")->array[0].GetString("logs") == "X\n" &&
+              (automatic || container.str == workspace) &&
+              events.find("response.code_interpreter_call.interpreting") !=
+                  events.npos &&
+              events.find("response.code_interpreter_call.completed") !=
+                  events.npos);
+    auto receipt = ReadProgramPython(objects, Access(), id);
+    Q4T_CHECK(Ok(receipt) &&
+              receipt.value.Find("data")->GetString("state") == "completed");
+
+    for (size_t count : {1, 2}) {
+      auto prefix = history;
+      prefix.array.resize(count);
+      if (count == 2) Set(&prefix.array[1], "outputs", Json{});
+      Set(&request, "input", prefix);
+      ResponsesExecution resumed(objects);
+      Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 44)) &&
+                Ok(resumed.Begin(&wire)) &&
+                Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting &&
+                Ok(resumed.Finish(false, 0, {}, 45, &wire)));
+      const auto tail = *resumed.PublicResponse().GetArray("output");
+      Q4T_CHECK(tail.array.size() == history.array.size() - count);
+      for (size_t i = 0; i < tail.array.size(); ++i)
+        Q4T_CHECK(
+            SameProgramShellValue(tail.array[i], history.array[count + i]));
+    }
+    auto inspect = ExecuteContainerPython(
+        objects, Access(), workspace, "print(open('/mnt/data/count').read())");
+    Q4T_CHECK(Ok(inspect) && inspect.value.GetString("logs") == "X\n");
+    for (const auto field : {"code", "container_id", "outputs", "status"}) {
+      auto altered = history;
+      Set(&altered.array[1], field, String("altered"));
+      Set(&request, "input", std::move(altered));
+      ResponsesExecution denied(objects);
+      Q4T_CHECK(!denied.Prepare(request, Config(), Access(), 45).ok());
+    }
+    Set(&request, "input",
+        Array({history.array.front(), history.array.back()}));
+    ResponsesExecution missing(objects);
+    Q4T_CHECK(missing.Prepare(request, Config(), Access(), 45).code ==
+              "invalid_program_state");
+    auto other = Access();
+    other.scope = "client:other";
+    Q4T_CHECK(ReadProgramPython(objects, other, id).http_status == 404);
+    Set(&request, "input", Array({history.array.front()}));
+    Set(&Field(request, "tools").array[1], "allowed_callers",
+        Array({String("direct")}));
+    ResponsesExecution revoked(objects);
+    Q4T_CHECK(Ok(revoked.Prepare(request, Config(), Access(), 46)) &&
+              Ok(revoked.Begin(&wire)));
+    Q4T_CHECK(revoked.RunPrograms(0, &waiting, Silent).code ==
+              "program_python_denied");
+  }
+  return true;
+}
+
+Q4T_TEST(responses_program_python_budget_cancellation_and_atomic_writeback) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto created = HandleContainers(objects, Access(), "POST", "/v1/containers",
+                                  R"({"name":"private-project"})");
+  Q4T_CHECK(Ok(created));
+  const auto container = created.value.GetString("id");
+  auto request = Request();
+  Field(request, "tools").array[1] =
+      Object({{"type", String("code_interpreter")},
+              {"container", String(container)},
+              {"allowed_callers", Array({String("programmatic")})}});
+  const auto source =
+      "const x=await tools.code_interpreter({code:\"with open('record','a') as "
+      "f: f.write('A')\\nprint(42)\"}); text(x.logs.trim());";
+  Set(&request, "max_tool_calls", Number(1));
+  ResponsesExecution bounded(objects);
+  bool waiting = false;
+  std::string wire;
+  Q4T_CHECK(Ok(bounded.Prepare(request, Config(), Access(), 10)) &&
+            Ok(bounded.Begin(&wire)) &&
+            bounded.Append(Code(source), {}, &wire));
+  Q4T_CHECK(bounded.RunPrograms(1, &waiting, Silent).code ==
+            "native_tool_limit_exceeded");
+  const auto program = bounded.PublicResponse().GetArray("output")->array.at(0);
+  StateCipher cipher(objects);
+  std::vector<ResponsesProgramState> opened;
+  Q4T_CHECK(
+      Ok(OpenResponsesPrograms(cipher, Array({program}), Config(), Access(),
+                               &opened, nullptr, {}, &objects)));
+  Json emitted;
+  Q4T_CHECK(Ok(AdvanceResponsesProgram(opened.at(0), Access(), &emitted)) &&
+            emitted.array.size() == 1);
+  const auto& intent = emitted.array.at(0);
+  Q4T_CHECK(intent.GetString("type") == kProgramPythonIntent);
+  const auto expires = opened[0].worker_input.GetInt("expires_at");
+  ProgramWorkspaceClaim first, other;
+  Q4T_CHECK(
+      Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &first)));
+  Q4T_CHECK(
+      ClaimProgramWorkspace(objects, Access(), intent, expires, &other).code ==
+      "program_python_in_progress");
+  auto cancelled = Access();
+  cancelled.cancelled = [] { return true; };
+  Q4T_CHECK(!ExecuteContainerPython(objects, cancelled, container,
+                                    intent.GetString("code"), &first.write)
+                 .ok());
+  ReleaseProgramWorkspace(objects, first);
+  auto stale = ExecuteContainerPython(objects, Access(), container,
+                                      intent.GetString("code"), &first.write);
+  Q4T_CHECK(stale.http_status == 409);
+  auto files = HandleContainers(objects, Access(), "GET",
+                                "/v1/containers/" + container + "/files", "");
+  Q4T_CHECK(Ok(files) && files.value.GetArray("data")->array.empty());
+  Q4T_CHECK(
+      Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &other)));
+  Q4T_CHECK(Ok(ExecuteContainerPython(objects, Access(), container,
+                                      intent.GetString("code"), &other.write)));
+  ProgramWorkspaceClaim replay;
+  Q4T_CHECK(
+      Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &replay)) &&
+      replay.replay.GetString("logs") == "42\n");
+  auto changed = intent;
+  Set(&changed, "code", String("print(7)"));
+  Q4T_CHECK(ClaimProgramWorkspace(objects, Access(), changed, expires, &replay)
+                .http_status == 409);
+  ReleaseProgramWorkspace(objects, first);
+  auto final = ReadProgramPython(objects, Access(), intent.GetString("id"));
+  auto value = ExecuteContainerPython(objects, Access(), container,
+                                      "print(open('record').read())");
+  Q4T_CHECK(Ok(final) &&
+            final.value.Find("data")->GetString("state") == "completed" &&
+            Ok(value) && value.value.GetString("logs") == "A\n");
+  return true;
+}
+
+Q4T_TEST(responses_program_python_keeps_parallel_results_and_real_errors) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto request = Request();
+  Field(request, "tools").array[1] = Parse(
+      R"({"type":"code_interpreter","container":{"type":"auto"},"allowed_callers":["programmatic"]})");
+  Set(&request, "include", Array({String("code_interpreter_call.outputs")}));
+  Set(&request, "max_tool_calls", Number(3));
+  const auto code =
+      "const [a,b]=await "
+      "Promise.all([tools.code_interpreter({code:'print(24)'}),"
+      "tools.code_interpreter({code:\"raise ValueError('project sample')\"})]);"
+      "text(a.logs.trim()+' '+b.error);";
+  ResponsesExecution run(objects);
+  std::string wire;
+  bool wait = false;
+  Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 1)) &&
+            Ok(run.Begin(&wire)) && run.Append(Code(code), {}, &wire) &&
+            Ok(run.RunPrograms(1, &wait, Silent)) && !wait &&
+            Ok(run.Finish(false, 1, {}, 2, &wire)));
+  const auto history = *run.PublicResponse().GetArray("output");
+  Q4T_CHECK(history.array.size() == 4 &&
+            history.array[1].GetString("status") == "completed" &&
+            history.array[2].GetString("status") == "failed" &&
+            history.array[3].GetString("result") == "24 true");
+  Q4T_CHECK(history.array[1].GetString("container_id") ==
+                history.array[2].GetString("container_id") &&
+            history.array[1].GetString("id") !=
+                history.array[2].GetString("id"));
+  auto head = history;
+  head.array.resize(2);
+  Set(&request, "input", head);
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 3)) &&
+            Ok(resumed.Begin(&wire)) &&
+            Ok(resumed.RunPrograms(0, &wait, Silent)) && !wait &&
+            Ok(resumed.Finish(false, 0, {}, 4, &wire)));
+  auto tail = *resumed.PublicResponse().GetArray("output");
+  Q4T_CHECK(tail.array.size() == 2 &&
+            SameProgramShellValue(tail.array[0], history.array[2]) &&
+            SameProgramShellValue(tail.array[1], history.array[3]));
+  auto swapped = history;
+  std::swap(swapped.array[1], swapped.array[2]);
+  Set(&request, "input", swapped);
+  ResponsesExecution reordered(objects);
+  Q4T_CHECK(reordered.Prepare(request, Config(), Access(), 5).code ==
+            "invalid_program_state");
   return true;
 }

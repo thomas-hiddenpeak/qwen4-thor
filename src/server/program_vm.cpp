@@ -282,7 +282,8 @@ bool Valid(const Json& input) {
          tool.GetString("type") != "custom" &&
          tool.GetString("type") != "mcp" &&
          tool.GetString("type") != "apply_patch" &&
-         tool.GetString("type") != "shell") ||
+         tool.GetString("type") != "shell" &&
+         tool.GetString("type") != "code_interpreter") ||
         !keys.insert(tool.GetString("key")).second ||
         !identities
              .insert(OutputJson(Array({String(tool.GetString("namespace")),

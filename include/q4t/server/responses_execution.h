@@ -349,6 +349,9 @@ class ResponsesExecution {
       const io::Json& call, const ObjectRequest* claim, const io::Json* replay,
       bool include_call,
       const std::function<bool(const std::string&)>& publish);
+  ObjectReply ExecuteProgramPython(
+      const ResponsesProgramState& program, const io::Json& intent,
+      const std::function<bool(const std::string&)>& publish);
   ObjectReply ExecuteProgramShell(
       const ResponsesProgramState& program, const io::Json& intent,
       bool include_call,

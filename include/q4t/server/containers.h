@@ -27,10 +27,9 @@ ObjectReply ReadContainerSkillFiles(ObjectStore& objects,
                                     std::vector<FilePackageEntry>* files);
 // Run one tool call against a scoped snapshot. Publish its file delta
 // atomically.
-ObjectReply ExecuteContainerPython(ObjectStore& objects,
-                                   const StateAccess& access,
-                                   std::string_view container,
-                                   std::string_view code);
+ObjectReply ExecuteContainerPython(
+    ObjectStore& objects, const StateAccess& access, std::string_view container,
+    std::string_view code, const ObjectRequest* program_claim = nullptr);
 // Commands see the same private file snapshot. A false progress result
 // cancels the action before any file changes can be committed.
 ObjectReply ExecuteContainerShell(

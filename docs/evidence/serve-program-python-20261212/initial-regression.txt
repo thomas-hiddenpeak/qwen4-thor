@@ -1,0 +1,9 @@
+[PASS] responses_program_hosted_shell_replay_and_tenant_authority
+[PASS] responses_program_hosted_shell_cancel_fences_files_and_receipt
+409 item_identity_conflict : Existing item has different content
+  CHECK failed: Ok(resumed.Prepare(request, Config(), Access(), 44)) && Ok(resumed.Begin(&wire)) && Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting && Ok(resumed.Finish(false, 0, {}, 45, &wire)) (line 1237)
+[FAIL] responses_program_python_receipt_rebinds_real_container_and_output
+[PASS] responses_program_callers_are_exact_and_default_direct
+[PASS] responses_program_authenticated_restart_and_real_results
+[PASS] responses_program_causal_replay_rejects_forged_arguments_and_order
+6 tests, 5 passed, 1 failed, 0 skipped

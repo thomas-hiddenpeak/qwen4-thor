@@ -1,0 +1,47 @@
+{
+  "level": 2,
+  "scope": "Program-authorized Python in Responses, durable origin and atomic workspace replay, scoped cancel/restart and SDK projection.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-program-python-20261212/recovery-lease.json"
+  },
+  "verify": "docs/evidence/serve-program-python-20261212/verify.py",
+  "inputs": {
+    "include/q4t/server/containers.h": "240ccdb92ddac71adb4c4eb2033ad2b7fc18a6fa3e1794c79476e88f07cba66d",
+    "include/q4t/server/responses_execution.h": "53cd607175488cdd159f0513ffad22e54a0835df3be32c8e7f79a6a12cdc847f",
+    "include/q4t/server/responses_output.h": "793e23e7558c09f3080b19534e87ac2399d02ac39b7aae47076bb0e27631cfe4",
+    "include/q4t/server/responses_python.h": "281e978e955153d015ffd84e5e9917c12717ac0bedee8f381fd145a758932493",
+    "src/server/container_execution.cpp": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344",
+    "src/server/containers.cpp": "b293dc576e8986f9c9be1a452e931d24320ccba3107b0b1cd503535d02c2e1e5",
+    "src/server/program_shell.cpp": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42",
+    "src/server/program_shell.h": "ebc41ba6d8029fff88f1ca9ec7f3dd93f4f3b340b0f0c96bc0648e015debe3dd",
+    "src/server/program_vm.cpp": "14591ea6c71e26d160e7c55b5e9c6c36ab2aa337aae6ea984b0851c1b814839d",
+    "src/server/responses_program.cpp": "2af28fbf33316c9ca42c62553b9114bbb7b072005794c82c0dae78580c2c8377",
+    "src/server/responses_program_execution.cpp": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5",
+    "src/server/responses_program_plan.cpp": "b19b3500194c312703f22495ca29f924c4d83e449b8d34ff73391c5f8ab73f90",
+    "src/server/responses_python.cpp": "1ec7eb3b25dae550aef2ef9e3dff167c6eea8641ad44f58fb1fa93d197265aaf",
+    "src/server/responses_python_execution.cpp": "5af32ce490ea870fc74fbbdf7250b570da6972384c0b63d6cf6d86e5ba129d67",
+    "src/server/responses_shell_execution.cpp": "68a7e917b97b151e2c66f4b63a1a4e50cdb29139129c001e71cecb12ab2a4123",
+    "src/server/responses_state.cpp": "4b4050be2a63671cf6ec41c19918503110ef62b1292ffa7be7e762baead9cf04",
+    "tests/server_responses_program_execution_test.cpp": "55169d858c73618e975ba6624bbf8187873cc4fb6ba742810008f3aa67dadd81",
+    "tools/serve_audit/inventory.json": "df96417e91edb36f461baf06547e3f332fc9df4cb478f6e4683fbc504e7163fb"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-python-20261212/cases.txt": "303193713fa3d91bf6e0bb58979781211dfca298b9e3e3beb8601a25503f0885",
+    "docs/evidence/serve-program-python-20261212/device.py": "485605451cd7b6c8afd31aff6b94eb22426b231e43f9edde4dae54c2fdbc983f",
+    "docs/evidence/serve-program-python-20261212/execution-lease.json": "8ea651df07b502cff0399ade6963103dd6433071125f6777ecefcb3575cd1e5c",
+    "docs/evidence/serve-program-python-20261212/execution-wire.json.gz": "7fc59b5ab5fa8bf1a1a359e2a06855f639d13618fbebb9ddb7d572c106fd3824",
+    "docs/evidence/serve-program-python-20261212/execution.json": "30a45749bdb2b446c9b6eb12be5b1edaabb57b870f20a75e675c5116f075a1e6",
+    "docs/evidence/serve-program-python-20261212/initial-regression.txt": "388466dff3c5ea060b1118d9e759af5c7d7a171932e609e47e2aae210f964995",
+    "docs/evidence/serve-program-python-20261212/installed.txt": "4dab9924dd965f260c023b96ac6f180ce4df0b9b2e49b868dee39e7d8228d92c",
+    "docs/evidence/serve-program-python-20261212/minimal.txt": "4dab9924dd965f260c023b96ac6f180ce4df0b9b2e49b868dee39e7d8228d92c",
+    "docs/evidence/serve-program-python-20261212/read_sdk.mjs": "c1a22f6438c82512b14a96ecc9b8a4040c731b43b958f1b174b155b50b32ef90",
+    "docs/evidence/serve-program-python-20261212/read_sdk.py": "494572c4b0b9647f58a59be5d184e31a019c1cf098f0f4ce943ab480b1285ab9",
+    "docs/evidence/serve-program-python-20261212/recovery-lease.json": "be027fc14f016c7711ee19a359096b1c8523d2e37ce42381b83605dd340fec3a",
+    "docs/evidence/serve-program-python-20261212/recovery-wire.json.gz": "0bf4974d737f8fa8e5f2c7839fcacfd320ebddadfd9160a1bb3386010eab31bb",
+    "docs/evidence/serve-program-python-20261212/recovery.json": "b0d86246e7a0b2c359afac7f07aa26573f88ed9ce2571569deef54de0834ee81",
+    "docs/evidence/serve-program-python-20261212/recovery.py": "4d3c7419cb972e944d5ee610d3e25154513549faa5b3e86261ce50f05bab0673",
+    "docs/evidence/serve-program-python-20261212/sdk.json": "066e26b942bed14c24af100d51c17c7d333ab7f4d34dccccf6999347be719fe7",
+    "docs/evidence/serve-program-python-20261212/verify.py": "e446bb8a0b498a7d251287b5ab386f07b1d7a8ffaf6f8f74f30309a257272949"
+  }
+}

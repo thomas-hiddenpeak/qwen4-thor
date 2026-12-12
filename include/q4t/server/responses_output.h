@@ -82,7 +82,7 @@ class ResponsesOutput {
                      const io::Json& content, bool done, std::string* wire);
   Status EndShell(size_t index, size_t count, std::string* wire);
   Status StartPython(std::string container, const std::string& code,
-                     size_t* index, std::string* wire);
+                     size_t* index, std::string* wire, std::string id = {});
   Status EndPython(size_t index, const std::string& logs, bool failed,
                    const io::Json* generated_files, std::string* wire);
   using ContainerFileExport =
@@ -97,7 +97,8 @@ class ResponsesOutput {
   Status FailFileSearch(size_t index, std::string* wire);
   Status SkipFileSearch(size_t index, const io::Json& queries,
                         std::string* wire);
-  Status StartWebSearch(const io::Json& action, size_t* index, std::string* wire);
+  Status StartWebSearch(const io::Json& action, size_t* index,
+                        std::string* wire);
   Status SearchWeb(size_t index, std::string* wire);
   Status CompleteWebSearch(size_t index, const io::Json& action,
                            std::string* wire);

@@ -4,8 +4,11 @@
 #include <limits>
 
 #include "object_protocol.h"
+#include "program_shell.h"
+#include "shell_authority.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_python.h"
@@ -58,18 +61,19 @@ Status ResponsesExecution::AppendWorkspaceCall(const ResponseDelta& delta,
 
 Status ResponsesOutput::StartPython(std::string container,
                                     const std::string& code, size_t* index,
-                                    std::string* wire) {
+                                    std::string* wire, std::string id) {
   wire->clear();
   if (!started_ || terminal_ ||
       response_.GetString("status") != "in_progress" ||
       Items().array.size() >= kMaxItems)
     return Status::Fail("Inactive interpreter output");
-  auto item = Object({{"type", String("code_interpreter_call")},
-                      {"id", String(detail::NewRequestId("ci_"))},
-                      {"status", String("in_progress")},
-                      {"container_id", String(std::move(container))},
-                      {"code", io::Json()},
-                      {"outputs", io::Json()}});
+  auto item = Object(
+      {{"type", String("code_interpreter_call")},
+       {"id", String(id.empty() ? detail::NewRequestId("ci_") : std::move(id))},
+       {"status", String("in_progress")},
+       {"container_id", String(std::move(container))},
+       {"code", io::Json()},
+       {"outputs", io::Json()}});
   ChatPlanError error;
   auto valid = ValidateResponsesItemShape(item, ResponsesItemShape::kOutput,
                                           &error, "code_interpreter_call");
@@ -154,15 +158,11 @@ ObjectReply ResponsesExecution::RunPython(
                  "Invalid interpreter continuation");
   std::vector<std::string> programs;
   for (const auto& [index, call] : python_pending_) {
-    Json args;
-    if (index >= completed_calls ||
-        !io::ParseJson(call.arguments, &args, true, kSchemaJsonLimits) ||
-        !args.IsObject() || args.object.size() != 1 || !args.Find("code") ||
-        !args.Find("code")->IsString() || args.GetString("code").empty() ||
-        args.Find("code")->str.size() > (64 << 10))
+    std::string code;
+    if (index >= completed_calls || !ParsePythonCode(call.arguments, &code))
       return Error(502, "code_interpreter_arguments_invalid",
                    "Expected complete Python source");
-    programs.push_back(args.Find("code")->str);
+    programs.push_back(std::move(code));
   }
   python_pending_.clear();
   const size_t limit =
@@ -230,4 +230,81 @@ ObjectReply ResponsesExecution::RunPython(
   }
   return {};
 }
+ObjectReply ResponsesExecution::ExecuteProgramPython(
+    const ResponsesProgramState& program, const Json& intent,
+    const std::function<bool(const std::string&)>& publish) {
+  const auto python = [](const Json& tool) {
+    return tool.GetString("type") == "code_interpreter";
+  };
+  const auto source = std::ranges::find_if(program.tools.array, python);
+  if (source == program.tools.array.end())
+    return Error(403, "program_python_denied", "No sealed Python declaration");
+  const auto& definition = *source->Find("definition");
+  const auto current = std::ranges::find_if(program_tools_.array, python);
+  if (!ResponsesToolAllows(definition, "programmatic") ||
+      (current == program_tools_.array.end() && !ProgramOwner().empty()) ||
+      (current != program_tools_.array.end() &&
+       (!ResponsesToolAllows(*current, "programmatic") ||
+        !SameProgramShellValue(*current, definition))))
+    return Error(403, "program_python_denied",
+                 "Current workflow does not authorize this Python tool");
+  const auto limit =
+      std::min<uint64_t>(kMaxNativeToolCalls,
+                         envelope_.options.GetInt("max_tool_calls", INT64_MAX));
+  if (native_tool_calls_ >= limit)
+    return Error(400, "native_tool_limit_exceeded",
+                 "Program Python tool budget exhausted");
+  const auto container = ProgramPythonContainerId(program.program, definition);
+  if (intent.GetString("container_id") != container ||
+      intent.GetString("program_id") != program.program.GetString("id"))
+    return Error(400, "invalid_program_state",
+                 "Python dispatch differs from its sealed container");
+  const auto expires = program.worker_input.GetInt("expires_at");
+  ProgramWorkspaceClaim claim;
+  auto held = ClaimProgramWorkspace(objects_, access_, intent, expires, &claim);
+  if (!held.ok()) return held;
+  ++native_tool_calls_;
+  auto receipt = std::move(claim.replay);
+  if (!receipt.IsObject()) {
+    ScopeExit release([&] { ReleaseProgramWorkspace(objects_, std::move(claim)); });
+    auto environment =
+        BoundContainerToolOptions(definition, program.shell_authority);
+    if (environment.IsString())
+      environment = Object({{"type", String("container_reference")},
+                            {"container_id", String(container)}});
+    auto workspace = OpenProgramShellContainer(objects_, access_, environment,
+                                               container, expires);
+    if (!workspace.ok()) return workspace;
+    auto run = ExecuteContainerPython(objects_, access_, container,
+                                      intent.GetString("code"), &claim.write);
+    if (!run.ok()) return run;
+    release.Release();
+    receipt = std::move(run.value);
+  }
+  // Expose the item only once its logs and workspace changes have committed.
+  // Replaying a program prefix reconstructs this same item without rerunning
+  // Python.
+  auto candidate = output_;
+  size_t index;
+  std::string start, end;
+  auto status = candidate.StartPython(container, intent.GetString("code"),
+                                      &index, &start, intent.GetString("id"));
+  if (status)
+    status = candidate.EndPython(index, receipt.GetString("logs"),
+                                 receipt.GetBool("error"),
+                                 receipt.GetArray("generated_files"), &end);
+  if (!status)
+    return Error(503, "response_storage_exhausted", status.message());
+  output_ = std::move(candidate);
+  start += end;
+  status = RecordOutput({}, &start);
+  if (!status)
+    return Error(503, "response_storage_exhausted", status.message());
+  auto saved = Checkpoint();
+  if (!saved.ok()) return saved;
+  if (publish && !publish(start))
+    return Error(499, "request_cancelled", "Program subscriber disconnected");
+  return {};
+}
+
 }  // namespace q4t::server

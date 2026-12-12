@@ -15,7 +15,9 @@ ObjectRequest Record(const StateAccess& access, const std::string& id) {
   ObjectRequest request;
   request.kind = ObjectKind::kToolRun;
   request.scope = access.scope;
-  request.id = "program_shell_" + Digest(id);
+  request.id =
+      (id.starts_with("ci_p_") ? "program_python_" : "program_shell_") +
+      Digest(id);
   return request;
 }
 }  // namespace
@@ -58,15 +60,16 @@ Json ProgramShellOutput(const Json& call, Json rows) {
        {"status", String("completed")}});
 }
 
-ObjectReply BindProgramShellAnswer(ObjectStore* objects,
+ObjectReply BindProgramWorkspaceAnswer(ObjectStore* objects,
                                    const StateAccess& access,
                                    const ResponsesProgramState& program,
                                    const Json& item, bool publish) {
   if (item.GetString("type") != "program_output" ||
       item.GetString("status") != "completed" ||
       !std::ranges::any_of(program.tools.array, [](const Json& tool) {
-        return tool.GetString("type") == "shell" &&
-               IsHostedProgramShell(*tool.Find("definition"));
+        return tool.GetString("type") == "code_interpreter" ||
+               (tool.GetString("type") == "shell" &&
+                IsHostedProgramShell(*tool.Find("definition")));
       }))
     return {};
   if (!objects)
@@ -120,27 +123,58 @@ ObjectReply ReadProgramShell(ObjectStore& objects, const StateAccess& access,
   return result;
 }
 
-ObjectReply ClaimProgramShell(ObjectStore& objects, const StateAccess& access,
+ObjectReply ReadProgramPython(ObjectStore& objects, const StateAccess& access,
+                              const std::string& id) {
+  auto result =
+      objects.Execute(Record(access, id), access.deadline, access.cancelled);
+  if (!result.ok()) return result;
+  const auto* data = result.value.Find("data");
+  const auto* intent = data ? data->Find("intent") : nullptr;
+  const auto* saved = data ? data->Find("result") : nullptr;
+  if (!intent || data->GetString("format") != "q4t.program_python.v1" ||
+      intent->GetString("type") != kProgramPythonIntent ||
+      intent->GetString("id") != id || !intent->GetArray("positions") ||
+      !intent->Find("invocation") || !intent->Find("invocation")->IsObject() ||
+      intent->GetString("parent_call_id").empty())
+    return Error(503, "program_python_state_invalid",
+                 "Invalid program Python receipt");
+  const auto state = data->GetString("state");
+  if ((state != "running" && state != "interrupted" && state != "completed") ||
+      (state == "completed" &&
+       (!saved || !saved->Find("logs") || !saved->Find("logs")->IsString() ||
+        !saved->Find("error") || !saved->Find("error")->IsBool() ||
+        !saved->GetArray("generated_files"))))
+    return Error(503, "program_python_state_invalid",
+                 "Invalid program Python result");
+  return result;
+}
+
+ObjectReply ClaimProgramWorkspace(ObjectStore& objects, const StateAccess& access,
                               const Json& intent, int64_t expires,
-                              ProgramShellClaim* claim) {
-  const auto id = intent.Find("call")->GetString("call_id");
+                              ProgramWorkspaceClaim* claim) {
+  const bool python = intent.GetString("type") == kProgramPythonIntent;
+  const auto id = python ? intent.GetString("id")
+                         : intent.Find("call")->GetString("call_id");
   auto write = Record(access, id);
   const auto now = static_cast<int64_t>(std::time(nullptr));
   if (expires <= now)
-    return Error(400, "invalid_program_state", "Shell program expired");
-  auto read = ReadProgramShell(objects, access, id);
+    return Error(400, "invalid_program_state", "Workspace program expired");
+  auto read = python ? ReadProgramPython(objects, access, id)
+                     : ReadProgramShell(objects, access, id);
   if (read.ok()) {
     const auto& data = *read.value.Find("data");
     if (!SameProgramShellValue(*data.Find("intent"), intent))
-      return Error(409, "invalid_program_state", "Shell dispatch changed");
+      return Error(409, "invalid_program_state", "Workspace dispatch changed");
     if (data.GetString("state") == "completed") {
-      claim->replay = *data.GetArray("output");
+      claim->replay = *data.Find(python ? "result" : "output");
       return {};
     }
     if (data.GetString("state") == "running" &&
         data.GetInt("claim_until") > now)
-      return Error(409, "program_shell_in_progress",
-                   "Shell call already active");
+      return Error(
+          409,
+          python ? "program_python_in_progress" : "program_shell_in_progress",
+          "Workspace call already active");
     write.expected_revision = read.value.GetInt("revision");
   } else if (read.http_status != 404) {
     return read;
@@ -149,7 +183,8 @@ ObjectReply ClaimProgramShell(ObjectStore& objects, const StateAccess& access,
   // attempt still cannot publish files after another writer changes revision.
   write.operation = ObjectOperation::kPut;
   write.expires_at = write.mutate_before = expires;
-  write.data = Object({{"format", String("q4t.program_shell.v1")},
+  write.data = Object({{"format", String(python ? "q4t.program_python.v1"
+                                                : "q4t.program_shell.v1")},
                        {"state", String("running")},
                        {"intent", intent},
                        {"claim_until", Number(std::min(expires, now + 60))}});
@@ -162,7 +197,7 @@ ObjectReply ClaimProgramShell(ObjectStore& objects, const StateAccess& access,
   return {};
 }
 
-void ReleaseProgramShell(ObjectStore& objects, ProgramShellClaim claim) {
+void ReleaseProgramWorkspace(ObjectStore& objects, ProgramWorkspaceClaim claim) {
   if (claim.write.expected_revision == 0) return;
   Set(&claim.write.data, "state", String("interrupted"));
   const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(1);

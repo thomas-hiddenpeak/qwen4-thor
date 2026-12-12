@@ -21,6 +21,16 @@ io::Json NativeResponsesProgramDefinition(
   const auto add = [&](const Json& tool, const std::string& name_space) {
     if (!ResponsesToolAllows(tool, "programmatic")) return;
     const auto type = tool.GetString("type");
+    if (type == "code_interpreter") {
+      auto entry = *PythonToolFunction().Find("function");
+      Set(&entry, "type", String(type));
+      Set(&entry, "name", String(type));
+      Set(&entry, "description",
+          String(
+              "Run Python in the selected container; returns {logs, error}."));
+      catalog.array.push_back(std::move(entry));
+      return;
+    }
     if (type == "apply_patch" || type == "shell") {
       auto entry = type == "shell" ? ResponsesShellFunction(tool)
                                    : ResponsesPatchFunction();

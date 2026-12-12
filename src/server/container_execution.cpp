@@ -330,7 +330,18 @@ ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
   if (claim) {
     ObjectRequest completed = *claim;
     Set(&completed.data, "state", String("completed"));
-    Set(&completed.data, "output", *run.value.GetArray("output"));
+    if (claim->data.GetString("format") == "q4t.program_python.v1") {
+      const auto* logs = run.value.Find("logs");
+      const auto* error = run.value.Find("error");
+      if (!logs || !logs->IsString() || !error || !error->IsBool())
+        return InvalidWorker();
+      Set(&completed.data, "result",
+          Object({{"logs", *logs},
+                  {"error", *error},
+                  {"generated_files", generated}}));
+    } else {
+      Set(&completed.data, "output", *run.value.GetArray("output"));
+    }
     writes.push_back(std::move(completed));
   }
   auto committed = container_detail::Commit(objects, access, std::move(state),
@@ -351,12 +362,14 @@ ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
 ObjectReply ExecuteContainerPython(ObjectStore& objects,
                                    const StateAccess& access,
                                    std::string_view container,
-                                   std::string_view code) {
+                                   std::string_view code,
+                                   const ObjectRequest* program_claim) {
   if (code.empty() || code.size() > (64 << 10))
     return Error(400, "code_interpreter_code_invalid",
                  "Expected a bounded Python program");
   return ExecuteWorkspace(
-      objects, access, container, nullptr, [&](Json files, const auto& owner) {
+      objects, access, container, nullptr,
+      [&](Json files, const auto& owner) {
         auto run =
             ExecutePythonWorker(Object({{"code", String(std::string(code))},
                                         {"files", std::move(files)}}),
@@ -364,7 +377,8 @@ ObjectReply ExecuteContainerPython(ObjectStore& objects,
         if (run.ok() && run.value.GetString("logs").size() > (68 << 10))
           return InvalidWorker();
         return run;
-      });
+      },
+      program_claim);
 }
 
 ObjectReply ExecuteContainerShell(

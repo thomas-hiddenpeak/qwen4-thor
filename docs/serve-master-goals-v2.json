@@ -29617,6 +29617,16 @@
         "until": "An integrated registration includes the qualified credential changes.",
         "scope": "evidence/serve-container-tool-credentials-20261212/release-scope.json"
       }
-    ]
+    ],
+    "programmatic_code_interpreter": {
+      "state": "source_and_targeted_business_qualified",
+      "scope": "Automatic and named Python containers called by a sealed Responses program",
+      "native_requests": 15,
+      "native_process_starts": 2,
+      "cpu_cases_per_layout": 8,
+      "device_registered": false,
+      "phase": "next applicable integrated deployment",
+      "evidence": "evidence/serve-program-python-20261212/change-validation.json"
+    }
   }
 }
