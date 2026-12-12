@@ -1,0 +1,26 @@
+{
+  "status": "LEASE_BUSY",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=45s",
+    "900s",
+    "/usr/bin/python3",
+    "-Bu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-python-runtime-release-20261212/capacity.py",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/capacity-01"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": null,
+  "external_lease": false,
+  "holder_snapshot": "{\"utc\": \"2026-12-12T13:22:45.283624+00:00\", \"monotonic\": 5271847.800510872, \"pid\": 74053, \"state\": \"released\", \"output\": \"/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-direct-python-terminal-20261212/attempt-01/lease\"}\n",
+  "finished": {
+    "utc": "2026-12-12T13:54:29.735764+00:00",
+    "monotonic": 5273752.25265411,
+    "pid": 91540
+  }
+}
