@@ -1,0 +1,67 @@
+{
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "archive_sha256": "4ab05213bf49e39b2f5ed49fe0076b644b1516318b00b0eb0ce1e15dc873decb",
+  "samples": {
+    "primary/primary": {
+      "objects": 27,
+      "schemas": {
+        "ErrorResponse": 4,
+        "AssistantObject": 2,
+        "RunObject": 6,
+        "MessageObject": 4,
+        "RunStepObject": 4,
+        "CreateChatCompletionResponse": 1,
+        "ListMessagesResponse": 1,
+        "ThreadObject": 1,
+        "MessageDeltaObject": 4
+      },
+      "wire_sha256": "c595134a37273a82aa7bec35951f264ca33dc680e70f5c594785e8ea82b0d6b6"
+    },
+    "primary/light": {
+      "objects": 25,
+      "schemas": {
+        "ErrorResponse": 4,
+        "AssistantObject": 2,
+        "RunObject": 6,
+        "MessageObject": 4,
+        "RunStepObject": 4,
+        "CreateChatCompletionResponse": 1,
+        "ListMessagesResponse": 1,
+        "ThreadObject": 1,
+        "MessageDeltaObject": 2
+      },
+      "wire_sha256": "44c6516191f8df42f07c0dbe5a62f01375fcdef592fba132fa1fd4765d8d20ad"
+    },
+    "fallback/primary": {
+      "objects": 27,
+      "schemas": {
+        "ErrorResponse": 4,
+        "AssistantObject": 2,
+        "RunObject": 6,
+        "MessageObject": 4,
+        "RunStepObject": 4,
+        "CreateChatCompletionResponse": 1,
+        "ListMessagesResponse": 1,
+        "ThreadObject": 1,
+        "MessageDeltaObject": 4
+      },
+      "wire_sha256": "55175fa63c438d31261fda35caa24241cfc1724d9873da74a004384bf2252d2e"
+    },
+    "fallback/light": {
+      "objects": 25,
+      "schemas": {
+        "ErrorResponse": 4,
+        "AssistantObject": 2,
+        "RunObject": 6,
+        "MessageObject": 4,
+        "RunStepObject": 4,
+        "CreateChatCompletionResponse": 1,
+        "ListMessagesResponse": 1,
+        "ThreadObject": 1,
+        "MessageDeltaObject": 2
+      },
+      "wire_sha256": "29acb79a65f0f9d41a897a69181caa7eb40b5b1e845ccadd89a6b7da203b17a3"
+    }
+  },
+  "objects": 104
+}

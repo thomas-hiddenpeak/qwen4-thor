@@ -1,0 +1,254 @@
+{
+  "stage": "Assistants input validation, interrupted message and failed step terminals, and distributed SDK readers",
+  "native_and_client_commit": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+  "previous_publication": 772,
+  "runtime_source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/495",
+  "roles": {
+    "primary": {
+      "source": {
+        "role": "primary",
+        "source": "bf5c3d3061d4eb5e4d003505d7cd63840077257a",
+        "parent": "9626de840c183dbb3ac70b1593c9c95c4854741b",
+        "tree": "4ffadc401f8e54dc25deb1f1263a2465de44f386",
+        "frozen": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+        "registered_revision": 772,
+        "registered_manifest": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+        "native_modified": [
+          "include/q4t/server/responses_output.h",
+          "src/server/assistant_registry.cpp",
+          "src/server/assistant_run_stream.cpp",
+          "src/server/assistant_run_view.cpp",
+          "src/server/assistant_runs_internal.h",
+          "src/server/assistant_threads.cpp",
+          "src/server/responses_output.cpp"
+        ],
+        "native_added": [],
+        "build_and_source_files": [
+          "include/q4t/server/responses_output.h",
+          "src/server/assistant_registry.cpp",
+          "src/server/assistant_run_stream.cpp",
+          "src/server/assistant_run_view.cpp",
+          "src/server/assistant_runs_internal.h",
+          "src/server/assistant_threads.cpp",
+          "src/server/responses_output.cpp"
+        ],
+        "retained_role_differences": [
+          "src/server/eval_model_grading.cpp",
+          "src/server/eval_model_grading.h",
+          "src/server/eval_runs.cpp"
+        ],
+        "source_bundle_sha256": "aaee77b428314d2c512350e4d5ea71582f95cf1585ac973a42f90ada091baf0f",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+        "registered_inputs": 1148,
+        "registered_input_sha256": "20a015384249bff9ccce682f380dc213ab5478887a60ad6c81ae8371c07595b4"
+      },
+      "configured": {
+        "role": "primary",
+        "source": "bf5c3d3061d4eb5e4d003505d7cd63840077257a",
+        "inputs": 1148,
+        "manifest_sha256": "9a4a0923bbc6876649c9c67d19184e977a3bf35fb9c327035fc8f62373c5a3f1",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "primary",
+        "revision": 772,
+        "manifest": "3077249e152d7cb61d7af97a0fc1f809dcb97cd4cee594dee3e1ed76f6a7a0a4",
+        "registered_engine": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
+        "candidate_engine": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+        "registered_protocol": "3bae7e86749404bd04cc17b2104cbce4778cc94d20e02b0f6803c290004f91a2",
+        "candidate_protocol": "0b081d6e832df25541af3a9e83ef496f763337d81e24d5ff96fce80893044341",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v207",
+            "sha256": "d1f40294db6a0fcbc6cd1814f7bcb58f93d5ec2da71900d70c3ede00641de2cc"
+          },
+          "light": {
+            "format": "q4t-profile-business-v207",
+            "sha256": "8add53d761ce92de72abacb3999c26e63547ae3765135448af95d1cc1a62d80f"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    },
+    "fallback": {
+      "source": {
+        "role": "fallback",
+        "source": "a4b91c775062d301da60fdd8d54c126d37a6fffa",
+        "parent": "5301eb2bf45ffd7c432a0c4a35e8baddb47fb370",
+        "tree": "ffc7ccff91a0c9cf2c0f8afda65dceb250ea1ffd",
+        "frozen": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+        "registered_revision": 772,
+        "registered_manifest": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+        "native_modified": [
+          "include/q4t/server/responses_output.h",
+          "src/server/assistant_registry.cpp",
+          "src/server/assistant_run_stream.cpp",
+          "src/server/assistant_run_view.cpp",
+          "src/server/assistant_runs_internal.h",
+          "src/server/assistant_threads.cpp",
+          "src/server/responses_output.cpp"
+        ],
+        "native_added": [],
+        "build_and_source_files": [
+          "include/q4t/server/responses_output.h",
+          "src/server/assistant_registry.cpp",
+          "src/server/assistant_run_stream.cpp",
+          "src/server/assistant_run_view.cpp",
+          "src/server/assistant_runs_internal.h",
+          "src/server/assistant_threads.cpp",
+          "src/server/responses_output.cpp"
+        ],
+        "retained_role_differences": [
+          "src/server/eval_model_grading.cpp",
+          "src/server/eval_model_grading.h",
+          "src/server/eval_runs.cpp"
+        ],
+        "source_bundle_sha256": "179b799ff697550ef1ee8e3d17186cb91963f7af37db0cc3580496e805be8f39",
+        "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+        "registered_inputs": 1148,
+        "registered_input_sha256": "edf9cf45caf926569c6fdcc89b947f51f1b4cd7ebe168233fde88e5e1d4b9644"
+      },
+      "configured": {
+        "role": "fallback",
+        "source": "a4b91c775062d301da60fdd8d54c126d37a6fffa",
+        "inputs": 1148,
+        "manifest_sha256": "257959a96d02fe6f4122070230ee0c52d3bddd20a7a83735708a542f82e2e29d",
+        "settings": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6"
+      },
+      "preflight": {
+        "role": "fallback",
+        "revision": 772,
+        "manifest": "7663a6e1294e1b414f51b748ad685624377beb4083557ea5a1b1e5eb2264938a",
+        "registered_engine": "b67326814635ab715cf496fcc4f7f15bcba50d500c27f109aaf1ae10a9614dfb",
+        "candidate_engine": "0000896c45335529b03d8f3ac75ac90a50f24d3e71716e901382bd2100553dc5",
+        "registered_protocol": "2f40b6754f84be77923a74c6dd726669bc5c90efafc0090e195dbd2daf9ceea4",
+        "candidate_protocol": "8428c213b2f0ccd5ee304c85234155d248cd38f9688d028a1836b95f1ddf8107",
+        "program_identity": "changed",
+        "registered_capacity_records": {
+          "primary": {
+            "format": "q4t-profile-business-v206",
+            "sha256": "6253fef0ad9c7389ef500cfe33526d69aacd45b5366a7b3c32ec20a6695b859a"
+          },
+          "light": {
+            "format": "q4t-profile-business-v206",
+            "sha256": "805d92a7169154938544177243e1d090c9cc61e8bd282c7feee890620aa6fcb3"
+          }
+        },
+        "schemas": {
+          "schemas/application.json": {
+            "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+            "changed": false
+          },
+          "schemas/completion_request.json": {
+            "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+            "changed": false
+          },
+          "schemas/completion_response.json": {
+            "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+            "changed": false
+          },
+          "schemas/config.json": {
+            "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "candidate": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+            "changed": false
+          },
+          "schemas/message.json": {
+            "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+            "changed": false
+          },
+          "schemas/openapi.json": {
+            "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "candidate": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+            "changed": false
+          },
+          "schemas/preflight.json": {
+            "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+            "changed": false
+          },
+          "schemas/reasoning.json": {
+            "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+            "changed": false
+          },
+          "schemas/response.json": {
+            "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+            "changed": false
+          },
+          "schemas/stop.json": {
+            "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+            "changed": false
+          },
+          "schemas/thinking.json": {
+            "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+            "changed": false
+          }
+        }
+      }
+    }
+  }
+}
