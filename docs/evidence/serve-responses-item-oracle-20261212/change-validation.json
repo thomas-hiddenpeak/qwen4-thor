@@ -1,0 +1,20 @@
+{
+  "level": 1,
+  "scope": "Pinned SDK union and concrete declarations; original HTTP exceptions; targeted native contract and its affected-change selector.",
+  "verify": "docs/evidence/serve-responses-item-oracle-20261212/verify.py",
+  "inputs": {
+    "tests/server_responses_item_shape_test.cpp": "fc14159ba88f56e2d8c12c3d7221de569e8d581504c4709750eb5f236e1dd0c9",
+    "tests/fixtures/responses_items/sdk_vectors.json": "901074871eeb9c2a02d75499b1ede05a1a3f31fc3f33ad83dbe00af7e0b091d2",
+    "tests/fixtures/responses_items/README.md": "41d6f4d4d6a99d13788fc16c0dc5ce8e2347fa6125cf50ecb732e9c955e2c554",
+    "tools/serve_responses/item_shape_vectors.mjs": "1e323e7d49872f86b960ab8cdddeb2673b9195454e5cef4a0705c329d437946f",
+    "tools/ci/check_change.py": "f91f07adc3d1e4e2e15ece578c110dfc084520e92860678cd038a69772a9c3b0",
+    "tools/ci/test_check_change.py": "1ea6cac706eb066fb5e602acc06680d2ba33ea536bb78977526b8aee0f8b0184",
+    "tools/ci/responses_item_contract.py": "b682b40d454fb94a984f06cf92f568b7e3bf5ce7ebcbeb1c0a36871f7ed27432",
+    "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-item-oracle-20261212/verify.py": "ecf388d6113066201d4e6604386f824a916ecaec6d06429eeb06d2675db6d26a",
+    "docs/evidence/serve-responses-item-oracle-20261212/result.json": "3fcd259c995370d2cfda07ffdb0cac057474d42258af03f8f5d592b79a2e607f",
+    "docs/evidence/serve-responses-item-oracle-20261212/qualified-inputs.json.gz": "e39ce474b43f7a3b696562dc5dffaad41b501f52c26aae11162c39e76d913d0d"
+  }
+}

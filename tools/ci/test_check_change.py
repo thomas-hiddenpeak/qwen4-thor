@@ -33,6 +33,15 @@ class ImpactTests(unittest.TestCase):
                          (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
         self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
 
+    def test_item_graph_and_fixture_run_the_same_native_differential(self):
+        source = 'src/server/contracts/openai_item_types_v1.json'
+        jobs, _, needs = gate.select([source], self.root)
+        self.assertIn(gate.ITEM_CONTRACT, jobs)
+        self.assertEqual(needs[source], gate.level_for(source))
+        jobs, _, needs = gate.select(list(gate.ITEM_FIXTURES), self.root)
+        self.assertEqual(jobs, [gate.ITEM_CONTRACT])
+        self.assertFalse(needs)
+
     def test_state_and_recovery_need_device_even_when_unit_exists(self):
         self.write('tools/serve_recovery/test_ledger.py', '')
         jobs, _, needs = gate.select(['tools/serve_recovery/ledger.py'], self.root)

@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/serve-integrated-audio-shell-20261212/managed.py",
+    "worker"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 4097661,
+      "request_id": "6b764135ce02a5d08853e827dfb52bef",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0017761439085006714
+    },
+    "worker_pid": 4097661,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 418,
+    "completed_queries": 418
+  },
+  "finished": {
+    "utc": "2026-12-12T04:42:32.557570+00:00",
+    "monotonic": 5240635.074447897,
+    "pid": 4097659
+  }
+}

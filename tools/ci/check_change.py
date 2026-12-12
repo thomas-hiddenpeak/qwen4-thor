@@ -31,6 +31,18 @@ INVENTORY_CONTRACT = ('python3', '-IB', INVENTORY_CHECK, '--self-check')
 PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
 PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
                 'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
+ITEM_CONTRACT = ('python3', '-IB', 'tools/ci/responses_item_contract.py')
+ITEM_FIXTURES = {
+    'tests/fixtures/responses_items/sdk_vectors.json',
+    'tests/server_responses_item_shape_test.cpp',
+    'tools/ci/responses_item_contract.py',
+}
+ITEM_SOURCES = {
+    'src/server/contracts/openai_item_types_v1.json',
+    'src/server/responses_item_shape.cpp', 'include/q4t/server/responses_item_shape.h',
+    'cmake/responses_item_types.h.in', 'tools/serve_responses/generate_item_types.mjs',
+    'tools/serve_responses/item_shape_vectors.mjs',
+}
 LOCAL_CPP = {'src/server/input_contract.cpp', 'include/q4t/server/input_contract.h',
              'include/q4t/server/request_json.h'}
 POLICY = {'.github/workflows/host-checks.yml', '.github/workflows/change-checks.yml',
@@ -85,11 +97,13 @@ def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if affects_inventory(set(paths), root):
         jobs.add(INVENTORY_CONTRACT)
+    if (ITEM_FIXTURES | ITEM_SOURCES).intersection(paths):
+        jobs.add(ITEM_CONTRACT)
     if CHAT_JS_INPUTS.intersection(paths):
         jobs.add(unit_for(CHAT_JS_TEST))
     for name in paths:
         p = Path(name)
-        if name in (INVENTORY, INVENTORY_CHECK):
+        if name in ITEM_FIXTURES or name in (INVENTORY, INVENTORY_CHECK):
             continue
         if name.endswith('/change-validation.json') and name.startswith('docs/evidence/'):
             if (root / p).is_file():

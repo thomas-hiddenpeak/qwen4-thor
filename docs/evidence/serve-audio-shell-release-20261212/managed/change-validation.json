@@ -1,0 +1,18 @@
+{
+  "level": 2,
+  "scope": "Private managed service lifecycle in both sealed bundles, PCM, tenant scope, original ID replays and clean stop.",
+  "verify": "docs/evidence/serve-audio-shell-release-20261212/verify_managed.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-audio-shell-release-20261212/managed-lease.json"
+  },
+  "inputs": {
+    "docs/evidence/serve-audio-shell-release-20261212/packages.json": "8e605611bcebf15adf9ff081f92da3ad08885a02fc684819bb8350d01e42b73c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-audio-shell-release-20261212/managed.json": "76fb16b1faebbabcba8f99fb50574c22d5bb8719525e9fb47ce031285789dc40",
+    "docs/evidence/serve-audio-shell-release-20261212/managed-lease.json": "8de0f1f91989a3bc15d4545fe8e56660362bf834710b8b7fc10ae8b2d845d71a",
+    "docs/evidence/serve-audio-shell-release-20261212/managed.wire.tar.gz": "cecbdcd12200924c1d5943482d44bd32f555fbb83da58be881dcd5f49688e64c",
+    "docs/evidence/serve-audio-shell-release-20261212/verify_managed.py": "7c6470da2a1daabe21d885b17bcc3cf7643b2b89772fe330b3fa777b7d8ec77a"
+  }
+}

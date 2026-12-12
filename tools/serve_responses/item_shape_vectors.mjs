@@ -73,6 +73,15 @@ function value(index, active = new Set()) {
     default: throw new Error(`no exemplar for ${node.kind}`);
   }
 }
+const itemTypes = {
+  input_item: 'ResponseInputItem',
+  output_item: 'ResponseOutputItem',
+  conversation_item: 'ConversationItem',
+};
+const shellTypes = Object.fromEntries(Object.entries({
+  shell_auto: 'ContainerAuto',
+  shell_reference: 'ContainerReference',
+}).filter(([shape]) => Object.hasOwn(graph.roots, shape)));
 const vectors = [];
 for (const [shape, root] of Object.entries(graph.roots)) {
   for (const [i, member] of (graph.nodes[root].variants ?? [root]).entries()) {
@@ -102,8 +111,23 @@ if (!realtime && !live) vectors.push(
   { name: 'manual_image_unknown_detail', shape: 'input_item', input: { type: 'message', role: 'user', content: [{ type: 'input_image', image_url: 'data:image/png;base64,AA==', detail: 'wrong' }] } },
   { name: 'manual_open_map', shape: 'input_item', input: { type: 'tool_search_output', call_id: 'call_1', tools: [{ type: 'function', name: 'lookup', parameters: { arbitrary: [1, { keep: true }] }, strict: false }] } },
 );
+if (items && shellTypes.shell_auto) {
+  for (const [name, fields] of [
+    ['files', {file_ids: ['file_1']}],
+    ['file_type', {file_ids: [1]}],
+    ['network', {network_policy: {type: 'disabled'}}],
+    ['network_type', {network_policy: {type: 'unknown'}}],
+  ]) {
+    vectors.push({name: 'shell_auto_' + name, shape: 'shell_auto',
+      input: {type: 'container_auto', ...fields}});
+  }
+}
+if (items && shellTypes.shell_reference) {
+  vectors.push({name: 'shell_reference_wrong_id', shape: 'shell_reference',
+    input: {type: 'container_reference', container_id: 9}});
+}
 if (items) {
-  for (const shape of Object.keys(graph.roots)) {
+  for (const shape of Object.keys(itemTypes)) {
     const base = {type: 'web_search_call', id: 'ws_1', status: 'failed'};
     const search = {...base, status: 'completed', action: {type: 'search'}};
     const image = {type: 'image_result', image_url: 'https://example.com/image'};
@@ -163,7 +187,9 @@ const types = live ? Object.fromEntries(Object.entries(liveTypes).map(([k,v])=>[
   translation_session: 'RealtimeTranslationSession',
   translation_client_event: 'RealtimeTranslationClientEvent',
   translation_server_event: 'RealtimeTranslationServerEvent',
-} : {input_item:'ResponseInputItem',output_item:'ResponseOutputItem',conversation_item:'ConversationItem'};
+} : {...itemTypes, ...shellTypes};
+if (Object.keys(graph.roots).some(shape => !Object.hasOwn(types, shape)))
+  throw new Error('The graph contains a root without an SDK type');
 if (realtime) vectors.push(
   {name:'translation_credentials_with_transcription',shape:'translation_secret_create',positive:true,input:{
     session:{model:'gpt-realtime-translate',audio:{input:{noise_reduction:null,
@@ -208,7 +234,7 @@ const fixture = resolve(directory, 'sdk-shape-cases.mts');
 const realtimeFile = shape => resolve(sdk, 'src/resources/realtime', shape.startsWith('call_') ? 'calls.ts' :
   shape.startsWith('client_secret_') ? 'client-secrets.ts' : 'realtime.ts');
 let source = live ? Object.entries(liveTypes).map(([shape,[file,name]])=>`import type { ${name} } from ${JSON.stringify(resolve(sdk,'src/resources/live/'+file+'.ts'))};`).filter((x,i,a)=>a.indexOf(x)===i).join('\n')+'\n' : realtime ? Object.entries(types).map(([shape,name]) => `import type { ${name} } from ${JSON.stringify(realtimeFile(shape))};\n`).join('') :
-  `import type { ResponseInputItem, ResponseOutputItem } from ${JSON.stringify(resolve(sdk, 'src/resources/responses/responses.ts'))};\n` +
+  `import type { ${['ResponseInputItem', 'ResponseOutputItem', ...Object.values(shellTypes)].join(', ')} } from ${JSON.stringify(resolve(sdk, 'src/resources/responses/responses.ts'))};\n` +
   `import type { ConversationItem } from ${JSON.stringify(resolve(sdk, 'src/resources/conversations/items.ts'))};\n`;
 const ranges = [];
 for (const [i, item] of vectors.entries()) {
