@@ -7,7 +7,7 @@
 #include <unordered_set>
 
 #include "object_protocol.h"
-#include "shell_credentials.h"
+#include "container_tool_credentials.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/responses_compaction.h"
@@ -171,7 +171,7 @@ Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
 Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
                        StoredItemView view, const Json* web_content) {
   auto result = item;
-  RemoveDiscoveredShellSecrets(result);
+  RemoveDiscoveredContainerSecrets(result);
   if (view == StoredItemView::kAgentSession) return result;
   const auto included = [&](std::string_view key) {
     return std::find(options.include.begin(), options.include.end(), key) !=
@@ -276,7 +276,7 @@ ObjectReply ConversationState::Read(const std::string& id,
       result.value.GetInt("revision") < 1 ||
       items->array.size() > kMaxConversationItems)
     return StateError();
-  RemoveShellHistorySecrets(Field(Field(result.value, "data"), "items"));
+  RemoveContainerHistorySecrets(Field(Field(result.value, "data"), "items"));
   return result;
 }
 
@@ -289,7 +289,7 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
       data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
   const auto* all_items = data.GetArray("items");
   if (!all_items || added > all_items->array.size()) return StateError();
-  RemoveShellHistorySecrets(Field(data, "items"));
+  RemoveContainerHistorySecrets(Field(data, "items"));
   const auto new_items = std::span(all_items->array).last(added);
   auto checked = MergeInputSnapshots(Json(), *all_items, &bindings);
   if (!checked.ok()) return checked;

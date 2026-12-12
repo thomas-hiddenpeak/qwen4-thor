@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <unordered_set>
 
+#include "container_tool_credentials.h"
 #include "q4t/server/input_contract.h"
 #include "sip_control_contract.h"
 #include "sip_outbound_request.h"
@@ -51,22 +52,6 @@ bool UniqueKeys(const Json& value) {
   for (const auto& [name, child] : value.object)
     if (!seen.insert(name).second || !UniqueKeys(child)) return false;
   return std::ranges::all_of(value.array, UniqueKeys);
-}
-bool RedactTools(Json* tools) {
-  if (!tools || !tools->IsArray()) return false;
-  bool redacted = false;
-  for (auto& tool : tools->array) {
-    if (tool.GetString("type") == "mcp") {
-      redacted |= Strip(&tool, "authorization");
-      redacted |= Strip(&tool, "headers");
-    } else if (tool.GetString("type") == "shell") {
-      redacted |= Strip(Member(Member(&tool, "environment"), "network_policy"),
-                        "domain_secrets");
-    } else if (tool.GetString("type") == "namespace") {
-      redacted |= RedactTools(Member(&tool, "tools"));
-    }
-  }
-  return redacted;
 }
 }  // namespace
 Status ValidateLiveWireShape(const Json& value, LiveShape shape,
@@ -134,7 +119,8 @@ Status ValidateLiveWireShape(const Json& value, LiveShape shape,
   return ValidateLiveShape(projection, shape, error, path);
 }
 bool RedactLiveResponseCredentials(Json* session) {
-  return RedactTools(Member(Settings(session), "tools"));
+  auto* tools = Member(Settings(session), "tools");
+  return tools && RemovePrivateToolFields(*tools);
 }
 Status MakeLiveResponsesRequest(const Json& settings, Json input, Json* request,
                                 ChatPlanError* error) {

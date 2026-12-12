@@ -4858,6 +4858,19 @@
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
         "device_registration_pending": true
+      },
+      "container_credentials_20261212": {
+        "state": "source_qualified_device_registration_pending",
+        "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
+        "targeted_native_contracts": 16,
+        "real_api_requests": 15,
+        "model_starts": 1,
+        "reviewed_projections": [
+          "responses",
+          "live",
+          "evals"
+        ],
+        "installed_publication": 766
       }
     },
     {
@@ -10782,6 +10795,19 @@
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
         "device_registration_pending": true
+      },
+      "container_credentials_20261212": {
+        "state": "source_qualified_device_registration_pending",
+        "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
+        "targeted_native_contracts": 16,
+        "real_api_requests": 15,
+        "model_starts": 1,
+        "reviewed_projections": [
+          "responses",
+          "live",
+          "evals"
+        ],
+        "installed_publication": 766
       }
     },
     {
@@ -13650,6 +13676,19 @@
         "actual_frames": 111,
         "readers": 3,
         "malformed_cases_per_reader": 6
+      },
+      "container_credentials_20261212": {
+        "state": "source_qualified_device_registration_pending",
+        "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
+        "targeted_native_contracts": 16,
+        "real_api_requests": 15,
+        "model_starts": 1,
+        "reviewed_projections": [
+          "responses",
+          "live",
+          "evals"
+        ],
+        "installed_publication": 766
       }
     },
     {
@@ -18411,6 +18450,19 @@
         "state": "single_endpoint_source_and_device_short_check",
         "evidence": "evidence/serve-shell-resource-20261212/change-validation.json",
         "device_registration_pending": true
+      },
+      "container_credentials_20261212": {
+        "state": "source_qualified_device_registration_pending",
+        "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
+        "targeted_native_contracts": 16,
+        "real_api_requests": 15,
+        "model_starts": 1,
+        "reviewed_projections": [
+          "responses",
+          "live",
+          "evals"
+        ],
+        "installed_publication": 766
       }
     },
     {
@@ -29363,19 +29415,27 @@
       "registration": "evidence/serve-audio-shell-release-20261212/issued.json"
     },
     "bounded_next": {
-      "scope": "Batch the accepted single HTTPS reader into the next integrated release; keep independent deployment fixes and external supplier checks separate.",
+      "scope": "One integrated release of #468, #469 and the qualified container, Live and Evals credential corrections.",
       "levels": [
-        "L1 for reproduced field or reader issues",
-        "L2 for affected runtime or recovery combinations",
-        "L3 for one frozen integrated candidate"
+        "L1 verified SDK/public contracts",
+        "L2 targeted Thor and recovery complete for the candidate",
+        "L3 one phase CI, both build lineages, affected capacity and managed probes, then register"
       ],
       "depends_on": [
-        "Actual provider URL, CA and tenant credentials only for the external integration",
-        "Candidate freeze, applicable qualification of both packages and required phase CI for device registration"
+        "Exact source freeze for CI and both packages",
+        "Both qualified packages, rollback and successful phase CI for publication"
       ],
-      "estimate": "Independent L1 fixes 1–2 hours or L2 fixes 0.5–1 working day after reproduction; external single-endpoint contact 0.5 day once provisioned; integrated release 0.5–1 working day after freeze, excluding runner queue.",
-      "blocks_normal_development": false,
-      "registered_revision": 766
+      "estimate": "2–4 hours after freeze plus CI queue and exclusive device availability",
+      "parallel": [
+        "Programmatic Code Interpreter caller contracts and resume design independent of registration"
+      ],
+      "retained_external": [
+        "12 methods requiring generation or provenance backends",
+        "real NVML-unavailable cold-start maintenance window",
+        "physical GPU hard quota and resource-pressure combinations",
+        "external-account/client compatibility and subjective speech quality",
+        "user-run 24-hour stability"
+      ]
     },
     "hosted_shell_input_count": {
       "state": "source_and_targeted_cpu_validation",
@@ -29537,6 +29597,26 @@
         "integrated delivery"
       ],
       "minimal_layout_contracts": 3
-    }
+    },
+    "container_tool_credentials": {
+      "state": "source_qualified_device_registration_pending",
+      "evidence": "evidence/serve-container-tool-credentials-20261212/change-validation.json",
+      "targeted_native_contracts": 16,
+      "real_api_requests": 15,
+      "model_starts": 1,
+      "reviewed_projections": [
+        "responses",
+        "live",
+        "evals"
+      ],
+      "installed_publication": 766
+    },
+    "conditional_deployment_blockers": [
+      {
+        "using": "domain secrets in container tools, reusable configuration or Eval sampling",
+        "until": "An integrated registration includes the qualified credential changes.",
+        "scope": "evidence/serve-container-tool-credentials-20261212/release-scope.json"
+      }
+    ]
   }
 }

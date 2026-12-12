@@ -19,7 +19,7 @@ ObjectReply SamplingRequest(const io::Json& source, const io::Json& row,
 ObjectReply SampleRow(ObjectStore& objects, const StateAccess& access,
                       SamplingOwner& owner, ObjectRequest& write,
                       const io::Json& source, io::Json* row,
-                      ObjectRequest* consumed);
+                      ObjectRequest* consumed, bool sampling_source = false);
 void ClearSampling(io::Json& data);
 ObjectReply ReleaseSampling(ObjectStore& objects, const StateAccess& access,
                             ResponsesJobs* jobs, ObjectRequest& parent);

@@ -24,15 +24,19 @@ Status ResponsesExecution::BindActiveTools(const io::Json& active,
     if (!env || env->IsNull())
       shell = Object({{"type", String("container_auto")}});
     else if (env->GetString("type") != "local")
-      shell = ShellExecutionEnvironment(tool, shell_credentials_);
+      shell = BoundContainerToolOptions(tool, container_tool_credentials_);
   }
   if (OutputJson(shell_environment_) != OutputJson(shell))
     shell_container_id_.clear();
   shell_environment_ = std::move(shell);
-  python_container_ = {};
+  Json python;
   for (const auto& tool : active.array)
-    if (tool.GetString("type") == "code_interpreter" && tool.Has("container"))
-      python_container_ = *tool.Find("container");
+    if (tool.GetString("type") == "code_interpreter" &&
+        ResponsesToolAllows(tool, "direct"))
+      python = BoundContainerToolOptions(tool, container_tool_credentials_);
+  if (OutputJson(python_container_) != OutputJson(python))
+    python_container_id_.clear();
+  python_container_ = std::move(python);
   auto status =
       PlanResponsesFileSearchBindings(request, &file_search_bindings_, error);
   if (!status) return status;

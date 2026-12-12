@@ -1,0 +1,11 @@
+  CHECK failed: PrivateInterpreter(value) (line 4181)
+[FAIL] interpreter_public_tools_and_discovery_preserve_client_fields
+  CHECK failed: saved.code == "invalid_prompt" && next.code == "invalid_prompt" (line 4212)
+[FAIL] interpreter_reusable_prompt_rejects_live_credentials_and_keeps_version
+  CHECK failed: RedactLiveResponseCredentials(&session) (line 4222)
+[FAIL] interpreter_live_resource_does_not_publish_domain_credentials
+  CHECK failed: PrivateInterpreter(frozen) && !frozen.GetString("shell_authority").empty() (line 4236)
+[FAIL] interpreter_queue_retains_private_grant_without_public_plaintext
+  CHECK failed: clean(created.value) (line 388)
+[FAIL] evals_sampling_container_credentials_stay_private_across_reads
+5 tests, 0 passed, 5 failed, 0 skipped

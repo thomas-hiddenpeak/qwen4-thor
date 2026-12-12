@@ -3,7 +3,7 @@
 #include <ctime>
 
 #include "prompt_internal.h"
-#include "shell_credentials.h"
+#include "container_tool_credentials.h"
 #include "q4t/server/input_contract.h"
 
 namespace q4t::server {
@@ -82,7 +82,7 @@ ObjectReply PromptRegistry::Read(const std::string& id,
   for (auto& version : Field(Field(result.value, "data"), "versions").array) {
     auto& definition = Field(version, "definition");
     if (definition.Has("request"))
-      RemoveShellDomainSecrets(Field(definition, "request"));
+      RemoveContainerToolSecrets(Field(definition, "request"));
   }
   return result;
 }

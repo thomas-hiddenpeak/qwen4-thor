@@ -29,7 +29,7 @@ class LiveResponsesDelegate {
   // instructions and internal tool/acknowledgement history are never copied.
   ObjectReply Delegate(std::string id, io::Json task);
   ObjectReply Tick(uint64_t offset_ms);
-  io::Json ForkHistory() const;
+  io::Json ForkHistory(bool* requires_credentials = nullptr) const;
   ObjectReply Restore(const io::Json& state);
   bool Running() const { return worker_.valid(); }
   void Close() noexcept;

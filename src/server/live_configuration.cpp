@@ -197,6 +197,7 @@ Status ResolveLiveForkConfiguration(const Json& state, const Json& overrides,
       LiveShape::kForkClient, error);
   if (!status) return status;
   Json next = *source;
+  const bool legacy_credentials = RedactLiveResponseCredentials(&next);
   std::erase_if(Field(next, "audio").object,
                 [](auto& field) { return field.first == "format"; });
   if (context.transport == LiveTransport::kWebSocket) {
@@ -227,7 +228,7 @@ Status ResolveLiveForkConfiguration(const Json& state, const Json& overrides,
   if (const auto* store = overrides.Find("store")) Set(&next, "store", *store);
   const auto* delegation = overrides.Find("delegation");
   const auto* responses = delegation ? delegation->Find("responses") : nullptr;
-  if (state.GetBool("requires_tool_credentials") &&
+  if ((legacy_credentials || state.GetBool("requires_tool_credentials")) &&
       (!responses || !responses->Has("tools")))
     return Invalid(
         error, "session.delegation.responses.tools",

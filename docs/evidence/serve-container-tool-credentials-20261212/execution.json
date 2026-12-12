@@ -1,0 +1,117 @@
+{
+  "before": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  },
+  "engine": "e05da2527d0fcd1697c5337f58bf48649f3d2828374984f2aa39917f319997e9",
+  "protocol": "6c4ae0ebf918a25e0128178298c0e57eac42fbfb2c2c577d8573a43efa936e81",
+  "protocol_sources": 1148,
+  "base_manifest": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+  "status": "PASSED",
+  "starts": 1,
+  "pid": 4157313,
+  "configuration_sha256": "287adcb93e21d6ad17b8d03983457e4994ecdaed55c9685091bd74fd4b7f6d08",
+  "business": {
+    "receipt": "rev766-edb0c5030e",
+    "file_text": "project-rev766-edb0c5030e",
+    "response": "resp_f5f2d602f2b37f9f8dbf9c1984e6f601",
+    "container": "cntr_fdda43bcda6e0bcdfa04ccc33c9a83a1",
+    "eval_run": "evalrun_3fb7eb3d8544c5bde56716abbea38c83",
+    "shell": "resp_14e8fd73153c4e69028d82dfcc0dea6a",
+    "cursor": 15,
+    "frames": 30,
+    "requests": {
+      "capabilities": {
+        "status": 200,
+        "sha256": "808707634444f0900ba2da9f506f55ee441a81b9c102dcce0baea873bcda20f5"
+      },
+      "file": {
+        "status": 200,
+        "sha256": "9c0eac32b3627af5eb788467c5d0e81bfb97f2d7e7fd34986fbeb2454725a818"
+      },
+      "python": {
+        "status": 200,
+        "sha256": "128c93a4e1408de8c764558421eef182adaa6a38cd12bc800bd728d64693d524"
+      },
+      "stored": {
+        "status": 200,
+        "sha256": "c1f73c1e66aa6742606f42c3a03c0222eea5c73339d1e02d338ead200e9ca27b"
+      },
+      "suffix": {
+        "status": 200,
+        "sha256": "b69f989e64afd142d15f41745542c4b4c79e4e4b40923065870658d586f93752"
+      },
+      "foreign": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "container": {
+        "status": 200,
+        "sha256": "0422efeaf99e3f2ef556d142f9f985d258c1705f9cead7e0eb47eae4e0ef0447"
+      },
+      "foreign-container": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "authorized-reference": {
+        "status": 200,
+        "sha256": "4c9238124b5209c6b9ef760076f4152af9365983a98a5cbe2cfda6c12dc6c50e"
+      },
+      "eval": {
+        "status": 201,
+        "sha256": "04076a926a466729d41069c43a17dfe4a6b00204fa3bc746f698110957f12b1a"
+      },
+      "eval-run": {
+        "status": 201,
+        "sha256": "682200db92e2b678d888538bf209ffd6896ab74cc6f084595e6d9d3394615016"
+      },
+      "eval-list": {
+        "status": 200,
+        "sha256": "422d2ea054fb23fc4a2a13a9148042ad26fd1dcd74403dbb397b62802aa4517a"
+      },
+      "eval-read-0": {
+        "status": 200,
+        "sha256": "976e2a9f4a35ef79edd20525eacfbfb5f121ad367b87adb88ee06df90d23eabf"
+      },
+      "eval-output": {
+        "status": 200,
+        "sha256": "9fba4c2cf7270cd7a30c0e4ebd2d0f102fff7a635cd806c19cc54ea11e5d142a"
+      },
+      "foreign-eval": {
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    },
+    "endpoint": [
+      {
+        "method": "GET",
+        "path": "/release",
+        "credential": "direct",
+        "valid": true
+      }
+    ],
+    "object_files_scanned": 24
+  },
+  "exit_code": 0,
+  "ports_free": true,
+  "after": {
+    "desired": "STOPPED",
+    "publication": 766,
+    "hashes": {
+      "build/q4t": "0678947e5628dcd9d06b770d634b3f4885b0aee2f6423a96aa74a4238a7d4d83",
+      "build/q4t.release.json": "78c4e2752b377dd65e778b41053d3ec668159befad023e44c095f6e4409017cb",
+      "build/service.release.json": "1d2deb21e1c428c2599d68867b46c9d82b3fa2a0930c4fef8b7510e91806898d",
+      "build/service/manifest.json": "da411ad899c41e93059fd711f1405d8a4227b37827712909b61ebadd01eca2f4",
+      "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+      "build/service-native-state/service-publication/policy.json": "f68c5b7342b96523f280e850907c5c9e494152b1248c3acc83f908ff7718e805"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 #include "containers_internal.h"
 
+#include "container_tool_credentials.h"
+
 #include <algorithm>
 #include <ctime>
 
@@ -137,16 +139,9 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
                      : Object({{"type", String("disabled")}});
   auto execution = Object();
   if (const auto* secrets = network.GetArray("domain_secrets")) {
-    const auto* domains = network.GetArray("allowed_domains");
-    for (const auto& secret : secrets->array) {
-      const auto host = secret.GetString("domain");
-      if (host.empty() || !domains ||
-          std::ranges::none_of(domains->array, [&](const Json& domain) {
-            return domain.str == host;
-          }))
-        return Invalid("Secret domain must be in allowed_domains",
-                       "network_policy.domain_secrets");
-    }
+    if (!DomainSecretsMatchAllowlist(network))
+      return Invalid("Secret domain must be in allowed_domains",
+                     "network_policy.domain_secrets");
     Set(&execution, "domain_secrets", *secrets);
     std::erase_if(network.object,
                   [](const auto& e) { return e.first == "domain_secrets"; });

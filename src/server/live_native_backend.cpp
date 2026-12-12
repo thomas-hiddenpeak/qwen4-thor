@@ -368,7 +368,8 @@ ObjectReply NativeLiveClientBackend::ForkState(Json* state) const {
     if (!result.ok()) return result;
   }
   auto config = configuration_;
-  const bool rebind = RedactLiveResponseCredentials(&config);
+  bool rebind = RedactLiveResponseCredentials(&config);
+  auto responses = responses_ ? responses_->ForkHistory(&rebind) : Json{};
   *state = Object({
       {"format", String("q4t.live_fork.v1")},
       {"configuration", std::move(config)},
@@ -377,7 +378,7 @@ ObjectReply NativeLiveClientBackend::ForkState(Json* state) const {
       {"frontend_instructions", *context_->Settings().Find("instructions")},
       {"decision_items", decision_items_.Snapshot()},
       {"decision_history", std::move(decisions)},
-      {"responses", responses_ ? responses_->ForkHistory() : Json{}},
+      {"responses", std::move(responses)},
   });
   return {};
 }

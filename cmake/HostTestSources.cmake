@@ -330,6 +330,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_runs.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_dispatcher.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_sampling.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_tool_credentials.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_trajectory.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_stored_inputs.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/eval_similarity.cpp
@@ -495,7 +496,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_python_execution.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_shell_execution.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/program_shell.cpp
-  ${CMAKE_CURRENT_LIST_DIR}/../src/server/shell_credentials.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/container_tool_credentials.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/shell_network_policy.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/shell_resource.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/shell_authority.cpp

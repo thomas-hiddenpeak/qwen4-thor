@@ -322,10 +322,10 @@ ObjectReply ResponsesExecution::Prepare(
   }
   auto required = RequiredExecutors(background_executor);
   if (!required.ok()) return required;
-  auto shell =
-      CaptureShellAuthority(envelope_.request, config.shell_network.get(),
-                            access_, &shell_credentials_);
-  if (!shell.ok()) return shell;
+  auto container_authority = CaptureContainerToolAuthority(
+      envelope_.request, config.shell_network.get(), access_,
+      &container_tool_credentials_);
+  if (!container_authority.ok()) return container_authority;
   auto credentials = CaptureMcpCredentials();
   if (!credentials.ok()) return credentials;
   if (!mcp_credentials_.empty()) {
@@ -337,8 +337,8 @@ ObjectReply ResponsesExecution::Prepare(
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
   if (!resolved.ok()) return resolved;
-  if (!shell_credentials_.object.empty()) {
-    auto plain = OutputJson(shell_credentials_);
+  if (!container_tool_credentials_.object.empty()) {
+    auto plain = OutputJson(container_tool_credentials_);
     auto sealed = cipher_.Seal(plain, ShellAuthorityBinding(plan_.id), access_,
                                &plan_.shell_authority);
     CryptoWipe(&plain);
@@ -486,14 +486,14 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   }
   web_policy_ = config.web_policy;
   cipher_config_.shell_network = config.shell_network;
-  if (shell_credentials_.IsNull() && !plan_.shell_authority.empty()) {
+  if (container_tool_credentials_.IsNull() && !plan_.shell_authority.empty()) {
     std::string plain;
     auto open = cipher_.Open(plan_.shell_authority,
                              ShellAuthorityBinding(plan_.id), access_, &plain);
     if (!open.ok()) return open;
     const bool valid = plain.size() <= (64 << 10) &&
-                       Parse(plain, &shell_credentials_) &&
-                       shell_credentials_.IsObject();
+                       Parse(plain, &container_tool_credentials_) &&
+                       container_tool_credentials_.IsObject();
     CryptoWipe(&plain);
     if (!valid)
       return Error(503, "shell_credential_invalid",

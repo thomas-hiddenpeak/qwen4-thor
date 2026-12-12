@@ -27,7 +27,13 @@ Status ValidatePythonTool(const io::Json& tool, ChatPlanError* error,
   auto create = *container;
   std::erase_if(create.object, [](const auto& p) { return p.first == "type"; });
   Set(&create, "name", String("code-interpreter"));
-  return ValidateContainer(create, ContainerShape::kCreate, error);
+  valid = ValidateContainer(create, ContainerShape::kCreate, error);
+  if (!valid && error->http_status == 400) {
+    const auto subfield = error->param;
+    error->param = path + ".container";
+    if (!subfield.empty()) error->param += "." + subfield;
+  }
+  return valid;
 }
 io::Json PythonToolFunction() {
   return Object(
