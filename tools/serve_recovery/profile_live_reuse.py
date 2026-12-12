@@ -1771,6 +1771,40 @@ AUDIO_SHELL_PROFILES = {
         }
     }
 }
+CONTAINER_GRANT_PROFILES = {
+    'q4t-profile-business-v200': {
+        'parent': 'q4t-profile-business-v198',
+        'format': 'q4t-container-grants-fallback-v1',
+        'label': 'ACCEPT_CONTAINER_GRANTS_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'container-grants-fallback.json',
+        'acceptance': 'af9c34a81f1d8b4682ac27a464ed2eea7ab16878207378116fb0ea8b4670b378',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '25efab072ce5a48f23c21e8a399716219c9661ecfdd20cc9866814ffd552fc55',
+            'light': 'cfcc4491115ce3ab3f18fdb75868816ccd63732f5b1ac3082715d7ca36c5fce3'
+        },
+        'reviewed': {
+            'primary': '9ebd7379028d81355463c12e43f95f464a2829cbb4c741d61fcfd43d2ac9628e',
+            'light': '2d3701d5dc168c86e7489365a7f0a1c2d76a2ac5048131605d53db71b7987777'
+        }
+    },
+    'q4t-profile-business-v201': {
+        'parent': 'q4t-profile-business-v199',
+        'format': 'q4t-container-grants-primary-v1',
+        'label': 'ACCEPT_CONTAINER_GRANTS_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'container-grants-primary.json',
+        'acceptance': 'c0e44b0f55a79ec348fe65405591046faaf97ead8fadc6d32aa07c851b5425c2',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '46410013e37390755efcb1dc639e3af1c9cada74618b149d173fef4ee2ff51a0',
+            'light': '68a1d7022c1d179ecf1efae71ff75a5a9a25d2ace3c783a6a3bb0ba64a406296'
+        },
+        'reviewed': {
+            'primary': '71238ce809d0bf3f01c6118bc82a4ecb0bdc313903fabbf9353c71d9cea7aaa8',
+            'light': '9c506c61b7ca828dfc4f01b52e48f73c3e4884d9744f8fbe0555ed6ec5a0489a'
+        }
+    }
+}
 REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 AGENT_RECORD_FORMAT: AGENT_FORMAT, REGISTRATION_RECORD: REGISTRATION_FORMAT,
                 SESSION_RECORD: SESSION_FORMAT, VAULT_RECORD: VAULT_FORMAT,
@@ -2105,6 +2139,9 @@ ACCEPTANCE_LABELS.update({key: row['label'] for key, row in CHAT_UPLOADS_PROFILE
 REUSE_FORMAT.update({k: r['format'] for k, r in AUDIO_SHELL_PROFILES.items()})
 ACCEPTANCE_LABELS.update({k: r['label'] for k, r in AUDIO_SHELL_PROFILES.items()})
 
+REUSE_FORMAT.update({k: r['format'] for k, r in CONTAINER_GRANT_PROFILES.items()})
+ACCEPTANCE_LABELS.update({k: r['label'] for k, r in CONTAINER_GRANT_PROFILES.items()})
+
 # The registration migration packed the original duplex transcript. All
 # successors inherit it while the first three Live formats retained raw text.
 PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
@@ -2113,6 +2150,7 @@ PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
 # These formats keep the compressed predecessor history in a separate field.
 # Encoding and reconstruction must always select the same envelope.
 SEPARATE_HISTORY_RECORDS = (
+    *CONTAINER_GRANT_PROFILES,
     *AUDIO_SHELL_PROFILES,
     *CHAT_UPLOADS_PROFILES,
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD,
@@ -2213,6 +2251,7 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    **{r['acceptance']: r['ingress'] for r in CONTAINER_GRANT_PROFILES.values()},
     **{r['acceptance']: r['ingress'] for r in AUDIO_SHELL_PROFILES.values()},
     **{row['acceptance']: row['ingress'] for row in CHAT_UPLOADS_PROFILES.values()},
     VIDEO_SOFTWARE_CODECS_RETAINED_ACCEPTANCE:
@@ -3138,7 +3177,12 @@ AUDIO_SHELL_PREDECESSORS = {
           *CHAT_UPLOADS_PREDECESSORS[r['parent']][:2])
     for key, r in AUDIO_SHELL_PROFILES.items()
 }
-SCOPED_BUSINESS_PREDECESSORS = (AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECESSORS |
+CONTAINER_GRANT_PREDECESSORS = {
+    key: (r['receipt'], r['witnesses'], r['acceptance'], r['parent'],
+          *AUDIO_SHELL_PREDECESSORS[r['parent']][:2])
+    for key, r in CONTAINER_GRANT_PROFILES.items()
+}
+SCOPED_BUSINESS_PREDECESSORS = (CONTAINER_GRANT_PREDECESSORS | AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECESSORS |
                                 VIDEO_SOFTWARE_CODECS_PREDECESSORS |
                                 CHATKIT_FEEDBACK_VISIBILITY_PREDECESSORS |
                                 RESPONSES_WEBSOCKET_PREDECESSORS |
@@ -3161,6 +3205,7 @@ SCOPED_BUSINESS_PREDECESSORS = (AUDIO_SHELL_PREDECESSORS | CHAT_UPLOADS_PREDECES
 
 
 SCOPED_PROFILE_DIGESTS = {
+    **{k: r['reviewed'] for k, r in CONTAINER_GRANT_PROFILES.items()},
     **{k: r['reviewed'] for k, r in AUDIO_SHELL_PROFILES.items()},
     **{key: row['reviewed'] for key, row in CHAT_UPLOADS_PROFILES.items()},
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD: VIDEO_SOFTWARE_CODECS_RETAINED_REVIEWED,

@@ -1,0 +1,28 @@
+{
+  "level": 2,
+  "scope": "Two independent engine lineages on main and light capacity. Validate private Python tool output, tenant boundaries, event replay, recovery witness hashes and unchanged default settings.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-container-credential-release-20261212/lease.json"
+  },
+  "verify": "docs/evidence/serve-container-credential-release-20261212/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "eb342b1b973125d0744ec542b76c4f0046343ff7af31e6c9246a54583af3b713",
+    "tools/serve_audit/inventory.json": "367920981c80ff847131c73e10df36c09a0389fb655fb0e5264a0e05f5bcb585"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-credential-release-20261212/capacity.wire.tar.gz": "48c757a5b30562fa6650b68ddeaff7b26ea4bec668aedfa917ed37fdb16473d4",
+    "docs/evidence/serve-container-credential-release-20261212/capacity_actor.py": "e6674a0fb3a1bdaeec5b79df4c78ac0e8f7a7e74c744614fc3e232820740a01e",
+    "docs/evidence/serve-container-credential-release-20261212/device.json": "f14c676b2f18206e3bb2740ba67559d614682e28f7c4e600e83b5204c737e289",
+    "docs/evidence/serve-container-credential-release-20261212/fallback-material.json": "af9c34a81f1d8b4682ac27a464ed2eea7ab16878207378116fb0ea8b4670b378",
+    "docs/evidence/serve-container-credential-release-20261212/fallback-source.bundle": "8f6005f086a45c1f074f17971e8f5443c859aa4afbd5fc98e46234e6e1162ac4",
+    "docs/evidence/serve-container-credential-release-20261212/fallback-verification.json": "1a5e28c71eb4ea6641f60c19c0b23ae56f7a840781e78a5dfc66a023f8e8fed3",
+    "docs/evidence/serve-container-credential-release-20261212/lease.json": "ef764830b19aeda57a0cdd7f62599951c438bcd1f97772a37f508f55091b9f39",
+    "docs/evidence/serve-container-credential-release-20261212/primary-material.json": "c0e44b0f55a79ec348fe65405591046faaf97ead8fadc6d32aa07c851b5425c2",
+    "docs/evidence/serve-container-credential-release-20261212/primary-source.bundle": "5e86182f948780f4313735f7d678a5e95f90440cb409290fa84324daffe5af06",
+    "docs/evidence/serve-container-credential-release-20261212/primary-verification.json": "b2af6d71ca793bf53d63f24e5f08f0ddb3b4c11fd405a90f7c9f448d2bcd48ad",
+    "docs/evidence/serve-container-credential-release-20261212/reader.mjs": "2e59aa8ee5e8d62f354fb7fa919a4a0b8fd3521a88da669c8bd951bd6433cb29",
+    "docs/evidence/serve-container-credential-release-20261212/scope.json": "eb6cf7d546ea5ab558e0be5991cc371bcc0ed1a870b83f133c3ff18c47faf833",
+    "docs/evidence/serve-container-credential-release-20261212/verify.py": "a8066f28ab695dcf1b041b692effc465f0a4e12e896c7e447d64280686937ccd"
+  }
+}

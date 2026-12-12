@@ -4,6 +4,8 @@ Thor 已登记 rev766。主包和独立回退包均提供原生 Responses PCM �
 
 ## 当前源码进展
 
+三组合并的工具隐私与受控联网变更已冻结。两条独立谱系均在 Thor 的主、轻容量读到真实租户文件，4 次生成覆盖 28 个请求，96 项恢复凭据反例被拒绝。阶段 CI 使用含最终四份容量回执的管理器提交，设备登记仍为 rev766。 [综合发行资格](evidence/serve-container-credential-release-20261212/README.md)
+
 Code Interpreter 自动容器的域凭据已在 Responses、Live 和 Evals 的公开声明、恢复与采样中隔离。Thor 的 16 项定向合同通过；一次模型启动处理 15 个公开请求，Python、受控 HTTPS 端点和 Evals 均返回真实项目回执。设备仍登记 rev766。需要向工具传域凭据的部署应使用通过综合发行的新包。 [业务、边界和 SDK 结果](evidence/serve-container-tool-credentials-20261212/README.md)
 
 托管 shell 的直接调用和程序子调用已能读取部署方指定的一个 HTTPS 端点。Thor 上 13 项原生合同、4 项受管合同通过；两个成功租约共 28 个公开请求。按原 ID 重开和两个 SDK 读回时端点收到 0 次请求，取消期间的临时文件没有提交。设备当前登记 rev766，受控读取随下次综合发行交付。 [业务、源码与失败记录](evidence/serve-shell-resource-20261212/README.md)
