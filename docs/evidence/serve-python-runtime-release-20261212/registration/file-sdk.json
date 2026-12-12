@@ -1,0 +1,88 @@
+{
+  "source": "docs/evidence/serve-program-python-progress-20261212/wire.json.gz",
+  "wire_sha256": "031ad6c458d3ca77e0841b934e31fdf24aff9ab10519461eb164b97b6b606462",
+  "receipt_sha256": "d806af57badcff2f43a75bd859c56aaa65c52e01c4d25e715b9607bb803014f9",
+  "evidence_level": 1,
+  "device_requests": 0,
+  "model_starts": 0,
+  "versions": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "requests": [
+        "empty",
+        "committed",
+        "content"
+      ],
+      "file": "cfile_17fe6ecb8fd39d3c24e79af95a41de14",
+      "container": "cntr_662b897fa022c9962bd621b3736b4ee0",
+      "path": "/mnt/data/runs.txt",
+      "bytes": 1,
+      "content_sha256": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "scope": "Offline reconciliation of the registered pair, original managed HTTP, six SDK readers, generated-file downloads, reversible publication and operator identity.",
+  "verify": "docs/evidence/serve-python-runtime-release-20261212/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-python-runtime-release-20261212/device.json": "4c042956e9cbd68dc9b09dc9820b413d95daf61bb59752ce43c4c82ce32fd858",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4",
+    "docs/evidence/serve-program-python-progress-20261212/execution.json": "d806af57badcff2f43a75bd859c56aaa65c52e01c4d25e715b9607bb803014f9",
+    "docs/evidence/serve-program-python-progress-20261212/wire.json.gz": "031ad6c458d3ca77e0841b934e31fdf24aff9ab10519461eb164b97b6b606462"
+  },
+  "artifacts": {
+    "docs/evidence/serve-python-runtime-release-20261212/issued.json": "1fe24e6e08e4597457b7cb978b76c14305eb32d8858bc89686f887ebc2e56188",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/file-sdk.json": "669e9f80c9d17cb1aa4ce247cfa63a238e1eafa17c0c4869c462e2ecaa6ccf41",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/file_client.mjs": "f7fd94b8f3b762b648f4f08e8f8e0e013dc3c0f937ce2afd7831fb57d9e0ff5e",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/file_client.py": "a3ef66d42817a7f74d85e5637dac170f943a3f60799ff498830d74a719ed1e75",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/lease.json": "8493d434daa7840a1f111525a33fac2af21b3b1e656d9c4a189f4c5583b9ff67",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/managed-lease.json": "7b8fd80d753efc639d5fa8c24f6729c301df392504ac45cf5d37ce85e2dec8ac",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/managed.http.tar.gz": "45f818dde85414b591f207444d1635de83e6fa95d2f95b30d6555aea6a9572fc",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/managed.json": "f27cdd4fd2505c8d1bcbe288cc67d138f0247c1d48cc4fea16f057f7209e2dd0",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/migrations.json": "7fc5395e14986164162e004ffb43efcdee7ef29029ddd31b6feacac64ed16dfa",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/packages.json": "e71ae12aa51b67de75608898f97768615ddf62bedf45794ccf406ce7d828b1c2",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/python-sdk.json": "a347778ed4d7aaefc2b0fc973ada4b4ae872a793efb729a551d8ebbaaa4297ba",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/review-reuse.json": "64821796fcdd30b4f6a68812a68e51f5fc03ed7bf7ac886c3dc62be2465afd0b",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/sdk_read.py": "f095b59d6ef42a7b2f292a66f1435ed13b313762dcd48f5556125ac84d672550",
+    "docs/evidence/serve-python-runtime-release-20261212/registration/verify.py": "b63406ed3348e55bc70f2607c930118580c2953a9833189b37c5746749d9b728"
+  }
+}

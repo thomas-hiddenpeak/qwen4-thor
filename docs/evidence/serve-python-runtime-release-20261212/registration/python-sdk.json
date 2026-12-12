@@ -1,0 +1,123 @@
+{
+  "source": "Original managed HTTP JSON and SSE per role; shipped Python types with pinned SDK, fully offline",
+  "model_starts": 0,
+  "device_requests": 0,
+  "roles": {
+    "primary": {
+      "2.8.1": {
+        "version": "2.8.1",
+        "id": "resp_009576bfc6faa248777e8192aed285fd",
+        "child": "ci_p_254610d0686e31069df1ff5190863ba535bde3fe88fd1b33e42088a9",
+        "parent": "call_prog_06d57a4bbf67e01f54351d0a6460bb36",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "2.33.0": {
+        "version": "2.33.0",
+        "id": "resp_009576bfc6faa248777e8192aed285fd",
+        "child": "ci_p_254610d0686e31069df1ff5190863ba535bde3fe88fd1b33e42088a9",
+        "parent": "call_prog_06d57a4bbf67e01f54351d0a6460bb36",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "3.42.1": {
+        "version": "3.42.1",
+        "id": "resp_009576bfc6faa248777e8192aed285fd",
+        "child": "ci_p_254610d0686e31069df1ff5190863ba535bde3fe88fd1b33e42088a9",
+        "parent": "call_prog_06d57a4bbf67e01f54351d0a6460bb36",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "3.55.1": {
+        "version": "3.55.1",
+        "id": "resp_009576bfc6faa248777e8192aed285fd",
+        "child": "ci_p_254610d0686e31069df1ff5190863ba535bde3fe88fd1b33e42088a9",
+        "parent": "call_prog_06d57a4bbf67e01f54351d0a6460bb36",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "635b538592f29321ca6df1cd253178fad1baf4b41a7d4702326779da79cdeac6",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      }
+    },
+    "fallback": {
+      "2.8.1": {
+        "version": "2.8.1",
+        "id": "resp_396fdbbb23c8f6097d8549e9170760a9",
+        "child": "ci_p_755a1326e140e2a512bc598a2d92eb3b31c0b60098dc68c0d11b2b1b",
+        "parent": "call_prog_0dbc47e5caf086d6fc691d8674c22030",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "2.33.0": {
+        "version": "2.33.0",
+        "id": "resp_396fdbbb23c8f6097d8549e9170760a9",
+        "child": "ci_p_755a1326e140e2a512bc598a2d92eb3b31c0b60098dc68c0d11b2b1b",
+        "parent": "call_prog_0dbc47e5caf086d6fc691d8674c22030",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "3.42.1": {
+        "version": "3.42.1",
+        "id": "resp_396fdbbb23c8f6097d8549e9170760a9",
+        "child": "ci_p_755a1326e140e2a512bc598a2d92eb3b31c0b60098dc68c0d11b2b1b",
+        "parent": "call_prog_0dbc47e5caf086d6fc691d8674c22030",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      },
+      "3.55.1": {
+        "version": "3.55.1",
+        "id": "resp_396fdbbb23c8f6097d8549e9170760a9",
+        "child": "ci_p_755a1326e140e2a512bc598a2d92eb3b31c0b60098dc68c0d11b2b1b",
+        "parent": "call_prog_0dbc47e5caf086d6fc691d8674c22030",
+        "frames": 43,
+        "proof": {
+          "revision": 768,
+          "primary_prefix": "bbe67066350a"
+        },
+        "rejected_missing_parent": true,
+        "wire_sha256": "921bb4a631261e6e49e722bc67280a291ee9896f8d07bdbb81d1e01c07f655be",
+        "packaged_reader_sha256": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898"
+      }
+    }
+  }
+}

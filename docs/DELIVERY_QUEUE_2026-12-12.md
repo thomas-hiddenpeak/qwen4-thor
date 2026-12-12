@@ -6,7 +6,13 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 冻结版本与验收结论
 
-### rev768 当前部署
+### rev770 当前部署
+
+Thor 已登记 rev770。主包及独立回退包均可通过程序工具调用 Python，读取项目文件并返回严格 JSON。四个容量样本、两次受管服务共完成 6 次生成和 42 个公开请求。两个 Node 版本分别直连受管服务，四个 Python 版本用各包原始 JSON 和 SSE 验证了默认读取及随包严格类型。设备登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态均经核对。 [设备回执](evidence/serve-python-runtime-release-20261212/issued.json) · [客户端与业务](evidence/serve-python-runtime-release-20261212/README.md)
+
+首轮 CI 用时 32 分 56 秒，其中受管业务并行 7 分 45 秒。修正对话合同后的 CI 用时 43 分 19 秒，停止态登记的独占租约用时 51 分 41 秒。 [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48987785849)
+
+### rev768 历史交接
 
 Thor 已登记 rev768。主、回退两包均已交付工具与持久历史的凭据隔离、受控 HTTPS 工具读取以及 Code Interpreter 和 Evals 的授权修复。登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-container-count-release-20261212/issued.json) · [双包容量与受管业务](evidence/serve-container-count-release-20261212/README.md)
 
@@ -40,22 +46,22 @@ Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手�
 
 ## 本期冻结范围和剩余时限
 
-下一组运行时交付收敛为直接及程序化 Code Interpreter、六版客户端对工具结果的读取、取消、执行进程接手和项目记录查询。直接调用取消、工作区消失及真实异常已用一次 Thor 租约验证。使用已签封 rev768 的客户，若要求直接调用的准确中断终态，或需要程序化执行，可以从本组源码集成；预构建发行依赖下表列出的两条包谱系。 [直接调用实测](evidence/serve-direct-python-terminal-20261212/README.md) · [程序化业务](evidence/serve-program-record-schema-20261212/README.md)
+本组交付包括直接及程序化 Code Interpreter、六版客户端、取消与执行进程接手。rev770 已登记，主包和独立回退包均提供这些已验改动。两种取消路径及工作进程退出验证保留各自源码身份，封包复核了真实的项目记录查询。 [直接取消](evidence/serve-direct-python-terminal-20261212/README.md) · [进程接手](evidence/serve-program-python-owner-20261212/README.md) · [设备登记](evidence/serve-python-runtime-release-20261212/issued.json)
 
 | 事项 | 验收级别和结果 | 实际依赖与时间 |
 |---|---|---|
-| 主线独立开发 | L1 只回归受影响字段和客户端。L2 验证持久状态、授权、取消和重开。程序化 Code Interpreter 已合入 #472，15 个 HTTP 请求与两版 SDK 已验。 | 源码开发已解阻。需要在设备上部署程序化 Python 的客户使用下一次适用的综合包。 [源码与回执](evidence/serve-program-python-20261212/README.md) |
+| 主线独立开发 | 局部字段和客户端做 L1，持久状态、授权、取消及接手做 L2。 | 源码和 rev770 两份签封包均可接入程序化 Python。 [登记](evidence/serve-python-runtime-release-20261212/issued.json) |
 | 三组工具变更及输入计数修复 | L3 已登记 rev768。两条独立谱系共 31 个容量请求和 14 个受管请求。首次阶段 CI 的计数失败保留，修复和两种组件布局的合同通过。 | 管理器校验实际容量回执，故先取得四份回执，再并行跑精确提交的 CI 与受管业务。三者全部通过后才提交停止态事务。 [设备及用时](evidence/serve-container-count-release-20261212/issued.json) · [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48962708466) |
 | 程序化工具的六版客户端 | L1 已完成，四版 Python、两版 Node 的默认读取器都读出同一子调用及 36 帧。旧版 Python 的严格类型须用随包程序化类型。 | 只依赖已固定的 SDK 和原始回包。两版先前默认结果复用，四版补验以及严格类型检查均使用 CPU。两版 Node 的程序化类型也已严格编译并回放。 [Node 严格编译](evidence/serve-program-python-sdk-20261212/node-types/node.json) · [六版回执](evidence/serve-program-python-sdk-20261212/README.md) |
 | 程序化 Python 查询真实发行记录并生成严格 JSON | L2 源码已验。Python 日志、程序结果、符合 Schema 的最终 JSON 均等于项目原件。按原 ID 重放 43 帧，其他租户收到 404。 | 依赖已有 Python 子调用和已保存的项目回执。设备登记释放租约后单独启动 1 次，5 个请求，用时 1 分 43 秒。 [业务回执](evidence/serve-program-record-schema-20261212/README.md) |
 | 客户端根据运行进度取消 Python 并续聊 | L2 已完成。10 项定向合同，Thor 1 次启动、11 个 HTTPS 请求，六版 SDK 用同一回包完成 L1。 | 只依赖成功的程序化子调用和持久状态。取消后文件数为零，显式重试写入一次。GPU 租约 1 分 59 秒。 [原始记录](evidence/serve-program-python-progress-20261212/README.md) |
 | Python 执行进程失去所有权后的接手 | L2，Thor 的进程与持久工作区。已验证执行进程与解释器退出、并行工作继续、期限内冲突，以及到期后的单次提交。 | 复用程序化 Python 的原生库和实际 HTTP 调用，耗时 60.033 秒，零模型启动。 [回执](evidence/serve-program-python-owner-20261212/README.md) |
-| 下一次适用的运行时综合发行 | L3 成组交付程序化 Python、直接调用终态、客户端和执行进程接手。两个角色均已构建，标准和轻量的四次实际生成、28 个 HTTPS 请求、108 个证据反例已通过。 [容量回执](evidence/serve-python-runtime-release-20261212/README.md) | 发行窗口内，主包和回退包分别取得实际程序与适用容量资格；阶段 CI 与受管业务可并行。设备登记依赖两包、业务、受检提交和独占租约。预计 2～4 小时，排队另计；后续源码开发已解阻。 [两份独立源包、Node 声明及复建命令](evidence/serve-python-runtime-freeze-20261212/README.md) |
+| 程序化 Python 综合发行 | L3 已登记 rev770，四档容量、两份受管包、六版客户端和回退迁移均有回执。 | 两包资格和同一提交的阶段 CI 通过后执行停止态登记。首轮 CI 用时 32 分 56 秒，其中受管业务并行 7 分 45 秒。修正对话合同后的 CI 用时 43 分 19 秒，停止态登记的独占租约用时 51 分 41 秒。 [分项时间](evidence/serve-python-runtime-release-20261212/issued.json) |
 | 实际部署选项与长期验证 | 真实供应商和维护场景按 L2 做，语音听感由人复核，24 小时长稳由用户执行。 | 12 个媒体生成／来源方法保留。各项还需相应模型、账号或维护窗口。详见下方保留事项。 |
 
 完整阶段 CI 实际用时 52 分 21 秒，原生合同 4,240 项全部通过。停止态登记独占租约用时 51 分 10 秒。两份受管业务与 CI 实际重叠 5 分 38 秒。 [分项计时](evidence/serve-container-count-release-20261212/issued.json)
 
-本期设备可部署常规原生 TLS、Chat、Responses、JSON/SSE、直接工具和受控资源读取。需要程序化 Python 的开发者可以使用主线源码，该能力的预构建包在下一次适用发行交付。闭合本期综合发行的同时，Serve 总计划继续保留各应用、后端、故障及客户端的未验组合。 [总任务表](serve-master-goals-v2.json)
+本期设备可部署原生 TLS、Chat、Responses、JSON/SSE、直接及程序化工具调用、文件读取和持久回放。其余应用、后端、客户端与恢复组合分别跟踪。 [总任务表](serve-master-goals-v2.json) · [当前包](evidence/serve-python-runtime-release-20261212/issued.json)
 
 ## 既有任务与缺陷响应时限
 
@@ -88,34 +94,36 @@ rev764 业务改动的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603ed
 
 一个只读 HTTPS 端点已获得真实模型和 SDK 回执，受控模式随 rev768 交付。新供应商端点需 URL、CA、租户、授权和已知只读记录。 [原生业务](evidence/serve-shell-resource-20261212/README.md) · [设备登记](evidence/serve-container-count-release-20261212/issued.json)
 
-单 Thor 原生 TLS、Chat、Responses、JSON/SSE、工具回填和独立回退已有实证。rev768 已解除向容器工具提交域凭据的部署阻塞。核心入口失效、状态丢失、违背停止意图、错误重启或无法回退会阻塞相应部署。 [登记](evidence/serve-container-count-release-20261212/issued.json)
+当前单 Thor 核心部署已通过原生 TLS、Chat、Responses、工具回填和独立回退。rev770 已解除预构建包缺少程序化 Python 的条件阻塞。核心入口失效、丢失状态、意外重启、违背停止意图或无法回退均阻塞相应部署。 [登记](evidence/serve-python-runtime-release-20261212/issued.json)
 
 | 保留事项 | 验收级别 | 依赖与排期 |
 |---|---|---|
 | 实际供应商的只读端点、后续网络兼容 | 真实授权 GET、隔离、错误与清理走 L2；新的协议字段走 L1 | 第一个受控端点的核心路径已验。目标域、CA、客户凭据和稳定的只读测试记录就绪后，预计半个工作日完成同一能力的供应商短验。更多端点、HTTP 方法与凭据位置属于独立兼容缺口，需按具体合同冻结后估时。 |
 | 下一次阶段综合发行 | L3，一次完整 CI、主／独立回退包、必要的受管业务与设备登记 | 运行时候选积累或有实际安装需求时冻结；CI、封包资料和适用的容量证据可并行准备，登记依赖已签封且均通过的两包。按 rev766 的流水记录预留半至一个工作日，排队另计。 |
+| 程序化工具生成文件的标准下载 | L1 已完成。四版 Python、两版 Node 用原始回包列出取消后的空容器、显式重试提交的文件，并按 ID 读取原件。 | 依赖此前 Thor 的三份回包和固定 SDK，新增设备请求 0 个。 [六版客户端](evidence/serve-python-runtime-release-20261212/registration/file-sdk.json) |
+| 程序化回答中的生成文件引用 | 下一项 L2，限定一个项目文件。按答案中的引用下载、对照原件、在持久 SSE 中读回并检查跨租户读取。 | 已有 L1 下载回执可直接复用。依赖一份已登记的程序和短时独占窗口，预计 1～2 小时。 |
 | 既有后端的其余工具、客户端与恢复组合 | A07、A11、A12、Q01 按一个具体业务的输入、输出和持久状态逐项核对 | 已验的 Python／严格 JSON、工具闭环和 SDK 证据可复用。新增字段或读取器的 L1 约 1～2 小时，影响真实执行或状态的 L2 预计半至一个工作日。 |
 | Responses 图像事件 | 客户端声明及读取走 L1，真实事件生产走 L2 | 59 种标准事件已有 55 种取得真实回包，其余 4 种依赖实际图像生成后端。后端就绪后安排对应测试。 [六版 SDK 与剩余事件](evidence/serve-hosted-shell-output-20261212/coverage.json) |
 | NVML 失能冷启动、物理 GPU 计量及资源压力、宿主接管组合 | L2，仅相关设备及故障组合 | 冷启计划已针对所登记包做只读预检，真实故障需要维护窗口；完整物理硬配额还需要可核验的设备归属和压力证据。维护窗口就绪后，冷启动本身预留半个工作日；其余按实际平台能力另估。 [目标及边界](serve-master-goals-v2.json) |
 | 12 个图像、视频、内容来源方法；真实云账号、语音听感 | 适用后端、授权或试听就绪后做对应 L2 业务或人工复核 | 219/231 个方法具有预期成功状态声明。缺少真实后端的 12 项逐一保留。资源、真实账号及听感反馈到位后才能估交付日期。 [逐项清单](evidence/serve-container-count-release-20261212/issued.json) |
-| 24 小时长稳 | 用户执行，已有预检、第一小时检查点及阶段证据入口 | 需要独占设备窗口；实跑至少 24 小时，预检记录 0 小时。 [运行交接](evidence/serve-container-count-release-20261212/issued.json) |
+| 24 小时长稳 | 用户执行，已核对预检、第 1 小时检查点和操作入口 | 独占窗口就绪后实跑至少 24 小时。交接时实跑 0 小时。 [操作回执](evidence/serve-python-runtime-release-20261212/issued.json) |
 
 上述时间为相应条件满足后的工程预算。新模型适配按用户决定暂缓。
 
 ## 当前设备的长稳入口
 
-每次设备登记的回执都在 `day.operator` 记录对应的操作脚本，`day.plan_sha256` 与主包摘要标识本次计划。这里列出当前 rev768 的独立快照；以后选择新版时，以本页最新设备登记回执的这两个字段为准。已实地核对操作脚本、计划、交接文件、登记主包和设备上已安装的主包。 [发行回执](evidence/serve-container-count-release-20261212/issued.json) · [入口核对](evidence/serve-program-python-owner-20261212/day-entry.json)
+当前 rev770 的操作脚本、计划、交接文件和设备已安装主包均已核对。发行回执的 `day.operator` 是入口，`day.plan_sha256` 标识本次计划。 [设备及长稳入口](evidence/serve-python-runtime-release-20261212/issued.json)
 
 先在 Thor 上运行只读预检。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-container-count-release-20261212/container-credential-operator/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 ## 执行规则

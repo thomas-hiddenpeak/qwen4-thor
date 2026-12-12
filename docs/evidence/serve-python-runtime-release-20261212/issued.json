@@ -1,0 +1,260 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 770,
+    "version_revision": 314,
+    "profile_revision": 186,
+    "previous_profile_revision": 185,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88",
+    "fallback": "ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0",
+    "engine": "59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 768,
+    "version_revision": 313,
+    "profile_revision": 185,
+    "previous_profile_revision": 184,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a",
+    "fallback": "bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8",
+    "engine": "3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "source_phase": {
+    "commit": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48987785849",
+    "attempt": 1,
+    "checked": true
+  },
+  "manager_review": {
+    "number": 483,
+    "state": "MERGED",
+    "headRefOid": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "mergeCommit": {
+      "oid": "76609068ddd234281e1c5fe98dc8b40ca38abf6a"
+    },
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/483",
+    "mergedAt": "2026-12-12T14:53:47Z"
+  },
+  "runtime_source": "602e11252888f69051127ad7383bc4de849f47f7",
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "qualification": {
+    "capacity_starts": 4,
+    "capacity_generations": 4,
+    "capacity_http_requests": 28,
+    "managed_starts": 2,
+    "managed_generations": 2,
+    "managed_http_requests": 14,
+    "capacity_sha256": "4c042956e9cbd68dc9b09dc9820b413d95daf61bb59752ce43c4c82ce32fd858",
+    "managed_sha256": "f27cdd4fd2505c8d1bcbe288cc67d138f0247c1d48cc4fea16f057f7209e2dd0",
+    "packages_sha256": "e71ae12aa51b67de75608898f97768615ddf62bedf45794ccf406ce7d828b1c2"
+  },
+  "monitored_registration": {
+    "samples": 3049,
+    "lease_sha256": "8493d434daa7840a1f111525a33fac2af21b3b1e656d9c4a189f4c5583b9ff67",
+    "model_starts": 0
+  },
+  "phase_host_suite": {
+    "suite": "q4t_public_host_contracts",
+    "total": 4247,
+    "passed": 4247,
+    "failed": 0,
+    "skipped": 0,
+    "job_started": "2026-12-12T14:50:44Z",
+    "job_completed": "2026-12-12T15:34:03Z",
+    "job_seconds": 2599,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48987785849/job/150675154901"
+  },
+  "retention_plans": {
+    "physical_revision": 768,
+    "model_actions": 0,
+    "files_moved": false,
+    "reused": {
+      "versions": {
+        "selected": "e9d6063e-8f47-4ba4-898c-bfcad9986762",
+        "source_sha256": "285ca3eb634f1cb56c999ebce456183dd454da3fef022c87940326cd9c8ab5f4",
+        "plan_sha256": "7f2916157c36ca4aef00a547702806b85c8aa4c4fb01606a29e39558505fe177",
+        "stdout_sha256": "2b396058c2df38a721596f680f6f341567c0e4648e366f03b0ba96a1b4d6941d"
+      },
+      "generations": {
+        "selected": "a313218b6bd03b5784b09c61e51f15f3e6b56638a34e2b712d2f54d292af821f",
+        "source_sha256": "a313218b6bd03b5784b09c61e51f15f3e6b56638a34e2b712d2f54d292af821f",
+        "inode": 3320566,
+        "plan_sha256": "61abd1476baef850d5659bd7e55860d46eba88183e6b3885a8c44136f3be772e",
+        "model_actions": false,
+        "files_moved": false
+      },
+      "intents": {
+        "selected": "cd4b1f36-378d-4414-88da-45a1ebd190ff",
+        "source_sha256": "70911b8a14aa5b94251758d472f816a93b7dc9697858ad9d28c8061a4b765c6f",
+        "inode": 3670436,
+        "plan_sha256": "eb4c4a26c7b04c9cbaa3fa0157e9e165cd0f3ec7fcd55fab8aac526898529a91",
+        "model_actions": false,
+        "files_moved": false
+      }
+    }
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "a313218b6bd03b5784b09c61e51f15f3e6b56638a34e2b712d2f54d292af821f"
+        ],
+        "sha256": "61abd1476baef850d5659bd7e55860d46eba88183e6b3885a8c44136f3be772e",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/archives/archive-generations",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "e9d6063e-8f47-4ba4-898c-bfcad9986762"
+        ],
+        "sha256": "7f2916157c36ca4aef00a547702806b85c8aa4c4fb01606a29e39558505fe177",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/archives/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "cd4b1f36-378d-4414-88da-45a1ebd190ff"
+        ],
+        "sha256": "eb4c4a26c7b04c9cbaa3fa0157e9e165cd0f3ec7fcd55fab8aac526898529a91",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/archives/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "source": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "source_commit": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "product_source_commit": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "native_source_commit": "4be8776351f612bf1b8193b89d64df8eb54bd91d",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/paired/primary/bundle",
+      "manifest_sha256": "832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "7b19447774efc5b196d1c8532eb52632d44ea02edc0333c7d05afdbc4416a7a3",
+    "handoff_sha256": "0418c8c6e977b4da8385d7308f14069f3f3eda7720cce6ef1fc10e1e24ff68c0",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "6f936298c0dd15d8eb1c10eb764d1da2d64c6020f6e3fc01f49fc3f9a93eb6cd",
+    "source_files": 757,
+    "checked": true,
+    "source_verified": true,
+    "checked_at": "2026-12-12T14:57:27.252080+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888,
+    "disk_preflight": {
+      "ready": true,
+      "required_free_bytes": 12884901888,
+      "observed_free_bytes": 17795100672
+    }
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-python-runtime-release-20261212/python-runtime-operator-8779727f4404/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "908d967d310ed018616aa83f52c0dcc885017957f24e36decbc4e5f8a0dff603",
+    "checked": true,
+    "source": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "product_source_commit": "8779727f44047bf5068c00e85caaddda05a997c8",
+    "service_id": "893b8d8c-8894-498d-b6cb-cb1ccf88c070",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "verified_materials": "714b5f1a7d4bdd3e3ac5b8772fecb94a7854e843b1173c280ee96112148cd288",
+  "delivery_timing": {
+    "capacity": {
+      "start": "2026-12-12T13:55:58.989864+00:00",
+      "end": "2026-12-12T14:02:42.261522+00:00",
+      "seconds": 403.272
+    },
+    "managed": {
+      "start": "2026-12-12T14:06:00.473249+00:00",
+      "end": "2026-12-12T14:13:53.230636+00:00",
+      "seconds": 472.757
+    },
+    "registration": {
+      "start": "2026-12-12T15:34:56.402684+00:00",
+      "end": "2026-12-12T16:26:37.923709+00:00",
+      "seconds": 3101.521
+    },
+    "ci": {
+      "conclusion": "success",
+      "createdAt": "2026-12-12T14:50:39Z",
+      "headSha": "8779727f44047bf5068c00e85caaddda05a997c8",
+      "startedAt": "2026-12-12T14:50:39Z",
+      "status": "completed",
+      "updatedAt": "2026-12-12T15:34:04Z",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48987785849"
+    },
+    "managed_ci_overlap_seconds": 0,
+    "managed_first_ci_overlap_seconds": 465.231,
+    "first_ci": {
+      "commit": "825959d272a44f009b9809723f1a39633e3b8e85",
+      "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48983411241",
+      "status": "failure",
+      "job_started": "2026-12-12T14:06:08Z",
+      "job_completed": "2026-12-12T14:39:04Z",
+      "host_tests": {
+        "total": 4246,
+        "passed": 4245,
+        "failed": 1,
+        "skipped": 0
+      },
+      "job_seconds": 1976
+    }
+  }
+}

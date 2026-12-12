@@ -1,24 +1,24 @@
-# 当前状态（2026-12-12）
+# 当前状态（2026-12-13）
 
-综合发行首轮阶段 CI 有一项对话历史合同失败。Thor 已单独复现。显式 Python 调用省略日志时需要按租户查回历史，原测试只预期 shell 查询。修正预期并新增完整输入、所有者、其他租户和身份冲突检查，六项 CPU 合同通过。候选包字节和实机回包保持可复核，设备仍登记 rev768。 [失败与修正](evidence/serve-conversation-python-projection-20261212/README.md)
+综合发行首轮阶段 CI 有一项对话历史合同失败。Thor 已单独复现。显式 Python 调用省略日志时需要按租户查回历史，原测试只预期 shell 查询。修正预期并新增完整输入、所有者、其他租户和身份冲突检查，六项 CPU 合同通过。原始失败已保留。设备已在修正提交的阶段 CI 通过后登记 rev770。 [失败与修正](evidence/serve-conversation-python-projection-20261212/README.md)
 
-程序化 Python 综合发行已取得主、回退两份生产程序在标准和轻量配置下的实际容量回执。4 次启动、28 个 HTTPS 请求分别验证了工作区 Python、真实发行记录、严格 JSON、持久 SSE 和跨租户拒绝；108 个篡改反例均被拒绝。设备仍登记 rev768。下一步并行完成受管服务验收和阶段 CI，再提交停止态切换。 [实机证据](evidence/serve-python-runtime-release-20261212/README.md)
+Thor 已登记 rev770。主包及独立回退包均可通过程序工具调用 Python，读取项目文件并返回严格 JSON。四个容量样本、两次受管服务共完成 6 次生成和 42 个公开请求。两个 Node 版本分别直连受管服务，四个 Python 版本用各包原始 JSON 和 SSE 验证了默认读取及随包严格类型。设备登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态均经核对。 [登记](evidence/serve-python-runtime-release-20261212/issued.json) · [容量和受管业务](evidence/serve-python-runtime-release-20261212/README.md)
 
-程序化 Python 综合发行已冻结两条独立源码。两份增量源包分别应用同一组 17 个原生文件，并从各自的 rev768 父提交实际恢复；每份均核对 1,148 个输入。回退包保留三份独有的评分实现，随包 Node 声明也已绑定到通过严格编译的版本。下一次阶段发行可从这两份源包开始。 [双包源码和复建命令](evidence/serve-python-runtime-freeze-20261212/README.md)
+程序化 Python 综合发行已冻结两条独立源码。两份增量源包分别应用同一组 17 个原生文件，并从各自的 rev768 父提交实际恢复；每份均核对 1,148 个输入。回退包保留三份独有的评分实现，随包 Node 声明也已绑定到通过严格编译的版本。本组已随 rev770 登记。 [双包源码和复建命令](evidence/serve-python-runtime-freeze-20261212/README.md)
 
-直接 Python 工具执行前取消或丢失工作区时，JSON、SSE 及按原 ID 读取都能保留未完成的子项；已经执行的 Python 异常仍能读到真实日志。主线基线的两项回归已复现，修复后 12 项定向合同通过，Thor 实测 1 次启动、11 个公开请求；六版 SDK 回放了此次取消记录。该改动同程序化 Python 纳入下一组交付，当前设备登记仍为 rev768。 [实机与原始回包](evidence/serve-direct-python-terminal-20261212/README.md)
+直接 Python 工具执行前取消或丢失工作区时，JSON、SSE 及按原 ID 读取都能保留未完成的子项；已经执行的 Python 异常仍能读到真实日志。主线基线的两项回归已复现，修复后 12 项定向合同通过，Thor 实测 1 次启动、11 个公开请求；六版 SDK 回放了此次取消记录。该改动已随 rev770 的两份包登记。 [实机与原始回包](evidence/serve-direct-python-terminal-20261212/README.md)
 
-长稳操作入口已对齐设备登记 rev768，脚本、计划、交接文件和主包摘要已核对。用户可直接使用当前队列中的预检与运行命令。 [当前设备的长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)
+长稳操作入口已对齐设备登记 rev770，脚本、计划、交接文件和主包摘要已核对。用户可直接使用当前队列中的预检与运行命令。 [当前设备的长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)
 
 ## Python 工作进程退出后的恢复边界
 
 程序化 Python 的实时进度与取消修复已合入主线。Thor 上另外验证了执行进程突然退出时的接手：原进程和解释器均已回收；原任务在 60 秒的执行权期限内返回 409，期间独立工作得到 42。到期后显式重试沿用原子调用并只写入一个字节。此次恢复验证启动模型 0 次。 [主线修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/478) · [恢复回执](evidence/serve-program-python-owner-20261212/README.md)
 
-下一次集中发行已做只读预检：主包、回退包各自的 11 份 schema 都与拟交付源码一致，原生程序身份均已变化。两条谱系在发行时各自验证实际程序和容量。 [两份签封包对照](evidence/serve-program-python-owner-20261212/next-package-preflight.json)
+本组登记前的只读预检显示：主包、回退包各自的 11 份 schema 都与拟交付源码一致，原生程序身份均已变化。两条谱系的实际程序和容量已独立验证。 [两份签封包对照](evidence/serve-program-python-owner-20261212/next-package-preflight.json)
 
 ## Responses 工具运行进度与取消
 
-程序化 Python 的 `interpreting` 事件现在先于执行发布。客户端可用同一响应 ID 查询运行状态和取消。取消后，新问题得到独立回答，显式重试复用同一子调用并只提交一次文件。Thor 短验共 1 次启动、11 个 HTTPS 请求，四版 Python 和两版 Node SDK 均从游标读回取消终态。当前设备登记为停止态 rev768，程序化 Python 及本次修复进入下一次适用的综合发行。 [实机与客户端证据](evidence/serve-program-python-progress-20261212/README.md)
+程序化 Python 的 `interpreting` 事件现在先于执行发布。客户端可用同一响应 ID 查询运行状态和取消。取消后，新问题得到独立回答，显式重试复用同一子调用并只提交一次文件。Thor 短验共 1 次启动、11 个 HTTPS 请求，四版 Python 和两版 Node SDK 均从游标读回取消终态。程序化 Python 与此项修复已随 rev770 登记。 [实机与客户端证据](evidence/serve-program-python-progress-20261212/README.md)
 
 ## 输入计数修复的双包资格
 
@@ -2933,13 +2933,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev768**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev768 发行回执](evidence/serve-container-count-release-20261212/issued.json)
+本机登记的发行版本为 **rev770**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev770 发行回执](evidence/serve-python-runtime-release-20261212/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `bbe67066350ad18676667189db55ed62a5f2158aeea1845abc82b5700ff76b8a` |
-| 回退服务包清单 | `bbea2b136864543cce787e0863542ef63c526af396a7b95cdace0ae15aa3e4a8` |
-| 默认引擎 | `3bfec5deaf88d44aa39fe64869c97cb774ed6cad33d25246a862c7a8a9c87364` |
+| 主服务包清单 | `832330e456332d1ad713cb6a71f271439334c561ecb1d74ddaaf7d10d630ef88` |
+| 回退服务包清单 | `ac8aa9d5bb5a7e1f6f71e83de790490cf79b62c2c940cfebf9f53dd807f258e0` |
+| 默认引擎 | `59e113e8492ddd559716d1b5d5f66144ccc4e430358f8cd9330177d7e17940da` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
