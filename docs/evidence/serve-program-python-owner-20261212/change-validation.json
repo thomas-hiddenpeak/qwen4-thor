@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "scope": "Native Thor process loss and real-time expiry of the original programmatic Python workspace claim.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-program-python-owner-20261212/result.json"
+  },
+  "verify": "docs/evidence/serve-program-python-owner-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-program-python-progress-20261212/wire.json.gz": "031ad6c458d3ca77e0841b934e31fdf24aff9ab10519461eb164b97b6b606462",
+    "src/server/container_execution.cpp": "530ce8a54993cc9c43af5ae8133e4594f630d7380e06274f6c5a4a5ba519c344",
+    "src/server/containers.cpp": "b293dc576e8986f9c9be1a452e931d24320ccba3107b0b1cd503535d02c2e1e5",
+    "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+    "src/server/native_python.cpp": "16a705e2f5983eb6ed78691c9da6ee1ff4f46d911123f60ed042c83f7c06c3e4",
+    "src/server/program_shell.cpp": "e6d980a9430fb05fc2f0a9a370b359cdffbbfde3db966d74def6c889fff45f42",
+    "src/server/program_worker.cpp": "d5848d35ba033f23101039a522badcb723c68f70380abc2244463659aa62323f",
+    "src/server/responses_python_execution.cpp": "fccc75eed6f245046fa94c6b135ce49d60c18da214fd83e3a131e5823b60abc3",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "docs/evidence/serve-container-count-release-20261212/issued.json": "08dd40eeaf62983e0f45b105fd9c21bbf2540f1eafcdd3e83d78e1f2f49b6a04"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-python-owner-20261212/intent.json": "f3215e1534572bb93484d352b8bcea59bd411a42d195196e1fe76df565e14945",
+    "docs/evidence/serve-program-python-owner-20261212/probe.cpp": "9adbb12424a58dd380d1ad8ec6ec447120783ea4f8182596037025e82ba4aba3",
+    "docs/evidence/serve-program-python-owner-20261212/result.json": "cf3ba2f3922851e9f870fdb050d5635a2904fd79284434f06d2a84e192f1bce4",
+    "docs/evidence/serve-program-python-owner-20261212/run.py": "260db49fd3eb3e564ea4f9baaee48ae0db2d55f75724236a51b241749cf88f47",
+    "docs/evidence/serve-program-python-owner-20261212/source.json": "95083d96c762d87f299ee2a6e2d539974d7d92bbaf097ab500cc7b702df6f655",
+    "docs/evidence/serve-program-python-owner-20261212/verify.py": "2cc9d885b0074dacdb7885397ef90c20ca852871ac7ff1add28820ee288ba2e4",
+    "docs/evidence/serve-program-python-owner-20261212/next-package-preflight.json": "21d703747bc195075614c98422319b2305e905e20211fbc7954692b462645487",
+    "docs/evidence/serve-program-python-owner-20261212/day-entry.json": "5f540edb5ee6edfa66fd406879fb55c30ade885710defc465757c7e450a709c2"
+  }
+}

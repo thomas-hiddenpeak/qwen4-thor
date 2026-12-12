@@ -1,0 +1,11 @@
+{
+  "baseline": "372d4936ceb170c1652fb12d2de6c16a3f8330cc",
+  "native_manifest": "74504364ed80bc38009cf9cceac9ff401f2278491f924858eafcfada9469d96e",
+  "server_library": "b431a8eba65b5a64e9a8df11722aec94a5c23a52f3110462333c85430913b87a",
+  "intent_sha256": "f3215e1534572bb93484d352b8bcea59bd411a42d195196e1fe76df565e14945",
+  "initial_observation": {
+    "model_starts": 0,
+    "worker_completed": true,
+    "diagnostic": "Thor does not expose /proc/<pid>/task/<tid>/children. Initial observer missed the child; the writer finished. The successful run matched the parent PID, executable and worker argument using /proc/<pid>/stat."
+  }
+}

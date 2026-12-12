@@ -1,0 +1,17 @@
+{
+  "type": "q4t_program_python_intent",
+  "id": "ci_p_f0db7ee72a4ff9f570d971f937c29886f13298cfe004af5d3dd6d397",
+  "program_id": "prog_4190af4683a9d115fcb983f6a2628885",
+  "parent_call_id": "call_prog_5e9415ec9fcbb5fc2684bed23e4d69df",
+  "index": 0,
+  "invocation": {
+    "key": "q4t_builtin_code_interpreter",
+    "arguments": "{\"code\":\"with open('/mnt/data/runs.txt','a') as f: f.write('X')\\nsum(i % 97 for i in range(16000000))\\nprint(open('/mnt/data/runs.txt').read())\"}",
+    "after_results": 0
+  },
+  "positions": [
+    0
+  ],
+  "container_id": "cntr_662b897fa022c9962bd621b3736b4ee0",
+  "code": "with open('/mnt/data/runs.txt','a') as f: f.write('X')\nsum(i % 97 for i in range(16000000))\nprint(open('/mnt/data/runs.txt').read())"
+}
