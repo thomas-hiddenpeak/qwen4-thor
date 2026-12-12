@@ -1,0 +1,74 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "runtime_sha256": "af5f29dc5b8dac8e835e901a010d345b1731502f0018125616a373984c9d7485",
+  "binary_sha256": "bcfeffec264ea0a9efa92d60fc74476642df992c0636dfe591334cbc5c08cf14",
+  "runs": {
+    "success": {
+      "commands": [
+        {
+          "stdout": "2\n",
+          "stderr": "diagnostic",
+          "exit_code": 3
+        },
+        {
+          "stdout": "kept",
+          "stderr": "",
+          "exit_code": 0
+        }
+      ],
+      "terminal": true,
+      "failure": "none",
+      "reaped": true,
+      "exit_status": 0,
+      "elapsed_ms": 139
+    },
+    "timeout": {
+      "commands": [
+        {
+          "stdout": "2\n",
+          "stderr": "diagnostic",
+          "exit_code": 3
+        }
+      ],
+      "terminal": false,
+      "failure": "timeout",
+      "reaped": true,
+      "exit_status": 9,
+      "elapsed_ms": 258
+    },
+    "cancellation": {
+      "commands": [
+        {
+          "stdout": "2\n",
+          "stderr": "diagnostic",
+          "exit_code": 3
+        }
+      ],
+      "terminal": false,
+      "failure": "cancelled",
+      "reaped": true,
+      "exit_status": 9,
+      "elapsed_ms": 196
+    },
+    "after_cancellation": {
+      "commands": [
+        {
+          "stdout": "2\n",
+          "stderr": "diagnostic",
+          "exit_code": 3
+        },
+        {
+          "stdout": "kept",
+          "stderr": "",
+          "exit_code": 0
+        }
+      ],
+      "terminal": true,
+      "failure": "none",
+      "reaped": true,
+      "exit_status": 0,
+      "elapsed_ms": 141
+    }
+  }
+}
