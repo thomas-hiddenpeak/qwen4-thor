@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02 · Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
+
 Q02 · 长工具流、严格工具读取与宿主清理的两个正式发行程序已在 Thor 验证 primary 和 light 容量。四次模型启动、8 次生成、20 个公开请求通过。两版官方 Python 客户端通过真实项目查询、SSE 回填、持久化及跨租户拒绝。设备仍登记 rev776，签封后受管业务和停止态切换属于同一次综合发行。 [正式程序与四组原始回包](evidence/serve-tools-stream-release-20261213/README.md)
 
 Q02 已冻结心跳、程序化工具读取和可选宿主清理的下一组发行输入。原生来源各自保留 rev776 的直接父提交，客户端及管理模块有独立签封预检。两份旧包对原发行输入通过，对本组输入分别报出预期的四项差异。正式程序资格和设备登记继续在综合发行阶段执行。 [范围及回执](evidence/serve-distribution-preflight-20261213/README.md)

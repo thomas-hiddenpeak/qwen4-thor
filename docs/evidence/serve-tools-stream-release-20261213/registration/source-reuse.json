@@ -1,0 +1,30 @@
+{
+  "client_qualification": "8bd200f498b1b4c790c5fee86665a7e6b61e4057906b4f954ebb6c5adf953948",
+  "client_sources": {
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec"
+  },
+  "python": [
+    "2.8.1",
+    "2.33.0",
+    "3.42.1",
+    "3.55.1"
+  ],
+  "node": [
+    "6.34.0",
+    "7.47.0"
+  ],
+  "prior_sdk_http_requests": 60,
+  "host_sources": {
+    "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+    "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+    "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+    "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+    "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+  },
+  "host_continuity": "4f0f170ac02b8682fc04fd4d6739dad81ae0dc058275960964629142673f4f17",
+  "host_device": "d606e88f6e5b726ec0160e6b68b11f32bf52185bf55543cf1aca3d636dc4eb72",
+  "current_managed_generations": 6,
+  "actual_physical_reboot": false
+}

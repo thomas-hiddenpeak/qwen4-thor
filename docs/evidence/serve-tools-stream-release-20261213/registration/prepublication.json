@@ -1,0 +1,25 @@
+{
+  "stage": "before_acquiring_gpu_lease",
+  "category": "evidence_destination_already_exists",
+  "previous_completed_lease": "3d285894469a4483dd0c2224e628e56dd3794333215dd3c3c432e790ce0a0d80",
+  "previous_revision": 776,
+  "model_actions": 0,
+  "registration_actions": 0,
+  "old_guard_untouched": true,
+  "original_log_sha256": "724b46fb2a7c8a9606ca609d48bdc4c4e884d0db04f75440bc4c913f4976bad5",
+  "previous_manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+  "initial_admission_sha256": "0036ddbc46c2941679ea388a78260531173acb0e4f5ee0326d80d0e280d1f691",
+  "first_read_only_retention_preflight": {
+    "returned": {
+      "status": "FAILED",
+      "category": "BlockingIOError"
+    },
+    "original_sha256": "019f5939fc63e645ad1f4dd8055e7d4ae284d426d52637a6ac2c8ddf615dd2e3",
+    "registration_actions": 0,
+    "subsequent_readback": "a4471b30692571760d12a3999ee31fb1e8e1e589f695c549ec527410d6a2bcbe"
+  },
+  "phase_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49093911247",
+  "driver_before_sha256": "fa8df96d2f1c2b08d789855268f63cf7002544cb5620bb3dfbba29bd5d2c17e9",
+  "driver_after_sha256": "2c964613808d5b72d3a823db233afd2543d9835ac0c834b0c7f508813262479c",
+  "retry_lease_directory": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213-registration/lease-1"
+}

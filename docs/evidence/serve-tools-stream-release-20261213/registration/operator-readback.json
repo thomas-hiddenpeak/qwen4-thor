@@ -1,0 +1,16 @@
+{
+  "publication_revision": 778,
+  "operator_sha256": "0977ef68c27adf5844e25ef46caa708ea18215773aa66d02656c04edc8c125db",
+  "available_bytes": 14711746560,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/paired/primary/bundle",
+      "manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}
