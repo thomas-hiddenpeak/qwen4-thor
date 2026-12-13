@@ -154,6 +154,10 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。55 个标签已有 Thor 原始 SSE 回包，4 个图像生成标签留待真实后端。最近补入音频与转录 4 种、托管 shell 输出 2 种。六版客户端都保留了线上字段。Python 2.8.1、2.33.0 的默认读取器会为两种 shell 输出返回回退类型，按类型分派可使用项目的 `CompatibleStreamEvent`。 [当前逐事件 CSV](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [原始流与版本差异](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
+## Chat 的缺省与显式空值
+
+对只有普通用户消息的请求，两份发行声明和原生规划器均接受官方合同允许为空的全部 26 个顶层字段。q4t 另接受 `function_call`、`functions`、`response_format`、`tools`、`top_logprobs`、`web_search_options` 取空值，也能在省略模型名时使用所服务的模型。此输入形状中的 `tool_choice: null` 以及两个嵌套流选项取空值会得到字段错误。应用可查每个字段的省略、空值、错误路径及生效对照。 [37 个字段](evidence/serve-chat-null-contract-20261213/matrix.csv) · [请求与适用条件](evidence/serve-chat-null-contract-20261213/README.md)
+
 ## 按方法查真实业务回包
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
