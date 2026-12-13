@@ -1,0 +1,23 @@
+{
+  "registered_as_default": false,
+  "mode": "explicit private single profile",
+  "physical_limit": false,
+  "manifest_sha256": "8378ef7d73f68efe3d9dd8ce643998b669a5407d72ff485f5f6df9eb6c579333",
+  "engine_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+  "ordinary_primary": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+  "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/optional-mps-01/prepared/bundle",
+  "model_starts": 6,
+  "model_generations": 9,
+  "leases": {
+    "observation": "be7464e924404384fea525a7894f73e78bf679a5227eae5af5566f4244b490aa",
+    "recovery": "121b8e9676ad5961473166f80b441d05010c52b818c1f499fc49bcff68fbd60d",
+    "solo": "f587c21d9a091cf6f1abf1ce985d1c505b4d5fb92732c8de8f47243f1fab185a",
+    "typed": "9d40d5b890bf19772bb83b20accf27b2f52b3e06dd2f59fea31fa05b851b2a85"
+  },
+  "initial_failure": "Private wrapper recorded a file digest as the package digest. The recovery actor rejected it before starting a model. Bundle bytes and the two successful observation chats are retained.",
+  "prior_recovery_seconds": 61.99991676490754,
+  "recovery_seconds": 63.478667905554175,
+  "typed_history_sha256": "af45365531f0bbb20e63909fe6a6fb4269630e374cb1045fdd9724df25f7270b",
+  "followup_failure": "Original post-recovery safety and JSON/SSE checks executed. The follow-up actor looked in a wrong local directory before its first HTTP request. Preserved the failed lease and exercised the pending two-Run thread across an actual recovery with a completed lease.",
+  "archive_sha256": "b388005c6ce98ad52ac78846fb6f5a8c7a7a08e034455174dc64052965d33d5e"
+}

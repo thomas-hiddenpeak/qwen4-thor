@@ -1,0 +1,158 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 10,
+  "http_requests": 34,
+  "physical_revision": 774,
+  "protected_files": 20,
+  "strict_samples": 375,
+  "lease_held_for_both": true,
+  "monitor_reaped": true,
+  "lease_sha256": "69df2b6101e0794e9988361a66105d4d7e180ab145caafb2659e96f0be5702f4",
+  "packages": {
+    "primary": {
+      "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+      "engine": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 5,
+        "http_requests": 17,
+        "answer_matched": true,
+        "revision": 774,
+        "answer": "Revision 774 release record confirms the desired service state is STOPPED and 13 protected files were verified.",
+        "thread": "thread_e7dd5142db42fe2d6e94516e8345ae3b",
+        "message": "msg_d19eb3624ecab2a057117c64d9f48cae",
+        "reason": "completed",
+        "step": "step_msg_d19eb3624ecab2a057117c64d9f48cae",
+        "stored_matches": true,
+        "id": "run_5d17bdad590436f44031f4b724e17b66",
+        "final_event": "thread.run.completed",
+        "handover_sha256": "2b47c761671b312ffb6be2f9c80d8833cead636a2fc22ebe0c35395c3d91f719",
+        "handover_type": "text",
+        "continuation": "run_9ff6bb4cab4b1d8da3d80cdb97e088fb",
+        "paragraphs": 4,
+        "visual": {
+          "parent": "resp_78c23fdf53eb0a113007a9d57d97c55e",
+          "result": "resp_4e90cae72c3ff6885716b4954086b0a4",
+          "swap": "resp_0a5d3b45d7cc8b0ebb364507abae2dc5",
+          "calls": [
+            "call_resp_78c23fdf53eb0a113007a9d57d97c55e_0",
+            "call_resp_78c23fdf53eb0a113007a9d57d97c55e_1"
+          ],
+          "submitted": [
+            "call_resp_78c23fdf53eb0a113007a9d57d97c55e_1",
+            "call_resp_78c23fdf53eb0a113007a9d57d97c55e_0"
+          ],
+          "ordinary": {
+            "alpha": "red",
+            "beta": "green"
+          },
+          "swapped": {
+            "alpha": "green",
+            "beta": "red"
+          },
+          "frames": 20
+        },
+        "invalid_requests": 3,
+        "wire_sha256": "3f4a661f8f1687829635b64c0c4da772bf75e37deeb6ab89f23ed148eb6e5604",
+        "distributed_reader_sha256": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "sdk_capture_sha256": "c3eea0dc87d45cc9dec2426446aa64d6b742754aea46699b20e9235c88952c67",
+        "official_node": "6.34.0"
+      },
+      "observed": {
+        "guardian_pid": 438300,
+        "controller_pid": 438306,
+        "gateway_pid": 438303,
+        "model_pid": 438364,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+        "model_start_ticks": 532748470
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            438364,
+            532748470
+          ]
+        ],
+        "service_id": "45ae4c77-19e8-4145-9493-5ebed6487e1b"
+      }
+    },
+    "fallback": {
+      "manifest": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+      "engine": "0b0d45c9ab7dae4842302a2f879adeeb894e514596c11690edd9e8caa1b4931d",
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 5,
+        "http_requests": 17,
+        "answer_matched": true,
+        "revision": 774,
+        "answer": "Revision 774 release record confirms the desired service state is STOPPED and 13 protected files were verified.",
+        "thread": "thread_9788e9b8b9e32cb22e2e95a9d1c9d856",
+        "message": "msg_402ae36aeaf4a3e5e5c0de809e344e13",
+        "reason": "completed",
+        "step": "step_msg_402ae36aeaf4a3e5e5c0de809e344e13",
+        "stored_matches": true,
+        "id": "run_6ff5f91d731d3f08a781d228d5b20a70",
+        "final_event": "thread.run.completed",
+        "handover_sha256": "2b47c761671b312ffb6be2f9c80d8833cead636a2fc22ebe0c35395c3d91f719",
+        "handover_type": "text",
+        "continuation": "run_1420c909478ba641e4706924ecb68a28",
+        "paragraphs": 4,
+        "visual": {
+          "parent": "resp_aa333601f33d39299294eff6668659ec",
+          "result": "resp_178de8db2475808a37feeb6425fdc8cb",
+          "swap": "resp_e475f74843cbb0b9d3610f8e56a03215",
+          "calls": [
+            "call_resp_aa333601f33d39299294eff6668659ec_0",
+            "call_resp_aa333601f33d39299294eff6668659ec_1"
+          ],
+          "submitted": [
+            "call_resp_aa333601f33d39299294eff6668659ec_1",
+            "call_resp_aa333601f33d39299294eff6668659ec_0"
+          ],
+          "ordinary": {
+            "alpha": "red",
+            "beta": "green"
+          },
+          "swapped": {
+            "alpha": "green",
+            "beta": "red"
+          },
+          "frames": 20
+        },
+        "invalid_requests": 3,
+        "wire_sha256": "92d9180a608381293e5a637ecb11f4033f8e70f7d17243e0a1d4b3dd706ce29a",
+        "distributed_reader_sha256": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "sdk_capture_sha256": "f27fa52b5bb8daa445d6e3b66c7c5717577dafaa79c327099ab8f1021e271453",
+        "official_node": "7.47.0"
+      },
+      "observed": {
+        "guardian_pid": 435953,
+        "controller_pid": 435960,
+        "gateway_pid": 435956,
+        "model_pid": 436854,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "0b0d45c9ab7dae4842302a2f879adeeb894e514596c11690edd9e8caa1b4931d",
+        "model_start_ticks": 532729445
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            436854,
+            532729445
+          ]
+        ],
+        "service_id": "39866389-ce7c-4545-ad3c-72226ed34437"
+      }
+    }
+  }
+}

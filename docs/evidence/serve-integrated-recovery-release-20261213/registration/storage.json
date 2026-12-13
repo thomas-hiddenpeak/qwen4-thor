@@ -1,0 +1,13 @@
+{
+  "through": "2026-12-13T10:00:00+08:00",
+  "selection": "both request and response closed before cutoff",
+  "files": 3134,
+  "source_allocated": 2452361216,
+  "archive_bytes": 72980426,
+  "net_freed_vs_source_and_all_archive_metadata": 2378301440,
+  "restored_samples": 3,
+  "all_members_sha256_verified": true,
+  "router_same_process": true,
+  "receipt_sha256": "8cdce39d3c7f361b867057f4a6680ed02fc8aa822c82eb3f60c99547a991fde5",
+  "restore": "/home/rm01/.codex/model-router/dump-archives/2026-12-13-closed-through-1000/RESTORE.txt"
+}

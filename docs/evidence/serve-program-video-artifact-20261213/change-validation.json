@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "scope": "One programmatic Python binary file result, native citation and exact HTTPS downloads and replay on the installed primary.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-program-video-artifact-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-program-video-artifact-20261213/verify.py",
+  "inputs": {
+    "tests/fixtures/file_video/transition.mp4": "c51e7f8936131626788bc4fdbbe41f0cc9a0455aa22113f15380595fd95109d7",
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-program-file-citation-20261213/device.py": "2f07c77e75d84ce68f4da3350d74de15da7822e1960fa657f2e73713439e4a25",
+    "src/server/responses_python_execution.cpp": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9",
+    "src/server/responses_file_citations.cpp": "530ee3d39c8edd80cdb3df83331a7d07212c5912ead1cf3052422189ca31ffed",
+    "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-video-artifact-20261213/business.py": "795a5e5406ed0ffcd6057bab1a560af1e2c68fd4e9447108e6f1f1f6e455ff0b",
+    "docs/evidence/serve-program-video-artifact-20261213/verify.py": "795fcbb2ac5f948996e72043f207f02889533d8426f16298f3da9a1ef2f73607",
+    "docs/evidence/serve-program-video-artifact-20261213/prepared.json": "0b1174c6dd1d401c7292e898081a4264c426f314d1e30a6a3e7ee436b9ea9551",
+    "docs/evidence/serve-program-video-artifact-20261213/result.json": "e4d4a70471f2cddb6f3de5af769c2ee1e4308db4b5a487b8843e2f6589be115e",
+    "docs/evidence/serve-program-video-artifact-20261213/http.json.gz": "8c3ad22a03259cec9cca462985b15886ff0f8b2aad5a56bf7018142be47b4a2d",
+    "docs/evidence/serve-program-video-artifact-20261213/lease.json": "fc61fc4796dce92297d5e60940b52eac2b41d45f723179f6a7799fd6a8ec4c64",
+    "docs/evidence/serve-program-video-artifact-20261213/nvml.jsonl.gz": "7b22247c55f4354f374557112551d70e67cb1acffdeb6771d344def0e84845d5",
+    "docs/evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz": "f4d5806e4df5a5b6e352335370556d1502fb7627009253de0c8c92a4b2e7d9d5"
+  }
+}

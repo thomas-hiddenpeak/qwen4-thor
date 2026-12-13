@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+  "engine": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+  "starts": 1,
+  "registered_revision": 776,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 467081,
+  "protocol": "8eda313b7b38e5857a18df1460406b69d28985c34d0b05d06c144d8baa07e75a",
+  "business": {
+    "fixture": "tests/fixtures/file_video/transition.mp4",
+    "source_sha256": "c51e7f8936131626788bc4fdbbe41f0cc9a0455aa22113f15380595fd95109d7",
+    "bytes": 1888,
+    "output_sha256": "1009e04bc87b440c9bf183f98dfb9131bb0c0f5fccfb004416d06f6a62a79405",
+    "input_size": 1865,
+    "response": "resp_c7c9585790fc9ba9f8785c60724ab9fc",
+    "parent": "call_prog_dc746b4d2e5a03732b3286f3c3ac31b4",
+    "child": "ci_p_0861720d02b64906e89f302ca3c28b5aa1bed2e0b2f29c0c8ce0fe11",
+    "annotation": {
+      "type": "container_file_citation",
+      "container_id": "cntr_e1f3d5f18212a459006479969feb31cc",
+      "file_id": "cfile_1c8ad84e48ec554a6db445714f73e45c",
+      "filename": "result.mp4",
+      "start_index": 29,
+      "end_index": 57
+    },
+    "model_requests": 1,
+    "events": 41,
+    "requests": [
+      {
+        "name": "upload",
+        "method": "POST",
+        "path": "/files",
+        "status": 200,
+        "sha256": "f1f2036f262df6c11960f596f7fc5ad157bd136f2979958ce7208a641576885a",
+        "mime": "application/json"
+      },
+      {
+        "name": "live",
+        "method": "POST",
+        "path": "/responses",
+        "status": 200,
+        "sha256": "7bd4eb6c6dcfecefcdf19a1bf1998e635e3bc3620ed935026f13a5729deae35d",
+        "mime": "text/event-stream"
+      },
+      {
+        "name": "saved",
+        "method": "GET",
+        "path": "/responses/resp_c7c9585790fc9ba9f8785c60724ab9fc?include[]=code_interpreter_call.outputs",
+        "status": 200,
+        "sha256": "e36f415595465d57801c626fd6784d0d28a8fa073b700d11415d03ae54e60b9c",
+        "mime": "application/json"
+      },
+      {
+        "name": "replay",
+        "method": "GET",
+        "path": "/responses/resp_c7c9585790fc9ba9f8785c60724ab9fc?stream=true&include[]=code_interpreter_call.outputs&include_obfuscation=false",
+        "status": 200,
+        "sha256": "7bd4eb6c6dcfecefcdf19a1bf1998e635e3bc3620ed935026f13a5729deae35d",
+        "mime": "text/event-stream"
+      },
+      {
+        "name": "metadata",
+        "method": "GET",
+        "path": "/containers/cntr_e1f3d5f18212a459006479969feb31cc/files/cfile_1c8ad84e48ec554a6db445714f73e45c",
+        "status": 200,
+        "sha256": "26c704c35d39fdef3a995392441228d54ba5fde9e9a42035c96b7131c6ef0573",
+        "mime": "application/json"
+      },
+      {
+        "name": "download",
+        "method": "GET",
+        "path": "/containers/cntr_e1f3d5f18212a459006479969feb31cc/files/cfile_1c8ad84e48ec554a6db445714f73e45c/content",
+        "status": 200,
+        "sha256": "1009e04bc87b440c9bf183f98dfb9131bb0c0f5fccfb004416d06f6a62a79405",
+        "mime": "application/octet-stream"
+      },
+      {
+        "name": "download_again",
+        "method": "GET",
+        "path": "/containers/cntr_e1f3d5f18212a459006479969feb31cc/files/cfile_1c8ad84e48ec554a6db445714f73e45c/content",
+        "status": 200,
+        "sha256": "1009e04bc87b440c9bf183f98dfb9131bb0c0f5fccfb004416d06f6a62a79405",
+        "mime": "application/octet-stream"
+      },
+      {
+        "name": "foreign",
+        "method": "GET",
+        "path": "/containers/cntr_e1f3d5f18212a459006479969feb31cc/files/cfile_1c8ad84e48ec554a6db445714f73e45c/content",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "mime": "application/json"
+      },
+      {
+        "name": "absent",
+        "method": "GET",
+        "path": "/containers/cntr_e1f3d5f18212a459006479969feb31cc/files/cfile_00000000000000000000000000000000/content",
+        "status": 404,
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "mime": "application/json"
+      }
+    ]
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}
