@@ -205,7 +205,8 @@
         "evidence/serve-upload-media-parameters-20261212/thor.json",
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-tools-stream-release-20261213/issued.json"
+        "evidence/serve-tools-stream-release-20261213/issued.json",
+        "evidence/serve-chat-null-contract-20261213/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -231,7 +232,7 @@
       "remaining_required": [
         "Qualify expressive speech on additional prompts and provider-specific voices. The Vivian neutral greeting is tracked separately as a model-quality limit. The recorded Ryan fast and slow example was transcribed exactly in both capacity profiles. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
-        "Remaining default/null, nested message and response projection parity"
+        "Remaining conditional default/null combinations, nested messages and response projections, including tool and media histories. Standard top-level omission/null in a plain user turn has native admission and effective-plan evidence."
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",

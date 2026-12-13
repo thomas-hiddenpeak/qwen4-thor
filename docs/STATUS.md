@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Chat 的 37 个标准顶层字段已按普通用户消息逐个核对省略与显式空值。冻结规范允许为空的 26 个字段全部通过原生规划器，11 项非默认对照逐一改变了相应配置。70 种 CPU 请求中，62 种成功，8 种返回预期字段错误。 [字段表](evidence/serve-chat-null-contract-20261213/matrix.csv) · [条件与原件](evidence/serve-chat-null-contract-20261213/README.md)
+
 公开 Responses SSE 兼容矩阵现覆盖 55/59 种原始事件、六版 SDK。复用已验原件补齐 36 个组合，明确两版旧 Python 读取托管 shell 输出时的回退类型。4 种图像生成事件仍需实际后端。 [逐事件矩阵](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [复核与证据](evidence/serve-audio-shell-event-matrix-20261213/README.md)
 
 主包与独立回退包的正式程序已完成 Thor 四组容量验证。原生 TLS 上的项目工具回填、SSE、存储读回和租户隔离均通过，共 4 次启动、8 次生成、20 个公开请求。观测线程、资源域配置、旧式 MOV 和两份客户端改动共用本次综合发行。 当前登记为 rev778，签封和停止态登记继续使用同一发行窗口。 [容量原件与源码包](evidence/serve-observer-mov-release-20261213/README.md)

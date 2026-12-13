@@ -1,0 +1,27 @@
+{
+  "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "request_schema": "8b9f77e9b7cb92b1e59c07781b73bc241eb287afc39249de837d660cde82aee6",
+  "sealed_openapi": {
+    "primary": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+    "fallback": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f"
+  },
+  "engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+  "protocol_probe_source": "0e06104d50e3cdf41b7ba12ccb4d0a90cfc3cf69e844fdfc36c77bb8ccbc5e07",
+  "planner_source": "112c16f29f662841c67073f2def4175f0c39f9cd19c4e1d05bffc4e427a4a808",
+  "protocol_probe_binary": "8502b8cedc098d6776a40b6002dca1883321f837a37b2ab8d45f24ab908b94e5",
+  "planner_binary": "f9644ce79c5b80be0780e4eb706842f3d081b6eb9c6aa57099ba9f66ed09b25e",
+  "static_libraries": {
+    "libq4t_server.a": "5d6229434d9e7ee7fd1f13b5264885df200ee0c61cd428cbc98a26d9fdd1277e",
+    "libq4t_program_javascript.a": "9a9f93c12deb935962b67bb3d6cc8da64e16de91de8d5a147c23f2d14e25f6a5",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "93efab092dbeac40e53021d5fccabb10ef8c4b9423560a8d8a1c32eb70f26f99",
+    "libq4t_quant.a": "810cf6d2a9bce8329730085c6c1b9f46fcd1fe655a58947e166e97b57fb5b802",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "62d44b644f9f7540628cf7586e289ccb3bc2bfb82ba20c3632b3182d95dc2c1b",
+    "libq4t_runtime.a": "00d387dd7016bca6220f5893eb54b7f5fc41bfecde2e5b073a74dc636489efc5"
+  },
+  "new_gpu_starts": 0
+}

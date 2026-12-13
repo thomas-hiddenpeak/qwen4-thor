@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Chat defaults and explicit nulls in a plain user turn, exact published contract and native planner readback",
+  "inputs": {
+    "src/server/chat_contract.cpp": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175",
+    "src/server/chat_generation.cpp": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25",
+    "src/server/chat_plan.cpp": "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe",
+    "src/server/chat_prompt.cpp": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29",
+    "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/legacy_tools.cpp": "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb",
+    "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+    "src/server/prompt_cache_policy.cpp": "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+    "src/server/reasoning_options.cpp": "7b6a8114cdc8fe50cb673c648a6be6c8bdbc92b2af48277cd476b907b3f609b2",
+    "src/server/sampling.cpp": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
+    "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
+    "include/q4t/server/chat_plan.h": "eb4abce9996b4855c6b5ec2f2a9698ea0a295024029f41943588d536d37dbb04",
+    "include/q4t/server/chat_prompt.h": "e0d5f7d80b7ef10e5ef5bc43b1999044d7cff3febc5a15ede441469f8e155d1a",
+    "include/q4t/server/chat_storage.h": "69f2a0bd43af6615866c93c4c29865ebc47625d6a5ffd054c00531cc75a7551f",
+    "include/q4t/server/output_constraints.h": "f227e73a5826900182eff0505e031115ad67acb39fdd00968a8fc03e8dfed0de",
+    "include/q4t/server/sampling.h": "85eb9ed0b00b1092e715f81c4fad9ab26b91c164f4bf575c9e0b21c585f85598",
+    "include/q4t/server/input_contract.h": "af0929dfa050a137da35156e2fa4398f3710eee05cc3db0c5538ffa7825c6209",
+    "tools/serve_protocol/contract_probe.cpp": "0e06104d50e3cdf41b7ba12ccb4d0a90cfc3cf69e844fdfc36c77bb8ccbc5e07",
+    "docs/serve-chat-request-v1.schema.json": "8b9f77e9b7cb92b1e59c07781b73bc241eb287afc39249de837d660cde82aee6",
+    "docs/serve-openapi-bundle-v1.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+    "docs/evidence/serve-observer-mov-release-20261213/programs.json": "f81ac88e9a9ef7be530192e4483ae183ff61ab2adb31fc7f6c07870c31093c98",
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-null-contract-20261213/planner.cpp": "112c16f29f662841c67073f2def4175f0c39f9cd19c4e1d05bffc4e427a4a808",
+    "docs/evidence/serve-chat-null-contract-20261213/source.json": "9b6948683cc9dcac02ecc42b6864e72efc2463ec4627615ea1b31e7e6aa23212",
+    "docs/evidence/serve-chat-null-contract-20261213/observations.json.gz": "c8c1be3696e6d009e4115d5da146fb02908d46562c58e53f646a61bb2cd708c1",
+    "docs/evidence/serve-chat-null-contract-20261213/verify.py": "c38d076ce1af3ab327272452e93b9730ba18809cd33964b7d4f04a8a5c157c79",
+    "docs/evidence/serve-chat-null-contract-20261213/matrix.csv": "2745cb20a70d80e550a1ccac1e996083215b3014460ac358fd858933bb65d7d3"
+  },
+  "verify": "docs/evidence/serve-chat-null-contract-20261213/verify.py"
+}
