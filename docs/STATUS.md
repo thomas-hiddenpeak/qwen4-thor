@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+工具执行计划与启动回执可保存高精度 JSON 数值。Thor 上三个写入进程在不同提交位置退出后，独立恢复器分别识别出待执行、结果未知和可继续。把阈值改成邻近数值的回执会被拒绝。这项源码改动可独立于设备发行使用。 [实机结果](evidence/serve-chat-journal-numbers-20261214/README.md)
+
 Python、Node 源码客户端已支持分段文本工具结果、旧式函数的显式空结果，以及参数非法时按原调用 ID 回填错误。恢复读取器可识别已完成的回执。两份历史业务输入在 rev780 主包原生规划器上生成的提示与各自原件逐字节相同。设备部署继续使用已登记的 rev780，新客户端可从源码使用。 [客户端验收](evidence/serve-chat-tool-history-20261214/README.md) · [当前队列](DELIVERY_QUEUE_2026-12-12.md)
 
 已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)

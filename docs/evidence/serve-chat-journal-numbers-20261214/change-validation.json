@@ -1,0 +1,23 @@
+{
+  "level": 2,
+  "scope": "Exact numeric tool plans and started records, verified across real Thor writer exits",
+  "inputs": {
+    "tools/examples/chat_client.py": "58ddcdf22089526dd9b08ed7114791c82af449dadbe0527e77dfd1300c5f6654",
+    "tools/examples/tool_recovery.py": "74ce0ed3196bb48b28fc3969672c3422bff452ba2e5f7d9de3b46fc681333494",
+    "tools/examples/test_tool_recovery.py": "89b386f869fbbc3d78e7f21b000ce254d54602b4c97e42bd3bba84653c4df7a5",
+    "docs/evidence/serve-chatkit-workflow-browser-20261208/issued.json": "1efba0c9bb2d490c695f52550006f0c8efc1fb66f94b31856e7e024b411d56a6",
+    "docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json": "5d83a7728a0050c7f7ad855019fff3745a6c120441cbcecc63be310c2575bd9e",
+    "docs/evidence/serve-chat-tool-history-20261214/replay.json": "ce0472cfdec56f95e0b3a7101e668992b64c8b484198538a5d98d070aa4f3c1f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-journal-numbers-20261214/host.json": "ec1a302dfb13c215c4cf8575d3118aaeaf4a84db8e72511c683d2ce2cea82234",
+    "docs/evidence/serve-chat-journal-numbers-20261214/observed.json": "28100c91a03466517f9a84f777212bb8803a2b2dd0ee2483bcdde9b2b2edf7fd",
+    "docs/evidence/serve-chat-journal-numbers-20261214/comparison.json": "5fa702d2fb9b31a91e1868ddf292b56f9f002cbe2b613704a346d4c861ae786a",
+    "docs/evidence/serve-chat-journal-numbers-20261214/verify.py": "392ab5ccce83bfd9aa759878962e18c69ce0cfdb671f1c0bf97a4bc688d16172"
+  },
+  "verify": "docs/evidence/serve-chat-journal-numbers-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-journal-numbers-20261214/host.json"
+  }
+}

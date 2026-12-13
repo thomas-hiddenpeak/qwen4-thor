@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "plan": {
+      "state": "TOOLS_PENDING",
+      "writer_exit": -9,
+      "tool_read": false,
+      "completed": 0,
+      "automatic_retry": false
+    },
+    "started": {
+      "state": "TOOL_OUTCOME_UNKNOWN",
+      "writer_exit": -9,
+      "tool_read": true,
+      "completed": 0,
+      "automatic_retry": false
+    },
+    "result": {
+      "state": "READY_TO_REQUEST",
+      "writer_exit": -9,
+      "tool_read": true,
+      "completed": 1,
+      "automatic_retry": false
+    }
+  },
+  "changed_threshold": "RECORDS_INVALID",
+  "exact_minimum": "722.0000000000000000000000000001",
+  "record_sha256": "1efba0c9bb2d490c695f52550006f0c8efc1fb66f94b31856e7e024b411d56a6"
+}

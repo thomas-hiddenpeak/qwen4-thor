@@ -12,6 +12,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| 高精度工具日志的写入、重开与中断接管 | L2 已在 Thor 文件系统通过，源码读取器和写入器可用 | 三个持久化边界已验，可与客户端字段开发并行。 [精度和业务结果](evidence/serve-chat-journal-numbers-20261214/README.md) |
 | Chat 工具结果分段、旧式函数空结果、错误参数反馈和已有回执读取 | L1 已通过，源码客户端可用 | Python、两版 Node SDK 和原生提示回放完成。需要预构建交付的部署随下一次综合发行取包。 [原件与使用方式](evidence/serve-chat-tool-history-20261214/README.md) |
 | 观测线程、资源域启动、旧式 MOV 与异步工具／历史读取器 | L1 客户端、L2 源码和同一次 L3 均已通过 | rev780 的独立两包均已可供部署。 [签封业务](evidence/serve-observer-mov-release-20261213/registration/managed.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |

@@ -6,6 +6,7 @@ Use only on a stopped run. An unknown outcome always needs reconciliation.
 import argparse
 from contextlib import contextmanager
 from dataclasses import asdict
+from decimal import Decimal
 import fcntl
 import io
 from itertools import islice
@@ -14,8 +15,8 @@ import os
 from pathlib import Path
 import tempfile
 
-from chat_client import (CustomToolInvocation, _invocation_calls, ToolInvocation, _completion, append_final,
-                         append_tool_results, load_json, read_json, read_sse,
+from chat_client import (CustomToolInvocation, _arguments, _invocation_calls, ToolInvocation, _completion, append_final,
+                         append_tool_results, dump_json, load_json, read_json, read_sse,
                          require, stream_requires_usage, tool_result_content, validate_capabilities)
 
 
@@ -27,8 +28,12 @@ MAX_JOURNAL_BYTES = 128 * 1024 * 1024
 def save_receipt(path, value):
     """Publish complete JSON without replacement, durable before side effects."""
     path = Path(path)
-    payload = (json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2)
-               + "\n").encode("utf-8")
+    try:
+        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2)
+    except (TypeError, ValueError):
+        # Decimal and long integer arguments need an unquoted JSON number.
+        encoded = dump_json(value, max_bytes=MAX_FILE_BYTES)
+    payload = (encoded + "\n").encode("utf-8")
     require(len(payload) <= MAX_FILE_BYTES, "receipt exceeds byte budget")
     fd, name = tempfile.mkstemp(prefix=".receipt-", dir=path.parent)
     temporary = Path(name)
@@ -62,6 +67,23 @@ def journal_lock(directory, *, create=False):
         os.close(fd)
 
 
+def _same_json(left, right):
+    if isinstance(left, dict):
+        return (isinstance(right, dict) and left.keys() == right.keys() and
+                all(_same_json(value, right[key]) for key, value in left.items()))
+    if isinstance(left, list):
+        return (isinstance(right, list) and len(left) == len(right) and
+                all(_same_json(a, b) for a, b in zip(left, right)))
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    # Compare decimals to the JSON spelling of a float, not its binary expansion.
+    if isinstance(left, float):
+        left = Decimal(str(left))
+    if isinstance(right, float):
+        right = Decimal(str(right))
+    return left == right
+
+
 def _inspect(directory):
     paths = list(islice(directory.iterdir(), 257))
     require(len(paths) <= 256, "too many journal files")
@@ -76,7 +98,7 @@ def _inspect(directory):
         files[path.name] = path
     seen = {".journal.lock"}
 
-    def read(name, required=False, raw=False):
+    def read(name, required=False, raw=False, *, exact_numbers=False):
         if name not in files:
             require(not required, "missing receipt: " + name)
             return None
@@ -84,7 +106,7 @@ def _inspect(directory):
         data = files[name].read_bytes()
         if raw:
             return data
-        value = load_json(data)
+        value = load_json(data, exact_numbers=exact_numbers)
         # None means absent, never a present but invalid JSON receipt.
         require(value is not None, "null receipt: " + name)
         return value
@@ -196,17 +218,17 @@ def _inspect(directory):
         invocations = [asdict(CustomToolInvocation(call["id"], call["custom"]["name"],
             call["custom"]["input"]) if call["type"] == "custom" else
             ToolInvocation(call["id"], call["function"]["name"],
-                load_json(call["function"]["arguments"])))
+                _arguments(call["function"]["arguments"])))
             for call in _invocation_calls(completion.message)]
-        plan = read(label + "-plan.json")
-        require(plan is None or plan == invocations, "tool plan mismatch")
+        plan = read(label + "-plan.json", exact_numbers=True)
+        require(plan is None or _same_json(plan, invocations), "tool plan mismatch")
         results, pending, unknown = {}, [], []
         for index, invocation in enumerate(invocations):
             tool_label = f"{label}-tool-{index:03d}"
-            started = read(tool_label + "-started.json")
+            started = read(tool_label + "-started.json", exact_numbers=True)
             result = read(tool_label + "-result.json")
             require(started is None or (plan is not None and
-                    started == invocation), "tool start/plan mismatch")
+                    _same_json(started, invocation)), "tool start/plan mismatch")
             if started is not None:
                 attempted_tools += 1
             if result is not None:
