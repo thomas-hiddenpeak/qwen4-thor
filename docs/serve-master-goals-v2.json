@@ -204,7 +204,8 @@
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-upload-media-parameters-20261212/thor.json",
         "evidence/serve-chat-uploads-release-20261212/README.md",
-        "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2833,7 +2834,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-program-video-artifact-20261213/README.md",
         "evidence/serve-response-idle-20261213/README.md",
-        "evidence/serve-program-tool-contract-20261213/README.md"
+        "evidence/serve-program-tool-contract-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11281,7 +11283,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-program-video-artifact-20261213/README.md",
         "evidence/serve-response-idle-20261213/README.md",
-        "evidence/serve-program-tool-contract-20261213/README.md"
+        "evidence/serve-program-tool-contract-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14554,7 +14557,8 @@
         "evidence/serve-lifecycle-business-20261109/README.md",
         "evidence/serve-lifecycle-delivery-20261109/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-host-trigger-removal-20261213/README.md"
+        "evidence/serve-host-trigger-removal-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": {
         "engine_binary_sha256": "3072f28c801366b0ab0b3ec718f47102ff955e1ba121ba2b0e321fbc0ffef025",
@@ -15724,10 +15728,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 776,
-        "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "30f8a9b16342c99e76df64b773e6ceb754405002cf691d4c734826bc2d91f671",
+        "revision": 778,
+        "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "5f572c666f71a81708f289b932fec13cc028a363f5aeaa1cd6253d3c4051b737",
         "model_starts": 0,
         "executed": false
       },
@@ -16380,7 +16384,8 @@
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-program-python-owner-20261212/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-host-trigger-removal-20261213/README.md"
+        "evidence/serve-host-trigger-removal-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -17004,7 +17009,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-program-video-artifact-20261213/README.md",
         "evidence/serve-response-idle-20261213/README.md",
-        "evidence/serve-program-tool-contract-20261213/README.md"
+        "evidence/serve-program-tool-contract-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19003,7 +19009,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev776_delivered_remaining_deliveries",
+      "state": "rev778_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -19142,7 +19148,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-response-idle-20261213/README.md",
         "evidence/serve-program-tool-contract-20261213/README.md",
-        "evidence/serve-host-trigger-removal-20261213/README.md"
+        "evidence/serve-host-trigger-removal-20261213/README.md",
+        "evidence/serve-tools-stream-release-20261213/issued.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -19164,13 +19171,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 776,
+        "revision": 778,
         "state": "STOPPED",
-        "primary_manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
-        "fallback_manifest_sha256": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
-        "binary_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+        "primary_manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+        "fallback_manifest_sha256": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
+        "binary_sha256": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence": "evidence/serve-tools-stream-release-20261213/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21843,6 +21850,15 @@
         "state": "source_and_single_thor_case_verified",
         "installed_revision": 776,
         "prebuilt": "next_applicable_integrated_release"
+      },
+      "release_revision_776": {
+        "revision": 776,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+        "fallback_manifest_sha256": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+        "binary_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-integrated-recovery-release-20261213/issued.json"
       }
     },
     {
@@ -22053,27 +22069,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "ff2ed437991a00f1a73a81e7cea4d6b878fde9bccb8abe8b3e401a8f2121b6fc",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "9b9622690a4b144458af49a0f53e44d234416d2dd4aefdb1b40738db4077ec3d",
-        "checked_at": "2026-12-13T04:54:46.905372+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "182d67f91037e2a6240d0c9339580fb423246c5aca4f92c67f6a84a462ca7b01",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "0977ef68c27adf5844e25ef46caa708ea18215773aa66d02656c04edc8c125db",
+        "checked_at": "2026-12-13T09:54:47.084011+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 776,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source",
+        "revision": 778,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/paired/primary/bundle",
-          "manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/paired/primary/bundle",
+          "manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8"
         },
-        "source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
-        "handoff_sha256": "bced03000550f20bd5243f7d572499c5489921a5fcc2da4eca356a68e307f275",
+        "source_commit": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
+        "handoff_sha256": "6a9aa24099daca29ec107687ab37a21c406593077302fb058d4c57d525481c0d",
         "source_files": 761,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 13761060864
+          "observed_free_bytes": 15021920256
         }
       },
       "video_affine_detail_20261117": {
@@ -22482,9 +22498,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 776,
-        "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "plan_sha256": "ff2ed437991a00f1a73a81e7cea4d6b878fde9bccb8abe8b3e401a8f2121b6fc",
+        "revision": 778,
+        "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "plan_sha256": "182d67f91037e2a6240d0c9339580fb423246c5aca4f92c67f6a84a462ca7b01",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -22492,7 +22508,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 13761060864
+          "observed_free_bytes": 15021920256
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -29820,10 +29836,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 776,
-    "registration": "evidence/serve-integrated-recovery-release-20261213/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/508",
-    "handoff": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+    "registered_baseline": 778,
+    "registration": "evidence/serve-tools-stream-release-20261213/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/515",
+    "handoff": "evidence/serve-tools-stream-release-20261213/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29856,8 +29872,8 @@
       "evidence/serve-assistants-terminal-release-20261213/registration/managed.json",
       "evidence/serve-assistant-refusal-history-20261213/README.md"
     ],
-    "frozen_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
-    "frozen_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
+    "frozen_source_commit": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
+    "frozen_source_comparison": "evidence/serve-tools-stream-release-20261213/registration/source-reuse.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -30497,22 +30513,8 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 776,
+      "registered_revision": 778,
       "tracks": [
-        {
-          "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",
-          "state": "next_applicable_integrated_release",
-          "level": 3,
-          "depends_on": [
-            "a prebuilt deployment requiring this fix or a scheduled integrated group",
-            "qualified role identities, affected business and protected phase CI before stopped publication"
-          ],
-          "estimate": "2–4 hours after an integrated candidate is frozen.",
-          "scope": "Prebuilt clients with short idle limits or typed program tools, and operators withdrawing a damaged optional host timer.",
-          "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json",
-          "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json",
-          "host_trigger_qualification": "evidence/serve-host-trigger-removal-20261213/change-validation.json"
-        },
         {
           "task": "Private supplier project-record read",
           "level": 2,
@@ -30648,44 +30650,25 @@
     "current_group": {
       "state": "no_stage_release_pending",
       "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+      "last_issued": "evidence/serve-tools-stream-release-20261213/issued.json"
     },
     "last_issued_group": {
-      "task": "Ship ordinary handover writing and admitted typed Assistant histories in the next applicable prebuilt package",
+      "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",
       "state": "issued_stopped",
       "level": 3,
-      "source": "3999a6b39cc93b6ccfdf71802f2d9d15923e9799",
-      "prior_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
-      "prior_source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
-      "evidence": "evidence/serve-handover-writing-20261213/README.md",
-      "qualification": "evidence/serve-handover-writing-20261213/change-validation.json",
       "depends_on": [
-        "prebuilt deployment needs the observed writing or same-thread resumption behavior, or an integrated release is scheduled",
-        "qualified independent programs, exact phase CI and supervised business before stopped registration"
+        "a prebuilt deployment requiring this fix or a scheduled integrated group",
+        "qualified role identities, affected business and protected phase CI before stopped publication"
       ],
-      "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window.",
-      "revision": 776,
-      "scope": [
-        "handover and stored Assistant history",
-        "parallel visual tools",
-        "managed CUDA quota and optional private MPS custody",
-        "host admission withdrawal"
-      ],
-      "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
-      "optional_mps": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
-      "schedule": {
-        "registered_parent": 774,
-        "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
-        "inputs": "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
-        "scope": [
-          "Assistants handover writing and continuing a thread after a refusal",
-          "Parallel Responses visual tool returns and stored continuation",
-          "Managed CUDA allocation budget and optional private MPS custody",
-          "Native and optional systemd in-flight ensure revocation"
-        ],
-        "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
-        "estimate": "2–4 hours from the release window, assuming qualification passes"
-      }
+      "estimate": "2–4 hours after an integrated candidate is frozen.",
+      "scope": "Prebuilt clients with short idle limits or typed program tools, and operators withdrawing a damaged optional host timer.",
+      "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json",
+      "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json",
+      "host_trigger_qualification": "evidence/serve-host-trigger-removal-20261213/change-validation.json",
+      "revision": 778,
+      "source": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
+      "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
+      "sealed_http": "evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz"
     },
     "registered_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
     "registered_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
@@ -30786,6 +30769,24 @@
           "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
           "estimate": "2–4 hours from the release window, assuming qualification passes"
         }
+      },
+      {
+        "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",
+        "state": "issued_stopped",
+        "level": 3,
+        "depends_on": [
+          "a prebuilt deployment requiring this fix or a scheduled integrated group",
+          "qualified role identities, affected business and protected phase CI before stopped publication"
+        ],
+        "estimate": "2–4 hours after an integrated candidate is frozen.",
+        "scope": "Prebuilt clients with short idle limits or typed program tools, and operators withdrawing a damaged optional host timer.",
+        "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json",
+        "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json",
+        "host_trigger_qualification": "evidence/serve-host-trigger-removal-20261213/change-validation.json",
+        "revision": 778,
+        "source": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
+        "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "sealed_http": "evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz"
       }
     ],
     "handover_writing_quality": {
@@ -31018,16 +31019,26 @@
     "incremental_distribution_freeze_20261213": {
       "task": "One grouped prebuilt delivery for SSE heartbeat, strict program-tool readers and host timer cleanup",
       "product_source": "721c4a561e3542fc789ef311499a7a195208e0d6",
-      "state": "source_inputs_frozen_device_still_rev776",
+      "state": "delivered_rev778",
       "source_validation": "L1 package comparison and independent source restore, previous product L1/L2 receipts retained",
       "distribution_members_per_role": 203,
       "changed_distribution_members_per_role": 4,
       "native_inputs_per_role": 1151,
       "native_protocol_inputs_changed_per_role": 1,
-      "remaining": "Bind real release binaries and affected package qualification, one phase CI and stopped device registration",
-      "estimated_integrated_window_hours": [2, 4],
+      "remaining": "Grouped release delivered. Other master tasks retain their own conditions.",
+      "estimated_integrated_window_hours": [
+        2,
+        4
+      ],
       "evidence": "evidence/serve-distribution-preflight-20261213/README.md",
-      "capacity_qualification": {"device_still_registered": 776, "starts": 4, "generations": 8, "public_requests": 20, "evidence": "evidence/serve-tools-stream-release-20261213/device.json"}
+      "capacity_qualification": {
+        "device_still_registered": 776,
+        "starts": 4,
+        "generations": 8,
+        "public_requests": 20,
+        "evidence": "evidence/serve-tools-stream-release-20261213/device.json"
+      },
+      "issued": "evidence/serve-tools-stream-release-20261213/issued.json"
     }
   }
 }

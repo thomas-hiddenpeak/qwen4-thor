@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
+
 长工具流、严格工具读取与宿主清理的两个正式发行程序已在 Thor 验证 primary 和 light 容量。四次模型启动、8 次生成、20 个公开请求通过。两版官方 Python 客户端通过真实项目查询、SSE 回填、持久化及跨租户拒绝。设备仍登记 rev776，签封后受管业务和停止态切换属于同一次综合发行。 [正式程序与四组原始回包](evidence/serve-tools-stream-release-20261213/README.md)
 
 下一次综合发行的三项产品改动已冻结。Thor 对 rev776 两份实包各核对 203 个分发文件，精确定位 3 个旧客户端文件和 1 个旧宿主管理模块。主包与回退包的原生来源均已从单一主线锚点独立恢复，各 1,151 个协议输入通过核对。主线保存两份可移交的源码包，设备登记仍为 rev776、STOPPED。 [双包读回及源码复现](evidence/serve-distribution-preflight-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
@@ -3001,13 +3003,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev776**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev776 发行回执](evidence/serve-integrated-recovery-release-20261213/issued.json)
+本机登记的发行版本为 **rev778**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev778 发行回执](evidence/serve-tools-stream-release-20261213/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305` |
-| 回退服务包清单 | `c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec` |
-| 默认引擎 | `4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23` |
+| 主服务包清单 | `65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8` |
+| 回退服务包清单 | `59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86` |
+| 默认引擎 | `c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

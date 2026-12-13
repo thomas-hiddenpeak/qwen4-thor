@@ -1,0 +1,32 @@
+{
+  "level": 2,
+  "scope": "Readback of the two sealed managed services, original project and video results, exact phase CI, stopped publication and operator entry",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-tools-stream-release-20261213/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-tools-stream-release-20261213/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-tools-stream-release-20261213/change-validation.json": "5dee0dd877229b310d95e499d2dc389c5434c5f19b71b58caa892ba06cae8a13",
+    "docs/evidence/serve-tools-stream-release-20261213/device.json": "770b9998d37ad0a81a6e56ae5ffa8fed9394249a594cb0e29940d72341071423",
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/distribution-fallback.json": "a0077fcccdb8702e49c6410cdcbaa0c25447e1e3425a4f390b00f5c3ea62f05a",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/distribution-plan.json": "0b1b0a57e5c7c4fd29cadbb90e08f41f008f07546c666ef08a15e10e5d70ce97",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/distribution-primary.json": "771c54597e769994e7f7d7552be228ce30f308a3839d0f9037ca553d8eadfddc",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/lease.json": "aa7e9e541766b5e2dc3fa283b707c87b64ea8cdea556c2ac658757f0929bf0b6",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/managed-lease.json": "563a24af2b9d988840645606c4fe01e7399dacef77e58f8294424b3fc4638e3c",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz": "db01757401b7938b043d4e15f4f910fa19e3d198f3f6f29bb12f8d450715fac6",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/managed.json": "3e3fd403d6d4b368c762ec73ef10de1031d1a46acf94bdf892fea967e152c0a5",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/migrations.json": "3abcc49ecd8cfbbf366039fe64e8ea10481b9dcf99b96e75837217c9e75135ae",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/operator-readback.json": "abf2225689ef97c2786e2dc87bb455b4b5cfdb4d1c56bd6fe7fd270d90e0e54f",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/prepublication.json": "f57e659c1ad4adb4215e28d0d9055765ab7669dc899664e75dbe38c23a0bae5f",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/registration-samples.jsonl.gz": "3c129a2a3b51833bee1b7840c69c9f91d93b92e1f4653aed599e4af5d73850f3",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/source-reuse.json": "a182e3096e307a16879308a240a4eabb88adef596d742a8acf806ba957c4c167",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/verify.py": "b8bb5c271a2b24c54c4936cd6dd6c2eec3f7b33ca9d0ed1c5bf32f49deab8b9d"
+  }
+}
