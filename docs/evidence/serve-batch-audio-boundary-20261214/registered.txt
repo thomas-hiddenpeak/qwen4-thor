@@ -1,0 +1,5 @@
+invalid_request messages[0].content[2].prompt_cache_breakpoint: Expected breakpoint on a cacheable content part
+[FAIL] batch_audio_boundary_round_trip_after_source_pdf_erasure: rate planner frozen fixture
+invalid_request messages[0].content[1].prompt_cache_breakpoint: Expected breakpoint on a cacheable content part
+[FAIL] batch_chat_audio_preserves_originals_and_reserves_without_transcribing: rate planner frozen fixture
+2 tests, 0 passed, 2 failed, 0 skipped

@@ -2122,26 +2122,39 @@ Q4T_TEST(batch_chat_audio_preserves_originals_and_reserves_without_transcribing)
   Fixture fixture;
   fixture.config.native_asr_enabled = true;
   fixture.config.preparing_audio_inputs = true;
-  ObjectStore objects(fixture.options);
+  fixture.config.prefix_cache = true;
   std::ifstream file(fs::path(__FILE__).parent_path() /
                          "fixtures/file_nested/page.pdf", std::ios::binary);
   Q4T_CHECK(file.good());
   const std::string bytes(std::istreambuf_iterator<char>(file), {});
-  const auto id = Upload(objects, bytes, "original.pdf");
-  auto body = WithFile(id, true);
   // Single-sample WAV: header validation only, never ASR/codec evidence.
   const auto source = Object({
       {"type", String("input_audio")},
+      {"prompt_cache_breakpoint",
+       Object({{"mode", String("explicit")}, {"ttl", String("12h")}})},
       {"input_audio", Object({
           {"format", String("wav")},
           {"data", String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAA"
                            "ZGF0YQIAAADSBA==")}})}});
-  Field(Field(body, "messages").array[0], "content").array.push_back(source);
-  Set(&body, "max_tokens", Number(32));
-  Set(&body, "n", Number(2));
-  const auto original = OutputJson(body);
-  const auto work = Create(objects, body, "/v1/chat/completions");
-  const auto frozen = Frozen(objects, work, fixture.config);
+  Work work;
+  std::string original, snapshot;
+  {
+    ObjectStore objects(fixture.options);
+    const auto id = Upload(objects, bytes, "original.pdf");
+    auto body = WithFile(id, true);
+    Field(Field(body, "messages").array[0], "content").array.push_back(source);
+    Set(&body, "max_tokens", Number(32));
+    Set(&body, "n", Number(2));
+    original = OutputJson(body);
+    work = Create(objects, body, "/v1/chat/completions");
+    snapshot = OutputJson(Frozen(objects, work, fixture.config));
+    Q4T_CHECK(Ok(Files(objects).Erase(Access(), id)));
+  }
+  ObjectStore objects(fixture.options);
+  Json frozen;
+  Q4T_CHECK(Ok(Load(objects, work, &frozen)));
+  Q4T_CHECK(OutputJson(frozen) == snapshot);
+  const auto& body = work.row.body;
   Q4T_CHECK(frozen.Find("web_content")->IsNull());
   ChatAudioInputs audio_owner;
   Q4T_CHECK(Ok(audio_owner.Prepare(body, Access())));
@@ -2158,6 +2171,16 @@ Q4T_TEST(batch_chat_audio_preserves_originals_and_reserves_without_transcribing)
   const auto transcript = parts->array.back().GetString("text");
   Q4T_CHECK(transcript.find("messages[0].content[1]") != transcript.npos &&
             transcript.find("CPU transcript fixture") != transcript.npos);
+  auto final_config = fixture.config;
+  final_config.preparing_audio_inputs = false;
+  ChatRequestPlan final_plan;
+  ChatPlanError error;
+  Q4T_CHECK(PlanChatRequest(rendered, final_config, &final_plan, &error));
+  Q4T_CHECK(final_plan.cache_boundaries.size() == 1);
+  const auto& boundary = final_plan.cache_boundaries[0];
+  Q4T_CHECK(boundary.message_index == 0 &&
+            boundary.part_index == parts->array.size() - 1 &&
+            boundary.ttl_seconds == 43200);
   BatchInputBudget input;
   BatchRateBudget rate;
   std::string encoded = "not called";

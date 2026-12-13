@@ -1,0 +1,4 @@
+audio original_part=2 effective_part=4 ttl=43200 input_exact=0 prompt_budget=12288 preparation_output=1024 output=32
+[PASS] batch_audio_boundary_round_trip_after_source_pdf_erasure
+[PASS] batch_chat_audio_preserves_originals_and_reserves_without_transcribing
+2 tests, 2 passed, 0 failed, 0 skipped

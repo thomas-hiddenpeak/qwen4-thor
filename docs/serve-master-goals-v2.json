@@ -30646,6 +30646,11 @@
         "Qwen4-35B-A3B adaptation"
       ],
       "verified_independent": {
+        "batch_audio_cache_after_file_erasure": {
+          "level": 2,
+          "evidence": "evidence/serve-batch-audio-boundary-20261214/README.md",
+          "device_models_started": 0
+        },
         "chat_audio_breakpoint_and_real_tool_history": {
           "level": 2,
           "evidence": "evidence/serve-chat-audio-cache-20261214/README.md",
