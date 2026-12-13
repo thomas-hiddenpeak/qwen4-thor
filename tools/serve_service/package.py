@@ -30,6 +30,10 @@ V8_SOURCES = (*V7_SOURCES, 'tools/serve_service/nvml_policy.py',
 V9_SOURCES = (*V8_SOURCES, 'tools/serve_service/auxiliary.py')
 V10_SOURCES = V9_SOURCES  # Same inventory; new resource-control contract.
 V11_SOURCES = (*V10_SOURCES, 'tools/serve_service/capacity.py')
+OWNED_MPS_LAUNCHER = 'tools/serve_service/owned_mps.py'
+OWNED_MPS_SOURCES = (OWNED_MPS_LAUNCHER, *('tools/serve_recovery/'+name+'.py' for name in
+    ('access_policy', 'access_store', 'child', 'journal', 'ledger', 'outer_instance',
+     'outer_policy', 'outer_tree', 'policy', 'progress', 'store')))
 FILES = ('q4t', 'q4t.release.json', 'CMakeCache.txt', 'acceptance.json')
 RESPONSE_READERS = {
     'compaction': 'tools/serve_responses/compact_client.py',
@@ -1254,6 +1258,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         sources = V10_SOURCES if host_resources is not None else V9_SOURCES
     if profile is not None:
         sources = V11_SOURCES
+        if 'owned_cuda_mps_limit_mib' in profile:
+            sources += OWNED_MPS_SOURCES
     for name in sources:
         source, dest = ROOT/name, target/'source'/name
         regular(source)
@@ -1404,6 +1410,8 @@ def verify(package, digest):
                4: V4_SOURCES, 5: V5_SOURCES, 6: V5_SOURCES,
                7: V7_SOURCES, 8: V8_SOURCES, 9: V9_SOURCES,
                10: V10_SOURCES, 11: V11_SOURCES}[manifest['version']]
+    if 'owned_cuda_mps_limit_mib' in config['profile']:
+        sources += OWNED_MPS_SOURCES
     expected = {*FILES, *('source/'+name for name in sources)}
     if 'third_party_notices' in manifest:
         notices = manifest['third_party_notices']
@@ -1730,6 +1738,15 @@ def check_cuda_declarations(declarations, profile):
         mps = read(declarations/'schemas/config.json').get('properties', {}).get('require_cuda_mps', {})
         require(type(mps) is dict and mps.get('type') == 'boolean' and mps.get('const') is True,
                 'accepted configuration schema omits the CUDA MPS startup requirement')
+    if 'owned_cuda_mps_limit_mib' in profile:
+        key = 'owned_cuda_mps_limit_mib'
+        require(declarations is not None and
+                same_json(read(declarations/'configuration.json').get(key), profile[key]),
+                'accepted engine must show the selected private CUDA MPS limit')
+        declared = read(declarations/'schemas/config.json').get('properties', {}).get(key)
+        require(type(declared) is dict and declared.get('type') == 'integer' and
+                same_json(declared.get('minimum'), 1) and same_json(declared.get('maximum'), 1048576),
+                'accepted configuration schema omits the private CUDA MPS limit')
     if 'cuda_async_pool_limit_mib' in profile:
         from tools.serve_ops import contracts
         require(declarations is not None and
@@ -1841,4 +1858,7 @@ def command(package, manifest, *, state_directory=None):
             args.append('--live-recordings')
         for key in APPLICATION_LIMITS:
             args += ['--object-'+key.replace('_', '-'), str(objects[key])]
+    if 'owned_cuda_mps_limit_mib' in cfg['profile']:
+        return [manifest['python']['path'], '-IB', str(Path(package)/'source'/OWNED_MPS_LAUNCHER),
+                '--', *args]
     return args

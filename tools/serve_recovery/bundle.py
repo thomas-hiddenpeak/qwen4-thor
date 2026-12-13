@@ -358,7 +358,10 @@ def prepare(binary, release, model, guardian, cuda_probe, nginx, policy_path,
     for name, source in programs:
         shutil.copyfile(source, target/'bin'/name)
         (target/'bin'/name).chmod(0o500)
-    for name in SOURCES:
+    sources = SOURCES
+    if capacity_config is not None and 'owned_cuda_mps_limit_mib' in capacity_config:
+        sources = sorted(set(sources) | set(engine.OWNED_MPS_SOURCES))
+    for name in sources:
         destination = target/'source'/name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT/name, destination)
@@ -367,7 +370,7 @@ def prepare(binary, release, model, guardian, cuda_probe, nginx, policy_path,
     ingress.save(target/'native-build.json', native_bytes)
     (target/'native-build.json').chmod(0o400)
     names = [*('bin/'+name for name in executables),
-             *('source/'+name for name in SOURCES), 'gateway-policy.json', 'native-build.json']
+             *('source/'+name for name in sources), 'gateway-policy.json', 'native-build.json']
     if certificate is not None and not native:
         for name, path in (('certificate.pem', certificate), ('private-key.pem', key)):
             ingress.save(target/name, ingress.read_file(path, private=name.startswith('private')))
@@ -431,7 +434,10 @@ def _verify(package, digest, *, reviewed_binding=None):
     executables = EXECUTABLES if native else LEGACY_EXECUTABLES
     if version >= 17 and type(value['files']) is dict and 'bin/q4t-device-control' in value['files']:
         executables = (*executables, 'q4t-device-control')
+    base = engine.verify(package/'engine', value['engine_manifest_sha256'])
     sources = SOURCES_BY_VERSION[version]
+    if 'owned_cuda_mps_limit_mib' in base['settings']['profile']:
+        sources = sorted(set(sources) | set(engine.OWNED_MPS_SOURCES))
     names = {*('bin/'+name for name in executables), *('source/'+name for name in sources),
              'gateway-policy.json', 'native-build.json'}
     if value.get('recovery_profiles') is not None:
@@ -447,7 +453,6 @@ def _verify(package, digest, *, reviewed_binding=None):
         engine.regular(package/name)
         ledger.require((package/name).resolve().is_relative_to(package) and
                        engine.sha(package/name) == wanted, 'recovery file identity changed')
-    base = engine.verify(package/'engine', value['engine_manifest_sha256'])
     if version >= 12:
         from tools.serve_recovery import profile_bundle
         profile_bundle.verify(package, value, base)

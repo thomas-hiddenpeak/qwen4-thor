@@ -31,6 +31,9 @@ def main():
     with guard.borrowed_lock(lease_fd, Path(control['lock_path'])):
         pass
     os.set_inheritable(lease_fd, True)
+    if 'owned_cuda_mps_limit_mib' in manifest['settings']['profile']:
+        os.environ['Q4T_LEASE_FD'] = str(lease_fd)
+        os.environ['Q4T_LEASE_PATH'] = control['lock_path']
     del os.environ['Q4T_MANAGED_LEASE_FD']
     if 'host_resources' in manifest:
         from tools.serve_service import resources

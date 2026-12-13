@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from tools.serve_recovery import bundle
 from tools.serve_service import package as engine
 
-BUILDER_SOURCES = sorted(set(bundle.SOURCES) | bundle.NATIVE_SOURCES)
+BUILDER_SOURCES = sorted(set(bundle.SOURCES) | bundle.NATIVE_SOURCES | set(engine.OWNED_MPS_SOURCES))
 
 
 def check_runtime():

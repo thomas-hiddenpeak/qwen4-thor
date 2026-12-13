@@ -14,6 +14,10 @@
 #include "cuda_memory_backend.h"
 
 #include <arpa/inet.h>
+#include <poll.h>
+#include <unistd.h>
+#include <charconv>
+#include <string_view>
 #include <sys/socket.h>
 #include <algorithm>
 #include <chrono>
@@ -142,6 +146,39 @@ ChatServer::~ChatServer() {
 }
 
 namespace {
+// The pinned launcher passes a one-use Unix socket. Its private controller
+// checks that this PID is the sole client and reads the server's actual limit.
+Status ConfirmOwnedMps(int limit_mib) {
+  const char* value = std::getenv("Q4T_OWNED_MPS_FD");
+  if (!value) return Status::Fail("owned CUDA MPS controller missing");
+  const std::string_view text(value);
+  int fd = -1;
+  auto [end, error] = std::from_chars(text.begin(), text.end(), fd);
+  if (error != std::errc{} || end != text.end() || fd < 3)
+    return Status::Fail("invalid owned CUDA MPS controller descriptor");
+  unsetenv("Q4T_OWNED_MPS_FD");
+  int type = 0;
+  socklen_t size = sizeof(type);
+  const std::string limit = std::to_string(limit_mib);
+  const char* configured = std::getenv("CUDA_MPS_PINNED_DEVICE_MEM_LIMIT");
+  bool valid = configured && "0=" + limit + "M" == configured &&
+               getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &size) == 0 &&
+               type == SOCK_SEQPACKET;
+  const std::string request = "BIND " + limit;
+  pollfd descriptor{fd, POLLIN, 0};
+  char response[64];
+  valid = valid && send(fd, request.data(), request.size(), MSG_NOSIGNAL) ==
+                       static_cast<ssize_t>(request.size()) &&
+          poll(&descriptor, 1, 12000) == 1;
+  ssize_t count = valid ? recv(fd, response, sizeof(response),
+                               MSG_TRUNC | MSG_DONTWAIT) : -1;
+  close(fd);
+  if (count <= 0 || static_cast<size_t>(count) > sizeof(response) ||
+      std::string_view(response, count) != "BOUND " + limit)
+    return Status::Fail("owned CUDA MPS client or effective limit unconfirmed");
+  return {};
+}
+
 // Per-phase startup timer: prints "[q4t][startup] <phase> <ms> ms" on scope
 // exit. Industrial-grade startup observability — makes it trivial to see which
 // phase dominates and to track startup-time regressions.
@@ -180,6 +217,10 @@ Status ChatServer::Start(const ServerOptions& opts) {
                           cudaGetErrorString(rc));
     if (enabled != 1)
       return Status::Fail("--require-cuda-mps: CUDA started without MPS");
+    if (opts.owned_cuda_mps_limit_mib > 0) {
+      const Status bound = ConfirmOwnedMps(opts.owned_cuda_mps_limit_mib);
+      if (!bound.ok()) return bound;
+    }
   }
   progress_publisher_ = StartProgressPublisher(
       progress_, metrics_.requests_success, metrics_.execution_steps_total);

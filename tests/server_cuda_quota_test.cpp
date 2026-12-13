@@ -106,6 +106,31 @@ Q4T_TEST(cuda_mps_startup_requirement_is_explicit_and_independent_of_budget) {
   return true;
 }
 
+Q4T_TEST(owned_cuda_mps_limit_requires_an_explicit_positive_capacity) {
+  auto options = Defaults();
+  ChatPlanConfig config;
+  io::Json root;
+  Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, config, false,
+                                                  false, 8), &root).ok());
+  Q4T_CHECK(!root.Has("owned_cuda_mps_limit_mib"));
+  for (std::string_view value : {"0", "-1", "1.2", "1048577"}) {
+    const std::string_view args[] = {"--owned-cuda-mps-limit-mib", value};
+    Q4T_CHECK(!ParseServerOptions(args, &options).ok());
+  }
+  for (std::string_view value : {"1", "98304", "1048576"}) {
+    const std::string_view args[] = {"--owned-cuda-mps-limit-mib", value};
+    Q4T_CHECK(ParseServerOptions(args, &options).ok());
+    Q4T_CHECK(options.require_cuda_mps && options.owned_cuda_mps_limit_mib > 0);
+    Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, config, false,
+                                                    false, 8), &root).ok());
+    Q4T_CHECK(root.GetInt("owned_cuda_mps_limit_mib") ==
+              options.owned_cuda_mps_limit_mib);
+  }
+  options.require_cuda_mps = false;
+  Q4T_CHECK(!ValidateServerOptions(options).ok());
+  return true;
+}
+
 Q4T_TEST(cuda_quota_auto_uses_total_and_requires_valid_observation) {
   uint64_t bytes = 0;
   runtime::SystemMemory memory;
