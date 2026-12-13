@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A08、A12、Q01 与 Q02 已核对 v4 能力文档和 32 个 Chat 别名的发现。Thor 上完成一次 rev780 主名任务协议迁移与一次别名任务恢复，两个应用进程均在真实工具结果落盘后中断，恢复后各自只提交最终回答。Node 源码客户端可直接接入当前安装包的主名。 [原始回包与版本边界](evidence/serve-model-discovery-20261214/README.md)
+
 A01、A12、Q01 和 Q02 已核对 Chat 预检在实际录音、PDF 与审核组合上的报告。别名和协议摘要可从候选响应读回；主包与回退包的旧预检声明已核对，按部署需求纳入阶段发行。 [验收](evidence/serve-preflight-plans-20261214/README.md)
 
 Q02 · 已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)

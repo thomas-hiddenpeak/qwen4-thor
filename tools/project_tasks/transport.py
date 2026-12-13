@@ -99,8 +99,7 @@ def read_profile(path):
         text = value[key]
         store.require(isinstance(text, str) and len(text) == 64 and
                       all(c in "0123456789abcdef" for c in text), "protocol/template identity")
-    store.require(isinstance(value["model"], str) and 0 < len(value["model"]) <= 128,
-                  "model identity")
+    engine.chat.validate_model_id(value["model"])
     ca = ca_snapshot(value["ca_file"])
     value["base_url"] = f"https://{url.netloc}/v1"
     public = {key: value[key] for key in ("client_id", "base_url", "connect_host",
@@ -273,9 +272,7 @@ class Client:
     def capabilities(self, **expected):
         def consume(response, reader):
             store.require(response.headers.get_content_type() == "application/json", "capability content type")
-            raw = reader.read(65537)
-            store.require(len(raw) <= 65536, "capability size")
-            return engine.chat.validate_capabilities(engine.chat.load_json(raw), **expected)
+            return engine.chat.read_capabilities(reader, **expected)
         return self.request("GET", "/capabilities", None, 10, consume)
 
     def complete(self, body, *, sink):

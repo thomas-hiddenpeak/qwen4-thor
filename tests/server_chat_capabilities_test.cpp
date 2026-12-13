@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 #include "q4t/audio/tts_generation.h"
 #include "q4t/io/json.h"
@@ -9,6 +10,7 @@
 #include "q4t/server/tts_assets.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/file_limits.h"
+#include "q4t/server/model_catalog.h"
 #include "q4t/server/structured_decoder.h"
 #include "q4t/server/sip_call_limits.h"
 #include "q4t/server/text_stop.h"
@@ -523,6 +525,40 @@ Q4T_TEST(chat_capabilities_model_escaping) {
                 q4t::server::ChatCapabilitiesJson(model, false, false), &caps)
                 .ok());
   Q4T_CHECK(caps.GetString("model") == model);
+  Q4T_CHECK(caps.GetArray("model_aliases") &&
+            caps.GetArray("model_aliases")->array.empty());
+  return true;
+}
+
+Q4T_TEST(chat_capabilities_reports_only_configured_chat_aliases) {
+  using namespace q4t::server;
+  std::vector<std::string> names = {"project/voice", "项目", "a\"b\\c"};
+  ModelCatalog catalog;
+  Q4T_CHECK(catalog.Configure("main", names, 0));
+  const auto render = [&]() {
+    return ChatCapabilitiesJson("main", false, true, 0, nullptr, true, true,
+                                false, false, 64, false, false, true, true,
+                                true, false, catalog.Aliases());
+  };
+  q4t::io::Json caps;
+  Q4T_CHECK(q4t::io::ParseJson(render(), &caps));
+  Q4T_CHECK(caps.GetString("model") == "main");
+  const auto* aliases = caps.GetArray("model_aliases");
+  Q4T_CHECK(aliases && aliases->array.size() == names.size());
+  for (size_t i = 0; i < names.size(); ++i) {
+    Q4T_CHECK(aliases->array[i].str == names[i]);
+  }
+  names.clear();
+  for (int i = 0; i < 32; ++i) {
+    names.push_back(std::string(255, '"') + static_cast<char>('A' + i));
+  }
+  Q4T_CHECK(catalog.Configure("main", names, 0));
+  const auto full = render();
+  Q4T_CHECK(full.size() > 65536 && full.size() <= 65536 + 32 * 515 + 32);
+  Q4T_CHECK(q4t::io::ParseJson(full, &caps));
+  aliases = caps.GetArray("model_aliases");
+  Q4T_CHECK(aliases && aliases->array.size() == names.size());
+  Q4T_CHECK(aliases->array.back().str == names.back());
   return true;
 }
 

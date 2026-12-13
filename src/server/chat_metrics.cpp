@@ -488,7 +488,7 @@ void ChatServer::HandleCapabilities(int fd) {
           !vad_model_dir_.empty(), vad_max_chunks_, !speaker_model_dir_.empty(),
           !separator_model_dir_.empty(), !tts_model_dir_.empty(),
           !tts_base_model_dir_.empty(), !tts_design_model_dir_.empty(),
-          static_cast<bool>(shell_network_)),
+          static_cast<bool>(shell_network_), model_catalog_.Aliases()),
       "application/json");
 }
 

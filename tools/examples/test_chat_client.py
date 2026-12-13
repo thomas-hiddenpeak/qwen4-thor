@@ -943,6 +943,39 @@ class ClientContracts(unittest.TestCase):
         self.assertIsNone(request.data)
         self.assertEqual(request.full_url, "http://localhost:18096/v1/capabilities")
 
+    def test_capabilities_require_a_declared_alias_and_v4_refusal_contract(self):
+        caps = capabilities()
+        caps["model_aliases"] = ["project/voice", "中文", "a\"b\\c", "a" * 256]
+        caps["template"]["message_profile"] = "qwen3.8-openai-v4"
+        caps["chat"]["refusal_output"] = dict(profile="q4t-refusal-v1",
+                                               chat_json=True, chat_sse=True)
+        for name in [caps["model"], *caps["model_aliases"]]:
+            self.assertEqual(client.validate_capabilities(caps, name), caps)
+        for aliases in (None, "project/voice", {}, ["project/voice"] * 2,
+                        [caps["model"]], ["a b"], ["a\x7f"], [42], [""],
+                        ["界" * 86], [str(i) for i in range(33)]):
+            with self.subTest(aliases=aliases), self.assertRaises(client.ProtocolError):
+                client.validate_capabilities(dict(caps, model_aliases=aliases), caps["model"])
+        for name in ("voice", "project%2Fvoice", "qwen3-asr-0.6b"):
+            with self.assertRaises(client.ProtocolError):
+                client.validate_capabilities(caps, name)
+        for key, value in (("chat_json", 1), ("chat_sse", False), ("profile", "unknown")):
+            bad = deepcopy(caps)
+            bad["chat"]["refusal_output"][key] = value
+            with self.assertRaises(client.ProtocolError):
+                client.validate_capabilities(bad, "project/voice")
+
+    def test_capability_size_only_extends_for_encoded_aliases(self):
+        caps = dict(capabilities(), payload="x" * 64000)
+        caps["model_aliases"] = ['"' * 255 + chr(65 + i) for i in range(32)]
+        raw = client.dump_json(caps).encode()
+        self.assertGreater(len(raw), 65536)
+        self.assertEqual(client.read_capabilities(io.BytesIO(raw), caps["model_aliases"][0]), caps)
+        for bad in (raw + b' ' * 6000, client.dump_json(dict(capabilities(),
+                    payload="x" * 65536)).encode()):
+            with self.assertRaisesRegex(client.ProtocolError, "oversized"):
+                client.read_capabilities(io.BytesIO(bad), caps["model"])
+
     def test_capability_superset_preserves_auto_client(self):
         caps = capabilities()
         caps["tools"]["tool_choice"] = ["auto", "none", "required", "named"]

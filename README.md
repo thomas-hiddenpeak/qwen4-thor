@@ -1089,6 +1089,11 @@ URL路径参数编码。只读基础模型的删除返回403，未知模型返�
 [Completions合同](docs/SERVE_COMPLETIONS_2026-11-08.md)及
 [官方SDK接入示例](tools/serve_completions/sdk.mjs)。
 
+通过 `GET /v1/capabilities` 的 `model` 和 `model_aliases` 确认 Chat 可用名称。
+旧回包只有主名时，使用该主名。模型列表还可以包含独立的语音和嵌入模型。
+rev780 的 Node 用户可用源码客户端读取 v4 模板。别名发现及持续任务恢复
+已通过候选实机短验。[版本适用范围与调用示例](docs/SDK_METHOD_COMPATIBILITY.md#chat-名称与能力发现)
+
 ## 原生音频
 
 原生转录、词时间戳、完整segment统计、SRT/VTT、VAD切片和说话人

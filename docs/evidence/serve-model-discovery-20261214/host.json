@@ -1,0 +1,18 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "python": {
+    "python.log": 71,
+    "tasks.log": 43,
+    "registry.log": 34
+  },
+  "node": {
+    "6.34.0": 82,
+    "7.47.0": 82
+  },
+  "native": {
+    "first_pass": 29,
+    "corrected_pass": 1,
+    "unique": 30
+  }
+}

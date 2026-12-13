@@ -588,6 +588,14 @@ def semantics():
         ("sampling-and-choices", ["src/server/sampling.cpp", "src/server/chat_generation.cpp",
              "src/server/token_logprobs.cpp", "src/server/chat_choices.cpp"],
          "Default/null temperature=1; temperature0 is explicit greedy. Per-choice RNG from exact signed64 seed, top_p nucleus, generated-history penalties and token bias are applied to actual target logits after candidate masks. Non-greedy/logprob requests bypass greedy MTP/packed argmax. Token bias IDs must be distinct numerically and in the served vocabulary. Logprobs describe raw finite vocabulary distribution before masks/penalties; selected outside raw top20 is -9999. Hidden-only tokens excluded, boundary-crossing tokens retain actual bytes/probability once. Choices share one request/cancel/admission and prompt charge; output quota/usage sum across choices. JSON response<=32MiB; pending/collected probability storage each<=16MiB."),
+        ("chat-model-discovery", ["include/q4t/server/model_catalog.h",
+            "src/server/model_catalog.cpp", "src/server/chat_capabilities.cpp",
+            "src/server/chat_metrics.cpp", "src/server/chat_plan.cpp"],
+         "Capabilities identify the served Chat model and up to 32 exact UTF-8 aliases. "
+         "An absent alias list in earlier replies confirms only the canonical name. "
+         "Other models listed for embedding, ASR or speech are separate. "
+         "Preflight retains the canonical name and echoes a validated alias as requested_model. "
+         "Chat completions retain the requested name."),
         ("configured-capabilities", ["src/server/chat_plan.cpp"],
          "Structured backend must actually be built; state caches require their effective enabled configuration. Probe flags describe hypothetical config; they do not prove a running backend or cache."),
         ("token-and-slot-budget", ["src/server/chat_plan.cpp", "include/q4t/server/prefix_cache_policy.h"],
@@ -837,10 +845,20 @@ def openapi():
     preflight = obj(dict(request=chat, include_prompt=dict(type="boolean", default=False),
                          include_token_ids=dict(type="boolean", default=False)), ("request",))
     paths = {}
-    model = obj(dict(id=dict(type="string"), object=dict(const="model"), created=dict(type="integer"),
+    identifier = dict(type="string", minLength=1, maxLength=256,
+        pattern=r"^[^\u0000-\u0020\u007f]+$", **{"x-q4t-max-utf8-bytes": 256})
+    capabilities = dict(type="object", description="The Chat model and its configured aliases. "
+        "Earlier replies without model_aliases confirm only the primary name.",
+        required=["object", "schema_version", "model", "protocol_source_sha256"],
+        properties=dict(object=dict(const="q4t.capabilities"), schema_version=dict(const=1),
+            model=identifier, model_aliases=dict(type="array", maxItems=32, uniqueItems=True,
+                items=identifier, description="Distinct from the canonical Chat model."),
+            protocol_source_sha256=dict(type="string", pattern="^[0-9a-f]{64}$")))
+    model = obj(dict(id=identifier, object=dict(const="model"), created=dict(type="integer"),
                     owned_by=dict(const="q4t")), ("id", "object", "created", "owned_by"))
+    # One Chat model and its aliases, embedding, ASR and three speech models.
     models = obj(dict(object=dict(const="list"), data=dict(type="array", minItems=1,
-        maxItems=33, items=model)), ("object", "data"))
+        maxItems=38, items=model)), ("object", "data"))
     health = obj(dict(status=dict(enum=["ok", "unhealthy"]), gpu_healthy=dict(type="boolean"),
         requests_running=dict(type="integer", minimum=0), seq_slots_free=dict(type="integer", minimum=0),
         seq_slots_total=dict(type="integer", minimum=1)),
@@ -855,7 +873,7 @@ def openapi():
         ("/v1/models", "get", None, models),
         ("/v1/models/{model}", "get", None, model),
         ("/v1/models/{model}", "delete", None, None),
-        ("/v1/capabilities", "get", None, dict(type="object", description="Additive implementation/profile discovery; validate profile and protocol_source_sha256. Not acceptance or model quality evidence.")),
+        ("/v1/capabilities", "get", None, capabilities),
         ("/v1/config", "get", None, external("serve-config-v1.schema.json")),
         ("/healthz", "get", None, health),
         ("/livez", "get", None, external("serve-transport-v1.schema.json", "#/$defs/readiness")),

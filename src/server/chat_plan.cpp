@@ -446,17 +446,12 @@ std::string EffectiveServeConfigJson(const ServerOptions& requested,
                               tunnel_poll + tunnel_response;
   const int operations_handlers =
       requested.operations_port ? kOperationsConnections : 0;
-  std::string aliases = "[";
-  for (const auto& alias : config.model_aliases) {
-    if (aliases.size() > 1) aliases += ',';
-    aliases += Quote(alias);
-  }
-  aliases += ']';
   return R"({"object":"q4t.serve.config","profile":"q4t-config-v1",)"
          R"("observability_version":5,)"
          R"("protocol_source_sha256":)" +
          Quote(identity::kProtocol) + R"(,"model":)" + Quote(config.model) +
-         R"(,"model_aliases":)" + aliases + R"(,"native_embedding":)" +
+         R"(,"model_aliases":)" + ModelAliasesJson(config.model_aliases) +
+         R"(,"native_embedding":)" +
          NativeEmbeddingDescription(config.native_embedding_enabled) +
          R"(,"file_inputs":)" +
          OutputJson(FileInputPolicyDescription(

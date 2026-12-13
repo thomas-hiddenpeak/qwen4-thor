@@ -28,6 +28,8 @@ except ImportError:
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 MAX_EVENT_BYTES = 8 * 1024 * 1024
 MAX_TOOL_CALLS = 128
+# The public catalog adds at most 32 escaped 256-byte identifiers to discovery.
+MAX_CAPABILITY_BYTES = 65536 + 32 * (2 * 256 + 3) + 32
 
 
 class ProtocolError(ValueError):
@@ -1099,6 +1101,26 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def validate_model_id(value):
+    name = _text(value, "invalid model identifier", nonempty=True)
+    require(len(name.encode("utf-8")) <= 256 and
+            not re.search(r"[\x00-\x20\x7f]", name), "invalid model identifier")
+    return name
+
+
+def read_capabilities(reader, model, *, protocol_sha256=None, template_sha256=None):
+    raw = reader.read(MAX_CAPABILITY_BYTES + 1)
+    require(len(raw) <= MAX_CAPABILITY_BYTES, "oversized capability response")
+    result = validate_capabilities(load_json(raw), model,
+        protocol_sha256=protocol_sha256, template_sha256=template_sha256)
+    if len(raw) > 65536:
+        # Preserve the original limit for the rest of the capability document.
+        aliases = result.get("model_aliases")
+        require(aliases and len(raw) <= 65536 + len(dump_json(
+            {"model_aliases": aliases}).encode("utf-8")), "oversized capability response")
+    return result
+
+
 def validate_capabilities(value, model, *, protocol_sha256=None,
                           template_sha256=None):
     """Validate the features this client needs; this is not release approval."""
@@ -1106,7 +1128,14 @@ def validate_capabilities(value, model, *, protocol_sha256=None,
             value.get("object") == "q4t.capabilities" and
             type(value.get("schema_version")) is int and
             value["schema_version"] == 1, "unsupported capability document")
-    require(value.get("model") == model, "capability model mismatch")
+    served = validate_model_id(value.get("model"))
+    aliases = value.get("model_aliases", [])
+    require(isinstance(aliases, list) and len(aliases) <= 32, "invalid model aliases")
+    names = {served}
+    for alias in aliases:
+        require(validate_model_id(alias) not in names, "duplicate model alias")
+        names.add(alias)
+    require(validate_model_id(model) in names, "capability model mismatch")
     chat, tools, template = (value.get(key) for key in
                              ("chat", "tools", "template"))
     require(all(isinstance(item, dict) for item in (chat, tools, template)),
@@ -1125,6 +1154,11 @@ def validate_capabilities(value, model, *, protocol_sha256=None,
             "incompatible tool protocol")
     require(isinstance(template.get("id"), str) and template["id"],
             "missing template identity")
+    if template.get("message_profile") == "qwen3.8-openai-v4":
+        refusal = chat.get("refusal_output")
+        require(isinstance(refusal, dict) and refusal.get("profile") == "q4t-refusal-v1"
+                and refusal.get("chat_json") is True and refusal.get("chat_sse") is True,
+                "incompatible refusal capability")
     for section, keys in ((value, ("protocol_source_sha256",)), (template,
             ("reference_sha256", "renderer_source_sha256",
              "tool_history_source_sha256", "fixture_sha256"))):
@@ -1237,10 +1271,8 @@ class ChatClient:
             require(response.status == 200 and
                     response.headers.get_content_type() == "application/json",
                     "unexpected capability response")
-            raw = response.read(65537)
-            require(len(raw) <= 65536, "oversized capability response")
-        return validate_capabilities(load_json(raw), model,
-            protocol_sha256=protocol_sha256, template_sha256=template_sha256)
+            return read_capabilities(response, model,
+                protocol_sha256=protocol_sha256, template_sha256=template_sha256)
 
     @staticmethod
     def _extension(response, *, object_names, profile, max_bytes):

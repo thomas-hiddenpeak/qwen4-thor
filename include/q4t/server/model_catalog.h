@@ -70,6 +70,8 @@ inline bool IsModelDetailPath(std::string_view path) {
 // Decode one URL component exactly once; a decoded slash stays in the label.
 Status DecodeModelPath(std::string_view path, std::string* id);
 
+std::string ModelAliasesJson(std::span<const std::string> aliases);
+
 class ModelCatalog {
  public:
   Status Configure(std::string name, std::vector<std::string> aliases,

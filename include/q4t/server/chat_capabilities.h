@@ -1,7 +1,8 @@
 #pragma once
 
-#include <string>
 #include <cstdint>
+#include <span>
+#include <string>
 
 namespace q4t::server {
 
@@ -16,6 +17,7 @@ std::string ChatCapabilitiesJson(
     bool native_vad = false, int vad_max_chunks = 64,
     bool native_speaker = false, bool native_separator = false,
     bool native_tts = false, bool native_tts_base = false,
-    bool native_tts_design = false, bool shell_network = false);
+    bool native_tts_design = false, bool shell_network = false,
+    std::span<const std::string> model_aliases = {});
 
 }  // namespace q4t::server

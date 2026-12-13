@@ -15,6 +15,7 @@
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/chat_plan.h"
 #include "q4t/server/media_admission.h"
+#include "q4t/server/model_catalog.h"
 #include "q4t/server/chat_template.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/output_schema.h"
@@ -52,7 +53,8 @@ std::string ChatCapabilitiesJson(
     bool native_embedding, bool native_asr, bool native_aligner,
     bool native_vad, int vad_max_chunks, bool native_speaker,
     bool native_separator, bool native_tts, bool native_tts_base,
-    bool native_tts_design, bool shell_network) {
+    bool native_tts_design, bool shell_network,
+    std::span<const std::string> model_aliases) {
   const bool hosted_shell = detail::HostedShellAvailable();
   const bool sample_registration =
       native_tts_base && native_asr && native_speaker && native_vad;
@@ -73,7 +75,8 @@ std::string ChatCapabilitiesJson(
             R"("strict":false,"constrained_decoding":false,)";
   return R"({"object":"q4t.capabilities","schema_version":1,)"
          R"("implementation_only":true,"release_attestation":false,"model":)" +
-         Quote(model) + R"(,"protocol_source_sha256":)" +
+         Quote(model) + R"(,"model_aliases":)" +
+         ModelAliasesJson(model_aliases) + R"(,"protocol_source_sha256":)" +
          Quote(identity::kProtocol) +
          R"(,"realtime":{"endpoint":"/v1/realtime?intent=transcription",)"
          R"("transport":"websocket","transcription_configured":)" +

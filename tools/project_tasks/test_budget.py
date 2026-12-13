@@ -125,6 +125,9 @@ class Budget(unittest.TestCase):
 
     def test_invalid_or_clipped_preflight_cannot_authorize_generation(self):
         edits = [lambda v: v.pop("client_limits"), lambda v: v.update(protocol_source_sha256="f" * 64),
+            lambda v: v.update(requested_model="other"),
+            lambda v: v.update(requested_model=old.BINDING["model"]),
+            lambda v: v.update(model="other", requested_model=old.BINDING["model"]),
             lambda v: v["output"].update(available_tokens=511),
             lambda v: v["output"].update(requested_tokens=64),
             lambda v: v["checks"].update(gpu_executed=True),
@@ -146,6 +149,48 @@ class Budget(unittest.TestCase):
                 self.assertEqual((result["state"], result["requests"], len(fake.calls)),
                                  ("PREFLIGHT_REJECTED", 0, 0))
                 self.assertEqual(result["preflight_error"]["category"], "invalid_response")
+
+    def test_alias_pins_target_during_submission_and_after_reopen(self):
+        alias = "项目/voice"
+        self.binding = dict(old.BINDING, model=alias)
+        self.name = store.task_name(self.binding["client_id"], "alias")
+        store.create(self.root, self.name,
+                     e.specification(self.binding, "read current", stream=False))
+        caps = old.FakeClient().capabilities()
+        caps["model_aliases"] = [alias]
+        def planned(body, sink, count):
+            plan = old.preflight_response(body)
+            plan.update(model=caps["model"], requested_model=alias)
+            if corrupt:
+                plan["model"] = "other"
+            sink(store.encode(plan))
+            return plan
+        fake = self.custom_client(planned)
+        fake.capabilities = lambda **kwargs: deepcopy(caps)
+        corrupt = True
+        result = self.execute(fake)
+        self.assertEqual((result["state"], len(fake.calls)), ("PREFLIGHT_REJECTED", 0))
+        corrupt = False
+        def interrupt(kind, *_):
+            if kind == "tool_result":
+                raise InterruptedError("saved read")
+        response = old.whole
+        def answer(*args):
+            return dict(response(*args), model=alias)
+        with patch.object(old, "whole", answer), self.assertRaises(InterruptedError):
+            self.execute(fake, interrupt)
+        self.assertEqual((len(fake.calls), self.count()), (1, 1))
+        for name in ("changed", alias):
+            fake.capabilities = lambda **kwargs: dict(caps, model=name,
+                model_aliases=[] if name == alias else [alias])
+            with self.assertRaisesRegex(store.ContractError, "model target changed"):
+                self.execute(fake)
+        self.assertEqual((len(fake.calls), len(fake.preflight_calls), self.count()), (1, 2, 1))
+        fake.capabilities = lambda **kwargs: deepcopy(caps)
+        with patch.object(old, "whole", answer):
+            result = self.execute(fake)
+        self.assertEqual((result["state"], result["requests"], self.count()), ("COMPLETED", 2, 1))
+        self.assertTrue(all(r["model"] == alias for r in fake.calls + fake.preflight_calls))
 
     def test_preflight_wire_and_submitted_body_must_match_committed_check(self):
         self.break_at("preflight_result")

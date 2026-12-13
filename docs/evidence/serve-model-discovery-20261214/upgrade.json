@@ -1,0 +1,33 @@
+{
+  "commit": "39f88a129b01d6ae8651ed8f487142d1cb4865ee",
+  "tasks": {
+    "completed": {
+      "before": "COMPLETED",
+      "after": "COMPLETED",
+      "requests": 2,
+      "saved_tool_results": 1
+    },
+    "tool_result": {
+      "before": "TOOLS_PENDING",
+      "after": "TOOLS_PENDING",
+      "requests": 1,
+      "saved_tool_results": 1
+    },
+    "wire": {
+      "before": "REQUEST_UNKNOWN",
+      "after": "REQUEST_UNKNOWN",
+      "requests": 1,
+      "saved_tool_results": 0
+    },
+    "tool_returned": {
+      "before": "TOOL_UNKNOWN",
+      "after": "TOOL_UNKNOWN",
+      "requests": 1,
+      "saved_tool_results": 0
+    }
+  },
+  "verified_snapshot": true,
+  "repeated_tool_reads": 0,
+  "explicit_known_result_model_calls": 1,
+  "altered_source": "runtime_unsupported"
+}

@@ -1,0 +1,104 @@
+[
+  {
+    "sdk": "python-2.8.1",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  },
+  {
+    "sdk": "python-2.33.0",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  },
+  {
+    "sdk": "python-3.42.1",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  },
+  {
+    "sdk": "python-3.55.1",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  },
+  {
+    "sdk": "node-6.34.0",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  },
+  {
+    "sdk": "node-7.47.0",
+    "routes": [
+      "capabilities",
+      "capabilities",
+      "models",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions",
+      "chat/preflight",
+      "chat/completions"
+    ],
+    "models": 34
+  }
+]

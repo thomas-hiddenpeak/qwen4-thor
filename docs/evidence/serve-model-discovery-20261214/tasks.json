@@ -1,0 +1,67 @@
+{
+  "migration": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "b82ba5a83e349fbbb2ae6075b72a55c92f7c398656542311f64d69d254b5b25c",
+    "reader_source": "cc89dddabd8e8f1636f7ab274adf2946f5ef30148bb9866b3e887079010b1d04",
+    "served_model": "qwen3.8-flash-next",
+    "protocol_review": {
+      "archive_sha256": "14d624d92d78223371a20be57e59c79a04b3b3cb2dd54b031831769660d60014",
+      "basis": "Thor rev780 primary to the discovery candidate, canonical read-only project tasks only. The ten source changes add audio cache inputs, preflight identity and Chat alias discovery. Text rendering, tokenizer, tool definitions, response parsing on the server and budgets are unchanged. Preserve prior receipts, rerun read-only admission, and never repeat saved tools.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-model-discovery-20261214/records.tar.gz",
+      "from_protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "model": "qwen3.8-flash-next",
+      "release": "rev780-primary-to-discovery-0b5a80f24",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e"
+    },
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "rev780-source-76f4a1a49",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "alias": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "0d9e2a226b76e692cf54ca544da518bcaa702d75ee53e1a54914ba3db1b5e229",
+    "reader_source": "cc89dddabd8e8f1636f7ab274adf2946f5ef30148bb9866b3e887079010b1d04",
+    "served_model": "qwen3.8-flash-next"
+  }
+}

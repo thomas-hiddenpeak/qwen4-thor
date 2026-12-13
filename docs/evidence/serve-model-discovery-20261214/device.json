@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "servers": [
+    {
+      "binary": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+      "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "aliases": 0,
+      "ready_after_tasks": true,
+      "exit": 0
+    },
+    {
+      "binary": "ace1121d19ee2f3196e6f0044a72220657f853bfb190a427e16f81df4821ae19",
+      "protocol": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e",
+      "aliases": 32,
+      "ready_after_tasks": true,
+      "exit": 0
+    }
+  ],
+  "registered": 780,
+  "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+  "protected_unchanged": true,
+  "protected_files": 13,
+  "ports_free": true
+}
