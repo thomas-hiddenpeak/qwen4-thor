@@ -6,6 +6,8 @@ Python 2.8.1、2.33.0 使用源码 `tools/serve_responses/program_client.py` 的
 
 读到 `namespace` 后，从子工具的 `allowed_callers` 读允许的调用方，从函数的 `output_schema` 读结果约束。工具调用的 `caller.type` 为 `program` 时，`caller.caller_id` 对应父程序的 `call_id`。两种资料查询的结果都附有原文行号。只使用 rev776 随包文件的旧 SDK 应用仍受原声明限制，可先使用这三份主线客户端源码。 [真实回包与修复前后对照](evidence/serve-program-tool-contract-20261213/matrix.json)
 
+工具发现可能返回 `tool_search_call` 和 `tool_search_output`。客户端执行的搜索会给出供回填的 `call_id`，服务端执行时可为空。展开 `tool_search_output.tools` 后，子工具与顶层声明使用相同的字段合同。Python 用 `async_`、Node 用 `async` 读取函数／自定义工具的异步标志，延迟加载字段均为 `defer_loading`。rev778 配旧 SDK 时需使用主线的 `program_client.py` 或 `stream_client.d.mts` 取得此次补全的类型。 [逐版读回与样本](evidence/serve-async-tool-flags-20261213/README.md)
+
 ## 自动容器和 Evals 采样凭据
 
 Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。原生服务保留可见的域名和文件 ID，SDK 的工具声明、流终态、同 ID 读取和 Evals 运行资源均去除私有授权。Thor 真实采样通过了 1 次项目回执评分。Python 3.55.1 的标准客户端读取三个真实正文；严格 Evals 读取沿用项目可空类型。使用设备发行的客户需要取得包含这项修复的双包。 [运行与 SDK 记录](evidence/serve-container-tool-credentials-20261212/README.md)
