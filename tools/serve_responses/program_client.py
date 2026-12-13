@@ -1,14 +1,16 @@
 """Strict Responses JSON and SSE types for tool calls and discovery.
 
 Pass ProgramResponse or Stream[ProgramStreamEvent] to the OpenAI client's
-raw response parse(to=...) method. Both names resolve to the
-SDK's own types when it already understands programs.
+raw response parse(to=...) method. For history, parameterize the SDK's input
+or conversation cursor page with ProgramResponseItem or ProgramConversationItem.
+These aliases use native SDK types where the supported version supplies them.
 """
 
 from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
-from openai.types.responses import Response, ResponseOutputItem, ResponseStreamEvent, Tool
+from openai.types.conversations import ConversationItem
+from openai.types.responses import Response, ResponseItem, ResponseOutputItem, ResponseStreamEvent, Tool
 from openai.types.responses import response_output_item, ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput
 from pydantic import Field, create_model
 
@@ -16,6 +18,8 @@ from pydantic import Field, create_model
 if hasattr(response_output_item, "ProgramOutput"):
     ProgramResponse = Response
     ProgramStreamEvent = ResponseStreamEvent
+    ProgramResponseItem = ResponseItem
+    ProgramConversationItem = ConversationItem
 else:
     class Program(BaseModel):
         type: Literal["program"]
@@ -134,6 +138,40 @@ else:
 
         items += (ResponseToolSearchCall, ResponseToolSearchOutputItem)
     OutputItem = extend_union(ResponseOutputItem, calls, items)
+
+    # Stored Response inputs require identified custom calls/results. Conversation
+    # history uses the SDK's unfinalized custom call/result shapes as well.
+    history = calls.copy()
+    history[responses.ResponseFunctionToolCallItem] = create_model(
+        "ResponseFunctionToolCallItem", __base__=responses.ResponseFunctionToolCallItem,
+        caller=(caller | None, None), namespace=(str | None, None), async_=async_flag)
+    history[responses.ResponseFunctionToolCallOutputItem] = create_model(
+        "ResponseFunctionToolCallOutputItem", __base__=responses.ResponseFunctionToolCallOutputItem,
+        caller=(caller | None, None), namespace=(str | None, None))
+    custom_output = responses.ResponseCustomToolCallOutput
+    history[custom_output] = create_model(custom_output.__name__, __base__=custom_output, caller=(caller | None, None))
+    stored = ()
+    if hasattr(responses, "ResponseCustomToolCallItem"):
+        model = responses.ResponseCustomToolCallItem
+        history[model] = create_model(model.__name__, __base__=model, async_=async_flag,
+                                      caller=(caller | None, None), namespace=(str | None, None))
+        model = responses.ResponseCustomToolCallOutputItem
+        history[model] = create_model(model.__name__, __base__=model, caller=(caller | None, None))
+    else:
+        fields = dict(id=(str, ...), status=(Literal["in_progress", "completed", "incomplete"], ...),
+                      created_by=(str | None, None))
+        stored = (create_model("ResponseCustomToolCallItem", __base__=calls[ResponseCustomToolCall], **fields),
+                  create_model("ResponseCustomToolCallOutputItem", __base__=history[custom_output], **fields))
+
+    def history_items(original, additions):
+        # ResponseItem has two distinct message shapes with the same wire tag.
+        # Preserve its SDK union metadata and both message validators.
+        union, metadata = get_args(original)
+        variants = tuple(history.get(model, model) for model in get_args(union))
+        return Annotated[Union[variants + additions], metadata]
+
+    ProgramResponseItem = history_items(ResponseItem, items + stored)
+    ProgramConversationItem = history_items(ConversationItem, items)
 
     _cache = Response.model_fields["prompt_cache_retention"]
 

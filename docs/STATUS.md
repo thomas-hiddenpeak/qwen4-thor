@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+工具发现和异步调用已可从 Responses 输入历史、Conversations 会话历史按原 ID 与游标读回。四版 Python、两版 Node 完成 30 次原始页读取及 90 次独立分页合同请求。历史项、现场回包和 SSE 的客户端源码均可直接接入；设备继续使用 rev778。 [原始页面、对照与翻页](evidence/serve-tool-history-20261213/README.md)
+
 异步工具与工具发现的严格客户端已完成 L1。已修复旧 Python 无法从 `async_` 读取真实异步标志、2.8.1 拒绝工具发现，以及旧 Node 缺少发现结果的子工具类型。四版 Python 和两版 Node 回放 13 个 Thor 原始请求，按原调用 ID 得到项目文档引用。使用这两份客户端源码即可接入，设备两包仍为 rev778。 [修复前后与业务证据](evidence/serve-async-tool-flags-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)

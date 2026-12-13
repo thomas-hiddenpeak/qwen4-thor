@@ -155,3 +155,38 @@ class ProgramEvents(unittest.TestCase):
         self.assertEqual(self.tools(definition)[0].to_dict(), definition)
         with self.assertRaises(ValidationError):
             self.tools(dict(definition, execution="remote"))
+
+    def test_history_preserves_response_and_conversation_custom_item_shapes(self):
+        from pydantic import TypeAdapter, ValidationError
+        from tools.serve_responses.program_client import ProgramConversationItem, ProgramResponseItem
+
+        stored = TypeAdapter(ProgramResponseItem)
+        conversation = TypeAdapter(ProgramConversationItem)
+        for row in ({"type": "custom_tool_call", "call_id": "c", "input": "doc", "name": "raw", "async": True},
+                    {"type": "custom_tool_call_output", "call_id": "c", "output": "title"}):
+            self.assertEqual(conversation.validate_python(row, strict=True).to_dict(), row)
+            complete = dict(row, id="item_1", status="completed")
+            self.assertEqual(stored.validate_python(complete, strict=True).to_dict(), complete)
+            for required in ("id", "status"):
+                with self.subTest(kind=row["type"], missing=required), self.assertRaises(ValidationError):
+                    stored.validate_python({k: v for k, v in complete.items() if k != required}, strict=True)
+
+    def test_history_rejects_invalid_flags_and_discovered_children(self):
+        from pydantic import TypeAdapter, ValidationError
+        from tools.serve_responses.program_client import ProgramConversationItem, ProgramResponseItem
+
+        call = {"id": "fc", "type": "function_call", "call_id": "c", "status": "completed",
+                "name": "read", "arguments": "{}", "async": False}
+        child = {"type": "custom", "name": "raw", "async": True, "defer_loading": False}
+        found = dict(type="tool_search_output", id="ts", call_id=None, execution="server", status="completed",
+                     tools=[dict(type="namespace", name="project", description="Docs", tools=[child])])
+        for model in (ProgramResponseItem, ProgramConversationItem):
+            reader = TypeAdapter(model)
+            self.assertIs(reader.validate_python(call, strict=True).async_, False)
+            discovered = reader.validate_python(found, strict=True).tools[0].tools[0]
+            self.assertIs(discovered.async_, True)
+            self.assertIs(discovered.defer_loading, False)
+            for bad in ({**call, "async": 1}, dict(found, tools=[{**child, "defer_loading": "later"}]),
+                        dict(found, tools=[dict(type="custom")])):
+                with self.assertRaises(ValidationError):
+                    reader.validate_python(bad, strict=True)

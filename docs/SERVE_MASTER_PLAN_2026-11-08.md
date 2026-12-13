@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A12 和 Q01 的 SDK 读取现覆盖项目工具调用的输入历史与会话历史。三张真实原页和分别派生的分页合同均已验证。此项只变更客户端，可与实时工具读取同批分发。 [历史项与下一页](evidence/serve-tool-history-20261213/README.md)
+
 A07、A11、A12 和 Q01 已补齐旧版 Python／Node 读取异步与延迟工具声明、搜索调用和发现结果的合同。13 个 Thor 原始请求完成 130 次官方 SDK 离线读回，覆盖独立续聊、服务端及客户端发现、工具回填和持久结果。源码可单独采用，预构建交付随下一次适用的 Q02 综合发行。 [原始回包与逐版结果](evidence/serve-async-tool-flags-20261213/README.md)
 
 Q02 · Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
