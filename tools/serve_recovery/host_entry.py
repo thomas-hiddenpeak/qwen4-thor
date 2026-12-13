@@ -60,6 +60,11 @@ def probe(directory, checked):
             return dict(result, entry_owned=True, reason='entry_already_owned')
 
 
+def no_action(reason):
+    print(json.dumps(dict(status='NO_ACTION', reason=reason, model_actions=False)))
+    return 0
+
+
 def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
     ledger.require(os.geteuid() == 0, 'host entry requires explicit root invocation')
     checked = None; activate = operation == 'start'
@@ -75,20 +80,17 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
             from tools.serve_recovery import host_handoff
             reason = host_handoff.admission(directory, value)
             if reason is not None and operation == 'ensure':
-                print(json.dumps(dict(status='NO_ACTION', reason=reason, model_actions=False)))
-                return 0
+                return no_action(reason)
             ledger.require(reason is None, reason or 'host handoff admission denied')
         if systemd_trigger:
             from tools.serve_recovery import host_systemd
             ledger.require(operation == 'ensure', 'systemd trigger only permits native ensure')
             trigger = host_systemd.load(directory, value)
             if trigger['phase'] != 'registered' or not trigger['enabled']:
-                print(json.dumps(dict(status='NO_ACTION', reason='trigger_disabled', model_actions=False)))
-                return 0
+                return no_action('trigger_disabled')
         if operation == 'ensure':
             if value['phase'] != 'ready' or not value['enabled']:
-                print(json.dumps(dict(status='NO_ACTION', reason='host_disabled', model_actions=False)))
-                return 0
+                return no_action('host_disabled')
             checked = host.check_runtime(directory, value, probe=True)
             if not checked['resume_needed'] and not checked['entry_owned']:
                 print(json.dumps(dict(checked, status='NO_ACTION'), sort_keys=True)); return 0
@@ -99,8 +101,6 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
     cold = cold_host.ensure(directory) if operation != 'stop' else dict(selected=False)
     if operation == 'ensure' and not checked['resume_needed']:
         print(json.dumps(dict(checked, status='NO_ACTION', cold_issuer=cold), sort_keys=True)); return 0
-    if operation == 'ensure': operation = 'enter'; daemon = True
-    if operation == 'start': operation = 'enter'
     with host.exclusive(directory) as directory:
         current = host.load(directory)
         ledger.require(all(current[n] == value[n] for n in
@@ -108,11 +108,22 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
             'host entry selection changed during issuer setup')
         if operation != 'stop':
             from tools.serve_recovery import host_handoff
-            ledger.require(current['phase'] == 'ready' and current['enabled'] and
-                host.public(directory) == current, 'host entry was disabled during issuer setup')
+            ledger.require(host.public(directory) == current, 'host private/public authority differs')
+            # An ensure admitted before disable/re-enable cannot consume the new
+            # grant. Keep the admission lock through resource entry.
+            if operation == 'ensure' and current['revision'] != value['revision']:
+                return no_action('host_changed' if current['enabled'] else 'host_disabled')
+            ledger.require(current['phase'] == 'ready' and current['enabled'],
+                           'host entry was disabled during issuer setup')
             host_handoff.require_admission(directory, current)
+            if systemd_trigger:
+                latest = host_systemd.load(directory, current)
+                if latest != trigger:
+                    return no_action('trigger_changed' if latest['enabled'] else 'trigger_disabled')
             ledger.require(cold_host.selected(current) == cold['selected'],
                            'host device selection changed during issuer setup')
+        if operation == 'ensure': operation = 'enter'; daemon = True
+        if operation == 'start': operation = 'enter'
         command = [value['artifact']['python']['path'], '-I', '-B',
             str(root/'tools/serve_recovery/host_entry.py'),
             '--runtime-stop' if operation == 'stop' else '--runtime', '--directory', str(directory)]

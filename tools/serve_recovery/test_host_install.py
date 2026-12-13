@@ -24,7 +24,7 @@ from tools.serve_recovery import outer_manager, resource_install as resources, r
 from tools.serve_recovery import test_native_bundle, test_resource_install as fixtures
 
 
-def prepare(path, *, native=False, cold=False):
+def prepare(path, *, native=False, cold=False, entry_observer=''):
     os.environ['Q4T_TEST_OUTPUT_DIR'] = str(path)
     fixture = test_native_bundle.BundleTests(); fixture.setUp()
     fixture.base['python'] = dict(path=str(Path(sys.executable).resolve()),
@@ -55,7 +55,9 @@ def prepare(path, *, native=False, cold=False):
     for name in ('host_entry', 'outer_daemon', *(('cold_verify',) if cold else ())):
         relative = 'source/tools/serve_recovery/'+name+'.py'; script = package/relative
         script.chmod(0o600)
-        script.write_text(script.read_text().replace("if __name__ == '__main__':", injection+"if __name__ == '__main__':"))
+        extra = entry_observer if name == 'host_entry' else ''
+        script.write_text(script.read_text().replace("if __name__ == '__main__':",
+                                                    injection + extra + "if __name__ == '__main__':"))
         script.chmod(0o400); manifest['files'][relative] = bundle.engine.sha(script)
     if cold: manifest['lock_path'] = str(fixture.directory/'private-cold-cpu-lease')
     bundle.engine.save(package/'manifest.json', manifest); digest = bundle.engine.sha(package/'manifest.json')
@@ -99,6 +101,8 @@ def change(path, mode):
 
 
 class HostTests(fixtures.InstallationTests):
+    prepare_mode = 'prepare'
+
     def setUp(self):
         super().setUp()
         self.host = self.parent/'host'
@@ -107,7 +111,7 @@ class HostTests(fixtures.InstallationTests):
         self.path = base/str(uuid.uuid4()); self.path.mkdir(mode=0o700)
         os.chown(self.path, self.uid, self.gid)
         self.addCleanup(lambda: shutil.rmtree(self.path))
-        result = self.helper('prepare'); self.fixture = result
+        result = self.helper(self.prepare_mode); self.fixture = result
         self.sid = result['service_id']; super().initialize()
 
     def helper(self, operation):
@@ -307,7 +311,10 @@ class HostTests(fixtures.InstallationTests):
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--helper':
-        if sys.argv[3] in ('prepare', 'prepare-native'):
+        if sys.argv[3] == 'prepare-trigger-admission':
+            from tools.serve_recovery.test_host_trigger_admission import ENTRY_OBSERVER
+            prepare(Path(sys.argv[2]), entry_observer=ENTRY_OBSERVER)
+        elif sys.argv[3] in ('prepare', 'prepare-native'):
             prepare(Path(sys.argv[2]), native=sys.argv[3] == 'prepare-native')
         else: change(Path(sys.argv[2]), sys.argv[3])
     elif len(sys.argv) > 1 and sys.argv[1] == '--entry':

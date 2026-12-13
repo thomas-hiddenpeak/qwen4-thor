@@ -157,6 +157,43 @@ class ImpactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'separate behavior result'):
             gate.verify_receipt(self.root, name)
 
+    def test_host_install_suites_require_device_results_for_direct_and_sibling_changes(self):
+        for path in gate.HOST_INSTALL_TESTS:
+            self.write(path, 'test fixture')
+        production = 'tools/serve_recovery/host_install.py'
+        jobs, _, needs = gate.select([production, *gate.HOST_INSTALL_TESTS], self.root)
+        self.assertEqual(jobs, [])
+        self.assertEqual(needs, dict.fromkeys([production, *gate.HOST_INSTALL_TESTS], 2))
+        jobs, _, needs = gate.select([production], self.root)
+        self.assertEqual(jobs, [])
+        self.assertEqual(needs, {production: 2, 'tools/serve_recovery/test_host_install.py': 2})
+
+    def test_host_install_source_hash_needs_a_bound_executed_case(self):
+        row, name = self.fixture()
+        suite = 'tools/serve_recovery/test_host_install.py'
+        self.write(suite, 'test fixture')
+        row['inputs'][suite] = gate.file_digest(self.root / suite)
+        self.write(name, json.dumps(row))
+        self.assertNotIn(suite, gate.verify_receipt(self.root, name)[1])
+        log = 'docs/evidence/case/suite.log'
+        row['host_unittest'] = {suite: log}
+        self.write(name, json.dumps(row))
+        with self.assertRaisesRegex(ValueError, 'bound host unittest'):
+            gate.verify_receipt(self.root, name)
+        passed = ('test_case (tools.serve_recovery.test_host_install.HostTests.test_case) ... ok\n'
+                  '\nRan 1 test in 0.3s\n\nOK\n')
+        for raw in (passed.replace('test_host_install.', 'test_other.'),
+                    passed.replace('... ok', '... skipped'), passed.replace('OK', 'FAILED')):
+            self.write(log, raw)
+            row['artifacts'][log] = gate.file_digest(self.root / log)
+            self.write(name, json.dumps(row))
+            with self.assertRaisesRegex(ValueError, 'executed host unittest'):
+                gate.verify_receipt(self.root, name)
+        self.write(log, passed)
+        row['artifacts'][log] = gate.file_digest(self.root / log)
+        self.write(name, json.dumps(row))
+        self.assertIn(suite, gate.verify_receipt(self.root, name)[1])
+
     def test_selected_python_suite_requires_an_executed_test(self):
         test = 'test_selection.py'
         for source in ('', 'import unittest\n@unittest.skip("unavailable")\n'

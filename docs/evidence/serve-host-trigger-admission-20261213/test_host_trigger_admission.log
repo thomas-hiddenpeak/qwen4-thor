@@ -1,0 +1,6 @@
+test_disable_with_helper_in_flight (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_disable_with_helper_in_flight) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.651s
+
+OK

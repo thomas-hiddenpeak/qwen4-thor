@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "scope": "In-flight host and optional timer admission after administrative withdrawal; isolated real systemd and native resource state on Thor, CPU roles only. Compare both registered parents for the next integrated release.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-host-trigger-admission-20261213/device.json"
+  },
+  "verify": "docs/evidence/serve-host-trigger-admission-20261213/verify.py",
+  "host_unittest": {
+    "tools/serve_recovery/test_host_install.py": "docs/evidence/serve-host-trigger-admission-20261213/test_host_install.log",
+    "tools/serve_recovery/test_host_systemd_live.py": "docs/evidence/serve-host-trigger-admission-20261213/test_host_systemd_live.log",
+    "tools/serve_recovery/test_host_trigger_admission.py": "docs/evidence/serve-host-trigger-admission-20261213/test_host_trigger_admission.log"
+  },
+  "inputs": {
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/packages.json": "71e0036d5b1681f35108f7d42b0383acde2d486938a40fb991902d383200e51b",
+    "tools/ci/check_change.py": "7736f0611a0c3dcd2b2f00e793beed83e2baa53bc830e7e110166e886e4843ca",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "tools/ci/selected_unit.py": "eadba4c488a4bf3a8a5852c2562983a9f3eaa73f8c4a94478c97d757f3ac8724",
+    "tools/ci/test_check_change.py": "1bb838493159a63172e5ab26615a68a4b2dd2be4870e645832195c0fcd2d1b67",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+    "tools/serve_recovery/cold_host.py": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1",
+    "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+    "tools/serve_recovery/host_entry.py": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+    "tools/serve_recovery/host_handoff.py": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
+    "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+    "tools/serve_recovery/host_systemd.py": "a96063e872082648838bb08d47340dfcee18828371d61e65354314e789755e38",
+    "tools/serve_recovery/outer_daemon.py": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3",
+    "tools/serve_recovery/outer_manager.py": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
+    "tools/serve_recovery/outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+    "tools/serve_recovery/resource_install.py": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_recovery/resource_launch.py": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf",
+    "tools/serve_recovery/test_host_ensure.py": "a64b4221641a1f052ac1b7ffcb4fa80d7ed84e11b42c5d8e7693e974a7a5abad",
+    "tools/serve_recovery/test_host_install.py": "b4b1b0c451f3a36a533ae9faab70e328ddea5395e2ec23bcef675b7b13ae1fdf",
+    "tools/serve_recovery/test_host_systemd_live.py": "fe3b1d4902fd7ad068abf5c61dbfdb7ff95e55874eccd8efd329d26040563949",
+    "tools/serve_recovery/test_host_trigger_admission.py": "d26dc061ed5ad0121722718f04afed23f1678610ccdd410a4e1e35196d433abf",
+    "tools/serve_recovery/test_native_bundle.py": "7aaf9914cf244dd35e46ed5a4fbcab75c0f32e25097a601e027210921c07b0d6",
+    "tools/serve_recovery/test_outer_runtime.py": "47b930907906f0ae2a21c17e0fbc2f8919d1ca496a88cedd82ab16c7c7890fd6",
+    "tools/serve_recovery/test_resource_install.py": "c7de18552baa46cd989bb24ccf0f48318d7fa5cea3506cd6b15ca487a9ca8614",
+    "tools/serve_recovery/test_resource_launch.py": "5b55a23213df6cc62fb6c73c13a90526de7d32456488b48d1b4df28c86985b22",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-host-trigger-admission-20261213/verify.py": "8e39bdb0b9d8d21c5e2aee6eb9a77a6fad7bacd5e4c7bd2ebeed5c8ccdb957d8",
+    "docs/evidence/serve-host-trigger-admission-20261213/host-runs.tar.gz": "2eb45fae40813945e82a1be50bdae6bc8d1a60fce68ff4bfdfe49c58565559de",
+    "docs/evidence/serve-host-trigger-admission-20261213/device.json": "8951dab5ce91c47312c73cfb04588e47db152dc4f012e70bc6922f59bb25bb91",
+    "docs/evidence/serve-host-trigger-admission-20261213/release-inputs.json": "52b9df4135837df13b101b7c9c71f05a9206798e7065f89fdfd252604d9fe1c8",
+    "docs/evidence/serve-host-trigger-admission-20261213/test_host_install.log": "8ba74651e600668e1bdd756517021c25d2237a6ba77874e660f1d27bb21bfc93",
+    "docs/evidence/serve-host-trigger-admission-20261213/test_host_systemd_live.log": "a2cb9d64d5378974a889ca8d251e8ab8d494f032723916aea1875e650e543693",
+    "docs/evidence/serve-host-trigger-admission-20261213/test_host_trigger_admission.log": "f4b9aa514f18a9fd58c019902d08fce5e10845ea99ea548d753043053ae91624"
+  }
+}
