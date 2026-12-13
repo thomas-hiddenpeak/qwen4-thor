@@ -30263,19 +30263,51 @@
     },
     "conditional_deployment_blockers": [
       {
+        "condition": "A prebuilt Chat or Batch deployment requires an explicit cache breakpoint on transcribed input_audio.",
+        "source_qualified": "evidence/serve-chat-audio-cache-20261214/change-validation.json",
+        "remaining": "Use the verified native source or include it when a prebuilt deployment needs the feature.",
+        "observed_on_revision": 780,
+        "observed_packages": {
+          "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+          "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-queue-conditions-20261214/readback.json"
+      },
+      {
+        "condition": "An application must use only the bundled Chat clients and needs nullable assistant tool calls to produce valid request history.",
+        "source_qualified": "evidence/serve-chat-audio-cache-20261214/change-validation.json",
+        "remaining": "Use the source clients immediately, or include the readers in a grouped package when deployment requires bundled copies.",
+        "observed_on_revision": 780,
+        "observed_packages": {
+          "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+          "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-queue-conditions-20261214/readback.json"
+      }
+    ],
+    "resolved_rev776_conditional_deployment_blockers": [
+      {
         "condition": "A prebuilt deployment needs a long foreground tool stream over a short read timeout.",
         "source_qualified": "evidence/serve-response-idle-20261213/change-validation.json",
-        "remaining": "Include this source fix at the next integrated release; the installed rev776 showed no keepalives in the recorded 139-second flow."
+        "remaining": "Include this source fix at the next integrated release; the installed rev776 showed no keepalives in the recorded 139-second flow.",
+        "resolved_by": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "current_package_readback": "evidence/serve-queue-conditions-20261214/readback.json"
       },
       {
         "condition": "An older Python or TypeScript application requires strict namespaced program definitions and typed child ownership from the prebuilt bundle.",
         "source_qualified": "evidence/serve-program-tool-contract-20261213/change-validation.json",
-        "remaining": "Use the verified source readers now or take the next integrated package; both rev776 roles retain the earlier files."
+        "remaining": "Use the verified source readers now or take the next integrated package; both rev776 roles retain the earlier files.",
+        "resolved_by": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "current_package_readback": "evidence/serve-queue-conditions-20261214/readback.json"
       },
       {
         "condition": "An operator maintaining the optional systemd timer with the rev776 packaged manager must remove a missing fragment or resume removal after unit withdrawal.",
         "source_qualified": "evidence/serve-host-trigger-removal-20261213/change-validation.json",
-        "remaining": "Use the validated source management entry or the next integrated package. The native service can remain in operation."
+        "remaining": "Use the validated source management entry or the next integrated package. The native service can remain in operation.",
+        "resolved_by": "evidence/serve-tools-stream-release-20261213/issued.json",
+        "current_package_readback": "evidence/serve-queue-conditions-20261214/readback.json"
       }
     ],
     "programmatic_code_interpreter": {
