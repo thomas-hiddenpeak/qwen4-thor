@@ -12,6 +12,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| Responses 客户端核对工具选择与声明 | L1 已通过 | 向新版读取器传入原请求。与事件读取共用已有的随包发行条件。[请求对照](evidence/serve-response-tool-policy-20261214/README.md) |
 | Responses 函数结果省略 ID、历史与错误下标 | 关联、读回和任务升级 L2，SDK 与下标 L1 已通过 | rev780 传原 ID 即可。必须接收无 ID 回填的预构建服务并入下次 L3。[唯一关联、拒绝与恢复](evidence/serve-response-result-binding-20261214/README.md) |
 | Responses 函数和自定义调用的参数与身份 | L1 已通过 | 传入原请求启用。只允许随包客户端时，与语音和审核共用下一次 L3。[九份工具记录与断流恢复](evidence/serve-response-call-identity-20261214/README.md) |
 | Responses 语音终态与分片恢复 | L1 源码与声明已通过 | 可直接采用源码读取器。随包限定的部署与审核读取器共用下一次 L3。[录音、异常样本与 24 个中断位置](evidence/serve-response-audio-reader-20261214/README.md) |

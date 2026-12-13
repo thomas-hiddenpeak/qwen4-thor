@@ -45,6 +45,44 @@ test('JSON and lookup reject duplicate tool call IDs', async () => {
     ResponseStreamProtocolError);
 });
 
+test('a caller mutating its selector cannot change the policy of an active stream', async () => {
+  const { request, response, events } = callFixture();
+  const selector = { type: 'function', name: 'other' };
+  request.tools.push({ ...selector });
+  request.tool_choice = { type: 'allowed_tools', mode: 'auto', tools: [selector] };
+  async function* stream() {
+    selector.name = 'lookup';
+    yield* events;
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(stream(), { request, cursor }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('completed calls need a matching declaration and direct selector', () => {
+  const { request, response } = callFixture();
+  for (const overrides of [{ tool_choice: 'none' }, { tools: [] },
+    { tools: [{ type: 'custom', name: 'lookup' }] },
+    { tool_choice: { type: 'function', name: 'other' } },
+    { tools: [{ type: 'function', name: 'lookup', allowed_callers: ['programmatic'] }] }]) {
+    assert.throws(() => readResponseResource(response, { request: { ...request, ...overrides } }),
+      ResponseStreamProtocolError);
+  }
+  assert.equal(readResponseResource(response, { request }), response);
+  assert.equal(readResponseResource(response), response);
+});
+
+test('dynamic history can supply tools but cannot override none', async () => {
+  const { response, events } = callFixture();
+  const request = { previous_response_id: 'resp_old', tools: [] };
+  assert.equal(readResponseResource(response, { request }), response);
+  request.tool_choice = 'none';
+  await assert.rejects(readResponseTerminal(events.slice(0, 2), { request, retrieveStored: () => response }),
+    ResponseStreamProtocolError);
+});
+
 test('truncated arguments remain available for diagnostics', async () => {
   const { request, call, response, events } = callFixture();
   Object.assign(call, { arguments: '{', status: 'incomplete' });
