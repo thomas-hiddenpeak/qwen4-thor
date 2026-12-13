@@ -218,7 +218,7 @@ Q4T_TEST(chat_audio_complete_projection_preserves_neighbors_and_silence) {
   auto request = Request(
       Array({Text("left"), Audio(), Text("middle"), Audio(), Text("right")}));
   Set(&Parts(request).array[1], "prompt_cache_breakpoint",
-      Object({{"type", String("ephemeral")}}));
+      Object({{"mode", String("explicit")}}));
   const auto original = OutputJson(request);
   ChatAudioInputs owner;
   Q4T_CHECK(owner.Prepare(request, Access()).ok());
@@ -236,7 +236,7 @@ Q4T_TEST(chat_audio_complete_projection_preserves_neighbors_and_silence) {
             "messages[0].content[1]");
   parts[1] = Parts(output).array[1];
   Set(&parts[1], "prompt_cache_breakpoint",
-      Object({{"type", String("ephemeral")}}));
+      Object({{"mode", String("explicit")}}));
   Q4T_CHECK(
       TranscriptPart(Parts(output).array[3]).GetString("transcript").empty());
   Q4T_CHECK(TranscriptPart(Parts(output).array[3]).GetString("source") ==
@@ -377,6 +377,61 @@ Q4T_TEST(chat_audio_plan_requires_real_backend_and_explicit_preparation) {
   config.preparing_audio_inputs = false;
   Q4T_CHECK(!PlanChatRequest(request, config, &plan, &error));
   Q4T_CHECK(error.param == "messages[0].content[0]");
+  return true;
+}
+
+Q4T_TEST(chat_audio_cache_boundary_survives_budget_and_transcription) {
+  auto request = Request(Array({Text("before"), Audio(), Text("after")}));
+  ChatPlanConfig config;
+  config.native_asr_enabled = true;
+  config.prefix_cache = true;
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  for (int ttl : {0, 1800, 43200}) {
+    auto marker = Object({{"mode", String("explicit")}});
+    if (ttl) Set(&marker, "ttl", String(ttl == 1800 ? "30m" : "12h"));
+    Set(&Parts(request).array[1], "prompt_cache_breakpoint", marker);
+    config.preparing_audio_inputs = true;
+    Q4T_CHECK(PlanChatRequest(request, config, &plan, &error));
+    const auto has_boundary = [&] {
+      return plan.cache_boundaries.size() == 1 &&
+             plan.cache_boundaries[0].message_index == 0 &&
+             plan.cache_boundaries[0].part_index == 1 &&
+             plan.cache_boundaries[0].ttl_seconds == ttl;
+    };
+    Q4T_CHECK(has_boundary());
+    ChatAudioInputs inputs;
+    Q4T_CHECK(inputs.Prepare(request, Access()).ok());
+    ChatAudioBudget budget;
+    Q4T_CHECK(PlanChatAudioBudget(request, config, inputs, &budget).ok());
+    Q4T_CHECK(inputs.Complete(0, "交易").ok());
+    Json rendered;
+    Q4T_CHECK(inputs.Render(request, Access(), &rendered).ok());
+    config.preparing_audio_inputs = false;
+    Q4T_CHECK(PlanChatRequest(rendered, config, &plan, &error));
+    Q4T_CHECK(has_boundary());
+  }
+  return true;
+}
+
+Q4T_TEST(chat_audio_cache_breakpoint_errors_identify_the_original_field) {
+  auto request = Request(Array({Text("before"), Audio()}));
+  ChatPlanConfig config;
+  config.native_asr_enabled = true;
+  config.preparing_audio_inputs = true;
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  const std::string path = "messages[0].content[1].prompt_cache_breakpoint";
+  auto check = [&](Json marker, std::string_view suffix) {
+    Set(&Parts(request).array[1], "prompt_cache_breakpoint", std::move(marker));
+    return !PlanChatRequest(request, config, &plan, &error) &&
+           error.http_status == 400 &&
+           error.param == path + std::string(suffix);
+  };
+  Q4T_CHECK(check(Json(), ""));
+  Q4T_CHECK(check(Object({{"mode", String("implicit")}}), ".mode"));
+  Q4T_CHECK(check(Object({{"mode", String("explicit")}, {"ttl", String("1h")}}),
+                  ".ttl"));
   return true;
 }
 

@@ -1,0 +1,26 @@
+{
+  "revision": 780,
+  "registered_engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+  "archive_sha256": "fdc9fa479df49f0d4d80a1e73cf386cc24389962c6e9fa1ee9526c3e6f6043c9",
+  "protocol": "00e9dd5121a1c72a825c84d779faf58ac99c21ec5593b46065e3952404d4606f",
+  "prior_protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+  "native_inputs": 1152,
+  "changed_inputs": {
+    "src/server/prompt_cache_policy.cpp": [
+      "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+      "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9"
+    ]
+  },
+  "recompiled": [
+    "prompt_cache_policy.cpp.o",
+    "responses_mcp_state.cpp.o",
+    "responses_program.cpp.o",
+    "chat_plan.cpp.o",
+    "responses_crypto.cpp.o",
+    "chat_capabilities.cpp.o",
+    "responses_compaction.cpp.o"
+  ],
+  "candidate": "2194b097d8583863acc5388ce9b159f885412f428ed7d2cef3367501c6fe744f",
+  "candidate_tests": "a97b0336d4203aa0c534b1bbb191cc29c4521d75bdde50545f69c2c6c7aed5cc",
+  "tests": 20
+}

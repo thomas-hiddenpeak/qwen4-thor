@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "revision": 780,
+  "starts": 1,
+  "candidate": "2194b097d8583863acc5388ce9b159f885412f428ed7d2cef3367501c6fe744f",
+  "protocol": "00e9dd5121a1c72a825c84d779faf58ac99c21ec5593b46065e3952404d4606f",
+  "audio_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+  "cases": {
+    "tool": {
+      "id": "chatcmpl-auto-f3135fe59729c808125058ee07b67c78",
+      "finish": "tool_calls",
+      "usage": {
+        "prompt_tokens": 2589,
+        "completion_tokens": 29,
+        "total_tokens": 2618,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_chatcmpl-auto-f3135fe59729c808125058ee07b67c78_0",
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    "tool-answer": {
+      "id": "chatcmpl-auto-c850d600995cd1ee104a125c9657d3f0",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2385,
+        "completion_tokens": 15,
+        "total_tokens": 2400,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": "780"
+      }
+    }
+  },
+  "pid": 660847,
+  "model_exit": 0,
+  "posted": 2,
+  "registered_ledger_unchanged": true
+}

@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "revision": 780,
+  "starts": 1,
+  "candidate": "2194b097d8583863acc5388ce9b159f885412f428ed7d2cef3367501c6fe744f",
+  "protocol": "00e9dd5121a1c72a825c84d779faf58ac99c21ec5593b46065e3952404d4606f",
+  "audio_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+  "cases": {
+    "write": {
+      "id": "chatcmpl-auto-981476e610db0ae0ece191e0fcaea059",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2347,
+        "completion_tokens": 13,
+        "total_tokens": 2360,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": "交易"
+      }
+    },
+    "read": {
+      "id": "chatcmpl-auto-dfa92eefeef91100bffaefd8624ae597",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2353,
+        "completion_tokens": 13,
+        "total_tokens": 2366,
+        "prompt_tokens_details": {
+          "cached_tokens": 2250,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": "交易"
+      }
+    },
+    "no-marker": {
+      "id": "chatcmpl-auto-9e1ab8fbe6adef8fb25458d6681a94f1",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2347,
+        "completion_tokens": 13,
+        "total_tokens": 2360,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": "交易"
+      }
+    },
+    "tool": {
+      "id": "chatcmpl-auto-18e1e10c27728e8e41d224a0287f0f1f",
+      "finish": "tool_calls",
+      "usage": {
+        "prompt_tokens": 2589,
+        "completion_tokens": 29,
+        "total_tokens": 2618,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_chatcmpl-auto-18e1e10c27728e8e41d224a0287f0f1f_0",
+            "type": "function",
+            "function": {
+              "name": "read_release",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    "tool-answer": {
+      "id": "chatcmpl-auto-5f00ea6f8210fab585bda9529d4f7f1c",
+      "finish": "stop",
+      "usage": {
+        "prompt_tokens": 2385,
+        "completion_tokens": 15,
+        "total_tokens": 2400,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "message": {
+        "role": "assistant",
+        "content": "780"
+      }
+    }
+  },
+  "pid": 659297,
+  "writes": [
+    [
+      "2250",
+      "43200",
+      "1",
+      "185053184"
+    ]
+  ],
+  "reads": [
+    [
+      "2250",
+      "none",
+      "shared",
+      "mtp"
+    ]
+  ],
+  "model_exit": 0,
+  "posted": 7,
+  "registered_ledger_unchanged": true
+}

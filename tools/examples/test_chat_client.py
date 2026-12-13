@@ -81,6 +81,32 @@ class Response(io.BytesIO):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_nullable_response_calls_project_to_request_history(self):
+        for extra in ({"content": "交易"}, {"refusal": "denied"},
+                      {"audio": dict(id="audio_one", expires_at=42,
+                                     transcript="交易", data="AQ==")}):
+            msg = dict({"role": "assistant", "content": None}, **extra)
+            reply = completion(dict(msg, tool_calls=None), "stop")
+            projected = client.append_final([], reply)[0]
+            self.assertEqual(reply.message, dict(msg, tool_calls=None))
+            if "audio" in msg:
+                msg["audio"] = {"id": "audio_one"}
+            self.assertEqual(projected, msg)
+        legacy = dict(role="assistant", content=None,
+                      function_call=dict(name="read", arguments="{}"))
+        turn = completion(dict(legacy, tool_calls=None), "function_call")
+        self.assertEqual(client.append_tool_results([], turn, {"read": "ok"}),
+                         [legacy, dict(role="function", name="read", content="ok")])
+        saved = [dict(legacy, tool_calls=None), dict(role="function", name="read", content="ok")]
+        self.assertEqual(client.make_request(saved, [])["messages"], [legacy, saved[1]])
+        self.assertIn("tool_calls", saved[0])
+        for value, finish in ((None, "tool_calls"), (False, "stop"), ("", "stop"),
+                              ({}, "stop")):
+            with self.assertRaises(client.ProtocolError):
+                completion(dict(role="assistant", content="x", tool_calls=value), finish)
+        with self.assertRaises(client.ProtocolError):
+            client.read_sse(io.BytesIO(stream([{"tool_calls": None}], finish="stop")))
+
     def test_audio_json_stream_and_followup_history(self):
         audio = dict(id="audio_turn-1", expires_at=42, transcript="早安", data="AAEC/w==")
         for content in (None, audio["transcript"]):

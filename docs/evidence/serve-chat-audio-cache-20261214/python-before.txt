@@ -1,0 +1,30 @@
+E
+======================================================================
+ERROR: test_nullable_response_calls_project_to_request_history (test_chat_client.ClientContracts.test_nullable_response_calls_project_to_request_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/test_chat_client.py", line 89, in test_nullable_response_calls_project_to_request_history
+    reply = completion(dict(msg, tool_calls=None), "stop")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/test_chat_client.py", line 58, in completion
+    return client.read_json(io.BytesIO(json.dumps(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/chat_client.py", line 957, in read_json
+    return _choices_completion(event["id"], event["model"], event["choices"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/chat_client.py", line 527, in _choices_completion
+    item = _completion(identifier, model, choice.get("message"),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/chat_client.py", line 475, in _completion
+    message = _message(message, check_arguments=_argument_text if raw_arguments else _arguments)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/chat_client.py", line 345, in _message
+    require(isinstance(calls, list) and len(calls) <= MAX_TOOL_CALLS,
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/examples/chat_client.py", line 61, in require
+    raise ProtocolError(message)
+chat_client.ProtocolError: invalid tool call list
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

@@ -30646,6 +30646,20 @@
         "Qwen4-35B-A3B adaptation"
       ],
       "verified_independent": {
+        "chat_audio_breakpoint_and_real_tool_history": {
+          "level": 2,
+          "evidence": "evidence/serve-chat-audio-cache-20261214/README.md",
+          "source_qualified_against_revision": 780,
+          "installed": false
+        },
+        "nullable_chat_result_tool_calls": {
+          "level": 1,
+          "evidence": "evidence/serve-chat-audio-cache-20261214/README.md"
+        },
+        "pr529_task_upgrade": {
+          "level": 2,
+          "evidence": "evidence/serve-chat-audio-cache-20261214/README.md"
+        },
         "response_audio_shell_events": {
           "level": 1,
           "evidence": "evidence/serve-audio-shell-event-matrix-20261213/README.md"
