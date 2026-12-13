@@ -4,10 +4,20 @@
 
 namespace q4t::server {
 
+bool ChatServer::GpuHealthy() const noexcept {
+  if (!gpu_healthy_.load()) return false;
+  if (owned_mps_server_.Get() < 0) return true;
+  bool exited = false;
+  // Only a terminal event on the bound server proves the GPU context lost.
+  // Sampling errors and loss of the administrative controller do not.
+  return !service::ProcessExited(owned_mps_server_.Get(), &exited).ok() ||
+         !exited;
+}
+
 ServiceHealth ChatServer::ObserveHealth(MemoryState memory) const noexcept {
   ServiceHealth health;
   health.live = !serving_failed_.load();
-  health.gpu_healthy = gpu_healthy_.load();
+  health.gpu_healthy = GpuHealthy();
   health.draining = stop_requested_.load();
   health.model_ready = model_ready_.load();
   health.memory = memory;

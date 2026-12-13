@@ -107,9 +107,8 @@ def expected_configuration(profile=None):
             p['memory_recovery_margin_mib'] if p['min_available_memory_mib'] else 0))
     if 'allow_media' in p:
         result['media_enabled'] = p['allow_media']
-    if 'cuda_async_pool_limit_mib' in p:
-        result['cuda_async_pool_limit_mib'] = p['cuda_async_pool_limit_mib']
-    for key in ('owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'):
+    for key in ('cuda_allocation_limit_mib', 'cuda_async_pool_limit_mib',
+                'owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'):
         if key in p:
             result[key] = p[key]
     if p.get('require_cuda_mps'):
@@ -151,6 +150,8 @@ def classify(probe, protocol, binary, client_policy=None, operations_port=0,
             raise BindingMismatch('gateway_capacity_mismatch',
                                   'effective capacity differs') from error
     else:
+        binding_require(probe['configuration'].get('cuda_allocation_limit_mib', 'auto') == 'auto',
+                        'gateway_capacity_mismatch', 'unexpected CUDA allocation quota')
         if 'cuda_async_pool_limit_mib' in probe['configuration']:
             binding_require(pkg.same_json(probe['configuration']['cuda_async_pool_limit_mib'], 0),
                             'gateway_capacity_mismatch', 'unexpected CUDA pool maximum')

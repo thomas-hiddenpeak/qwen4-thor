@@ -18,7 +18,7 @@ constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 
 std::string ChatServer::NativeSpeakerHealthJson() const {
   auto result =
-      SpeakerHealthJson(speaker_health_.Snapshot(), gpu_healthy_.load());
+      SpeakerHealthJson(speaker_health_.Snapshot(), GpuHealthy());
   result.pop_back();
   result += R"(,"asset_cleanup_pending":)";
   result += detail::IsolatedCleanupPending(IsolatedWorkerDomain::kModelAssets)

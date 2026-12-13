@@ -15689,7 +15689,8 @@
         "evidence/serve-owned-mps-20261213/README.md",
         "evidence/serve-mps-aggregate-20261213/README.md",
         "evidence/serve-mps-backing-20261213/README.md",
-        "evidence/serve-mps-driver-budget-20261213/README.md"
+        "evidence/serve-mps-driver-budget-20261213/README.md",
+        "evidence/serve-mps-server-custody-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -15721,7 +15722,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify service-owned MPS start, unexpected exit, cleanup and explicit stop with the selected recovery policy and a real model when this deployment is selected",
+        "Ship the source-qualified owned MPS recovery and managed allocation profile when a prebuilt deployment needs them at the next consolidated release",
         "Unified physical DRAM/GPU hard boundary: bound client count, host/driver budgets, imported and unaccounted memory plus actual pressure under one aggregate service budget",
         "Cold and pressure composition beyond delivered normal-NVML resource subset"
       ],
@@ -16130,6 +16131,23 @@
           "LAZY"
         ],
         "driver_module_over_limit_returned_oom": true
+      },
+      "private_server_health_20261213": {
+        "evidence": "evidence/serve-mps-server-custody-20261213/change-validation.json",
+        "source_qualified": true,
+        "issued": false,
+        "registered_revision": 774,
+        "managed_linked_allocation_limit": true,
+        "non_mps_low_limit_preallocation_rejection": true,
+        "original_server_pidfd": true,
+        "admin_stall_business": true,
+        "server_exit_readiness_http": 503,
+        "server_exit_chat_error": "gpu_unhealthy",
+        "native_guardian_recovery_seconds": 62.117335389368236,
+        "model_replacements": 1,
+        "guardian_controller_gateway_reused": true,
+        "idle_server_nvml_process_bytes": 47984640,
+        "whole_service_hard_cap": false
       }
     },
     {
@@ -22572,7 +22590,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "普通部署使用 rev774，已验源码按预构建需要合批。R08 已验私有服务器主机内存、同进程多 CUDA 上下文和超额启动计划早期拒绝，下一项核对客户额度之外的设备分配与域外驱动开销。私有账号、媒体后端、维护窗口、试听及用户长稳分别推进。35B-A3B 暂缓。",
+  "next": "普通部署使用 rev774；需要预构建受管 CUDA 额度或私有 MPS 上下文恢复时合批 L3。R08 整服务物理上限需能约束服务器额外分配的设备接口；届时验证域内拒绝、域外正常和 UVM/共享路径。R07、宿主接管、私有账号、媒体后端、试听及长稳按各自前提推进，35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",

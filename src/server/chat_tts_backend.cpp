@@ -32,7 +32,7 @@ std::string ChatServer::NativeTtsHealthJson(audio::TtsVariant variant) const {
   const auto* model = design ? kNativeTtsDesignModel
                       : base ? kNativeTtsBaseModel
                              : kNativeTtsModel;
-  auto result = SpeechHealthJson(health.Snapshot(), gpu_healthy_.load(), model,
+  auto result = SpeechHealthJson(health.Snapshot(), GpuHealthy(), model,
                                  TtsFailureCode);
   result.pop_back();
   result += R"(,"asset_cleanup_pending":)";

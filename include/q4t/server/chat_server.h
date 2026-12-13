@@ -76,6 +76,7 @@
 #include "q4t/server/abort_reason.h"
 #include "q4t/server/memory_admission.h"
 #include "q4t/server/service_health.h"
+#include "q4t/service/guardian_process.h"
 #include "q4t/server/startup_admission.h"
 #include "q4t/server/structured_admission.h"
 #include "q4t/server/device_memory.h"
@@ -752,6 +753,8 @@ class ChatServer {
   // forward), so once one is observed the server reports unhealthy (healthz
   // 503) and refuses new requests (503) instead of silently failing them all.
   std::atomic<bool> gpu_healthy_{true};
+  service::OwnedFd owned_mps_server_;
+  bool GpuHealthy() const noexcept;
   std::atomic<bool> serving_failed_{false};
   std::atomic<bool> model_ready_{false};
   ServiceHealth ObserveHealth(MemoryState memory = MemoryState::kDisabled)

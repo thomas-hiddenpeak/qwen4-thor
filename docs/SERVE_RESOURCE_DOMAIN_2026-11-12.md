@@ -1,5 +1,11 @@
 # R08 / R09：原生资源域与新监护者核验
 
+## 私有计算服务器退出与受管分配额度
+
+`--capacity-config` 的 v1、v2 配置可选择 `cuda_allocation_limit_mib`。正整数以 MiB 计，0 显式关闭项目的链接分配账本，`"auto"` 按模型内存比例和 MemTotal 解析。省略时沿用引擎默认值。固定额度在配置、主／轻恢复身份、封包和运行读回中核验；默认模式的实际字节数在 `/v1/config` 的 `cuda_allocation_quota.effective_limit_bytes`。选择该字段须由已验引擎声明相应能力。直接模式可独立使用该额度，私有 MPS 可同时约束驱动客户端。
+
+选择私有 MPS 时，启动器在核对服务器父进程、执行文件、唯一模型 PID 和额度时取得 pidfd，通过本机启动套接字交给模型。模型在健康与准入处查询该句柄。服务器退出后 `/livez` 返回 200，`/readyz`、`/healthz` 及新 Chat 返回 503，错误码为 `gpu_unhealthy`。暂停管理接口时计算仍可用。新原生引擎选择私有 MPS 时需要能交接该句柄的随包启动器。原生 Guardian 根据已有的 CUDA 上下文恢复策略核对清理、租约、设备算子和重试预算。 [Thor 回执](evidence/serve-mps-server-custody-20261213/README.md)
+
 ## MPS 服务器主机内存与进程级客户额度
 
 测试将私有控制器和服务器放在同一 Linux 叶子，把实际 CUDA 客户端及观察进程放在另一个叶子。空闲服务器所在叶子的 memory.current 约 29 MiB，其中包含匿名页和共享内存。32 MiB 的叶子可以单独启动它；预置 20 MiB 已触页匿名数据后再启动服务器，内核记录域内 OOM，域外叶子 OOM 计数为零。客户端在同一 PID 内创建第二上下文，驱动的客户端清单仍只有该 PID。两个上下文共用原额度，第二方越额被拒后，第一方释放即可在第二方成功分配。初始客户端额度、Linux 的主机收费及 q4t 的请求字节各自强制，独立驱动设备开销仍须覆盖。 [驱动与业务回执](evidence/serve-mps-driver-budget-20261213/README.md)

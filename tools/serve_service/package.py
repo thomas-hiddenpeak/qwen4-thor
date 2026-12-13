@@ -1721,6 +1721,19 @@ def check_tts_declaration(metadata, selected, base=None, asr=None, design=None):
                 'accepted engine does not declare isolated native voice condition')
 
 
+def supports_allocation_quota(capabilities):
+    quota = capabilities.get('cuda_allocation_quota')
+    return (type(quota) is dict and quota.get('profile') == 'q4t-linked-cuda-quota-v1' and
+            quota.get('scope') == 'process_requested_cuda_bytes' and
+            quota.get('configure_once') is True and quota.get('physical_ram_limit') is False and
+            quota.get('external_library_calls_covered') is False and
+            quota.get('no_budget_bypasses_quota') is False and
+            type(quota.get('allocation_apis')) is list and
+            all(api in quota['allocation_apis'] for api in
+                ('cudaMalloc', 'cudaMallocManaged', 'cudaHostAlloc', 'cudaMallocHost', 'cudaMallocAsync')) and
+            quota.get('capacity_error_code') == 'cuda_allocation_quota_exhausted')
+
+
 def supports_async_pool(capabilities):
     pool = capabilities.get('cuda_async_pool')
     return (type(pool) is dict and pool.get('profile') == 'q4t-linked-cuda-async-pool-v1' and
@@ -1731,6 +1744,26 @@ def supports_async_pool(capabilities):
 
 
 def check_cuda_declarations(declarations, profile):
+    if 'cuda_allocation_limit_mib' in profile:
+        from tools.serve_ops import contracts
+        require(declarations is not None and
+                supports_allocation_quota(read(declarations/'capabilities.json')),
+                'accepted engine does not declare the linked CUDA allocation quota')
+        contracts.cuda_allocation_limit(read(declarations/'configuration.json').get('cuda_allocation_quota'))
+        schema = read(declarations/'schemas/config.json').get('properties', {}).get('cuda_allocation_quota', {})
+        require(type(schema) is dict and type(schema.get('properties')) is dict and
+                type(schema.get('required')) is list, 'accepted schema omits the CUDA allocation quota')
+        props = schema['properties']
+        selection = props.get('requested_mib', {})
+        choices = selection.get('oneOf') if type(selection) is dict else None
+        require(props.get('profile', {}).get('const') == 'q4t-linked-cuda-quota-v1' and
+                props.get('scope', {}).get('const') == 'process_requested_cuda_bytes' and
+                props.get('physical_ram_limit', {}).get('const') is False and
+                type(choices) is list and {'const': 'auto'} in choices and
+                any(same_json(item, dict(type='integer', minimum=0, maximum=1048576)) for item in choices) and
+                {'profile', 'enabled', 'scope', 'requested_mib', 'effective_limit_bytes', 'resolution',
+                 'source', 'physical_ram_limit', 'external_library_calls_covered', 'no_budget_bypasses_quota'}
+                <= set(schema.get('required', [])), 'accepted schema omits the CUDA allocation quota')
     if (profile.get('require_cuda_mps') or 'owned_cuda_mps_limit_mib' in profile or
             'owned_cuda_mps_next_client_limit_mib' in profile):
         missing = 'accepted engine configuration must show the required CUDA MPS connection'
