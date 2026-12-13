@@ -35,6 +35,38 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('saved assistant audio is projected on every followup path', () => {
+  const audio = { id: 'audio_voice', expires_at: 42, transcript: '你好', data: 'AQ==' };
+  const user = { role: 'user', content: [{ type: 'input_audio', input_audio: { format: 'wav', data: 'Ag==' } }] };
+  const saved = [user, { role: 'assistant', content: null, audio, tool_calls: null },
+    { role: 'assistant', content: 'ok', audio: null }];
+  const original = structuredClone(saved);
+  const expected = [user, { role: 'assistant', content: null, audio: { id: audio.id } }, saved[2]];
+  const projected = makeRequest(saved).messages;
+  assert.deepEqual(projected, expected);
+  assert.deepEqual(makeRequest(projected).messages, expected);
+  const schema = withJsonSchema({ messages: saved }, { type: 'object' });
+  assert.deepEqual(schema.messages.slice(1), expected.slice(1));
+  const turn = { message: { role: 'assistant', content: null, tool_calls: [
+    { id: 'call-0', type: 'function', function: { name: 'lookup', arguments: '{}' } }] }, finish_reason: 'tool_calls' };
+  for (const append of [appendToolResults, appendToolErrors]) {
+    const result = append(saved, turn, { 'call-0': 'finished' });
+    assert.deepEqual(result.slice(0, saved.length), expected);
+    assert.equal(result.at(-1).tool_call_id, 'call-0');
+  }
+  const final = { message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' };
+  assert.deepEqual(appendFinal(saved, final).slice(0, -1), expected);
+  projected[1].audio.id = 'audio_changed';
+  assert.deepEqual(saved, original);
+});
+
+test('saved audio cannot hide invalid fields behind a valid id', () => {
+  const good = { id: 'audio_ok', expires_at: 42, transcript: 'hi', data: 'AQ==' };
+  for (const audio of [{}, false, { id: 'bad' }, { id: 'audio_ok', data: 'AQ==' }, { ...good, extra: null },
+    { ...good, data: '!' }, { ...good, expires_at: 0 }, { ...good, transcript: false }, { ...good, id: 'audio_' }])
+    assert.throws(() => makeRequest([{ role: 'assistant', content: null, audio }]), ProtocolError);
+});
+
 test('nullable response tool calls project to request history', () => {
   const parse = (msg, finish) => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, finish)))).result;
   for (const extra of [{ content: '交易' }, { refusal: 'denied' },

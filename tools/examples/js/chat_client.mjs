@@ -624,15 +624,29 @@ function invocationCalls(msg) {
     [{ id: msg.function_call.name, type: 'function', function: msg.function_call }];
 }
 
-function omitNullHistoryCalls(msg) {
-  if (msg?.role === 'assistant' && msg.tool_calls === null) delete msg.tool_calls;
+function assistantReference(msg) {
+  if (msg.tool_calls === null) delete msg.tool_calls;
+  if (msg.audio != null) msg.audio = { id: msg.audio.id };
+  return msg;
+}
+
+// Operate on a private copy. Validate saved replies before dropping their data.
+function projectSavedHistory(history) {
+  for (const msg of history) {
+    if (msg?.role !== 'assistant') continue;
+    const { audio } = msg;
+    if (audio != null) {
+      if (object(audio) && Object.keys(audio).length === 1 && Object.hasOwn(audio, 'id'))
+        audioIdentity('id', audio.id);
+      else audioMessage(audio);
+    }
+    assistantReference(msg);
+  }
+  return history;
 }
 
 function historyMessage(value, checkArguments = argumentsObject) {
-  const msg = message(value, checkArguments);
-  omitNullHistoryCalls(msg);
-  if (msg.audio != null) msg.audio = { id: msg.audio.id };
-  return msg;
+  return assistantReference(message(value, checkArguments));
 }
 
 function toolTurnMessage(result, checkArguments) {
@@ -674,7 +688,7 @@ function appendToolMessages(history, result, results, checkArguments) {
   const msg = toolTurnMessage(result, checkArguments), calls = invocationCalls(msg);
   requireValue(object(results) && calls.length === Object.keys(results).length &&
     calls.every(c => Object.hasOwn(results, c.id)), 'provide exactly one result per tool ID');
-  return [...clone(history), msg, ...calls.map(c => ({
+  return [...projectSavedHistory(clone(history)), msg, ...calls.map(c => ({
     ...(msg.function_call != null ? { role: 'function', name: c.id } :
       { role: 'tool', tool_call_id: c.id }),
     content: toolResultContent(results[c.id], msg.function_call != null) }))];
@@ -683,7 +697,7 @@ function appendToolMessages(history, result, results, checkArguments) {
 export function appendFinal(history, result) {
   requireValue(result.finish_reason === 'stop' && !result.message.tool_calls?.length &&
     !result.message.function_call, 'not a final response');
-  return [...clone(history), historyMessage(result.message)];
+  return [...projectSavedHistory(clone(history)), historyMessage(result.message)];
 }
 
 export const SCHEMA_INSTRUCTION = 'Return exactly one JSON object matching the following JSON Schema. ' +
@@ -709,7 +723,8 @@ export function withJsonSchema(body, schema, { name = 'answer' } = {}) {
   requireValue(Array.isArray(body.messages) && body.messages.length && body.messages.every(object) &&
     body.messages.some(m => ['system', 'developer', 'user', 'assistant'].includes(m.role)),
   'schema requires a valid message history');
-  const result = clone(body), user = result.messages.findLast(m => m.role === 'user');
+  const result = clone(body);
+  const user = projectSavedHistory(result.messages).findLast(m => m.role === 'user');
   const instruction = SCHEMA_INSTRUCTION + encoded;
   if (!user) result.messages.unshift({ role: 'system', content: instruction });
   else if (typeof user.content === 'string') user.content += '\n\n' + instruction;
@@ -729,7 +744,7 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
     stream: true, stream_options: { include_usage: true }, enable_thinking: false,
     max_completion_tokens: 256, request_timeout_ms: 120000,
     request_id: 'js-' + randomBytes(16).toString('hex'), cancel_token: randomBytes(32).toString('hex'), ...clone(options) };
-  if (Array.isArray(request.messages)) request.messages.forEach(omitNullHistoryCalls);
+  if (Array.isArray(request.messages)) projectSavedHistory(request.messages);
   if (Object.hasOwn(options, 'max_tokens')) delete request.max_completion_tokens;
   const budget = request.max_tokens ?? request.max_completion_tokens;
   requireValue(Number.isInteger(budget) && budget >= 1 && budget <= 2147483647, 'invalid output budget');
