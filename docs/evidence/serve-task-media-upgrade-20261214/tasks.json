@@ -1,0 +1,66 @@
+{
+  "rev780": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "664f0510f0267d4d6c150c1b4ec1d75a389ac86484568510cfe9aba81818bf05",
+    "reader_source": "dfd0d1af8346e139bb12f8b6dea62ba5d7e4e3bfe05f5746d9158b842fa833b5",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "rev780-source-76f4a1a49",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "discovery": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "8285d42aef8da4c8dbe0487e78257527508edf6a9420eb2cf2863aa74f448e43",
+    "reader_source": "dfd0d1af8346e139bb12f8b6dea62ba5d7e4e3bfe05f5746d9158b842fa833b5",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr533-main-ab0318558",
+    "previous_state": "TOOLS_PENDING"
+  }
+}

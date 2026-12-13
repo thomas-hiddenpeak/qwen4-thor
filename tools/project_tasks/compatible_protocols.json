@@ -55,6 +55,28 @@
       "release": "rev780-primary-to-discovery-0b5a80f24",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e"
+    },
+    {
+      "archive_sha256": "23077611fafac34d0f8474e9207c79b8979d20c9d117dd31ed6c707dc210d95f",
+      "basis": "Reuse the verified rev780-to-discovery review of ten files for this same canonical project model. Only three video demux and sampling files changed after discovery. No file upload, media, alias or general chat session is authorized by this read-only task transition. The pinned primary name, template, text prompt, tool schema, response parsing and budgets are unchanged. Recheck admission before resuming. Never repeat an executed tool.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-media-upgrade-20261214/records.tar.gz",
+      "from_protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "model": "qwen3.8-flash-next",
+      "release": "rev780-primary-to-webm-4fc1e0e21",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "4fc1e0e21500d5fa1fc3e55f6d6b637c501d62c6fc04de0a7e78bc2bd3f58db9"
+    },
+    {
+      "archive_sha256": "23077611fafac34d0f8474e9207c79b8979d20c9d117dd31ed6c707dc210d95f",
+      "basis": "Only three video demux and sampling files changed after discovery. No file upload, media, alias or general chat session is authorized by this read-only task transition. The pinned primary name, template, text prompt, tool schema, response parsing and budgets are unchanged. Recheck admission before resuming. Never repeat an executed tool.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-media-upgrade-20261214/records.tar.gz",
+      "from_protocol_sha256": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e",
+      "model": "qwen3.8-flash-next",
+      "release": "discovery-to-webm-4fc1e0e21",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "4fc1e0e21500d5fa1fc3e55f6d6b637c501d62c6fc04de0a7e78bc2bd3f58db9"
     }
   ]
 }
