@@ -1,6 +1,8 @@
 #include "q4t/server/file_video.h"
 
 #include <algorithm>
+#include <bit>
+#include <cmath>
 
 #include "file_video_affine.h"
 #include "file_video_container.h"
@@ -290,41 +292,73 @@ bool Element(std::string_view bytes, size_t* offset, uint64_t* id,
   *unknown = *length == (uint64_t{1} << (7 * width)) - 1;
   return true;
 }
-bool ContainerLengths(std::string_view bytes) {
-  if (!bytes.starts_with(video_detail::kEbmlHeader))
-    return video_detail::IsQuickTimeContainer(bytes, /*validate_lengths=*/true);
+}  // namespace
+video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
+  using enum EbmlTiming;
   size_t offset = 0, elements = 0;
   uint64_t id = 0, length = 0;
   bool unknown = false;
-  if (!Element(bytes, &offset, &id, &length, &unknown) || id != 0x1a45dfa3 ||
-      unknown || length > bytes.size() - offset)
-    return false;
+  const auto read = [&](size_t end) {
+    return ++elements <= 65536 &&
+           Element(bytes.substr(0, end), &offset, &id, &length, &unknown) &&
+           (unknown || length <= end - offset);
+  };
+  if (!read(bytes.size()) || id != 0x1a45dfa3 || unknown) return kInvalid;
   offset += length;
+  do {
+    if (!read(bytes.size())) return kInvalid;
+    if (id == 0x18538067) break;  // Segment
+    if (unknown || (id != 0xec && id != 0xbf)) return kInvalid;
+    offset += length;
+  } while (true);
+  if (!unknown && length != bytes.size() - offset) return kInvalid;
+  bool info = false, duration = false;
+  bool open_cluster = false, block = false;
   while (offset < bytes.size()) {
-    if (++elements > 65536 ||
-        !Element(bytes, &offset, &id, &length, &unknown) ||
-        (!unknown && length > bytes.size() - offset))
-      return false;
-    if (id == 0x18538067) {
-      const size_t end = unknown ? bytes.size() : offset + length;
+    if (!read(bytes.size())) return kInvalid;
+    // A streaming Cluster ends at the next Segment child or EOF. A demuxer
+    // can otherwise report EOS after silently dropping a partial last block.
+    if (open_cluster &&
+        (id == 0x1f43b675 || id == 0x1549a966 || id == 0x114d9b74 ||
+         id == 0x1654ae6b || id == 0x1c53bb6b || id == 0x1941a469 ||
+         id == 0x1043a770 || id == 0x1254c367)) {
+      if (!block) return kInvalid;
+      open_cluster = false;
+    }
+    if (unknown) {
+      if (id != 0x1f43b675) return kInvalid;
+      open_cluster = true;
+      block = false;
+      continue;
+    }
+    if (open_cluster && (id == 0xa3 || id == 0xa0)) {
+      if (length < 5) return kInvalid;
+      block = true;
+    }
+    if (id == 0x1549a966) {  // Info
+      if (info) return kInvalid;
+      info = true;
+      const auto end = offset + length;
       while (offset < end) {
-        if (++elements > 65536 ||
-            !Element(bytes.substr(0, end), &offset, &id, &length, &unknown) ||
-            (!unknown && length > end - offset))
-          return false;
-        // Streaming Clusters can have an unknown size. The codec must parse
-        // their children and owns the remaining bounded deadline.
-        if (unknown) return id == 0x1f43b675;
+        if (!read(end) || unknown) return kInvalid;
+        if (id == 0x4489) {  // Duration
+          if (duration || (length != 4 && length != 8)) return kInvalid;
+          const auto bits = BigEndianValue(bytes.substr(offset, length));
+          const double value = length == 4
+                                   ? std::bit_cast<float>(uint32_t(bits))
+                                   : std::bit_cast<double>(bits);
+          if (!std::isfinite(value) || value <= 0) return kInvalid;
+          duration = true;
+        }
         offset += length;
       }
-      return offset == bytes.size();
+      continue;
     }
-    if (unknown || (id != 0xec && id != 0xbf)) return false;
     offset += length;
   }
-  return false;
+  if (!info || (open_cluster && !block)) return kInvalid;
+  return duration ? kDeclared : kPacketEnd;
 }
-}  // namespace
 FileVideoWorkBudget FileVideoPixels::Work() const {
   if (IsLayeredVideoFormat(conversion.GetString("format"))) {
     const auto* display = conversion.Find("display_geometry");
@@ -357,6 +391,15 @@ ObjectReply ValidateVideoPixels(std::string_view source,
           static_cast<int64_t>(source.size()))
     return Invalid();
   const auto format = pixels.conversion.GetString("format");
+  const bool packet_end = pixels.conversion.Find("duration_source");
+  if (source.starts_with(video_detail::kEbmlHeader)) {
+    const auto timing = video_detail::InspectEbml(source);
+    if (timing == video_detail::EbmlTiming::kInvalid ||
+        packet_end != (timing == video_detail::EbmlTiming::kPacketEnd))
+      return Invalid();
+  } else if (packet_end) {
+    return Invalid();
+  }
   if (!IsLayeredVideoFormat(format)) {
     try {
       video_detail::MovieDisplay reader;
@@ -465,6 +508,14 @@ ObjectReply ValidateVideoSnapshot(std::string_view source_sha256,
       pixels.frames.size() > limits.sample_frames)
     return Capacity();
   const auto& conversion = pixels.conversion;
+  if (conversion.Find("duration_source")) {
+    const auto& last = pixels.frames.back();
+    if (conversion.GetString("format") != "q4t.cpu_video_png.v3" ||
+        conversion.GetString("duration_source") != "video_packet_end" ||
+        !last.duration_ns || last.timestamp_ns >= pixels.duration_ns ||
+        last.duration_ns != pixels.duration_ns - last.timestamp_ns)
+      return Invalid();
+  }
   if (OutputJson(conversion).size() > video_detail::kMaxMetadataBytes)
     return Invalid();
   const auto* outputs = conversion.GetArray("frames");
@@ -693,7 +744,11 @@ ObjectReply DecodeVideoContainer(std::string_view source,
   if (!ValidFileVideoLimits(limits))
     return Error(500, "file_video_budget_invalid", "Invalid video budget");
   if (source.size() > limits.max_source_bytes) return Capacity();
-  if (!ContainerLengths(source)) return Invalid();
+  if (source.starts_with(video_detail::kEbmlHeader)
+          ? video_detail::InspectEbml(source) ==
+                video_detail::EbmlTiming::kInvalid
+          : !video_detail::IsQuickTimeContainer(source, true))
+    return Invalid();
   if (access.scope.empty())
     return Error(503, "object_scope_unavailable",
                  "Authenticated video scope required");

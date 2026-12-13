@@ -14,6 +14,7 @@
 #include <mutex>
 
 #include "file_video_affine.h"
+#include "file_video_container.h"
 #include "file_video_geometry.h"
 #include "file_video_layers.h"
 #include "file_video_layer_record.h"
@@ -229,6 +230,7 @@ struct Pipeline {
   std::atomic<Failure> failure{Failure::kNone};
   bool video = false;
   bool has_alternates = false;
+  bool packets_only = false;
   DisplayGeometry Geometry() {
     std::lock_guard lock(geometry_mutex);
     return geometry;
@@ -408,6 +410,13 @@ struct Pipeline {
       failure = Failure::kCapacity;
       return;
     }
+    if (packets_only) {
+      auto* sink = api.gst_element_get_static_pad_fn(convert, "sink");
+      if (!sink || api.gst_pad_link_fn(pad, sink) != GST_PAD_LINK_OK)
+        failure = Failure::kInvalid;
+      if (sink) api.gst_object_unref_fn(sink);
+      return;
+    }
     const std::string_view type(mime);
     GstVideoInfo raw_info{};
     const bool raw_argb =
@@ -486,11 +495,29 @@ struct Pipeline {
 };
 using LayerObserver = std::function<Failure(GstSample*, const DisplayGeometry&,
                                             LayerFrameTime, uint64_t)>;
+// A duration query can return only the prefix demuxed so far. For a finished
+// WebM without Info.Duration, scan the compressed video timestamps through
+// EOS first. Keep only the last presentation interval, even for reordered
+// packets. Never infer a missing final interval from a frame rate.
+struct PacketTimeline {
+  uint64_t last_pts = 0, end = 0, max_end = 0;
+  Failure Add(uint64_t pts, uint64_t duration, uint64_t limit) {
+    if (pts >= limit || duration > limit - pts) return Failure::kCapacity;
+    if (pts >= last_pts) {
+      last_pts = pts;
+      end = pts + duration;
+    }
+    max_end = std::max(max_end, pts + duration);
+    return Failure::kNone;
+  }
+};
 Failure DecodeTrack(Runtime& api, const Request& request,
                     const std::string& source,
                     const MovieDisplay::SelectedTrack* track,
                     FileVideoPixels* output, const LayerObserver& observe = {},
-                    bool keep_alpha = false) {
+                    bool keep_alpha = false,
+                    PacketTimeline* timeline = nullptr) {
+  const bool packets_only = timeline && !timeline->end;
   const auto* matrices = track ? &track->matrices : nullptr;
   const auto direction = matrices ? matrices->Direction() : std::nullopt;
   const bool clipped = track && track->clips.Any();
@@ -505,11 +532,14 @@ Failure DecodeTrack(Runtime& api, const Request& request,
     api.gst_element_set_state_fn(pipeline, GST_STATE_NULL);
     api.gst_object_unref_fn(pipeline);
   });
+  std::vector<const char*> names{"appsrc", track ? "qtdemux" : "matroskademux"};
+  if (!packets_only)
+    names.insert(names.end(),
+                 {"videoconvert", "videoscale", "capsfilter", "videoflip",
+                  (observe || transformed) ? "identity" : "pngenc"});
+  names.push_back("appsink");
   std::vector<GstElement*> elements;
-  for (const char* name :
-       {"appsrc", track ? "qtdemux" : "matroskademux", "videoconvert",
-        "videoscale", "capsfilter", "videoflip",
-        (observe || transformed) ? "identity" : "pngenc", "appsink"}) {
+  for (const char* name : names) {
     auto* node = api.gst_element_factory_make_fn(name, nullptr);
     if (!node) return Failure::kDependency;
     if (!api.gst_bin_add_fn(reinterpret_cast<GstBin*>(pipeline), node)) {
@@ -519,6 +549,7 @@ Failure DecodeTrack(Runtime& api, const Request& request,
     elements.push_back(node);
   }
   Pipeline state{api, request, source};
+  state.packets_only = packets_only;
   state.keep_alpha = keep_alpha;
   state.has_alternates = track && track->has_alternates;
   state.clips = track ? &track->clips : nullptr;
@@ -526,7 +557,7 @@ Failure DecodeTrack(Runtime& api, const Request& request,
     api.g_object_set_fn(elements[3], "add-borders", FALSE, nullptr);
   state.pipeline = pipeline;
   state.convert = elements[2];
-  state.square_caps = elements[4];
+  if (!packets_only) state.square_caps = elements[4];
   state.transform = transformed ? &*matrices : nullptr;
   PngEncoder encoder(api);
   GstAppSrcCallbacks callbacks{};
@@ -538,23 +569,27 @@ Failure DecodeTrack(Runtime& api, const Request& request,
       elements[0], "stream-type", GST_APP_STREAM_TYPE_RANDOM_ACCESS, "format",
       GST_FORMAT_BYTES, "size", static_cast<gint64>(source.size()), "block",
       TRUE, "max-bytes", static_cast<guint64>(131072), nullptr);
-  api.g_object_set_fn(elements[7], "sync", FALSE, "max-buffers", guint{1},
+  auto* sink = reinterpret_cast<GstAppSink*>(elements.back());
+  api.g_object_set_fn(elements.back(), "sync", FALSE, "max-buffers", guint{1},
                       "drop", FALSE, "wait-on-eos", FALSE, nullptr);
-  constexpr std::array<GstVideoOrientationMethod, 8> directions = {
-      GST_VIDEO_ORIENTATION_IDENTITY, GST_VIDEO_ORIENTATION_90R,
-      GST_VIDEO_ORIENTATION_180,      GST_VIDEO_ORIENTATION_90L,
-      GST_VIDEO_ORIENTATION_HORIZ,    GST_VIDEO_ORIENTATION_VERT,
-      GST_VIDEO_ORIENTATION_UL_LR,    GST_VIDEO_ORIENTATION_UR_LL};
-  api.g_object_set_fn(elements[5], "video-direction",
-                      (observe || transformed) ? GST_VIDEO_ORIENTATION_IDENTITY
-                      : direction ? directions[static_cast<size_t>(*direction)]
-                                  : GST_VIDEO_ORIENTATION_AUTO,
-                      nullptr);
-  auto* caps = api.gst_caps_from_string_fn(
-      keep_alpha ? "video/x-raw,format=RGBA" : "video/x-raw,format=RGB");
-  if (!caps) return Failure::kCapacity;
-  api.g_object_set_fn(elements[4], "caps", caps, nullptr);
-  api.Mini(caps);
+  if (!packets_only) {
+    constexpr std::array<GstVideoOrientationMethod, 8> directions = {
+        GST_VIDEO_ORIENTATION_IDENTITY, GST_VIDEO_ORIENTATION_90R,
+        GST_VIDEO_ORIENTATION_180,      GST_VIDEO_ORIENTATION_90L,
+        GST_VIDEO_ORIENTATION_HORIZ,    GST_VIDEO_ORIENTATION_VERT,
+        GST_VIDEO_ORIENTATION_UL_LR,    GST_VIDEO_ORIENTATION_UR_LL};
+    api.g_object_set_fn(
+        elements[5], "video-direction",
+        (observe || transformed) ? GST_VIDEO_ORIENTATION_IDENTITY
+        : direction              ? directions[static_cast<size_t>(*direction)]
+                                 : GST_VIDEO_ORIENTATION_AUTO,
+        nullptr);
+    auto* caps = api.gst_caps_from_string_fn(
+        keep_alpha ? "video/x-raw,format=RGBA" : "video/x-raw,format=RGB");
+    if (!caps) return Failure::kCapacity;
+    api.g_object_set_fn(elements[4], "caps", caps, nullptr);
+    api.Mini(caps);
+  }
   api.g_signal_connect_data_fn(elements[1], "pad-added",
                                reinterpret_cast<GCallback>(Pipeline::Pad),
                                &state, nullptr, GConnectFlags(0));
@@ -577,8 +612,7 @@ Failure DecodeTrack(Runtime& api, const Request& request,
   FileVideoFrame last;
   for (;;) {
     if (state.failure != Failure::kNone) return state.failure.load();
-    auto* sample = api.gst_app_sink_try_pull_sample_fn(
-        reinterpret_cast<GstAppSink*>(elements[7]), 100000000);
+    auto* sample = api.gst_app_sink_try_pull_sample_fn(sink, 100000000);
     if (!sample) {
       auto* message =
           api.gst_bus_timed_pop_filtered_fn(bus, 0, GST_MESSAGE_ERROR);
@@ -587,25 +621,25 @@ Failure DecodeTrack(Runtime& api, const Request& request,
         return state.failure == Failure::kNone ? Failure::kInvalid
                                                : state.failure.load();
       }
-      if (api.gst_app_sink_is_eos_fn(
-              reinterpret_cast<GstAppSink*>(elements[7])))
-        break;
+      if (api.gst_app_sink_is_eos_fn(sink)) break;
       continue;
     }
     ScopeExit release_sample([&] { api.Mini(sample); });
     auto* buffer = api.gst_sample_get_buffer_fn(sample);
-    const auto geometry = state.Geometry();
-    if (!buffer || !geometry.coded_width) return Failure::kInvalid;
+    if (!buffer) return Failure::kInvalid;
     const auto* segment = api.gst_sample_get_segment_fn(sample);
     const auto timestamp =
         segment ? api.gst_segment_to_stream_time_fn(segment, GST_FORMAT_TIME,
                                                     GST_BUFFER_PTS(buffer))
                 : GST_CLOCK_TIME_NONE;
-    if (timestamp == GST_CLOCK_TIME_NONE || (count && timestamp <= previous))
+    if (timestamp == GST_CLOCK_TIME_NONE ||
+        (!packets_only && count && timestamp <= previous))
       return Failure::kInvalid;
     previous = timestamp;
-    if (!count) {
-      if (track && track->duration_ns) {
+    if (!packets_only && !count) {
+      if (timeline) {
+        output->duration_ns = timeline->end;
+      } else if (track && track->duration_ns) {
         output->duration_ns = *track->duration_ns;
       } else {
         gint64 duration = 0;
@@ -618,7 +652,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
       if (output->duration_ns > request.limits.max_duration_ns)
         return Failure::kCapacity;
     }
-    if (timestamp >= output->duration_ns) return Failure::kInvalid;
+    if (!packets_only && timestamp >= output->duration_ns)
+      return Failure::kInvalid;
     uint64_t frame_duration = 0;
     const auto reported_duration = GST_BUFFER_DURATION(buffer);
     if (reported_duration != GST_CLOCK_TIME_NONE && reported_duration) {
@@ -628,11 +663,21 @@ Failure DecodeTrack(Runtime& api, const Request& request,
       const auto end = api.gst_segment_to_stream_time_fn(
           segment, GST_FORMAT_TIME, pts + reported_duration);
       if (end != GST_CLOCK_TIME_NONE) {
-        if (end <= timestamp || end > output->duration_ns)
+        if (end <= timestamp || (!packets_only && end > output->duration_ns))
           return Failure::kInvalid;
         frame_duration = end - timestamp;
       }
     }
+    if (packets_only) {
+      if (++count > request.limits.max_scanned_frames)
+        return Failure::kCapacity;
+      const auto status = timeline->Add(timestamp, frame_duration,
+                                        request.limits.max_duration_ns);
+      if (status != Failure::kNone) return status;
+      continue;
+    }
+    const auto geometry = state.Geometry();
+    if (!geometry.coded_width) return Failure::kInvalid;
     if (observe) {
       if (++count > request.limits.max_scanned_frames)
         return Failure::kCapacity;
@@ -700,8 +745,16 @@ Failure DecodeTrack(Runtime& api, const Request& request,
     }
   }
   if (state.failure != Failure::kNone) return state.failure.load();
+  if (packets_only)
+    return count >= 2 && timeline->end > timeline->last_pts &&
+                   timeline->end == timeline->max_end
+               ? Failure::kNone
+               : Failure::kInvalid;
   if (observe) return count ? Failure::kNone : Failure::kInvalid;
   if (count < 2 || last.png.empty()) return Failure::kInvalid;
+  if (timeline && (last.timestamp_ns != timeline->last_pts ||
+                   last.duration_ns != timeline->end - timeline->last_pts))
+    return Failure::kInvalid;
   if (output->frames.back().source_index != last.source_index) {
     if (last.png.size() > request.limits.max_output_bytes - output_bytes)
       return Failure::kCapacity;
@@ -733,6 +786,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
                 {"pixel_aspect_den", Number(geometry.pixel_aspect_den)}})},
        {"modules", api.modules},
        {"frames", std::move(frames)}});
+  if (timeline)
+    Set(&output->conversion, "duration_source", String("video_packet_end"));
   const bool grid = fractional || (!clipped && state.track_resized);
   if (transformed || grid) {
     Set(&output->conversion, "format",
@@ -982,7 +1037,18 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
       (presentation->enabled.size() > 1 ||
        !reader.Transfer(presentation->enabled.front()).CopiesRgb()))
     return DecodeMovie(api, request, source, reader, *presentation, output);
-  if (!presentation) return DecodeTrack(api, request, source, nullptr, output);
+  if (!presentation) {
+    const auto timing = InspectEbml(source);
+    if (timing == EbmlTiming::kInvalid) return Failure::kInvalid;
+    if (timing == EbmlTiming::kDeclared)
+      return DecodeTrack(api, request, source, nullptr, output);
+    PacketTimeline timeline;
+    const auto status = DecodeTrack(api, request, source, nullptr, output, {},
+                                    false, &timeline);
+    if (status != Failure::kNone) return status;
+    return DecodeTrack(api, request, source, nullptr, output, {}, false,
+                       &timeline);
+  }
   auto track =
       reader.DescribeLayer(*presentation, presentation->enabled.front());
   return DecodeTrack(api, request, source, &track, output);

@@ -1,0 +1,126 @@
+{
+  "primary": {
+    "engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+    "package": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+    "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+    "readback": [
+      {
+        "path": "tests/fixtures/file_video/vp9.webm",
+        "sha256": "c2e669bb549ac13e69dd47f90f4f68c3d1e42ca715a65be5498cf6396161ba05",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "4e949328719f3e50f305aa8e62165965b863541ee09f0427540e8ff5c284b713",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "96a56cb34b170fedbb6e77d9549234c747fe2e49570d50c6bd22e6f4ea24deb7",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp8.webm",
+        "sha256": "2d4c215607ba6369b62cae4d643ff77ad5552d1bb02ffce36f0848fc2e4ad11e",
+        "code": "invalid_file_video",
+        "http": 400,
+        "valid": 0,
+        "count": 0,
+        "duration": 0,
+        "frames": []
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp9.webm",
+        "sha256": "85b53e69254dcbd37bdedb3b8182c9d0d497ac727bdc051719b7d1a996a9eb47",
+        "code": "invalid_file_video",
+        "http": 400,
+        "valid": 0,
+        "count": 0,
+        "duration": 0,
+        "frames": []
+      }
+    ]
+  },
+  "fallback": {
+    "engine": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+    "package": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+    "protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+    "readback": [
+      {
+        "path": "tests/fixtures/file_video/vp9.webm",
+        "sha256": "c2e669bb549ac13e69dd47f90f4f68c3d1e42ca715a65be5498cf6396161ba05",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "4e949328719f3e50f305aa8e62165965b863541ee09f0427540e8ff5c284b713",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "96a56cb34b170fedbb6e77d9549234c747fe2e49570d50c6bd22e6f4ea24deb7",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp8.webm",
+        "sha256": "2d4c215607ba6369b62cae4d643ff77ad5552d1bb02ffce36f0848fc2e4ad11e",
+        "code": "invalid_file_video",
+        "http": 400,
+        "valid": 0,
+        "count": 0,
+        "duration": 0,
+        "frames": []
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp9.webm",
+        "sha256": "85b53e69254dcbd37bdedb3b8182c9d0d497ac727bdc051719b7d1a996a9eb47",
+        "code": "invalid_file_video",
+        "http": 400,
+        "valid": 0,
+        "count": 0,
+        "duration": 0,
+        "frames": []
+      }
+    ]
+  }
+}

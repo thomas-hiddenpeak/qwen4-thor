@@ -277,6 +277,88 @@ Q4T_TEST(file_video_actual_vp8_webm_preserves_colors_order_and_pts) {
 Q4T_TEST(file_video_actual_vp9_webm_preserves_colors_order_and_pts) {
   return Actual("vp9.webm");
 }
+Q4T_TEST(file_video_streamable_webm_samples_by_presentation_time) {
+  Q4T_CHECK(Actual("streamable-vp8.webm") && Actual("streamable-vp9.webm"));
+  // Move only the final Cluster from 2.5 s to 5 s. Sampling by frame
+  // count, nominal FPS or the initial duration query gives different frames.
+  auto bytes = Bytes("streamable-vp9.webm");
+  const auto pos = bytes.rfind("\xe7\x82\x09\xc4");
+  Q4T_CHECK(pos != std::string::npos);
+  bytes.replace(pos, 4, "\xe7\x82\x13\x88");
+  FileVideoPixels output;
+  FileVideoLimits limits;
+  limits.sample_frames = 4;
+  Q4T_CHECK(Ok(DecodeVideoContainer(bytes, limits, Access(), &output)));
+  Q4T_CHECK(output.conversion.GetString("duration_source") ==
+                "video_packet_end" &&
+            output.scanned_frames == 6 && output.frames.size() == 3 &&
+            output.frames[1].source_index == 4 &&
+            output.frames[2].source_index == 5 &&
+            output.frames[2].timestamp_ns == 5000000000ULL &&
+            output.duration_ns == 5500000000ULL);
+  auto changed = output;
+  Set(&changed.conversion, "duration_source", String("estimate"));
+  Q4T_CHECK(!ValidateVideoPixels(bytes, limits, changed).ok());
+  ++output.duration_ns;
+  Set(&output.conversion, "duration_ns", Number(output.duration_ns));
+  Q4T_CHECK(!ValidateVideoSnapshot(Digest(bytes), limits, output).ok());
+  return true;
+}
+Q4T_TEST(file_video_streamable_webm_requires_complete_timed_end) {
+  const auto source = Bytes("streamable-vp9.webm");
+  const auto cluster = source.rfind("\x1f\x43\xb6\x75");
+  Q4T_CHECK(cluster != std::string::npos);
+  FileVideoPixels output;
+  auto control = Control();
+  for (auto size : {cluster + 3, cluster + 12, source.size() - 1}) {
+    Q4T_CHECK(DecodeVideoContainer(source.substr(0, size), {}, Access(),
+                                   &output, control)
+                      .http_status == 400 &&
+              output.frames.empty() && Clean(control, 0));
+  }
+  // Replace TrackEntry.DefaultDuration with a same-size Void. The final
+  // packet now has neither a duration nor a subsequent timestamp.
+  auto untimed = source;
+  const auto pos = untimed.find("\x23\xe3\x83\x84");
+  Q4T_CHECK(pos != std::string::npos);
+  untimed.replace(pos, 2, "\xec\x86");
+  Q4T_CHECK(DecodeVideoContainer(untimed, {}, Access(), &output, control)
+                    .http_status == 400 &&
+            output.frames.empty() && Clean(control));
+  return true;
+}
+Q4T_TEST(file_video_streamable_webm_budget_cancel_and_deadline) {
+  const auto source = Bytes("streamable-vp8.webm");
+  FileVideoPixels output;
+  FileVideoLimits limits;
+  limits.max_scanned_frames = 6;
+  limits.max_decoded_pixels = 6 * 96 * 64;
+  limits.max_duration_ns = 3000000000ULL;
+  auto control = Control();
+  Q4T_CHECK(
+      Ok(DecodeVideoContainer(source, limits, Access(), &output, control)) &&
+      Clean(control) && output.Work().scanned_frames == 6 &&
+      output.Work().decoded_pixels == limits.max_decoded_pixels);
+  for (int i = 0; i < 3; ++i) {
+    auto reduced = limits;
+    if (i == 0) --reduced.max_scanned_frames;
+    if (i == 1) --reduced.max_decoded_pixels;
+    if (i == 2) --reduced.max_duration_ns;
+    Q4T_CHECK(DecodeVideoContainer(source, reduced, Access(), &output, control)
+                      .http_status == 413 &&
+              output.frames.empty() && Clean(control, i + 2));
+  }
+  auto access = Access();
+  access.cancelled = [] { return true; };
+  Q4T_CHECK(DecodeVideoContainer(source, limits, access, &output, control)
+                .http_status == 499);
+  access = Access();
+  access.deadline = Clock::now() - 1ms;
+  Q4T_CHECK(DecodeVideoContainer(source, limits, access, &output, control)
+                    .http_status == 408 &&
+            output.frames.empty() && Clean(control, 4));
+  return true;
+}
 Q4T_TEST(file_video_actual_hevc_hvc1_mp4_preserves_colors_order_and_pts) {
   return Actual("hevc-hvc1.mp4", "de265");
 }
