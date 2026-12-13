@@ -33,6 +33,26 @@ class ImpactTests(unittest.TestCase):
                          (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
         self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
 
+    def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
+        command = ('python3', '-B', '-m', 'unittest',
+                   'tools.serve_recovery.test_profile_mcp.BindingGuard')
+        for source in ('tools/serve_ops/contracts.py',
+                       'tools/serve_recovery/profile_mcp_reuse.py',
+                       'tools/serve_recovery/profile_mcp_source.py',
+                       'docs/evidence/serve-realtime-mcp-binding-delivery-20261120/reconstruct.py',
+                       'docs/evidence/serve-realtime-mcp-binding-http-20261120/records.tar.gz',
+                       'docs/evidence/serve-realtime-mcp-qualified-profiles-20261120/records.tar.gz'):
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertIn(command, jobs)
+                self.assertEqual(needs, {source: gate.level_for(source)})
+        self.write(gate.MCP_HISTORY_TEST, '')
+        jobs, _, _ = gate.select([gate.MCP_HISTORY_TEST, 'tools/serve_ops/contracts.py'], self.root)
+        self.assertIn(gate.unit_for(gate.MCP_HISTORY_TEST), jobs)
+        self.assertNotIn(command, jobs)
+        jobs, _, _ = gate.select(['docs/STATUS.md', 'tools/serve_ops/fixtures.py'], self.root)
+        self.assertNotIn(command, jobs)
+
     def test_item_graph_and_fixture_run_the_same_native_differential(self):
         source = 'src/server/contracts/openai_item_types_v1.json'
         jobs, _, needs = gate.select([source], self.root)
