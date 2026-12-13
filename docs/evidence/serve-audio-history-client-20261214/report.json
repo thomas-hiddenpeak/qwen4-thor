@@ -1,0 +1,80 @@
+{
+  "archive_sha256": "d7f5a4c1bbe1b0aa8057b8e5a291321956fbf9ecc4bcee33304852a9e54eea22",
+  "responses": [
+    {
+      "key": "06/json",
+      "bytes": 154268,
+      "choices": 1,
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4"
+    },
+    {
+      "key": "06/python",
+      "bytes": 176878,
+      "choices": 1,
+      "sha256": "4df70264d4e84d77aaaa541c6837d7937a5aa625a5fb516ada6f946fe34e313b"
+    },
+    {
+      "key": "06/javascript",
+      "bytes": 41052,
+      "choices": 1,
+      "sha256": "c60061c8994983cf2b345eeb15180c57a38d9cc8700863efe8e6b8f91897f222"
+    },
+    {
+      "key": "06/schema",
+      "bytes": 71491,
+      "choices": 2,
+      "sha256": "a074f0026666fdba1383180fcdbaedae5196e73c511206a06d27cf9b5360ac79"
+    },
+    {
+      "key": "07/stored-audio",
+      "bytes": 154268,
+      "choices": 1,
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4"
+    }
+  ],
+  "audio_ids": [
+    "audio_d945046af1914f31f43f1b7107465b88",
+    "audio_46736f7de8bd163bcbe338f2062b979a",
+    "audio_73d52260d9d56f23a4fd72f3e82ae5fe",
+    "audio_fa40254a90fc35f5315503ca9645305c",
+    "audio_556460ed5e739dcf59ab541f11837eb8",
+    "audio_d945046af1914f31f43f1b7107465b88"
+  ],
+  "upgrade": {
+    "commit": "ab031855887800e55aadeeeced9c2e5e4098a460",
+    "changed": [
+      "tools/examples/chat_client.py",
+      "tools/project_tasks/compatible_runtimes.json"
+    ],
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  }
+}

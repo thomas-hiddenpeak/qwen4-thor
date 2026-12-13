@@ -1841,6 +1841,10 @@
       "chat_discovery_recovery_20261214": {
         "evidence": "evidence/serve-model-discovery-20261214/README.md",
         "result": "Canonical and alias identities are distinct from standalone ASR in capabilities, listing, exact preflight and Chat SSE."
+      },
+      "saved_chat_audio_20261214": {
+        "evidence": "evidence/serve-audio-history-client-20261214/README.md",
+        "result": "Saved assistant audio is projected to id-only input without altering user audio, assistant text or the original reply."
       }
     },
     {
@@ -6403,6 +6407,10 @@
       "chat_discovery_recovery_20261214": {
         "evidence": "evidence/serve-model-discovery-20261214/README.md",
         "result": "A saved project read survives an explicit rev780 primary protocol upgrade and alias-task resumption. A changed alias target fails before submission."
+      },
+      "saved_chat_audio_20261214": {
+        "evidence": "evidence/serve-audio-history-client-20261214/README.md",
+        "result": "Stored audio readback, earlier tool results, distinct structured choices and stream history verified on recorded responses."
       }
     },
     {
@@ -14046,6 +14054,10 @@
       "chat_discovery_recovery_20261214": {
         "evidence": "evidence/serve-model-discovery-20261214/README.md",
         "result": "The source Node reader accepts the v4 template with refusal support. Six official SDK versions read two generations of discovery and four preflight/Chat streams."
+      },
+      "saved_chat_audio_20261214": {
+        "evidence": "evidence/serve-audio-history-client-20261214/README.md",
+        "result": "Four Python and two Node versions replayed 72 offline requests with audio reference and missing audio checks."
       }
     },
     {
@@ -19058,6 +19070,10 @@
       "chat_discovery_recovery_20261214": {
         "evidence": "evidence/serve-model-discovery-20261214/README.md",
         "result": "Both application writers were interrupted after saving a real project read. Each resumed once, answered with the exact citation and issued no duplicate tool reads."
+      },
+      "saved_chat_audio_20261214": {
+        "evidence": "evidence/serve-audio-history-client-20261214/README.md",
+        "result": "Verified the exact PR 533 task writer, four interrupted or completed states, snapshot and explicit upgrade with no repeated tool reads."
       }
     },
     {
@@ -21948,6 +21964,10 @@
       "chat_discovery_recovery_20261214": {
         "evidence": "evidence/serve-model-discovery-20261214/README.md",
         "result": "Source clients can use the rev780 primary name. Alias discovery and updated packaged clients are qualified for the next applicable grouped release."
+      },
+      "saved_chat_audio_20261214": {
+        "evidence": "evidence/serve-audio-history-client-20261214/README.md",
+        "result": "Both rev780 readers accept id-only input. Full saved responses need source clients or explicit ID projection until a grouped delivery."
       }
     },
     {
@@ -30311,16 +30331,18 @@
         "readback": "evidence/serve-queue-conditions-20261214/readback.json"
       },
       {
-        "condition": "An application must use only the bundled Chat clients and needs nullable assistant tool calls to produce valid request history.",
+        "condition": "Only bundled Chat clients can be used and the application needs automatic conversion of null tool calls or full saved audio responses to request history.",
         "source_qualified": "evidence/serve-chat-audio-cache-20261214/change-validation.json",
-        "remaining": "Use the source clients immediately, or include the readers in a grouped package when deployment requires bundled copies.",
+        "remaining": "Use source clients or pass audio references explicitly. Group the reader changes when deployments require prebuilt automatic history conversion.",
         "observed_on_revision": 780,
         "observed_packages": {
           "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
           "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
         },
         "package_status": "observed_on_installed_pair",
-        "readback": "evidence/serve-queue-conditions-20261214/readback.json"
+        "readback": "evidence/serve-queue-conditions-20261214/readback.json",
+        "audio_source_qualified": "evidence/serve-audio-history-client-20261214/change-validation.json",
+        "audio_readback": "evidence/serve-audio-history-client-20261214/installed.json"
       },
       {
         "condition": "Deployment requires a pinned audio preflight identity, alias binding, or uses only bundled clients/declarations for deferred audio and exact PDF/moderation plans.",

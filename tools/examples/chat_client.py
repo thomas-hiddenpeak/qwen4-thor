@@ -1013,6 +1013,7 @@ def with_json_schema(body, schema, *, name="answer"):
             any(m.get("role") in ("system", "developer", "user", "assistant")
                 for m in messages), "schema requires a valid message history")
     result = deepcopy(body)
+    _project_saved_history(result["messages"])
     user = next((m for m in reversed(result["messages"])
                  if m.get("role") == "user"), None)
     instruction = SCHEMA_INSTRUCTION + encoded
@@ -1028,10 +1029,29 @@ def with_json_schema(body, schema, *, name="answer"):
     return result
 
 
-def _omit_null_history_calls(message):
-    if (isinstance(message, dict) and message.get("role") == "assistant" and
-            message.get("tool_calls") is None):
+def _assistant_reference(message):
+    """Project a validated assistant copy, leaving the original receipt intact."""
+    if message.get("tool_calls") is None:
         message.pop("tool_calls", None)
+    if message.get("audio") is not None:
+        message["audio"] = {"id": message["audio"]["id"]}
+    return message
+
+
+def _project_saved_history(history):
+    """Normalize a private copy of prior replies or already projected inputs."""
+    for message in history:
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            continue
+        audio = message.get("audio")
+        if audio is not None:
+            if isinstance(audio, dict) and set(audio) == {"id"}:
+                _audio_identity("id", audio["id"])
+            else:
+                # Never turn a partial/corrupt response into a usable reference.
+                _audio_message(audio)
+        _assistant_reference(message)
+    return history
 
 
 def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
@@ -1047,9 +1067,7 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
             "invalid output budget")
     require(type(timeout_ms) is int and 1 <= timeout_ms <= 1200000,
             "invalid request deadline")
-    history = deepcopy(messages)
-    for message in history:
-        _omit_null_history_calls(message)
+    history = _project_saved_history(deepcopy(messages))
     body = dict(model=model, messages=history, tools=deepcopy(tools),
                 parse_response=True, temperature=0, top_p=1, n=1,
                 stream=stream, max_tokens=max_tokens, tool_choice="auto",
@@ -1460,11 +1478,7 @@ def prepare_tool_calls(completion, validators, *, custom_validators=None):
 
 
 def _history_message(value, *, check_arguments=_arguments):
-    message = _message(value, check_arguments=check_arguments)
-    _omit_null_history_calls(message)
-    if message.get("audio") is not None:
-        message["audio"] = {"id": message["audio"]["id"]}
-    return message
+    return _assistant_reference(_message(value, check_arguments=check_arguments))
 
 
 def _tool_turn_message(completion, check_arguments):
@@ -1520,7 +1534,7 @@ def _append_tool_messages(history, completion, results, check_arguments):
         content = tool_result_content(results[call["id"]], legacy=legacy)
         following.append(dict(role="function", name=call["id"], content=content) if legacy else
                          dict(role="tool", tool_call_id=call["id"], content=content))
-    return deepcopy(history) + following
+    return _project_saved_history(deepcopy(history)) + following
 
 
 def append_final(history, completion):
@@ -1528,4 +1542,4 @@ def append_final(history, completion):
             not completion.message.get("tool_calls") and
             not completion.message.get("function_call"),
             "length or tool turn is not a final answer")
-    return deepcopy(history) + [_history_message(completion.message)]
+    return _project_saved_history(deepcopy(history)) + [_history_message(completion.message)]

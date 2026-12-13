@@ -125,6 +125,38 @@ class ClientContracts(unittest.TestCase):
             self.assertEqual(right.message["audio"], audio)
             self.assertEqual(len(history), 1)
 
+    def test_saved_audio_history_is_projected_on_every_followup_path(self):
+        audio = dict(id="audio_voice", expires_at=42, transcript="你好", data="AQ==")
+        user = dict(role="user", content=[dict(type="input_audio",
+                    input_audio=dict(data="Ag==", format="wav"))])
+        saved = [user, dict(role="assistant", content=None, audio=audio, tool_calls=None),
+                 dict(role="assistant", content="ok", audio=None)]
+        original = deepcopy(saved)
+        expected = [user, dict(role="assistant", content=None, audio={"id": audio["id"]}),
+                    saved[2]]
+        projected = client.make_request(saved, [])["messages"]
+        self.assertEqual(projected, expected)
+        self.assertEqual(client.make_request(projected, [])["messages"], expected)
+        schema = client.with_json_schema(dict(messages=saved), dict(type="object"))
+        self.assertEqual(schema["messages"][1:], expected[1:])
+        for append in (client.append_tool_results, client.append_tool_errors):
+            result = append(saved, completion(), {"call-0": "finished"})
+            self.assertEqual(result[:len(saved)], expected)
+            self.assertEqual(result[-1]["tool_call_id"], "call-0")
+        final = completion(dict(role="assistant", content="ok"), "stop")
+        self.assertEqual(client.append_final(saved, final)[:-1], expected)
+        projected[1]["audio"]["id"] = "audio_changed"
+        self.assertEqual(saved, original)
+
+    def test_saved_audio_cannot_hide_invalid_fields_behind_a_valid_id(self):
+        audio = dict(id="audio_ok", expires_at=42, transcript="hi", data="AQ==")
+        for invalid in ({}, False, dict(id="bad"), dict(id="audio_ok", data="AQ=="),
+                        dict(audio, extra=None), dict(audio, data="!"), dict(audio, expires_at=0),
+                        dict(audio, transcript=False), dict(audio, id="audio_")):
+            msg = dict(role="assistant", content=None, audio=invalid)
+            with self.subTest(audio=invalid), self.assertRaises(client.ProtocolError):
+                client.make_request([msg], [])
+
     def test_audio_rejects_corrupt_data_and_incomplete_stream(self):
         audio = dict(id="audio_one", expires_at=42, transcript="hello", data="AQ==")
         msg = dict(role="assistant", content=None, audio=audio)

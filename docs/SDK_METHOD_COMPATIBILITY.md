@@ -1,5 +1,11 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 使用已有语音回答续聊
+
+从成功结束的回答中选择一个候选。Python 可以把 `choice.message.model_dump()` 放进消息列表交给项目的 `make_request`，Node 可传 `choice.message` 给 `makeRequest`。使用 SSE 时先收齐增量和终态。两种构造器均保留助手文本、已有工具调用及对应结果，音频只发送 ID。用户的 `input_audio` 仍携带录音。
+
+直接使用官方 SDK 或 rev780 随包客户端时，引用以前的语音可写成 `{"role":"assistant","audio":{"id":"audio_example"}}`，将示例 ID 替换为同一客户实际取得且未过期的 ID。引用失效或无权访问会得到 404 `audio_not_found`。应用应保留本地原件，不能自动重放先前执行的工具。[JSON、SSE、工具、双候选和历史回包](evidence/serve-audio-history-client-20261214/README.md)
+
 ## Chat 名称与能力发现
 
 使用主名时，源码版 Python 和 Node 都能读取已登记 rev780 的能力文档。rev780 两份包内的 Node 读取器只接受旧模板。源码版还识别 `qwen3.8-openai-v4`，同时核对其 JSON 和流式拒答声明。

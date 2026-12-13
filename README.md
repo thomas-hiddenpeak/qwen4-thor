@@ -1142,7 +1142,12 @@ print(reply.choices[0].message.content)
 时长和转录输出预算，不静默截断。准备阶段与主回答共用deadline、
 RPM/TPM和取消；`usage.q4t_audio_preparation`报告真实准备量，
 多choice只计一次。此输入路径识别语音内容，非语言声学理解仍待补齐。
-语音输出及assistant音频历史已交付；当前rev426保留同一
+续聊时，助手消息的 `audio` 字段只传 `{"id":"audio_…"}`。
+源码客户端的 `make_request` 和 `makeRequest` 可从已完成的助手消息
+提取引用。rev780 随包客户端直接使用已保存历史时，请先转换为 ID。
+[语音续聊与工具回填](docs/SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)
+
+语音输出及 assistant 音频历史已交付。rev426 已验证同一
 Realtime conversation的真实音频输入、手动commit、VAD自动回答/
 打断、混合输入及空闲。原生WebSocket/TLS、PCM/G.711、音色/语速、
 播放取回/截断、函数工具与持久Prompt沿用同一核心与客户配额；取消
