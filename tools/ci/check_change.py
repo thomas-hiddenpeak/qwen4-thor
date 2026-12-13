@@ -24,6 +24,14 @@ CHAT_JS_INPUTS = {
     'docs/evidence/serve-chat-usage-contract-20261211/managed.json',
     'docs/evidence/serve-chat-usage-contract-20261211/managed.http.json.gz',
 }
+MCP_HISTORY_TEST = 'tools/serve_recovery/test_profile_mcp.py'
+MCP_HISTORY_INPUTS = {
+    'tools/serve_ops/contracts.py', 'tools/serve_recovery/profile_mcp_reuse.py',
+    'tools/serve_recovery/profile_mcp_source.py',
+    'docs/evidence/serve-realtime-mcp-binding-delivery-20261120/reconstruct.py',
+    'docs/evidence/serve-realtime-mcp-binding-http-20261120/records.tar.gz',
+    'docs/evidence/serve-realtime-mcp-qualified-profiles-20261120/records.tar.gz',
+}
 POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
 INVENTORY = 'tools/serve_audit/inventory.json'
 INVENTORY_CHECK = 'tools/serve_audit/check_inventory.py'
@@ -165,6 +173,9 @@ def select(paths, root=ROOT):
             if tests and level_for(name) == 1:
                 continue
         needs[name] = level_for(name)
+    if MCP_HISTORY_INPUTS.intersection(paths) and unit_for(MCP_HISTORY_TEST) not in jobs:
+        jobs.add(('python3', '-B', '-m', 'unittest',
+                  'tools.serve_recovery.test_profile_mcp.BindingGuard'))
     return sorted(jobs), receipts, needs
 
 

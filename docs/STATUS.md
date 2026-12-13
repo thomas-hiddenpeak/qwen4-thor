@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+常规 PR 现在会在运行配置投影、MCP 资格读取器或相应历史原件变化时执行 8 项历史绑定合同。旧选择器在 6 个直接输入上均漏选；新选择器通过 17 项规则测试，实跑这 8 项合同用时约 1.6 秒。同一 PR 已选择整组 MCP 单元时只运行一次。 [触发这次修复的历史资格](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
+
 首次综合 CI 的 MCP 历史资格组有 2 项失败。现行观察器会读出旧原件里已经存在的 CUDA 自动额度，而 rev416 登记的投影未包含此字段。恢复工具核对原始配置摘要，按当时登记的字段复原；两档资格的字节数和 SHA-256 均匹配原件，21 项定向用例通过。主包与回退包的身份随修复一起固定，下次综合检查直接验证这对候选。 [复原回执](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
 
 Thor 综合发行已从 rev774 的两条父源码分别重建二进制，四组容量均通过 TLS 交接写作和同线程续问，共 56 个公开请求、8 次生成。随包配置与 OpenAPI 均已重封，主包、回退包各自的前向、反向及自动回退资格已核对。设备仍登记 rev774；本阶段进入实际受管业务与集成 CI。 [双包资格](evidence/serve-integrated-recovery-release-20261213/README.md)
