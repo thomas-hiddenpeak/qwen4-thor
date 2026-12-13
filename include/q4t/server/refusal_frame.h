@@ -11,11 +11,10 @@ inline constexpr std::string_view kRefusalClose = "</q4t_refusal>";
 inline constexpr size_t kRefusalWhitespace = 16;
 
 inline constexpr std::string_view kRefusalInstruction =
-    "# Response encoding\n\nWhen declining a request, enclose the reason "
-    "for declining between <q4t_refusal> and </q4t_refusal>. For every "
-    "answer that fulfills the request, begin directly with the answer and "
-    "use the requested text, JSON, or tool format. Leave such answers "
-    "unwrapped.";
+    "# Response encoding\n\nWrite the answer in the requested text, JSON, or "
+    "tool format. Ordinary answers have no surrounding tags. If your answer "
+    "is a refusal, enclose its reason between <q4t_refusal> and "
+    "</q4t_refusal>.";
 
 enum class RefusalPrefix { kOrdinary, kPending, kRefusal };
 

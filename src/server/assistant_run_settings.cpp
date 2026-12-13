@@ -80,13 +80,23 @@ Json NativeHistory(const Json& rows, const Json& truncation) {
   }
   for (size_t i = start; i < rows.array.size(); ++i) {
     const auto& row = rows.array[i];
+    const auto& parts = row.Find("content")->array;
+    // Only the Responses output-message shape can carry a typed refusal.
+    const bool output_message =
+        row.GetString("role") == "assistant" &&
+        std::ranges::any_of(parts, [](const Json& part) {
+          return part.GetString("type") == "refusal";
+        });
     auto content = Array();
-    for (const auto& part : row.Find("content")->array) {
+    for (const auto& part : parts) {
       const auto type = part.GetString("type");
       if (type == "text") {
-        content.array.push_back(
-            Object({{"type", String("input_text")},
-                    {"text", *part.Find("text")->Find("value")}}));
+        auto block =
+            Object({{"type", String(output_message ? "output_text"
+                                                   : "input_text")},
+                    {"text", *part.Find("text")->Find("value")}});
+        if (output_message) Set(&block, "annotations", Array());
+        content.array.push_back(std::move(block));
       } else if (type == "image_file" || type == "image_url") {
         const auto& image = *part.Find(type);
         auto block =
@@ -102,8 +112,14 @@ Json NativeHistory(const Json& rows, const Json& truncation) {
             {{"type", String("refusal")}, {"refusal", *part.Find("refusal")}}));
       }
     }
-    input.array.push_back(
-        Object({{"role", *row.Find("role")}, {"content", std::move(content)}}));
+    auto message =
+        Object({{"role", *row.Find("role")}, {"content", std::move(content)}});
+    if (output_message) {
+      Set(&message, "type", String("message"));
+      Set(&message, "id", String(row.GetString("id")));
+      Set(&message, "status", String(row.GetString("status", "completed")));
+    }
+    input.array.push_back(std::move(message));
   }
   return input;
 }

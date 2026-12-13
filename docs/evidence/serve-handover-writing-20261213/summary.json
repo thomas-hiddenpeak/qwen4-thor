@@ -1,0 +1,127 @@
+{
+  "device": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source_commit": "133035d4dd19665fa4267dd12fabeb30763bd392",
+  "registered_revision": 774,
+  "installed_program_changed": false,
+  "observations": {
+    "comparison": {
+      "starts": 1,
+      "http": 11,
+      "generations": 8,
+      "seconds": 55.117,
+      "engine": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+      "protocol": "0b081d6e832df25541af3a9e83ef496f763337d81e24d5ff96fce80893044341",
+      "model_exit": 0,
+      "protected_files": 13,
+      "lease": "COMPLETED",
+      "nvml_queries": 56
+    },
+    "candidate": {
+      "starts": 1,
+      "http": 10,
+      "generations": 7,
+      "seconds": 64.337,
+      "engine": "7d1e4db120789821912940db5866fe77102bc97f81b84230f8e7f065ce993942",
+      "protocol": "095f8423f8140102810bcbe92989ea9f3e493cdd49f93f884aa7211db6820fb5",
+      "model_exit": 0,
+      "protected_files": 13,
+      "lease": "COMPLETED",
+      "nvml_queries": 65
+    },
+    "invalid": {
+      "starts": 1,
+      "http": 2,
+      "generations": 0,
+      "seconds": 33.747,
+      "engine": "17e6df559890d831d9fee7225a89dfc8e9fce21fb9f9115b6f2a8a01ee577231",
+      "protocol": "a4876e9df5c4e8c6efd38e988d1e6ad08326c11c4e3881d3def29e072ff3c54d",
+      "model_exit": 0,
+      "protected_files": 13,
+      "lease": "COMMAND_FAILED",
+      "nvml_queries": 35
+    },
+    "schema_failure": {
+      "starts": 1,
+      "http": 4,
+      "generations": 1,
+      "seconds": 41.876,
+      "engine": "17e6df559890d831d9fee7225a89dfc8e9fce21fb9f9115b6f2a8a01ee577231",
+      "protocol": "a4876e9df5c4e8c6efd38e988d1e6ad08326c11c4e3881d3def29e072ff3c54d",
+      "model_exit": 0,
+      "protected_files": 13,
+      "lease": "COMMAND_FAILED",
+      "nvml_queries": 43
+    },
+    "followup": {
+      "starts": 1,
+      "http": 9,
+      "generations": 3,
+      "seconds": 36.842,
+      "engine": "4f23448414ab27dbbecfff6e3fd3c96371458a131ee4c134182a8a93c0a18e84",
+      "protocol": "cabdf661ce4c6905e66297606162c0d84f3f2e21e037742d15daabb2397b33eb",
+      "model_exit": 0,
+      "protected_files": 13,
+      "lease": "COMPLETED",
+      "nvml_queries": 38
+    }
+  },
+  "cpu_contracts": {
+    "framing_and_output": 17,
+    "budget_and_counting": 9,
+    "history_admission": 6,
+    "tokenizer_pairs": 3,
+    "captured_history_replays": 12
+  },
+  "registered_manifest": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+  "formatting_equivalence_before_history_fix": {
+    "tested": {
+      "engine": "7d1e4db120789821912940db5866fe77102bc97f81b84230f8e7f065ce993942",
+      "bytes": 42194624,
+      "protocol": "095f8423f8140102810bcbe92989ea9f3e493cdd49f93f884aa7211db6820fb5",
+      "protocol_offset": 24845664,
+      "gnu_build_id": "e3bd7ddb2a39611f632a5ab69ea5a95c1e46c790",
+      "build_id_offset": 668,
+      "text_sha256": "7c35d5874dd834661e7ee8052e06d5c1f3debb69f06c7f2325bc56d1010f34fb",
+      "normalized_sha256": "1a03ebe515dcd4196f248b9a9a91d2f151be8b344645c585b242d58ed5c94f07"
+    },
+    "final": {
+      "engine": "17e6df559890d831d9fee7225a89dfc8e9fce21fb9f9115b6f2a8a01ee577231",
+      "bytes": 42194624,
+      "protocol": "a4876e9df5c4e8c6efd38e988d1e6ad08326c11c4e3881d3def29e072ff3c54d",
+      "protocol_offset": 24845664,
+      "gnu_build_id": "2575426e141b6a48928298dc1e23573459c408a7",
+      "build_id_offset": 668,
+      "text_sha256": "7c35d5874dd834661e7ee8052e06d5c1f3debb69f06c7f2325bc56d1010f34fb",
+      "normalized_sha256": "1a03ebe515dcd4196f248b9a9a91d2f151be8b344645c585b242d58ed5c94f07"
+    }
+  },
+  "final_engine": "4f23448414ab27dbbecfff6e3fd3c96371458a131ee4c134182a8a93c0a18e84",
+  "final_protocol": "cabdf661ce4c6905e66297606162c0d84f3f2e21e037742d15daabb2397b33eb",
+  "native_changes_from_registered": {
+    "include/q4t/server/refusal_frame.h": {
+      "installed": "60490a57ef8b08660583154c2f0683bbb06d5d91f7e44de78a919cf9ef3cfa25",
+      "candidate": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+    },
+    "src/server/assistant_run_settings.cpp": {
+      "installed": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+      "candidate": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+    },
+    "src/server/responses_input.cpp": {
+      "installed": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+      "candidate": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53"
+    }
+  },
+  "case_results": {
+    "old_handover": "typed refusal on Assistant and Chat; raw completion carries matching frame",
+    "controlled_comparison": "all four topics, all three authentic release facts and the original required refusal",
+    "compiled_candidate": "complete streamed and stored handover, direct Chat, strict JSON, explicit refusal, real tool round trip and blue image",
+    "final_compiled_program": "real refusal followed by an ordinary release-record sentence in one thread, typed history in stored request and public input items"
+  },
+  "totals": {
+    "starts": 5,
+    "http": 36,
+    "generations": 19,
+    "seconds": 231.919
+  },
+  "archive_sha256": "fb5378499ff788cd1d8b3836b1655de2eb413c0d0d35ba54d9121408ec660af5"
+}
