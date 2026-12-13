@@ -5039,6 +5039,30 @@ Q4T_TEST(assistant_next_run_keeps_refusals_in_thread_history) {
   Q4T_CHECK(Ok(PrepareRunSettings(assistant, saved.data, Parse("{}"), config,
                                   "run_next", std::time(nullptr), &run,
                                   &native)));
+  ResponsesExecution next(reopened);
+  Q4T_CHECK(Ok(next.Prepare(native, config, Access(), std::time(nullptr),
+                            true)));
+  const auto& first = native.GetArray("input")->array.front();
+  const auto& stored = saved.data.GetArray("messages")->array.front();
+  Q4T_CHECK(first.GetString("type") == "message" &&
+            first.GetString("id") == stored.GetString("id") &&
+            first.GetString("status") == "incomplete");
+  const auto& parts = first.GetArray("content")->array;
+  Q4T_CHECK(parts.size() == 3 && parts[0].GetString("type") == "output_text" &&
+            parts[0].GetArray("annotations") &&
+            parts[1].GetString("type") == "refusal" &&
+            parts[2].GetString("type") == "output_text");
+  const auto& user = native.GetArray("input")->array.back();
+  Q4T_CHECK(user.GetArray("content")->array[0].GetString("type") ==
+            "input_text");
+  auto malformed = native;
+  ::Set(&malformed, "input", Parse(R"([{"role":"assistant","content":[
+    {"type":"refusal","refusal":"unavailable"}]}])"));
+  ResponsesExecution invalid(reopened);
+  const auto rejected =
+      invalid.Prepare(malformed, config, Access(), std::time(nullptr), true);
+  Q4T_CHECK(rejected.http_status == 400 &&
+            rejected.value.GetString("param") == "input[0].content[0].type");
   ResponsesInputPlan input;
   ChatPlanError error;
   Q4T_CHECK(NormalizeResponsesInput(native, &input, &error));
