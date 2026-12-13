@@ -1,0 +1,68 @@
+{
+  "response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  },
+  "response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  },
+  "post_response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  },
+  "post_response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  },
+  "get_response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  },
+  "get_response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "bad-data",
+      "empty",
+      "cancelled-with-audio"
+    ]
+  }
+}

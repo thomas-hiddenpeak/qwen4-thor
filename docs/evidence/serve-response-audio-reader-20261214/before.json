@@ -1,0 +1,50 @@
+{
+  "readers": {
+    "primary": {
+      "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+      "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+    },
+    "fallback": {
+      "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+      "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+    }
+  },
+  "verdicts": {
+    "full": true,
+    "suffix": true,
+    "stored": true,
+    "nonstream": true,
+    "budget": true,
+    "cancelled": true,
+    "cancel-replay": true,
+    "cancel-prefix": true,
+    "partial-lookup": true,
+    "tool-only": true,
+    "refusal": true,
+    "split-text": true,
+    "missing": true,
+    "bad-sample_rate_hz": true,
+    "bad-channels": true,
+    "bad-format": true,
+    "bad-transcript": true,
+    "bad-data": true,
+    "bad-sha256": true,
+    "odd-pcm": true,
+    "pad-bits": true,
+    "empty": true,
+    "wrong-answer": true,
+    "cancelled-with-audio": true,
+    "tool-with-audio": true,
+    "bad-waveform": true,
+    "partial-corrupt": true,
+    "transcript-change": true,
+    "reordered": true,
+    "duplicate": true,
+    "missing-terminator": true,
+    "empty-delta": true,
+    "lost-waveform": true,
+    "altered-suffix": true,
+    "no-speech-events": true,
+    "digest-on-stream": true
+  }
+}

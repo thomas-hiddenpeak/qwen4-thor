@@ -1,7 +1,64 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
+
+function spoken() {
+  const request = { q4t_audio: { format: 'pcm16', voice: 'Ryan' } };
+  const item = { id: 'resp_say', object: 'response', status: 'completed',
+    output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'ok' }] }],
+    q4t_audio: { format: 'pcm16', channels: 1, sample_rate_hz: 24000, data: 'AQI=',
+      sha256: createHash('sha256').update(Buffer.from([1, 2])).digest('hex'), transcript: 'ok' } };
+  const events = [
+    { type: 'response.created', response: { id: item.id } },
+    { type: 'response.audio.delta', delta: 'AQI=' },
+    { type: 'response.audio.done' },
+    { type: 'response.audio.transcript.delta', delta: 'ok' },
+    { type: 'response.audio.transcript.done' },
+    { type: 'response.completed', response: item },
+  ].map((event, sequence_number) => ({ ...event, sequence_number }));
+  return { request, item, events };
+}
+
+test('a speech receipt must bind PCM16 samples to the final assistant text', () => {
+  const { request, item } = spoken();
+  assert.equal(readResponseResource(item), item);
+  for (const patch of [{ channels: true }, { data: 'AQJ=' }, { sha256: 'b'.repeat(64) },
+    { transcript: 'other' }, { format: 'wav' }]) {
+    assert.throws(() => readResponseResource({ ...item, q4t_audio: { ...item.q4t_audio, ...patch } }),
+      ResponseStreamProtocolError);
+  }
+  delete item.q4t_audio;
+  assert.throws(() => readResponseResource(item, { request }), ResponseStreamProtocolError);
+  item.status = 'incomplete';
+  assert.equal(readResponseResource(item, { request }), item);
+});
+
+test('audio can be replayed after interruption or rejection', async () => {
+  const { request, item, events } = spoken();
+  const cursor = new ResponseStreamCursor();
+  async function* broken() {
+    yield* events.slice(0, -1);
+    throw new Error('lost transport');
+  }
+  await assert.rejects(readResponseTerminal(broken(), { cursor, request }), /lost transport/);
+  assert.equal(cursor.sequence_number, 0);
+  events[1].delta = 'AAI=';
+  await assert.rejects(readResponseTerminal(events.slice(1), { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+  events[1].delta = 'AQI=';
+  assert.equal(await readResponseTerminal(events.slice(1), { cursor, request }), item);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('a matching speech receipt cannot replace a requested moderation decision', async () => {
+  const { request, events } = spoken();
+  request.moderation = { model: 'local' };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(events, { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+});
 
 test('score preserves explicit classifier errors and block requires a decision', async () => {
   const error = { type: 'error', code: 'unavailable', message: 'No classification' };

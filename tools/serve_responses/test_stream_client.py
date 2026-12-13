@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 from types import SimpleNamespace
 
@@ -5,6 +6,63 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async)
+
+
+class ResponseSpeechTests(unittest.TestCase):
+    def setUp(self):
+        self.body = {'extra_body': {'q4t_audio': {'format': 'pcm16', 'voice': 'Ryan'}}}
+        self.receipt = dict(format='pcm16', sample_rate_hz=24000, channels=1,
+                            data='AQI=', sha256=hashlib.sha256(bytes([1, 2])).hexdigest(),
+                            transcript='ok')
+        self.item = dict(id='resp_say', object='response', status='completed',
+                         output=[dict(type='message', role='assistant',
+                                      content=[dict(type='output_text', text='ok')])],
+                         q4t_audio=self.receipt)
+        self.events = [
+            dict(type='response.created', response=dict(id='resp_say')),
+            dict(type='response.audio.delta', delta='AQI='),
+            dict(type='response.audio.done'),
+            dict(type='response.audio.transcript.delta', delta='ok'),
+            dict(type='response.audio.transcript.done'),
+            dict(type='response.completed', response=self.item)]
+        for i, event in enumerate(self.events):
+            event['sequence_number'] = i
+
+    def test_sample_digest_and_answer_are_bound(self):
+        self.assertIs(read_response_resource(self.item), self.item)
+        for patch in [dict(channels=True), dict(data='AQJ='), dict(sha256='b' * 64),
+                      dict(transcript='other'), dict(format='wav')]:
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.item, q4t_audio={**self.receipt, **patch}))
+        self.item.pop('q4t_audio')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.item, request=self.body)
+        self.item['status'] = 'incomplete'
+        self.assertIs(read_response_resource(self.item, request=self.body), self.item)
+
+    def test_audio_is_replayable_after_interruption_and_invalid_receipt(self):
+        def broken():
+            yield from self.events[:-1]
+            raise ConnectionError()
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ConnectionError):
+            read_response_terminal(broken(), cursor=cursor, request=self.body)
+        self.assertEqual((cursor.response_id, cursor.sequence_number), ('resp_say', 0))
+        self.events[1]['delta'] = 'AAI='
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[1:], cursor=cursor, request=self.body)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.events[1]['delta'] = 'AQI='
+        self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=self.body),
+                      self.item)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_speech_cannot_replace_a_requested_review(self):
+        self.body['extra_body']['moderation'] = dict(model='local')
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events, cursor=cursor, request=self.body)
+        self.assertEqual(cursor.sequence_number, 0)
 
 
 class ResponseReviewTests(unittest.IsolatedAsyncioTestCase):

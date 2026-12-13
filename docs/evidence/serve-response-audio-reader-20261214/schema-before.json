@@ -1,0 +1,56 @@
+{
+  "response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  },
+  "response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  },
+  "post_response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  },
+  "post_response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  },
+  "get_response": {
+    "verified": 4,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  },
+  "get_response_event": {
+    "verified": 24,
+    "rejected": [
+      "bad-sample_rate_hz",
+      "bad-channels",
+      "bad-format",
+      "empty"
+    ]
+  }
+}

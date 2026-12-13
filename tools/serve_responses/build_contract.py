@@ -613,9 +613,14 @@ def schema(graph):
         voice=dict(anyOf=[voice, obj(dict(id=voice), ['id'])])), ['format', 'voice'])
     audio = dict(format=dict(const='pcm16'), sample_rate_hz=dict(const=24000),
                  channels=dict(const=1), sha256=dict(type='string', pattern='^[0-9a-f]{64}$'),
-                 data=dict(type='string', minLength=4, contentEncoding='base64'),
+                 data=dict(type='string', minLength=4, maxLength=32 * 1024 * 1024,
+                           pattern=r'^[A-Za-z0-9+/]+={0,2}$', contentEncoding='base64'),
                  transcript=dict(type='string', minLength=1))
     response['properties']['q4t_audio'] = obj(audio, list(audio))
+    # Partial audio events survive cancellation. A complete PCM receipt does not.
+    response['allOf'].append({'if': dict(required=['q4t_audio']),
+                              'then': dict(required=['status'],
+                                           properties=dict(status=dict(const='completed')))})
     # The SDK exposes this model style option only on count. Native create
     # accepts the same real preset so counted and generated prompts agree.
     personality = dict(type='string', enum=['friendly', 'pragmatic'], maxLength=64)

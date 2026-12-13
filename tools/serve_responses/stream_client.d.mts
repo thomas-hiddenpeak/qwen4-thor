@@ -120,7 +120,7 @@ export class ResponseStreamCursor {
   readonly saw_output: boolean;
 }
 
-/** Pass the original create body, including moderation and any cache prewarm flag. */
+/** Pass the original create body, including q4t_audio, moderation and cache prewarm. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
@@ -135,9 +135,20 @@ export interface ResponseReviewUsage {
   };
 }
 
+export interface ResponseSpeech {
+  q4t_audio?: {
+    format: 'pcm16';
+    sample_rate_hz: 24000;
+    channels: 1;
+    data: string;
+    transcript: string;
+    sha256: string;
+  };
+}
+
 export function readResponseResource<R extends Resource>(
   resource: R, options?: ResponseReadOptions,
-): R & ResponseReviewUsage;
+): R & ResponseReviewUsage & ResponseSpeech;
 
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,
@@ -145,7 +156,7 @@ export function readResponseTerminal<R extends Resource>(
     cursor?: ResponseStreamCursor;
     retrieveStored?: (responseId: string) => R | PromiseLike<R>;
   },
-): Promise<R & ResponseReviewUsage>;
+): Promise<R & ResponseReviewUsage & ResponseSpeech>;
 
 interface AssistantErrorEvent {
   event: 'error';

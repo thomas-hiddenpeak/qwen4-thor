@@ -2859,7 +2859,8 @@
         "evidence/serve-quicktime-legacy-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-webm-timeline-20261214/README.md",
-        "evidence/serve-response-review-20261214/README.md"
+        "evidence/serve-response-review-20261214/README.md",
+        "evidence/serve-response-audio-reader-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -6865,7 +6866,8 @@
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-quicktime-legacy-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
-        "evidence/serve-webm-timeline-20261214/README.md"
+        "evidence/serve-webm-timeline-20261214/README.md",
+        "evidence/serve-response-audio-reader-20261214/README.md"
       ],
       "release": null,
       "findings": [
@@ -11345,7 +11347,8 @@
         "evidence/serve-chat-history-shapes-20261214/README.md",
         "evidence/serve-task-media-upgrade-20261214/README.md",
         "evidence/serve-review-terminal-20261214/README.md",
-        "evidence/serve-response-review-20261214/README.md"
+        "evidence/serve-response-review-20261214/README.md",
+        "evidence/serve-response-audio-reader-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17100,7 +17103,8 @@
         "evidence/serve-webm-timeline-20261214/README.md",
         "evidence/serve-task-media-upgrade-20261214/README.md",
         "evidence/serve-review-terminal-20261214/README.md",
-        "evidence/serve-response-review-20261214/README.md"
+        "evidence/serve-response-review-20261214/README.md",
+        "evidence/serve-response-audio-reader-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19259,7 +19263,8 @@
         "evidence/serve-chat-history-shapes-20261214/README.md",
         "evidence/serve-task-media-upgrade-20261214/README.md",
         "evidence/serve-review-terminal-20261214/README.md",
-        "evidence/serve-response-review-20261214/README.md"
+        "evidence/serve-response-review-20261214/README.md",
+        "evidence/serve-response-audio-reader-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30405,7 +30410,7 @@
         "readback": "evidence/serve-webm-timeline-20261214/installed.json"
       },
       {
-        "condition": "Only bundled Chat or Responses readers or declarations may be used and the deployment requires enforcement of requested review receipts, usage and blocking decisions.",
+        "condition": "Only bundled Chat or Responses readers or declarations may be used and the deployment requires verified moderation receipts and decisions or verified Responses PCM and transcripts.",
         "source_qualified": "evidence/serve-review-terminal-20261214/change-validation.json",
         "remaining": "Use source clients with the registered service now. Include both readers and declarations in the next required integrated release.",
         "observed_on_revision": 780,
@@ -30416,7 +30421,9 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-review-terminal-20261214/installed.json",
         "responses_readback": "evidence/serve-response-review-20261214/before.json",
-        "responses_source_qualified": "evidence/serve-response-review-20261214/change-validation.json"
+        "responses_source_qualified": "evidence/serve-response-review-20261214/change-validation.json",
+        "speech_readback": "evidence/serve-response-audio-reader-20261214/before.json",
+        "speech_source_qualified": "evidence/serve-response-audio-reader-20261214/change-validation.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -30926,6 +30933,18 @@
           "updated_false_accepts": 0,
           "sdk_versions": 6,
           "requires_original_request_for_omitted_receipt": true
+        },
+        "responses_audio_reader": {
+          "level": 1,
+          "evidence": "evidence/serve-response-audio-reader-20261214/README.md",
+          "registered_revision": 780,
+          "device_models_started": 0,
+          "reader_cases": 36,
+          "interruption_positions": 24,
+          "old_false_accepts_per_reader": 24,
+          "updated_false_accepts": 0,
+          "sdk_versions": 6,
+          "requires_original_audio_options_for_stream": true
         }
       }
     },
