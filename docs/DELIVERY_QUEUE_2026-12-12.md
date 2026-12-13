@@ -12,6 +12,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| 两种旧协议上的项目只读任务 | L2 已通过，显式升级路径可用 | 只需已登记精确版本对，rev780 主名任务可直接升级至 WebM 源码引擎，跳过中间部署。[两次接管与适用范围](evidence/serve-task-media-upgrade-20261214/README.md) |
 | 录制完成但没有总时长的 WebM | 客户端 L1、时间轴和持久化 L2 已通过 | 可与其他开发并行。源码可用，直接接收此类录制文件的预构建部署随下一次 L3 合批。[时间轴、文件和流式读回](evidence/serve-webm-timeline-20261214/README.md) |
 | 已保存的助手语音与工具回填 | 客户端 L1、任务源码升级 L2 已通过 | rev780 两包可直接传音频 ID。交由客户端从完整语音回答提取 ID 时，使用新版源码或与其他历史字段一同取包。[六版回放和任务交接](evidence/serve-audio-history-client-20261214/README.md) |
 | Chat 名称发现、v4 和持久任务恢复 | L1 和 L2 已通过，源码可用 | rev780 可配合新版 Node 源码客户端使用主名。需随包 Node 发现、别名发现或固定该候选协议恢复的部署，随下一次有需求的 L3 合批，预留 2～4 小时。[真实中断、双包读回和六版 SDK](evidence/serve-model-discovery-20261214/README.md) |
