@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "file_video_container.h"
 #include "file_video_region.h"
 #include "file_video_transfer.h"
 
@@ -139,7 +140,7 @@ class MovieDisplay {
 
   std::optional<Presentation> ReadPresentation(std::string_view bytes) {
     nodes_ = 0;
-    if (bytes.size() < 12 || bytes.substr(4, 4) != "ftyp") return std::nullopt;
+    if (!IsQuickTimeContainer(bytes)) return std::nullopt;
     const auto movie = Find(bytes, "moov");
     Presentation result{movie, Find(movie, "mvhd"), 0, {}};
     auto remaining = movie;

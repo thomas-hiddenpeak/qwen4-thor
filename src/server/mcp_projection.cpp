@@ -55,6 +55,7 @@ const char* Extension(std::string_view mime) {
        "pptx"},
       {"audio/ogg", "ogg"},
       {"audio/flac", "flac"},
+      {"video/quicktime", "mov"},
       {"video/mp4", "mp4"},
       {"video/webm", "webm"}};
   const auto found = extensions.find(mime);

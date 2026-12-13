@@ -19,6 +19,7 @@
 #include "../src/server/file_video_geometry.h"
 #include "../src/server/file_video_orientation.h"
 #include "../src/server/object_protocol.h"
+#include "q4t/server/file_document.h"
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/test.h"
@@ -199,6 +200,76 @@ int VideoWorkerFixture(int argc, char** argv) {
 
 Q4T_TEST(file_video_actual_h264_mp4_preserves_colors_order_and_pts) {
   return Actual("h264.mp4");
+}
+
+Q4T_TEST(file_video_legacy_quicktime_preserves_frames_and_presentation) {
+  for (const char* name :
+       {"hevc-hev1.mov", "rotate-90.mp4", "alpha-layers.mov"}) {
+    const auto branded = Bytes(name);
+    Q4T_CHECK(branded.substr(4, 4) == "ftyp");
+    auto legacy = branded;
+    // A same-size free atom preserves all original sample offsets.
+    legacy.replace(4, 4, "free");
+    FileInputContent input;
+    input.bytes = legacy;
+    input.mime_type = "application/octet-stream";
+    Q4T_CHECK(ClassifyFileDocument(input) == FileDocumentFormat::kVideo);
+    FileVideoLimits limits;
+    limits.sample_frames = 2;
+    FileVideoPixels expected, actual;
+    auto control = Control();
+    Q4T_CHECK(Ok(
+        DecodeVideoContainer(branded, limits, Access(), &expected, control)));
+    Q4T_CHECK(
+        Ok(DecodeVideoContainer(legacy, limits, Access(), &actual, control)));
+    Q4T_CHECK(Clean(control, 2) && actual.width == expected.width &&
+              actual.height == expected.height &&
+              actual.scanned_frames == expected.scanned_frames &&
+              actual.duration_ns == expected.duration_ns &&
+              actual.frames.size() == expected.frames.size());
+    Q4T_CHECK(Ok(ValidateVideoPixels(legacy, limits, actual)));
+    Q4T_CHECK(!ValidateVideoPixels(branded, limits, actual).ok());
+    for (size_t i = 0; i < actual.frames.size(); ++i) {
+      const auto& got = actual.frames[i];
+      const auto& want = expected.frames[i];
+      Q4T_CHECK(got.png == want.png && got.timestamp_ns == want.timestamp_ns &&
+                got.duration_ns == want.duration_ns &&
+                got.source_index == want.source_index);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(file_video_legacy_quicktime_requires_complete_top_level_atoms) {
+  auto legacy = Bytes("hevc-hev1.mov");
+  legacy.replace(4, 4, "free");
+  Q4T_CHECK(IsVideoContainer(legacy));
+  Q4T_CHECK(!IsVideoContainer(legacy.substr(0, legacy.size() - 1)));
+  const auto raw = [](const char* type, std::string payload) {
+    const auto size = uint32_t(payload.size() + 8);
+    return std::string{char(size >> 24), char(size >> 16), char(size >> 8),
+                       char(size)} +
+           type + payload;
+  };
+  const auto media = raw("mdat", "payload");
+  const auto movie = raw("moov", raw("mvhd", "metadata"));
+  Q4T_CHECK(IsVideoContainer(media + movie) && IsVideoContainer(movie + media));
+  auto to_eof = media;
+  to_eof.replace(0, 4, 4, '\0');
+  Q4T_CHECK(IsVideoContainer(movie + to_eof));
+  Q4T_CHECK(!IsVideoContainer(to_eof + movie));
+  const auto extended = std::string("\0\0\0\1mdat", 8) + std::string(7, '\0');
+  Q4T_CHECK(IsVideoContainer(movie + extended + char(17) + "x"));
+  Q4T_CHECK(!IsVideoContainer(movie + extended + char(18) + "x"));
+  Q4T_CHECK(!IsVideoContainer(movie + raw("mdat", "")));
+  Q4T_CHECK(!IsVideoContainer(raw("free", movie + media)));
+  Q4T_CHECK(!IsVideoContainer(media) && !IsVideoContainer(movie));
+  for (const char* brand : {"heic", "avif"}) {
+    const auto image = raw("ftyp", std::string(brand) + "1234");
+    Q4T_CHECK(!IsVideoContainer(image + movie + media));
+    Q4T_CHECK(!IsVideoContainer(raw("free", "") + image + movie + media));
+  }
+  return true;
 }
 Q4T_TEST(file_video_actual_vp8_webm_preserves_colors_order_and_pts) {
   return Actual("vp8.webm");

@@ -500,6 +500,7 @@ set(protocol_inputs
   src/server/file_video_worker.cpp
   src/server/file_video_sandbox.cpp
   src/server/file_video_protocol.h
+  src/server/file_video_container.h
   src/server/file_video_geometry.h
   src/server/file_video_orientation.h
   src/server/file_video_affine.h

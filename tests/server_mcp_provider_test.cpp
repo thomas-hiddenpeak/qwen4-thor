@@ -3,8 +3,11 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <charconv>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <thread>
 #include <tuple>
@@ -2146,6 +2149,42 @@ Q4T_TEST(mcp_dropbox_unicode_path_header_is_ascii_and_roundtrips) {
                 ->GetString("blob") == "cmVhbA==");
   return true;
 }
+Q4T_TEST(mcp_dropbox_quicktime_keeps_type_and_bytes_in_file_input) {
+  std::ifstream input(std::filesystem::path(__FILE__).parent_path() /
+                          "fixtures/file_video/hevc-hev1.mov",
+                      std::ios::binary);
+  Q4T_CHECK(input);
+  const std::string bytes(std::istreambuf_iterator<char>(input), {});
+  auto metadata = DropboxMetadata("Capture.MOV", bytes.size());
+  auto download = DropboxBytes(metadata, bytes);
+  for (auto type : {"application/octet-stream", "video/quicktime"}) {
+    download.mime = type;
+    ProviderPeer peer({download}, kDropbox);
+    Json result, error;
+    Q4T_CHECK(ProviderCall(kDropbox, "fetch",
+                           Object({{"path", String("id:file1")}}), peer,
+                           &result, &error)
+                  .ok() &&
+              error.IsNull());
+    const auto* value = result.Find("structuredContent");
+    Q4T_CHECK(value &&
+              value->GetString("content_mime_type") == "video/quicktime");
+    McpContentProjection projection;
+    Q4T_CHECK(ProjectMcpToolResult(result, Array(), &projection));
+    const auto& parts = projection.content.array;
+    auto part = std::find_if(parts.begin(), parts.end(), [](const Json& item) {
+      return item.GetString("type") == "input_file";
+    });
+    Q4T_CHECK(part != parts.end() &&
+              part->GetString("filename") == "mcp-resource.mov" &&
+              part->GetString("file_data") ==
+                  "data:video/quicktime;base64," +
+                      mcp_detail::provider_detail::Base64(bytes));
+    Q4T_CHECK(peer.Requests().size() == 1);
+  }
+  return true;
+}
+
 Q4T_TEST(mcp_dropbox_revision_download_checks_returned_revision) {
   ProviderPeer peer({DropboxBytes(DropboxMetadata())}, kDropbox);
   Json result, error;

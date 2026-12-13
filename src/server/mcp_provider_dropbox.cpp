@@ -118,6 +118,7 @@ std::string Mime(std::string_view filename, std::string_view actual) {
       {"mp3", "audio/mpeg"},
       {"ogg", "audio/ogg"},
       {"flac", "audio/flac"},
+      {"mov", "video/quicktime"},
       {"mp4", "video/mp4"},
       {"webm", "video/webm"}};
   const auto found = types.find(extension);

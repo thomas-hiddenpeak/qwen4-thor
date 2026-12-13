@@ -1,0 +1,44 @@
+{
+  "baseline": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+  "candidate": "3bc9b98332397788e39371c62dfc3fa62fff5f21eeb95eca4f189dc67ba35526",
+  "candidate_path": "build/serve-quicktime-legacy-20261213/source/build/production/q4t",
+  "registered_revision": 778,
+  "baseline_protocol_sha256": "1cdad3bd44890dd008cd149bddd7eb2330c69dd894dc338f659066b6e9a9e4d2",
+  "candidate_protocol_sha256": "f41420fd167b7eecd7e1b1f630e8ef1690939fc807a9ffdcee03ee002de47fda",
+  "source": {
+    "cmake/ChatProtocolIdentity.cmake": "bfc9c62d187203584542644b62ce0a52b1ccfdec31d80bb16e46b4b2e9023168",
+    "src/server/file_video.cpp": "82465f1c157513b1606fbc7927b17326c7050828075140357642e291b80bcd53",
+    "src/server/file_video_container.h": "79216244fe3ef3abaddadcdc388c7a6e8182bf99efd26b5cccb8d19291d652e9",
+    "src/server/file_video_orientation.h": "9418f6430e8e1fb3fc8ccebeaa389e480dfdfbbaefc2bf3a6f9655bdda430493",
+    "src/server/file_video_worker.cpp": "ec8ed4269c5a1395a8424894c95d2b98c874400aa24fbc25ed03b458adc533f4",
+    "src/server/file_document.cpp": "2e7fc3740de5a927f86a9517a71337aaaeb1829bbdc1d178af269cc5a3b0ba9e",
+    "src/server/mcp_provider_dropbox.cpp": "ea9c30f74bce94e7cfe3eafd261b8cad12dab67ae6c3297e13e7f6b54b4f7b4b",
+    "src/server/mcp_projection.cpp": "eb2a2f46d9959013fa8dc8d42f5d2531fed4b664f0dbd805410e98abc1f24313"
+  },
+  "changed_protocol_inputs": [
+    "src/server/file_document.cpp",
+    "src/server/file_video.cpp",
+    "src/server/file_video_container.h",
+    "src/server/file_video_orientation.h",
+    "src/server/file_video_worker.cpp",
+    "src/server/mcp_projection.cpp",
+    "src/server/mcp_provider_dropbox.cpp"
+  ],
+  "candidate_engine": "3bc9b98332397788e39371c62dfc3fa62fff5f21eeb95eca4f189dc67ba35526",
+  "candidate_protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+  "baseline_commit": "bd3cafe93c443a141fa85ce1eedb68654539a84b",
+  "registered_source": {
+    "cmake/ChatProtocolIdentity.cmake": "62e46bae766c5da90ec362b0aa4d77948cf8b0f323deaba87f7a980aea86b5cb",
+    "src/server/file_video.cpp": "55eb708cc6cf4ff78bbf91ef6832d9b13b2d97493df85f8c312ae6c95aeea779",
+    "src/server/file_video_orientation.h": "d7dc54ee1bf23d21059504c45379c3748a0820bf05dc56f0985dbcfd180b9f1b",
+    "src/server/file_video_worker.cpp": "0e4824b9491fc230a90ca8955b0a4654427d1e2bcad72d4600d6f0f8fa01553e",
+    "src/server/file_document.cpp": "4176c8c34297e5c480494954d20bf5d9e403f417e8a451b56833104c2c6ef711",
+    "src/server/mcp_provider_dropbox.cpp": "bbff6e90437b7a1d56d3a927aeaa73f3510b413a6a5063dc1dc9d6144c035354",
+    "src/server/mcp_projection.cpp": "55802e5b59e2ecd77ccf416d4e04bcd80e96adae45beae862c6b9809148c9592"
+  },
+  "registered_protocol": "5f2ccb5b126499500d3a029beb92d07590de94628c2d3ae18c2845257dbe07c8",
+  "covered_roles": [
+    "primary",
+    "fallback"
+  ]
+}
