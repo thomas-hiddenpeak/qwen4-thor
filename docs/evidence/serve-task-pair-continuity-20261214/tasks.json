@@ -1,0 +1,162 @@
+{
+  "old-main-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "1cfa3a3ac9a89826544544456722026535d617de366ad920dd83e57e03e7273e",
+    "reader_source": "0ab3cd155c111eaaac7f625204ea8ae044df187a9f144bb9a650d4cdf6b2bc0c",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr545-main-4d279c86f",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "old-reserve-main": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "d3a1265e65a85bb500e25f8fb94693fd2359b6930d0ce38c83141148b2832b46",
+    "reader_source": "0ab3cd155c111eaaac7f625204ea8ae044df187a9f144bb9a650d4cdf6b2bc0c",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr545-main-4d279c86f",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "old-reserve-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "50640b81dcec9b3fa7615119034f23e2af456685c5734decea340f2dd80ea2fb",
+    "reader_source": "0ab3cd155c111eaaac7f625204ea8ae044df187a9f144bb9a650d4cdf6b2bc0c",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr545-main-4d279c86f",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "main-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "ac98dd5e27a191fa40843971ed95dbc451e3142ff3f6682cc3126fb46d7f4ac5",
+    "reader_source": "0ab3cd155c111eaaac7f625204ea8ae044df187a9f144bb9a650d4cdf6b2bc0c",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "current",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "reserve-main": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "818863639f53c9a0ed1838fba93c4385f56ebd4680adf8df70c1fa2e8a0a4887",
+    "reader_source": "0ab3cd155c111eaaac7f625204ea8ae044df187a9f144bb9a650d4cdf6b2bc0c",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "current",
+    "previous_state": "TOOLS_PENDING"
+  }
+}

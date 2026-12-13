@@ -110,6 +110,61 @@
       "release": "webm-to-results-152c3aab6",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    {
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+      "basis": "Reuse the reviewed rev780 to result-binding changes. The independent lineages differ only in three Evals grading inputs. The primary model, template, read-only Chat tools, budgets and parser stay fixed. Only this directed pair is eligible. Preserve stored results and uncertainty and recheck admission. No alias, media, Responses, Evals state or tenant migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "from_protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-23cae4dda",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+    },
+    {
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+      "basis": "Reuse the reviewed rev780 to result-binding changes. The independent lineages differ only in three Evals grading inputs. The primary model, template, read-only Chat tools, budgets and parser stay fixed. Only this directed pair is eligible. Preserve stored results and uncertainty and recheck admission. No alias, media, Responses, Evals state or tenant migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "from_protocol_sha256": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-152c3aab6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    {
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+      "basis": "Reuse the reviewed rev780 to result-binding changes. The independent lineages differ only in three Evals grading inputs. The primary model, template, read-only Chat tools, budgets and parser stay fixed. Only this directed pair is eligible. Preserve stored results and uncertainty and recheck admission. No alias, media, Responses, Evals state or tenant migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "from_protocol_sha256": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-23cae4dda",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+    },
+    {
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+      "basis": "The independent lineages differ only in three Evals grading inputs. The primary model, template, read-only Chat tools, budgets and parser stay fixed. Only this directed pair is eligible. Preserve stored results and uncertainty and recheck admission. No alias, media, Responses, Evals state or tenant migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "from_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-23cae4dda",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+    },
+    {
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+      "basis": "The independent lineages differ only in three Evals grading inputs. The primary model, template, read-only Chat tools, budgets and parser stay fixed. Only this directed pair is eligible. Preserve stored results and uncertainty and recheck admission. No alias, media, Responses, Evals state or tenant migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "from_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-152c3aab6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
     }
   ]
 }

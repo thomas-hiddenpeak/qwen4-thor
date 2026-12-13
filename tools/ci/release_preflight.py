@@ -1,4 +1,4 @@
-"""Compare a planned release or verify the public schemas inside a sealed package."""
+"""Check release inputs, sealed schemas and directed read-only task transitions."""
 import argparse
 import hashlib
 import json
@@ -26,6 +26,84 @@ def checked(path, digest):
     if package.sha(path) != digest:
         raise ValueError(f'File differs from its recorded digest: {path}')
     return path
+
+
+def task_bindings(packages):
+    """Read each primary model and protocol from the pinned engine, not a role label."""
+    from tools.project_tasks import protocol
+
+    if set(packages) != {'primary', 'fallback'}:
+        raise ValueError('Expected primary and fallback package records')
+    result = {}
+    for role, row in packages.items():
+        if row['role'] != role:
+            raise ValueError('Incorrect package role')
+        bundle = Path(row['package']).resolve(strict=True)
+
+        def member(name, pin):
+            path = bundle / name
+            if path != path.resolve(strict=True):
+                raise ValueError(f'Unexpected link in task package: {name}')
+            package.regular(path)
+            return checked(path, pin)
+
+        service = package.read(member('manifest.json', row['manifest_sha256']))
+        core = package.read(member('engine/manifest.json', service['engine_manifest_sha256']))
+        release = package.read(member('engine/q4t.release.json', core['files']['q4t.release.json']))
+        member('engine/q4t', row['binary'])
+        chat = release['chat_protocol']
+        template = chat['template']['reference_sha256']
+        code = core['protocol_sha256']
+        if (not protocol.checksum(code) or not protocol.checksum(template) or
+                not isinstance(chat['model'], str) or not chat['model'] or
+                core['files']['q4t'] != row['binary'] or
+                not (chat['protocol_source_sha256'] == chat['protocol_sha256'] == row['protocol'] == code)):
+            raise ValueError('Inconsistent task protocol identity')
+        result[role] = dict(model=chat['model'], template_sha256=template, protocol_sha256=code)
+    if packages['primary']['manifest_sha256'] == packages['fallback']['manifest_sha256']:
+        raise ValueError('Expected two independent package manifests')
+    return result
+
+
+def task_transitions(previous, candidate):
+    """Report only protocol grants. A live ledger still needs its own reviewed plan."""
+    from tools.project_tasks import protocol, store
+
+    bindings = {'previous': task_bindings(previous), 'candidate': task_bindings(candidate)}
+    registry = store.ROOT / protocol.REGISTRY
+    digest = package.sha(registry)
+    rows = []
+    for group, sources in bindings.items():
+        for role, source in sources.items():
+            for target_role, target in bindings['candidate'].items():
+                if group == 'candidate' and role == target_role:
+                    continue
+                row = dict(source=group + '/' + role, target='candidate/' + target_role)
+                rows.append(row)
+                if source == target:
+                    row.update(status='unchanged')
+                    continue
+                try:
+                    grant = protocol.reviewed(source, target)
+                except store.ContractError as error:
+                    row.update(status='needs_review', reason=error.code)
+                    continue
+                # Proofs are a release input. Historical ledger replay intentionally
+                # works without them, so check the archive separately here.
+                proof = store.ROOT / grant['evidence']
+                if not proof.is_file():
+                    row.update(status='needs_review', reason='missing_archive')
+                elif proof.resolve() != proof or package.sha(proof) != grant['archive_sha256']:
+                    row.update(status='needs_review', reason='archive_mismatch')
+                else:
+                    row.update(status='reviewed', release=grant['release'],
+                               evidence=grant['evidence'], archive_sha256=grant['archive_sha256'])
+    checked(registry, digest)
+    manifests = {label: {role: item['manifest_sha256'] for role, item in pair.items()}
+                 for label, pair in (('previous', previous), ('candidate', candidate))}
+    return dict(contract=protocol.CONTRACT, registry_sha256=digest, manifests=manifests,
+                bindings=bindings, transitions=rows,
+                needs_review=sum(row['status'] == 'needs_review' for row in rows))
 
 
 def protocol_identity(root, manifest):
@@ -247,6 +325,9 @@ def main():
                              help='CMake-generated q4t/server/chat_protocol_sources.json')
     compare_cmd.add_argument('--docs', type=Path, help='Defaults to <source-root>/docs')
     compare_cmd.add_argument('--binary', type=Path, help='Optional built candidate executable')
+    tasks = commands.add_parser('task-transitions', help='Report same-model project task protocol coverage')
+    tasks.add_argument('--previous', required=True, type=Path, help='Previous registration/packages.json')
+    tasks.add_argument('--candidate', required=True, type=Path, help='Candidate registration/packages.json')
     planned = commands.add_parser('plan-distribution', help='Freeze an incremental two-package distribution')
     planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
     planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
@@ -265,7 +346,9 @@ def main():
     if argv and argv[0].startswith('-') and argv[0] not in ('-h', '--help'):
         argv = ['compare', *argv]
     args = parser.parse_args(argv)
-    if args.command == 'plan-distribution':
+    if args.command == 'task-transitions':
+        result = task_transitions(package.read(args.previous), package.read(args.candidate))
+    elif args.command == 'plan-distribution':
         result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit)
     elif args.command == 'verify-seal':
         parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]

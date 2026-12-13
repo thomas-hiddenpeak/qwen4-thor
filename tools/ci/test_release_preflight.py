@@ -5,8 +5,96 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.ci import release_preflight as preflight
+from tools.project_tasks import protocol, store
+
+
+class TaskTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.object(store, 'ROOT', self.root))
+        self.template = 'e' * 64
+        self.old = self.packages('old', 'a', 'b')
+        self.new = self.packages('new', 'c', 'd')
+        self.proof = 'docs/evidence/project-pair/records.tar.gz'
+        self.pin = self.write(self.proof, b'archive')
+        self.registry()
+
+    def write(self, name, value):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(value if isinstance(value, bytes) else json.dumps(value).encode())
+        return preflight.package.sha(path)
+
+    def packages(self, name, primary, fallback, model='main'):
+        result = {}
+        for role, code in [('primary', primary * 64), ('fallback', fallback * 64)]:
+            path = Path(name, role)
+            binary = self.write(path / 'engine/q4t', str(path).encode())
+            chat = dict(model=model, template={'reference_sha256': self.template},
+                        protocol_sha256=code, protocol_source_sha256=code)
+            meta = self.write(path / 'engine/q4t.release.json', {'chat_protocol': chat})
+            inner = self.write(path / 'engine/manifest.json', dict(
+                protocol_sha256=code, files={'q4t.release.json': meta, 'q4t': binary}))
+            outer = self.write(path / 'manifest.json', {'engine_manifest_sha256': inner})
+            result[role] = dict(role=role, package=str(self.root / path), manifest_sha256=outer,
+                                protocol=code, binary=binary)
+        return result
+
+    def registry(self, *edges):
+        grants = [dict(contract=protocol.CONTRACT, model='main', template_sha256=self.template,
+                       from_protocol_sha256=a * 64, to_protocol_sha256=b * 64, release=a + b,
+                       evidence=self.proof, archive_sha256=self.pin, basis='reviewed read-only query')
+                  for a, b in edges]
+        return self.write(protocol.REGISTRY, dict(format='q4t.project.task.protocols.v1', releases=grants))
+
+    def report(self):
+        return preflight.task_transitions(self.old, self.new)
+
+    def test_primary_grant_cannot_hide_unreviewed_fallback_or_reverse(self):
+        pin = self.registry('ac', 'cd')
+        result = self.report()
+        self.assertEqual(result['registry_sha256'], pin)
+        self.assertEqual((len(result['transitions']), result['needs_review']), (6, 4))
+        edges = {(r['source'], r['target']): r for r in result['transitions']}
+        self.assertEqual(edges['previous/primary', 'candidate/primary']['release'], 'ac')
+        self.assertEqual(edges['candidate/primary', 'candidate/fallback']['release'], 'cd')
+        self.assertEqual(edges['candidate/fallback', 'candidate/primary']['reason'], 'protocol_unsupported')
+        self.registry('ac', 'ad', 'bc', 'bd', 'cd', 'dc')
+        self.assertEqual(self.report()['needs_review'], 0)
+
+    def test_missing_changed_and_duplicate_evidence_cannot_count_as_coverage(self):
+        self.registry('ac', 'ac')
+        self.assertEqual(self.report()['needs_review'], 6)
+        self.registry('ac')
+        self.write(self.proof, b'modified')
+        self.assertEqual(self.report()['transitions'][0]['reason'], 'archive_mismatch')
+        (self.root / self.proof).unlink()
+        self.assertEqual(self.report()['transitions'][0]['reason'], 'missing_archive')
+
+    def test_identical_protocol_does_not_override_model_or_template(self):
+        self.new = self.packages('new', 'a', 'b')
+        self.assertEqual(self.report()['needs_review'], 4)
+        self.new = self.packages('new', 'a', 'b', model='other')
+        self.assertEqual(self.report()['needs_review'], 6)
+        self.template = 'f' * 64
+        self.new = self.packages('new', 'a', 'b')
+        self.assertEqual(self.report()['needs_review'], 6)
+
+    def test_refuse_swapped_roles_stale_protocol_and_tampered_package(self):
+        self.new['primary'], self.new['fallback'] = self.new['fallback'], self.new['primary']
+        with self.assertRaises(ValueError):
+            self.report()
+        self.new = self.packages('new', 'c', 'd')
+        self.new['primary']['protocol'] = 'a' * 64
+        with self.assertRaises(ValueError):
+            self.report()
+        self.new['primary']['protocol'] = 'c' * 64
+        self.write('new/fallback/engine/q4t.release.json', {})
+        with self.assertRaises(ValueError):
+            self.report()
 
 
 class ReleasePreflightTest(unittest.TestCase):

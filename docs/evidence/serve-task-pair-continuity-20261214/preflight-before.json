@@ -1,0 +1,81 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "0910060ce0facb31b61b8af8935319f269084268ca21b0f8b4a8b073c446c464",
+  "manifests": {
+    "previous": {
+      "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+      "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+    },
+    "candidate": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "rev780-to-results-152c3aab6",
+      "evidence": "docs/evidence/serve-response-result-binding-20261214/records.tar.gz",
+      "archive_sha256": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    }
+  ],
+  "needs_review": 5
+}
