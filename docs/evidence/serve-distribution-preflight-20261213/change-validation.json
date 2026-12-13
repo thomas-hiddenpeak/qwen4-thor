@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "Incremental source distribution and mainline-only restore for the two rev776 descendants. Real package readback and existing targeted business receipts. No model starts or device registration.",
+  "verify": "docs/evidence/serve-distribution-preflight-20261213/verify.py",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "62e46bae766c5da90ec362b0aa4d77948cf8b0f323deaba87f7a980aea86b5cb",
+    "docs/evidence/serve-host-trigger-removal-20261213/change-validation.json": "4970f3eec2d99728ccc9907295582f718aaf2d43ff53a07ed8ef6927c7827216",
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json": "e65836163c5f2242375c57062d37d5dc09bb33a17a52ea75360fe8bfcb2f4a3c",
+    "docs/evidence/serve-integrated-recovery-release-20261213/scope.json": "9acc9ab25d9557feccd3416d075a45c260078fd15d00f88b530acec5d3560080",
+    "docs/evidence/serve-program-tool-contract-20261213/change-validation.json": "382cdf99a74b5ebbd6794427564d74487a4d0c3dae90fc55079ffbb70aaf2081",
+    "docs/evidence/serve-response-idle-20261213/candidate-sources.json.gz": "c77fdc5969230d62bb258145f6507c2fb14075021086118107083b07f25f3ef1",
+    "docs/evidence/serve-response-idle-20261213/native.json": "fa92f0ab53a26d6ee684e9ff3b8af05de1771b0d2d38d58f892c60fdba8d6db8",
+    "docs/evidence/serve-response-idle-20261213/result.json": "a9c057260307750c7245d6815dc876c8c742805f561f1e30fba990cd337480f9",
+    "src/server/http_response.cpp": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+    "tests/server_http_session_test.cpp": "c1604e9edc2566393a12a64beaf73cd4424129243ffd2be9c155d63ae9495b54",
+    "tools/ci/release_preflight.py": "b822066451b64e9f280ce3e7cae3281a810911f250821360938f5a8afc2d5dbf",
+    "tools/ci/test_release_preflight.py": "22344a70efe694873a28347f6b3e4f660306ac28577cd2a1c9e38f3e07e591c4",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4",
+    "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-distribution-preflight-20261213/distribution-plan.json": "1eb1aee3dd5cd2d20f09d96939aad1c4bd95b58d2280a5ba968216c9d9396422",
+    "docs/evidence/serve-distribution-preflight-20261213/fallback-source.bundle": "5f86e4d6b2ef6c86fbc2f31f10156d662d5aaad02df25f2d900cdad746982d68",
+    "docs/evidence/serve-distribution-preflight-20261213/initial-git.log.gz": "500ebf7b242e12aa64069d6fb1ba40785ebb438c27284b0fe51844ede217bf81",
+    "docs/evidence/serve-distribution-preflight-20261213/native.json": "d320bbec07e60246f1d185bd00df9a1f91c6268d1645e006da06b7a1dec07dc8",
+    "docs/evidence/serve-distribution-preflight-20261213/primary-source.bundle": "2f306801dd1568047853184a76b05adfeccb48bd808580e8a0847b28457033bb",
+    "docs/evidence/serve-distribution-preflight-20261213/readback.json": "fcb4fdc805e4da842e4d15707d838ca8b4ba1a35af6a4929260bec7bf187daa5",
+    "docs/evidence/serve-distribution-preflight-20261213/unittest.log": "e6e6fa6deb71c76c9e8eb119ba5e64408d08a2be9ddaa6b83799b99b5fe94260",
+    "docs/evidence/serve-distribution-preflight-20261213/verify.py": "165bec46fd55ef57504ca130e87ba7ea268d8a49822d384432524f91ae4446ab"
+  }
+}

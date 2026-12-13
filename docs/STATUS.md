@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+下一次综合发行的三项产品改动已冻结。Thor 对 rev776 两份实包各核对 203 个分发文件，精确定位 3 个旧客户端文件和 1 个旧宿主管理模块。主包与回退包的原生来源均已从单一主线锚点独立恢复，各 1,151 个协议输入通过核对。主线保存两份可移交的源码包，设备登记仍为 rev776、STOPPED。 [双包读回及源码复现](evidence/serve-distribution-preflight-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+
 R09 已修复可选宿主定时器丢失或清理中断后无法卸载的问题。rev776 两种现场分别在 systemd 返回 5 和 1 后卡住。Thor 上通过公开管理入口完成清理，运行期间原生 Guardian、外层与三个 CPU 服务角色的进程身份保持一致，独立原生入口也保留显式停止意图。设备仍使用 rev776，预构建修复纳入同一后续综合发行。 [现场对照](evidence/serve-host-trigger-removal-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 程序化工具的严格客户端已修复。rev776 随包读取器在 Python 2.8.1 拒绝真实项目查询的命名空间，2.33.0 则会接受拼错的调用方。新源码在四版 Python、两版 Node 上完成 6 份真实回包的 60 次离线 SDK 请求，保留函数、自定义工具、shell 和补丁的父调用身份。rev776 已登记，这三份客户端文件随下一次综合发行更新。 [逐版结果](evidence/serve-program-tool-contract-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)

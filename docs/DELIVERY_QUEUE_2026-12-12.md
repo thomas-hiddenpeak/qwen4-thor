@@ -10,7 +10,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
-| 长工具流心跳、严格程序化工具读取、可选宿主定时器清理 | 心跳 L1＋L2、客户端 L1、管理器 L2 已通过；需预构建更新的部署合用一次 L3 | 等排定的综合窗口或相应部署需求，冻结后约 2～4 小时。三个源码入口可独立使用。 [心跳](evidence/serve-response-idle-20261213/README.md) · [SDK](evidence/serve-program-tool-contract-20261213/README.md) · [宿主清理](evidence/serve-host-trigger-removal-20261213/README.md) |
+| 长工具流心跳、严格程序化工具读取、可选宿主定时器清理 | 心跳 L1＋L2、客户端 L1、管理器 L2 已通过。三项合用一次 L3 | 产品范围已冻结，主线可分别恢复两个原生来源。实际发行程序与阶段资格齐备后登记，综合窗口预计 2～4 小时。 [冻结清单及各层证据](evidence/serve-distribution-preflight-20261213/README.md) |
 | 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
 | R07 冷启动及 R09 宿主接管 | L2；运行中撤下损坏定时器、清理重试与停止意图已验 | NVML 冷启动需要维护窗口及独立占用证据，首例约半天。物理重启另需实际启动入口和设备窗口。 [已验组合](evidence/serve-host-trigger-removal-20261213/README.md) |
 | R08 跨进程整服务物理内存硬上限 | L2，分配拒绝与健康域外业务要同时可观测 | 需要能约束主机、设备及驱动的接口。取得候选后半个工作日可筛查一种配置，完成时点取决于平台 |
@@ -189,7 +189,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 
 阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](../tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
 
-签封后、受管服务启动前，对两个包分别执行 `python3 -IB tools/ci/release_preflight.py verify-seal --package <包目录> --manifest-sha256 <冻结清单摘要> --docs <冻结源码的docs目录>`。任何独立 schema 与冻结源码不一致都会产生非零退出码并列出文件名。该检查只读取文件。 [两份实测包的拒绝及两份修正包的结果](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
 
 阶段发行时使用 `python3 -IB tools/ci/check_phase.py <完整候选提交>` 核验
 该提交的最新完整运行及实际执行的构建、合同步骤，并将输出绑定到本次封包记录。
