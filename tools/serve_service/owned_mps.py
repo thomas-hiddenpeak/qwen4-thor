@@ -15,6 +15,7 @@ from tools.serve_recovery import child, outer_tree
 
 CONTROL = '/usr/bin/nvidia-cuda-mps-control'
 OPTION = '--owned-cuda-mps-limit-mib'
+NEXT_OPTION = '--owned-cuda-mps-next-client-limit-mib'
 
 
 def require(condition, message):
@@ -22,11 +23,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def selected_limit(command):
+def selected_limit(command, option=OPTION):
     require(len(command) >= 4 and Path(command[0]).is_absolute() and
-            command[1] == 'serve' and command.count(OPTION) == 1,
+            command[1] == 'serve' and command.count(option) == 1,
             'expected one owned MPS limit on a native serve command')
-    index = command.index(OPTION) + 1
+    index = command.index(option) + 1
     require(index < len(command), 'missing owned MPS limit')
     value = command[index]
     require(re.fullmatch(r'[1-9][0-9]{0,6}', value) and int(value) <= 1048576,
@@ -64,9 +65,24 @@ def bind_client(environment, daemon, model, limit):
             'model is not the sole private MPS client')
     require(confirms_limit(admin(environment, f'get_device_pinned_mem_limit {server} 0'), limit),
             'effective MPS server memory limit differs')
+    return server
 
 
-def serve_owner(channel, parent, lease, limit):
+def limit_later_clients(environment, server, model, limit):
+    # NVIDIA applies these values only to future clients. Cover both the
+    # active server and its successor before allowing the first model to load.
+    for setter, getter in (
+            ('set_default_device_pinned_mem_limit', 'get_default_device_pinned_mem_limit'),
+            (f'set_device_pinned_mem_limit {server}', f'get_device_pinned_mem_limit {server}')):
+        require(not admin(environment, f'{setter} 0 {limit}M') and
+                confirms_limit(admin(environment, f'{getter} 0'), limit),
+                'later MPS client limit unconfirmed')
+    require(admin(environment, 'get_server_list') == server and
+            admin(environment, f'get_client_list {server}') == str(model),
+            'private MPS client membership changed during admission')
+
+
+def serve_owner(channel, parent, lease, limit, next_limit):
     # Bulk TERM of the service tree must allow the model to release its context.
     # A kernel pidfd, including after SIGKILL of the model, drives cleanup.
     signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT})
@@ -95,9 +111,12 @@ def serve_owner(channel, parent, lease, limit):
                     channel.sendall(('READY '+directory).encode())
                     channel.settimeout(30)
                     request = channel.recv(64)
-                    require(request == f'BIND {limit}'.encode(), 'model did not request its selected limit')
-                    bind_client(environment, root['pid'], parent, limit)
-                    channel.sendall(f'BOUND {limit}'.encode())
+                    limits = f'{limit} {next_limit}' if next_limit else str(limit)
+                    require(request == f'BIND {limits}'.encode(), 'model did not request its selected limits')
+                    server = bind_client(environment, root['pid'], parent, limit)
+                    if next_limit:
+                        limit_later_clients(environment, server, parent, next_limit)
+                    channel.sendall(f'BOUND {limits}'.encode())
                     channel.close()
                     death.poll()
                 finally:
@@ -122,6 +141,8 @@ def serve_owner(channel, parent, lease, limit):
 
 def launch(command):
     limit = selected_limit(command)
+    next_limit = selected_limit(command, NEXT_OPTION) if NEXT_OPTION in command else 0
+    require(next_limit <= limit, 'later MPS client limit exceeds model limit')
     require(os.environ.get('CUDA_VISIBLE_DEVICES', '0') == '0',
             'private MPS requires the Thor device at ordinal zero')
     raw = os.environ.get('Q4T_LEASE_FD') or os.environ.get('Q4T_MANAGED_LEASE_FD')
@@ -133,7 +154,7 @@ def launch(command):
     with local, remote:
         worker = subprocess.Popen(
             [sys.executable, '-IB', __file__, '--owner', str(remote.fileno()),
-             str(os.getpid()), str(lease), str(limit)],
+             str(os.getpid()), str(lease), str(limit), str(next_limit)],
             pass_fds=(remote.fileno(), lease), stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         remote.close()
@@ -155,11 +176,11 @@ def launch(command):
 
 
 def main(argv):
-    if argv[:1] == ['--owner'] and len(argv) == 5:
-        fd, parent, lease, limit = map(int, argv[1:])
+    if argv[:1] == ['--owner'] and len(argv) == 6:
+        fd, parent, lease, limit, next_limit = map(int, argv[1:])
         with socket.socket(fileno=fd) as channel:
             try:
-                serve_owner(channel, parent, lease, limit)
+                serve_owner(channel, parent, lease, limit, next_limit)
             except Exception as error:
                 try:
                     channel.sendall(('ERROR '+str(error))[:220].encode('ascii', 'replace'))

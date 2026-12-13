@@ -15686,7 +15686,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-resource-pool-quota-20261202/memory-max.json",
         "evidence/serve-mps-resource-limit-20261213/README.md",
-        "evidence/serve-owned-mps-20261213/README.md"
+        "evidence/serve-owned-mps-20261213/README.md",
+        "evidence/serve-mps-aggregate-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16077,6 +16078,25 @@
         "scope": "Single native model, private CUDA MPS, exact MiB client policy, clean stop and SIGKILL lease handoff",
         "issued": false,
         "whole_service_hard_cap": false
+      },
+      "mps_later_clients_and_accounting_20261213": {
+        "state": "source_qualified",
+        "evidence": "evidence/serve-mps-aggregate-20261213/change-validation.json",
+        "primary_limit_mib": 98304,
+        "later_limits_mib": [
+          1,
+          256
+        ],
+        "shared_vmm_allocation_bytes": 16777216,
+        "business_model_starts": 3,
+        "generation_requests": 5,
+        "remaining": [
+          "driver-private allocation attribution and enforcement",
+          "shared and externally backed allocation ownership",
+          "aggregate pressure and recovery"
+        ],
+        "whole_service_hard_cap": false,
+        "issued": false
       }
     },
     {
@@ -22519,7 +22539,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev774 已登记。普通交接写作和同线程续问可在源码取得，预构建随需要合批。R08 已验 MPS 客户端限额、负面跨域组合和原生启动约束；下一步在既有监护树内验证受管启停、清理和预算覆盖。私有账号、媒体后端、设备维护与听感各自独立；24 小时长稳由用户执行。35B-A3B 暂缓。",
+  "next": "rev774 可用于普通部署；已在源码验收的写作、续问、私有 MPS 启停与后续客户端额度按实际预构建需要合批。R08 下一步限定一类分配，验证驱动私有开销或共享存储的归属与强制上限。私有账号、媒体后端、设备维护和试听各按实际依赖推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30228,11 +30248,13 @@
           "task": "R08 aggregate physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "aggregate host and driver budgets, admitted client count, imported allocations and measured overhead"
+            "driver-private overhead and enforceability",
+            "unique backing and ownership for shared/imported storage",
+            "combination under memory pressure"
           ],
-          "estimate": "Half to one engineering day for the first scoped accounting pass; overall delivery depends on coverage.",
+          "estimate": "Half an engineering day for the next scoped attribution pass. Aggregate qualification depends on enforceable coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
-          "source_qualified": "evidence/serve-owned-mps-20261213/change-validation.json"
+          "source_qualified": "evidence/serve-mps-aggregate-20261213/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",

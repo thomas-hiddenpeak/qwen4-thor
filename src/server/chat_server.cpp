@@ -148,7 +148,7 @@ ChatServer::~ChatServer() {
 namespace {
 // The pinned launcher passes a one-use Unix socket. Its private controller
 // checks that this PID is the sole client and reads the server's actual limit.
-Status ConfirmOwnedMps(int limit_mib) {
+Status ConfirmOwnedMps(int limit_mib, int next_client_mib) {
   const char* value = std::getenv("Q4T_OWNED_MPS_FD");
   if (!value) return Status::Fail("owned CUDA MPS controller missing");
   const std::string_view text(value);
@@ -164,17 +164,19 @@ Status ConfirmOwnedMps(int limit_mib) {
   bool valid = configured && "0=" + limit + "M" == configured &&
                getsockopt(fd, SOL_SOCKET, SO_TYPE, &type, &size) == 0 &&
                type == SOCK_SEQPACKET;
-  const std::string request = "BIND " + limit;
+  std::string limits = limit;
+  if (next_client_mib > 0) limits += " " + std::to_string(next_client_mib);
+  const std::string request = "BIND " + limits;
   pollfd descriptor{fd, POLLIN, 0};
   char response[64];
   valid = valid && send(fd, request.data(), request.size(), MSG_NOSIGNAL) ==
                        static_cast<ssize_t>(request.size()) &&
-          poll(&descriptor, 1, 12000) == 1;
+          poll(&descriptor, 1, next_client_mib ? 22000 : 12000) == 1;
   ssize_t count = valid ? recv(fd, response, sizeof(response),
                                MSG_TRUNC | MSG_DONTWAIT) : -1;
   close(fd);
   if (count <= 0 || static_cast<size_t>(count) > sizeof(response) ||
-      std::string_view(response, count) != "BOUND " + limit)
+      std::string_view(response, count) != "BOUND " + limits)
     return Status::Fail("owned CUDA MPS client or effective limit unconfirmed");
   return {};
 }
@@ -218,7 +220,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
     if (enabled != 1)
       return Status::Fail("--require-cuda-mps: CUDA started without MPS");
     if (opts.owned_cuda_mps_limit_mib > 0) {
-      const Status bound = ConfirmOwnedMps(opts.owned_cuda_mps_limit_mib);
+      const Status bound = ConfirmOwnedMps(
+          opts.owned_cuda_mps_limit_mib, opts.owned_cuda_mps_next_client_limit_mib);
       if (!bound.ok()) return bound;
     }
   }

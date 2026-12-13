@@ -308,6 +308,9 @@ def configuration(value, *, version=3):
             if value.get('require_cuda_mps') is not True:
                 raise InvalidObservation('missing_owned_cuda_mps_requirement')
             result['owned_cuda_mps_limit_mib'] = integer(value['owned_cuda_mps_limit_mib'], 1, 1048576)
+        if 'owned_cuda_mps_next_client_limit_mib' in value:
+            result['owned_cuda_mps_next_client_limit_mib'] = integer(
+                value['owned_cuda_mps_next_client_limit_mib'], 1, result.get('owned_cuda_mps_limit_mib', 0))
         if version in (4, 5):
             limits = value['limits']
             for name in ('business_connections', 'observation_connections',

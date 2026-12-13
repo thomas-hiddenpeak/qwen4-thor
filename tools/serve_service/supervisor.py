@@ -109,8 +109,9 @@ def expected_configuration(profile=None):
         result['media_enabled'] = p['allow_media']
     if 'cuda_async_pool_limit_mib' in p:
         result['cuda_async_pool_limit_mib'] = p['cuda_async_pool_limit_mib']
-    if 'owned_cuda_mps_limit_mib' in p:
-        result['owned_cuda_mps_limit_mib'] = p['owned_cuda_mps_limit_mib']
+    for key in ('owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'):
+        if key in p:
+            result[key] = p[key]
     if p.get('require_cuda_mps'):
         result['require_cuda_mps'] = True
     return result
@@ -153,7 +154,8 @@ def classify(probe, protocol, binary, client_policy=None, operations_port=0,
         if 'cuda_async_pool_limit_mib' in probe['configuration']:
             binding_require(pkg.same_json(probe['configuration']['cuda_async_pool_limit_mib'], 0),
                             'gateway_capacity_mismatch', 'unexpected CUDA pool maximum')
-        binding_require('owned_cuda_mps_limit_mib' not in probe['configuration'],
+        binding_require({'owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'}
+                        .isdisjoint(probe['configuration']),
                         'gateway_capacity_mismatch', 'unexpected private CUDA MPS limit')
         binding_require(probe['configuration'].get('require_cuda_mps', False) is False,
                         'gateway_capacity_mismatch', 'unexpected CUDA MPS startup requirement')

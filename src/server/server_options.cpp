@@ -67,6 +67,10 @@ Status ValidateServerOptions(const ServerOptions& options) {
       options.owned_cuda_mps_limit_mib > 1048576 ||
       (options.owned_cuda_mps_limit_mib != 0 && !options.require_cuda_mps))
     return Status::Fail("invalid owned CUDA MPS limit or startup requirement");
+  if (options.owned_cuda_mps_next_client_limit_mib < 0 ||
+      options.owned_cuda_mps_next_client_limit_mib >
+          options.owned_cuda_mps_limit_mib)
+    return Status::Fail("later CUDA MPS client limit exceeds model limit");
   if (options.cuda_async_pool_limit_mib < 0 ||
       options.cuda_async_pool_limit_mib > 1048576)
     return Status::Fail("cuda-async-pool-limit-mib must be in [0,1048576]");
@@ -411,6 +415,8 @@ Status ParseServerOptions(std::span<const std::string_view> args,
       parsed.require_cuda_mps = true;
       integer = &parsed.owned_cuda_mps_limit_mib;
     }
+    if (key == "--owned-cuda-mps-next-client-limit-mib")
+      integer = &parsed.owned_cuda_mps_next_client_limit_mib;
     if (key == "--cuda-async-pool-limit-mib")
       integer = &parsed.cuda_async_pool_limit_mib;
     if (key == "--moe-trace-max-mib") integer = &parsed.moe_trace_max_mib;
@@ -578,8 +584,9 @@ Status ParseServerOptions(std::span<const std::string_view> args,
                   : std::from_chars(value.data(), end, parsed.mem_fraction);
       if (result.ec != std::errc() || result.ptr != end)
         return Status::Fail("invalid numeric value for " + std::string(key));
-      if (key == "--owned-cuda-mps-limit-mib" && *integer <= 0)
-        return Status::Fail("--owned-cuda-mps-limit-mib requires positive MiB");
+      if ((key == "--owned-cuda-mps-limit-mib" ||
+           key == "--owned-cuda-mps-next-client-limit-mib") && *integer <= 0)
+        return Status::Fail("owned CUDA MPS limits require positive MiB");
       if ((key == "--max-inflight-requests" && *integer <= 0) ||
           (key == "--max-queued-requests" && *integer < 0))
         return Status::Fail("explicit admission limit out of range: " +

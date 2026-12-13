@@ -1,10 +1,30 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
+#include <cstdio>
 #include <string>
 
 #include "q4t/runtime/cuda_allocation_quota.h"
 
 namespace q4t::server {
+
+// Under MPS the driver reports client-limited free space and whole-device
+// total space. Subtracting the two would combine different scopes.
+inline std::array<char, 256> CudaMemorySnapshotFields(size_t free, size_t total,
+                                                      int mps) noexcept {
+  char used[64] = {};
+  if (mps == 0 && free <= total)
+    std::snprintf(used, sizeof(used), "dev_used_gb=%.3f ",
+                  static_cast<double>(total - free) / 1e9);
+  std::array<char, 256> fields{};
+  const char* scope = mps == 1 ? "mps_client" : mps == 0 ? "device" : "unknown";
+  std::snprintf(fields.data(), fields.size(),
+                "%sdev_total_gb=%.3f cuda_memory_scope=%s "
+                "cuda_free_bytes=%zu cuda_total_bytes=%zu",
+                used, static_cast<double>(total) / 1e9, scope, free, total);
+  return fields;
+}
 
 // Formatting a copied snapshot performs no CUDA calls and takes no locks.
 inline std::string CudaQuotaMetrics(const runtime::CudaQuotaSnapshot& value) {

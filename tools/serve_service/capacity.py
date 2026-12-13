@@ -18,7 +18,8 @@ def validate(value):
     if native:
         fields.add('allow_media')
     require(type(value) is dict and fields <= value.keys() <=
-            fields | {'cuda_async_pool_limit_mib', 'require_cuda_mps', 'owned_cuda_mps_limit_mib'}, 'invalid managed capacity fields')
+            fields | {'cuda_async_pool_limit_mib', 'require_cuda_mps', 'owned_cuda_mps_limit_mib',
+                      'owned_cuda_mps_next_client_limit_mib'}, 'invalid managed capacity fields')
     require(value['name'] in (NAME, NATIVE_NAME) and value['host'] == '127.0.0.1',
             'invalid managed capacity identity')
     require(type(value['mtp_enabled']) is bool, 'MTP switch must be boolean')
@@ -26,6 +27,10 @@ def validate(value):
         limit = value['owned_cuda_mps_limit_mib']
         require(type(limit) is int and 1 <= limit <= 1048576 and
                 value.get('require_cuda_mps') is True, 'invalid private CUDA MPS limit or requirement')
+    if 'owned_cuda_mps_next_client_limit_mib' in value:
+        later = value['owned_cuda_mps_next_client_limit_mib']
+        require(type(later) is int and 1 <= later <= value.get('owned_cuda_mps_limit_mib', 0),
+                'invalid later CUDA MPS client memory limit')
     if 'require_cuda_mps' in value:
         require(type(value['require_cuda_mps']) is bool, 'require_cuda_mps must be boolean')
     if native:
@@ -56,7 +61,8 @@ def normalize(value):
     native = type(value) is dict and value.get('version') == 2
     require(type(value) is dict and value.get('version') in (1, 2) and
         type(value.get('version')) is int and
-        value.keys() <= {'version', 'mtp_enabled', 'cuda_async_pool_limit_mib', 'require_cuda_mps', 'owned_cuda_mps_limit_mib', *BOUNDS} |
+        value.keys() <= {'version', 'mtp_enabled', 'cuda_async_pool_limit_mib', 'require_cuda_mps', 'owned_cuda_mps_limit_mib',
+                         'owned_cuda_mps_next_client_limit_mib', *BOUNDS} |
             ({'allow_media'} if native else set()),
         'invalid capacity configuration')
     defaults = dict(PROFILE, name=NAME, mtp_enabled=True,
@@ -89,9 +95,9 @@ def observation(profile, observed):
         expected['media_enabled'] = profile['allow_media']
     if 'cuda_async_pool_limit_mib' in profile or 'cuda_async_pool_limit_mib' in observed:
         expected['cuda_async_pool_limit_mib'] = profile.get('cuda_async_pool_limit_mib', 0)
-    key = 'owned_cuda_mps_limit_mib'
-    require((key in observed) == (key in profile) and same_json(observed.get(key), profile.get(key)),
-            'effective private CUDA MPS memory limit differs')
+    for key in ('owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'):
+        require((key in observed) == (key in profile) and same_json(observed.get(key), profile.get(key)),
+                'effective private CUDA MPS memory limit differs')
     require(observed.get('require_cuda_mps', False) is profile.get('require_cuda_mps', False),
             'effective CUDA MPS startup requirement differs')
     require(all(k in observed and same_json(observed[k], v)

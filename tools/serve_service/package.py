@@ -1731,22 +1731,33 @@ def supports_async_pool(capabilities):
 
 
 def check_cuda_declarations(declarations, profile):
-    if profile.get('require_cuda_mps'):
-        require(declarations is not None and
-                read(declarations/'configuration.json').get('require_cuda_mps') is True,
-                'accepted engine configuration must show the required CUDA MPS connection')
-        mps = read(declarations/'schemas/config.json').get('properties', {}).get('require_cuda_mps', {})
+    if (profile.get('require_cuda_mps') or 'owned_cuda_mps_limit_mib' in profile or
+            'owned_cuda_mps_next_client_limit_mib' in profile):
+        missing = 'accepted engine configuration must show the required CUDA MPS connection'
+        require(declarations is not None, missing)
+        observed = read(declarations/'configuration.json')
+        schema = read(declarations/'schemas/config.json')
+        fields = schema.get('properties', {})
+        require(observed.get('require_cuda_mps') is True, missing)
+        mps = fields.get('require_cuda_mps', {})
         require(type(mps) is dict and mps.get('type') == 'boolean' and mps.get('const') is True,
                 'accepted configuration schema omits the CUDA MPS startup requirement')
-    if 'owned_cuda_mps_limit_mib' in profile:
-        key = 'owned_cuda_mps_limit_mib'
-        require(declarations is not None and
-                same_json(read(declarations/'configuration.json').get(key), profile[key]),
-                'accepted engine must show the selected private CUDA MPS limit')
-        declared = read(declarations/'schemas/config.json').get('properties', {}).get(key)
-        require(type(declared) is dict and declared.get('type') == 'integer' and
-                same_json(declared.get('minimum'), 1) and same_json(declared.get('maximum'), 1048576),
-                'accepted configuration schema omits the private CUDA MPS limit')
+        for key in ('owned_cuda_mps_limit_mib', 'owned_cuda_mps_next_client_limit_mib'):
+            if key not in profile:
+                continue
+            require(same_json(observed.get(key), profile[key]),
+                    'accepted engine must show the selected private CUDA MPS limit: '+key)
+            declared = fields.get(key)
+            require(type(declared) is dict and declared.get('type') == 'integer' and
+                    same_json(declared.get('minimum'), 1) and same_json(declared.get('maximum'), 1048576),
+                    'accepted configuration schema omits the private CUDA MPS limit: '+key)
+        if 'owned_cuda_mps_next_client_limit_mib' in profile:
+            required = schema.get('dependentRequired', {})
+            pairs = (('owned_cuda_mps_next_client_limit_mib', 'owned_cuda_mps_limit_mib'),
+                     ('owned_cuda_mps_limit_mib', 'require_cuda_mps'))
+            require(type(required) is dict and all(type(required.get(key)) is list and
+                    dependency in required[key] for key, dependency in pairs),
+                    'accepted schema omits the private MPS limit dependencies')
     if 'cuda_async_pool_limit_mib' in profile:
         from tools.serve_ops import contracts
         require(declarations is not None and
