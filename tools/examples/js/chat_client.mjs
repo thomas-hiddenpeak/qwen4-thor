@@ -386,6 +386,17 @@ function choiceResults(id, model, values, counts, metadata, { requireUsage = tru
   const extra = moderationMetadata(metadata);
   extra.created = metadata.created;
   if (Object.hasOwn(metadata, 'service_tier')) extra.service_tier = metadata.service_tier;
+  if (Object.hasOwn(metadata, 'metadata')) {
+    const labels = metadata.metadata;
+    if (labels !== null) {
+      requireValue(object(labels) && Object.keys(labels).length <= 16, 'invalid Chat metadata');
+      for (const [key, value] of Object.entries(labels)) {
+        text(key, 'invalid metadata key'); text(value, 'invalid metadata value');
+        requireValue([...key].length <= 64 && [...value].length <= 512, 'Chat metadata limit');
+      }
+    }
+    extra.metadata = clone(labels);
+  }
   requireValue(values.length >= 1 && values.length <= 128, 'invalid choice count');
   values.sort((a, b) => a.index - b.index);
   for (const [index, value] of values.entries()) requireValue(value.index === index, 'missing or duplicate choice index');

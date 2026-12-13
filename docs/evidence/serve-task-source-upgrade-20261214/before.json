@@ -1,0 +1,39 @@
+{
+  "base": "b3873c9ad508323590764428dd67705f13bca33b",
+  "old_registry": {
+    "rev780-source-76f4a1a49": "runtime_unsupported",
+    "pr525-main-9d530335f": "runtime_unsupported",
+    "pr526-main-0c02c2fd8": "runtime_unsupported",
+    "pr527-main-b3873c9ad": "current"
+  },
+  "chat_metadata": {
+    "json.wire": {
+      "raw": {
+        "stage": "json"
+      },
+      "python_has_field": false,
+      "node_has_field": false
+    },
+    "json-retrieve.wire": {
+      "raw": {
+        "stage": "json"
+      },
+      "python_has_field": false,
+      "node_has_field": false
+    },
+    "unretained.wire": {
+      "raw": {
+        "stage": "response-only"
+      },
+      "python_has_field": false,
+      "node_has_field": false
+    },
+    "stream-stored.wire": {
+      "raw": {
+        "stage": "stream"
+      },
+      "python_has_field": false,
+      "node_has_field": false
+    }
+  }
+}

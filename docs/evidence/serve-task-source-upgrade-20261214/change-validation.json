@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Four source-bound project task upgrades and stored Chat business metadata",
+  "inputs": {
+    "tools/examples/chat_client.py": "e2548e5f5b6ae973d0797bc51efbf1cf8f0aeacb7329389003cecbd565ba6696",
+    "tools/examples/js/chat_client.mjs": "08744172d261e8c2eb79ac0fc1ce970b89c69e14d036bef23857cad0f15f5ea9",
+    "tools/examples/js/test_chat_client.mjs": "88429c6039c5dfdf768fd0f65dbe5e884083a79ecbc7927842bf4bf76fb52551",
+    "tools/examples/test_chat_client.py": "cb76a22b6f69ca2062d3ecdee346b6ab29a57399f45915ee7e216cbc76d95794",
+    "tools/examples/tool_recovery.py": "dc59abdb7fc5d950fb941e7d93c5f2ace1a44e548a6e78e37385e30bcf51e3f0",
+    "tools/project_tasks/compatible_runtimes.json": "a2beeae351f887fac7b4b4cfe99c90e91b0416b9329baf27e7e04989a97261ea",
+    "tools/project_tasks/engine.py": "924991d84b98afcb28bd16b7d107ea6214986f74e2d649caa2c9bebdafb6db7c",
+    "tools/project_tasks/test_tasks.py": "793412ab4e7b7af93d5a93528f1de922158db0991ea854b51ec96815df3e70a9",
+    "tools/serve_protocol/js_client.py": "bf617b5a49efe1235ccfc84da3aa5593fd4ea8fa716280c59d10123c5c365278",
+    "tools/serve_protocol/test_client_receipts.py": "f8f6f56335377d55a5b664f8adf33390840c4fb18a9e3fa7552d35929daec1c2",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/project_tasks/migration.py": "57d123d3b61dbb01cc6eabc8c7d4a099987f8f5dc9c340d26236655af3a65be3",
+    "tools/project_tasks/backup.py": "fe06d9a995396d9393b24dd13f31e25910634eceedc5309b6227818c34b0aae0",
+    "tools/project_tasks/runner.py": "ee07b7466310f242866ce2f6e1cea6e8aa6e4b0f570bf055694ede483950e51e",
+    "tools/project_tasks/migration_fixtures.py": "30476a932dc156ecc8739b99d870a3e2ce4f7c7c317d3279b97d481f387acdd6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "docs/MODEL.md": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/json.wire": "1814ac589fcabd15135affca459fa4f570bd4b69de857fdd122c9d5dd41d4c66",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/json-retrieve.wire": "1814ac589fcabd15135affca459fa4f570bd4b69de857fdd122c9d5dd41d4c66",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/unretained.wire": "1366a34160b4e1d1f105f8a23d41154af090fdacb1daebed31521f0a6363a58a",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/stream-stored.wire": "afb21a90534dfbaa99de4da34e1f9de1d05d7856c97693fafd7f7b687f4318c0",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/stream.wire": "701f067f42688c67c19b9c51d1efaa49d3e7b917b34545c8c850b0f81e38140b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-task-source-upgrade-20261214/host.json": "b6544f2f96b18b76111e5515dfc9b7966ca558f760e48f445184cfd5bcc4aab1",
+    "docs/evidence/serve-task-source-upgrade-20261214/before.json": "13b8b04daeacf88a535d605ddcbeb24294a907d976f4b3887513c2b56e846e71",
+    "docs/evidence/serve-task-source-upgrade-20261214/upgrade.json": "de72512a1fbd5cd83f4c05ede93d5d4efdf5adf826d982235f772cdbc3d6ccc5",
+    "docs/evidence/serve-task-source-upgrade-20261214/source-history.tar.gz": "a663b0da4d477e3818700e09e97d45539d7f1b655eb8a2b0655ada542a719369",
+    "docs/evidence/serve-task-source-upgrade-20261214/labels.mjs": "f57d6b17718e5a05f1991dddd154e60b41970455e9aec0b1f5dae19e54015645",
+    "docs/evidence/serve-task-source-upgrade-20261214/verify.py": "58fc0cbf2245a99e332002f79b457b13d9d7fec213ded2a086f0677baefb8487"
+  },
+  "verify": "docs/evidence/serve-task-source-upgrade-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-task-source-upgrade-20261214/host.json"
+  }
+}

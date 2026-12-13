@@ -52,7 +52,7 @@ def specification(binding, question, *, max_requests=4, max_tools=8,
 def completion(value):
     return chat._completion(value["id"], value["model"], value["message"],
                             value["finish_reason"], value["usage"], created=value.get("created"),
-                            service_tier=value.get("service_tier"))
+                            service_tier=value.get("service_tier"), metadata=value.get("metadata"))
 
 
 def request_contract(value, spec, history):

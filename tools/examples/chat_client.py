@@ -457,11 +457,12 @@ class Completion:
     q4t_moderation_usage: dict | None = None
     created: int | None = None
     service_tier: str | None = None
+    metadata: dict | None = None
 
 
 def _completion(identifier, model, message, finish, usage, logprobs=None,
                 choice_count=1, moderation=None, moderation_usage=None, *,
-                created=None, service_tier=None, preserve_tool_arguments=False):
+                created=None, service_tier=None, metadata=None, preserve_tool_arguments=False):
     _text(identifier, "missing response id", True)
     _text(model, "missing response model", True)
     require(created is None or type(created) is int, "invalid response creation time")
@@ -483,7 +484,7 @@ def _completion(identifier, model, message, finish, usage, logprobs=None,
     counts = None if usage is None else _usage(usage, choice_count)
     return Completion(identifier, model, message, finish, counts,
                       _logprobs(logprobs), _moderation(moderation),
-                      _moderation_usage(moderation_usage), created, service_tier)
+                      _moderation_usage(moderation_usage), created, service_tier, _chat_metadata(metadata))
 
 
 @dataclass(frozen=True)
@@ -496,6 +497,7 @@ class MultiCompletion:
     q4t_moderation_usage: dict | None = None
     created: int | None = None
     service_tier: str | None = None
+    metadata: dict | None = None
 
     def select(self, index, *, preserve_tool_arguments=False):
         require(type(index) is int and 0 <= index < len(self.choices),
@@ -504,13 +506,14 @@ class MultiCompletion:
         return _completion(self.id, self.model, choice["message"],
                            choice["finish_reason"], self.usage,
                            choice["logprobs"], len(self.choices), self.moderation,
-                           self.q4t_moderation_usage, created=self.created, service_tier=self.service_tier,
+                           self.q4t_moderation_usage, created=self.created,
+                           service_tier=self.service_tier, metadata=self.metadata,
                            preserve_tool_arguments=preserve_tool_arguments)
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
                         moderation_usage=None, *, require_usage=True,
-                        created=None, service_tier=None, preserve_tool_arguments=False):
+                        created=None, service_tier=None, metadata=None, preserve_tool_arguments=False):
     require(usage is not None or not require_usage, "missing usage")
     require(isinstance(choices, list) and 1 <= len(choices) <= 128,
             "invalid choice count")
@@ -524,25 +527,30 @@ def _choices_completion(identifier, model, choices, usage, moderation=None,
         item = _completion(identifier, model, choice.get("message"),
                            choice.get("finish_reason"), usage,
                            choice.get("logprobs"), len(choices), moderation, moderation_usage,
-                           created=created, service_tier=service_tier,
+                           created=created, service_tier=service_tier, metadata=metadata,
                            preserve_tool_arguments=preserve_tool_arguments)
         result.append(dict(index=choice["index"], message=item.message,
                            finish_reason=item.finish_reason, logprobs=item.logprobs))
     if len(choices) == 1:
         return item
     return MultiCompletion(identifier, model, result, item.usage, item.moderation,
-                           item.q4t_moderation_usage, created, service_tier)
+                           item.q4t_moderation_usage, created, service_tier, item.metadata)
 
 
-COMPLETION_RECEIPT_VERSION = 2
+COMPLETION_RECEIPT_VERSION = 3
+
+
+def supported_receipt_version(version):
+    return type(version) is int and 1 <= version <= COMPLETION_RECEIPT_VERSION
 
 
 def completion_matches_receipt(completion, receipt, version):
     """Check saved fields against the wire using the writer's receipt format."""
-    if (not isinstance(receipt, dict) or type(version) is not int or
-            version not in (1, COMPLETION_RECEIPT_VERSION)):
+    if not isinstance(receipt, dict) or not supported_receipt_version(version):
         return False
     expected = asdict(completion)
+    if version < 3 and "metadata" not in receipt:
+        del expected["metadata"]
     if version == 1:
         for key in ("logprobs", "moderation", "q4t_moderation_usage"):
             if key not in receipt and expected.get(key) is None:
@@ -557,6 +565,16 @@ def completion_matches_receipt(completion, receipt, version):
 def _service_tier(value):
     require(value is None or value in ("auto", "default", "flex", "scale", "priority", "fast"),
             "invalid response service_tier")
+
+
+def _chat_metadata(value):
+    if value is None:
+        return None
+    require(isinstance(value, dict) and len(value) <= 16, "invalid Chat metadata")
+    for key, item in value.items():
+        require(len(_text(key, "invalid metadata key")) <= 64 and
+                len(_text(item, "invalid metadata value")) <= 512, "Chat metadata limit")
+    return dict(value)
 
 
 def _wire_event(raw):
@@ -940,6 +958,7 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_too
                                event.get("usage"), event.get("moderation"),
                                event.get("q4t_moderation_usage"),
                                created=event.get("created"), service_tier=event.get("service_tier"),
+                               metadata=event.get("metadata"),
                                preserve_tool_arguments=preserve_tool_arguments)
 
 
