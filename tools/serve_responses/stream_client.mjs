@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /** An API error delivered as a Responses event. */
 export class ResponseStreamError extends Error {
   constructor(event, responseId) {
@@ -129,19 +131,130 @@ function review(resource, policy, id, sawOutput) {
   return resource;
 }
 
-function storedTerminal(resource, id, policy, sawOutput) {
+const audioLimit = 32 * 1024 * 1024; // ResponsesOutput::kStorageLimit
+
+function speechText(resource, id) {
+  if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing speech output items', id);
+  for (let i = resource.output.length - 1; i >= 0; --i) {
+    const item = resource.output[i];
+    if (item?.type === 'reasoning' || item?.agent != null) continue;
+    if (item?.type !== 'message' || item.role !== 'assistant') return '';
+    if (!Array.isArray(item.content)) throw new ResponseStreamProtocolError('Missing speech content', id);
+    return item.content.map(part => {
+      if (!['output_text', 'refusal'].includes(part?.type)) return '';
+      const value = part.type === 'output_text' ? part.text : part.refusal;
+      if (typeof value !== 'string') throw new ResponseStreamProtocolError('Invalid speech content', id);
+      return value;
+    }).join('');
+  }
+  return '';
+}
+
+function pcm(encoded, limit, id) {
+  if (typeof encoded === 'string' && encoded.length && encoded.length <= limit) {
+    const data = Buffer.from(encoded, 'base64');
+    if (data.toString('base64') === encoded) return data;
+  }
+  throw new ResponseStreamProtocolError('Invalid canonical audio data', id);
+}
+
+// Native events are ordered as samples, audio.done, transcript, transcript.done.
+// A saved cursor can start partway through any of these groups.
+class Speech {
+  constructor(suffix = false) {
+    this.suffix = suffix;
+    this.phase = 0;
+    this.data = [];
+    this.text = [];
+    this.size = 0;
+  }
+  accept(kind, event, id) {
+    if (!kind.startsWith('response.audio.')) {
+      if (!this.phase && ['response.created', 'response.in_progress',
+        'response.output_text.delta', 'response.refusal.delta'].includes(kind)) this.suffix = false;
+      return;
+    }
+    const field = kind.slice('response.audio.'.length);
+    if (this.suffix && !this.phase) {
+      if (field === 'done') this.phase = 1;
+      if (field === 'transcript.delta') this.phase = 2;
+      if (field === 'transcript.done') this.phase = 3;
+    }
+    if (field === 'delta' && this.phase <= 1) {
+      pcm(event.delta, 64 * 1024, id);
+      this.data.push(event.delta);
+      this.phase = 1;
+    } else if (field === 'done' && this.phase === 1) {
+      this.phase = 2;
+      return;
+    } else if (field === 'transcript.delta' && [2, 3].includes(this.phase)) {
+      if (!shortText(event.delta, audioLimit)) throw new ResponseStreamProtocolError('Invalid speech transcript', id);
+      this.text.push(event.delta);
+      this.phase = 3;
+    } else if (field === 'transcript.done' && this.phase === 3) {
+      this.phase = 4;
+      return;
+    } else {
+      throw new ResponseStreamProtocolError('Unexpected audio event order', id);
+    }
+    this.size += Buffer.byteLength(event.delta);
+    if (this.size > audioLimit || this.data.length + this.text.length > audioLimit / 256) {
+      throw new ResponseStreamProtocolError('Audio event capacity exceeded', id);
+    }
+  }
+  matches(audio, stored) {
+    if (!this.phase) return stored || this.suffix;
+    if (!stored && this.phase !== 4) return false;
+    const matches = (observed, expected, done) => {
+      if (this.suffix) return done ? expected.endsWith(observed) : expected.includes(observed);
+      return done ? expected === observed : expected.startsWith(observed);
+    };
+    return matches(this.data.join(''), audio.data, this.phase >= 2) &&
+      matches(this.text.join(''), audio.transcript, this.phase === 4);
+  }
+}
+
+function verifyAudio(resource, id, speech, stored) {
+  const audio = resource.q4t_audio;
+  if (!speech && audio == null) return resource;
+  const completed = resource.status === 'completed';
+  const text = completed ? speechText(resource, id) : '';
+  if (!text) {
+    if (audio != null || (completed && speech?.phase)) {
+      throw new ResponseStreamProtocolError('Unexpected speech without an answer', id);
+    }
+    return resource; // Cancellation or budget exhaustion can retain partial events.
+  }
+  if (!keys(audio, ['format', 'sample_rate_hz', 'channels', 'data', 'sha256', 'transcript']) ||
+      audio.format !== 'pcm16' || audio.sample_rate_hz !== 24000 || audio.channels !== 1 ||
+      audio.transcript !== text || !shortText(text, audioLimit)) {
+    throw new ResponseStreamProtocolError('Missing or inconsistent speech receipt', id);
+  }
+  const data = pcm(audio.data, audioLimit, id);
+  if (data.length % 2 || audio.sha256 !== createHash('sha256').update(data).digest('hex')) {
+    throw new ResponseStreamProtocolError('Invalid speech samples or digest', id);
+  }
+  if (speech && !speech.matches(audio, stored)) {
+    throw new ResponseStreamProtocolError('Stream differs from speech receipt', id);
+  }
+  return resource;
+}
+
+function storedTerminal(resource, id, policy, sawOutput, speech) {
   if (typeof id !== 'string' || !id || resource?.object !== 'response' || resource.id !== id) {
     throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', id);
   }
   if (!storedTerminals.has(resource.status)) {
     throw new ResponseStreamProtocolError('Stored response has no terminal status', id);
   }
-  return review(resource, policy, id, sawOutput);
+  review(resource, policy, id, sawOutput);
+  return verifyAudio(resource, id, speech, true);
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
-  return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false);
+  return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false,
+    request?.q4t_audio == null ? null : new Speech());
 }
 
 function validSequence(value) {
@@ -173,6 +286,12 @@ export class ResponseStreamCursor {
   get sequence_number() { return this.#sequenceNumber; }
   get saw_output() { return this.#sawOutput; }
 
+  _advance(verified) {
+    this._bind(verified.response_id);
+    this.#sequenceNumber = verified.sequence_number;
+    this.#sawOutput = verified.saw_output;
+  }
+
   _bind(id) {
     if (typeof id !== 'string' || !id) {
       throw new ResponseStreamProtocolError('Missing response ID for stream cursor', this.#responseId ?? undefined);
@@ -201,6 +320,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
+  const checkpoint = cursor;
+  const speech = request?.q4t_audio == null ? null : new Speech(cursor?.sequence_number != null);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
@@ -210,6 +331,14 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
     if (typeof kind !== 'string' || !kind) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
+    }
+    if (speech) {
+      if (cursor && cursor === checkpoint && (kind.startsWith('response.audio.') ||
+          ['response.output_text.done', 'response.refusal.done'].includes(kind))) {
+        // Hold the last public position until the entire speech receipt is verified.
+        cursor = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number, cursor.saw_output);
+      }
+      speech.accept(kind, event, responseId);
     }
     if (kind.endsWith('.delta') || kind.startsWith('response.output_item.') || event.output_index != null) {
       sawOutput = true;
@@ -239,11 +368,13 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput);
+    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech);
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   review(terminal, policy, responseId, sawOutput);
+  verifyAudio(terminal, responseId, speech, false);
   if (cursor) cursor._record(responseId, terminalSequence, true);
+  if (cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }
 

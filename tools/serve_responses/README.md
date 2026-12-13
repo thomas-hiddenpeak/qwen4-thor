@@ -29,14 +29,34 @@ A client can request a spoken copy of the final assistant message when
 q4t extension through the ordinary OpenAI SDK request options.
 
 ```python
-events = client.responses.create(
+from tools.serve_responses.stream_client import ResponseStreamCursor, read_response_terminal
+
+body = dict(
     model="qwen3.8-flash-next",
     input="Say hello.",
     stream=True,
     max_output_tokens=1600,
     extra_body={"q4t_audio": {"voice": "Ryan", "format": "pcm16"}},
 )
+cursor = ResponseStreamCursor()
+with client.responses.create(**body) as events:
+    response = read_response_terminal(events, request=body, cursor=cursor)
 ```
+
+With the source readers, pass the original request to check the native audio
+before using the completed resource. In Node, put `q4t_audio` in the request
+body and call `await readResponseTerminal(events, { request: body, cursor })`.
+For JSON or stored lookup, use `read_response_resource(item, request=body)` or
+`readResponseResource(item, { request: body })`. Require a completed response
+and a verified `q4t_audio` before treating the utterance as complete.
+
+When audio is requested, the reader keeps its public cursor before the first
+unverified audio fragment or final text event until the terminal is accepted.
+Resume from the saved position after a transport error. A successful suffix
+check covers the received fragments and the full terminal recording. Reading
+from the start is required to check every event. A clean partial stream can
+use the optional same-ID lookup. Playing raw deltas before validation is the
+caller's decision. The reader cannot retract audio already played.
 
 Consume `response.audio.delta` as base64-encoded 24 kHz mono signed PCM16
 little-endian audio. The deltas concatenate to the same base64 as

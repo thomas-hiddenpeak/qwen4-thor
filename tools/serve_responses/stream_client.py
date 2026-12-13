@@ -1,4 +1,6 @@
 """Read final resources from OpenAI Responses and Assistants streams."""
+import base64
+import hashlib
 from collections.abc import Mapping
 
 
@@ -40,10 +42,10 @@ _CATEGORIES = _TEXT_ONLY.union(('self-harm', 'self-harm/instructions', 'self-har
                                 'sexual', 'violence', 'violence/graphic'))
 
 
-def _review_policy(request, response_id):
+def _posted(request, response_id):
     """Freeze the posted options before advancing a caller's SDK iterator."""
     if request is None:
-        return None
+        return {}
     if not isinstance(request, Mapping):
         raise ResponseStreamProtocolError('Expected the original request options', response_id)
     extra = request.get('extra_body')
@@ -51,6 +53,10 @@ def _review_policy(request, response_id):
         if not isinstance(extra, Mapping):
             raise ResponseStreamProtocolError('Invalid extra body', response_id)
         request = {**request, **extra}
+    return request
+
+
+def _review_policy(request, response_id):
     options = request.get('moderation')
     if options is None:
         return None
@@ -163,21 +169,145 @@ def _zero_usage(usage, key):
     return type(value) is int and value == 0
 
 
-def _stored_terminal(resource, response_id, policy, saw_output=False):
+def _speech_text(resource, response_id):
+    # Match ResponsesOutput::SpeechTranscript, including a last refusal and
+    # excluding reasoning and child-agent messages.
+    output = _field(resource, 'output')
+    if not isinstance(output, list):
+        raise ResponseStreamProtocolError('Missing speech output items', response_id)
+    for item in reversed(output):
+        if _field(item, 'type') == 'reasoning' or _field(item, 'agent') is not None:
+            continue
+        if _field(item, 'type') != 'message' or _field(item, 'role') != 'assistant':
+            return ''
+        parts = _field(item, 'content')
+        if not isinstance(parts, list):
+            raise ResponseStreamProtocolError('Missing speech content', response_id)
+        text = []
+        for part in parts:
+            kind = _field(part, 'type')
+            if kind in ('output_text', 'refusal'):
+                value = _field(part, 'text' if kind == 'output_text' else 'refusal')
+                if not isinstance(value, str):
+                    raise ResponseStreamProtocolError('Invalid speech content', response_id)
+                text.append(value)
+        return ''.join(text)
+    return ''
+
+
+_AUDIO_LIMIT = 32 * 1024 * 1024  # ResponsesOutput::kStorageLimit
+
+
+def _pcm(encoded, limit, response_id):
+    if isinstance(encoded, str) and 0 < len(encoded) <= limit:
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            pass
+        else:
+            if base64.b64encode(data).decode('ascii') == encoded:
+                return data
+    raise ResponseStreamProtocolError('Invalid canonical audio data', response_id)
+
+
+class _Speech:
+    """Check only the native opt-in. A saved cursor can start inside the audio."""
+
+    def __init__(self, suffix=False):
+        self.suffix = suffix
+        self.phase = 0
+        self.data = []
+        self.text = []
+        self.size = 0
+
+    def accept(self, kind, event, identifier):
+        if not kind.startswith('response.audio.'):
+            if not self.phase and kind in ('response.created', 'response.in_progress',
+                                            'response.output_text.delta', 'response.refusal.delta'):
+                self.suffix = False
+            return
+        field = kind[len('response.audio.'):]
+        if self.suffix and not self.phase:
+            self.phase = {'done': 1, 'transcript.delta': 2, 'transcript.done': 3}.get(field, 0)
+        if field == 'delta' and self.phase in (0, 1):
+            value = _field(event, 'delta')
+            _pcm(value, 64 * 1024, identifier)
+            self.data.append(value)
+            self.phase = 1
+        elif field == 'done' and self.phase == 1:
+            self.phase = 2
+            return
+        elif field == 'transcript.delta' and self.phase in (2, 3):
+            value = _field(event, 'delta')
+            if not _short_text(value, _AUDIO_LIMIT):
+                raise ResponseStreamProtocolError('Invalid speech transcript', identifier)
+            self.text.append(value)
+            self.phase = 3
+        elif field == 'transcript.done' and self.phase == 3:
+            self.phase = 4
+            return
+        else:
+            raise ResponseStreamProtocolError('Unexpected audio event order', identifier)
+        self.size += len(value.encode())
+        if self.size > _AUDIO_LIMIT or len(self.data) + len(self.text) > _AUDIO_LIMIT // 256:
+            raise ResponseStreamProtocolError('Audio event capacity exceeded', identifier)
+
+    def matches(self, audio, stored):
+        if not self.phase:
+            return stored or self.suffix
+        if not stored and self.phase != 4:
+            return False
+        for actual, expected, done in ((''.join(self.data), audio['data'], self.phase >= 2),
+                                       (''.join(self.text), audio['transcript'], self.phase == 4)):
+            if self.suffix:
+                if not (expected.endswith(actual) if done else actual in expected):
+                    return False
+            elif not (expected == actual if done else expected.startswith(actual)):
+                return False
+        return True
+
+
+def _audio(resource, identifier, speech, *, stored):
+    audio = _field(resource, 'q4t_audio')
+    if speech is None and audio is None:
+        return resource
+    completed = _field(resource, 'status') == 'completed'
+    text = _speech_text(resource, identifier) if completed else ''
+    if not text:
+        if audio is not None or (completed and speech is not None and speech.phase):
+            raise ResponseStreamProtocolError('Unexpected speech without an answer', identifier)
+        return resource  # Cancellation or budget exhaustion can retain partial events.
+    if (not isinstance(audio, Mapping) or len(audio) != 6 or audio.get('format') != 'pcm16'
+            or audio.get('sample_rate_hz') != 24000 or type(audio.get('channels')) is not int
+            or audio['channels'] != 1 or audio.get('transcript') != text
+            or not _short_text(text, _AUDIO_LIMIT)):
+        raise ResponseStreamProtocolError('Missing or inconsistent speech receipt', identifier)
+    data = _pcm(audio.get('data'), _AUDIO_LIMIT, identifier)
+    if len(data) % 2 or audio.get('sha256') != hashlib.sha256(data).hexdigest():
+        raise ResponseStreamProtocolError('Invalid speech samples or digest', identifier)
+    if speech is not None and not speech.matches(audio, stored):
+        raise ResponseStreamProtocolError('Stream differs from speech receipt', identifier)
+    return resource
+
+
+def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None):
     if (not isinstance(response_id, str) or not response_id or
             _field(resource, 'object') != 'response' or _field(resource, 'id') != response_id):
         raise ResponseStreamProtocolError('Stored response differs from the streamed resource', response_id)
     status = _field(resource, 'status')
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
         raise ResponseStreamProtocolError('Stored response has no terminal status', response_id)
-    return _review(resource, policy, response_id, saw_output)
+    _review(resource, policy, response_id, saw_output)
+    return _audio(resource, response_id, speech, stored=True)
 
 
 def read_response_resource(resource, *, request=None, response_id=None):
     """Check a terminal JSON or retrieved SDK resource and preserve its type."""
     if response_id is None:
         response_id = _field(resource, 'id')
-    return _stored_terminal(resource, response_id, _review_policy(request, response_id))
+    request = _posted(request, response_id)
+    speech = _Speech() if request.get('q4t_audio') is not None else None
+    return _stored_terminal(resource, response_id, _review_policy(request, response_id), speech=speech)
 
 
 def _valid_sequence(value):
@@ -235,7 +365,12 @@ class _Terminal:
         if cursor is not None and response_id is not None:
             cursor._bind(response_id)
         self.response_id = cursor.response_id if cursor is not None else response_id
+        request = _posted(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
+        self.checkpoint = cursor
+        self.speech = None
+        if request.get('q4t_audio') is not None:
+            self.speech = _Speech(cursor is not None and cursor.sequence_number is not None)
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
@@ -249,6 +384,15 @@ class _Terminal:
                 'Event after terminal response', self.response_id)
         if not isinstance(kind, str) or not kind:
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
+        if self.speech is not None:
+            if (self.cursor is not None and self.cursor is self.checkpoint
+                    and (kind.startswith('response.audio.')
+                         or kind in ('response.output_text.done', 'response.refusal.done'))):
+                # Keep the public position before the first unverified PCM
+                # fragment. Recovery needs neither the samples nor a hash state.
+                self.cursor = ResponseStreamCursor(self.cursor.response_id,
+                    self.cursor.sequence_number, saw_output=self.cursor.saw_output)
+            self.speech.accept(kind, event, self.response_id)
         if (kind.endswith('.delta') or kind.startswith('response.output_item.')
                 or _field(event, 'output_index') is not None):
             self.saw_output = True
@@ -286,8 +430,13 @@ class _Terminal:
                 'Stream ended before a terminal response', self.response_id)
         # A rejected receipt must leave the terminal eligible for replay.
         _review(self.response, self.policy, self.response_id, self.saw_output)
+        _audio(self.response, self.response_id, self.speech, stored=False)
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True)
+            if self.cursor is not self.checkpoint:
+                self.checkpoint._bind(self.cursor.response_id)
+                self.checkpoint._sequence_number = self.cursor.sequence_number
+                self.checkpoint._saw_output = self.cursor.saw_output
         return self.response
 
 
@@ -299,7 +448,7 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output)
+                                terminal.policy, terminal.saw_output, terminal.speech)
     return resource
 
 
@@ -311,7 +460,7 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output)
+                                terminal.policy, terminal.saw_output, terminal.speech)
     return resource
 
 

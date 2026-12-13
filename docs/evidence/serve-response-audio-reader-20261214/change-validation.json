@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Check recovered Responses PCM and transcripts before returning terminal resources. Six pinned SDKs use historical native transport captures and negative controls. No engine or device state changes.",
+  "inputs": {
+    "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d",
+    "docs/evidence/serve-responses-audio-20261212/execution.json": "8feae3e5321ae9c52e9a856b13eafb145f416bc71e4b9b92b090d17caf475cda",
+    "docs/evidence/serve-responses-audio-20261212/wire.json.gz": "f808cfa090d70f6d160fe2d9fdb4e06f36915f5244553cf4384ee0abbbdd1312",
+    "docs/serve-application-v1.schema.json": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+    "docs/serve-openapi-bundle-v1.json": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+    "include/q4t/server/responses_output.h": "78044703b62458baf85a7a1b2eeb88c7f34e263ce4a069c87cee54c5a843fe29",
+    "src/server/chat_audio_synthesis.cpp": "6cb38946de41583488313c38b232cd21b37e44b905ff9a9955ae95a2799922fa",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "tools/serve_protocol/build_contract.py": "8df97070c8457f93c43ec3468a5ed9da2d9bb869c2a6242110eb1022a14556ec",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/build_contract.py": "2316e366cbe8d1aab31ee76a69fe4a7f07913d8bde1bdc08e0c9f812cdbf3244",
+    "tools/serve_responses/moderations_contract.py": "15bd795cb77b1be90ec9eea35a081e22f336ed2af88d41d189e1eb671a78cae9",
+    "tools/serve_responses/stream_client.d.mts": "61ac04854d23d83e4dd96735bcfbc92d64f45f016be14df532df640d645ce3ed",
+    "tools/serve_responses/stream_client.mjs": "abed32e094ba586e1db699c480a83b81c23f87ba9b366479ca9678e4240fb8d3",
+    "tools/serve_responses/stream_client.py": "bf8377901f3e2073e5388144bd36dc6536c1317d17788ae26bc5e082dc4f2fc7",
+    "tools/serve_responses/test_stream_client.mjs": "0e4a87ad40be40180bc60e1798d59b41204114a48069716b022467fd843803d7",
+    "tools/serve_responses/test_stream_client.py": "2ea87c8eb9c6f8c98088f9d7ce4f493218dbc3f45e72c3163dfa59191f17535e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-audio-reader-20261214/after.json": "98cdcc745b2c0d2829fb869401702235f44706798a468ceabb4a30faf17f5ae9",
+    "docs/evidence/serve-response-audio-reader-20261214/before.json": "eee0ea84bdbb191d5512f1a42913f0503ad79bb366d0dbd82da1d32cc765fb9d",
+    "docs/evidence/serve-response-audio-reader-20261214/cases.py": "6c03e70534653927a0e5aabaec40ef72866040d3f0483883ea72fde67337363b",
+    "docs/evidence/serve-response-audio-reader-20261214/contract.py": "432df71de2a31e92aae47064332dffad4582b59df8c411e397e2f21557ab4eff",
+    "docs/evidence/serve-response-audio-reader-20261214/reader.mjs": "a44908024fcdbf6b940b41d672d650789c4b55635f40d714c4bcb9d4b42e4ab5",
+    "docs/evidence/serve-response-audio-reader-20261214/reader.py": "415ecccd33cb7ea1c89b512d6933f50da5951260640c2aba1a9078ac7200be95",
+    "docs/evidence/serve-response-audio-reader-20261214/schema-after.json": "38bf34b66b7a8fe316a5b897eb6d69bad33be51ea716e58a8b574dc8f5727074",
+    "docs/evidence/serve-response-audio-reader-20261214/schema-before.json": "e93a9453f97991e36865be91d0d31d935009d9f0903f28af874c248ce6efd344",
+    "docs/evidence/serve-response-audio-reader-20261214/sdk.json": "91f01ddf5a9db8224b6143a9081210c9344965bc33d41a0db8c714ed17b3e1a9",
+    "docs/evidence/serve-response-audio-reader-20261214/sdk.mjs": "52ac16d8092a5e59b3b054112b4e3edb649adeea68813a6f597e3059e9a9f819",
+    "docs/evidence/serve-response-audio-reader-20261214/sdk.py": "629406ee5aec855865950fb5fd7f3fceb65c8842858ee4b5e371231538a2c6e3",
+    "docs/evidence/serve-response-audio-reader-20261214/types.json": "fed36f68c091b8740c9adb71e6a34e8c901563d213e5791e0a48b4d80d060ab9",
+    "docs/evidence/serve-response-audio-reader-20261214/types.mts": "64a93247e89d88d2eaa77bbd36ec8779c8d5698029867c08c64b1017c3e55aa1",
+    "docs/evidence/serve-response-audio-reader-20261214/verify.py": "dd053bac50406b8240dacc4303a768b9043e3abcbc3eb00df0a50710ea8decbc"
+  },
+  "verify": "docs/evidence/serve-response-audio-reader-20261214/verify.py"
+}

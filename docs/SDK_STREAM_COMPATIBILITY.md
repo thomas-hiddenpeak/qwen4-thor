@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+请求 Responses 语音时，给读取器传含 `q4t_audio` 的原始选项。它会校验 24 kHz 单声道 PCM16、摘要、助手消息与转录，以及收到的音频和转录事件。成功前游标保留在未核验片段之前。只读后缀不能证明已经跳过的片段。取消和预算耗尽时可以有未完成的音频事件，不应将其当作完整录音。[Python 和 Node 示例](../tools/serve_responses/README.md#spoken-responses) · [录音、异常样本与 24 个中断位置](evidence/serve-response-audio-reader-20261214/README.md)
+
 使用 Responses 审核策略时，Python 传入 `read_response_terminal(stream, request=body, cursor=cursor)` 或 `await read_response_terminal_async(stream, request=body, cursor=cursor)`。Node 使用 `await readResponseTerminal(stream, { request: body, cursor })`。在终态通过前不要按中间事件执行工具。已知响应 ID 且流正常耗尽时可以选用一次存储查询，查询结果也要通过原请求的审核检查。
 
 持久化游标时同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
