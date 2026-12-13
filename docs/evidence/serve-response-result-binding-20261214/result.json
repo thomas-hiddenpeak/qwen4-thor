@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+  "engine": "4f89c9a7e018c60aafde2d66e21960551f1bee16bf935d226713900d9eb71ddd",
+  "registered_engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+  "starts": 1,
+  "registered_revision": 780,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 738347,
+  "protocol": "6e6a7a3bf5b778c5fe25d433d62fb03759f8c3b4563b2ff53203e146b1ddc5ed",
+  "business": {
+    "requests": {
+      "call": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "06cb0ed2235544c68cd822c52cf707029b5152f8229929c9bd54acdd970bfd26"
+      },
+      "count_explicit": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "bcf139943481a6c88b67e27d15d68012a9e7bb3bbc67c36335d07a96111ab503"
+      },
+      "count_omitted": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "bcf139943481a6c88b67e27d15d68012a9e7bb3bbc67c36335d07a96111ab503"
+      },
+      "count_nullable": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "bcf139943481a6c88b67e27d15d68012a9e7bb3bbc67c36335d07a96111ab503"
+      },
+      "wrong_id": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "05b9c9cba94d079002b6794b7b1d51254fcb896fc4141f2e99233c4fbd793609"
+      },
+      "wrong_name": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "6d99680499edba0f606d61358c48aa8cd383553c5ac0b935c59111985d35caa7"
+      },
+      "invalid_output": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "4a58fb3bd1329a9d7f8ab330306d23c9f8d0bac35475aaf2c2fc1b4fd476a4fb"
+      },
+      "other_client": {
+        "status": 404,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "beta",
+        "media": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "omitted": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "d2a15523651103fd7a7864a87ab38a8ffafc6d7c92bc857381cceb36d331a6e7"
+      },
+      "omitted_items": {
+        "status": 200,
+        "method": "GET",
+        "path": "/responses/resp_a25614c2318b0597a2693a7efff6a1a1/input_items",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "0ffe35b21ddda8856f6ddffc458ec3570aeaf8aa14446a9439e08f6275de6af6"
+      },
+      "duplicate": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "6d99680499edba0f606d61358c48aa8cd383553c5ac0b935c59111985d35caa7"
+      },
+      "foreign_items": {
+        "status": 404,
+        "method": "GET",
+        "path": "/responses/resp_a25614c2318b0597a2693a7efff6a1a1/input_items",
+        "tenant": "beta",
+        "media": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "nullable": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "media": "text/event-stream",
+        "wire_sha256": "ef9d4e2e47bdaa000a9a4aeb8a0e8663accf700288e4896c12456178f181c3e8"
+      },
+      "nullable_items": {
+        "status": 200,
+        "method": "GET",
+        "path": "/responses/resp_411f9dc94ad8b1b3bc0516d7c719592f/input_items",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "e12ad2281dd80402302c8ccf7fb2a3a41526fe615176597f8d32657bb39a7504"
+      },
+      "conversation": {
+        "status": 200,
+        "method": "POST",
+        "path": "/conversations",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "38539ca85d56117bb105413128d51e6f167dc87c572973eb7ac60ca805be49d4"
+      },
+      "ambiguous": {
+        "status": 400,
+        "method": "POST",
+        "path": "/conversations/conv_bfc7361ae15b4880cc10fa885804590f/items",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "ad4e60887d4912c599435e82b6c3e540bc2ea244d182f3c2bad35baa7287a429"
+      },
+      "unique": {
+        "status": 200,
+        "method": "POST",
+        "path": "/conversations/conv_bfc7361ae15b4880cc10fa885804590f/items",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "75091041a5b55010a7efbd5d9e3a000ff249844b0850a4786b430ac56cfd640d"
+      },
+      "history": {
+        "status": 200,
+        "method": "GET",
+        "path": "/conversations/conv_bfc7361ae15b4880cc10fa885804590f/items?order=asc",
+        "tenant": "alpha",
+        "media": "application/json",
+        "wire_sha256": "c8817ee92c30d8b5242165bbcb2847f3db7484472af1212787cc9c7f67477fbe"
+      },
+      "foreign_conversation": {
+        "status": 404,
+        "method": "GET",
+        "path": "/conversations/conv_bfc7361ae15b4880cc10fa885804590f/items",
+        "tenant": "beta",
+        "media": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    },
+    "public_requests": 19,
+    "generations": 3,
+    "document_reads": 1
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

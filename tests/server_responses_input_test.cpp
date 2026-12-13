@@ -25,6 +25,75 @@ bool Input(const std::string& text, ResponsesInputPlan* plan,
   return NormalizeResponsesInput(Read(text), plan, error).ok();
 }
 
+Q4T_TEST(responses_optional_function_output_id_uses_pending_owner) {
+  auto request = Read(R"({"input":[
+    {"type":"function_call","call_id":"a","name":"read","arguments":"{}",
+     "namespace":"project"},
+    {"type":"function_call","call_id":"b","name":"read","arguments":"{}",
+     "namespace":"release"},
+    {"type":"function_call_output","namespace":"release","output":"b"},
+    {"type":"function_call_output","call_id":null,"name":null,
+     "namespace":null,"caller":{"type":"direct"},"output":"a"}]})");
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(plan.items.array[2].GetString("call_id") == "b" &&
+            plan.items.array[3].GetString("call_id") == "a");
+  Q4T_CHECK(!request.GetArray("input")->array[2].Has("call_id"));
+  auto& items = request.object.front().second.array;
+  const auto second = items[2];
+  // Isolate each bad output. A second unqualified result would itself be
+  // ambiguous when the first entry fails to consume a call.
+  items[3] = Read(R"({"type":"function_call_output","call_id":"a",
+                      "output":"a"})");
+  for (const auto* invalid :
+       {R"({"type":"function_call_output","output":"ambiguous"})",
+        R"({"type":"function_call_output","name":"read","output":"x"})",
+        R"({"type":"function_call_output","name":"write","output":"x"})",
+        R"({"type":"function_call_output","namespace":"other","output":"x"})",
+        R"({"type":"function_call_output","call_id":"","output":"x"})",
+        R"({"type":"function_call_output","call_id":"bad","output":"x"})",
+        R"({"type":"function_call_output","call_id":4,"output":"x"})",
+        R"({"type":"custom_tool_call_output","output":"x"})"}) {
+    items[2] = Read(invalid);
+    Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+    Q4T_CHECK(error.param == "input[2].call_id");
+  }
+  items[2] = second;
+  items.push_back(second);
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error) &&
+            error.param == "input[4].call_id");
+  items = {second, items[1]};
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error) &&
+            error.param == "input[0].call_id");
+  return true;
+}
+
+Q4T_TEST(responses_optional_function_output_requires_same_program_parent) {
+  auto request = Read(R"({"input":[
+    {"type":"program","id":"p","call_id":"parent","code":"pass",
+     "fingerprint":"history-only"},
+    {"type":"function_call","call_id":"child","name":"read","arguments":"{}",
+     "caller":{"type":"program","caller_id":"parent"}},
+    {"type":"function_call_output","output":"ok",
+     "caller":{"type":"program","caller_id":"parent"}}]})");
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(plan.items.array.back().GetString("call_id") == "child");
+  auto& items = request.object.front().second.array;
+  for (const auto* invalid :
+       {R"({"type":"function_call_output","output":"ok"})",
+        R"({"type":"function_call_output","output":"ok","caller":null})",
+        R"({"type":"function_call_output","output":"ok",
+            "caller":{"type":"program","caller_id":"wrong"}})"}) {
+    items[2] = Read(invalid);
+    Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error) &&
+              error.param == "input[2].call_id");
+  }
+  return true;
+}
+
 Q4T_TEST(responses_consecutive_synchronous_tool_rounds_keep_call_boundaries) {
   const auto prior = Read(R"({"type":"function_call","call_id":"first",
                              "name":"read","arguments":"{}"})");

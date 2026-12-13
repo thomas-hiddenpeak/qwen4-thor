@@ -1,0 +1,105 @@
+{
+  "protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+  "candidate": "a13ac73ffe8a4aac9859a1a489541c4a620fcc8f21e70a130b5c579f3226ea96",
+  "registered_engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+  "native_inputs": 1152,
+  "changed_inputs": {
+    "include/q4t/server/chat_audio_inputs.h": [
+      "138e38da74c637674ccb75dd41e8f97bca9c9a9c4040df7f96d2a5a529259c20",
+      "de99227926103b0825c3874ee7900424d4c64ba909d93215062623aa437cf89e"
+    ],
+    "include/q4t/server/chat_capabilities.h": [
+      "1df251e6da5b05c31f232c8d46c9e158cd9dc7584ef001e7cece9cfe1dd10cb1",
+      "6dff47ee88442e02aad771a4811866c623de706850193ae7d63ccf7e3a6d24a2"
+    ],
+    "include/q4t/server/model_catalog.h": [
+      "19bb1b450170b4d7c1d8895593f41baa1ad91c90aaafc58977894bcf76d52143",
+      "5b03cf1e4f617caf4622135b6b3beafad5b11e1bc9abd18ed92dd0d62a4cb8aa"
+    ],
+    "include/q4t/server/tool_result_contracts.h": [
+      "a55f00b2efae3172356bd27afe04db1f95a781642132bb28f5a8160a4f0cd770",
+      "050d5acb0b32f94e9836c7f7cb0670e53a5e63062cd3e4d308fa2e47cec52e59"
+    ],
+    "src/server/chat_audio_inputs.cpp": [
+      "9a9f94790bcf4171a0c65ed6dc6655bcd834ac909ae394573aa6e4850a1d0ba1",
+      "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba"
+    ],
+    "src/server/chat_capabilities.cpp": [
+      "aac1f03c485a38d85b557a53976c6f4e216f9e4bd4d11661fc72b4e3f64b07a0",
+      "5b19ff8c8f83ef9692f169c07ed9faa1133585a1769eef50777c8a8d3500bcc7"
+    ],
+    "src/server/chat_metrics.cpp": [
+      "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01",
+      "90ded51e84c96034995406594f528249b32a5ed50489137973a43426e7c471ba"
+    ],
+    "src/server/chat_plan.cpp": [
+      "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe",
+      "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e"
+    ],
+    "src/server/chat_preflight.cpp": [
+      "520847d00534e9fdf376845c237fb89408bfe3a780a4bbfd91b00c7a57841e9d",
+      "665de61edd96a6cac36af662424a425db9391aba63873b5f17ed3128478a9836"
+    ],
+    "src/server/conversation_state.cpp": [
+      "edaaea4ba65e4b1b60686a378f7d84af3d266b385e300558a73772c505d95436",
+      "0574f82064738c7a7c2611e07e14519692e9ae576b98baa5939185c690482831"
+    ],
+    "src/server/file_video.cpp": [
+      "82465f1c157513b1606fbc7927b17326c7050828075140357642e291b80bcd53",
+      "8b7c7c0a50e2b7bc4127b3138c2d932de3670baab0204609619fdc55402abdd4"
+    ],
+    "src/server/file_video_container.h": [
+      "79216244fe3ef3abaddadcdc388c7a6e8182bf99efd26b5cccb8d19291d652e9",
+      "cf3d0b4732c753750bf7861d471399bf601d3d1cd98042df38df5a4770ec77ab"
+    ],
+    "src/server/file_video_worker.cpp": [
+      "ec8ed4269c5a1395a8424894c95d2b98c874400aa24fbc25ed03b458adc533f4",
+      "3d1f149078202a30fd7a3f98d90e4b2e9607dcb5d706262af0a2bf74e006b924"
+    ],
+    "src/server/model_catalog.cpp": [
+      "8d0808b669e3ecbc95794d8b07bd6a86b38dc310cf93c98e18befade71fd2d7e",
+      "79a0f192eec0e28ff5e9c6613f98101896562eb18cf7df1689feb35ad3191589"
+    ],
+    "src/server/prompt_cache_policy.cpp": [
+      "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+      "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9"
+    ],
+    "src/server/responses_execution.cpp": [
+      "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+      "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb"
+    ],
+    "src/server/responses_input.cpp": [
+      "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037",
+      "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a"
+    ],
+    "src/server/responses_state.cpp": [
+      "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+      "adba8d2546c074692af8801fdcd699c13f322580bc384d543d6fc71b39b94bd4"
+    ],
+    "src/server/tool_result_contracts.cpp": [
+      "9b5d46c3583eb4ed9d22e63a48a3f3b2691abf0a48de306290c9df495c87a2af",
+      "323afda120c45f86ee0f6da65bb4c735c16c79652748cf388844ecec3529dda7"
+    ]
+  },
+  "recompiled": [
+    "chat_audio_inputs.cpp",
+    "chat_capabilities.cpp",
+    "chat_metrics.cpp",
+    "chat_plan.cpp",
+    "chat_preflight.cpp",
+    "conversation_state.cpp",
+    "file_video.cpp",
+    "file_video_worker.cpp",
+    "model_catalog.cpp",
+    "prompt_cache_policy.cpp",
+    "responses_compaction.cpp",
+    "responses_crypto.cpp",
+    "responses_execution.cpp",
+    "responses_input.cpp",
+    "responses_mcp_state.cpp",
+    "responses_program.cpp",
+    "responses_state.cpp",
+    "tool_result_contracts.cpp"
+  ],
+  "tests": "separate affected contracts"
+}

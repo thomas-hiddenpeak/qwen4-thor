@@ -1,7 +1,12 @@
 #include "q4t/server/tool_result_contracts.h"
 
-#include <unordered_map>
+#include <algorithm>
 #include <array>
+#include <map>
+#include <optional>
+#include <set>
+#include <tuple>
+#include <unordered_map>
 
 #include "object_protocol.h"
 #include "q4t/server/input_contract.h"
@@ -12,6 +17,80 @@ namespace q4t::server {
 namespace {
 using namespace object_detail;
 constexpr size_t kMaxBytes = 8 * 1024 * 1024;
+bool NeedsId(const Json& item) {
+  const auto* id = item.Find("call_id");
+  return (!id || id->IsNull()) &&
+         item.GetString("type") == "function_call_output";
+}
+
+// Index the four combinations of optional name and namespace. Views in the
+// index point only into immutable function calls, never into edited outputs.
+using Filter = std::optional<std::string_view>;
+using Selector = std::tuple<std::string_view, Filter, Filter>;
+Filter Text(const Json& item, const char* key) {
+  const auto* field = item.Find(key);
+  if (!field || !field->IsString()) return std::nullopt;
+  return field->str;
+}
+Filter Parent(const Json& item) {
+  const auto* caller = item.Find("caller");
+  if (!caller || caller->IsNull() || caller->GetString("type") == "direct")
+    return std::string_view{};
+  const auto id = Text(*caller, "caller_id");
+  if (caller->GetString("type") == "program" && id && !id->empty()) return id;
+  return std::nullopt;
+}
+class PendingFunctions {
+ public:
+  void Observe(const Json& item) {
+    const auto type = item.GetString("type");
+    const auto id = Text(item, "call_id");
+    if (!id || id->empty()) return;
+    if (type == "function_call_output") {
+      const auto it = calls_.find(*id);
+      if (it == calls_.end()) return;
+      if (Parent(item) != std::get<0>(it->second.front())) {
+        consistent_ = false;
+        return;
+      }
+      for (const auto& key : it->second) index_.at(key).erase(*id);
+      calls_.erase(it);
+    } else if (type == "function_call" || type == "custom_tool_call") {
+      if (!seen_.insert(*id).second) consistent_ = false;
+      if (type != "function_call") return;
+      const auto parent = Parent(item);
+      const auto name = Text(item, "name");
+      const auto space = Text(item, "namespace").value_or("");
+      if (!parent || !name || name->empty() ||
+          Text(item, "status").value_or("completed") != "completed")
+        return;
+      auto& keys = calls_[*id];
+      keys = {Selector{*parent, {}, {}}, Selector{*parent, name, {}},
+              Selector{*parent, {}, space}, Selector{*parent, name, space}};
+      for (const auto& key : keys) index_[key].insert(*id);
+    }
+  }
+
+  Filter Match(const Json& output) const {
+    const auto parent = Parent(output);
+    if (!consistent_ || !parent) return std::nullopt;
+    for (const auto* key : {"name", "namespace"}) {
+      const auto* field = output.Find(key);
+      if (field && !field->IsNull() && !field->IsString()) return std::nullopt;
+    }
+    const auto it =
+        index_.find({*parent, Text(output, "name"), Text(output, "namespace")});
+    if (it == index_.end() || it->second.size() != 1) return std::nullopt;
+    return *it->second.begin();
+  }
+
+ private:
+  bool consistent_ = true;
+  std::set<std::string_view> seen_;
+  std::map<std::string_view, std::array<Selector, 4>> calls_;
+  std::map<Selector, std::set<std::string_view>> index_;
+};
+
 ObjectReply Invalid() {
   return Error(503, "tool_result_contract_invalid",
                "Stored tool result contract is inconsistent");
@@ -110,6 +189,31 @@ ObjectReply Capacity(const Json& contracts) {
 bool IsResultBoundToolCall(const io::Json& item) {
   const auto type = item.GetString("type");
   return type == "function_call" || type == "custom_tool_call";
+}
+
+ObjectReply ResolveFunctionOutputIds(std::span<const Json> history,
+                                     std::span<Json> incoming,
+                                     std::string_view param) {
+  if (std::ranges::none_of(incoming, NeedsId)) return {};
+  PendingFunctions pending;
+  for (const auto& item : history) pending.Observe(item);
+  for (size_t i = 0; i < incoming.size(); ++i) {
+    auto& item = incoming[i];
+    if (NeedsId(item)) {
+      const auto match = pending.Match(item);
+      if (!match) {
+        auto error =
+            Error(400, "invalid_request",
+                  "Expected one pending function call. Supply call_id");
+        const auto path = std::string(param) + "[" + std::to_string(i) + "]";
+        error.value = Object({{"param", String(path + ".call_id")}});
+        return error;
+      }
+      Set(&item, "call_id", String(std::string(*match)));
+    }
+    pending.Observe(item);
+  }
+  return {};
 }
 
 ObjectReply MergeToolResultContracts(const Json& source, const Json& items,

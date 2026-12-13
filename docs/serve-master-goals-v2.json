@@ -2861,7 +2861,8 @@
         "evidence/serve-webm-timeline-20261214/README.md",
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
-        "evidence/serve-response-call-identity-20261214/README.md"
+        "evidence/serve-response-call-identity-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5149,7 +5150,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-tool-history-20261213/README.md",
         "evidence/serve-review-terminal-20261214/README.md",
-        "evidence/serve-response-review-20261214/README.md"
+        "evidence/serve-response-review-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -9825,7 +9827,8 @@
         "evidence/serve-quicktime-legacy-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-webm-timeline-20261214/README.md",
-        "evidence/serve-response-call-identity-20261214/README.md"
+        "evidence/serve-response-call-identity-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11351,7 +11354,8 @@
         "evidence/serve-review-terminal-20261214/README.md",
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
-        "evidence/serve-response-call-identity-20261214/README.md"
+        "evidence/serve-response-call-identity-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17108,7 +17112,8 @@
         "evidence/serve-review-terminal-20261214/README.md",
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
-        "evidence/serve-response-call-identity-20261214/README.md"
+        "evidence/serve-response-call-identity-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19269,7 +19274,8 @@
         "evidence/serve-review-terminal-20261214/README.md",
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
-        "evidence/serve-response-call-identity-20261214/README.md"
+        "evidence/serve-response-call-identity-20261214/README.md",
+        "evidence/serve-response-result-binding-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30431,6 +30437,19 @@
         "speech_source_qualified": "evidence/serve-response-audio-reader-20261214/change-validation.json",
         "call_readback": "evidence/serve-response-call-identity-20261214/before.json",
         "call_source_qualified": "evidence/serve-response-call-identity-20261214/change-validation.json"
+      },
+      {
+        "condition": "Prebuilt Responses or Conversations must accept an omitted or null function_call_output.call_id.",
+        "source_qualified": "evidence/serve-response-result-binding-20261214/change-validation.json",
+        "remaining": "Supply the original call_id on rev780. Ship unique matching in the next integrated package if required.",
+        "observed_on_revision": 780,
+        "observed_packages": {
+          "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+          "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-response-result-binding-20261214/baseline.json",
+        "verification": "Compared both installed binary and package digests and all six relevant protocol input hashes. The failing contracts ran against the pre-change source library."
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -30964,6 +30983,18 @@
           "updated_false_accepts": 0,
           "sdk_versions": 6,
           "requires_nonempty_tools_option": true
+        },
+        "responses_function_results": {
+          "level": 2,
+          "evidence": "evidence/serve-response-result-binding-20261214/README.md",
+          "registered_revision": 780,
+          "device_models_started": 1,
+          "public_tls_requests": 19,
+          "document_reads": 1,
+          "native_cases": 80,
+          "sdk_versions": 6,
+          "directed_chat_task_transitions": 3,
+          "follow_up": "Only the submitted error index was corrected after HTTP. Tested on Thor via creation and input counting."
         }
       }
     },

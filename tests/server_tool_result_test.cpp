@@ -8,6 +8,7 @@
 #include "../src/server/object_protocol.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_execution.h"
+#include "q4t/server/responses_tokens.h"
 #include "q4t/server/schema_graph.h"
 #include "q4t/test.h"
 
@@ -216,6 +217,122 @@ Q4T_TEST(
     Q4T_CHECK(run.Prepare(request, Config(), Access(), 44).code ==
               "invalid_tool_output");
   }
+  return true;
+}
+
+Q4T_TEST(tool_result_optional_id_preserves_owner_schema_and_frozen_inputs) {
+  Fixture f;
+  std::string id;
+  {
+    ObjectStore objects(f.options);
+    ResponsesExecution run(objects);
+    Q4T_CHECK(Ok(run.Prepare(Request(), Config(), Access(), 42)) && Emit(&run));
+    id = run.Id();
+  }
+  ObjectStore objects(f.options);
+  auto request = Follow("[1]");
+  Set(&request, "previous_response_id", String(id));
+  Set(&request, "background", Boolean(true));
+  auto& output = Field(request, "input").array[0];
+  Set(&output, "call_id", Json());
+  Set(&output, "name", Json());
+  Set(&output, "namespace", Json());
+  auto other = Access();
+  other.scope = "client:other";
+  ResponsesExecution foreign(objects);
+  Q4T_CHECK(foreign.Prepare(request, Config(), other, 44, true).http_status ==
+            404);
+  ResponsesExecution next(objects);
+  Q4T_CHECK(Ok(next.Prepare(request, Config(), Access(), 44, true)));
+  Json inputs;
+  Q4T_CHECK(Ok(next.FreezeInputs(&inputs)));
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.RestoreInputs(inputs, Config(), Access(), 45)));
+  Q4T_CHECK(output.Find("call_id")->IsNull());
+  Set(&output, "output", String("\"changed\""));
+  ResponsesExecution invalid(objects);
+  Q4T_CHECK(invalid.Prepare(request, Config(), Access(), 44, true).code ==
+            "invalid_tool_output");
+  Set(&output, "name", String("wrong"));
+  ResponsesExecution missing(objects);
+  auto reply = missing.Prepare(request, Config(), Access(), 44, true);
+  Q4T_CHECK(reply.http_status == 400 &&
+            reply.value.GetString("param") == "input[0].call_id");
+  return true;
+}
+
+Q4T_TEST(tool_result_error_param_indexes_the_submitted_input) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Request(), Config(), Access(), 42)) && Emit(&run));
+  auto request = Follow("[]");
+  Set(&request, "previous_response_id", String(run.Id()));
+  auto config = Config();
+  config.count_input_only = true;
+  auto check = [&](const char* code, const char* path) {
+    ResponsesExecution execution(objects);
+    auto create = execution.Prepare(request, Config(), Access(), 43);
+    ResponsesEnvelope envelope;
+    ResponsesGenerationPlan plan;
+    auto count = PrepareResponsesTokenCount(request, config, objects, Access(),
+                                            &envelope, &plan);
+    for (const auto* error : {&create, &count}) {
+      Q4T_CHECK(error->http_status == 400 && error->code == code);
+      Q4T_CHECK(error->value.GetString("param") == path);
+    }
+    return true;
+  };
+  auto& input = Field(request, "input").array;
+  Set(&input[0], "call_id", Json());
+  Q4T_CHECK(check("invalid_tool_output", "input[0].output"));
+  Set(&input[0], "call_id", String("wrong"));
+  Q4T_CHECK(check("invalid_request", "input[0].call_id"));
+  Set(&input[0], "call_id", String("call_lookup"));
+  Set(&input[0], "name", String("other"));
+  Q4T_CHECK(check("invalid_request", "input[0].name"));
+  Set(&input[0], "name", String("lookup"));
+  input.insert(input.begin(), Parse(R"({"role":"user","content":"next"})"));
+  Q4T_CHECK(check("invalid_tool_output", "input[1].output"));
+  auto item = ResponsesState(objects).ResolveItems(Array({input[1]}), Access());
+  Q4T_CHECK(Ok(item) && Ok(ConversationState(objects).Create(
+                            Object(), item.value, Access())));
+  input[1] = Object({{"id", *item.value.array[0].Find("id")}});
+  Q4T_CHECK(check("invalid_tool_output", "input[1]"));
+  return true;
+}
+
+Q4T_TEST(tool_result_optional_id_persists_once_in_conversation) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState responses(objects);
+  ConversationState conversations(objects);
+  auto call = responses.ResolveItems(
+      Parse(R"([{"type":"function_call","call_id":"c","arguments":"{}",
+                 "name":"read","namespace":"project"}])"),
+      Access());
+  Q4T_CHECK(Ok(call));
+  auto conversation = conversations.Create(Object(), call.value, Access());
+  Q4T_CHECK(Ok(conversation));
+  auto id = conversation.value.GetString("id");
+  auto raw = Parse(R"([{"type":"function_call_output","id":"fco_one",
+      "name":"read","namespace":null,"output":"value"}])");
+  auto input = responses.ResolveItems(raw, Access());
+  Q4T_CHECK(Ok(input));
+  auto result = conversations.Append(id, input.value, {}, Access());
+  Q4T_CHECK(Ok(result));
+  auto saved = conversations.RetrieveItem(id, "fco_one", {}, Access());
+  Q4T_CHECK(Ok(saved) && saved.value.GetString("call_id") == "c");
+  auto copy = responses.ResolveItems(raw, Access());
+  Q4T_CHECK(Ok(copy) && copy.value.array[0].GetString("call_id") == "c");
+  Set(&raw.array[0], "output", String("changed"));
+  Q4T_CHECK(!responses.ResolveItems(raw, Access()).ok());
+  Set(&input.value.array[0], "id", String("fco_two"));
+  auto duplicate = conversations.Append(id, input.value, {}, Access());
+  Q4T_CHECK(duplicate.http_status == 400 &&
+            duplicate.value.GetString("param") == "items[0].call_id");
+  auto list = conversations.ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 2);
   return true;
 }
 
