@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+本次 L3 已启动。四组容量资格已具备，两个受管包的真实业务、阶段 CI 和停止态登记继续推进。普通内网部署仍可使用 rev778。 [容量原件与源码包](evidence/serve-observer-mov-release-20261213/README.md)
+
 本阶段按现有模型收口。Qwen4-35B-A3B 适配依用户决定暂缓。
 
 普通受控内网部署可使用 rev778 的原生 TLS、JSON/SSE、项目工具回填、受管恢复及独立回退包。本组预构建交付已完成。需要私有 MPS 的部署可选用 rev776 已独立验收的既有包。 [当前设备](evidence/serve-tools-stream-release-20261213/issued.json) · [两份包](evidence/serve-tools-stream-release-20261213/registration/packages.json) · [已验选配包](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)

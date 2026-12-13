@@ -1,0 +1,272 @@
+{
+  "primary": {
+    "role": "primary",
+    "source": "0526d99c315582770f7edad9070b1efe04172c39",
+    "engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+    "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+    "parent_manifest": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+    "parent_engine": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+    "source_inventory": "f41420fd167b7eecd7e1b1f630e8ef1690939fc807a9ffdcee03ee002de47fda",
+    "inputs": 1152,
+    "shell_files": {
+      "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+      "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+      "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+      "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+      "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+      "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+      "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+    },
+    "preflight": {
+      "role": "primary",
+      "revision": 778,
+      "manifest": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+      "registered_engine": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+      "candidate_engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+      "registered_protocol": "5f2ccb5b126499500d3a029beb92d07590de94628c2d3ae18c2845257dbe07c8",
+      "candidate_protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "program_identity": "changed",
+      "registered_capacity_records": {
+        "primary": {
+          "format": "q4t-profile-business-v213",
+          "sha256": "cd21893928ab718f0a5ed02ded876f797a95d102db88150067bc9050a5617e25"
+        },
+        "light": {
+          "format": "q4t-profile-business-v213",
+          "sha256": "2cff8ea063df0b0e838b76e16c6be8a934dc070667879915d46f9f4cb63a9ee8"
+        }
+      },
+      "schemas": {
+        "schemas/application.json": {
+          "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "changed": false
+        },
+        "schemas/completion_request.json": {
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false
+        },
+        "schemas/completion_response.json": {
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false
+        },
+        "schemas/config.json": {
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": false
+        },
+        "schemas/message.json": {
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "changed": false
+        },
+        "schemas/openapi.json": {
+          "registered": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "candidate": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "changed": false
+        },
+        "schemas/preflight.json": {
+          "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "changed": false
+        },
+        "schemas/reasoning.json": {
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false
+        },
+        "schemas/response.json": {
+          "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "changed": false
+        },
+        "schemas/stop.json": {
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false
+        },
+        "schemas/thinking.json": {
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false
+        }
+      }
+    },
+    "settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+    "selected_options": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "FETCHCONTENT_SOURCE_DIR_Q4T_REGEX_SYNTAX": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_regex_syntax-src",
+      "FETCHCONTENT_SOURCE_DIR_Q4T_XGRAMMAR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src",
+      "Q4T_ARCHIVE_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/office-deps/root/usr/include",
+      "Q4T_BUILD_TESTS": "OFF",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON",
+      "Q4T_LIBREOFFICE_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/legacy-deps/root/usr/include",
+      "Q4T_OPENSSL_ARCH_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include/aarch64-linux-gnu",
+      "Q4T_OPENSSL_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include",
+      "Q4T_RUSTC": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-custom-tools-20261108/deps/rust-1.90.0/bin/rustc",
+      "Q4T_SERVE_FAULT_INJECTION": "OFF",
+      "Q4T_SERVICE_PYTHON_EXECUTABLE": "/usr/bin/python3",
+      "Q4T_SOFIA_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-signal/deps/sysroot/usr/include/sofia-sip-1.12",
+      "Q4T_SOFIA_LIBRARY": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-signal/deps/sysroot/usr/lib/aarch64-linux-gnu/libsofia-sip-ua.so",
+      "Q4T_SRTP_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-media/deps/root/usr/include",
+      "Q4T_SRTP_LIBRARY": "/usr/lib/aarch64-linux-gnu/libsrtp2.so.1",
+      "Q4T_STARTUP_RESOURCE_PLAN": "OFF",
+      "Q4T_SYSTEM_ARCHIVE_LIBRARY": "/usr/lib/aarch64-linux-gnu/libarchive.so.13",
+      "Q4T_SYSTEM_CRYPTO_LIBRARY": "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+      "Q4T_SYSTEM_FETCH_SSL_LIBRARY": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "Q4T_SYSTEM_LIBREOFFICE_DIRECTORY": "/usr/lib/libreoffice/program",
+      "Q4T_SYSTEM_SSL_LIBRARY": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "Q4T_SYSTEM_XML_LIBRARY": "/usr/lib/aarch64-linux-gnu/libxml2.so.2",
+      "Q4T_WEBP_INCLUDE_DIR": "/usr/include",
+      "Q4T_WEBRTC_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/webrtc-media/deps/root/usr/include/gstreamer-1.0",
+      "Q4T_WEBRTC_LIBRARY": "/usr/lib/aarch64-linux-gnu/libgstwebrtc-1.0.so.0",
+      "Q4T_XML_INCLUDE_DIR": "/usr/include/libxml2",
+      "Q4T_ZLIB_INCLUDE_DIR": "/usr/include"
+    },
+    "compiler_steps": 1336,
+    "build_log_sha256": "1faa9d82eec2745d5d9ec0d4b62c5a3eaa2f55fea0dd20b0f383ec64117d34c9"
+  },
+  "fallback": {
+    "role": "fallback",
+    "source": "f1ce1084e075493c2170013de57045aad391113a",
+    "engine": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+    "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+    "parent_manifest": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
+    "parent_engine": "97a87d6c00ffa8adee239b3ad80cf15714cfde013972652606dbef02c9f0ad34",
+    "source_inventory": "7fafede6ad996b5a329814dad7e40c6ee294891dcad1b97f82e6bd492fe22e88",
+    "inputs": 1152,
+    "shell_files": {
+      "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+      "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+      "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+      "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+      "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+      "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+      "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+    },
+    "preflight": {
+      "role": "fallback",
+      "revision": 778,
+      "manifest": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
+      "registered_engine": "97a87d6c00ffa8adee239b3ad80cf15714cfde013972652606dbef02c9f0ad34",
+      "candidate_engine": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+      "registered_protocol": "d8715e66cb0daeabe3c6a18be815e6632e1255ccbe5a9c932f156ad8131b9ef4",
+      "candidate_protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+      "program_identity": "changed",
+      "registered_capacity_records": {
+        "primary": {
+          "format": "q4t-profile-business-v212",
+          "sha256": "d5ff97e06b18c043d06d0acb20c84d0856559d89b79a4b80060bd84ae96fbb64"
+        },
+        "light": {
+          "format": "q4t-profile-business-v212",
+          "sha256": "7e59865922b88eddf1a313db26acaebb6e03cfb19825434cdeeaf3590365753c"
+        }
+      },
+      "schemas": {
+        "schemas/application.json": {
+          "registered": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "candidate": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "changed": false
+        },
+        "schemas/completion_request.json": {
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false
+        },
+        "schemas/completion_response.json": {
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false
+        },
+        "schemas/config.json": {
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": false
+        },
+        "schemas/message.json": {
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "candidate": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "changed": false
+        },
+        "schemas/openapi.json": {
+          "registered": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "candidate": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "changed": false
+        },
+        "schemas/preflight.json": {
+          "registered": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "candidate": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "changed": false
+        },
+        "schemas/reasoning.json": {
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false
+        },
+        "schemas/response.json": {
+          "registered": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "candidate": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "changed": false
+        },
+        "schemas/stop.json": {
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false
+        },
+        "schemas/thinking.json": {
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false
+        }
+      }
+    },
+    "settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+    "selected_options": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "FETCHCONTENT_SOURCE_DIR_Q4T_REGEX_SYNTAX": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_regex_syntax-src",
+      "FETCHCONTENT_SOURCE_DIR_Q4T_XGRAMMAR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src",
+      "Q4T_ARCHIVE_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/office-deps/root/usr/include",
+      "Q4T_BUILD_TESTS": "OFF",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON",
+      "Q4T_LIBREOFFICE_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/legacy-deps/root/usr/include",
+      "Q4T_OPENSSL_ARCH_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include/aarch64-linux-gnu",
+      "Q4T_OPENSSL_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include",
+      "Q4T_RUSTC": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-custom-tools-20261108/deps/rust-1.90.0/bin/rustc",
+      "Q4T_SERVE_FAULT_INJECTION": "OFF",
+      "Q4T_SERVICE_PYTHON_EXECUTABLE": "/usr/bin/python3",
+      "Q4T_SOFIA_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-signal/deps/sysroot/usr/include/sofia-sip-1.12",
+      "Q4T_SOFIA_LIBRARY": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-signal/deps/sysroot/usr/lib/aarch64-linux-gnu/libsofia-sip-ua.so",
+      "Q4T_SRTP_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/sip-media/deps/root/usr/include",
+      "Q4T_SRTP_LIBRARY": "/usr/lib/aarch64-linux-gnu/libsrtp2.so.1",
+      "Q4T_STARTUP_RESOURCE_PLAN": "OFF",
+      "Q4T_SYSTEM_ARCHIVE_LIBRARY": "/usr/lib/aarch64-linux-gnu/libarchive.so.13",
+      "Q4T_SYSTEM_CRYPTO_LIBRARY": "/usr/lib/aarch64-linux-gnu/libcrypto.so.3",
+      "Q4T_SYSTEM_FETCH_SSL_LIBRARY": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "Q4T_SYSTEM_LIBREOFFICE_DIRECTORY": "/usr/lib/libreoffice/program",
+      "Q4T_SYSTEM_SSL_LIBRARY": "/usr/lib/aarch64-linux-gnu/libssl.so.3",
+      "Q4T_SYSTEM_XML_LIBRARY": "/usr/lib/aarch64-linux-gnu/libxml2.so.2",
+      "Q4T_WEBP_INCLUDE_DIR": "/usr/include",
+      "Q4T_WEBRTC_INCLUDE_DIR": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-live-20261123/webrtc-media/deps/root/usr/include/gstreamer-1.0",
+      "Q4T_WEBRTC_LIBRARY": "/usr/lib/aarch64-linux-gnu/libgstwebrtc-1.0.so.0",
+      "Q4T_XML_INCLUDE_DIR": "/usr/include/libxml2",
+      "Q4T_ZLIB_INCLUDE_DIR": "/usr/include"
+    },
+    "compiler_steps": 1336,
+    "build_log_sha256": "5712b99eb1718de642228bf1bde1b3af9a7cb84bead6802159de284c8f9a826a"
+  }
+}
