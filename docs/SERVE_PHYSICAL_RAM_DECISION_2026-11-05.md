@@ -5,6 +5,10 @@
 交付关卡；不是对未来硬件/驱动或所有可能机制的不可能性证明，也不
 阻塞明确容量配置下的受控服务。没有新增GPU探针、压力或OOM测试。
 
+## 2026-12-13 驱动限额与组合反例
+
+当前 CUDA 13.3 的传统 MPS 已能在本机限制客户端的设备分配，含绕过 q4t 链接包装的直接驱动 API。主机锁页和匿名分配需依靠 Linux 资源域。实测两个 512 MiB 限额仍允许同进程同时持有 320 MiB 设备和 320 MiB 匿名内存；两个 MPS 客户端也可各自持有 320 MiB。整服务上限仍须处理跨域求和、客户端数量、驱动自身和其他分配路径。后续可在当前板卡验证独立监护树和预算覆盖。 [本次实机结果](evidence/serve-mps-resource-limit-20261213/README.md)
+
 ## 2026-11-25 平台复核
 
 本机运行 Jetson Linux R39.2.1、内核 6.8.12-1021-tegra 和 CUDA 13.3.0。cgroup v2 根层级列出了 cpuset、cpu、io、memory、hugetlb 和 pids；其中没有 dmem 或 misc。NVIDIA 的 MPS v3 设备内存分区要求 CUDA 13.4 以上（含 13.4）和非 MIG 设备，托管内存还有单独的计量条件。Jetson 示例中的 MIG 配置列出 0 GB 的专用内存。上述资料给出了后续板卡升级时可验证的候选机制；本机的 CUDA 申请额度、memcg 和全局水位仍应分别报告。[本机只读记录](evidence/serve-cold-driver-cpu-20261112/rev484-preflight.json) · [NVIDIA MPS 内存分区](https://docs.nvidia.com/deploy/mps/latest/mpsv3-memory-partitioning.html) · [Jetson R39.2.1 MIG](https://docs.nvidia.com/jetson/archives/r39.2.1/DeveloperGuide/SD/MiG.html)

@@ -165,6 +165,22 @@ Status ChatServer::Start(const ServerOptions& opts) {
   // Validate before loading the tokenizer or allocating model resources.
   const Status validated = ValidateServerOptions(opts);
   if (!validated.ok()) return validated;
+  if (opts.require_cuda_mps) {
+    // CUDA can silently start a direct context when the MPS server is absent.
+    // Query this process after context creation and before loading any weights.
+    int device = 0;
+    int enabled = 0;
+    auto rc = cudaGetDevice(&device);
+    // On CUDA 12+ this initializes the selected device's primary context.
+    if (rc == cudaSuccess) rc = cudaSetDevice(device);
+    if (rc == cudaSuccess)
+      rc = cudaDeviceGetAttribute(&enabled, cudaDevAttrMpsEnabled, device);
+    if (rc != cudaSuccess)
+      return Status::Fail(std::string("--require-cuda-mps: ") +
+                          cudaGetErrorString(rc));
+    if (enabled != 1)
+      return Status::Fail("--require-cuda-mps: CUDA started without MPS");
+  }
   progress_publisher_ = StartProgressPublisher(
       progress_, metrics_.requests_success, metrics_.execution_steps_total);
   auto loading = progress_.Acquire(ProgressNowNs() + 300000000000ULL);

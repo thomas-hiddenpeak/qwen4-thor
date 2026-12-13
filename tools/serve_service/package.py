@@ -1158,7 +1158,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
     require(isinstance(protocol, str) and len(protocol) == 64 and
             all(c in '0123456789abcdef' for c in protocol), 'invalid protocol')
     declarations = verify_declarations(metadata, required=True, check_bundle=True)
-    check_pool_declaration(declarations, config['profile'])
+    check_cuda_declarations(declarations, config['profile'])
     live = live_transport_binding(binary, live_webrtc_address, sip_trunks_file)
     check_media_declaration(metadata, config['profile'])
     if 'native_embedding' in config:
@@ -1483,7 +1483,7 @@ def verify(package, digest):
                 'package declaration profile differs')
     declarations = verify_declarations(metadata, package/'declarations',
                                        required='release_declarations' in manifest)
-    check_pool_declaration(declarations, config['profile'])
+    check_cuda_declarations(declarations, config['profile'])
     check_media_declaration(metadata, config['profile'])
     metrics = metadata.get('chat_protocol', {}).get('evals', {}).get('text_similarity', [])
     if 'meteor' in metrics:
@@ -1722,7 +1722,14 @@ def supports_async_pool(capabilities):
             pool.get('whole_server_ram_limit') is False)
 
 
-def check_pool_declaration(declarations, profile):
+def check_cuda_declarations(declarations, profile):
+    if profile.get('require_cuda_mps'):
+        require(declarations is not None and
+                read(declarations/'configuration.json').get('require_cuda_mps') is True,
+                'accepted engine configuration must show the required CUDA MPS connection')
+        mps = read(declarations/'schemas/config.json').get('properties', {}).get('require_cuda_mps', {})
+        require(type(mps) is dict and mps.get('type') == 'boolean' and mps.get('const') is True,
+                'accepted configuration schema omits the CUDA MPS startup requirement')
     if 'cuda_async_pool_limit_mib' in profile:
         from tools.serve_ops import contracts
         require(declarations is not None and
@@ -1767,8 +1774,10 @@ def command(package, manifest, *, state_directory=None):
             '--host', '127.0.0.1', '--port', str(cfg['port']),
             '--mtp' if cfg['profile'].get('mtp_enabled', True) else '--no-mtp']
     for key, value in cfg['profile'].items():
-        if key not in ('name', 'host', 'mtp_enabled', 'allow_media'):
+        if key not in ('name', 'host', 'mtp_enabled', 'allow_media', 'require_cuda_mps'):
             args += ['--'+key.replace('_', '-'), str(value)]
+    if cfg['profile'].get('require_cuda_mps'):
+        args += ['--require-cuda-mps']
     if cfg['profile'].get('allow_media', False):
         args += ['--allow-media']
     args += live_transport_args(manifest)

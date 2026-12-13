@@ -300,6 +300,10 @@ def configuration(value, *, version=3):
                 maximum=1048576)
         if 'cuda_async_pool' in value:
             result['cuda_async_pool_limit_mib'] = async_pool_limit(value['cuda_async_pool'])
+        if 'require_cuda_mps' in value:
+            if value['require_cuda_mps'] is not True:
+                raise InvalidObservation('invalid_cuda_mps_requirement')
+            result['require_cuda_mps'] = True
         if version in (4, 5):
             limits = value['limits']
             for name in ('business_connections', 'observation_connections',

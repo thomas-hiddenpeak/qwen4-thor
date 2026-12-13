@@ -15684,7 +15684,8 @@
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-live-stability-handoff-20261123/README.md",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
-        "evidence/serve-resource-pool-quota-20261202/memory-max.json"
+        "evidence/serve-resource-pool-quota-20261202/memory-max.json",
+        "evidence/serve-mps-resource-limit-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -15716,7 +15717,8 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Unified physical DRAM/GPU charge hard boundary platform evidence",
+        "Qualify service-owned MPS start, unexpected exit, cleanup and explicit stop with the selected recovery policy and a real model when this deployment is selected",
+        "Unified physical DRAM/GPU hard boundary: bound client count, host/driver budgets, imported and unaccounted memory plus actual pressure under one aggregate service budget",
         "Cold and pressure composition beyond delivered normal-NVML resource subset"
       ],
       "managed_live_rev430": "evidence/serve-live-default-20261123/README.md",
@@ -16045,6 +16047,28 @@
         "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json",
         "revision": 724,
         "issued": "evidence/serve-guardian-stop-cleanup-20261209/issued.json"
+      },
+      "mps_client_scope_20261213": {
+        "level": 2,
+        "state": "source_qualified_native_startup_and_observed_driver_limits",
+        "evidence": "evidence/serve-mps-resource-limit-20261213/change-validation.json",
+        "native": "--require-cuda-mps",
+        "startup_cases": 5,
+        "ownership_observations": 3,
+        "model_starts": 0,
+        "registered_revision": 774,
+        "prebuilt_mps_qualification": false,
+        "whole_service_hard_cap": false,
+        "verified": [
+          "512 MiB per MPS client refused 768 MiB runtime, driver, async and managed allocations and then served 32 MiB in the same PID",
+          "private 512 MiB memory.max killed only the pinned or anonymous probe when it attempted 768 MiB; the original MPS server subsequently accepted a new client",
+          "native serve rejects silent direct CUDA fallback before weights; missing GPU returns a normal startup diagnostic even with no-budget",
+          "unmodified monitor recognized an additional same-UID CUDA client sharing the private MPS server and cleared the conflict after it exited"
+        ],
+        "counterexamples": [
+          "two clients held 320 MiB device allocations simultaneously",
+          "one client held 320 MiB device and 320 MiB anonymous memory under two independent 512 MiB limits"
+        ]
       }
     },
     {
@@ -22487,7 +22511,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev774 已登记。交接写作误拒答及拒答后同一 Assistants 线程续问的 400 已在主线源码完成 L2；需要上述行为的安装包随实际部署需求或阶段发行合批，预留 2～4 小时。私有账号、媒体后端、设备维护、物理资源计量和听感按各自条件推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
+  "next": "rev774 已登记。普通交接写作和同线程续问可在源码取得，预构建随需要合批。R08 已验 MPS 客户端限额、负面跨域组合和原生启动约束；下一步在既有监护树内验证受管启停、清理和预算覆盖。私有账号、媒体后端、设备维护与听感各自独立；24 小时长稳由用户执行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30193,13 +30217,15 @@
           "blocks": "Deployments requiring this cold-start guarantee."
         },
         {
-          "task": "R08 physical memory hard limit and pressure",
+          "task": "R08 managed CUDA ownership, aggregate physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "a verified physical-memory attribution mechanism on the device"
+            "a bounded foreground MPS lifecycle under the recovery process tree and a concrete number of allowed CUDA clients",
+            "for a physical service guarantee, independently bounded aggregate host/driver budgets, imported allocations and overhead"
           ],
-          "estimate": "Size the fault trial once attribution is demonstrated.",
-          "blocks": "Deployments requiring a physical per-workload GPU/DRAM cap."
+          "estimate": "0.5–1 engineering day for the first scoped lifecycle trial on this Thor; estimate the hard-cap stage after proving coverage.",
+          "blocks": "Only deployments selecting managed MPS or requiring a hard aggregate GPU/DRAM quota.",
+          "source_qualified": "evidence/serve-mps-resource-limit-20261213/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",

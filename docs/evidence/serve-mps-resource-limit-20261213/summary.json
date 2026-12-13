@@ -1,0 +1,91 @@
+{
+  "scope": "R08 on one Thor: driver and host ceilings, explicit native startup, and ownership observation",
+  "registered_revision": 774,
+  "goal_state": "active",
+  "model_starts": 0,
+  "api_requests": 0,
+  "prebuilt_deployment": false,
+  "probe_binaries": {
+    "probe": {
+      "source": "29dd6054e9764586e47e61392ff73430d4a3e86acf45b31ce9071dc4a629106a",
+      "actual": "2679d86545db4a01cfe2c17219436edabf17774ebb4763f5a2a2f1cf3b72efca",
+      "rebuilt": "2679d86545db4a01cfe2c17219436edabf17774ebb4763f5a2a2f1cf3b72efca"
+    },
+    "combined": {
+      "source": "6ef2b4d0b69cef7425bdabea25833835cc48e2cd53d3a1608ebff328e7d9c8a7",
+      "actual": "acd27e51e67e6f05674746a0477a013799683ce95158b95bdbda3105032d68cf",
+      "rebuilt": "acd27e51e67e6f05674746a0477a013799683ce95158b95bdbda3105032d68cf"
+    },
+    "visible": {
+      "source": "f54894722a8529982628c9f59ee2fd961fbee4e30bc0289f5d05e7a40f22cdb4",
+      "actual": "b5b7a59a0387199380c80bf27f87f808266bcca9d90fe3a7c43cf3f8b512ffce",
+      "rebuilt": "b5b7a59a0387199380c80bf27f87f808266bcca9d90fe3a7c43cf3f8b512ffce"
+    }
+  },
+  "tested_engine": "df3a468889a874924535dfb998d7f2f20f0c6a5192b3a4225db71da7b8681417",
+  "first_engine": "8cc199d2860d0cec33bdfbed95da2c3bbba689b19a9a9b2e1c2905624bc8871f",
+  "program_inputs": "2cf6806fe05837032fd419f774d558813f84dc15161cb933ef1f7c86d2252c71",
+  "os_kernel": "6.8.12-1021-tegra",
+  "arch": "aarch64",
+  "cuda_package": [
+    "nvidia-l4t-cuda-utils",
+    "39.2.1-20260806224157"
+  ],
+  "leases": [
+    {
+      "id": 1,
+      "status": "COMPLETED",
+      "seconds": 4.278,
+      "completed_nvml_queries": 6
+    },
+    {
+      "id": 2,
+      "status": "COMPLETED",
+      "seconds": 12.346,
+      "completed_nvml_queries": 14
+    },
+    {
+      "id": 3,
+      "status": "COMPLETED",
+      "seconds": 2.165,
+      "completed_nvml_queries": 4
+    },
+    {
+      "id": 4,
+      "status": "COMPLETED",
+      "seconds": 5.376,
+      "completed_nvml_queries": 7
+    },
+    {
+      "id": 5,
+      "status": "COMMAND_FAILED",
+      "seconds": 1.151,
+      "completed_nvml_queries": 3
+    },
+    {
+      "id": 6,
+      "status": "COMPLETED",
+      "seconds": 1.15,
+      "completed_nvml_queries": 3
+    },
+    {
+      "id": 7,
+      "status": "COMPLETED",
+      "seconds": 2.265,
+      "completed_nvml_queries": 4
+    },
+    {
+      "id": 8,
+      "status": "COMPLETED",
+      "seconds": 2.167,
+      "completed_nvml_queries": 4
+    }
+  ],
+  "total_lease_seconds": 30.898,
+  "cpu_contracts": {
+    "native": 9,
+    "managed": 19
+  },
+  "managed_model_qualification": false,
+  "whole_service_physical_limit": false
+}
