@@ -1,0 +1,29 @@
+{
+  "level": 2,
+  "scope": "Thor native scoped writing, typed refusal SSE, strict JSON, real tool and image, subsequent Assistant Run and stored input items. Includes the rejected fixture and genuine pre-fix 400, 32 CPU contracts, six tokenizer comparisons and 12 admission replays.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-handover-writing-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-handover-writing-20261213/verify.py",
+  "inputs": {
+    "include/q4t/server/refusal_frame.h": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c",
+    "src/server/assistant_run_settings.cpp": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5",
+    "tests/server_chat_message_profile_test.cpp": "80850cafb3cd362f5a31cc9867e99953ae5f0d1467d2ee2af757f6affca33403",
+    "tests/server_prompt_registry_test.cpp": "dae9fcd1f9e4a744f92a04a99ac3c9d3cd7eb4551d98a84d0c87775e9ab41fd1",
+    "tools/serve_preflight/refusal_reference.py": "cc5ef613bbea3a055f40ed4757b8a9d6ab69f2cd76e4b53cec594abd94ac3757",
+    "src/server/responses_input.cpp": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/chat_prompt.cpp": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-assistants-terminal-release-20261213/capacity.wire.tar.gz": "4ab05213bf49e39b2f5ed49fe0076b644b1516318b00b0eb0ce1e15dc873decb",
+    "docs/evidence/serve-assistant-refusal-history-20261213/native.json.gz": "5006cebce643aff8fb357dde7258050ecb14c422b64faeaf14efcf50f41652a9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-handover-writing-20261213/runs.tar.gz": "fb5378499ff788cd1d8b3836b1655de2eb413c0d0d35ba54d9121408ec660af5",
+    "docs/evidence/serve-handover-writing-20261213/summary.json": "57ed68beab12919286520f8c2c858cde924576bef495adcbf7443fbd11260fa9",
+    "docs/evidence/serve-handover-writing-20261213/lease.json": "62af43df5fab8286f751451a3c36e14c9fc64d62cef5751639ba4f7ec0e8f949",
+    "docs/evidence/serve-handover-writing-20261213/verify.py": "d51be50c9acc93be973c21294b3d61474dc4c066990025da1753102e891eaff3"
+  }
+}
