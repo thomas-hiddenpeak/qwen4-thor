@@ -1,0 +1,14 @@
+{
+  "returned_status": 400,
+  "field": "max_completion_tokens",
+  "requested": 192,
+  "completed_handover": true,
+  "original_http": "598873d23b5ada81c6607ed4901cbcab867ead0ccf7c7b1e267ee39da2b2698e",
+  "lease_sha256": "955fbf55be1e1c6e30745cdc7a678cd2ccd2c6d9ab697391e7d6bc8b5b196605",
+  "model_exit": 0,
+  "registered_unchanged": true,
+  "ports_free": true,
+  "requests": 11,
+  "attempt_model_starts": 1,
+  "completed_generations": 1
+}

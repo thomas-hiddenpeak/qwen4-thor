@@ -1937,6 +1937,46 @@ INTEGRATED_RELEASES = {
             'primary': '89b4995c30d19518997187be073adc10e0840ebe3d260063894fdb678c82e34c',
             'light': '023fe2ed10e5c872b99408d2b4c7c7b66ccd4ec05f9af02ff0d6c7db816c5081'
         }
+    },
+    'q4t-profile-business-v210': {
+        'parent': 'q4t-profile-business-v208',
+        'format': 'q4t-integrated-recovery-fallback-v1',
+        'label': 'ACCEPT_INTEGRATED_RECOVERY_FALLBACK_TLS_PRIMARY_LIGHT',
+        'tool_history_sources': [
+            '0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166',
+            '9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189'
+        ],
+        'receipt': 'integrated-recovery-fallback.json',
+        'acceptance': '70f4fa2ac76207a502b9b1339a5e4a2effd8fd87559fe0777830495682ea33a3',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '3f5f3a5c5d46933554a7b9063ccd75eba5e6abedd6750972db51f9b25413c77a',
+            'light': 'a174aeec4def4370a7a069e390cb033e2273f0fa7b5814f11309f2733e7d76a7'
+        },
+        'reviewed': {
+            'primary': '4a142db6f9dfec7ffb172d9289e531686f4c023110acac4a8560590957443f0f',
+            'light': 'fd30b2ab8d961e7c558a9b38ac25e5ebeee3e2187060417082034bed420dda30'
+        }
+    },
+    'q4t-profile-business-v211': {
+        'parent': 'q4t-profile-business-v209',
+        'format': 'q4t-integrated-recovery-primary-v1',
+        'label': 'ACCEPT_INTEGRATED_RECOVERY_PRIMARY_TLS_PRIMARY_LIGHT',
+        'tool_history_sources': [
+            '0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166',
+            '9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189'
+        ],
+        'receipt': 'integrated-recovery-primary.json',
+        'acceptance': 'd9c1d270320a7aeab4828fda22276ec9c6692abc2667f7fb5cbd889735bf02b1',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '4d4a0d4853fc6924a507f55afc0898fa7dcd7ddf6307ad18c86edbd306b47544',
+            'light': '07196e9ce63f32afd8874f515e7e5d53fc4156cdbac909ac6f8e7b105cc7baaa'
+        },
+        'reviewed': {
+            'primary': 'cf6d145d1f84602741f3e640d7b93d63146321d9bbeea60a4d0a2d6e3918708d',
+            'light': 'ec66f555567ec901d9058a1dd6661acdd5d6450f4b13db4fa6d1e82b1f58be71'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
@@ -4655,6 +4695,14 @@ def _reuse_envelope(value, prior, prior_digest):
         }
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
+        history_sources = INTEGRATED_RELEASES.get(value['format'], {}).get('tool_history_sources')
+        if history_sources is not None:
+            changed.add('template')
+            old_source, new_source = history_sources
+            template = dict(before['template'], tool_history_source_sha256=new_source)
+            ledger.require(before['template'].get('tool_history_source_sha256') == old_source and
+                           ledger.canonical(after['template']) == ledger.canonical(template),
+                           'tool history does not match the qualified template source transition')
         if value['format'] in CLIENT_RATE_HEADERS_PREDECESSORS:
             changed.add('client_governance')
             ledger.require(client_rate_header_extension(before.get('client_governance'),
