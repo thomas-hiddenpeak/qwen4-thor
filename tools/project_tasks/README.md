@@ -159,6 +159,30 @@ rev780 主包的 `d24cf789` 到发现候选 `0b5a80f2` 已验证主名
 Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与预算。
 [定向回归与范围](../../docs/evidence/serve-response-result-binding-20261214/README.md)
 
+### 双包切换前检查
+
+主包和独立回退包可能使用不同的协议摘要。为只读项目任务准备新版本时，
+可在持有两组真实包的设备上运行以下只读检查。两个参数分别指向旧版与
+候选版的 `registration/packages.json`。
+
+```bash
+python3 -IB tools/ci/release_preflight.py task-transitions \
+  --previous "$previous_packages" --candidate "$candidate_packages"
+```
+
+结果覆盖旧版两个角色到新版两个角色的四条路径，以及新版之间的两个
+切换方向。`unchanged` 表示主模型、模板和协议相同。`reviewed` 表示
+该方向有唯一登记并且本地证据摘要匹配。`needs_review` 给出缺口数量和
+逐项原因。命令成功表示生成了报告，使用前仍要检查所需方向。
+
+当前两份主名协议 `152c3aab` 和 `23cae4dd` 可双向显式迁移。rev780 的
+`d24cf789` 和 `e920d7cf` 可分别升级到上述任一路径。仅支持主名只读任务。
+实际迁移按[完整协议摘要](compatible_protocols.json)独立审核，
+每次重新检查客户端、地址、证书、密钥、工具结果和剩余预算。
+切换服务版本不会改写 SQLite 任务。保持协议不变但任务程序来源发生
+变化时，仍须按源码升级流程处理。
+[实机中断与续答](../../docs/evidence/serve-task-pair-continuity-20261214/README.md)
+
 已审核的协议升级使用独立`plan-protocol`/`apply-protocol`，参数与上面
 迁移命令相同，新profile仅改变protocol_sha256。先停妥旧任务进程，
 核对计划旧/新协议、版本对的审核依据、revision、来源及剩余预算，
