@@ -22,7 +22,8 @@
     "docs/serve-chat-request-v1.schema.json": "8b9f77e9b7cb92b1e59c07781b73bc241eb287afc39249de837d660cde82aee6",
     "tests/fixtures/asr/asr_zh.wav": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
     "docs/evidence/serve-observer-mov-release-20261213/issued.json": "0e1d11df7217296f2904529d8c6a977a0771cedfbd52339119c0201da0925b62",
-    "docs/evidence/serve-task-source-upgrade-20261214/verify.py": "58fc0cbf2245a99e332002f79b457b13d9d7fec213ded2a086f0677baefb8487"
+    "docs/evidence/serve-task-source-upgrade-20261214/verify.py": "58fc0cbf2245a99e332002f79b457b13d9d7fec213ded2a086f0677baefb8487",
+    "tools/serve_audit/inventory.json": "14e6d3a8233bc557bb5b7fcf7e7f40bc123d300b365b6981a705748fd57ba5fa"
   },
   "artifacts": {
     "docs/evidence/serve-chat-audio-cache-20261214/cache-events.txt": "2b334be7f453ae51f3d57e924a7682b1f6e1851d4d91c008b087349cee9a4e3c",

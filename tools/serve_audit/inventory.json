@@ -4891,7 +4891,7 @@
     "src/server/progress_transport.cpp": "d8081508033fb7c0c86e4a121a87107466330b2d10c2ba70b37ab02e266e8922",
     "src/server/prompt_api.cpp": "03b07433d0586bd24cc9bda3fe99fa647a82527c18a20cbfd820dff1068d22d7",
     "src/server/prompt_cache_diagnostics.cpp": "521e46dbe3259d0d267bc295fe6a14c9c1923e425a754a32dac4efa13d5cc6d7",
-    "src/server/prompt_cache_policy.cpp": "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+    "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
     "src/server/prompt_internal.h": "b665ef3b0b166e4e336e6d7637a9c0456f0e715e2ecacd75b207d3d643cbbc25",
     "src/server/prompt_registry.cpp": "49bb58d64be20aa0d3545e6bdea3fcbc0a3ea1fcbdd846c885a0cbef60be9c3d",
     "src/server/prompt_template.cpp": "32ef7a60296c0718e6a37a1fb641e05c5aa43e163308caa33b04044b538d9d69",
@@ -14452,5 +14452,11 @@
       "docs/evidence/serve-prompt-voice-20261201/managed.json",
       "docs/evidence/serve-prompt-voice-20261201/native-source-preflight.json"
     ]
+  },
+  "chat_audio_breakpoint_review_20261214": {
+    "review": "Explicit markers on user input_audio enter the original admission planner and follow the source-bound ASR transcript through effective planning. Existing role, mode, TTL and nested error-path checks remain in force.",
+    "evidence": "docs/evidence/serve-chat-audio-cache-20261214/README.md",
+    "source_qualified": true,
+    "registered_revision": 780
   }
 }
