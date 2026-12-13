@@ -24,8 +24,9 @@ extractions require review before replacing this source-bound graph.
 
 ## Function and custom tool results
 
-Pass the original create body, including the nonempty `tools` array, to the
-source readers. Use Python `read_response_terminal(events, request=body, cursor=cursor)`
+Pass the original create body, including `tools` and `tool_choice`, to the
+source readers. Keep a reusable copy of the submitted arrays across retries.
+Use Python `read_response_terminal(events, request=body, cursor=cursor)`
 or Node `await readResponseTerminal(events, { request: body, cursor })`.
 For a JSON result or a lookup use `read_response_resource(item, request=body)`
 or `readResponseResource(item, { request: body })`.
@@ -35,6 +36,19 @@ custom calls with the received fragments, argument completion and item events.
 A program child can supply its input in the added item. Older argument events
 can omit the name. On interruption, read the stored stream from the saved
 cursor with the same request options. It keeps pending tool data replayable.
+
+When all tool definitions are present, the readers check the returned function
+or custom tool against its family, namespace, name, async flag and allowed
+caller. They check program children against a preceding active program.
+Explicit direct selectors and `allowed_tools` resolve global names first,
+then qualified names, then a unique bare name. An explicit empty list and
+`tool_choice: "none"` both prevent direct calls in a static request.
+
+Stored history, item references, prompts and discovery can add declarations
+outside the submitted array. In that case the readers still check event
+consistency and explicit direct name and family restrictions, including
+`none`. The application must check the active catalog and program ownership.
+Without the original options the reader cannot enforce this policy.
 
 Dispatch only after a completed terminal and your application's checks for
 the permitted tool, arguments, permissions and prior execution. Match each

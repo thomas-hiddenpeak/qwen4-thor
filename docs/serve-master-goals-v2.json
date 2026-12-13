@@ -2862,7 +2862,8 @@
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
         "evidence/serve-response-call-identity-20261214/README.md",
-        "evidence/serve-response-result-binding-20261214/README.md"
+        "evidence/serve-response-result-binding-20261214/README.md",
+        "evidence/serve-response-tool-policy-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -9828,7 +9829,8 @@
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-webm-timeline-20261214/README.md",
         "evidence/serve-response-call-identity-20261214/README.md",
-        "evidence/serve-response-result-binding-20261214/README.md"
+        "evidence/serve-response-result-binding-20261214/README.md",
+        "evidence/serve-response-tool-policy-20261214/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11355,7 +11357,8 @@
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
         "evidence/serve-response-call-identity-20261214/README.md",
-        "evidence/serve-response-result-binding-20261214/README.md"
+        "evidence/serve-response-result-binding-20261214/README.md",
+        "evidence/serve-response-tool-policy-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17113,7 +17116,8 @@
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
         "evidence/serve-response-call-identity-20261214/README.md",
-        "evidence/serve-response-result-binding-20261214/README.md"
+        "evidence/serve-response-result-binding-20261214/README.md",
+        "evidence/serve-response-tool-policy-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19275,7 +19279,8 @@
         "evidence/serve-response-review-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
         "evidence/serve-response-call-identity-20261214/README.md",
-        "evidence/serve-response-result-binding-20261214/README.md"
+        "evidence/serve-response-result-binding-20261214/README.md",
+        "evidence/serve-response-tool-policy-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30421,7 +30426,7 @@
         "readback": "evidence/serve-webm-timeline-20261214/installed.json"
       },
       {
-        "condition": "Only bundled Chat or Responses readers or declarations may be used and the deployment requires verified moderation, Responses PCM and transcripts, or consistency of function and custom tool calls.",
+        "condition": "Only bundled Chat or Responses readers or declarations may be used and the deployment requires verified moderation, Responses PCM and transcripts, or verification of function and custom tool calls against events and the posted tool selection.",
         "source_qualified": "evidence/serve-review-terminal-20261214/change-validation.json",
         "remaining": "Use source clients with the registered service now. Include both readers and declarations in the next required integrated release.",
         "observed_on_revision": 780,
@@ -30436,7 +30441,8 @@
         "speech_readback": "evidence/serve-response-audio-reader-20261214/before.json",
         "speech_source_qualified": "evidence/serve-response-audio-reader-20261214/change-validation.json",
         "call_readback": "evidence/serve-response-call-identity-20261214/before.json",
-        "call_source_qualified": "evidence/serve-response-call-identity-20261214/change-validation.json"
+        "call_source_qualified": "evidence/serve-response-call-identity-20261214/change-validation.json",
+        "policy_source_qualified": "evidence/serve-response-tool-policy-20261214/change-validation.json"
       },
       {
         "condition": "Prebuilt Responses or Conversations must accept an omitted or null function_call_output.call_id.",
@@ -30995,6 +31001,18 @@
           "sdk_versions": 6,
           "directed_chat_task_transitions": 3,
           "follow_up": "Only the submitted error index was corrected after HTTP. Tested on Thor via creation and input counting."
+        },
+        "responses_tool_selection": {
+          "level": 1,
+          "evidence": "evidence/serve-response-tool-policy-20261214/README.md",
+          "registered_revision": 780,
+          "device_models_started": 0,
+          "public_http_reused": 3,
+          "request_cases": 50,
+          "legitimate": 21,
+          "rejected": 29,
+          "sdk_versions": 6,
+          "limit": "The application must check effective dynamic declarations, permissions, argument validity and prior execution."
         }
       }
     },

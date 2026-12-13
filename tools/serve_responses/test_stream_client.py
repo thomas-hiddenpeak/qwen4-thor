@@ -50,6 +50,42 @@ class ResponseCallTests(unittest.TestCase):
             read_response_terminal(self.events[:2], request=self.request,
                                    retrieve_stored=lambda _: self.response)
 
+    def test_tool_choice_is_snapshotted_before_advancing_the_stream(self):
+        selector = dict(type='function', name='other')
+        allowed = dict(type='allowed_tools', mode='auto', tools=[selector])
+        self.request['tools'].append(selector.copy())
+        self.request['extra_body'] = dict(tool_choice=allowed)
+        cursor = ResponseStreamCursor()
+
+        def stream():
+            selector['name'] = 'lookup'
+            yield from self.events
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(stream(), request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
+                      self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_completed_calls_need_a_matching_declaration_and_direct_selector(self):
+        for options in (dict(tool_choice='none'), dict(tools=[]),
+                        dict(tools=[dict(type='custom', name='lookup')]),
+                        dict(tool_choice=dict(type='function', name='other')),
+                        dict(tools=[dict(type='function', name='lookup', allowed_callers=['programmatic'])])):
+            with self.subTest(options=options), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request={**self.request, **options})
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.assertIs(read_response_resource(self.response), self.response)
+
+    def test_dynamic_history_can_supply_tools_but_not_override_none(self):
+        request = dict(previous_response_id='resp_old', tools=[])
+        self.assertIs(read_response_resource(self.response, request=request), self.response)
+        request['tool_choice'] = 'none'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:2], request=request,
+                                   retrieve_stored=lambda _: self.response)
+
     def test_incomplete_arguments_remain_visible_without_a_done_event(self):
         self.call.update(arguments='{', status='incomplete')
         self.response['status'] = 'incomplete'

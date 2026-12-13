@@ -265,9 +265,73 @@ function callItem(item, id) {
     data, status };
 }
 
+// Freeze the posted tool policy before consuming events. Discovery, inherited
+// history and references may activate declarations outside the create body.
+function callPolicy(request) {
+  const { tools, tool_choice: choice, input } = request ?? {};
+  if (tools == null && choice == null) return null;
+  let closed = Array.isArray(tools) &&
+    ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
+  if (Array.isArray(input)) {
+    if (input.some(item => (item?.type == null && !item?.role) ||
+      ['item_reference', 'additional_tools', 'tool_search_output', 'tool_search_call', 'program', 'compaction']
+        .includes(item?.type))) closed = false;
+  } else if (input != null && typeof input !== 'string') closed = false;
+  const entries = [];
+  let program = false;
+  for (const group of Array.isArray(tools) ? tools : []) {
+    program ||= group?.type === 'programmatic_tool_calling' && group.enabled !== false;
+    if (group?.type === 'tool_search' || group?.defer_loading) closed = false;
+    const namespace = group?.type === 'namespace' ? group.name : null;
+    const children = group?.type === 'namespace' ? group.tools : [group];
+    if (!Array.isArray(children)) {
+      closed = false;
+      continue;
+    }
+    for (const tool of children) {
+      if (tool?.defer_loading) closed = false;
+      if (!['function', 'custom'].includes(tool?.type) || !nonempty(tool.name)) continue;
+      const callers = tool.allowed_callers ?? ['direct'];
+      entries.push({ type: tool.type, name: tool.name, namespace, async: tool.async === true,
+        direct: Array.isArray(callers) && callers.includes('direct'),
+        child: Array.isArray(callers) && callers.includes('programmatic') });
+    }
+  }
+  let selectors = null;
+  if (choice === 'none') selectors = [];
+  else if (['function', 'custom'].includes(choice?.type)) selectors = [choice];
+  else if (choice?.type === 'allowed_tools') selectors = Array.isArray(choice.tools) ? choice.tools : [];
+  selectors = selectors?.map(item => [item?.type, item?.name]);
+  if (selectors) program &&= selectors.some(([type]) => type === 'programmatic_tool_calling');
+  function resolve([type, target]) {
+    const members = entries.filter(t => t.type === type);
+    // Use the server's global, qualified and unique bare name order.
+    for (const match of [t => t.namespace == null && t.name === target,
+      t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
+      const found = members.filter(match);
+      if (found.length) return found.length === 1 ? found[0] : null;
+    }
+    return null;
+  }
+  const selected = closed && selectors ? new Set(selectors.map(resolve)) : null;
+  return ([kind, , , name, namespace, asynchronous, owner, parent], parents) => {
+    const family = kind === 'function_call' ? 'function' : 'custom';
+    if (closed) {
+      const found = entries.filter(t => t.type === family && t.name === name && t.namespace === namespace);
+      if (found.length !== 1 || asynchronous !== found[0].async) return false;
+      if (owner === 'program') return program && found[0].child && parents.has(parent);
+      return found[0].direct && (!selected || selected.has(found[0]));
+    }
+    return owner === 'program' || selectors == null || selectors.some(
+      ([type, target]) => family === type &&
+        (target === name || (namespace != null && target === namespace + '.' + name)));
+  };
+}
+
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(suffix = false) {
+  constructor(permits, suffix = false) {
+    this.permits = permits;
     this.suffix = suffix;
     this.rows = new Map();
     this.size = 0;
@@ -316,11 +380,16 @@ class Calls {
   verify(resource, id, stored) {
     if (resource.status !== 'completed') return;
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', id);
-    const ids = new Set(), callIds = new Set();
+    const ids = new Set(), callIds = new Set(), parents = new Set();
     let matched = 0;
     for (const [index, item] of resource.output.entries()) {
+      if (item?.type === 'program') parents.add(item.call_id);
+      if (item?.type === 'program_output') parents.delete(item.call_id);
       if (!callTypes.includes(item?.type)) continue;
       const { identity, data, status } = callItem(item, id);
+      if (!this.permits(identity, parents)) {
+        throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+      }
       if (ids.has(item.id) || callIds.has(item.call_id) || (status != null && status !== 'completed')) {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
       }
@@ -362,8 +431,9 @@ function storedTerminal(resource, id, policy, sawOutput, speech, calls) {
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
+  const permits = callPolicy(request);
   return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false,
-    request?.q4t_audio == null ? null : new Speech(), request?.tools?.length ? new Calls() : null);
+    request?.q4t_audio == null ? null : new Speech(), permits ? new Calls(permits) : null);
 }
 
 function validSequence(value) {
@@ -432,7 +502,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = request?.tools?.length ? new Calls(suffix) : null;
+  const permits = callPolicy(request);
+  const calls = permits ? new Calls(permits, suffix) : null;
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;

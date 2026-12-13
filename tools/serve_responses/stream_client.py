@@ -328,10 +328,101 @@ def _call_item(item, response_id):
     return identity, data, _field(item, 'status')
 
 
+def _call_policy(request):
+    """Snapshot public tool identities before consuming an SDK iterator."""
+    tools, choice = request.get('tools'), request.get('tool_choice')
+    if tools is None and choice is None:
+        return None
+    # A request alone cannot enumerate tools activated by a stored turn,
+    # an item reference or discovery. Explicit direct selectors still apply.
+    closed = isinstance(tools, (list, tuple)) and all(request.get(k) is None for k in (
+        'previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
+    inputs = request.get('input')
+    if isinstance(inputs, (list, tuple)):
+        for item in inputs:
+            kind = _field(item, 'type')
+            if kind in ('item_reference', 'additional_tools', 'tool_search_output', 'tool_search_call',
+                        'program', 'compaction') or (kind is None and not _field(item, 'role')):
+                closed = False
+    elif inputs is not None and not isinstance(inputs, str):
+        closed = False
+    entries = []
+    program = False
+    for group in tools if isinstance(tools, (list, tuple)) else ():
+        kind = _field(group, 'type')
+        program |= kind == 'programmatic_tool_calling' and _field(group, 'enabled') is not False
+        if kind == 'tool_search' or _field(group, 'defer_loading'):
+            closed = False
+        space = _field(group, 'name') if kind == 'namespace' else None
+        children = _field(group, 'tools') if kind == 'namespace' else [group]
+        if not isinstance(children, (list, tuple)):
+            closed = False
+            continue
+        for tool in children:
+            family, name = _field(tool, 'type'), _field(tool, 'name')
+            if _field(tool, 'defer_loading'):
+                closed = False
+            if (family not in ('function', 'custom') or not isinstance(name, str) or not name
+                    or (space is not None and not isinstance(space, str))):
+                continue
+            callers = _field(tool, 'allowed_callers')
+            if callers is None:
+                callers = ('direct',)
+            if not isinstance(callers, (tuple, list)):
+                callers = ()
+            entries.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
+                            _field(tool, 'async') is True or _field(tool, 'async_') is True))
+    selectors = None
+    if choice == 'none':
+        selectors = ()
+    elif _field(choice, 'type') in ('function', 'custom'):
+        selectors = [choice]
+    elif _field(choice, 'type') == 'allowed_tools':
+        allowed = _field(choice, 'tools')
+        selectors = allowed if isinstance(allowed, (tuple, list)) else ()
+    if selectors is not None:
+        selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
+        program &= any(t == 'programmatic_tool_calling' for t, _ in selectors)
+
+    def resolve(family, target):
+        # Native ToolSelection prefers global, then qualified, then unique bare names.
+        members = [(n, ns) for t, n, ns, *_ in entries if t == family]
+        for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
+                        [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
+                        [(n, ns) for n, ns in members if n == target]):
+            if matches:
+                return (family, *matches[0]) if len(matches) == 1 else None
+        return None
+
+    selected = None
+    if closed and selectors is not None:
+        selected = {resolve(family, name) for family, name in selectors
+                    if family in ('function', 'custom')}
+
+    def permits(identity, parents):
+        kind, _, _, name, space, asynchronous, owner, parent = identity
+        family = 'function' if kind == 'function_call' else 'custom'
+        if closed:
+            matches = [row for row in entries if row[:3] == (family, name, space)]
+            if len(matches) != 1:
+                return False
+            _, _, _, direct, child, declared_async = matches[0]
+            if asynchronous != declared_async:
+                return False
+            if owner == 'program':
+                return program and child and parent in parents
+            return direct and (selected is None or (family, name, space) in selected)
+        return owner == 'program' or selectors is None or any(
+            family == t and (target == name or (space and target == space + '.' + name))
+            for t, target in selectors)
+    return permits
+
+
 class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
-    def __init__(self, suffix=False):
+    def __init__(self, permits, suffix=False):
+        self.permits = permits
         self.suffix = suffix
         self.rows = {}
         self.size = 0
@@ -387,12 +478,21 @@ class _Calls:
         output = _field(resource, 'output')
         if not isinstance(output, list):
             raise ResponseStreamProtocolError('Missing response output', response_id)
-        ids, call_ids, matched = set(), set(), set()
+        ids, call_ids, matched, parents = set(), set(), set(), set()
         for index, item in enumerate(output):
+            if _field(item, 'type') in ('program', 'program_output'):
+                parent = _field(item, 'call_id')
+                if isinstance(parent, str):
+                    if _field(item, 'type') == 'program':
+                        parents.add(parent)
+                    else:
+                        parents.discard(parent)
             if _field(item, 'type') not in _CALL_TYPES:
                 continue
             identity, data, status = _call_item(item, response_id)
             _, identifier, call_id, name, *_ = identity
+            if not self.permits(identity, parents):
+                raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
             if identifier in ids or call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
             ids.add(identifier)
@@ -438,7 +538,8 @@ def read_response_resource(resource, *, request=None, response_id=None):
         response_id = _field(resource, 'id')
     request = _posted(request, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
-    calls = _Calls() if request.get('tools') else None
+    permits = _call_policy(request)
+    calls = _Calls(permits) if permits else None
     return _stored_terminal(resource, response_id, _review_policy(request, response_id),
                             speech=speech, calls=calls)
 
@@ -503,7 +604,8 @@ class _Terminal:
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _Calls(suffix) if request.get('tools') else None
+        permits = _call_policy(request)
+        self.calls = _Calls(permits, suffix) if permits else None
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
