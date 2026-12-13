@@ -53,6 +53,12 @@ CRITICAL = ('src/', 'include/', 'cmake/', 'dataflow-engine/', 'third_party/', 'd
 DEVICE_CONTROL = {'tools/evalscope/gpu_exclusive.py', 'tools/evalscope/nvml_process_query.py',
                   'tools/evalscope/isolated_service.py', 'tools/evalscope/monitored_stage.py',
                   'tools/serve_soak/native_stage.py'}
+# These suites install root-owned cgroups or units in the real system manager.
+HOST_INSTALL_TESTS = {
+    'tools/serve_recovery/test_host_install.py',
+    'tools/serve_recovery/test_host_systemd_live.py',
+    'tools/serve_recovery/test_host_trigger_admission.py',
+}
 LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s()]+))\)')
 
 
@@ -68,6 +74,13 @@ def changed(base, head, root=ROOT):
 
 def unit_for(path):
     return ('python3', '-IB', 'tools/ci/selected_unit.py', path)
+
+
+def add_unit(path, jobs, needs):
+    if path in HOST_INSTALL_TESTS:
+        needs[path] = 2
+    else:
+        jobs.add(unit_for(path))
 
 
 def level_for(path):
@@ -139,7 +152,7 @@ def select(paths, root=ROOT):
         if name.startswith('tools/') and p.suffix in ('.py', '.mjs'):
             if p.name.startswith('test_') or p.name.endswith('.test.mjs'):
                 if (root / p).is_file():
-                    jobs.add(unit_for(name))
+                    add_unit(name, jobs, needs)
                 else:
                     needs[name] = level_for(name)
                 continue
@@ -147,7 +160,8 @@ def select(paths, root=ROOT):
             if p.suffix == '.mjs':
                 siblings.append(p.with_suffix('.test.mjs'))
             tests = [q for q in siblings if (root / q).is_file()]
-            jobs.update(unit_for(str(q)) for q in tests)
+            for test in tests:
+                add_unit(str(test), jobs, needs)
             if tests and level_for(name) == 1:
                 continue
         needs[name] = level_for(name)
@@ -244,6 +258,20 @@ def verify_receipt(root, name):
             raise ValueError('Unrecognized device observation')
     subprocess.run(['python3', '-IB', verifier], cwd=root, check=True)
     reviewed = set(row['inputs']) | {p for p in row['artifacts'] if p.startswith('docs/evidence/')}
+    for suite in HOST_INSTALL_TESTS.intersection(reviewed):
+        # A device identity or a source hash alone does not demonstrate that
+        # an affected host test ran. Require its original successful output.
+        log = row.get('host_unittest', {}).get(suite)
+        if level != 2 or not log:
+            reviewed.remove(suite)
+            continue
+        if log not in row['artifacts'] or log in (verifier, row['device']['record']):
+            raise ValueError(f'Missing bound host unittest output for {suite}')
+        output = (root / log).read_text()
+        module = re.escape(suite[:-3].replace('/', '.'))
+        if (not re.search(r'^test_\w+ \(' + module + r'\.\w+\.test_\w+\) .*? ok$', output, re.M)
+                or not re.search(r'^Ran [1-9]\d* tests? in .*\n\s*OK\s*\Z', output, re.M)):
+            raise ValueError(f'Expected executed host unittest cases for {suite}')
     return level, reviewed
 
 
@@ -259,6 +287,7 @@ def main():
     if not paths:
         raise SystemExit('No changed paths to qualify')
     jobs, receipts, needs = select(paths)
+    jobs = set(jobs)
     receipts.update(args.evidence)
     explicit = list(args.test)
     event = os.environ.get('GITHUB_EVENT_PATH')
@@ -275,10 +304,12 @@ def main():
                 or not (path.name.startswith('test_') or path.name.endswith('.test.mjs'))):
             raise ValueError(f'Expected a tracked unit test and a changed source: {item}')
         git('ls-files', '--error-unmatch', '--', test)
-        jobs.append(unit_for(test))
-        if needs.get(source) == 1:
+        add_unit(test, jobs, needs)
+        if test in HOST_INSTALL_TESTS:
+            needs[source] = 2
+        elif needs.get(source) == 1:
             del needs[source]
-    jobs = sorted(set(jobs))
+    jobs = sorted(jobs)
     print(json.dumps(dict(paths=paths, commands=jobs, evidence=sorted(receipts), requires=needs),
                      ensure_ascii=False, indent=2), flush=True)
     if args.plan:

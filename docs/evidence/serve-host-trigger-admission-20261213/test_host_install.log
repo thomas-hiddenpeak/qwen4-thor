@@ -1,0 +1,6 @@
+test_cli_install_enable_disable_preserves_core_and_uses_protected_source (tools.serve_recovery.test_host_install.HostTests.test_cli_install_enable_disable_preserves_core_and_uses_protected_source) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.089s
+
+OK

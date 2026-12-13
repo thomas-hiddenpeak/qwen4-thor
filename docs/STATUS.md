@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+R09 的源码已修复在途恢复请求越过管理员撤权的问题。两个真实 systemd 场景和一个原生场景均先复现了旧行为。修复后，旧调用被拒，同一安装的新调用可进入，独立原生接管保留四个服务角色的 PID。设备仍为 rev774、STOPPED，13 份受保护记录与登记一致。已核对下次综合发行的两个父包、13 个客户端读取器和两份有变化的 schema。 [Thor 回执](evidence/serve-host-trigger-admission-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+
 Responses 源码已修复两个并行工具回填问题。两次同名调用按原 ID 逆序返回图片后，真实模型正确区分两个面板；交换图片后答案随之交换。以前因两次调用之间的助手换行而返回 400 的已存会话，现在用原请求、原 ID 得到 20 帧完整 SSE。13 项定向 CPU 合同通过，四版 Python 和两版 Node 已复核逆序提交与列表读回。设备仍登记 rev774、STOPPED。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 
 R08 已修复私有 MPS 计算服务器退出后仍然就绪的问题。原实现四次返回 200，下一条 Chat 断连。现在同一故障使就绪和新 Chat 返回 503；只暂停管理接口时，Chat 继续答出 42。原生 Guardian 在私有测试包中通过设备探针、清理旧代，只替换一次模型，62.1 秒后经原网关恢复 JSON 和 SSE。受管容量也可显式选择 q4t 进程的 CUDA 分配额度。设备仍登记 rev774，预构建随阶段发行。 [Thor 回执](evidence/serve-mps-server-custody-20261213/README.md)

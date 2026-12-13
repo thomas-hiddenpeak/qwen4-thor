@@ -18,9 +18,12 @@ from tools.serve_recovery import resource_install as resources, resource_kernel 
 from tools.serve_recovery import test_host_install as fixtures
 
 
-class RuntimeTests(unittest.TestCase):
+class RuntimeFixture(unittest.TestCase):
+    prepare_mode = 'prepare'
+
     def setUp(self):
         self.fixture = fixtures.HostTests(methodName='runTest')
+        self.fixture.prepare_mode = self.prepare_mode
         self.fixture.setUp()
         self.registered = False; self.names = (); self.events = []
         self.output = Path(os.environ['Q4T_SYSTEMD_CPU_RECEIPT'])
@@ -75,6 +78,7 @@ class RuntimeTests(unittest.TestCase):
             self.note('cleanup_unconfirmed_preserved', path=str(fixture.parent))
             raise
 
+class RuntimeTests(RuntimeFixture):
     def test_real_runtime_timer_checks_stopped_service_and_is_fully_removed(self):
         fixture = self.fixture; before = fixture.state_files()
         self.assertEqual(adapter.SYSTEMCTL, Path('/usr/bin/systemctl'))

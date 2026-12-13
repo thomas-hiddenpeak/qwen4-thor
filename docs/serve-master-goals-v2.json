@@ -16164,6 +16164,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-host-trigger-admission-20261213/README.md",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
@@ -16601,6 +16602,21 @@
         "receipt": "evidence/serve-python-runtime-release-20261212/issued.json",
         "frozen_source": "602e11252888f69051127ad7383bc4de849f47f7",
         "tested": "Programmatic document lookup, strict result, JSON, SSE, two managed packages and six client versions. Cancellation and owner loss retain their separate source-level receipts."
+      },
+      "host_admission_revocation_20261213": {
+        "state": "source_qualified_real_systemd_and_native_host",
+        "level": 2,
+        "evidence": "evidence/serve-host-trigger-admission-20261213/change-validation.json",
+        "outcomes": {
+          "stale_admission_before": 3,
+          "targeted_entry_outcomes_after": 7,
+          "existing_native_roles_preserved": 4,
+          "model_starts": 0
+        },
+        "pending": [
+          "host reboot and actual NVML-unavailable cold composition",
+          "integrated release for prebuilt consumers"
+        ]
       }
     },
     {
@@ -18802,6 +18818,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
         "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
         "evidence/serve-audio-shell-release-20261212/issued.json",
         "evidence/serve-chat-uploads-release-20261212/issued.json",
@@ -22594,7 +22611,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "普通部署使用 rev774；需要预构建受管 CUDA 额度或私有 MPS 上下文恢复时合批 L3。R08 整服务物理上限需能约束服务器额外分配的设备接口；届时验证域内拒绝、域外正常和 UVM/共享路径。R07、宿主接管、私有账号、媒体后端、试听及长稳按各自前提推进，35B-A3B 暂缓。",
+  "next": "rev774 可用；已冻结同线程写作、并行视觉回填、受管 CUDA 额度和宿主授权的一次综合发行范围。R07 冷启动与 R09 物理重启按维护窗口，R08 整服务物理上限按驱动强制能力推进。私有账号、媒体后端、试听和用户长稳独立排期。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30178,8 +30195,17 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "when": "Next grouped deployment with material runtime changes.",
-      "dependencies": "Reviewed candidate, affected device results and reversible bundles."
+      "registered_parent": 774,
+      "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
+      "inputs": "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
+      "scope": [
+        "Assistants handover writing and continuing a thread after a refusal",
+        "Parallel Responses visual tool returns and stored continuation",
+        "Managed CUDA allocation budget and optional private MPS custody",
+        "Native and optional systemd in-flight ensure revocation"
+      ],
+      "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
+      "estimate": "2–4 hours from the release window, assuming qualification passes"
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -30624,6 +30650,21 @@
       "clients": "evidence/serve-responses-parallel-media-20261213/clients.json",
       "registered_revision": 774,
       "prebuilt": "consolidate when deployment requires these fixes"
+    },
+    "host_admission_revocation": {
+      "state": "source_qualified_real_systemd_and_native_host",
+      "level": 2,
+      "evidence": "evidence/serve-host-trigger-admission-20261213/change-validation.json",
+      "outcomes": {
+        "stale_admission_before": 3,
+        "targeted_entry_outcomes_after": 7,
+        "existing_native_roles_preserved": 4,
+        "model_starts": 0
+      },
+      "pending": [
+        "host reboot and actual NVML-unavailable cold composition",
+        "integrated release for prebuilt consumers"
+      ]
     }
   }
 }

@@ -1,0 +1,483 @@
+{
+  "level": "phase preparation; source comparison only",
+  "baseline": 774,
+  "previous_native_main": "21b5b94c688d1980055e64d710ee51c1935ba02e",
+  "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
+  "changes": {
+    "cmake/ChatProtocolIdentity.cmake": {
+      "parent": "acc61e6c638a3f7a32aab910314d7e78a3717d9a09683a6c2efb5eb24b1687bd",
+      "candidate": "62e46bae766c5da90ec362b0aa4d77948cf8b0f323deaba87f7a980aea86b5cb"
+    },
+    "cmake/HostTestSources.cmake": {
+      "parent": "c94cabab56f6c08d2f559387e8c4062bb8bb699b654d03556b1cef1ac33df71d",
+      "candidate": "de47642fc5857b8781a1654115263d7f27bc390298e0101369716d96d4b56f07"
+    },
+    "include/q4t/runtime/reservation_owner.h": {
+      "parent": "3cbb96a5c17ba9f58dc0a1fe765a2e43003014453d202721f5616fd740dfffd4",
+      "candidate": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9"
+    },
+    "include/q4t/runtime/startup_reservation.h": {
+      "parent": "44375b9027780fb4f908da7349d14a4bed7c5b50c9c90ed5ffc352be61a63b8e",
+      "candidate": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187"
+    },
+    "include/q4t/server/chat_server.h": {
+      "parent": "f12fc49b2b2dd5be0a1e61b8623734b20fbc50817f019567d614b17e2b489881",
+      "candidate": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58"
+    },
+    "include/q4t/server/chat_tool_history.h": {
+      "parent": "666b7d5f6ded8fa6df01ead3719db7d34d0034f2e74b53e8204b139a0c17679a",
+      "candidate": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f"
+    },
+    "include/q4t/server/cuda_quota_metrics.h": {
+      "parent": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
+      "candidate": "ebf7d87993dd7aaca790f182094546c88e47874d221f5cecd5ef9b51c068dd39"
+    },
+    "include/q4t/server/owned_mps_client.h": {
+      "parent": null,
+      "candidate": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc"
+    },
+    "include/q4t/server/refusal_frame.h": {
+      "parent": "60490a57ef8b08660583154c2f0683bbb06d5d91f7e44de78a919cf9ef3cfa25",
+      "candidate": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+    },
+    "include/q4t/server/server_options.h": {
+      "parent": "b540dbe96936ced3bb48395fae3a45135bf8d11c48df379c131c849abedaada1",
+      "candidate": "cf26dd2ff3d9cef047bea6a3d9d5b1b75414bfcad55cc14f21221e72b0cffac3"
+    },
+    "src/main.cpp": {
+      "parent": "d0467fc5677c15d1c31e591dfcbc6b7977e8cdb38fb09718266e65c3ca632f9e",
+      "candidate": "39e257b67bbb9f9974b35f7b403a22282df97f16d28e69d092e910b60b672861"
+    },
+    "src/runtime/startup_reservation.cpp": {
+      "parent": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+      "candidate": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad"
+    },
+    "src/server/assistant_run_settings.cpp": {
+      "parent": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+      "candidate": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+    },
+    "src/server/chat_aligner_backend.cpp": {
+      "parent": "1e55dd358fb9f4981a10a0593183c3e623bfccffdf2b2d3af73152cee1bf7cd6",
+      "candidate": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254"
+    },
+    "src/server/chat_asr_backend.cpp": {
+      "parent": "52e9eda9fd05ff8e7a233bce16d98500953e6f66bbf97eaa8502a3394cc27129",
+      "candidate": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af"
+    },
+    "src/server/chat_generation.cpp": {
+      "parent": "0c0115c7faf43a206692d3bb20ccd77220f5d25f4bf9c9c83a79cd3a35c4cfb2",
+      "candidate": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25"
+    },
+    "src/server/chat_health.cpp": {
+      "parent": "2380e984879a0daaff9a0582664be5ac7e3f02d3b21b7ac6489eb0cc1caeb7f7",
+      "candidate": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f"
+    },
+    "src/server/chat_metrics.cpp": {
+      "parent": "609f2eb7ba6a0bd4af652263d3cbda4c2c8ab7dba5e4ca4a131647a0cf59fefa",
+      "candidate": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01"
+    },
+    "src/server/chat_plan.cpp": {
+      "parent": "6f3e87c1bbfcecb29eb22e21230cc255f4bd8fd5a1e90492cd94c1b169e65da5",
+      "candidate": "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe"
+    },
+    "src/server/chat_prompt.cpp": {
+      "parent": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+      "candidate": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+    },
+    "src/server/chat_separator_backend.cpp": {
+      "parent": "19c2a263fd94f9fb1bb7e3db8b5eb7a38afa856575b387c8d1cc22f46acda20c",
+      "candidate": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed"
+    },
+    "src/server/chat_server.cpp": {
+      "parent": "2198ed99e856f959b503efd42731d0e0b2ce75232460179d7df1c07cc105dc54",
+      "candidate": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6"
+    },
+    "src/server/chat_speaker_backend.cpp": {
+      "parent": "1446e8bf556f2fb46b129ca66883064714b11aa4871833d974419fe04dee23eb",
+      "candidate": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe"
+    },
+    "src/server/chat_tool_history.cpp": {
+      "parent": "0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166",
+      "candidate": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189"
+    },
+    "src/server/chat_tts_backend.cpp": {
+      "parent": "1d04a90d90965ff43f2f69850d489301bb42c7aec4f95b4d681aec8f4982e05b",
+      "candidate": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd"
+    },
+    "src/server/chat_voice_backend.cpp": {
+      "parent": "82bd7ef3eea95343145df5093262304fe71d28e4a265403abf3cfef1719b283f",
+      "candidate": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf"
+    },
+    "src/server/responses_input.cpp": {
+      "parent": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+      "candidate": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+    },
+    "src/server/server_options.cpp": {
+      "parent": "9c0c527bd000f6e778ebe9b109303b63d2d03d98dd4a0e53c150559ba16c6bc6",
+      "candidate": "e4659d36b883fe9a0d3d532727880df6f4fdd990574adef81973bae9181b52a2"
+    }
+  },
+  "role_specific_sources": [
+    "src/server/eval_model_grading.cpp",
+    "src/server/eval_model_grading.h",
+    "src/server/eval_runs.cpp"
+  ],
+  "optional_mps_sources": {
+    "tools/serve_service/owned_mps.py": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc",
+    "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
+    "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/outer_instance.py": "41a10ff6f59f67bf631d08df99cc96302c7511aaba1e2641ab3ef2a906d06154",
+    "tools/serve_recovery/outer_policy.py": "7d2218d0b0d5f6d16a1f95f18ee9b81d45a2e057f8d8646ce3bb75b628d6fffd",
+    "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+    "tools/serve_recovery/policy.py": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
+    "tools/serve_recovery/progress.py": "c322f55df34a29ecf6c7d4bfd6be27e382782987f0856b4d95dd79ffb80bae9d",
+    "tools/serve_recovery/store.py": "acba9fcc611989393ad10aa67092fb0eb3a308833fd52ff3c2cdf5430da0523d"
+  },
+  "roles": {
+    "primary": {
+      "manifest": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+      "engine": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+      "native_parent": "bf5c3d3061d4eb5e4d003505d7cd63840077257a",
+      "old_protocol": "0b081d6e832df25541af3a9e83ef496f763337d81e24d5ff96fce80893044341",
+      "planned_protocol": "8eda313b7b38e5857a18df1460406b69d28985c34d0b05d06c144d8baa07e75a",
+      "registered_inputs": 1148,
+      "planned_inputs": 1151,
+      "protocol_delta": {
+        "include/q4t/runtime/reservation_owner.h": {
+          "registered": null,
+          "candidate": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9"
+        },
+        "include/q4t/runtime/startup_reservation.h": {
+          "registered": null,
+          "candidate": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187"
+        },
+        "include/q4t/server/chat_server.h": {
+          "registered": "f12fc49b2b2dd5be0a1e61b8623734b20fbc50817f019567d614b17e2b489881",
+          "candidate": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58"
+        },
+        "include/q4t/server/chat_tool_history.h": {
+          "registered": "666b7d5f6ded8fa6df01ead3719db7d34d0034f2e74b53e8204b139a0c17679a",
+          "candidate": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f"
+        },
+        "include/q4t/server/cuda_quota_metrics.h": {
+          "registered": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
+          "candidate": "ebf7d87993dd7aaca790f182094546c88e47874d221f5cecd5ef9b51c068dd39"
+        },
+        "include/q4t/server/owned_mps_client.h": {
+          "registered": null,
+          "candidate": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc"
+        },
+        "include/q4t/server/refusal_frame.h": {
+          "registered": "60490a57ef8b08660583154c2f0683bbb06d5d91f7e44de78a919cf9ef3cfa25",
+          "candidate": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+        },
+        "include/q4t/server/server_options.h": {
+          "registered": "b540dbe96936ced3bb48395fae3a45135bf8d11c48df379c131c849abedaada1",
+          "candidate": "cf26dd2ff3d9cef047bea6a3d9d5b1b75414bfcad55cc14f21221e72b0cffac3"
+        },
+        "src/main.cpp": {
+          "registered": "d0467fc5677c15d1c31e591dfcbc6b7977e8cdb38fb09718266e65c3ca632f9e",
+          "candidate": "39e257b67bbb9f9974b35f7b403a22282df97f16d28e69d092e910b60b672861"
+        },
+        "src/runtime/startup_reservation.cpp": {
+          "registered": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+          "candidate": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad"
+        },
+        "src/server/assistant_run_settings.cpp": {
+          "registered": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+          "candidate": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+        },
+        "src/server/chat_aligner_backend.cpp": {
+          "registered": "1e55dd358fb9f4981a10a0593183c3e623bfccffdf2b2d3af73152cee1bf7cd6",
+          "candidate": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254"
+        },
+        "src/server/chat_asr_backend.cpp": {
+          "registered": "52e9eda9fd05ff8e7a233bce16d98500953e6f66bbf97eaa8502a3394cc27129",
+          "candidate": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af"
+        },
+        "src/server/chat_generation.cpp": {
+          "registered": "0c0115c7faf43a206692d3bb20ccd77220f5d25f4bf9c9c83a79cd3a35c4cfb2",
+          "candidate": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25"
+        },
+        "src/server/chat_health.cpp": {
+          "registered": "2380e984879a0daaff9a0582664be5ac7e3f02d3b21b7ac6489eb0cc1caeb7f7",
+          "candidate": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f"
+        },
+        "src/server/chat_metrics.cpp": {
+          "registered": "609f2eb7ba6a0bd4af652263d3cbda4c2c8ab7dba5e4ca4a131647a0cf59fefa",
+          "candidate": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01"
+        },
+        "src/server/chat_plan.cpp": {
+          "registered": "6f3e87c1bbfcecb29eb22e21230cc255f4bd8fd5a1e90492cd94c1b169e65da5",
+          "candidate": "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe"
+        },
+        "src/server/chat_prompt.cpp": {
+          "registered": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+          "candidate": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+        },
+        "src/server/chat_separator_backend.cpp": {
+          "registered": "19c2a263fd94f9fb1bb7e3db8b5eb7a38afa856575b387c8d1cc22f46acda20c",
+          "candidate": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed"
+        },
+        "src/server/chat_server.cpp": {
+          "registered": "2198ed99e856f959b503efd42731d0e0b2ce75232460179d7df1c07cc105dc54",
+          "candidate": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6"
+        },
+        "src/server/chat_speaker_backend.cpp": {
+          "registered": "1446e8bf556f2fb46b129ca66883064714b11aa4871833d974419fe04dee23eb",
+          "candidate": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe"
+        },
+        "src/server/chat_tool_history.cpp": {
+          "registered": "0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166",
+          "candidate": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189"
+        },
+        "src/server/chat_tts_backend.cpp": {
+          "registered": "1d04a90d90965ff43f2f69850d489301bb42c7aec4f95b4d681aec8f4982e05b",
+          "candidate": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd"
+        },
+        "src/server/chat_voice_backend.cpp": {
+          "registered": "82bd7ef3eea95343145df5093262304fe71d28e4a265403abf3cfef1719b283f",
+          "candidate": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf"
+        },
+        "src/server/responses_input.cpp": {
+          "registered": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+          "candidate": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+        },
+        "src/server/server_options.cpp": {
+          "registered": "9c0c527bd000f6e778ebe9b109303b63d2d03d98dd4a0e53c150559ba16c6bc6",
+          "candidate": "e4659d36b883fe9a0d3d532727880df6f4fdd990574adef81973bae9181b52a2"
+        }
+      },
+      "service_inputs": 170,
+      "service_delta": {
+        "tools/serve_ops/contracts.py": {
+          "registered": "55c9df369dd2e155ff184ee151cbcfdd29e6ba26ba5f85c0fc5774023fdd274a",
+          "candidate": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b"
+        },
+        "tools/serve_recovery/bundle.py": {
+          "registered": "3305757bca99c410818a80d10b107f02360ca9e19634d33ed0fdab490f6fc23c",
+          "candidate": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+        },
+        "tools/serve_recovery/host_entry.py": {
+          "registered": "e930b878c2d7d29621863e4f371884b75f163a0bfdacc641ce0bdc752cc47940",
+          "candidate": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564"
+        },
+        "tools/serve_recovery/profile_contract.py": {
+          "registered": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+          "candidate": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1"
+        },
+        "tools/serve_service/backend.py": {
+          "registered": "49a37862d8040aceed14df796cb24535cacfeced3fe779773ec6925b04eeefa9",
+          "candidate": "4237fe2b1339a1adabb3da648fc2a1fb839020d02abd5241cb87b569596c3735"
+        },
+        "tools/serve_service/capacity.py": {
+          "registered": "c3ddcfa205a5a2dc3fe8f42ef472090b6959c10c98c9563a9cebede11efe47f4",
+          "candidate": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
+        },
+        "tools/serve_service/package.py": {
+          "registered": "ef2cde44e495cfa2cbe0336c41a3c3eb24422b1b391a8bb58f577966b9addbd9",
+          "candidate": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+        },
+        "tools/serve_service/supervisor.py": {
+          "registered": "01e0e38740d288f5e862f43c0f02d2e0b7a35e762806cab493e4cf7c41a53f23",
+          "candidate": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577"
+        }
+      },
+      "optional_mps_extra_files": [
+        "tools/serve_service/owned_mps.py"
+      ],
+      "schemas": {
+        "schemas/config.json": {
+          "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": true
+        },
+        "schemas/openapi.json": {
+          "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+          "candidate": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "changed": true
+        }
+      },
+      "checked_schemas": 11,
+      "matching_client_readers": 13,
+      "capacity_receipts": {
+        "primary": "89b4995c30d19518997187be073adc10e0840ebe3d260063894fdb678c82e34c",
+        "light": "023fe2ed10e5c872b99408d2b4c7c7b66ccd4ec05f9af02ff0d6c7db816c5081"
+      }
+    },
+    "fallback": {
+      "manifest": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
+      "engine": "0000896c45335529b03d8f3ac75ac90a50f24d3e71716e901382bd2100553dc5",
+      "native_parent": "a4b91c775062d301da60fdd8d54c126d37a6fffa",
+      "old_protocol": "8428c213b2f0ccd5ee304c85234155d248cd38f9688d028a1836b95f1ddf8107",
+      "planned_protocol": "a97c89ae3ad96c56204458e05bffcd36b360d1908ef3c62c3ace55eda3b14962",
+      "registered_inputs": 1148,
+      "planned_inputs": 1151,
+      "protocol_delta": {
+        "include/q4t/runtime/reservation_owner.h": {
+          "registered": null,
+          "candidate": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9"
+        },
+        "include/q4t/runtime/startup_reservation.h": {
+          "registered": null,
+          "candidate": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187"
+        },
+        "include/q4t/server/chat_server.h": {
+          "registered": "f12fc49b2b2dd5be0a1e61b8623734b20fbc50817f019567d614b17e2b489881",
+          "candidate": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58"
+        },
+        "include/q4t/server/chat_tool_history.h": {
+          "registered": "666b7d5f6ded8fa6df01ead3719db7d34d0034f2e74b53e8204b139a0c17679a",
+          "candidate": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f"
+        },
+        "include/q4t/server/cuda_quota_metrics.h": {
+          "registered": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
+          "candidate": "ebf7d87993dd7aaca790f182094546c88e47874d221f5cecd5ef9b51c068dd39"
+        },
+        "include/q4t/server/owned_mps_client.h": {
+          "registered": null,
+          "candidate": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc"
+        },
+        "include/q4t/server/refusal_frame.h": {
+          "registered": "60490a57ef8b08660583154c2f0683bbb06d5d91f7e44de78a919cf9ef3cfa25",
+          "candidate": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+        },
+        "include/q4t/server/server_options.h": {
+          "registered": "b540dbe96936ced3bb48395fae3a45135bf8d11c48df379c131c849abedaada1",
+          "candidate": "cf26dd2ff3d9cef047bea6a3d9d5b1b75414bfcad55cc14f21221e72b0cffac3"
+        },
+        "src/main.cpp": {
+          "registered": "d0467fc5677c15d1c31e591dfcbc6b7977e8cdb38fb09718266e65c3ca632f9e",
+          "candidate": "39e257b67bbb9f9974b35f7b403a22282df97f16d28e69d092e910b60b672861"
+        },
+        "src/runtime/startup_reservation.cpp": {
+          "registered": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+          "candidate": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad"
+        },
+        "src/server/assistant_run_settings.cpp": {
+          "registered": "3c4f5e2f26cee7afdd83c3ea7e0ef5e0eb874b3b4337da1d62e23ced116209ee",
+          "candidate": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+        },
+        "src/server/chat_aligner_backend.cpp": {
+          "registered": "1e55dd358fb9f4981a10a0593183c3e623bfccffdf2b2d3af73152cee1bf7cd6",
+          "candidate": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254"
+        },
+        "src/server/chat_asr_backend.cpp": {
+          "registered": "52e9eda9fd05ff8e7a233bce16d98500953e6f66bbf97eaa8502a3394cc27129",
+          "candidate": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af"
+        },
+        "src/server/chat_generation.cpp": {
+          "registered": "0c0115c7faf43a206692d3bb20ccd77220f5d25f4bf9c9c83a79cd3a35c4cfb2",
+          "candidate": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25"
+        },
+        "src/server/chat_health.cpp": {
+          "registered": "2380e984879a0daaff9a0582664be5ac7e3f02d3b21b7ac6489eb0cc1caeb7f7",
+          "candidate": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f"
+        },
+        "src/server/chat_metrics.cpp": {
+          "registered": "609f2eb7ba6a0bd4af652263d3cbda4c2c8ab7dba5e4ca4a131647a0cf59fefa",
+          "candidate": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01"
+        },
+        "src/server/chat_plan.cpp": {
+          "registered": "6f3e87c1bbfcecb29eb22e21230cc255f4bd8fd5a1e90492cd94c1b169e65da5",
+          "candidate": "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe"
+        },
+        "src/server/chat_prompt.cpp": {
+          "registered": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+          "candidate": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+        },
+        "src/server/chat_separator_backend.cpp": {
+          "registered": "19c2a263fd94f9fb1bb7e3db8b5eb7a38afa856575b387c8d1cc22f46acda20c",
+          "candidate": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed"
+        },
+        "src/server/chat_server.cpp": {
+          "registered": "2198ed99e856f959b503efd42731d0e0b2ce75232460179d7df1c07cc105dc54",
+          "candidate": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6"
+        },
+        "src/server/chat_speaker_backend.cpp": {
+          "registered": "1446e8bf556f2fb46b129ca66883064714b11aa4871833d974419fe04dee23eb",
+          "candidate": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe"
+        },
+        "src/server/chat_tool_history.cpp": {
+          "registered": "0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166",
+          "candidate": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189"
+        },
+        "src/server/chat_tts_backend.cpp": {
+          "registered": "1d04a90d90965ff43f2f69850d489301bb42c7aec4f95b4d681aec8f4982e05b",
+          "candidate": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd"
+        },
+        "src/server/chat_voice_backend.cpp": {
+          "registered": "82bd7ef3eea95343145df5093262304fe71d28e4a265403abf3cfef1719b283f",
+          "candidate": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf"
+        },
+        "src/server/responses_input.cpp": {
+          "registered": "885283f4c46b1aea353e4dcede4b3f27a74b9dbceecf4f261d395234a27c8ece",
+          "candidate": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+        },
+        "src/server/server_options.cpp": {
+          "registered": "9c0c527bd000f6e778ebe9b109303b63d2d03d98dd4a0e53c150559ba16c6bc6",
+          "candidate": "e4659d36b883fe9a0d3d532727880df6f4fdd990574adef81973bae9181b52a2"
+        }
+      },
+      "service_inputs": 170,
+      "service_delta": {
+        "tools/serve_ops/contracts.py": {
+          "registered": "55c9df369dd2e155ff184ee151cbcfdd29e6ba26ba5f85c0fc5774023fdd274a",
+          "candidate": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b"
+        },
+        "tools/serve_recovery/bundle.py": {
+          "registered": "3305757bca99c410818a80d10b107f02360ca9e19634d33ed0fdab490f6fc23c",
+          "candidate": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+        },
+        "tools/serve_recovery/host_entry.py": {
+          "registered": "e930b878c2d7d29621863e4f371884b75f163a0bfdacc641ce0bdc752cc47940",
+          "candidate": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564"
+        },
+        "tools/serve_recovery/profile_contract.py": {
+          "registered": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+          "candidate": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1"
+        },
+        "tools/serve_service/backend.py": {
+          "registered": "49a37862d8040aceed14df796cb24535cacfeced3fe779773ec6925b04eeefa9",
+          "candidate": "4237fe2b1339a1adabb3da648fc2a1fb839020d02abd5241cb87b569596c3735"
+        },
+        "tools/serve_service/capacity.py": {
+          "registered": "c3ddcfa205a5a2dc3fe8f42ef472090b6959c10c98c9563a9cebede11efe47f4",
+          "candidate": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
+        },
+        "tools/serve_service/package.py": {
+          "registered": "ef2cde44e495cfa2cbe0336c41a3c3eb24422b1b391a8bb58f577966b9addbd9",
+          "candidate": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+        },
+        "tools/serve_service/supervisor.py": {
+          "registered": "01e0e38740d288f5e862f43c0f02d2e0b7a35e762806cab493e4cf7c41a53f23",
+          "candidate": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577"
+        }
+      },
+      "optional_mps_extra_files": [
+        "tools/serve_service/owned_mps.py"
+      ],
+      "schemas": {
+        "schemas/config.json": {
+          "registered": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": true
+        },
+        "schemas/openapi.json": {
+          "registered": "d42e54b15c2f4d9286ee96f475c42a29824e73e34358b14096926bb616626031",
+          "candidate": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "changed": true
+        }
+      },
+      "checked_schemas": 11,
+      "matching_client_readers": 13,
+      "capacity_receipts": {
+        "primary": "e2ced0f073676886c9763e032ce2ea4d88e5cd5ac9b26031bd750176cb0ebadf",
+        "light": "098d68d8a9047396cb8463926c2c6309afb4e0f4076340dca02d82df22ba6c12"
+      }
+    }
+  }
+}
