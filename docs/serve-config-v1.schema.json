@@ -3,6 +3,10 @@
   "description": "Q4T private extension, not an OpenAI or vLLM endpoint compatibility claim.",
   "type": "object",
   "additionalProperties": false,
+  "dependentRequired": {
+    "owned_cuda_mps_limit_mib": ["require_cuda_mps"],
+    "owned_cuda_mps_next_client_limit_mib": ["owned_cuda_mps_limit_mib"]
+  },
   "properties": {
     "object": {
       "const": "q4t.serve.config"
@@ -1760,6 +1764,12 @@
         "checks"
       ]
     },
+    "owned_cuda_mps_next_client_limit_mib": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576,
+      "description": "MPS device memory ceiling in MiB for each subsequent client. Verified on the active and future private server before weights load. Cannot exceed the initial model client limit."
+    },
     "owned_cuda_mps_limit_mib": {
       "type": "integer",
       "minimum": 1,
@@ -2099,6 +2109,9 @@
         },
         "preflight_charged": {
           "const": false
+        },
+        "managed_handoff": {
+          "const": "v3_plus_sealed_same_boot_restore"
         },
         "reservation": {
           "const": "prompt_plus_available_output"

@@ -4,6 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 import unittest
+from unittest import mock
 
 from tools.serve_ops import contracts, fixtures
 from tools.serve_recovery import profile_contract
@@ -189,3 +190,99 @@ class MpsCapacityTests(unittest.TestCase):
         launcher.write_bytes(launcher.read_bytes()+b'# changed\n')
         with self.assertRaises(RuntimeError):
             package.verify(receipt['package'], receipt['manifest_sha256'])
+
+    def test_subsequent_client_limit_is_optional_and_bound_to_model_capacity(self):
+        key = 'owned_cuda_mps_next_client_limit_mib'
+        model = 'owned_cuda_mps_limit_mib'
+        for v in (1, 2):
+            for bad in (0, -1, 513, True, '256'):
+                with self.subTest(value=bad), self.assertRaises(RuntimeError):
+                    capacity.normalize({'version': v, model: 512, key: bad})
+            with self.assertRaises(RuntimeError):
+                capacity.normalize({'version': v, key: 1})
+            self.selected = capacity.normalize({'version': v, model: 512, key: 1})
+            pair = profile_contract.profiles(self.selected)
+            self.assertTrue(all(p[key] == 1 for p in profile_contract.profile_pair(pair).values()))
+            pair['light'][key] = 2
+            with self.assertRaises(ValueError):
+                profile_contract.profile_pair(pair)
+            checked = self.observation()
+            self.assertEqual(profile_contract.configuration(self.selected, checked['configuration'])[key], 1)
+            plain = dict(self.selected)
+            del plain[key]
+            with self.assertRaises(supervisor.BindingMismatch):
+                supervisor.classify(checked, 'protocol', 'binary', profile=plain)
+            for bad in (None, 2, True):
+                changed = copy.deepcopy(checked)
+                changed['configuration'][key] = bad
+                with self.assertRaises(supervisor.BindingMismatch):
+                    supervisor.classify(changed, 'protocol', 'binary', profile=self.selected)
+            del checked['configuration'][key]
+            with self.assertRaises(supervisor.BindingMismatch):
+                supervisor.classify(checked, 'protocol', 'binary', profile=self.selected)
+        config = fixtures.configuration(version=5)
+        config.update(require_cuda_mps=True)
+        with self.assertRaises(contracts.InvalidObservation):
+            contracts.configuration(dict(config, **{key: 1}), version=5)
+        config[model] = 512
+        for bad in (0, True, 513, '1'):
+            with self.assertRaises(contracts.InvalidObservation):
+                contracts.configuration(dict(config, **{key: bad}), version=5)
+        for value in (1, 512):
+            observed = contracts.configuration(dict(config, **{key: value}), version=5)
+            self.assertEqual(observed[key], value)
+
+    def test_subsequent_limit_requires_exact_sealed_configuration_and_schema(self):
+        binary, release, model = self.fixture()
+        key = 'owned_cuda_mps_next_client_limit_mib'
+        selected = dict(version=2, owned_cuda_mps_limit_mib=512, owned_cuda_mps_next_client_limit_mib=1)
+        profile = capacity.normalize(selected)
+        header = package.read(release)
+        declarations = Path(header['release_declarations']['directory'])
+        schema = package.read(package.ROOT/'docs/serve-config-v1.schema.json')
+        bundle = package.read_openapi(package.ROOT/'docs/serve-openapi-bundle-v1.json')
+        self.assertEqual(bundle['components']['schemas']['serve-config-v1.schema.json']['properties'][key],
+                         schema['properties'][key])
+        public = header['observed_configuration']
+        public.update(require_cuda_mps=True, owned_cuda_mps_limit_mib=512)
+        package.save(declarations/'schemas/config.json', schema)
+        for bad in ({}, {key: 64}, {key: True}):
+            package.save(declarations/'configuration.json', public | bad)
+            with self.assertRaisesRegex(RuntimeError, 'selected private CUDA MPS limit'):
+                package.check_cuda_declarations(declarations, profile)
+        public[key] = 1
+        package.save(declarations/'configuration.json', public)
+        missing = copy.deepcopy(schema)
+        del missing['properties'][key]
+        package.save(declarations/'schemas/config.json', missing)
+        with self.assertRaisesRegex(RuntimeError, 'schema omits the private CUDA MPS limit'):
+            package.check_cuda_declarations(declarations, profile)
+        missing = copy.deepcopy(schema)
+        del missing['dependentRequired'][key]
+        package.save(declarations/'schemas/config.json', missing)
+        with self.assertRaisesRegex(RuntimeError, 'limit dependencies'):
+            package.check_cuda_declarations(declarations, profile)
+        package.save(declarations/'schemas/config.json', schema)
+        header['chat_protocol']['config_schema_sha256'] = package.sha(declarations/'schemas/config.json')
+        for name in ('configuration.json', 'schemas/config.json'):
+            header['release_declarations']['files'][name] = package.sha(declarations/name)
+        package.save(release, header)
+        receipt = package.prepare(binary, release, model, self.root/'later', capacity_config=selected)
+        command = self.sealed_command(receipt)[4:]
+        self.assertEqual(owned_mps.selected_limit(command), 512)
+        self.assertEqual(owned_mps.selected_limit(command, owned_mps.NEXT_OPTION), 1)
+
+    def test_later_admission_refuses_unconfirmed_limits_and_changed_membership(self):
+        expected = ['', '1M', '', '1M', '99', '42']
+        for index, reply in ((0, 'error'), (1, ''), (2, 'error'), (3, '512M'),
+                             (4, '100'), (5, '42\n43')):
+            answers = expected.copy()
+            answers[index] = reply
+            with self.subTest(step=index), mock.patch.object(owned_mps, 'admin', side_effect=answers), self.assertRaises(ValueError):
+                owned_mps.limit_later_clients({}, '99', 42, 1)
+        with mock.patch.object(owned_mps, 'admin', side_effect=expected) as driver:
+            owned_mps.limit_later_clients({}, '99', 42, 1)
+            self.assertEqual([c.args[1] for c in driver.call_args_list], [
+                'set_default_device_pinned_mem_limit 0 1M', 'get_default_device_pinned_mem_limit 0',
+                'set_device_pinned_mem_limit 99 0 1M', 'get_device_pinned_mem_limit 99 0',
+                'get_server_list', 'get_client_list 99'])

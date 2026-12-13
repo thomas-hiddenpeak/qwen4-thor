@@ -126,6 +126,8 @@ struct ServerOptions {
   bool require_cuda_mps = false;
   // A positive value requires a private, lease-owning MPS controller.
   int owned_cuda_mps_limit_mib = 0;
+  // Optional ceiling for clients created after the native model binds.
+  int owned_cuda_mps_next_client_limit_mib = 0;
   // Before large allocations require MemAvailable >= estimated_total + this
   // headroom. 0 disables the check; ignored with no_budget. Not a hard limit.
   int startup_memory_headroom_mib = 2048;

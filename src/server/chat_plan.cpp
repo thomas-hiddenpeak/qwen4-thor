@@ -617,6 +617,11 @@ std::string EffectiveServeConfigJson(const ServerOptions& requested,
               ? R"("owned_cuda_mps_limit_mib":)" +
                     std::to_string(requested.owned_cuda_mps_limit_mib) + ","
               : "") +
+         (requested.owned_cuda_mps_next_client_limit_mib > 0
+              ? R"("owned_cuda_mps_next_client_limit_mib":)" +
+                    std::to_string(requested.owned_cuda_mps_next_client_limit_mib) +
+                    ","
+              : "") +
          (requested.require_cuda_mps ? R"("require_cuda_mps":true,)" : "") +
          R"("memory_admission":{"enabled":)" +
          Bool(requested.min_available_memory_mib != 0) +

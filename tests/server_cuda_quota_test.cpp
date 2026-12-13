@@ -131,6 +131,50 @@ Q4T_TEST(owned_cuda_mps_limit_requires_an_explicit_positive_capacity) {
   return true;
 }
 
+Q4T_TEST(owned_cuda_mps_later_clients_require_a_valid_model_ceiling) {
+  auto options = Defaults();
+  ChatPlanConfig plan;
+  io::Json root;
+  Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, plan, false, false, 8),
+                          &root).ok());
+  Q4T_CHECK(!root.Has("owned_cuda_mps_next_client_limit_mib"));
+  const std::string_view missing[] = {"--owned-cuda-mps-next-client-limit-mib",
+                                      "1"};
+  Q4T_CHECK(!ParseServerOptions(missing, &options).ok());
+  for (std::string_view bad : {"0", "-1", "2.5", "513"}) {
+    const std::string_view args[] = {"--owned-cuda-mps-limit-mib", "512",
+                                     "--owned-cuda-mps-next-client-limit-mib", bad};
+    Q4T_CHECK(!ParseServerOptions(args, &options).ok());
+  }
+  const std::string_view args[] = {"--owned-cuda-mps-next-client-limit-mib", "1",
+                                   "--owned-cuda-mps-limit-mib", "512"};
+  Q4T_CHECK(ParseServerOptions(args, &options).ok());
+  Q4T_CHECK(options.owned_cuda_mps_next_client_limit_mib == 1);
+  Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, plan, false, false, 8),
+                          &root).ok());
+  Q4T_CHECK(root.GetInt("owned_cuda_mps_next_client_limit_mib") == 1);
+  Q4T_CHECK(root.GetInt("owned_cuda_mps_limit_mib") == 512);
+  return true;
+}
+
+Q4T_TEST(cuda_memory_snapshot_keeps_client_and_device_counters_separate) {
+  static_assert(noexcept(CudaMemorySnapshotFields(0, 0, 0)));
+  for (int mps : {-1, 0, 1}) {
+    const auto storage = CudaMemorySnapshotFields(1000000000, 4000000000, mps);
+    const std::string_view fields(storage.data());
+    Q4T_CHECK(fields.contains("cuda_free_bytes=1000000000"));
+    Q4T_CHECK(fields.contains("cuda_total_bytes=4000000000"));
+    Q4T_CHECK(fields.contains("dev_total_gb=4.000"));
+    Q4T_CHECK(fields.contains("dev_used_gb=") == (mps == 0));
+    if (mps == 0) Q4T_CHECK(fields.contains("dev_used_gb=3.000"));
+    if (mps == 1) Q4T_CHECK(fields.contains("cuda_memory_scope=mps_client"));
+    if (mps < 0) Q4T_CHECK(fields.contains("cuda_memory_scope=unknown"));
+  }
+  const auto inconsistent = CudaMemorySnapshotFields(5, 4, 0);
+  Q4T_CHECK(!std::string_view(inconsistent.data()).contains("dev_used_gb="));
+  return true;
+}
+
 Q4T_TEST(cuda_quota_auto_uses_total_and_requires_valid_observation) {
   uint64_t bytes = 0;
   runtime::SystemMemory memory;

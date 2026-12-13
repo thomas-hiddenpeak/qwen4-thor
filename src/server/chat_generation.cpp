@@ -12,6 +12,7 @@
 #include <new>
 #include <optional>
 #include "cuda_memory_backend.h"
+#include "q4t/server/cuda_quota_metrics.h"
 
 #include <algorithm>
 #include <cctype>
@@ -70,6 +71,14 @@ namespace {
 void LogMemorySnapshot(const char* phase, const std::string& id) {
   size_t free_bytes = 0, total_bytes = 0;
   if (cudaMemGetInfo(&free_bytes, &total_bytes) != cudaSuccess) return;
+  int device = 0, mps = -1;
+  if (cudaGetDevice(&device) == cudaSuccess) {
+    int enabled = 0;
+    if (cudaDeviceGetAttribute(&enabled, cudaDevAttrMpsEnabled, device) ==
+        cudaSuccess)
+      mps = enabled;
+  }
+  const auto cuda_fields = CudaMemorySnapshotFields(free_bytes, total_bytes, mps);
   long rss_kb = 0;
   if (FILE* st = std::fopen("/proc/self/status", "r")) {
     char line[256];
@@ -97,9 +106,9 @@ void LogMemorySnapshot(const char* phase, const std::string& id) {
   }
   std::fprintf(
       stderr,
-      "[q4t][mem] phase=%s id=%s dev_used_gb=%.3f dev_total_gb=%.3f "
+      "[q4t][mem] phase=%s id=%s %s "
       "rss_mb=%.1f mem_free_gb=%.3f mem_avail_gb=%.3f cached_gb=%.3f\n",
-      phase, id.c_str(), (total_bytes - free_bytes) / 1e9, total_bytes / 1e9,
+      phase, id.c_str(), cuda_fields.data(),
       rss_kb / 1024.0, mem_free_kb * 1024.0 / 1e9, mem_avail_kb * 1024.0 / 1e9,
       cached_kb * 1024.0 / 1e9);
 }
