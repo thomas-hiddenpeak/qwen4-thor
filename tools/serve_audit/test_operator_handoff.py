@@ -86,6 +86,43 @@ class OperatorHandoffTest(unittest.TestCase):
         self.assertFalse(rows["R07"]["current_cold_preflight"]["executed"])
         self.assertEqual(rows, self.update())
 
+    def test_queue_tracks_verified_plan_source_phase_and_recorded_hours(self):
+        product, phase = "a" * 40, "b" * 40
+        for kind in ("day", "cold"):
+            path = Path(self.data[kind]["plan"])
+            plan = json.loads(path.read_bytes())
+            write(path, dict(plan, source_commit=product))
+            self.data[kind]["plan_sha256"] = digest(path)
+        self.data["day"]["source"] = product
+        self.data["source_phase"] = {"checked": True, "commit": phase}
+        comparison = self.docs / "registration/source-reuse.json"
+        comparison.parent.mkdir()
+        write(comparison, {"checked": True})
+        matrix = json.loads(self.matrix.read_bytes())
+        prior = dict(publication_revision=2, hours_run=24, receipt="previous.json")
+        matrix["execution_queue"] = dict(registered_baseline=4, current_soak_operator=prior,
+            next_integrated_release=dict(state="not_scheduled", registered_parent=2),
+            bounded_next=dict(registered_revision=2), current_group=dict(last_issued="previous.json"))
+        write(self.matrix, matrix)
+        rows = self.update()
+        stored = json.loads(self.matrix.read_bytes())
+        queue = stored["execution_queue"]
+        self.assertEqual(queue["current_soak_operator"]["plan_sha256"], rows["Q03"]["current_day_handoff"]["plan_sha256"])
+        self.assertEqual((queue["registered_source_commit"], queue["phase_qualification_commit"]), (product, phase))
+        self.assertEqual(queue["registered_source_comparison"], "registration/source-reuse.json")
+        self.assertEqual((queue["bounded_next"]["registered_revision"], queue["next_integrated_release"]["registered_parent"]), (4, 4))
+        self.assertEqual((queue["handoff"], queue["registration"], queue["current_group"]["last_issued"]),
+                         ("delivery.json",) * 3)
+        self.assertEqual(queue["executed_soak_history"], [prior])
+        task = next(row for row in stored["tasks"] if row["id"] == "Q03")
+        task["current_day_handoff"]["hours_run"] = 24
+        write(self.matrix, stored)
+        self.update()
+        refreshed = self.matrix.read_bytes()
+        self.assertEqual(json.loads(refreshed)["execution_queue"]["current_soak_operator"]["hours_run"], 24)
+        self.update()
+        self.assertEqual(self.matrix.read_bytes(), refreshed)
+
     def assert_rejected(self):
         before = (self.matrix.read_bytes(), self.status.read_bytes())
         with self.assertRaises(ValueError):

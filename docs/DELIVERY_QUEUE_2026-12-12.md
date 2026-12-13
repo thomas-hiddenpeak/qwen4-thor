@@ -186,6 +186,8 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
+程序读取队列时使用 `execution_queue.current_soak_operator` 的发行号、回执路径和计划 SHA-256。当前与 Q03 指向同一份 rev780 计划。已领取的发行候选沿用自己的父版本，新建候选从已登记版本开始。[机器可读队列](serve-master-goals-v2.json)
+
 当前 rev780 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-observer-mov-release-20261213/issued.json)
 
 登记后只读预检记录可用 16.39 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-observer-mov-release-20261213/registration/operator-readback.json)

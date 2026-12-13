@@ -66,6 +66,25 @@ class ReleaseHandoffTest(unittest.TestCase):
             self.run_refresh()
         self.assertEqual(self.original, self.status.read_text())
 
+    def test_issuance_without_operator_keeps_frozen_candidate_and_marks_plan_pending(self):
+        matrix = self.docs / 'serve-master-goals-v2.json'
+        candidate = dict(state="qualifying", registered_parent=22)
+        prior = dict(publication_revision=22, hours_run=1, receipt="previous.json")
+        data = dict(tasks=[dict(id="Q02")], execution_queue=dict(registered_baseline=22,
+            registered_source_commit="a" * 40, registered_source_comparison="old.json",
+            phase_qualification_commit="a" * 40, next_integrated_release=candidate,
+            current_soak_operator=prior))
+        matrix.write_text(json.dumps(data))
+        self.run_refresh()
+        queue = json.loads(matrix.read_bytes())["execution_queue"]
+        self.assertEqual(queue["registered_baseline"], 24)
+        self.assertEqual(queue["executed_soak_history"], [prior])
+        self.assertEqual(queue["next_integrated_release"], candidate)
+        self.assertEqual(queue["current_soak_operator"]["state"], "awaiting_verified_plan")
+        self.assertNotIn("plan_sha256", queue["current_soak_operator"])
+        for field in ("registered_source_commit", "phase_qualification_commit", "registered_source_comparison"):
+            self.assertNotIn(field, queue)
+
     def test_installed_release_updates_delivery_task_and_retains_its_prior_entry(self):
         matrix = self.docs/'serve-master-goals-v2.json'
         prior = dict(revision=22, evidence='previous/delivery.json')

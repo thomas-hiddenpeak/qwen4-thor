@@ -30454,10 +30454,11 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 776,
-      "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
-      "hours_run": 0,
+      "publication_revision": 780,
+      "receipt": "evidence/serve-observer-mov-release-20261213/issued.json",
+      "plan_sha256": "5b651e0b4b5f8d9e05552cdbef3eb0d75b5713a601b405b2ed963944f8fd4cb3",
       "owned_by": "user",
+      "hours_run": 0,
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
     },
     "resolved_program_python_deployment_blocker": {
@@ -30484,7 +30485,7 @@
     },
     "next_integrated_release": {
       "state": "not_scheduled",
-      "registered_parent": 776,
+      "registered_parent": 780,
       "gate": "Group changes requiring prebuilt deployment into one integrated release."
     },
     "program_file_citation_acceptance": {
@@ -30770,8 +30771,8 @@
         "issue_when": "A deployment needs these prebuilt fixes and a shared release window is available; use one grouped L3 (2–4 hours)."
       }
     },
-    "registered_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
-    "registered_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
+    "registered_source_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
+    "registered_source_comparison": "evidence/serve-observer-mov-release-20261213/registration/source-reuse.json",
     "last_local_contract": {
       "task": "Complete ordinary writing and admit typed refusals on the next Assistant Run",
       "state": "source_qualified_on_main",
@@ -31092,7 +31093,7 @@
       "issued": "evidence/serve-integrated-recovery-release-20261213/issued.json",
       "optional": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json"
     },
-    "phase_qualification_commit": "3999a6b39cc93b6ccfdf71802f2d9d15923e9799",
+    "phase_qualification_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
     "resolved_rev774_conditional_deployment_blockers": [
       {
         "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
