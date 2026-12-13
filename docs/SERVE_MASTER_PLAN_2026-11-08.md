@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+长工具调用期间的 SSE 心跳和 HTTP 终态已修复。rev776 的 120 秒客户端曾断连，同一客户端在 Thor 候选上用 139 秒完成，收到 27 个心跳，按原 ID 读回的 41 个业务事件与实时流一致。两次下载及越租户拒绝均通过。设备继续使用 rev776，预构建修复随下次综合发行交付。 [A07/A12 与 Q01 验收](evidence/serve-response-idle-20261213/README.md)
+
 rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
 
 Thor 已登记 rev776。主包和独立回退包均已通过交接写作、同线程续问与并行视觉工具回填。四组容量共 56 个公开请求，两次受管服务共 34 个请求。四版 Python 的同步、异步接口和两版 Node 对这两份包及选配恢复线程完成 60 次原始流读回。设备登记保持 STOPPED，模型启动 0 次，13 份客户和恢复文件均已核对。 普通部署使用直接 CUDA。另有显式选择的私有 MPS 文本配置，可复用同一主程序。私有计算服务退出后，守护进程在 63.5 秒恢复业务；恢复前、后的 JSON 和恢复后的 SSE 均成功。跨进程共享物理内存硬上限仍待设备强制接口。 [设备登记](evidence/serve-integrated-recovery-release-20261213/issued.json) · [实际包与回退](evidence/serve-integrated-recovery-release-20261213/registration/packages.json) · [可选 MPS](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)

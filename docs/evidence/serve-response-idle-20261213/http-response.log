@@ -1,0 +1,44 @@
+[PASS] chat_stream_padding_preserves_delta_probability_and_finish
+[q4t][http] trace_id=preparation-999-parent status=408 error=request_deadline_exceeded
+[PASS] server_preparation_usage_headers_preserve_body_and_parent_ownership
+[q4t][http] trace_id=req-dae84960656e5711d62d93c55d468f51 status=502 error=upstream_error
+[PASS] server_detached_child_borrows_disconnect_fd_without_response_or_handoff
+[q4t][http] trace_id=req-a2ec7ecd80f901eabdd528ac91c5a8ea status=503 error=service_unavailable
+[q4t][http] trace_id=req-a12cb92c3440b32b608a92a255ee7127 status=503 error=service_unavailable
+[q4t][http] trace_id=req-1f72aa0c52ded097f6b0e06357afb959 error=internal_error
+[PASS] server_terminal_handoff_precedes_wire_and_preserves_cleanup
+[q4t][http] trace_id=client.trace-1 status=400 error=invalid_request
+[q4t][http] trace_id=client.trace-1 error=internal_error
+[q4t][http] trace_id=client.trace-1 status=500 error=internal_error
+[q4t][http] trace_id=client.trace-1 status=400 error=invalid_request
+[q4t][http] trace_id=client.trace-1 error=internal_error
+[q4t][http] trace_id=client.trace-1 status=500 error=internal_error
+[PASS] server_http_context_identity_and_single_terminal
+[PASS] server_sse_heartbeat_serialization_and_nullable_fields
+[PASS] server_context_backpressure_has_absolute_deadline
+[PASS] server_utf8_stream_boundaries
+[PASS] server_utf8_malformed_subparts
+[PASS] server_http_parse_error_terminal
+[PASS] server_http_response_send_status
+[PASS] server_http_error_classification
+[PASS] server_http_unknown_write_receipts_suppress_sdk_retries
+[PASS] server_tool_error_retry_hint_keeps_public_error_and_parameter
+[PASS] server_http_stream_error_is_single_terminal
+[PASS] server_http_stream_creation_identity
+[PASS] server_http_exception_terminal_states
+[q4t][http] trace_id=memory-contract error=host_memory_exhausted
+[q4t][http] trace_id=memory-contract error=host_memory_exhausted
+[q4t][http] trace_id=memory-contract error=host_memory_exhausted
+[q4t][http] trace_id=memory-contract error=host_memory_exhausted
+[PASS] server_http_host_memory_identity_and_terminal
+[q4t][http] trace_id=req-f6c644d217dd42288b883eeaf2c083f3 error=host_memory_exhausted
+[q4t][http] trace_id=req-5e57a6a44606c7b6a5be6dd89bcd9041 error=host_memory_exhausted
+[q4t][http] trace_id=req-4d36506e0add17b5ab524033b2d835e9 error=host_memory_exhausted
+[PASS] server_http_host_memory_does_not_append_after_partial_or_terminal
+[PASS] server_http_header_completion
+[PASS] server_http_exception_cannot_append_after_terminal
+[PASS] server_http_response_partial_writes
+[PASS] server_http_write_deadline_despite_progress_and_interrupts
+[PASS] server_http_write_cancel_and_request_deadline
+[PASS] server_chat_tier_in_all_chunk_shapes_and_padding
+25 tests, 25 passed, 0 failed, 0 skipped

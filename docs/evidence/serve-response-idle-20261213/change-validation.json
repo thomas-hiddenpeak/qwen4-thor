@@ -1,0 +1,34 @@
+{
+  "level": 2,
+  "scope": "Live SSE liveness during silent tool deltas and proof of a written HTTP terminal",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-response-idle-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-response-idle-20261213/verify.py",
+  "inputs": {
+    "src/server/http_response.cpp": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+    "tests/server_http_session_test.cpp": "c1604e9edc2566393a12a64beaf73cd4424129243ffd2be9c155d63ae9495b54",
+    "tests/server_http_response_test.cpp": "694a1b669a74bf23237f5b8bbb011a8fcd886377ce4a117845842e8d96b54ecd",
+    "docs/evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz": "f4d5806e4df5a5b6e352335370556d1502fb7627009253de0c8c92a4b2e7d9d5",
+    "docs/evidence/serve-program-video-artifact-20261213/result.json": "e4d4a70471f2cddb6f3de5af769c2ee1e4308db4b5a487b8843e2f6589be115e",
+    "docs/evidence/serve-program-video-artifact-20261213/http.json.gz": "8c3ad22a03259cec9cca462985b15886ff0f8b2aad5a56bf7018142be47b4a2d",
+    "docs/evidence/serve-program-video-artifact-20261213/prepared.json": "0b1174c6dd1d401c7292e898081a4264c426f314d1e30a6a3e7ee436b9ea9551",
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-program-file-citation-20261213/device.py": "2f07c77e75d84ce68f4da3350d74de15da7822e1960fa657f2e73713439e4a25",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-idle-20261213/after.log": "4b5859824f131d6d18b39a84fdbb45942a48b934b919a3008290008a2ddd71d9",
+    "docs/evidence/serve-response-idle-20261213/before.log": "0b10c6189f566bd5c6fb0765eaebcec7d74549bfa641ccc1408c8e2d27c2c580",
+    "docs/evidence/serve-response-idle-20261213/candidate-sources.json.gz": "c77fdc5969230d62bb258145f6507c2fb14075021086118107083b07f25f3ef1",
+    "docs/evidence/serve-response-idle-20261213/device.py": "caeba0e9a393eadb126d337359a2ec179c8faedec9bee79e82f9779317cc13bb",
+    "docs/evidence/serve-response-idle-20261213/http-response.log": "80f76819cd30c20409025bf727ccd469020c7fe30b6b002cf1fdbc532f7ba8e6",
+    "docs/evidence/serve-response-idle-20261213/http.json.gz": "aeac1ee445847c35b30cada39a44c271170434c3e4b09b505e7238b065274033",
+    "docs/evidence/serve-response-idle-20261213/lease.json": "3739a93aa0c139ac246463113e537255224ee68341e3960aca0c9fd15b1a25b3",
+    "docs/evidence/serve-response-idle-20261213/native.json": "fa92f0ab53a26d6ee684e9ff3b8af05de1771b0d2d38d58f892c60fdba8d6db8",
+    "docs/evidence/serve-response-idle-20261213/nvml.jsonl.gz": "e3fb0aa9982f7e150d4d561f979bf98bec5fa25956cd2d4c5654fff186e23e40",
+    "docs/evidence/serve-response-idle-20261213/result.json": "a9c057260307750c7245d6815dc876c8c742805f561f1e30fba990cd337480f9",
+    "docs/evidence/serve-response-idle-20261213/verify.py": "5f71044618e9c416066e91d71a1be5729cab91dea850e6d31b34cd7e4d8b460f"
+  }
+}

@@ -618,9 +618,12 @@ bool HttpResponseContext::Write(const char* data, size_t size,
     RecordWriteFailure(observation, HttpWriteOrigin::kHandler);
     throw;
   }
-  if (state_ == ResponseState::kTerminal) terminal_written_ = true;
-  last_write_ = std::chrono::steady_clock::now();
-  wake_.notify_all();
+  // A buffered tool delta can produce no bytes for the subscriber.
+  if (size != 0) {
+    if (state_ == ResponseState::kTerminal) terminal_written_ = true;
+    last_write_ = std::chrono::steady_clock::now();
+    wake_.notify_all();
+  }
   return true;
 }
 

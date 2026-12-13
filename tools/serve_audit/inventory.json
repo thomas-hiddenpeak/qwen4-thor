@@ -88,7 +88,8 @@
         "docs/SERVE_SCHEMA_V2_2026-11-08.md",
         "tests/server_schema_token_guard_test.cpp",
         "docs/evidence/serve-schema-v2-20261108/index.json",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-idle-20261213/README.md"
       ]
     },
     "stream_options": {
@@ -1089,7 +1090,8 @@
         "docs/evidence/serve-mcp-delivery-20261116/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
-        "docs/evidence/serve-hosted-shell-output-20261212/README.md"
+        "docs/evidence/serve-hosted-shell-output-20261212/README.md",
+        "docs/evidence/serve-response-idle-20261213/README.md"
       ]
     },
     "POST /v1/responses/compact": {
@@ -4787,7 +4789,7 @@
     "src/server/grammar_worker.cpp": "b0a4d626a76f8bc340270a3ba6f3dc0705859e0f18e519c492d6442e85a6f7c7",
     "src/server/grammar_worker_internal.h": "5cb4e75d45a877a64a6fe5be67da91b69441eb5625b7ce309483798f3dd0e294",
     "src/server/http_request.cpp": "1a6f79bd907b6e0bc0dee7fec9be014365a19bdab121a3d4848c54004839c2e6",
-    "src/server/http_response.cpp": "1b58fb72ae9021fb93fd419cb51611d30b98ea9fc3f0e7a92ba5af3e7d561cdf",
+    "src/server/http_response.cpp": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
     "src/server/input_contract.cpp": "23234835afe065049c19d68863f338f90b122f6d7682630b640a41e29626ac80",
     "src/server/input_snapshot.cpp": "32b0bdb416abacabd175881e7091b05c11271ca6ac0bd83abdd1516bd0549438",
     "src/server/input_snapshot_bindings.cpp": "6fd1f18ab5e125f945f285d0f6be63a2ba8893ad69fbf52a7343f95d2d74f985",

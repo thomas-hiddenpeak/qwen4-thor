@@ -1,0 +1,25 @@
+[PASS] http_session_created_and_subscription_streams_keep_distinct_statuses
+[q4t][http] trace_id=req-c791aae16e790b1d0d438306688bce7f status=429 error=client_rpm_exhausted
+[PASS] http_session_json_error_reuse_has_new_context
+[PASS] http_binary_stream_close_and_reuse_require_success_chunk
+[PASS] http_binary_stream_writes_negotiated_speech_types
+[q4t][http] trace_id=req-1789ed82bab2f61ee69c0f71ace7f2fd status=503 error=speech_codec_failed
+[q4t][http] trace_id=req-a090ce7b4a00dd4d60eba10bfe2d47be error=host_memory_exhausted
+[PASS] http_binary_stream_failure_closes_without_json_or_success_chunk
+[PASS] http_binary_stream_rejects_http10_and_header_injection_atomically
+[q4t][http] trace_id=req-a7079c70d392cbb71616b3fe21961834 status=503 error=speech_codec_failed
+[q4t][http] trace_id=req-5ed28596cedcb0daf2205563ea467e4b error=host_memory_exhausted
+[PASS] http_speech_sse_errors_have_no_success_event_or_chat_done
+[PASS] http_session_sse_chunks_serialize_heartbeat_and_terminal
+  CHECK failed: decoded.starts_with(": keep-alive\r\n\r\n") (line 242)
+[FAIL] http_session_empty_writes_preserve_idle_heartbeats
+  CHECK failed: !context.FinishResponse() (line 254)
+[FAIL] http_session_empty_terminal_write_cannot_finish
+[PASS] http_session_partial_or_failed_stream_cannot_finish
+[PASS] http_session_http10_stream_closes_but_length_can_reuse
+[PASS] http_session_stream_error_finishes_once
+[PASS] http_session_idle_deadline_and_pending_input
+[q4t][http] trace_id=req-7fc1c094f811e03acddc837806d30bdf status=409 error=upload_cancelled
+[PASS] http_close_sends_final_response_before_draining_late_body
+[PASS] http_close_drain_bounds_idle_time_and_unparsed_tail_bytes
+16 tests, 14 passed, 2 failed, 0 skipped
