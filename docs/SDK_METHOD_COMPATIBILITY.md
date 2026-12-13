@@ -6,7 +6,7 @@ Python 2.8.1、2.33.0 使用源码 `tools/serve_responses/program_client.py` 的
 
 读到 `namespace` 后，从子工具的 `allowed_callers` 读允许的调用方，从函数的 `output_schema` 读结果约束。工具调用的 `caller.type` 为 `program` 时，`caller.caller_id` 对应父程序的 `call_id`。两种资料查询的结果都附有原文行号。只使用 rev776 随包文件的旧 SDK 应用仍受原声明限制，可先使用这三份主线客户端源码。 [真实回包与修复前后对照](evidence/serve-program-tool-contract-20261213/matrix.json)
 
-工具发现可能返回 `tool_search_call` 和 `tool_search_output`。客户端执行的搜索会给出供回填的 `call_id`，服务端执行时可为空。展开 `tool_search_output.tools` 后，子工具与顶层声明使用相同的字段合同。Python 用 `async_`、Node 用 `async` 读取函数／自定义工具的异步标志，延迟加载字段均为 `defer_loading`。rev778 配旧 SDK 时需使用主线的 `program_client.py` 或 `stream_client.d.mts` 取得此次补全的类型。 [逐版读回与样本](evidence/serve-async-tool-flags-20261213/README.md)
+工具发现可能返回 `tool_search_call` 和 `tool_search_output`。客户端执行的搜索会给出供回填的 `call_id`，服务端执行时可为空。展开 `tool_search_output.tools` 后，子工具与顶层声明使用相同的字段合同。Python 用 `async_`、Node 用 `async` 读取函数／自定义工具的异步标志，延迟加载字段均为 `defer_loading`。rev780 已随包提供补全后的两份声明。仍使用 rev778 配旧 SDK 时需使用主线的 `program_client.py` 或 `stream_client.d.mts` 取得此次补全的类型。 [逐版读回与样本](evidence/serve-async-tool-flags-20261213/README.md)
 
 查询以往工具调用时，Python 可直接沿用官方分页器。下例使用已开启 `_strict_response_validation=True` 的 `client` 和有权访问的响应 ID，读到后续页时仍校验发现项与嵌套工具。
 
@@ -157,6 +157,10 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 ## Chat 的缺省与显式空值
 
 对只有普通用户消息的请求，两份发行声明和原生规划器均接受官方合同允许为空的全部 26 个顶层字段。q4t 另接受 `function_call`、`functions`、`response_format`、`tools`、`top_logprobs`、`web_search_options` 取空值，也能在省略模型名时使用所服务的模型。此输入形状中的 `tool_choice: null` 以及两个嵌套流选项取空值会得到字段错误。应用可查每个字段的省略、空值、错误路径及生效对照。 [37 个字段](evidence/serve-chat-null-contract-20261213/matrix.csv) · [请求与适用条件](evidence/serve-chat-null-contract-20261213/README.md)
+
+## 旧式 MOV 的错误与持久读回
+
+在 rev780 主包和回退包上，截断的旧式 MOV 得到 HTTP 400，字段路径为 `/content/0`，代码为 `invalid_file_video`。另一租户读取已存响应得到 HTTP 404 和 `object_not_found`。所有者读到实际红转蓝的识别结果及 992 个输入 token。四版 Python 同步和异步、两版 Node 用签封设备的原始报文完成 60 次本机 HTTP 读取，默认重试未增加请求。 [逐版错误、字段与读回](evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json) · [实机原始 HTTP](evidence/serve-observer-mov-release-20261213/registration/managed.http.tar.gz)
 
 ## 按方法查真实业务回包
 

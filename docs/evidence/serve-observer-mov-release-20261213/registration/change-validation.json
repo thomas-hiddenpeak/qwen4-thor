@@ -1,0 +1,43 @@
+{
+  "level": 2,
+  "scope": "Sealed project/legacy MOV, both installed resource-bound profiles, integrated CI, stopped publication and day entry",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-observer-mov-release-20261213/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-observer-mov-release-20261213/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-observer-mov-release-20261213/change-validation.json": "71da57869b9296ba672a9b996cdfa8db13771d99053a02bb5ec201ea3f575b26",
+    "docs/evidence/serve-observer-mov-release-20261213/device.json": "f3e56335500a900c688c9d27100afd1c98f520dbb25fef2a004255a2f1068bf2",
+    "docs/evidence/serve-observer-mov-release-20261213/managed_mov.py": "49c7c62a1ecdbda5058a6289593bb7a0f7eec1188987346f7201c4d14e183707",
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-observer-mov-release-20261213/issued.json": "0e1d11df7217296f2904529d8c6a977a0771cedfbd52339119c0201da0925b62",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/client-case-identities.json": "8a24eba3721c8d5682b2a16dc01398c05e8826e67aa8c5a0ea128723261c96d1",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/client-case-sources.tar.gz": "3f6d5f332904eea97c0518ef91fe972706cfba28ec6fa70fe6b18eb4f5f10c95",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/client_cases.py": "9f81af79729d3823d819fcb5754617e2b77a7b6302b07fbd63531dce66bde595",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/distribution-fallback.json": "c4a103aa82c16816c46cee635aa23f4cfdc25ec3c302d3b8706839c8eabf99cb",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/distribution-plan.json": "873a2c4bae749537b6956ef7c2f075c439944c7ff2a7b303070857ffc3ac8b2b",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/distribution-primary.json": "84102751f634d90e12334847e2398421fb0ce964c15b53201d8e0feba96a86fa",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/installed-resource.json": "5756ab1ba70f95bfa2f1b77f655f6a7d5c929d73a684eccf2358df2b41b199de",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/installed_resource_probe.py": "6b88f6cfccb5b308c2dcb27bceb32d96936d1911bb8f5c0b74520a23a6c0365d",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/lease.json": "9f00ab69b83deb5814072c7f0ada1c12dda8794a61e300b05fbe21357903ea80",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/managed-lease.json": "fafa04fd6eee47f34e786b4112c631bf95ad4533d312a9ebd0e6daaa47efb105",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/managed.http.tar.gz": "5453f6eaf20b5b88c2aa154b3125c31b5b7c64503fd7828d6667d7753986e9d5",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/managed.json": "e7798d730d63f0db62764442bbb0a8b06b9e0c4a9c18d125852716b5a238b971",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/migrations.json": "2445f758013453dfccaa9468b7bf58f7df3a8aba36637abbb34246898299b222",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json": "a44a1c1ceedeb356cfb4d3a9fd89090de2c2e0359ff7d5f2122d7d2da697840b",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/mov_error_matrix.py": "c047ee84276980194e817a26296addb6a4d37d1e79c8fea4367f591594cafc2b",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/mov_error_sdk.mjs": "145772c0826d7a937b69a8e0c37a7929885235ebccdf0a155ea5bdf828148ccb",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/mov_error_sdk.py": "f3e233859e8cb4e3a03b3bdb7ac68f67ac545e02c27f40f012702bf445345af9",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/operator-readback.json": "2291e7b91ea2524f12c2ebc6342ed4e944fdc2ff130cc5d0d47e06223ee318ff",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/parallel-source-work.json": "409da1931aced525e346ad4d8d2a5feebf0fd9ab95f577de97fa9105ab01a7e9",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/registration-samples.jsonl.gz": "af90ff4053f6bd97f617640458488174ef64f2757878199eeba3cba172b15858",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/source-reuse.json": "8326b774ab4e75c509b6b8bb816e6067fabde6806bd202a9ab792e448ad6282b",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/storage-headroom.json": "6f856411ae7604e89d660db2bbdad6e211810ea835d6ef53a0ba86a0afeae9ba",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/verify.py": "ec41bc9f3b214441a28a61b5107053ac4e4b9a3bdfee34f3304eea6cc8e396b7"
+  }
+}
