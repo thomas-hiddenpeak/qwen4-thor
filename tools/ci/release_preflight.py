@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -66,7 +67,116 @@ def compare_schemas(engine, core, docs):
     return declarations['profile'], schemas
 
 
-def verify_seal(bundle, digest, docs, expected_profile=package.APPLICATION_DECLARATION_PROFILE):
+def distribution_files(bundle, service):
+    """Read the authenticated installed members, including both copies of shared modules."""
+    bundle = bundle.resolve(strict=True)
+    engine = bundle / 'engine'
+    if engine != engine.resolve(strict=True):
+        raise ValueError('Expected the packaged engine directory')
+    engine_pin = service['engine_manifest_sha256']
+    core = package.read(checked(engine / 'manifest.json', engine_pin))
+    files = {}
+    for directory, manifest in ((bundle, service), (engine, core)):
+        for member, pin in manifest['files'].items():
+            if not member.startswith('source/'):
+                continue
+            path = directory / member
+            if (path != path.resolve(strict=True) or
+                    not path.is_relative_to(directory / 'source') or
+                    PurePosixPath(member).as_posix() != member):
+                raise ValueError(f'Invalid packaged source path: {member}')
+            package.regular(path)
+            checked(path, pin)
+            files[path.relative_to(bundle).as_posix()] = pin
+    readers = package._verified_client_files(engine, engine_pin)
+    files.update({'engine/clients/' + name: pin for name, pin in readers.items()})
+    return core['files']['q4t.release.json'], files
+
+
+def source_hashes(repository, commit, names):
+    """Resolve regular Git blobs at the exact commit, independently of the checkout."""
+    if not re.fullmatch('[0-9a-f]{40}', commit):
+        raise ValueError('Expected a full source commit')
+    git = ['git', '-C', str(repository), '--literal-pathspecs']
+    if subprocess.check_output([*git, 'rev-parse', '--verify', commit + '^{commit}']).decode().strip() != commit:
+        raise ValueError('Expected a commit object')
+    result = {}
+    if names:
+        tree = subprocess.check_output([*git, 'ls-tree', '-rz', '--full-tree', commit, '--', *sorted(names)])
+        for row in tree.split(b'\0'):
+            if not row:
+                continue
+            mode_type_oid, raw_name = row.split(b'\t', 1)
+            mode, kind, oid = mode_type_oid.split()
+            name = raw_name.decode()
+            if mode not in (b'100644', b'100755') or kind != b'blob' or name not in names:
+                raise ValueError(f'Expected a regular source file at the frozen commit: {name}')
+            data = subprocess.check_output([*git, 'cat-file', 'blob', oid.decode()])
+            result[name] = hashlib.sha256(data).hexdigest()
+    missing = names - result.keys()
+    if missing:
+        raise ValueError('Missing from frozen source: ' + ', '.join(sorted(missing)))
+    return result
+
+
+def plan_distribution(registration, packages, commit, repository=ROOT):
+    previous = registration.get('publication', registration)
+    if previous['primary'] == previous['fallback']:
+        raise ValueError('Expected independent primary and fallback manifests')
+    roles = {}
+    for role in ('primary', 'fallback'):
+        row = packages[role]
+        if row['manifest_sha256'] != previous[role]:
+            raise ValueError(f'Package differs from registered {role}')
+        bundle = Path(row['package'])
+        service = package.read(checked(bundle / 'manifest.json', previous[role]))
+        release, files = distribution_files(bundle, service)
+        roles[role] = dict(manifest=previous[role], release=release, files=files)
+    if roles['primary']['release'] == roles['fallback']['release']:
+        raise ValueError('Expected independent primary and fallback engine releases')
+    # After the optional engine directory, remove the installed "source/" or "clients/" prefix.
+    paths = {member: member.removeprefix('engine/').split('/', 1)[1]
+             for row in roles.values() for member in row['files']}
+    frozen = source_hashes(repository, commit, set(paths.values()))
+    for row in roles.values():
+        expected = {member: frozen[paths[member]] for member in sorted(row['files'])}
+        row['changes'] = {member: old for member, old in sorted(row['files'].items()) if old != expected[member]}
+        row['files'] = expected
+    return dict(format='q4t-incremental-distribution-v1', source_commit=commit,
+                publication_revision=previous['publication_revision'], roles=roles)
+
+
+def verify_distribution(bundle, service, plan, role):
+    if plan.get('format') != 'q4t-incremental-distribution-v1' or role not in ('primary', 'fallback'):
+        raise ValueError('Expected an incremental distribution plan and package role')
+    row = plan['roles'][role]
+    release, actual = distribution_files(bundle, service)
+    if release != row['release']:
+        metadata = package.read(bundle / 'engine/q4t.release.json')
+        if metadata.get('inherited_release', {}).get('sha256') != row['release']:
+            raise ValueError(f'Engine release does not descend from registered {role}')
+    expected = row['files']
+    mismatches = sorted(name for name in actual.keys() | expected.keys()
+                        if name not in expected or name not in actual or actual[name] != expected[name])
+    if mismatches:
+        raise ValueError(f'{role} distribution differs from frozen source: ' + ', '.join(mismatches))
+    directories = [bundle / name for name in ('source', 'engine/source', 'engine/clients')
+                   if (bundle / name).exists() or (bundle / name).is_symlink()]
+    while directories:
+        directory = directories.pop()
+        if directory.is_symlink():
+            raise ValueError(f'Unexpected distribution directory link: {directory}')
+        for path in directory.iterdir():
+            if path.is_dir() and not path.is_symlink():
+                directories.append(path)
+            elif path.relative_to(bundle).as_posix() not in expected:
+                raise ValueError(f'Undeclared distribution member: {path.relative_to(bundle)}')
+    return dict(role=role, predecessor=row['manifest'], source_commit=plan['source_commit'],
+                members=len(expected))
+
+
+def verify_seal(bundle, digest, docs, expected_profile=package.APPLICATION_DECLARATION_PROFILE,
+                *, distribution=None, role=None):
     service = package.read(checked(bundle / 'manifest.json', digest))
     engine = bundle / 'engine'
     core = package.read(checked(engine / 'manifest.json', service['engine_manifest_sha256']))
@@ -76,8 +186,11 @@ def verify_seal(bundle, digest, docs, expected_profile=package.APPLICATION_DECLA
     changed = [name for name, row in schemas.items() if row['changed']]
     if changed:
         raise ValueError('Frozen schemas differ from sealed members: ' + ', '.join(changed))
-    return {'manifest': digest, 'profile': profile,
-            'schemas': {name: row['registered'] for name, row in schemas.items()}}
+    result = {'manifest': digest, 'profile': profile,
+              'schemas': {name: row['registered'] for name, row in schemas.items()}}
+    if distribution is not None:
+        result['distribution'] = verify_distribution(bundle, service, distribution, role)
+    return result
 
 
 def compare(registration, role, bundle, source_root, sources, docs, binary=None):
@@ -134,19 +247,35 @@ def main():
                              help='CMake-generated q4t/server/chat_protocol_sources.json')
     compare_cmd.add_argument('--docs', type=Path, help='Defaults to <source-root>/docs')
     compare_cmd.add_argument('--binary', type=Path, help='Optional built candidate executable')
+    planned = commands.add_parser('plan-distribution', help='Freeze an incremental two-package distribution')
+    planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
+    planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
+    planned.add_argument('--source-commit', required=True, help='Full reviewed commit for the distributed clients and modules')
     sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
     sealed.add_argument('--package', required=True, type=Path)
     sealed.add_argument('--manifest-sha256', required=True, help='Expected outer service manifest digest')
     sealed.add_argument('--docs', required=True, type=Path, help='Frozen public schema directory')
     sealed.add_argument('--profile', default=package.APPLICATION_DECLARATION_PROFILE,
                         help='Expected declaration profile (defaults to the current application profile)')
+    sealed.add_argument('--distribution-plan', type=Path, help='Frozen result of plan-distribution')
+    sealed.add_argument('--plan-sha256', help='Reviewed digest of the distribution plan')
+    sealed.add_argument('--role', choices=('primary', 'fallback'))
     argv = sys.argv[1:]
     # Keep the original invocation for callers comparing an issued package.
     if argv and argv[0].startswith('-') and argv[0] not in ('-h', '--help'):
         argv = ['compare', *argv]
     args = parser.parse_args(argv)
-    if args.command == 'verify-seal':
-        result = verify_seal(args.package, args.manifest_sha256, args.docs, args.profile)
+    if args.command == 'plan-distribution':
+        result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit)
+    elif args.command == 'verify-seal':
+        parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]
+        if any(parts) and not all(parts):
+            sealed.error('--distribution-plan, --plan-sha256 and --role must be supplied together')
+        plan = package.read(checked(args.distribution_plan, args.plan_sha256)) if all(parts) else None
+        result = verify_seal(args.package, args.manifest_sha256, args.docs, args.profile,
+                             distribution=plan, role=args.role)
+        if plan is not None:
+            result['distribution']['plan_sha256'] = args.plan_sha256
     else:
         docs = args.docs if args.docs is not None else args.source_root / 'docs'
         result = compare(package.read(args.registration), args.role, args.package, args.source_root,

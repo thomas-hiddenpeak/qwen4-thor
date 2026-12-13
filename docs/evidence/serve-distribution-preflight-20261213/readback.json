@@ -1,0 +1,197 @@
+{
+  "revision": 776,
+  "desired": "STOPPED",
+  "model_starts": 0,
+  "protected_before": {
+    "client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "protected_after": {
+    "client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "original_plan_sha256": "e088358df0c2f5fe64cba36cc7a5a9a968c3568b69d07624d2365b180ad8f152",
+  "next_plan_sha256": "1eb1aee3dd5cd2d20f09d96939aad1c4bd95b58d2280a5ba968216c9d9396422",
+  "cli": {
+    "primary-schemas": {
+      "exit": 0,
+      "result": {
+        "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    },
+    "primary-compatible-schemas": {
+      "exit": 0,
+      "result": {
+        "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    },
+    "primary-issued": {
+      "exit": 0,
+      "result": {
+        "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        },
+        "distribution": {
+          "role": "primary",
+          "predecessor": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+          "source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
+          "members": 203,
+          "plan_sha256": "e088358df0c2f5fe64cba36cc7a5a9a968c3568b69d07624d2365b180ad8f152"
+        }
+      }
+    },
+    "primary-new": {
+      "exit": 1,
+      "result": "ValueError: primary distribution differs from frozen source: engine/clients/tools/serve_responses/compact_client.py, engine/clients/tools/serve_responses/program_client.py, engine/clients/tools/serve_responses/stream_client.d.mts, source/tools/serve_recovery/host_systemd.py"
+    },
+    "primary-swapped": {
+      "exit": 1,
+      "result": "ValueError: Engine release does not descend from registered fallback"
+    },
+    "primary-wrong-plan-digest": {
+      "exit": 1,
+      "result": "ValueError: File differs from its recorded digest: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-distribution-preflight-20261213/target.json"
+    },
+    "fallback-schemas": {
+      "exit": 0,
+      "result": {
+        "manifest": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    },
+    "fallback-compatible-schemas": {
+      "exit": 0,
+      "result": {
+        "manifest": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    },
+    "fallback-issued": {
+      "exit": 0,
+      "result": {
+        "manifest": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        },
+        "distribution": {
+          "role": "fallback",
+          "predecessor": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+          "source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
+          "members": 203,
+          "plan_sha256": "e088358df0c2f5fe64cba36cc7a5a9a968c3568b69d07624d2365b180ad8f152"
+        }
+      }
+    },
+    "fallback-new": {
+      "exit": 1,
+      "result": "ValueError: fallback distribution differs from frozen source: engine/clients/tools/serve_responses/compact_client.py, engine/clients/tools/serve_responses/program_client.py, engine/clients/tools/serve_responses/stream_client.d.mts, source/tools/serve_recovery/host_systemd.py"
+    },
+    "fallback-swapped": {
+      "exit": 1,
+      "result": "ValueError: Engine release does not descend from registered primary"
+    },
+    "fallback-wrong-plan-digest": {
+      "exit": 1,
+      "result": "ValueError: File differs from its recorded digest: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-distribution-preflight-20261213/target.json"
+    }
+  }
+}
