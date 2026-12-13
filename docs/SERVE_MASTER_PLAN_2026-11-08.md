@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R09、N07 和 Q02 已核对可选宿主定时器清理中断后的恢复。rev776 旧管理器会阻塞后续原生入口卸载；修复版在 Thor 的原生 Guardian 和 CPU 业务角色存活期间撤下了故障触发器。源管理入口可用，预构建管理器随阶段发行更新，真实宿主重启继续单列。 [L2 证据](evidence/serve-host-trigger-removal-20261213/README.md)
+
 A07、A11、A12 和 Q01 的程序化工具读取已通过 L1。四个 Python 版本和两个 Node 版本使用原始 JSON 与 SSE 读出同一资料引用及父调用身份。Q02 将三份客户端文件与长工具流心跳纳入同一次后续综合发行。 [逐版核对](evidence/serve-program-tool-contract-20261213/README.md)
 
 长工具调用期间的 SSE 心跳和 HTTP 终态已修复。rev776 的 120 秒客户端曾断连，同一客户端在 Thor 候选上用 139 秒完成，收到 27 个心跳，按原 ID 读回的 41 个业务事件与实时流一致。两次下载及越租户拒绝均通过。设备继续使用 rev776，预构建修复随下次综合发行交付。 [A07/A12 与 Q01 验收](evidence/serve-response-idle-20261213/README.md)

@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -27,6 +28,8 @@ class RuntimeFixture(unittest.TestCase):
         self.fixture.setUp()
         self.registered = False; self.names = (); self.events = []
         self.output = Path(os.environ['Q4T_SYSTEMD_CPU_RECEIPT'])
+        if self.output.is_dir():
+            self.output = self.output/(self._testMethodName + '.json')
         self.assertFalse(self.output.exists())
         self.addCleanup(self.cleanup)
         self.fixture.initialize_host()
@@ -79,6 +82,64 @@ class RuntimeFixture(unittest.TestCase):
             raise
 
 class RuntimeTests(RuntimeFixture):
+    def test_removal_retries_after_both_units_have_disappeared(self):
+        fixture = self.fixture
+        before = fixture.state_files()
+        self.registered = True
+        adapter.install(fixture.host, 'runtime')
+        commit = adapter.commit
+
+        def interrupt(directory, value, installed):
+            if value['phase'] == 'removed':
+                raise OSError('lost final removal receipt')
+            commit(directory, value, installed)
+
+        with mock.patch.object(adapter, 'commit', side_effect=interrupt):
+            with self.assertRaisesRegex(OSError, 'lost final removal receipt'):
+                adapter.remove(fixture.host)
+        pending = adapter.load(fixture.host, host.load(fixture.host))
+        absent = [adapter.properties(name) for name in self.names]
+        self.assertEqual(pending['phase'], 'removing')
+        self.assertTrue(all(unit['LoadState'] == 'not-found' for unit in absent))
+        self.assertTrue(adapter.remove(fixture.host)['removed'])
+        final = adapter.load(fixture.host, host.load(fixture.host))
+        self.assertTrue(adapter.remove(fixture.host)['removed'])
+        self.assertEqual(adapter.load(fixture.host, host.load(fixture.host)), final)
+        self.assertEqual(final['revision'], pending['revision'] + 1)
+        self.assertEqual(final['phase'], 'removed')
+        native = fixture.enter(operation='ensure')
+        self.assertEqual(native['reason'], 'operator_stopped')
+        self.assertEqual(before, fixture.state_files())
+        self.note('removal_resumed', absent=absent, revisions=[pending['revision'], final['revision']],
+                  native_reason=native['reason'], unchanged_state_files=len(before))
+
+    def test_active_timer_and_enable_link_outlive_their_fragment(self):
+        fixture = self.fixture
+        before = fixture.state_files()
+        self.registered = True
+        adapter.install(fixture.host, 'runtime')
+        adapter.configure(fixture.host, enabled=True)
+        service, timer = self.names
+        root = adapter.DIRECTORIES['runtime']
+        link = root/'timers.target.wants'/timer
+        self.assertTrue(link.is_symlink())
+        target = os.readlink(link)
+        (root/timer).unlink()
+        cached = adapter.properties(timer)
+        self.assertEqual(cached['ActiveState'], 'active')
+        self.assertFalse(link.exists())
+        self.wait_inactive(service)
+        self.assertTrue(adapter.remove(fixture.host)['removed'])
+        self.assertFalse(os.path.lexists(link))
+        withdrawn = adapter.properties(timer)
+        self.assertEqual(withdrawn['LoadState'], 'not-found')
+        self.assertEqual(withdrawn['ActiveState'], 'inactive')
+        native = fixture.enter(operation='ensure')
+        self.assertEqual(native['reason'], 'operator_stopped')
+        self.assertEqual(before, fixture.state_files())
+        self.note('cached_timer_removed', before=cached, after=withdrawn, link_target=target,
+                  native_reason=native['reason'], unchanged_state_files=len(before))
+
     def test_real_runtime_timer_checks_stopped_service_and_is_fully_removed(self):
         fixture = self.fixture; before = fixture.state_files()
         self.assertEqual(adapter.SYSTEMCTL, Path('/usr/bin/systemctl'))

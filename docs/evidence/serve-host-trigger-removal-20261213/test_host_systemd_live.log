@@ -1,0 +1,8 @@
+test_active_timer_and_enable_link_outlive_their_fragment (tools.serve_recovery.test_host_systemd_live.RuntimeTests.test_active_timer_and_enable_link_outlive_their_fragment) ... ok
+test_real_runtime_timer_checks_stopped_service_and_is_fully_removed (tools.serve_recovery.test_host_systemd_live.RuntimeTests.test_real_runtime_timer_checks_stopped_service_and_is_fully_removed) ... ok
+test_removal_retries_after_both_units_have_disappeared (tools.serve_recovery.test_host_systemd_live.RuntimeTests.test_removal_retries_after_both_units_have_disappeared) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 11.068s
+
+OK

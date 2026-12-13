@@ -184,9 +184,12 @@ class ImpactTests(unittest.TestCase):
         jobs, _, needs = gate.select([production, *gate.HOST_INSTALL_TESTS], self.root)
         self.assertEqual(jobs, [])
         self.assertEqual(needs, dict.fromkeys([production, *gate.HOST_INSTALL_TESTS], 2))
-        jobs, _, needs = gate.select([production], self.root)
-        self.assertEqual(jobs, [])
-        self.assertEqual(needs, {production: 2, 'tools/serve_recovery/test_host_install.py': 2})
+        for module in ('host_install', 'host_systemd'):
+            source = f'tools/serve_recovery/{module}.py'
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertEqual(jobs, [])
+                self.assertEqual(needs, {source: 2, f'tools/serve_recovery/test_{module}.py': 2})
 
     def test_host_install_source_hash_needs_a_bound_executed_case(self):
         row, name = self.fixture()

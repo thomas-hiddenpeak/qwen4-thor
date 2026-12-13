@@ -1,5 +1,9 @@
 # R09：统一前台/后台入口与可选宿主适配
 
+## 移除文件已丢失的可选 systemd 触发器
+
+运维人员可在包含修复的管理包中执行 `q4t service host-systemd remove --directory <现有宿主安装目录>`。用已核验的主线管理源码维护旧安装时，入口是 `python3 -IB tools/serve_recovery/service.py host-systemd remove --directory <现有宿主安装目录>`，沿用原安装的管理员权限。中断后可用同一目录重试。命令会核对残留单元和启用链接，保留原生服务的运行或停止意图。rev776 的两个随包管理器都可能在此处返回失败。 [旧版与运行态实测](evidence/serve-host-trigger-removal-20261213/README.md)
+
 资源启动、同boot/跨boot原记录核验已有针对性CPU证据；这里继续
 完成R09的入口与安装能力，不另设缩小的总目标。当前已开发outer_daemon、普通入口路由与封包接线，17项针对性CPU已通过；宿主安装/启用/卸载与模型业务仍须继续。
 

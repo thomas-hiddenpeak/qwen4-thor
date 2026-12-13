@@ -252,6 +252,36 @@ def status(directory):
         return result
 
 
+def withdraw_timer(root, scope, timer, info):
+    # The manager can still have an active timer after its fragment is lost.
+    # A previous removal or reboot can also have unloaded it completely.
+    if info['LoadState'] != 'not-found' or info['ActiveState'] not in ('inactive', 'failed'):
+        manager('stop', timer)
+    if (root/timer).exists():
+        manager(*(('--runtime',) if scope == 'runtime' else ()), 'disable', timer)
+
+    # systemctl disable needs the fragment. The generated [Install] section
+    # has exactly one enable link, which may now be dangling.
+    wants = root/'timers.target.wants'
+    try:
+        wants.lstat()
+    except FileNotFoundError:
+        return
+    device_domain.secure_directory(wants)
+    link = wants/timer
+    try:
+        entry = link.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        ledger.require(stat.S_ISLNK(entry.st_mode) and entry.st_uid == 0 and
+            os.readlink(link) in (str(root/timer), '../' + timer),
+            'systemd timer enable link differs from the selected fragment')
+        link.unlink()
+    # Also finish a previous unlink interrupted before its directory sync.
+    artifact.fsync_directory(wants)
+
+
 def remove(directory):
     with host.exclusive(directory) as directory:
         installed = host.load(directory); value = load(directory, installed)
@@ -260,26 +290,31 @@ def remove(directory):
             value = dict(value, phase='removing', enabled=False, revision=value['revision']+1)
             commit(directory, value, installed)
         root = root_directory(value['scope']); service, timer = names(installed)
+        units = {}
         for name, digest in value['units'].items():
             path = root/name
-            if path.exists(): artifact.root_file(path, 16384, digest, mode=0o644)
+            if os.path.lexists(path): artifact.root_file(path, 16384, digest, mode=0o644)
             info = properties(name)
-            ledger.require(info['LoadState'] == 'not-found' or
-                info['FragmentPath'] == str(path) and info['DropInPaths'] == '',
+            ledger.require(not info['DropInPaths'] and (info['FragmentPath'] == str(path) or
+                info['LoadState'] == 'not-found' and not info['FragmentPath']),
                 'systemd removal source or override changed')
-        # Stop only the trigger. An already admitted native service continues.
-        # A missing file does not mean the manager unloaded an active timer.
-        # Source identity was checked above, including any in-memory unit.
-        manager('stop', timer)
-        manager(*(('--runtime',) if value['scope'] == 'runtime' else ()), 'disable', timer)
+            units[name] = info
+        withdraw_timer(root, value['scope'], timer, units[timer])
         info = properties(service)
         ledger.require(info['ActiveState'] in ('inactive', 'failed'),
                        'trigger helper is active; wait for its bounded completion before removing')
         for name, digest in value['units'].items():
             path = root/name
-            if not path.exists(): continue
-            artifact.root_file(path, 16384, digest, mode=0o644); path.unlink(); artifact.fsync_directory(root)
+            if os.path.lexists(path):
+                artifact.root_file(path, 16384, digest, mode=0o644)
+                path.unlink()
+        artifact.fsync_directory(root)
         manager('daemon-reload')
+        for name in value['units']:
+            info = properties(name)
+            ledger.require(info['LoadState'] == 'not-found' and not info['FragmentPath'] and
+                not info['DropInPaths'] and info['ActiveState'] in ('inactive', 'failed'),
+                'systemd trigger remains loaded after removal')
         commit(directory, dict(value, phase='removed', revision=value['revision']+1), installed)
         return dict(removed=True, model_actions=False, history_retained=True)
 
