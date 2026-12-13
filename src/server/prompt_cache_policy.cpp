@@ -177,8 +177,9 @@ Status CollectChatCacheBoundaries(
       const auto path = "messages[" + std::to_string(i) + "].content[" +
                         std::to_string(j) + "].prompt_cache_breakpoint";
       const auto type = part.GetString("type", part.Has("text") ? "text" : "");
-      if (value->IsNull() || (type != "text" && type != "image_url" &&
-                              type != "file" && type != "video_frames"))
+      if (value->IsNull() ||
+          (type != "text" && type != "image_url" && type != "input_audio" &&
+           type != "file" && type != "video_frames"))
         return Invalid(path, "Expected breakpoint on a cacheable content part",
                        error_param);
       bool present = false;

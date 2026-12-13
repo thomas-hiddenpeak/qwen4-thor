@@ -35,6 +35,31 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('nullable response tool calls project to request history', () => {
+  const parse = (msg, finish) => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, finish)))).result;
+  for (const extra of [{ content: '交易' }, { refusal: 'denied' },
+    { audio: { id: 'audio_one', expires_at: 42, transcript: '交易', data: 'AQ==' } }]) {
+    const msg = { role: 'assistant', content: null, ...extra };
+    const reply = parse({ ...msg, tool_calls: null }, 'stop');
+    const projected = appendFinal([], reply)[0];
+    assert.deepEqual(reply.message, { ...msg, tool_calls: null });
+    assert.deepEqual(projected, msg.audio ? { ...msg, audio: { id: msg.audio.id } } : msg);
+  }
+  const legacy = { role: 'assistant', content: null, function_call: { name: 'read', arguments: '{}' } };
+  const turn = parse({ ...legacy, tool_calls: null }, 'function_call');
+  assert.deepEqual(appendToolResults([], turn, { read: 'ok' }),
+    [legacy, { role: 'function', name: 'read', content: 'ok' }]);
+  const saved = [{ ...legacy, tool_calls: null }, { role: 'function', name: 'read', content: 'ok' }];
+  assert.deepEqual(makeRequest(saved).messages, [legacy, saved[1]]);
+  assert.equal(saved[0].tool_calls, null);
+  for (const [value, finish] of [[null, 'tool_calls'], [false, 'stop'], ['', 'stop'], [{}, 'stop']]) {
+    assert.throws(() => parse({ role: 'assistant', content: 'x', tool_calls: value }, finish), ProtocolError);
+  }
+  const deltas = streamEvents();
+  deltas[1] = event({ tool_calls: null });
+  assert.throws(() => parseSseWire(encode(deltas)), ProtocolError);
+});
+
 test('Chat business labels preserve null and count Unicode characters', () => {
   const parse = metadata => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), metadata }))).result;
   assert.equal(Object.hasOwn(parse(undefined), 'metadata'), false);

@@ -620,8 +620,13 @@ function invocationCalls(msg) {
     [{ id: msg.function_call.name, type: 'function', function: msg.function_call }];
 }
 
+function omitNullHistoryCalls(msg) {
+  if (msg?.role === 'assistant' && msg.tool_calls === null) delete msg.tool_calls;
+}
+
 function historyMessage(value, checkArguments = argumentsObject) {
   const msg = message(value, checkArguments);
+  omitNullHistoryCalls(msg);
   if (msg.audio != null) msg.audio = { id: msg.audio.id };
   return msg;
 }
@@ -720,6 +725,7 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
     stream: true, stream_options: { include_usage: true }, enable_thinking: false,
     max_completion_tokens: 256, request_timeout_ms: 120000,
     request_id: 'js-' + randomBytes(16).toString('hex'), cancel_token: randomBytes(32).toString('hex'), ...clone(options) };
+  if (Array.isArray(request.messages)) request.messages.forEach(omitNullHistoryCalls);
   if (Object.hasOwn(options, 'max_tokens')) delete request.max_completion_tokens;
   const budget = request.max_tokens ?? request.max_completion_tokens;
   requireValue(Number.isInteger(budget) && budget >= 1 && budget <= 2147483647, 'invalid output budget');

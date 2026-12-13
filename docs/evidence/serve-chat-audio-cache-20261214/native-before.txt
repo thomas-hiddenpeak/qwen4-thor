@@ -1,0 +1,5 @@
+  CHECK failed: PlanChatRequest(request, config, &plan, &error) (line 395)
+[FAIL] chat_audio_cache_boundary_survives_budget_and_transcription
+  CHECK failed: check(Object({{"mode", String("implicit")}}), ".mode") (line 432)
+[FAIL] chat_audio_cache_breakpoint_errors_identify_the_original_field
+2 tests, 0 passed, 2 failed, 0 skipped

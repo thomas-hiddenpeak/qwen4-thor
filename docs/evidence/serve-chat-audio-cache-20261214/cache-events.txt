@@ -1,0 +1,7 @@
+[session-cache] request=chatcmpl-auto-981476e610db0ae0ece191e0fcaea059 event=restore prefix=0 ms=0.003 error=none source=session layout=mtp
+[prefix-cache] request=chatcmpl-auto-981476e610db0ae0ece191e0fcaea059 event=write prefix=2250 ttl=43200 saved=1 bytes=185053184
+[session-cache] request=chatcmpl-auto-dfa92eefeef91100bffaefd8624ae597 event=restore prefix=2250 ms=265.932 error=none source=shared layout=mtp
+[session-cache] request=chatcmpl-auto-18e1e10c27728e8e41d224a0287f0f1f event=restore prefix=0 ms=0.004 error=none source=session layout=target
+[prefix-cache] request=chatcmpl-auto-18e1e10c27728e8e41d224a0287f0f1f event=write prefix=2493 ttl=43200 saved=1 bytes=371613696
+[session-cache] request=chatcmpl-auto-5f00ea6f8210fab585bda9529d4f7f1c event=restore prefix=0 ms=0.004 error=none source=session layout=target
+[prefix-cache] request=chatcmpl-auto-5f00ea6f8210fab585bda9529d4f7f1c event=write prefix=2250 ttl=43200 saved=1 bytes=551292928

@@ -1,0 +1,63 @@
+{
+  "document_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "fields": {
+    "ChatCompletionResponseMessage": {
+      "tool_calls": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionMessageToolCalls"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "ChatCompletionRequestAssistantMessage": {
+      "tool_calls": {
+        "$ref": "#/components/schemas/ChatCompletionMessageToolCalls"
+      }
+    },
+    "ChatCompletionStreamResponseDelta": {
+      "tool_calls": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ChatCompletionMessageToolCallChunk"
+        }
+      }
+    },
+    "ChatCompletionRequestMessageContentPartAudio": {
+      "prompt_cache_breakpoint": {
+        "$ref": "#/components/schemas/PromptCacheBreakpointParam"
+      }
+    }
+  },
+  "breakpoint": {
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "explicit"
+        ],
+        "description": "The breakpoint mode. Always `explicit`.",
+        "default": "explicit",
+        "x-stainless-const": true
+      },
+      "ttl": {
+        "type": "string",
+        "enum": [
+          "30m",
+          "12h"
+        ],
+        "description": "The minimum lifetime of this cache breakpoint. Defaults to the request TTL."
+      }
+    },
+    "type": "object",
+    "required": [
+      "mode"
+    ],
+    "title": "Prompt cache breakpoint",
+    "description": "Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block."
+  },
+  "tool_calls_type": "array"
+}

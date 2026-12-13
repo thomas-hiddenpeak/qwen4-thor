@@ -1,0 +1,34 @@
+{
+  "altered_source": "runtime_unsupported",
+  "commit": "58720de49f29d10bf551a890cfc76350982beded",
+  "explicit_known_result_model_calls": 1,
+  "repeated_tool_reads": 0,
+  "source_map_sha256": "fb96c715e1d7201024ffc209ca45232119ca26c44eee84671145b1dda8c244fa",
+  "tasks": {
+    "completed": {
+      "after": "COMPLETED",
+      "before": "COMPLETED",
+      "requests": 2,
+      "saved_tool_results": 1
+    },
+    "tool_result": {
+      "after": "TOOLS_PENDING",
+      "before": "TOOLS_PENDING",
+      "requests": 1,
+      "saved_tool_results": 1
+    },
+    "tool_returned": {
+      "after": "TOOL_UNKNOWN",
+      "before": "TOOL_UNKNOWN",
+      "requests": 1,
+      "saved_tool_results": 0
+    },
+    "wire": {
+      "after": "REQUEST_UNKNOWN",
+      "before": "REQUEST_UNKNOWN",
+      "requests": 1,
+      "saved_tool_results": 0
+    }
+  },
+  "verified_snapshot": true
+}

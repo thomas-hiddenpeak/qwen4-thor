@@ -341,7 +341,9 @@ def _message(value, *, check_arguments=_arguments):
     require(len(reasoning_fields) <= 1, "mixed reasoning response fields")
     for key in reasoning_fields:
         _text(value[key], "invalid " + key)
-    calls = value.get("tool_calls", [])
+    calls = value.get("tool_calls")
+    if calls is None:
+        calls = []
     require(isinstance(calls, list) and len(calls) <= MAX_TOOL_CALLS,
             "invalid tool call list")
     ids = set()
@@ -1024,6 +1026,12 @@ def with_json_schema(body, schema, *, name="answer"):
     return result
 
 
+def _omit_null_history_calls(message):
+    if (isinstance(message, dict) and message.get("role") == "assistant" and
+            message.get("tool_calls") is None):
+        message.pop("tool_calls", None)
+
+
 def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                  thinking=False, max_tokens=512, timeout_ms=120000,
                  session_id=None, reasoning_field=None, include_reasoning=None,
@@ -1037,7 +1045,10 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
             "invalid output budget")
     require(type(timeout_ms) is int and 1 <= timeout_ms <= 1200000,
             "invalid request deadline")
-    body = dict(model=model, messages=deepcopy(messages), tools=deepcopy(tools),
+    history = deepcopy(messages)
+    for message in history:
+        _omit_null_history_calls(message)
+    body = dict(model=model, messages=history, tools=deepcopy(tools),
                 parse_response=True, temperature=0, top_p=1, n=1,
                 stream=stream, max_tokens=max_tokens, tool_choice="auto",
                 parallel_tool_calls=True, request_timeout_ms=timeout_ms,
@@ -1353,6 +1364,7 @@ def prepare_tool_calls(completion, validators, *, custom_validators=None):
 
 def _history_message(value, *, check_arguments=_arguments):
     message = _message(value, check_arguments=check_arguments)
+    _omit_null_history_calls(message)
     if message.get("audio") is not None:
         message["audio"] = {"id": message["audio"]["id"]}
     return message
