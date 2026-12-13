@@ -31026,7 +31026,8 @@
       "native_protocol_inputs_changed_per_role": 1,
       "remaining": "Bind real release binaries and affected package qualification, one phase CI and stopped device registration",
       "estimated_integrated_window_hours": [2, 4],
-      "evidence": "evidence/serve-distribution-preflight-20261213/README.md"
+      "evidence": "evidence/serve-distribution-preflight-20261213/README.md",
+      "capacity_qualification": {"device_still_registered": 776, "starts": 4, "generations": 8, "public_requests": 20, "evidence": "evidence/serve-tools-stream-release-20261213/device.json"}
     }
   }
 }

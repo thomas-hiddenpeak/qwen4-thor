@@ -1,0 +1,33 @@
+{
+  "level": 2,
+  "scope": "Four native TLS capacity observations and both real production binaries. Official Python clients exercise project tools, strict JSON/SSE, persistence and tenant isolation.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-tools-stream-release-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-tools-stream-release-20261213/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "b09955aefa809eeee36915d909200cbd21969d295c5d97d605281ec765f5bf04",
+    "docs/evidence/serve-distribution-preflight-20261213/native.json": "d320bbec07e60246f1d185bd00df9a1f91c6268d1645e006da06b7a1dec07dc8",
+    "docs/evidence/serve-distribution-preflight-20261213/distribution-plan.json": "1eb1aee3dd5cd2d20f09d96939aad1c4bd95b58d2280a5ba968216c9d9396422",
+    "docs/evidence/serve-response-idle-20261213/change-validation.json": "f07c1fe4e767bded4ff528ffdf873067b49fc65d7f5bc3039752a46243e02c20",
+    "docs/evidence/serve-program-tool-contract-20261213/change-validation.json": "382cdf99a74b5ebbd6794427564d74487a4d0c3dae90fc55079ffbb70aaf2081",
+    "docs/evidence/serve-host-trigger-removal-20261213/change-validation.json": "4970f3eec2d99728ccc9907295582f718aaf2d43ff53a07ed8ef6927c7827216",
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "docs/MODEL.md": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tools-stream-release-20261213/capacity.wire.tar.gz": "edce7b693556cff45747b1a8d48eb8c5da245c081a671697de507e2711e44727",
+    "docs/evidence/serve-tools-stream-release-20261213/capacity_actor.py": "1e51011e6fbd6fcdabc3ecaa6360cfc9da9de93212b17b99c2dfaf884349f707",
+    "docs/evidence/serve-tools-stream-release-20261213/device.json": "770b9998d37ad0a81a6e56ae5ffa8fed9394249a594cb0e29940d72341071423",
+    "docs/evidence/serve-tools-stream-release-20261213/fallback-material.json": "471167943fcfa0f84664b3393367a453844568687e90e785d2041fbcf34e7128",
+    "docs/evidence/serve-tools-stream-release-20261213/fallback-verification.json": "7df0c4333ac5ce12d7814a791595973efac3f212f905bbae0faef95dceabe5a3",
+    "docs/evidence/serve-tools-stream-release-20261213/lease.json": "937904d15c59b1e3c5576d81f96f17f9c30bd09fbbeb3d909b4dcf980a83c0a8",
+    "docs/evidence/serve-tools-stream-release-20261213/managed_video.py": "6e3dab45f8b9ded4513bb429efad5c7649284b25a66c3474cc735b421d961269",
+    "docs/evidence/serve-tools-stream-release-20261213/primary-material.json": "c9ba9ed0b332cea27d0b536b03d64ed23b608c9a835a88f99f78a0e72ed9b784",
+    "docs/evidence/serve-tools-stream-release-20261213/primary-verification.json": "9e79aa0655173eb20085e3b5b2adb694efd00824b34acca264aecdcfa9f27d48",
+    "docs/evidence/serve-tools-stream-release-20261213/programs.json": "fbc7588e269481e51042f42303e044132d767ebb6e65fbf815eb7ae2daed5b9e",
+    "docs/evidence/serve-tools-stream-release-20261213/verify.py": "83570cb8eabaf19d62142336fd90198215b6c4b2897ce4e2ea0caf7af3b66559"
+  }
+}
