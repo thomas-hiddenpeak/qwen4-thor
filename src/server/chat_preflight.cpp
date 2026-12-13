@@ -275,9 +275,10 @@ void ChatServer::HandlePreflight(int fd, const std::string& body) {
       send_cancel();
       return;
     }
-    detail::SendSimple(fd, 200, "OK",
-                       OutputJson(ChatAudioPreflight(audio, budget)),
-                       "application/json", {control.deadline()});
+    const auto result =
+        ChatAudioPreflight(original_request, config, audio, budget);
+    detail::SendSimple(fd, 200, "OK", OutputJson(result), "application/json",
+                       {control.deadline()});
     return;
   }
   ChatWebSearch web;

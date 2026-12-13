@@ -1,0 +1,42 @@
+{
+  "schemas": {
+    "valid_per_schema": 5,
+    "invalid_per_schema": 16,
+    "registers_request": false,
+    "historical_pdf_bytes": 631
+  },
+  "upgrade": {
+    "commit": "932448bdb234209dbc36052ccf1963632af0dda0",
+    "sources_sha256": "5dc6140bfabfc55f7bfb0e24d86cbc1d97c1c5df6a926c6fbe8b62f8cd54d63e",
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  }
+}

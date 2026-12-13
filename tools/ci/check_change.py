@@ -16,7 +16,9 @@ from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
 
 VIDEO = 'docs/evidence/serve-video-software-codecs-20261211/'
+PREFLIGHT_AUDIO_WIRE = 'docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire'
 CHAT_JS_INPUTS = {
+    PREFLIGHT_AUDIO_WIRE,
     'tools/examples/js/node_transport.mjs', 'tools/examples/js/project_profile.mjs',
     'tools/serve_protocol/sdk.mjs', 'tools/serve_protocol/package.json',
     'tools/serve_protocol/package-lock.json', 'tests/fixtures/chat_usage_accounting.json',
@@ -122,6 +124,8 @@ def select(paths, root=ROOT):
         jobs.add(INVENTORY_CONTRACT)
     if (ITEM_FIXTURES | ITEM_SOURCES).intersection(paths):
         jobs.add(ITEM_CONTRACT)
+    if PREFLIGHT_AUDIO_WIRE in paths:
+        jobs.add(unit_for('tools/examples/test_chat_client.py'))
     if CHAT_JS_INPUTS.intersection(paths):
         jobs.add(unit_for(CHAT_JS_TEST))
     for name in paths:

@@ -1833,6 +1833,10 @@
         "legacy_repair": true,
         "real_model_starts": 0,
         "evidence": "evidence/serve-run-sampling-contract-20261213/README.md"
+      },
+      "chat_preflight_audio_file_20261214": {
+        "evidence": "evidence/serve-preflight-plans-20261214/README.md",
+        "result": "Two distinct success forms, exact PDF and moderation properties, sealed package readback."
       }
     },
     {
@@ -14026,6 +14030,10 @@
         "state": "source_and_single_thor_case_verified",
         "installed_revision": 776,
         "prebuilt": "next_applicable_integrated_release"
+      },
+      "chat_preflight_audio_file_20261214": {
+        "evidence": "evidence/serve-preflight-plans-20261214/README.md",
+        "result": "Four Python and two Node SDKs read historical, current, error and completion wires."
       }
     },
     {
@@ -19030,6 +19038,10 @@
         "state": "source_and_single_thor_case_verified",
         "installed_revision": 776,
         "prebuilt": "next_applicable_integrated_release"
+      },
+      "chat_preflight_audio_file_20261214": {
+        "evidence": "evidence/serve-preflight-plans-20261214/README.md",
+        "result": "Scoped preflight, model alias and actual recording answer; four old task states migrated."
       }
     },
     {
@@ -21912,6 +21924,10 @@
         "binary_sha256": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-tools-stream-release-20261213/issued.json"
+      },
+      "chat_preflight_audio_file_20261214": {
+        "evidence": "evidence/serve-preflight-plans-20261214/README.md",
+        "result": "The new native identity is source-qualified and queued for a deployment requiring prebuilt delivery."
       }
     },
     {
@@ -30285,6 +30301,18 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-queue-conditions-20261214/readback.json"
+      },
+      {
+        "condition": "Deployment requires a pinned audio preflight identity, alias binding, or uses only bundled clients/declarations for deferred audio and exact PDF/moderation plans.",
+        "source_qualified": "evidence/serve-preflight-plans-20261214/change-validation.json",
+        "remaining": "Source clients can read unpinned legacy audio plans now. Group the native identity and bundled declarations with the next required prebuilt delivery.",
+        "observed_on_revision": 780,
+        "observed_packages": {
+          "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+          "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-preflight-plans-20261214/installed.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -30720,6 +30748,12 @@
         "four_recent_task_source_upgrades": {
           "level": 2,
           "evidence": "evidence/serve-task-source-upgrade-20261214/README.md"
+        },
+        "chat_audio_and_file_preflight": {
+          "level": 2,
+          "evidence": "evidence/serve-preflight-plans-20261214/README.md",
+          "source_qualified_against_revision": 780,
+          "installed": false
         }
       }
     },

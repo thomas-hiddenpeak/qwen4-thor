@@ -48,10 +48,10 @@ function decimalIdentity(token) {
     (BigInt(exponent) - BigInt(fraction) + BigInt(zeros));
 }
 
-function clone(value) {
+function clone(value, nodeLimit = 65536) {
   let nodes = 0;
   function copy(item, depth) {
-    requireValue(depth <= 64 && ++nodes <= 65536, 'JSON complexity limit');
+    requireValue(depth <= 64 && ++nodes <= nodeLimit, 'JSON complexity limit');
     if (item instanceof ExactJsonNumber) return new ExactJsonNumber(item.lexeme);
     if (typeof item === 'bigint') return new ExactJsonNumber(item.toString());
     if (item === null || typeof item === 'boolean') return item;
@@ -101,6 +101,10 @@ function exactInteger(token) {
 }
 
 export function parseJson(source, { exactNumbers = false } = {}) {
+  return readJsonValue(source, exactNumbers, 65536);
+}
+
+function readJsonValue(source, exactNumbers, nodeLimit) {
   // JSON.parse alone discards duplicate keys and rounds near-integer lexemes.
   text(source, 'JSON must be Unicode text');
   let offset = 0, nodes = 0, stringBytes = 0;
@@ -121,7 +125,7 @@ export function parseJson(source, { exactNumbers = false } = {}) {
     throw new ProtocolError('unterminated JSON string');
   }
   function value(depth) {
-    requireValue(depth <= 64 && ++nodes <= 65536, 'JSON complexity limit');
+    requireValue(depth <= 64 && ++nodes <= nodeLimit, 'JSON complexity limit');
     whitespace();
     const char = source[offset];
     if (char === '"') return string();
@@ -167,7 +171,7 @@ export function parseJson(source, { exactNumbers = false } = {}) {
   const result = value(0); whitespace();
   requireValue(offset === source.length, 'trailing JSON data');
   // Return ordinary dictionaries without interpreting __proto__ as setters.
-  return clone(result);
+  return clone(result, nodeLimit);
 }
 
 function usage(value, choiceCount = 1) {
@@ -785,6 +789,91 @@ async function writeCapture(sink, bytes, signal) {
   }
 }
 
+function checkAudioPreflight(plan, parts) {
+  fields(plan, ['object', 'profile', 'status', 'model', 'protocol_source_sha256', 'requested_model',
+    'input', 'output', 'audio', 'checks', 'execution_guaranteed']);
+  requireValue(plan.status === 'requires_audio_preparation', 'invalid audio preflight status');
+  const { input, output, audio, checks } = plan;
+  fields(input, ['tokens', 'mode', 'capacity']);
+  requireValue(input.tokens === null && input.mode === 'context_upper_bound' &&
+    integer(input.capacity) && input.capacity > 0, 'invalid pre-transcription input bound');
+  fields(audio, ['parts', 'transcribed']);
+  requireValue(parts >= 1 && parts <= 8 && audio.parts === parts && audio.transcribed === false,
+    'preflight audio parts mismatch');
+  fields(output, ['reserved_tokens', 'auxiliary_tokens', 'preparation_tokens']);
+  requireValue(integer(output.reserved_tokens) && output.reserved_tokens > 0 &&
+    integer(output.preparation_tokens) && output.preparation_tokens > 0 &&
+    integer(output.auxiliary_tokens), 'invalid pre-transcription output bound');
+  const checked = ['input', 'file_inputs', 'container_headers'];
+  const pending = ['audio_decoded', 'media', 'web_search', 'template', 'tokenizer',
+    'budget', 'request_registered', 'gpu_executed'];
+  fields(checks, [...checked, ...pending]);
+  requireValue(checked.every(key => checks[key] === true) && pending.every(key => checks[key] === false),
+    'invalid audio preflight checks');
+}
+
+function preflightSeed(value) {
+  if (value === null) return null;
+  requireValue(value instanceof ExactJsonNumber || Number.isSafeInteger(value), 'invalid preflight sampling seed');
+  const [digits, exponent = '0'] = decimalIdentity(String(value)).split('e');
+  const zeros = BigInt(exponent);
+  requireValue(zeros >= 0n && BigInt(digits.replace('-', '').length) + zeros <= 19n, 'invalid preflight sampling seed');
+  const seed = BigInt(digits) * 10n ** zeros;
+  requireValue(seed >= -(1n << 63n) && seed < (1n << 63n), 'invalid preflight sampling seed');
+  return seed;
+}
+
+function checkPreflight(plan, request, includePrompt, includeTokenIds, pin) {
+  requireValue(object(plan) && plan.profile === 'q4t-preflight-v1' && plan.execution_guaranteed === false,
+    'invalid preflight profile or execution guarantee');
+  const deferred = plan.object === 'q4t.preflight';
+  requireValue(deferred || plan.object === 'q4t.chat.preflight', 'invalid preflight object');
+  const parts = Array.isArray(request.messages) ? request.messages.reduce((n, m) =>
+    n + (m?.role === 'user' && Array.isArray(m.content)
+      ? m.content.filter(part => part?.type === 'input_audio').length : 0), 0) : 0;
+  requireValue(deferred === (parts > 0), 'preflight input mode mismatch');
+  if (deferred) checkAudioPreflight(plan, parts);
+  const identified = Object.hasOwn(plan, 'model');
+  requireValue((identified || deferred) && identified === Object.hasOwn(plan, 'protocol_source_sha256') &&
+    (identified || !Object.hasOwn(plan, 'requested_model')), 'incomplete preflight identity');
+  if (identified) {
+    text(plan.model, 'missing preflight model', true);
+    requireValue(typeof plan.protocol_source_sha256 === 'string' &&
+      /^[a-f0-9]{64}$/.test(plan.protocol_source_sha256) && plan.protocol_source_sha256.length === 64,
+      'invalid preflight protocol identity');
+    if (Object.hasOwn(plan, 'requested_model'))
+      requireValue(typeof plan.requested_model === 'string' && plan.requested_model !== plan.model &&
+        plan.requested_model === request.model, 'preflight alias mismatch');
+    if (Object.hasOwn(request, 'model'))
+      requireValue((plan.requested_model ?? plan.model) === request.model, 'preflight model mismatch');
+  }
+  requireValue(pin === undefined || plan.protocol_source_sha256 === pin, 'preflight protocol identity mismatch');
+  if (deferred) return;
+  if (plan.sampling !== undefined) {
+    requireValue(object(plan.sampling), 'invalid preflight sampling');
+    const seed = preflightSeed(plan.sampling.seed);
+    if (Object.hasOwn(request, 'seed'))
+      requireValue(seed === preflightSeed(request.seed), 'preflight sampling seed mismatch');
+  }
+  requireValue(integer(plan.prompt_tokens) && plan.prompt_tokens > 0, 'invalid preflight token count');
+  requireValue(Object.hasOwn(plan, 'prompt') === includePrompt && Object.hasOwn(plan, 'token_ids') === includeTokenIds,
+    'preflight preview selection mismatch');
+  for (const [section, keys] of Object.entries({ checks: ['gpu_executed', 'request_registered'],
+    admission: ['slot_reserved', 'availability_checked'], file_preparation: ['snapshots_persisted'],
+    moderation: ['scores_executed'] })) {
+    if (Object.hasOwn(plan, section)) requireValue(object(plan[section]) &&
+      keys.every(key => plan[section][key] === false), 'invalid read-only preflight ' + section);
+  }
+  if (plan.file_preparation) requireValue(plan.file_preparation.model_steps === 0, 'file preflight executed model');
+  if (includePrompt) {
+    text(plan.prompt, 'invalid preflight prompt', true);
+    if (Object.hasOwn(plan, 'prompt_bytes')) requireValue(Buffer.byteLength(plan.prompt) === plan.prompt_bytes,
+      'preflight prompt byte count mismatch');
+  }
+  if (includeTokenIds) requireValue(Array.isArray(plan.token_ids) && plan.token_ids.length === plan.prompt_tokens &&
+    plan.token_ids.every(integer), 'invalid preflight token IDs');
+}
+
 export class ChatClient {
   #apiKey;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
@@ -806,7 +895,9 @@ export class ChatClient {
     this.fetchImpl = fetchImpl ?? nodeFetch(this.baseURL, { caFile, connectHost });
   }
 
-  async transaction(action, { signal, sink } = {}) {
+  async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES) {
+    requireValue(integer(maxResponseBytes) && maxResponseBytes > 0 && maxResponseBytes <= MAX_RESPONSE_BYTES,
+      'invalid response byte limit');
     const controller = new AbortController(), records = [];
     const stop = (reason = new Error('transaction deadline exceeded')) => {
       controller.abort(reason);
@@ -832,7 +923,7 @@ export class ChatClient {
       const bounded = response.body.pipeThrough(new TransformStream({
         transform(value, stream) {
           record.bytes += value.byteLength;
-          if (record.bytes > MAX_RESPONSE_BYTES) {
+          if (record.bytes > maxResponseBytes) {
             const error = new ProtocolError('response byte limit');
             stop(error);
             throw error;
@@ -892,6 +983,34 @@ export class ChatClient {
     const response = await this.transaction((sdk, signal) => sdk.get('/capabilities', { signal, maxRetries: 0 }), options);
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
     return validateCapabilities(raw, this.model, this.protocolSha256);
+  }
+
+  async preflight(input, { includePrompt = false, includeTokenIds = false,
+    protocolSha256 = this.protocolSha256, signal, sink } = {}) {
+    requireValue(object(input) && typeof includePrompt === 'boolean' && typeof includeTokenIds === 'boolean',
+      'invalid preflight arguments');
+    const request = clone(input);
+    const body = { request, include_prompt: includePrompt, include_token_ids: includeTokenIds };
+    const response = await this.transaction((sdk, abort) => sdk.post('/chat/preflight',
+      { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024);
+    requireValue(response.status === 200 &&
+      response.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/json',
+      'unexpected preflight response');
+    const interpreted = { ...response.value };
+    delete interpreted._request_id;
+    // Charge each requested token ID separately from the normal envelope limit.
+    const previewSize = includeTokenIds && Array.isArray(interpreted.token_ids)
+      ? Math.min(interpreted.token_ids.length, response.raw.length) : 0;
+    const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
+    const plan = readJsonValue(source, true, 65536 + previewSize);
+    // The SDK exposes the signed 64-bit seed as a JS Number. Compare its
+    // interpretation and return the exact wire value to the caller.
+    const seed = plan.sampling?.seed;
+    const sdkShape = seed instanceof ExactJsonNumber
+      ? { ...plan, sampling: { ...plan.sampling, seed: Number(seed.lexeme) } } : plan;
+    requireValue(isDeepStrictEqual(sdkShape, interpreted), 'SDK/wire preflight interpretation differs');
+    checkPreflight(plan, request, includePrompt, includeTokenIds, protocolSha256);
+    return plan;
   }
 
   async chat(input, options = {}) {

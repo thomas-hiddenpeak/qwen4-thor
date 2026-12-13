@@ -20,10 +20,11 @@ def validators():
 
 
 def check_value(value, schemas):
-    kind = {"q4t.chat.preflight": "preflight", "q4t.serve.config": "config"}.get(
+    kind = {"q4t.chat.preflight": "preflight", "q4t.preflight": "preflight",
+            "q4t.serve.config": "config"}.get(
         value.get("object"), "transport")
     schemas[kind].validate(value)
-    if kind == "preflight":
+    if value.get("object") == "q4t.chat.preflight":
         if "token_ids" in value:
             assert len(value["token_ids"]) == value["prompt_tokens"]
         if "prompt" in value:

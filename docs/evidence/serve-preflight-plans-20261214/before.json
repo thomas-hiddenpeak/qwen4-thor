@@ -1,0 +1,15 @@
+{
+  "audio": {
+    "schema": "Additional properties are not allowed ('audio', 'input', 'status' were unexpected)",
+    "bundle": "Additional properties are not allowed ('audio', 'input', 'status' were unexpected)",
+    "client": "unsupported extension profile"
+  },
+  "pdf": {
+    "schema": "Additional properties are not allowed ('file_preparation' was unexpected)",
+    "bundle": "Additional properties are not allowed ('file_preparation' was unexpected)"
+  },
+  "historical_exact_without_moderation": {
+    "schema": "accepted",
+    "bundle": "accepted"
+  }
+}

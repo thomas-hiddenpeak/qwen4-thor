@@ -107,6 +107,8 @@ class ImpactTests(unittest.TestCase):
             with self.subTest(source=source):
                 jobs, _, needs = gate.select([source], self.root)
                 self.assertIn(gate.unit_for(gate.CHAT_JS_TEST), jobs)
+                if source == gate.PREFLIGHT_AUDIO_WIRE:
+                    self.assertIn(gate.unit_for('tools/examples/test_chat_client.py'), jobs)
                 self.assertIn(source, needs)
 
     def test_rename_preserves_old_risk_and_new_link_must_exist(self):

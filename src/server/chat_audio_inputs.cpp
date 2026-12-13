@@ -9,6 +9,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/chat_plan.h"
+#include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/moderation.h"
 
 namespace q4t::server {
@@ -245,11 +246,14 @@ ObjectReply PlanChatAudioBudget(const Json& request,
   return {};
 }
 
-Json ChatAudioPreflight(const ChatAudioInputs& inputs,
+Json ChatAudioPreflight(const Json& request, const ChatPlanConfig& config,
+                        const ChatAudioInputs& inputs,
                         const ChatAudioBudget& budget) {
-  return Object(
+  auto result = Object(
       {{"object", String("q4t.preflight")},
        {"profile", String(std::string(kPreflightProfile))},
+       {"model", String(config.model)},
+       {"protocol_source_sha256", String(identity::kProtocol)},
        {"status", String("requires_audio_preparation")},
        {"input", Object({{"tokens", Json()},
                          {"mode", String("context_upper_bound")},
@@ -272,5 +276,8 @@ Json ChatAudioPreflight(const ChatAudioInputs& inputs,
                           {"request_registered", Boolean(false)},
                           {"gpu_executed", Boolean(false)}})},
        {"execution_guaranteed", Boolean(false)}});
+  const auto model = request.GetString("model", config.model);
+  if (model != config.model) Set(&result, "requested_model", String(model));
+  return result;
 }
 }  // namespace q4t::server

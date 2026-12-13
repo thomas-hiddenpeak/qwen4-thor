@@ -108196,6 +108196,81 @@
                     "type": "boolean"
                   }
                 }
+              },
+              "requested_model": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Requested alias when it differs from the served model."
+              },
+              "moderation": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "steps_max": {
+                    "const": 2
+                  },
+                  "auxiliary_output_tokens": {
+                    "const": 1024
+                  },
+                  "input_tokens": {
+                    "const": "additional_actual_classifier_prompts"
+                  },
+                  "scores_executed": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "model",
+                  "steps_max",
+                  "auxiliary_output_tokens",
+                  "input_tokens",
+                  "scores_executed"
+                ]
+              },
+              "file_preparation": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "text_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "files": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "pdf_pages_rasterized": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "images": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "snapshots_persisted": {
+                    "const": false
+                  },
+                  "model_steps": {
+                    "const": 0
+                  }
+                },
+                "required": [
+                  "source_bytes",
+                  "text_bytes",
+                  "files",
+                  "pdf_pages_rasterized",
+                  "images",
+                  "snapshots_persisted",
+                  "model_steps"
+                ]
               }
             },
             "required": [
@@ -108214,9 +108289,184 @@
               "execution_guaranteed",
               "unvalidated"
             ]
+          },
+          "audioPreparation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "object": {
+                "const": "q4t.preflight"
+              },
+              "profile": {
+                "const": "q4t-preflight-v1"
+              },
+              "status": {
+                "const": "requires_audio_preparation"
+              },
+              "input": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "tokens": {
+                    "type": "null"
+                  },
+                  "mode": {
+                    "const": "context_upper_bound"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "tokens",
+                  "mode",
+                  "capacity"
+                ]
+              },
+              "output": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reserved_tokens": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "auxiliary_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "preparation_tokens": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "reserved_tokens",
+                  "auxiliary_tokens",
+                  "preparation_tokens"
+                ]
+              },
+              "audio": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "parts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "transcribed": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "parts",
+                  "transcribed"
+                ]
+              },
+              "checks": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "input": {
+                    "const": true
+                  },
+                  "file_inputs": {
+                    "const": true
+                  },
+                  "container_headers": {
+                    "const": true
+                  },
+                  "audio_decoded": {
+                    "const": false
+                  },
+                  "media": {
+                    "const": false
+                  },
+                  "web_search": {
+                    "const": false
+                  },
+                  "template": {
+                    "const": false
+                  },
+                  "tokenizer": {
+                    "const": false
+                  },
+                  "budget": {
+                    "const": false
+                  },
+                  "request_registered": {
+                    "const": false
+                  },
+                  "gpu_executed": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "input",
+                  "file_inputs",
+                  "container_headers",
+                  "audio_decoded",
+                  "media",
+                  "web_search",
+                  "template",
+                  "tokenizer",
+                  "budget",
+                  "request_registered",
+                  "gpu_executed"
+                ]
+              },
+              "execution_guaranteed": {
+                "const": false
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "protocol_source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "requested_model": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Requested alias when it differs from the served model."
+              }
+            },
+            "required": [
+              "object",
+              "profile",
+              "status",
+              "input",
+              "output",
+              "audio",
+              "checks",
+              "execution_guaranteed"
+            ],
+            "dependentRequired": {
+              "model": [
+                "protocol_source_sha256"
+              ],
+              "protocol_source_sha256": [
+                "model"
+              ],
+              "requested_model": [
+                "model",
+                "protocol_source_sha256"
+              ]
+            },
+            "description": "Conservative capacity before ASR. No prompt or token preview exists yet. Earlier releases omit both model and protocol identity."
           }
         },
-        "$ref": "#/components/schemas/serve-preflight-v1.schema.json/$defs/response"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/serve-preflight-v1.schema.json/$defs/response"
+          },
+          {
+            "$ref": "#/components/schemas/serve-preflight-v1.schema.json/$defs/audioPreparation"
+          }
+        ]
       },
       "serve-config-v1.schema.json": {
         "description": "Q4T private extension, not an OpenAI or vLLM endpoint compatibility claim.",

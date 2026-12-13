@@ -593,10 +593,23 @@ Q4T_TEST(chat_audio_preflight_never_claims_transcription_or_exact_context_fit) {
   ChatAudioInputs inputs;
   Q4T_CHECK(inputs.Prepare(request, Access()).ok());
   ChatPlanConfig config;
+  config.model = "q4t-text";
   config.native_asr_enabled = true;
   ChatAudioBudget budget;
   Q4T_CHECK(PlanChatAudioBudget(request, config, inputs, &budget).ok());
-  const auto value = ChatAudioPreflight(inputs, budget);
+  const auto value = ChatAudioPreflight(request, config, inputs, budget);
+  Q4T_CHECK(value.GetString("model") == config.model);
+  Q4T_CHECK(value.GetString("protocol_source_sha256").size() == 64);
+  Q4T_CHECK(!value.Find("requested_model"));
+  auto alias = request;
+  Set(&alias, "model", String("project-multimodal"));
+  config.model_aliases = {"project-multimodal"};
+  Q4T_CHECK(PlanChatAudioBudget(alias, config, inputs, &budget).ok());
+  const auto other = ChatAudioPreflight(alias, config, inputs, budget);
+  Q4T_CHECK(other.GetString("requested_model") == "project-multimodal" &&
+            other.GetString("model") == config.model &&
+            other.GetString("protocol_source_sha256") ==
+                value.GetString("protocol_source_sha256"));
   Q4T_CHECK(value.GetString("status") == "requires_audio_preparation");
   Q4T_CHECK(value.Find("input")->Find("tokens")->IsNull());
   Q4T_CHECK(value.Find("input")->GetString("mode") == "context_upper_bound");

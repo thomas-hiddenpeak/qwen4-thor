@@ -1,0 +1,16 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "jsonschema": "4.10.3",
+  "python_client": 69,
+  "node_by_sdk": {
+    "6.34.0": 81,
+    "7.47.0": 81
+  },
+  "previous_state_tests": {
+    "tests": 65,
+    "first_pass": 63,
+    "asset_rechecks_passed": 2
+  },
+  "ci_selection": 17
+}

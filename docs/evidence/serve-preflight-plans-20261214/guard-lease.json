@@ -1,0 +1,30 @@
+{
+  "status": "COMMAND_FAILED",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=30",
+    "440",
+    "python3",
+    "-B",
+    "docs/evidence/serve-preflight-plans-20261214/device.py",
+    "--installation",
+    "/home/rm01/models/dev/qwen4-thor/build",
+    "--binary",
+    "build/serve-preflight-plans-20261214/q4t",
+    "--output",
+    ".q4t-work/serve-preflight-plans-20261214/attempt-01/business"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 1,
+  "external_lease": false,
+  "finished": {
+    "utc": "2026-12-13T18:38:30.740952+00:00",
+    "monotonic": 5377193.257829065,
+    "pid": 678167
+  }
+}

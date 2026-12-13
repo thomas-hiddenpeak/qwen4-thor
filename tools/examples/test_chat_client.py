@@ -306,12 +306,43 @@ class ClientContracts(unittest.TestCase):
                 include_prompt=True, include_token_ids=True), 30)
         self.assertEqual(request, dict(model="m", prompt="q", stream=True))
 
+    def test_audio_preflight_exposes_bound_with_or_without_historical_identity(self):
+        raw = Path(__file__).resolve().parents[2] / "docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire"
+        old = json.loads(raw.read_bytes())
+        req = {"model": "speech-alias", "messages": [{"role": "user", "content": [{"type": "input_audio"}]}]}
+        current = dict(old, model="local", requested_model="speech-alias", protocol_source_sha256="a" * 64)
+        agent = client.ChatClient("http://localhost/v1")
+
+        def check(plan, request=req, pin=None):
+            with patch.object(agent, "_post", return_value=Response(json.dumps(plan).encode(), "application/json")) as post:
+                try:
+                    return agent.preflight(request, include_prompt=True, include_token_ids=True, protocol_sha256=pin)
+                finally:
+                    post.assert_called_once_with("/chat/preflight", dict(request=request, include_prompt=True,
+                                                                        include_token_ids=True), 30)
+
+        self.assertEqual(check(old), old)
+        self.assertEqual(check(current, pin="a" * 64), current)
+        for bad in [dict(old, input=dict(old["input"], tokens=0)), dict(old, execution_guaranteed=True),
+                    dict(old, token_ids=[]), dict(old, prompt_tokens=12288), dict(old, admission={}),
+                    dict(old, audio=dict(parts=2, transcribed=False)), dict(old, model="local"),
+                    dict(old, checks=dict(old["checks"], gpu_executed=0)), dict(old, checks={}),
+                    dict(old, output=dict(old["output"], reserved_tokens=True)), dict(old, requested_model="alias"),
+                    dict(current, requested_model="other"), dict(current, protocol_source_sha256="x" * 64)]:
+            with self.subTest(bad=bad), self.assertRaises(client.ProtocolError):
+                check(bad)
+        for plan, request, pin in [(old, req, "a" * 64), (current, req, "b" * 64), (old, {}, None)]:
+            with self.assertRaises(client.ProtocolError):
+                check(plan, request, pin)
+
     def test_preflight_rejects_false_assurances_and_malformed_projection(self):
         good = dict(object="q4t.chat.preflight", profile="q4t-preflight-v1",
             protocol_source_sha256="a" * 64, model="m", prompt_tokens=1,
             execution_guaranteed=False)
         agent = client.ChatClient("http://localhost/v1")
-        for fields in (dict(execution_guaranteed=True), dict(prompt_tokens=True),
+        for fields in (dict(moderation={"scores_executed": True}), dict(checks={"gpu_executed": 0}),
+            dict(admission={"slot_reserved": True}), dict(file_preparation={"snapshots_persisted": False,
+                "model_steps": 1}), dict(execution_guaranteed=True), dict(prompt_tokens=True),
             dict(prompt_tokens=0), dict(profile="other"), dict(token_ids=[1]),
             dict(prompt="unsolicited"), dict(protocol_source_sha256="x"),
             dict(model="other")):

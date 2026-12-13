@@ -1,0 +1,11 @@
+{
+  "status": "INCOMPLETE",
+  "starts": 1,
+  "candidate": "64d31a297ae0b26ab360af9ff614ab38f523030cc1c188719eafc1a8b777c5b5",
+  "revision": 780,
+  "protocol": "a5cc83e1c2b974ea6c853402da7b40de509f753ede2036af7f6ed248de76d08a",
+  "audio_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "model_exit": 0,
+  "posted": 3,
+  "registered_ledger_unchanged": true
+}
