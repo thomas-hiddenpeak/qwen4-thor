@@ -109979,6 +109979,11 @@
               "checks"
             ]
           },
+          "require_cuda_mps": {
+            "type": "boolean",
+            "const": true,
+            "description": "The process required and verified an active CUDA MPS connection at startup."
+          },
           "cuda_async_pool": {
             "type": "object",
             "additionalProperties": false,

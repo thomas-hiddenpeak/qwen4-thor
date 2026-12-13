@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+R08 的 Thor 实测已补齐 CUDA MPS 客户端限额和原生启动检查。客户端限额 512 MiB 时，四种 768 MiB 设备申请均返回 OOM，同一进程随后仍能申请 32 MiB；只靠 MPS 时，锁页主机内存和匿名内存仍可申请 768 MiB。主机与 MPS 各限 512 MiB 时，同一进程实际同时占用两块各 320 MiB 的独立内存。源码新增可选 `--require-cuda-mps`，可在加载前发现 CUDA 直接回退；实际进程树也能识别同一 MPS 中的外部客户端。9 项原生与 19 项受管合同通过，设备登记保持 rev774。整服务物理硬上限、受管 MPS 模型运行和接管仍待验。 [实机回执](evidence/serve-mps-resource-limit-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+
 主线源码已在 Thor 通过两项业务修复。原来的输出格式说明使 rev774 对普通运维交接和发行记录误拒答；调整措辞后，Assistants 和直接 Chat 完整回答了原题，缺少时刻表时仍明确拒答。同一线程拒答后再发起 Run 的请求也已从 400 修至 200，公开读回保留原消息 ID、状态与拒答类型。32 项定向 CPU 合同通过，5 次 GPU 短验累计 3 分 52 秒，13 份客户和恢复状态逐份核对。部署若需要这两项行为，可在下次适用的阶段发行取得预构建包。 [源码验收与原失败](evidence/serve-handover-writing-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)

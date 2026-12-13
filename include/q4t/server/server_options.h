@@ -122,6 +122,8 @@ struct ServerOptions {
   // 0 keeps the original stream allocator. Positive values bound the backing
   // of the private pool used by q4t's linked cudaMallocAsync calls.
   int cuda_async_pool_limit_mib = 0;
+  // Refuse startup if this process did not join a CUDA MPS server.
+  bool require_cuda_mps = false;
   // Before large allocations require MemAvailable >= estimated_total + this
   // headroom. 0 disables the check; ignored with no_budget. Not a hard limit.
   int startup_memory_headroom_mib = 2048;

@@ -338,6 +338,10 @@ Status ParseServerOptions(std::span<const std::string_view> args,
       parsed.no_budget = true;
       continue;
     }
+    if (key == "--require-cuda-mps") {
+      parsed.require_cuda_mps = true;
+      continue;
+    }
     if (key == "--moe-hot-protect") {
       parsed.moe_hot_protect = true;
       continue;

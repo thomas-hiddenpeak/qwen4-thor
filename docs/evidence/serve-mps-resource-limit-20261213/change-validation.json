@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "Thor MPS device caps, cgroup and ownership counterexamples, native required MPS startup and error, capacity validation and legacy compatibility. Zero model starts.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mps-resource-limit-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-mps-resource-limit-20261213/verify.py",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "acc61e6c638a3f7a32aab910314d7e78a3717d9a09683a6c2efb5eb24b1687bd",
+    "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-pressure-20261103/execution/business/model/configuration.json": "41f5945dd4728e24e2d41a80de6a083d5b964b460bc751fa065f699f9418e598",
+    "docs/serve-config-v1.schema.json": "faf8a8e1ffee96c0fe7a95f630d631067c2c13deea15c8051d236e5b8aabf4a0",
+    "docs/serve-input-semantics-v1.json": "dd921b93ebfd5fbe96b7074104e0852124f0429ae606989f3bcd6358ac015e9c",
+    "docs/serve-openapi-bundle-v1.json": "b132567369408fd2485484891ab0b0b2b9402cdbf3f0a28dfc883d91e9b870b3",
+    "include/q4t/server/server_options.h": "a212b3088a99c3564b00e0a9368933fc623e9f5b2716dd7c6b8e05ef56f6b371",
+    "src/main.cpp": "eba7a5685f4f5bed9c657ed44c854438fa78f5e9f7c1580ec925073859d2c8a2",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
+    "src/runtime/startup_reservation.cpp": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+    "src/server/chat_plan.cpp": "f3eaf805f2f0503fe769337d74ba0dc2941b639702f8426fb2b87ffa7429726e",
+    "src/server/chat_server.cpp": "22cd9b91090e151097cf8302b17a6868b05d11bef9301e21bb727deab1baaacd",
+    "src/server/server_options.cpp": "945bc13386562f61c3aa3d321332159e3cc91cdcecc7c3e89db431409a76fe1c",
+    "tests/server_cuda_quota_test.cpp": "43e1f825f54510bdd43adf2c90ef138ffd6fdf5d81c477fb1f11ad584e41fb63",
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_audit/inventory.json": "3610e0a3e39e6cdbeb3e9b5f9d3b8da3b39d6437b9628879a71568205fcafcbf",
+    "tools/serve_ops/contracts.py": "5e514a18829ad90e4503f22b0860614f3fefe30fe26e8c26aa6e602cce85ff71",
+    "tools/serve_ops/fixtures.py": "d6971fd53530cf3b52fe5190bc3870db715764e70b1b478f2ac935d0c393f095",
+    "tools/serve_protocol/build_contract.py": "3cb53c3f0e2a4c60c786278e5a3ca39c62c333f2ec2681194d6c92078591d8ae",
+    "tools/serve_recovery/controller.py": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+    "tools/serve_recovery/ownership.py": "1cb0182ca06ee3c1ebbaab5d598895990ece2a7720aec741ea84ffde68792254",
+    "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_responses/build_contract.py": "16154de1a67752e1527e568e0a757f567af933155c78c8f434af03ec73070beb",
+    "tools/serve_service/capacity.py": "01a49047bec9983770d09a476ae3865c5f2fc42358cd3d3b7a6886b72052570c",
+    "tools/serve_service/package.py": "76a61a993d5ce1d1027c1dd1264b2641d7c273ebb07626867a94505ece43212b",
+    "tools/serve_service/supervisor.py": "64855ba8dd3a5083f0e657396973213566f8dae88671b593ee57b4c115750ca9",
+    "tools/serve_service/test_async_pool_capacity.py": "df91072e8b87cbaf746b98be262add2574dbaa764b6e8c65ff0a7b88cc57aa44",
+    "tools/serve_service/test_capacity.py": "2e574e8f65295f7926d953404b51bfbfacaf139629af7f91fd0372a801504794",
+    "tools/serve_service/test_mps_capacity.py": "00d4b8671eb53b5e1448ffd70b298e52939f460ebca8481431d8b072ef0cd294",
+    "tools/serve_startup_memory/hard_charge.py": "252d067aa3cdc669ce436b771b8b1e75216c623fdc3eb27199f387cd13dab24e",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d",
+    "tools/serve_startup_memory/pool_accounting.py": "b2cf4268178a4a562d0aa547ab019675829425e98859d72dd58cd128a327ef3e"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mps-resource-limit-20261213/runs.tar.gz": "de2af599d9f7956ff2d3f4cce16f7e049b5b56d57b7f6591f11a6b4a411e2797",
+    "docs/evidence/serve-mps-resource-limit-20261213/lease.json": "36ea3bc3a824f77f334a2fbdf765ad75e13f0aff321cd4d4cdd76df4695c2cf2",
+    "docs/evidence/serve-mps-resource-limit-20261213/summary.json": "95606a1d180509a62f412f09f268486f88ec8701bf7658f355a456841543c2be",
+    "docs/evidence/serve-mps-resource-limit-20261213/verify.py": "a89ee72f350e43862c019385de42bc85595be7728e7cb885fc4a2629c288ac82"
+  }
+}

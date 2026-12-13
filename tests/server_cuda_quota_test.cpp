@@ -87,6 +87,25 @@ Q4T_TEST(cuda_quota_async_pool_option_and_verified_configuration) {
   return true;
 }
 
+Q4T_TEST(cuda_mps_startup_requirement_is_explicit_and_independent_of_budget) {
+  auto options = Defaults();
+  ChatPlanConfig config;
+  io::Json root;
+  Q4T_CHECK(!options.require_cuda_mps);
+  Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, config, false,
+                                                  false, 8), &root).ok());
+  Q4T_CHECK(!root.Has("require_cuda_mps"));
+  const std::string_view args[] = {"--require-cuda-mps", "--no-budget",
+                                   "--cuda-allocation-limit-mib", "0"};
+  Q4T_CHECK(ParseServerOptions(args, &options).ok());
+  Q4T_CHECK(options.require_cuda_mps && options.no_budget &&
+            options.cuda_allocation_limit_mib == 0);
+  Q4T_CHECK(io::ParseJson(EffectiveServeConfigJson(options, config, false,
+                                                  false, 8), &root).ok());
+  Q4T_CHECK(root.GetBool("require_cuda_mps"));
+  return true;
+}
+
 Q4T_TEST(cuda_quota_auto_uses_total_and_requires_valid_observation) {
   uint64_t bytes = 0;
   runtime::SystemMemory memory;

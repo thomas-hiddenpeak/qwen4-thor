@@ -18,10 +18,12 @@ def validate(value):
     if native:
         fields.add('allow_media')
     require(type(value) is dict and fields <= value.keys() <=
-            fields | {'cuda_async_pool_limit_mib'}, 'invalid managed capacity fields')
+            fields | {'cuda_async_pool_limit_mib', 'require_cuda_mps'}, 'invalid managed capacity fields')
     require(value['name'] in (NAME, NATIVE_NAME) and value['host'] == '127.0.0.1',
             'invalid managed capacity identity')
     require(type(value['mtp_enabled']) is bool, 'MTP switch must be boolean')
+    if 'require_cuda_mps' in value:
+        require(type(value['require_cuda_mps']) is bool, 'require_cuda_mps must be boolean')
     if native:
         require(type(value['allow_media']) is bool, 'media switch must be boolean')
         require(not value['allow_media'] or value['max_seq'] == 1,
@@ -50,7 +52,7 @@ def normalize(value):
     native = type(value) is dict and value.get('version') == 2
     require(type(value) is dict and value.get('version') in (1, 2) and
         type(value.get('version')) is int and
-        value.keys() <= {'version', 'mtp_enabled', 'cuda_async_pool_limit_mib', *BOUNDS} |
+        value.keys() <= {'version', 'mtp_enabled', 'cuda_async_pool_limit_mib', 'require_cuda_mps', *BOUNDS} |
             ({'allow_media'} if native else set()),
         'invalid capacity configuration')
     defaults = dict(PROFILE, name=NAME, mtp_enabled=True,
@@ -81,5 +83,7 @@ def observation(profile, observed):
         expected['media_enabled'] = profile['allow_media']
     if 'cuda_async_pool_limit_mib' in profile or 'cuda_async_pool_limit_mib' in observed:
         expected['cuda_async_pool_limit_mib'] = profile.get('cuda_async_pool_limit_mib', 0)
+    require(observed.get('require_cuda_mps', False) is profile.get('require_cuda_mps', False),
+            'effective CUDA MPS startup requirement differs')
     require(all(k in observed and same_json(observed[k], v)
                 for k, v in expected.items()), 'effective capacity differs')
