@@ -1,0 +1,19 @@
+{
+  "candidate_path": "build/program-python/native/q4t",
+  "candidate_engine": "80519c27ba97905d3a00bd1da9a7c983c927f1d05f05160e48d54025db8c8c19",
+  "registered_manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+  "registered_engine": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+  "registered_protocol": "8eda313b7b38e5857a18df1460406b69d28985c34d0b05d06c144d8baa07e75a",
+  "candidate_protocol": "5f2ccb5b126499500d3a029beb92d07590de94628c2d3ae18c2845257dbe07c8",
+  "protocol_sources": 1151,
+  "manifest_sha256": "1cdad3bd44890dd008cd149bddd7eb2330c69dd894dc338f659066b6e9a9e4d2",
+  "delta": {
+    "src/server/http_response.cpp": {
+      "before": "1b58fb72ae9021fb93fd419cb51611d30b98ea9fc3f0e7a92ba5af3e7d561cdf",
+      "after": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f"
+    }
+  },
+  "model_client_sha256": "02aeb310700f2c818c660346db1470b12c2aaff66415f276dbbcebffc15ff41a",
+  "device_driver_sha256": "caeba0e9a393eadb126d337359a2ec179c8faedec9bee79e82f9779317cc13bb",
+  "original_device_driver_sha256": "2f07c77e75d84ce68f4da3350d74de15da7822e1960fa657f2e73713439e4a25"
+}

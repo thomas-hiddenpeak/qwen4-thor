@@ -217,6 +217,49 @@ Q4T_TEST(http_session_sse_chunks_serialize_heartbeat_and_terminal) {
   return true;
 }
 
+Q4T_TEST(http_session_empty_writes_preserve_idle_heartbeats) {
+  Pair pair;
+  HttpResponseContext context(pair.fd[0]);
+  context.SetKeepAlive(true);
+  Q4T_CHECK(BeginStreamingResponse(pair.fd[0], context.State()));
+  auto control = std::make_shared<RequestControl>(
+      "stream", "", std::chrono::steady_clock::now() + 2s);
+  context.StartHeartbeats(control, 40ms);
+  std::string wire;
+  const auto end = std::chrono::steady_clock::now() + 500ms;
+  while (std::chrono::steady_clock::now() < end &&
+         !wire.contains(": keep-alive\r\n\r\n")) {
+    Q4T_CHECK(WriteAll(pair.fd[0], ""));
+    wire += pair.Take();
+    std::this_thread::sleep_for(2ms);
+  }
+  context.StopHeartbeats();
+  *context.State() = ResponseState::kTerminal;
+  Q4T_CHECK(WriteAll(pair.fd[0], "data: [DONE]\r\n\r\n"));
+  Q4T_CHECK(context.FinishResponse());
+  std::string decoded;
+  Q4T_CHECK(Decode(wire + pair.Take(), &decoded));
+  Q4T_CHECK(decoded.starts_with(": keep-alive\r\n\r\n"));
+  Q4T_CHECK(decoded.ends_with("data: [DONE]\r\n\r\n"));
+  return true;
+}
+
+Q4T_TEST(http_session_empty_terminal_write_cannot_finish) {
+  Pair pair;
+  HttpResponseContext context(pair.fd[0]);
+  context.SetKeepAlive(true);
+  Q4T_CHECK(BeginStreamingResponse(pair.fd[0], context.State()));
+  *context.State() = ResponseState::kTerminal;
+  Q4T_CHECK(WriteAll(pair.fd[0], ""));
+  Q4T_CHECK(!context.FinishResponse());
+  Q4T_CHECK(WriteAll(pair.fd[0], "data: [DONE]\r\n\r\n"));
+  Q4T_CHECK(context.FinishResponse());
+  std::string decoded;
+  Q4T_CHECK(Decode(pair.Take(), &decoded));
+  Q4T_CHECK(decoded == "data: [DONE]\r\n\r\n");
+  return true;
+}
+
 Q4T_TEST(http_session_partial_or_failed_stream_cannot_finish) {
   for (bool fail_write : {false, true}) {
     Pair pair;

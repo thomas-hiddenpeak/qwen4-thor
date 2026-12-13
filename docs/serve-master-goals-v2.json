@@ -2831,7 +2831,8 @@
         "evidence/serve-shell-provider-retry-20261213/README.md",
         "evidence/serve-handover-writing-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-program-video-artifact-20261213/README.md"
+        "evidence/serve-program-video-artifact-20261213/README.md",
+        "evidence/serve-response-idle-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4976,6 +4977,12 @@
           "idle_timeout_seconds": 120,
           "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
         }
+      },
+      "long_tool_stream_20261213": {
+        "qualified": "evidence/serve-response-idle-20261213/change-validation.json",
+        "state": "source_and_single_thor_case_verified",
+        "installed_revision": 776,
+        "prebuilt": "next_applicable_integrated_release"
       }
     },
     {
@@ -11270,7 +11277,8 @@
         "evidence/serve-shell-provider-retry-20261213/README.md",
         "evidence/serve-assistant-client-readers-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-program-video-artifact-20261213/README.md"
+        "evidence/serve-program-video-artifact-20261213/README.md",
+        "evidence/serve-response-idle-20261213/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -13978,6 +13986,12 @@
           "idle_timeout_seconds": 120,
           "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
         }
+      },
+      "long_tool_stream_20261213": {
+        "qualified": "evidence/serve-response-idle-20261213/change-validation.json",
+        "state": "source_and_single_thor_case_verified",
+        "installed_revision": 776,
+        "prebuilt": "next_applicable_integrated_release"
       }
     },
     {
@@ -16983,7 +16997,8 @@
         "evidence/serve-shell-provider-retry-20261213/README.md",
         "evidence/serve-handover-writing-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-program-video-artifact-20261213/README.md"
+        "evidence/serve-program-video-artifact-20261213/README.md",
+        "evidence/serve-response-idle-20261213/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -18956,6 +18971,12 @@
           "idle_timeout_seconds": 120,
           "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
         }
+      },
+      "long_tool_stream_20261213": {
+        "qualified": "evidence/serve-response-idle-20261213/change-validation.json",
+        "state": "source_and_single_thor_case_verified",
+        "installed_revision": 776,
+        "prebuilt": "next_applicable_integrated_release"
       }
     },
     {
@@ -19112,7 +19133,8 @@
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-assistant-client-readers-20261213/package-inputs.json",
         "evidence/serve-handover-writing-20261213/README.md",
-        "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-response-idle-20261213/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -21807,6 +21829,12 @@
         "binary_sha256": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+      },
+      "long_tool_stream_20261213": {
+        "qualified": "evidence/serve-response-idle-20261213/change-validation.json",
+        "state": "source_and_single_thor_case_verified",
+        "installed_revision": 776,
+        "prebuilt": "next_applicable_integrated_release"
       }
     },
     {
@@ -30153,7 +30181,13 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [],
+    "conditional_deployment_blockers": [
+      {
+        "condition": "A prebuilt deployment needs a long foreground tool stream over a short read timeout.",
+        "source_qualified": "evidence/serve-response-idle-20261213/change-validation.json",
+        "remaining": "Include this source fix at the next integrated release; the installed rev776 showed no keepalives in the recorded 139-second flow."
+      }
+    ],
     "programmatic_code_interpreter": {
       "state": "registered_and_qualified_on_both_roles",
       "scope": "Automatic and named Python containers called by a sealed Responses program",
@@ -30448,15 +30482,16 @@
       "registered_revision": 776,
       "tracks": [
         {
-          "task": "Bound the public SSE idle gap during one long programmatic tool call",
-          "level": "1 for heartbeat contract and 2 for the captured long tool request",
+          "task": "Deliver the validated streaming heartbeat and empty-terminal fix to clients needing a prebuilt package",
+          "state": "next_applicable_integrated_release",
+          "level": 3,
           "depends_on": [
-            "existing MP4 request, native TLS and client read timeout",
-            "the same streaming path and an isolated device lease for the case"
+            "a prebuilt deployment requiring this fix or a scheduled integrated group",
+            "qualified role identities, affected business and protected phase CI before stopped publication"
           ],
-          "estimate": "Half to one engineering day for the measured case.",
-          "blocks": "Long tool requests over clients or proxies that expire a silent stream before the tool returns.",
-          "original_failure": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+          "estimate": "2–4 hours after an integrated candidate is frozen.",
+          "scope": "Only the prebuilt long tool flow with short client/proxy idle limits.",
+          "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json"
         },
         {
           "task": "Private supplier project-record read",
@@ -30905,6 +30940,27 @@
         "idle_timeout_seconds": 120,
         "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
       }
+    },
+    "program_long_stream_liveness_20261213": {
+      "task": "Bound the public SSE idle gap during one long programmatic tool call",
+      "level": "1 for heartbeat contract and 2 for the captured long tool request",
+      "depends_on": [
+        "existing MP4 request, native TLS and client read timeout",
+        "the same streaming path and an isolated device lease for the case"
+      ],
+      "estimate": "Half to one engineering day for the measured case.",
+      "blocks": "Long tool requests over clients or proxies that expire a silent stream before the tool returns.",
+      "original_failure": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz",
+      "state": "source_and_thor_case_verified",
+      "registered_revision": 776,
+      "fixed_in_registered_binary": false,
+      "engine": "80519c27ba97905d3a00bd1da9a7c983c927f1d05f05160e48d54025db8c8c19",
+      "result": "evidence/serve-response-idle-20261213/change-validation.json",
+      "client_timeout_seconds": 120,
+      "completion_seconds": 139,
+      "heartbeat_comments": 27,
+      "durable_events": 41,
+      "starts": 1
     }
   }
 }
