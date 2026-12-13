@@ -107,21 +107,6 @@ Status ValidateCall(const io::Json& call, bool identified, size_t message,
   return Status();
 }
 
-bool TextResult(const io::Json& message) {
-  const auto* content = message.Find("content");
-  if (!content || content->IsNull() || content->IsString()) return true;
-  if (!content->IsArray()) return false;
-  for (const auto& part : content->array) {
-    const auto* text = part.Find("text");
-    const auto type = part.GetString("type");
-    if (!part.IsObject() || !text || !text->IsString() ||
-        part.Has("image_url") || part.Has("video_frames") ||
-        (!type.empty() && type != "text"))
-      return false;
-  }
-  return true;
-}
-
 // Async history is chronological: a result can arrive after unrelated turns.
 // IDs, rather than result position, associate it with its original call. Only
 // explicitly bound async IDs may remain pending at a message boundary.
@@ -291,17 +276,6 @@ Status PlanToolResultOrder(const io::Json& messages,
       return Invalid(error_param,
                      CallPath(i, missing - results.begin()) + ".id",
                      "all tool results are required before continuing");
-    bool reordered = false;
-    for (size_t k = 0; k < results.size(); ++k)
-      reordered = reordered || results[k] != i + 1 + k;
-    if (reordered) {
-      // RenderContent gathers vision features in original message order.
-      // Moving media markers independently would misassociate those features.
-      for (size_t j = i + 1; j < end; ++j)
-        if (!TextResult(ms[j]))
-          return Invalid(error_param, MessagePath(j) + ".content",
-                         "media tool results must follow call order");
-    }
     if (render_order)
       for (size_t k = 0; k < results.size(); ++k) order[i + 1 + k] = results[k];
     i = end;

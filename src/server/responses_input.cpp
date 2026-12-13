@@ -1000,8 +1000,19 @@ Status NormalizeResponsesInput(const io::Json& request,
       return Invalid(error, path + ".caller",
                      "Program child requires its caller");
     } else if (type == "message") {
-      const bool defer_user = user_message && needs_result();
-      if (!defer_user) {
+      const bool pending = needs_result();
+      const bool defer_user = user_message && pending;
+      const auto* parts = item.GetArray("content");
+      const bool batch_text =
+          pending && results.size() == automatic_returns && !item.Has("agent") &&
+          item.GetString("type") == "message" &&
+          item.GetString("role") == "assistant" &&
+          item.GetString("status") == "completed" && parts &&
+          !parts->array.empty() &&
+          std::ranges::all_of(parts->array, [](const Json& part) {
+            return part.GetString("type") == "output_text";
+          });
+      if (!defer_user && !batch_text) {
         status = flush();
         if (!status) return status;
       }
@@ -1043,6 +1054,14 @@ Status NormalizeResponsesInput(const io::Json& request,
             Object(
                 {{"type", String("text")},
                  {"text", String("[Response phase: " + phase->str + "]\n")}}));
+      }
+      if (batch_text) {
+        // Responses can emit assistant text between parallel calls, including
+        // the native tool separator. Chat represents that turn with one
+        // assistant content and its tool_calls. Keep the public items intact.
+        auto& text = Field(assistant, "content").str;
+        for (const auto& part : content.array) text += part.GetString("text");
+        continue;
       }
       auto message =
           Object({{"role", String(role)}, {"content", std::move(content)}});
