@@ -51,23 +51,33 @@ type ProgramItem =
   | { type: 'program_output'; id: string; call_id: string; result: string;
       status: 'completed' | 'incomplete' };
 
+type Caller = { type: 'direct' } | { type: 'program'; caller_id: string };
+type AttributedItem = 'function_call' | 'custom_tool_call' | 'shell_call' |
+  'shell_call_output' | 'apply_patch_call' | 'apply_patch_call_output';
+
 type OutputWithProgram<I extends Tagged> =
-  I | Exclude<ProgramItem, { type: I['type'] }>;
+  | (I extends { type: AttributedItem } ? I & { caller?: Caller | null } : I)
+  | Exclude<ProgramItem, { type: I['type'] }>;
+
+type CallableTool = 'function' | 'custom' | 'shell' | 'apply_patch' | 'code_interpreter' | 'mcp';
+type CallerModes = { allowed_callers?: ('direct' | 'programmatic')[] | null };
+type ProgramDefinition<T extends Tagged> =
+  T extends { type: 'function' } ? T & CallerModes & { output_schema?: Record<string, unknown> | null } :
+  T extends { type: CallableTool } ? T & CallerModes : T;
 
 type ToolWithProgram<T extends Tagged> =
-  | (T extends { type: 'code_interpreter' }
-      ? 'allowed_callers' extends keyof T ? T : T & {
-          allowed_callers?: ('direct' | 'programmatic')[] | null;
-        }
-      : T)
+  | (T extends { type: 'namespace'; tools: (infer Child extends Tagged)[] }
+      ? Omit<T, 'tools'> & { tools: ProgramDefinition<Child>[] }
+      : ProgramDefinition<T>)
   | Exclude<{ type: 'programmatic_tool_calling' }, { type: T['type'] }>;
 
 type ProgramResourceFields = { output: Tagged[]; tools: Tagged[] };
 
-/** Read a program and its Code Interpreter child using the installed SDK's types. */
+/** Read native programs, namespaced tool declarations and attributed child calls. */
 export type ProgramResponse<R extends ProgramResourceFields> = {
   [K in keyof R]: K extends 'output' ? OutputWithProgram<R['output'][number]>[]
-    : K extends 'tools' ? ToolWithProgram<R['tools'][number]>[] : R[K];
+    : K extends 'tools' ? ToolWithProgram<R['tools'][number]>[]
+    : K extends 'tool_choice' ? R[K] | { type: 'programmatic_tool_calling' } : R[K];
 };
 
 /** Output item events and embedded Response objects carry the same program types. */

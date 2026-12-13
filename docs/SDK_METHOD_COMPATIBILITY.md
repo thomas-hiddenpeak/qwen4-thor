@@ -1,5 +1,11 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 程序化工具的命名空间与调用方
+
+Python 2.8.1、2.33.0 使用源码 `tools/serve_responses/program_client.py` 的 `ProgramResponse` 和 `ProgramStreamEvent`。在 `responses.with_raw_response` 的结果上调用 `parse(to=ProgramResponse)`，同步流传 `Stream[ProgramStreamEvent]`，异步流传 `AsyncStream[ProgramStreamEvent]`。同时读取压缩或 shell 进度事件的应用把 `compact_client.py` 放在同一目录。3.42.1 和 3.55.1 直接使用 SDK 自带的程序类型。Node 6.34.0、7.47.0 的 TypeScript 客户端可用配套的 `ProgramResponse<Response>` 和 `ProgramStreamEvent<ResponseStreamEvent>`。 [六版合同](evidence/serve-program-tool-contract-20261213/README.md)
+
+读到 `namespace` 后，从子工具的 `allowed_callers` 读允许的调用方，从函数的 `output_schema` 读结果约束。工具调用的 `caller.type` 为 `program` 时，`caller.caller_id` 对应父程序的 `call_id`。两种资料查询的结果都附有原文行号。只使用 rev776 随包文件的旧 SDK 应用仍受原声明限制，可先使用这三份主线客户端源码。 [真实回包与修复前后对照](evidence/serve-program-tool-contract-20261213/matrix.json)
+
 ## 自动容器和 Evals 采样凭据
 
 Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。原生服务保留可见的域名和文件 ID，SDK 的工具声明、流终态、同 ID 读取和 Evals 运行资源均去除私有授权。Thor 真实采样通过了 1 次项目回执评分。Python 3.55.1 的标准客户端读取三个真实正文；严格 Evals 读取沿用项目可空类型。使用设备发行的客户需要取得包含这项修复的双包。 [运行与 SDK 记录](evidence/serve-container-tool-credentials-20261212/README.md)

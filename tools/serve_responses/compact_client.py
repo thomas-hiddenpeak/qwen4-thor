@@ -208,7 +208,10 @@ else:
     ResponseFunctionCallArgumentsDoneEvent = _arguments_done
 
 
-if not hasattr(responses, "NamespaceTool"):
+# Only a standalone legacy reader needs its own namespace model. A co-located
+# program reader already supplies typed namespace children and caller modes.
+_standalone_namespace = _program is responses.Response and not hasattr(responses, "NamespaceTool")
+if _standalone_namespace:
     class _NamespaceFunction(responses.FunctionTool):
         parameters: object | None = None
 
@@ -238,7 +241,7 @@ for _event in _members:
             if _program is not responses.Response:
                 _overrides["tools"] = (_program.model_fields["tools"].annotation, ...)
                 _overrides["tool_choice"] = (_program.model_fields["tool_choice"].annotation, ...)
-            if not hasattr(responses, "NamespaceTool"):
+            if _standalone_namespace:
                 _tool = get_args(_program.model_fields["tools"].annotation)[0]
                 _retained_tool = Annotated[RetainedNamespaceTool | _tool, Field(discriminator="type")]
                 _overrides["tools"] = (list[_retained_tool], ...)

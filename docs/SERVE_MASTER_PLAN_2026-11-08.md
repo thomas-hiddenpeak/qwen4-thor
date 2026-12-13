@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A11、A12 和 Q01 的程序化工具读取已通过 L1。四个 Python 版本和两个 Node 版本使用原始 JSON 与 SSE 读出同一资料引用及父调用身份。Q02 将三份客户端文件与长工具流心跳纳入同一次后续综合发行。 [逐版核对](evidence/serve-program-tool-contract-20261213/README.md)
+
 长工具调用期间的 SSE 心跳和 HTTP 终态已修复。rev776 的 120 秒客户端曾断连，同一客户端在 Thor 候选上用 139 秒完成，收到 27 个心跳，按原 ID 读回的 41 个业务事件与实时流一致。两次下载及越租户拒绝均通过。设备继续使用 rev776，预构建修复随下次综合发行交付。 [A07/A12 与 Q01 验收](evidence/serve-response-idle-20261213/README.md)
 
 rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)

@@ -1,0 +1,213 @@
+{
+  "originals": {
+    "function": {
+      "id": "resp_37076890b9155415cd1f905bb36988fe",
+      "events": 0,
+      "wire_sha256": "974649d756071773ab9b745fa1f5b77ebaf5ba792dbf6716ffe4869e94ed1218"
+    },
+    "custom": {
+      "id": "resp_bd8cf99c4088951fab6719b2a44fc904",
+      "events": 8,
+      "wire_sha256": "02426cf7545ea8aaaa2b973aaf6995a0fc598f99d9a1b17e11f959036cac4ca0"
+    },
+    "function-answer": {
+      "id": "resp_38091c864338f35762ce21c830ba8a44",
+      "events": 0,
+      "wire_sha256": "dbd2a796d80537b448c55903ccf9deaf66db4877bc42ad9dd591bc2f4f444b83"
+    },
+    "custom-answer": {
+      "id": "resp_f781e2ff29732fd1d8500df7165f0b33",
+      "events": 49,
+      "wire_sha256": "69b9046a9b0f57a809ce1ea80ebb9090d075e2931e6bd1fef99b4eb31443ad80"
+    },
+    "custom-get": {
+      "id": "resp_f781e2ff29732fd1d8500df7165f0b33",
+      "events": 0,
+      "wire_sha256": "eb534e26f7762139d564265e8308443ea723b546796d3a1d567e7dcb1a22570e"
+    },
+    "shell-get": {
+      "id": "resp_4dac5913b0f553239d67f5c737d1ca88",
+      "events": 0,
+      "wire_sha256": "a64e1e29b52b2283916c6a77f85751c476de246940aabb4f7a2f8aa61064db25"
+    }
+  },
+  "source": {
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec"
+  },
+  "registered": {
+    "tools/serve_responses/program_client.py": "2df61d431acf23747b635d146bd0841e6b12f9090271a290aae7eadf9d007898",
+    "tools/serve_responses/compact_client.py": "699a54398d2d7af8a8b739fb214cd35afef9f69a6220527e0519a8e23c4cf5e4",
+    "tools/serve_responses/stream_client.d.mts": "c1ff0733cb3846c910bddebc05c19b7960df7e1a8072aebda0a16a1592385005"
+  },
+  "compiler": "Version 5.9.3",
+  "compiler_sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419",
+  "python": {
+    "2.8.1": {
+      "transport": {
+        "version": "2.8.1",
+        "native_types": false,
+        "sync": 6,
+        "asynchronous": 6,
+        "events_per_transport": 57,
+        "patch_items": 2
+      },
+      "contrast": {
+        "version": "2.8.1",
+        "before": {
+          "function": [
+            "union_tag_invalid",
+            [
+              "tools",
+              1
+            ]
+          ],
+          "custom": [
+            "union_tag_invalid",
+            [
+              "tools",
+              1
+            ]
+          ],
+          "invalid_nested_mode": "union_tag_invalid",
+          "typed_patch_caller": false
+        },
+        "after": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        }
+      },
+      "units": 15
+    },
+    "2.33.0": {
+      "transport": {
+        "version": "2.33.0",
+        "native_types": false,
+        "sync": 6,
+        "asynchronous": 6,
+        "events_per_transport": 57,
+        "patch_items": 2
+      },
+      "contrast": {
+        "version": "2.33.0",
+        "before": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "accepted",
+          "typed_patch_caller": false
+        },
+        "after": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        }
+      },
+      "units": 15
+    },
+    "3.42.1": {
+      "transport": {
+        "version": "3.42.1",
+        "native_types": true,
+        "sync": 6,
+        "asynchronous": 6,
+        "events_per_transport": 57,
+        "patch_items": 2
+      },
+      "contrast": {
+        "version": "3.42.1",
+        "before": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        },
+        "after": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        }
+      },
+      "units": 15
+    },
+    "3.55.1": {
+      "transport": {
+        "version": "3.55.1",
+        "native_types": true,
+        "sync": 6,
+        "asynchronous": 6,
+        "events_per_transport": 57,
+        "patch_items": 2
+      },
+      "contrast": {
+        "version": "3.55.1",
+        "before": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        },
+        "after": {
+          "function": "read",
+          "custom": "read",
+          "invalid_nested_mode": "literal_error",
+          "typed_patch_caller": true
+        }
+      },
+      "units": 15
+    }
+  },
+  "node": {
+    "6.34.0": {
+      "transport": {
+        "version": "6.34.0",
+        "requests": 6,
+        "events": 57,
+        "patch_items": 2
+      },
+      "before_errors": [
+        [
+          "TS2339",
+          "Property 'allowed_callers' does not exist on type 'Callable'."
+        ],
+        [
+          "TS2339",
+          "Property 'caller' does not exist on type 'ResponseFunctionToolCall | ResponseFunctionShellToolCall | ResponseFunctionShellToolCallOutput | ResponseApplyPatchToolCall | ResponseApplyPatchToolCallOutput | ResponseCustomToolCall'."
+        ],
+        [
+          "TS2339",
+          "Property 'caller' does not exist on type 'ResponseFunctionToolCall | ResponseFunctionShellToolCall | ResponseFunctionShellToolCallOutput | ResponseApplyPatchToolCall | ResponseApplyPatchToolCallOutput | ResponseCustomToolCall'."
+        ],
+        [
+          "TS2339",
+          "Property 'allowed_callers' does not exist on type 'CustomTool | Function'."
+        ],
+        [
+          "TS2339",
+          "Property 'output_schema' does not exist on type 'Function'."
+        ],
+        [
+          "TS2367",
+          "This comparison appears to be unintentional because the types '\"function\" | \"file_search\" | \"computer\" | \"computer_use_preview\" | \"mcp\" | \"code_interpreter\" | \"image_generation\" | \"shell\" | \"custom\" | \"web_search_preview\" | \"web_search_preview_2025_03_11\" | \"apply_patch\" | \"allowed_tools\" | \"computer_use\"' and '\"programmatic_tool_calling\"' have no overlap."
+        ]
+      ],
+      "controls": 4,
+      "sdk_types": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187"
+    },
+    "7.47.0": {
+      "transport": {
+        "version": "7.47.0",
+        "requests": 6,
+        "events": 57,
+        "patch_items": 2
+      },
+      "before_errors": [],
+      "controls": 4,
+      "sdk_types": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b"
+    }
+  }
+}
