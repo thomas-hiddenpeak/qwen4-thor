@@ -1,0 +1,22 @@
+{
+  "level": 2,
+  "scope": "Two independent CUDA backing allocations, alias and independent exports under private MPS; cross-check four recorded context headroom observations.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mps-backing-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-mps-backing-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-mps-aggregate-20261213/runs.tar.gz": "6571e8a1e19cb982142daadff616a5365b6ef84dae44a0eb86e6f317db79bef1",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+    "tools/serve_service/owned_mps.py": "6351aac4a3793ff78e7c5094f2f4a9176c10d7c78fa0a5b32e8d09d18de63065"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mps-backing-20261213/lease.json": "1a87d3d486e734bf75a67ca58063261537b90d6a4777efb97cf6b6a9ad04d72e",
+    "docs/evidence/serve-mps-backing-20261213/runs.tar.gz": "c7eec0110f421dfcbe82ba7f0ba28613dbdec226bf19753a384bca50a249a49a",
+    "docs/evidence/serve-mps-backing-20261213/device.json": "d138700fea77f6b727cfbc4c0769a0b35b1bc776bd9951010ebf2d3011fbeb9c",
+    "docs/evidence/serve-mps-backing-20261213/verify.py": "22de88011fca45904300f7b3c57fb02961cb8d43a51d78a7697235eebbc4d60f"
+  }
+}

@@ -15687,7 +15687,8 @@
         "evidence/serve-resource-pool-quota-20261202/memory-max.json",
         "evidence/serve-mps-resource-limit-20261213/README.md",
         "evidence/serve-owned-mps-20261213/README.md",
-        "evidence/serve-mps-aggregate-20261213/README.md"
+        "evidence/serve-mps-aggregate-20261213/README.md",
+        "evidence/serve-mps-backing-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16097,6 +16098,15 @@
         ],
         "whole_service_hard_cap": false,
         "issued": false
+      },
+      "cuda_backing_identity_20261213": {
+        "evidence": "evidence/serve-mps-backing-20261213/device.json",
+        "distinct_allocations": 2,
+        "bytes_each": 16777216,
+        "distinct_storage_shared_device_inode": true,
+        "dma_buf_export_supported_in_tested_mps": false,
+        "model_starts": 0,
+        "physical_limit_proved": false
       }
     },
     {
@@ -30248,13 +30258,13 @@
           "task": "R08 aggregate physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "driver-private overhead and enforceability",
-            "unique backing and ownership for shared/imported storage",
-            "combination under memory pressure"
+            "enforceable coverage for every independent allocation and driver-private overhead",
+            "a validated upper bound on admitted clients and pressure recovery"
           ],
           "estimate": "Half an engineering day for the next scoped attribution pass. Aggregate qualification depends on enforceable coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
-          "source_qualified": "evidence/serve-mps-aggregate-20261213/change-validation.json"
+          "source_qualified": "evidence/serve-mps-aggregate-20261213/change-validation.json",
+          "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing."
         },
         {
           "task": "R09 host ownership recovery",
