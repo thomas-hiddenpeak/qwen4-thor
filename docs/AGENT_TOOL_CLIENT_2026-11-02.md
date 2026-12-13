@@ -71,11 +71,17 @@ Python 3.11或更新版本。面向本项目的单choice、greedy、解析messag
 | `ChatClient(base_url).complete(body)` | 一次HTTP POST，支持origin或`/v1`地址；返回统一Completion；不自动重试或跟随重定向 |
 | `read_sse` / `read_json` | 可独立消费响应；保留content、reasoning_content、JSON字符串arguments及usage |
 | `prepare_tool_calls(completion, validators)` | 按名称白名单解码和校验整个调用批次；返回执行计划，不执行工具 |
-| `append_tool_results(history, completion, results)` | 要求每个call id恰有一个字符串结果，按调用顺序追加assistant和tool消息 |
+| `append_tool_results(history, completion, results)` | 按调用 ID 回填字符串或一组有序的 `type=text` 段。旧式函数按名称回填字符串或显式 `None`。每个调用恰好一个结果 |
+| `append_tool_errors(history, completion, errors)` | 把应用提供的逐调用反馈写入历史，保留助手原始参数字符串与关联 ID |
 | `append_final(history, completion)` | 仅stop且没有工具调用时追加最终回答；length保留在响应里但不自动提交 |
 | `ChatClient.cancel(body)` | 显式使用原请求凭据发送取消；202仅表示接受取消请求 |
 
-工具定义仍由应用提供。输出JSON解析拒绝重复键、NaN/Infinity、数组型
+源码客户端支持向模型反馈错误参数。Python 可对 `complete`、`read_json` 或
+`read_sse` 显式传 `preserve_tool_arguments=True`，多选结果选取该错误分支时也传给
+`select`。Node 对 `chat`、`parseJsonWire` 或 `parseSseWire` 使用
+`{preserveToolArguments: true}`，随后调用 `appendToolErrors`。两种语言都要求已完整结束的工具回合和逐项对应的结果。业务执行仍须经 `prepare_tool_calls` 或 `prepareToolCalls` 校验整批。磁盘恢复读取器会核对已完成的分段文本和旧式空结果，只有启动回执的调用仍需人工核实。[客户端和原始业务回放](evidence/serve-chat-tool-history-20261214/README.md)
+
+工具定义仍由应用提供。默认输出JSON解析拒绝重复键、NaN/Infinity、数组型
 arguments及无效UTF-8；JSON大整数使用Python整数，arguments原文不重写。
 工具参数的业务校验由注册的纯validator负责：成功返回None，失败抛
 异常，布尔返回值不当作通过。不把服务器的类型转换当作
@@ -83,8 +89,8 @@ arguments及无效UTF-8；JSON大整数使用Python整数，arguments原文不�
 
 SSE支持CRLF/LF、注释、多个data行，以及按index交错到来的函数名称/
 arguments片段。工具id须在首个片段给出，后续不能改变；同一响应id、
-model和choice index必须一致。Q4T要求独立usage尾帧；任何错误、重复
-终态、缺失DONE、DONE之后的数据或EOF前断开均失败。不提供提前执行
+model和choice index必须一致。请求 `stream_options.include_usage=true` 时要求独立 usage 尾帧；任何错误、重复
+终态、缺失DONE、DONE之后的数据或EOF前断开均失败。重开磁盘日志时按当时保存的请求判断用量是否必需。不提供提前执行
 工具的增量回调；`sink`只用于保存原始响应字节。
 
 响应默认最多32MiB，单个SSE事件8MiB，最多128次工具调用；超过即失败。

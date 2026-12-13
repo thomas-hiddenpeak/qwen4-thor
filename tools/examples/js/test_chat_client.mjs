@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
 import { ChatClient, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
-  prepareToolCalls, appendToolResults, appendFinal, makeRequest, validateCapabilities,
+  prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
 const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
@@ -68,7 +68,7 @@ test('SDK normalization of an omitted finish reason is limited to the audio expi
   assert.ok(!Object.hasOwn(parseSseWire(wire).events[2].choices[0], 'finish_reason'));
   delete frames[0].choices[0].finish_reason;
   await assert.rejects(client(encode(frames), { stream: true }).api.chat(request(true)),
-    /SDK\/wire interpretation differs/);
+    /missing finish_reason/);
 });
 
 test('Chat audio rejects changed metadata, damaged data and incomplete streams', () => {
@@ -414,6 +414,61 @@ for (const [name, mutate] of Object.entries(corruptions)) {
     assert.equal(run.requests.length, 1);
   });
 }
+
+test('tool result text parts and legacy null use the original call association', () => {
+  const msg = toolMessage(), modern = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))).result;
+  const marker = { mode: 'explicit', ttl: '12h' };
+  const parts = [{ type: 'text', text: '' }, { type: 'text', text: '资料\n', prompt_cache_breakpoint: marker }];
+  const history = appendToolResults([], modern, { b: parts, a: 'first' });
+  assert.deepEqual(history.slice(1), [{ role: 'tool', tool_call_id: 'a', content: 'first' },
+    { role: 'tool', tool_call_id: 'b', content: parts }]);
+  marker.ttl = '30m';
+  assert.equal(history[2].content[1].prompt_cache_breakpoint.ttl, '12h');
+  for (const bad of [null, [], Array(1), {}, [null], [{ text: 'no type' }], [{ type: 'image_url' }],
+    [{ type: 'text', text: '\ud800' }], [{ type: 'text', text: 1 }], [{ type: 'text', text: '', x: 0 }],
+    [{ type: 'text', text: '', prompt_cache_breakpoint: null }]])
+    assert.throws(() => appendToolResults([], modern, { a: parts, b: bad }), ProtocolError);
+  const legacy = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse({ role: 'assistant', content: null,
+    function_call: msg.tool_calls[0].function }, 'function_call')))).result;
+  for (const content of [null, '', '记录'])
+    assert.deepEqual(appendToolResults([], legacy, { read: content })[1], { role: 'function', name: 'read', content });
+  for (const values of [{}, { read: parts }, { read: undefined }, { read: null, extra: null }])
+    assert.throws(() => appendToolResults([], legacy, values), ProtocolError);
+});
+
+test('JSON and SSE preserve invalid argument text for feedback with dispatch disabled', async () => {
+  const msg = toolMessage(), opts = { preserveToolArguments: true };
+  msg.tool_calls[1].function.arguments = '{"路径":';
+  for (const legacy of [false, true]) {
+    const finish = legacy ? 'function_call' : 'tool_calls';
+    const payload = legacy ? { function_call: msg.tool_calls[1].function } : { tool_calls: msg.tool_calls };
+    const input = { role: 'assistant', content: null, ...payload };
+    const delta = legacy ? payload : { tool_calls: msg.tool_calls.map((call, index) => ({ index, ...call })) };
+    const events = [event({ role: 'assistant' }), event(delta), event({}, finish), streamEvents().at(-1)];
+    const feedback = legacy ? { read: 'invalid arguments' } : { a: 'batch skipped', b: 'invalid arguments' };
+    for (const streaming of [false, true]) {
+      const wire = streaming ? encode(events) : Buffer.from(JSON.stringify(jsonResponse(input, finish)));
+      await assert.rejects(client(wire, { stream: streaming }).api.chat(request(streaming)), ProtocolError);
+      const run = client(wire, { stream: streaming }), result = await run.api.chat(request(streaming), opts);
+      assert.equal(run.requests.length, 1);
+      assert.deepEqual(result.message, input);
+      let checked = 0;
+      assert.throws(() => prepareToolCalls(result, { read: () => { checked++; } }), ProtocolError);
+      assert.equal(checked, 0);
+      assert.throws(() => appendToolResults([], result, feedback), ProtocolError);
+      assert.deepEqual(appendToolErrors([], result, feedback), [input, ...Object.entries(feedback).map(([id, content]) =>
+        legacy ? { role: 'function', name: id, content } : { role: 'tool', tool_call_id: id, content })]);
+      for (const bad of [{}, { ...feedback, wrong: 'x' }])
+        assert.throws(() => appendToolErrors([], result, bad), ProtocolError);
+    }
+    assert.throws(() => parseSseWire(encode(events, false), opts), ProtocolError);
+    const partial = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(input, 'length'))), opts).result;
+    assert.throws(() => appendToolErrors([], partial, feedback), ProtocolError);
+    for (const [bad, reason] of [[{ ...input, refusal: 'no' }, finish], [input, 'stop'],
+      [{ role: 'assistant', content: null, function_call: { name: 'read', arguments: null } }, 'function_call']])
+      assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(bad, reason))), opts), ProtocolError);
+  }
+});
 
 test('split tool deltas produce one complete validated batch', async () => {
   const msg = toolMessage(), events = [event({ role: 'assistant', content: '' })];

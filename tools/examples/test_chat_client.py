@@ -633,6 +633,102 @@ class ClientContracts(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 client.append_tool_results(history, result, results)
 
+    def test_tool_result_content_follows_call_dialect(self):
+        marker = {"mode": "explicit", "ttl": "12h"}
+        parts = [{"type": "text", "text": ""}, {"type": "text", "text": "资料\n",
+                                               "prompt_cache_breakpoint": marker}]
+        custom = dict(type="custom", id="c", custom=dict(name="read", input="raw"))
+        result = completion(dict(MESSAGE, tool_calls=[CALL, custom]))
+        following = client.append_tool_results([], result, {"c": "第二", "call-0": parts})
+        self.assertEqual(following[1:], [dict(role="tool", tool_call_id="call-0", content=parts),
+                                         dict(role="tool", tool_call_id="c", content="第二")])
+        marker["ttl"] = "30m"
+        self.assertEqual(following[1]["content"][1]["prompt_cache_breakpoint"]["ttl"], "12h")
+        for bad in (None, [], {}, [None], [{"text": "no type"}], [{"type": "image_url"}],
+                    [{"type": "text", "text": 0}], [{"type": "text", "text": "\ud800"}],
+                    [{"type": "text", "text": "", "prompt_cache_breakpoint": None}],
+                    [{"type": "text", "text": "", "extra": True}]):
+            with self.subTest(bad=bad), self.assertRaises(client.ProtocolError):
+                client.append_tool_results([], result, {"call-0": parts, "c": bad})
+        legacy = completion(dict(role="assistant", content=None, function_call=CALL["function"]),
+                            "function_call")
+        for value in (None, "", "记录"):
+            self.assertEqual(client.append_tool_results([], legacy, {"lookup": value})[-1],
+                             dict(role="function", name="lookup", content=value))
+        for results in ({}, {"lookup": parts}, {"lookup": None, "extra": None}):
+            with self.assertRaises(client.ProtocolError):
+                client.append_tool_results([], legacy, results)
+
+    def test_only_audio_expiry_can_omit_stream_finish_reason(self):
+        expiry = chunk({"audio": {"expires_at": 42}})
+        del expiry["choices"][0]["finish_reason"]
+        raw = stream([{"audio": {"id": "audio_a", "data": "AQ==", "transcript": "a"}}],
+                     finish="stop")
+        done = frame(chunk({}, "stop"))
+        with_expiry = raw.replace(done, frame(expiry) + done)
+        self.assertEqual(client.read_sse(io.BytesIO(with_expiry)).message["audio"]["expires_at"], 42)
+        bad = chunk({"content": "extra"})
+        del bad["choices"][0]["finish_reason"]
+        with self.assertRaisesRegex(client.ProtocolError, "missing finish_reason"):
+            client.read_sse(io.BytesIO(with_expiry.replace(done, frame(bad) + done)))
+
+    def test_malformed_arguments_can_be_returned_to_model_without_dispatch(self):
+        raw = '{"路径":'
+        function = dict(name="lookup", arguments=raw)
+        call = dict(id="c1", type="function", function=function)
+        api = client.ChatClient("http://127.0.0.1:9000")
+        for legacy in (False, True):
+            finish = "function_call" if legacy else "tool_calls"
+            ids = ["lookup"] if legacy else ["call-0", "c1"]
+            calls = {"function_call": function} if legacy else {"tool_calls": [CALL, call]}
+            msg = dict(role="assistant", content=None, **calls)
+            delta = calls if legacy else {"tool_calls": [dict(index=i, **v) for i, v in enumerate(calls["tool_calls"])]}
+            sse = stream([delta], finish=finish)
+            full = json.dumps(whole(msg, finish)).encode()
+            feedback = {id_: "invalid arguments; please issue a corrected call" for id_ in ids}
+            for streaming, wire in ((False, full), (True, sse)):
+                mime = "text/event-stream" if streaming else "application/json"
+                body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="read")], stream=streaming)
+                with patch.object(api, "_post", return_value=Response(wire, mime)), self.assertRaises(client.ProtocolError):
+                    api.complete(body)
+                with patch.object(api, "_post", return_value=Response(wire, mime)):
+                    result = api.complete(body, preserve_tool_arguments=True)
+                self.assertEqual(result.message, msg)
+                validator = MagicMock()
+                with self.assertRaises(client.ProtocolError):
+                    client.prepare_tool_calls(result, {"lookup": validator})
+                validator.assert_not_called()
+                with self.assertRaises(client.ProtocolError):
+                    client.append_tool_results([], result, feedback)
+                self.assertEqual(client.append_tool_errors([], result, feedback),
+                                 [msg] + [dict(role="function", name=k, content=feedback[k]) if legacy else
+                                          dict(role="tool", tool_call_id=k, content=feedback[k]) for k in ids])
+                for bad in ({}, dict(feedback, wrong="x")):
+                    with self.assertRaises(client.ProtocolError):
+                        client.append_tool_errors([], result, bad)
+            self.assertEqual(client.read_sse_chunks([sse[:7], sse[7:]], preserve_tool_arguments=True).message, msg)
+            with self.assertRaises(client.ProtocolError):
+                client.read_sse_chunks([sse.split(b"data: [DONE]")[0]], preserve_tool_arguments=True)
+            truncated = client.read_json(io.BytesIO(json.dumps(whole(msg, "length")).encode()))
+            with self.assertRaises(client.ProtocolError):
+                client.append_tool_errors([], truncated, feedback)
+
+    def test_wire_only_arguments_still_require_text_and_a_valid_terminal(self):
+        args = dict(name="lookup", arguments='{"a":1,"a":2}')
+        msg = dict(role="assistant", content=None, function_call=args)
+        wrapper = whole(msg, "function_call")
+        wrapper["choices"].append(dict(index=1, message=dict(role="assistant", content="ok"),
+                                       finish_reason="stop"))
+        multi = client.read_json(io.BytesIO(json.dumps(wrapper).encode()), preserve_tool_arguments=True)
+        self.assertEqual(multi.select(0, preserve_tool_arguments=True).message, msg)
+        self.assertEqual(multi.select(1).message["content"], "ok")
+        with self.assertRaises(client.ProtocolError):
+            multi.select(0)
+        for invalid, finish in ((dict(msg, refusal="no"), "function_call"), (msg, "tool_calls"),
+                                (dict(msg, function_call=dict(args, arguments=None)), "function_call")):
+            with self.assertRaises(client.ProtocolError):
+                client.read_json(io.BytesIO(json.dumps(whole(invalid, finish)).encode()), preserve_tool_arguments=True)
+
     def test_unknown_tools_and_arguments_rejected_before_dispatch(self):
         with self.assertRaises(client.ProtocolError):
             client.prepare_tool_calls(completion(), {})
