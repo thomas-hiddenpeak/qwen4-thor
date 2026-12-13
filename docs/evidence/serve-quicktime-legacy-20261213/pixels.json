@@ -1,0 +1,270 @@
+{
+  "source": {
+    "probe": {
+      "frames": [
+        {
+          "best_effort_timestamp_time": "0.000000"
+        },
+        {
+          "best_effort_timestamp_time": "0.500000"
+        },
+        {
+          "best_effort_timestamp_time": "1.000000"
+        },
+        {
+          "best_effort_timestamp_time": "1.500000"
+        },
+        {
+          "best_effort_timestamp_time": "2.000000"
+        },
+        {
+          "best_effort_timestamp_time": "2.500000"
+        },
+        {
+          "best_effort_timestamp_time": "3.000000"
+        },
+        {
+          "best_effort_timestamp_time": "3.500000"
+        },
+        {
+          "best_effort_timestamp_time": "4.000000"
+        },
+        {
+          "best_effort_timestamp_time": "4.500000"
+        },
+        {
+          "best_effort_timestamp_time": "5.000000"
+        },
+        {
+          "best_effort_timestamp_time": "5.500000"
+        }
+      ],
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 96,
+          "height": 64,
+          "r_frame_rate": "2/1",
+          "duration": "6.000000",
+          "nb_frames": "12"
+        }
+      ]
+    },
+    "bytes": 1712,
+    "sha256": "16cda5ac3854ae0d445c08cfb2ac0444e1d4990c12bac87c1c171baa11254b62",
+    "rgb_sha256": "8f38975569d5fbc74e2edf0daf48a3b34f6a8cc6111291921e9caab4fe982bda",
+    "rgb_bytes": 221184,
+    "frame_sha256": [
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e"
+    ],
+    "first_pixel_rgb": [
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ]
+    ]
+  },
+  "capture": {
+    "probe": {
+      "frames": [
+        {
+          "best_effort_timestamp_time": "0.000000"
+        },
+        {
+          "best_effort_timestamp_time": "0.500000"
+        },
+        {
+          "best_effort_timestamp_time": "1.000000"
+        },
+        {
+          "best_effort_timestamp_time": "1.500000"
+        },
+        {
+          "best_effort_timestamp_time": "2.000000"
+        },
+        {
+          "best_effort_timestamp_time": "2.500000"
+        },
+        {
+          "best_effort_timestamp_time": "3.000000"
+        },
+        {
+          "best_effort_timestamp_time": "3.500000"
+        },
+        {
+          "best_effort_timestamp_time": "4.000000"
+        },
+        {
+          "best_effort_timestamp_time": "4.500000"
+        },
+        {
+          "best_effort_timestamp_time": "5.000000"
+        },
+        {
+          "best_effort_timestamp_time": "5.500000"
+        }
+      ],
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 96,
+          "height": 64,
+          "r_frame_rate": "2/1",
+          "duration": "6.000000",
+          "nb_frames": "12"
+        }
+      ]
+    },
+    "bytes": 1712,
+    "sha256": "7226465363db132d6397d60e5847b7a26d1c6a10a16633b37601624cf822b690",
+    "rgb_sha256": "8f38975569d5fbc74e2edf0daf48a3b34f6a8cc6111291921e9caab4fe982bda",
+    "rgb_bytes": 221184,
+    "frame_sha256": [
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "24ec71d80f2632b3bd74e24a27599efeec48b42005142e2133661be1fd8f6368",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e",
+      "c62f7d584434c8be9b25282b20ccad3824cd4128576185324dea7838b1a2f54e"
+    ],
+    "first_pixel_rgb": [
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        253,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ],
+      [
+        0,
+        0,
+        250
+      ]
+    ]
+  }
+}

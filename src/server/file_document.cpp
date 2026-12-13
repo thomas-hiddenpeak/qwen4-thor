@@ -250,8 +250,8 @@ FileDocumentFormat ClassifyFileDocument(const FileInputContent& input) {
       dot == input.filename.npos ? "" : http::Lower(input.filename.substr(dot));
   const auto mime = http::Lower(http::Trim(
       std::string_view(input.mime_type).substr(0, input.mime_type.find(';'))));
-  if (extension == ".mp4" || extension == ".m4v" || extension == ".webm" ||
-      mime.starts_with("video/"))
+  if (extension == ".mp4" || extension == ".m4v" || extension == ".mov" ||
+      extension == ".webm" || mime.starts_with("video/"))
     return FileDocumentFormat::kVideo;
   if (extension == ".pdf" || mime == "application/pdf")
     return FileDocumentFormat::kPdf;

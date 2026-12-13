@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "file_video_affine.h"
+#include "file_video_container.h"
 #include "file_video_geometry.h"
 #include "file_video_layer_record.h"
 #include "file_video_projective.h"
@@ -261,11 +262,6 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
   return {};
 }
 
-uint64_t Big(std::string_view bytes) {
-  uint64_t value = 0;
-  for (unsigned char byte : bytes) value = (value << 8) | byte;
-  return value;
-}
 // Only container lengths are inspected here. Codecs still own demuxing and
 // payload validation; this prevents a known incomplete header becoming a
 // stalled downstream sink with no video pad.
@@ -284,7 +280,7 @@ bool Element(std::string_view bytes, size_t* offset, uint64_t* id,
     if (!mask || *width > (identifier ? 4 : 8) ||
         *width > bytes.size() - *offset)
       return false;
-    *value = Big(bytes.substr(*offset, *width));
+    *value = video_detail::BigEndianValue(bytes.substr(*offset, *width));
     if (!identifier) *value &= (uint64_t{1} << (7 * *width)) - 1;
     *offset += *width;
     return true;
@@ -295,30 +291,9 @@ bool Element(std::string_view bytes, size_t* offset, uint64_t* id,
   return true;
 }
 bool ContainerLengths(std::string_view bytes) {
+  if (!bytes.starts_with(video_detail::kEbmlHeader))
+    return video_detail::IsQuickTimeContainer(bytes, /*validate_lengths=*/true);
   size_t offset = 0, elements = 0;
-  if (bytes.size() >= 12 && bytes.substr(4, 4) == "ftyp") {
-    bool movie = false, media = false;
-    while (offset < bytes.size()) {
-      if (++elements > 65536 || bytes.size() - offset < 8) return false;
-      auto size = Big(bytes.substr(offset, 4));
-      const auto type = bytes.substr(offset + 4, 4);
-      size_t header = 8;
-      if (size == 1) {
-        if (bytes.size() - offset < 16) return false;
-        size = Big(bytes.substr(offset + 8, 8));
-        header = 16;
-      } else if (!size) {
-        size = bytes.size() - offset;
-      }
-      if (size < header || size > bytes.size() - offset ||
-          (!offset && size < header + 8))
-        return false;
-      movie |= type == "moov";
-      media |= type == "mdat";
-      offset += size;
-    }
-    return movie && media;
-  }
   uint64_t id = 0, length = 0;
   bool unknown = false;
   if (!Element(bytes, &offset, &id, &length, &unknown) || id != 0x1a45dfa3 ||
@@ -360,14 +335,8 @@ FileVideoWorkBudget FileVideoPixels::Work() const {
   return {scanned_frames, scanned_frames * width * height};
 }
 bool IsVideoContainer(std::string_view bytes) {
-  if (bytes.size() >= 12 && bytes.substr(4, 4) == "ftyp") {
-    const auto brand = bytes.substr(8, 4);
-    for (auto image :
-         {"avif", "avis", "heic", "heix", "hevc", "hevx", "mif1", "msf1"})
-      if (brand == image) return false;
-    return true;
-  }
-  return bytes.size() >= 4 && bytes.substr(0, 4) == "\x1a\x45\xdf\xa3";
+  return bytes.starts_with(video_detail::kEbmlHeader) ||
+         video_detail::IsQuickTimeContainer(bytes);
 }
 bool ValidFileVideoLimits(const FileVideoLimits& l) {
   return l.max_source_bytes && l.max_source_bytes <= kFileInputBytes &&
@@ -724,7 +693,7 @@ ObjectReply DecodeVideoContainer(std::string_view source,
   if (!ValidFileVideoLimits(limits))
     return Error(500, "file_video_budget_invalid", "Invalid video budget");
   if (source.size() > limits.max_source_bytes) return Capacity();
-  if (!IsVideoContainer(source) || !ContainerLengths(source)) return Invalid();
+  if (!ContainerLengths(source)) return Invalid();
   if (access.scope.empty())
     return Error(503, "object_scope_unavailable",
                  "Authenticated video scope required");

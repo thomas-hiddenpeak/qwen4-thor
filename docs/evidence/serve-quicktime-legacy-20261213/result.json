@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "manifest": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+  "engine": "3bc9b98332397788e39371c62dfc3fa62fff5f21eeb95eca4f189dc67ba35526",
+  "registered_engine": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+  "starts": 1,
+  "registered_revision": 778,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 550655,
+  "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+  "business": {
+    "requests": {
+      "upload": {
+        "status": 200,
+        "method": "POST",
+        "path": "/files",
+        "content_type": "application/json",
+        "wire_sha256": "91eb29dddf0b40dad9340705b55355d8f9e0557612a863bacb7221be4912abd3"
+      },
+      "truncated": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses",
+        "content_type": "application/json",
+        "wire_sha256": "a2c2591e3f644fd1aa9fc5f27482ba58a019fd04b74f64cf9402a614e9d9d721"
+      },
+      "branded_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "content_type": "application/json",
+        "wire_sha256": "12d3db88f408e91c945bd8c5053adf4b58fa44a2a1b5d73983ef23754c8bf7dc"
+      },
+      "legacy_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "content_type": "application/json",
+        "wire_sha256": "ecce8290e4811948aeaa06546d00d1a5dbead6a553388dc482d3eab236f4de67"
+      },
+      "branded_response": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "content_type": "application/json",
+        "wire_sha256": "bd8da1279175c30867f398c85c918ab6e683619c546ba41808c294bf4946899b"
+      },
+      "legacy_stream": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "content_type": "text/event-stream",
+        "wire_sha256": "1a923b4995b904cdbca24264d6fed6ca9dcc89604720f5210bd4c353ca1de842"
+      },
+      "stored": {
+        "status": 200,
+        "method": "GET",
+        "path": "/responses/resp_2f59c3d8d1fb5f0ab8fc0b502842feea",
+        "content_type": "application/json",
+        "wire_sha256": "0b3c125aff3ab3d4df983a1d90338cbf2bae9979a02aa31da4820756cac42481"
+      }
+    },
+    "public_requests": 7,
+    "generations": 2,
+    "events": 20,
+    "answer": {
+      "start": "red",
+      "end": "blue"
+    },
+    "counts": {
+      "branded_tokens": 986,
+      "legacy_tokens": 992
+    },
+    "file_id": "file_c3cceec6b632684172d03f38409e272b",
+    "stored_id": "resp_2f59c3d8d1fb5f0ab8fc0b502842feea",
+    "branded_sha256": "16cda5ac3854ae0d445c08cfb2ac0444e1d4990c12bac87c1c171baa11254b62",
+    "legacy_sha256": "7226465363db132d6397d60e5847b7a26d1c6a10a16633b37601624cf822b690"
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

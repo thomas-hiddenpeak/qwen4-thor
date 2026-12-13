@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+无 `ftyp` 的 QuickTime 视频已通过 Thor 单候选 L2。旧版的三项失败都已修复，13 项 CPU 合同通过。直接 JSON、上传后 SSE 和持久读回都识别出先红后蓝，源文件各自的输入计数与生成用量相等。当前设备继续使用 rev778；需要预构建支持的部署随下一次综合发行接入。 [原始业务、首次失败与复核](evidence/serve-quicktime-legacy-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
+
 工具发现和异步调用已可从 Responses 输入历史、Conversations 会话历史按原 ID 与游标读回。四版 Python、两版 Node 完成 30 次原始页读取及 90 次独立分页合同请求。历史项、现场回包和 SSE 的客户端源码均可直接接入；设备继续使用 rev778。 [原始页面、对照与翻页](evidence/serve-tool-history-20261213/README.md)
 
 异步工具与工具发现的严格客户端已完成 L1。已修复旧 Python 无法从 `async_` 读取真实异步标志、2.8.1 拒绝工具发现，以及旧 Node 缺少发现结果的子工具类型。四版 Python 和两版 Node 回放 13 个 Thor 原始请求，按原调用 ID 得到项目文档引用。使用这两份客户端源码即可接入，设备两包仍为 rev778。 [修复前后与业务证据](evidence/serve-async-tool-flags-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)

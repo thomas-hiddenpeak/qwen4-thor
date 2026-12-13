@@ -6,10 +6,13 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+本阶段按现有模型收口。Qwen4-35B-A3B 适配依用户决定暂缓。
+
 普通受控内网部署可使用 rev778 的原生 TLS、JSON/SSE、项目工具回填、受管恢复及独立回退包。本组预构建交付已完成。需要私有 MPS 的部署可选用 rev776 已独立验收的既有包。 [当前设备](evidence/serve-tools-stream-release-20261213/issued.json) · [两份包](evidence/serve-tools-stream-release-20261213/registration/packages.json) · [已验选配包](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| 无 `ftyp` 的旧式 MOV、Dropbox 媒体类型 | L2 源码已验，13 项 CPU 合同、7 个公开请求，成功响应和预期的 400 均核对 | 仅依赖旧式 MOV 预构建输入的部署等待综合发行，与两份客户端文件合批；具备部署需求和设备窗口后预留 2～4 小时。 [验收与边界](evidence/serve-quicktime-legacy-20261213/README.md) |
 | 旧 SDK 读取异步标志、工具发现和调用历史 | L1 源码已验，四版 Python、两版 Node 读回实时工具业务与两种历史页；两份客户端文件可独立使用 | 源码接入已可进行；仅需要预构建文件的部署依赖下次适用的综合发行。[原始回包](evidence/serve-async-tool-flags-20261213/README.md) · [历史页与游标](evidence/serve-tool-history-20261213/README.md) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |
 | 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |

@@ -507,8 +507,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
   });
   std::vector<GstElement*> elements;
   for (const char* name :
-       {"appsrc", source.substr(4, 4) == "ftyp" ? "qtdemux" : "matroskademux",
-        "videoconvert", "videoscale", "capsfilter", "videoflip",
+       {"appsrc", track ? "qtdemux" : "matroskademux", "videoconvert",
+        "videoscale", "capsfilter", "videoflip",
         (observe || transformed) ? "identity" : "pngenc", "appsink"}) {
     auto* node = api.gst_element_factory_make_fn(name, nullptr);
     if (!node) return Failure::kDependency;

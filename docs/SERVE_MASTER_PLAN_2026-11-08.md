@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A10、A11 与 Q01 已完成无品牌标记 QuickTime 的原生文件输入、MCP 类型保留及 Responses 业务短验。受控 Dropbox 下载覆盖通用二进制和显式 QuickTime 两种响应；实际租户账号另列。Q02 归入下一次有预构建需求的综合发行。 [源码、帧与端到端证据](evidence/serve-quicktime-legacy-20261213/README.md)
+
 A07、A08、A12 和 Q01 的 SDK 读取现覆盖项目工具调用的输入历史与会话历史。三张真实原页和分别派生的分页合同均已验证。此项只变更客户端，可与实时工具读取同批分发。 [历史项与下一页](evidence/serve-tool-history-20261213/README.md)
 
 A07、A11、A12 和 Q01 已补齐旧版 Python／Node 读取异步与延迟工具声明、搜索调用和发现结果的合同。13 个 Thor 原始请求完成 130 次官方 SDK 离线读回，覆盖独立续聊、服务端及客户端发现、工具回填和持久结果。源码可单独采用，预构建交付随下一次适用的 Q02 综合发行。 [原始回包与逐版结果](evidence/serve-async-tool-flags-20261213/README.md)
