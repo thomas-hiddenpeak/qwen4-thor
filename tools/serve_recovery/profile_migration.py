@@ -432,6 +432,11 @@ def semantic_capabilities(value):
     template revisions and other changed values are not normalized.
     """
     result = copy.deepcopy(value)
+    # Older packages advertised only the primary name. The sealed deployment
+    # still compares model_names. Keep every advertised alias and its order.
+    aliases = result.get('model_aliases')
+    if type(aliases) is list and not aliases:
+        del result['model_aliases']
     text_stop_capabilities(result)
     media_capabilities(result)
     web_search_capabilities(result)

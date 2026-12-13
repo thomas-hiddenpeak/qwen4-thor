@@ -1,0 +1,48 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=45s",
+    "900s",
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-inference-contract-release-20261214/capacity.py",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/capacity-01"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 766433,
+      "request_id": "5d2f534fde4d741419b1524a282c19d5",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0021642539650201797
+    },
+    "worker_pid": 766433,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 301,
+    "completed_queries": 301
+  },
+  "finished": {
+    "utc": "2026-12-13T22:51:37.735788+00:00",
+    "monotonic": 5392380.252665275,
+    "pid": 766431
+  }
+}

@@ -1,0 +1,6 @@
+test_empty_model_aliases_preserve_the_previous_recovery_contract (tools.serve_recovery.test_profile_migration.MigrationTests.test_empty_model_aliases_preserve_the_previous_recovery_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.125s
+
+OK

@@ -2041,6 +2041,40 @@ INTEGRATED_RELEASES = {
             'primary': 'f96ad9a25f649df1baffed75b48340257feeba4061d6acb9170cc7342a4706a3',
             'light': 'aed65ba797f9a3eb096599cf4b1351bc42b9c6d4432d451aeb2554192b8dad43'
         }
+    },
+    'q4t-profile-business-v216': {
+        'parent': 'q4t-profile-business-v214',
+        'model_aliases': [],
+        'format': 'q4t-inference-contract-fallback-v1',
+        'label': 'ACCEPT_INFERENCE_CONTRACT_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'inference-contract-fallback.json',
+        'acceptance': '9c08365b0bac2f8d9e55413a2fabbc4a7f10f632a3ba465cc18c3d407973ffe0',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '22f59936b480df06310c7812fac978a1ef3881c2bdff09cff18c6f64ecbd4e48',
+            'light': '0a90a846adf810799aaff73e48cddd86323bc7547db991ad1c908ed00e04eb4b'
+        },
+        'reviewed': {
+            'primary': '2e3a49cffa8187ce9d032f0aec19e97df4e84b5c88e6c7f370d8cd628c42f345',
+            'light': 'a88d8302f6fdd5ea7a0910d246aade668dc34fa3bd3176faf2d71fdb29e47639'
+        }
+    },
+    'q4t-profile-business-v217': {
+        'parent': 'q4t-profile-business-v215',
+        'model_aliases': [],
+        'format': 'q4t-inference-contract-primary-v1',
+        'label': 'ACCEPT_INFERENCE_CONTRACT_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'inference-contract-primary.json',
+        'acceptance': '1f31ebdf7d36cc83df6d72f6aef36a1f13d46dd13cccf586a595d9031f113cfc',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '1251072fb74ca1b405c5d3f069e315ab3509429593ab1ebcd4081ab2b74986c2',
+            'light': 'c3c7dc593ef10ca60601607fcd72f0cee1a1564fd8b0eaa9fc360cfaa32ff3fb'
+        },
+        'reviewed': {
+            'primary': 'b20ad6516caba7c6c5ddb5d4f2c063647c1c6cfab7bfd12efef4be47eadac400',
+            'light': 'd3df49bee306d1dea468ca1166626dc666902c1560c1208031f2da7a8dcf96bc'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
@@ -4759,7 +4793,13 @@ def _reuse_envelope(value, prior, prior_digest):
         }
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
-        history_sources = INTEGRATED_RELEASES.get(value['format'], {}).get('tool_history_sources')
+        release = INTEGRATED_RELEASES.get(value['format'], {})
+        if 'model_aliases' in release:
+            ledger.require(added is None and 'model_aliases' not in before and
+                           after.get('model_aliases') == release['model_aliases'] == [],
+                           'expected the measured empty model alias declaration')
+            added = 'model_aliases'
+        history_sources = release.get('tool_history_sources')
         if history_sources is not None:
             changed.add('template')
             old_source, new_source = history_sources
