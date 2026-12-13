@@ -1,0 +1,44 @@
+{
+  "response": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ],
+  "response_event": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ],
+  "post_response": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ],
+  "post_response_event": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ],
+  "get_response": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ],
+  "get_response_event": [
+    "invalid-direction",
+    "counter-type",
+    "extra-step",
+    "overspend",
+    "filtered-audio"
+  ]
+}

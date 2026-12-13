@@ -1,0 +1,66 @@
+{
+  "verdicts": {
+    "tool": true,
+    "follow": true,
+    "score": true,
+    "input_block": true,
+    "output_block": true,
+    "combined": true,
+    "background": true,
+    "prewarm": true,
+    "score-failure": true,
+    "unreviewed": true,
+    "dropped": true,
+    "missing-usage": true,
+    "missing-reports": true,
+    "invalid-direction": true,
+    "missing-score": true,
+    "partial-input": true,
+    "invalid-score": true,
+    "false-summary": true,
+    "bad-modality": true,
+    "repeated-modality": true,
+    "model-disagreement": true,
+    "bad-total": true,
+    "counter-type": true,
+    "extra-step": true,
+    "lost-step": true,
+    "overspend": true,
+    "block-error": true,
+    "bad-error": true,
+    "output-not-reviewed": true,
+    "prewarm-output": true,
+    "filtered-tool": true,
+    "filtered-audio": true,
+    "unfiltered-status": true,
+    "input-work": true,
+    "claim-block-without-flag": true,
+    "unfiltered-call": true,
+    "unfiltered-call-score": true,
+    "aliased-review": true,
+    "filtered-prefix": true
+  },
+  "installed": {
+    "primary": {
+      "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+      "files": {
+        "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+        "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4"
+      }
+    },
+    "fallback": {
+      "manifest": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+      "files": {
+        "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+        "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a",
+        "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4"
+      }
+    }
+  },
+  "readers": [
+    "sync",
+    "async",
+    "node"
+  ]
+}

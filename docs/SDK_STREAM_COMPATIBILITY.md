@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+使用 Responses 审核策略时，Python 传入 `read_response_terminal(stream, request=body, cursor=cursor)` 或 `await read_response_terminal_async(stream, request=body, cursor=cursor)`。Node 使用 `await readResponseTerminal(stream, { request: body, cursor })`。在终态通过前不要按中间事件执行工具。已知响应 ID 且流正常耗尽时可以选用一次存储查询，查询结果也要通过原请求的审核检查。
+
+持久化游标时同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
+
 Assistants 客户端可从 `tools/serve_responses/stream_client` 读取同一轮 Run 的最终消息。Python 用 `read_assistant_messages(stream)` 或 `await read_assistant_messages_async(stream)`，Node 用 `await readAssistantMessages(stream)`。三种入口都保留正常完成和中断时的实际 SDK 消息；工具等待或生成前取消返回空列表。须从流的开始读取。旧服务若漏发已开始消息的结束事件，读取器会报告错误。源码修复支持四版 Python、两版 Node，rev774 的主包与独立回退包均已携带该修复。 [客户端源码与逐版本回包](evidence/serve-assistant-client-readers-20261213/README.md)
 
 程序化 Python 执行时可以从 `response.code_interpreter_call.interpreting` 取得子调用 ID。读取后台响应可见 `interpreting` 和空输出。取消完成后，按响应 ID 查询得到 `cancelled`，子调用为 `incomplete`。使用已保存的游标续流时，随包终态读取器可通过同一响应 ID 取回取消结果。四版 Python 和两版 Node SDK 使用实机上的原始请求结果完成了这条链。 [客户端版本与读回证据](evidence/serve-program-python-progress-20261212/README.md)

@@ -4,7 +4,63 @@ from types import SimpleNamespace
 from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
-    read_response_terminal, read_response_terminal_async)
+    read_response_resource, read_response_terminal, read_response_terminal_async)
+
+
+class ResponseReviewTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        error = dict(type='error', code='unavailable', message='No classification')
+        self.item = dict(id='resp_review', object='response', status='completed', output=[],
+                         moderation=dict(input=error, output=error),
+                         q4t_moderation_usage=dict(input_tokens=0, output_tokens=0,
+                                                  total_tokens=0, model_steps=0))
+        self.body = dict(moderation=dict(model='local', policy=dict(output=dict(mode='block'))))
+
+    def test_score_exposes_errors_but_block_needs_a_decision(self):
+        item = self.item
+        self.assertIs(read_response_resource(item, request={'moderation': {'model': 'local'}}), item)
+        for options in (self.body, dict(extra_body=self.body)):
+            with self.assertRaises(ResponseStreamProtocolError) as raised:
+                read_response_resource(item, request=options)
+            self.assertEqual(raised.exception.response_id, item['id'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(item, q4t_moderation_usage=None))
+        item['q4t_moderation_usage'].update(input_tokens=1, total_tokens=1)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item)
+
+    def test_original_policy_cannot_be_changed_by_the_iterator(self):
+        cursor = ResponseStreamCursor()
+        def stream():
+            yield dict(type='response.created', response=dict(id=self.item['id']), sequence_number=0)
+            self.body['moderation']['policy']['output']['mode'] = 'score'
+            yield dict(type='response.completed', response=self.item, sequence_number=1)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(stream(), cursor=cursor, request=self.body,
+                                   retrieve_stored=lambda _: self.fail('unexpected retry'))
+        self.assertEqual((cursor.response_id, cursor.sequence_number), (self.item['id'], 0))
+
+    async def test_retrieval_requires_the_same_receipt_but_allows_early_cancellation(self):
+        calls = []
+        stored = dict(id='resp_review', object='response', status='completed', output=[])
+        async def get(identifier):
+            calls.append(identifier)
+            return stored
+        async def prefix():
+            yield dict(type='response.output_text.delta', delta='visible', sequence_number=0)
+        cursor = ResponseStreamCursor(stored['id'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(prefix(), cursor=cursor, request=self.body,
+                                               retrieve_stored=get)
+        self.assertEqual(calls, [stored['id']])
+        self.assertTrue(cursor.saw_output)
+        with self.assertRaises(ValueError):
+            ResponseStreamCursor(saw_output=True)
+        for status in ('cancelled', 'failed'):
+            stored['status'] = status
+            self.assertIs(read_response_resource(stored, request=self.body), stored)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(stored, response_id='different')
 
 
 class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
