@@ -49,11 +49,26 @@ else:
         variants = tuple(replacements.get(model, model) for model in members)
         return Annotated[Union[variants + additions], Field(discriminator="type")]
 
+    from openai.types import responses
     from openai.types.responses import (
-        CustomTool, FunctionTool, ResponseCustomToolCall, ResponseFunctionToolCall,
+        ApplyPatchTool, CustomTool, FunctionShellTool, FunctionTool,
+        ResponseApplyPatchToolCall, ResponseApplyPatchToolCallOutput,
+        ResponseCustomToolCall, ResponseFunctionToolCall,
     )
-
     from openai.types.responses.response import ToolChoice
+    from openai.types.responses.tool import CodeInterpreter, Mcp
+
+    if hasattr(responses, "NamespaceTool"):
+        from openai.types.responses.namespace_tool import NamespaceTool, ToolFunction
+    else:
+        class NamespaceTool(BaseModel):
+            type: Literal["namespace"]
+            name: str
+            description: str
+
+        class ToolFunction(FunctionTool):
+            # The namespace function variant accepts the SDK's opaque schema.
+            parameters: object | None = None
 
     caller = Annotated[DirectCaller | ProgramCaller, Field(discriminator="type")]
     calls = {
@@ -61,15 +76,29 @@ else:
                             namespace=(str | None, None))
         for model in (ResponseFunctionToolCall, ResponseCustomToolCall)
     }
-    for model in (ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput):
+    for model in (ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput,
+                  ResponseApplyPatchToolCall, ResponseApplyPatchToolCallOutput):
         calls[model] = create_model(model.__name__, __base__=model, caller=(caller | None, None))
-    definitions = {
-        model: create_model(model.__name__, __base__=model,
-                            allowed_callers=(list[Literal["direct", "programmatic"]] | None, None))
-        for model in (FunctionTool, CustomTool)
-    }
+
+    def with_callers(model, **fields):
+        return create_model(model.__name__, __base__=model,
+                            allowed_callers=(list[Literal["direct", "programmatic"]] | None, None),
+                            **fields)
+
+    definitions = {model: with_callers(model)
+                   for model in (CustomTool, FunctionShellTool, ApplyPatchTool, CodeInterpreter, Mcp)}
+    output_schema = (dict[str, object] | None, None)
+    definitions[FunctionTool] = with_callers(FunctionTool, output_schema=output_schema)
+    namespace_function = with_callers(ToolFunction, output_schema=output_schema)
+    namespace_child = Annotated[namespace_function | definitions[CustomTool], Field(discriminator="type")]
+    namespace = create_model("NamespaceTool", __base__=NamespaceTool, tools=(list[namespace_child], ...))
+    additions = (ProgrammaticTool,)
+    if hasattr(responses, "NamespaceTool"):
+        definitions[NamespaceTool] = namespace
+    else:
+        additions += (namespace,)
     OutputItem = extend_union(ResponseOutputItem, calls, (Program, ProgramOutput))
-    ProgramTool = extend_union(Tool, definitions, (ProgrammaticTool,))
+    ProgramTool = extend_union(Tool, definitions, additions)
 
     _cache = Response.model_fields["prompt_cache_retention"]
 

@@ -1,0 +1,36 @@
+{
+  "level": 1,
+  "scope": "Strict read-side namespace, child attribution and tool declaration types; retained Responses JSON/SSE, official SDK transports and previous registered clients",
+  "verify": "docs/evidence/serve-program-tool-contract-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-client-patch-20261126/program.json": "f2b8aac9de54d3caca3af20f9d254d14a7496f39a8c92cd5a5b0a5419baefbcc",
+    "docs/evidence/serve-compaction-business-20261109/automatic.wire": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458",
+    "docs/evidence/serve-node-compaction-type-20261212/node.json": "978b3dc2cd18335f1d1ac2bd10659e7ef92c362417ae72ad177f8ace674c3516",
+    "docs/evidence/serve-program-shell-runtime-20261212/initial-wire.json.gz": "d837a8c8d47a7e38b9b2e9b69061bc1af160700c1d93f67b082cbc0319a36e44",
+    "docs/evidence/serve-programmatic-business-20261113/original.tar.gz": "589bb19d016a7aa129d9160641792f4cbb1017bc9f584f5d40e18e9eeb45e31b",
+    "docs/evidence/serve-response-tool-event-readers-20261209/local_command.json.gz": "181eb1f128142afdeb530a5a5f0cac2187c922eb52551d5046297c94a568f5fb",
+    "docs/evidence/serve-response-tool-event-readers-20261209/mcp_failure.json.gz": "2dad4506f51f2943847fe5fc39fc50db94e3141a1a3f6e06639793372b99dba0",
+    "docs/evidence/serve-responses-errors-20261126/cpu-captures.json": "c10901b01722d4afae00843104aa3075d319eb5a5d86312189de178071343baf",
+    "docs/evidence/serve-responses-event-coverage-20261209/sources.json": "59e45cd7a3a91e298a6ec822914c10dddcaff182ce9ec8dd95523e21f901ff5b",
+    "docs/evidence/serve-responses-summary-business-20261109/business-02/tool.wire": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-custom.wire.gz": "bcf2fad6e41328c609750e2a43b4e681715b14fdbc8345bb12f8538c269d5b06",
+    "docs/serve-responses-execution-audit-v1.json": "2d883ca611dd2db24c229362ac48cbec3586f194bc1bdc4b7e950c8c023c05b0",
+    "tools/serve_audit/response_event_matrix.py": "f21574239d5a903dd416fef7eb56ae8430bfbe5b46b444f2b2c909629276ede7",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec",
+    "tools/serve_responses/test_compact_client.py": "fbf2abd43ea7ed2cf77ed45495de6ec224643afeedbf386a2f132ef6a770643c",
+    "tools/serve_responses/test_program_client.py": "fc17ee14e0a32faf7f985a1f3dbf6bdc412658b0be7bd3330bdf3ae393d8c1d5"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-tool-contract-20261213/cases.py": "7de3fb2a90ee5550050096ee41915028b381f16846eb01e1f777b780951ff208",
+    "docs/evidence/serve-program-tool-contract-20261213/consumer.mts": "22cb2ab82afc2145e5218f7adc78720cd91ae6f5d5f3d67b7c2874c78e7c49db",
+    "docs/evidence/serve-program-tool-contract-20261213/controls.mts": "968c986a92445c4110fa3214c0093c00622dd208c0605b1435d4fac55871b40b",
+    "docs/evidence/serve-program-tool-contract-20261213/matrix.json": "8bd200f498b1b4c790c5fee86665a7e6b61e4057906b4f954ebb6c5adf953948",
+    "docs/evidence/serve-program-tool-contract-20261213/node_reader.mjs": "adafbb209badb6df066448c91e562010299238ca5a89f30512ff0992b1a5013e",
+    "docs/evidence/serve-program-tool-contract-20261213/patch-inputs.json.gz": "6b77b1ab9a2a7c2142576b5bef780e3929de2bb644571c8e537154296e4e9c59",
+    "docs/evidence/serve-program-tool-contract-20261213/python_reader.py": "69c1c97d9b9311e2971c1eaa9b11e6659a7dbd542c94daffc0ec0aa63eb44b9c",
+    "docs/evidence/serve-program-tool-contract-20261213/verify.py": "c285af866e20cd1047c774e459e322d07c038726028801e23f8648581d61cf48"
+  }
+}
