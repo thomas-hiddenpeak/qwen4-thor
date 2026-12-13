@@ -707,6 +707,35 @@ class MigrationTests(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 migration.semantic_capabilities(value)
 
+    def test_empty_model_aliases_preserve_the_previous_recovery_contract(self):
+        def declared(aliases):
+            registry = copy.deepcopy(self.new)
+            records = {name: copy.deepcopy(row['record']) for name, row in self.second.items()}
+            for record in records.values():
+                record['capabilities']['model_aliases'] = aliases
+            return registry, bind_records(registry, records)
+
+        def automatic(old, new):
+            return migration.permit(old[0], new[0], old[1], new[1],
+                                    self.config, self.config, automatic=True)
+
+        original = (self.old, self.first)
+        empty = declared([])
+        snapshot = copy.deepcopy(empty)
+        for source, target in ((original, empty), (empty, original)):
+            grant = automatic(source, target)
+            self.assertEqual(grant['format'], migration.FORMAT)
+            migration.validate(grant)
+        self.assertEqual(empty, snapshot)
+        for aliases in (None, '', False, {}, ['chat']):
+            other = declared(aliases)
+            for source, target in ((original, other), (other, original)):
+                with self.subTest(aliases=aliases), self.assertRaises(ValueError):
+                    automatic(source, target)
+        for aliases in (['chat2'], ['chat', 'chat2']):
+            with self.subTest(aliases=aliases), self.assertRaises(ValueError):
+                automatic(declared(['chat']), declared(aliases))
+
     def test_same_search_capabilities_can_recover_but_other_arrays_stay_exact(self):
         records, evidence = self.search_extension()
         old = copy.deepcopy(self.old)

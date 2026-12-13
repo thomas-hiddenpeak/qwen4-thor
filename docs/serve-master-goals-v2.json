@@ -30692,9 +30692,19 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "in_progress",
       "registered_parent": 780,
-      "gate": "Group changes requiring prebuilt deployment into one integrated release."
+      "gate": "Group changes requiring prebuilt deployment into one integrated release.",
+      "source": "c5e28eb061aa27a15b8a6ea8859ac16fb8b6ed9f",
+      "source_items": [
+        "Transcribed audio cache breakpoints and Batch",
+        "Chat tool and audio history",
+        "Preflight, nullable request schemas and media",
+        "Model discovery, alias identity and task migration",
+        "Streamable WebM with a timed final frame",
+        "Reviewed, audio, tool and streamed text responses",
+        "Responses results without explicit child IDs"
+      ]
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -31093,9 +31103,74 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
-      "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-observer-mov-release-20261213/issued.json"
+      "task": "Publish one qualified pair for the seven prebuilt deployment conditions",
+      "state": "four_capacities_qualified",
+      "source": "c5e28eb061aa27a15b8a6ea8859ac16fb8b6ed9f",
+      "source_items": [
+        {
+          "group": "Transcribed audio cache breakpoints and Batch",
+          "source_receipts": [
+            "evidence/serve-chat-audio-cache-20261214/change-validation.json"
+          ],
+          "condition": "A prebuilt Chat or Batch deployment requires an explicit cache breakpoint on transcribed input_audio."
+        },
+        {
+          "group": "Chat tool and audio history",
+          "source_receipts": [
+            "evidence/serve-audio-history-client-20261214/change-validation.json",
+            "evidence/serve-chat-audio-cache-20261214/change-validation.json"
+          ],
+          "condition": "Only bundled Chat clients can be used and the application needs automatic conversion of null tool calls or full saved audio responses to request history."
+        },
+        {
+          "group": "Preflight, nullable request schemas and media",
+          "source_receipts": [
+            "evidence/serve-chat-history-shapes-20261214/change-validation.json",
+            "evidence/serve-preflight-plans-20261214/change-validation.json"
+          ],
+          "condition": "Deployment requires a pinned audio preflight identity, alias binding, or uses only bundled clients/declarations for deferred audio and exact PDF/moderation plans, or relies on bundled validation of explicit null response_format in raw or unparsed Chat."
+        },
+        {
+          "group": "Model discovery, alias identity and task migration",
+          "source_receipts": [
+            "evidence/serve-model-discovery-20261214/change-validation.json"
+          ],
+          "condition": "Clients require explicit Chat alias discovery and durable alias tasks, or rely on the packaged Node v4 capability reader."
+        },
+        {
+          "group": "Streamable WebM with a timed final frame",
+          "source_receipts": [
+            "evidence/serve-webm-timeline-20261214/change-validation.json"
+          ],
+          "condition": "Clients upload finished VP8 or VP9 WebM recordings without Segment duration but with a timed last frame."
+        },
+        {
+          "group": "Reviewed, audio, tool and streamed text responses",
+          "source_receipts": [
+            "evidence/serve-response-audio-reader-20261214/change-validation.json",
+            "evidence/serve-response-call-identity-20261214/change-validation.json",
+            "evidence/serve-response-review-20261214/change-validation.json",
+            "evidence/serve-response-text-replay-20261214/change-validation.json",
+            "evidence/serve-response-tool-policy-20261214/change-validation.json",
+            "evidence/serve-review-terminal-20261214/change-validation.json"
+          ],
+          "condition": "Only bundled Chat or Responses readers or declarations may be used and the deployment requires verified moderation, Responses PCM and transcripts, visible text and refusal checks against terminal messages, or verification of function and custom tool calls against events and the posted tool selection."
+        },
+        {
+          "group": "Responses results without explicit child IDs",
+          "source_receipts": [
+            "evidence/serve-response-result-binding-20261214/change-validation.json"
+          ],
+          "condition": "Prebuilt Responses or Conversations must accept an omitted or null function_call_output.call_id."
+        }
+      ],
+      "revision_before": 780,
+      "capacity": "evidence/serve-inference-contract-release-20261214/device.json",
+      "next": [
+        "sealed service business and reversible migration",
+        "protected review and one integrated host suite",
+        "stopped publication with a checked rollback and operator handoff"
+      ]
     },
     "last_issued_group": {
       "task": "Deliver observer continuity, resource-domain admission, legacy MOV and strict async/tool-history readers in one grouped stage",

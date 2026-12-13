@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+本轮 L3 冻结七项预构建需求，复用 20 份有界记录。两包四档已通过，签封业务与完整 CI 分开推进，二者和受保护合入均通过后才执行停止态登记。预计 CI 约 40 至 65 分钟，登记、回读及交接约 55 至 80 分钟。rev780 继续可用。 [四组容量及迁移证据](evidence/serve-inference-contract-release-20261214/README.md)
+
 本阶段按现有模型收口。Qwen4-35B-A3B 适配依用户决定暂缓。
 
 普通受控内网部署可使用 rev780。原生 TLS、项目工具回填、观测失能时继续服务和双包回退均已具备。 [当前设备](evidence/serve-observer-mov-release-20261213/issued.json) · [实包与回退](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [独立私有 MPS 选配](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)

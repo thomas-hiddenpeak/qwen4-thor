@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Q02 将 rev780 的七项预构建需求合为一次 L3。主包及独立回退包各完成两档 TLS 实机验证，四次启动、八次生成、20 个公开请求。旧版未声明别名与新版空列表可双向迁移，仍拒绝未核准的名称变化。登记前继续使用 rev780。 [四组容量及迁移证据](evidence/serve-inference-contract-release-20261214/README.md)
+
 Responses 源码客户端在传入含 `stream: true` 的原请求时，已能拒绝流中显示文字与完成消息冲突的回答。六版 SDK 均保留 6 组合法结果、拒绝 24 组反例。两份实机原件共 72 个中断位置均可恢复。rev780 可配合新版源码客户端。[工具回填后的标题、语音文字与断点](evidence/serve-response-text-replay-20261214/README.md)
 
 Responses 的 Python 和 Node 源码读取器现按原请求核对直接工具选择、静态声明与程序归属。三条路径和六版 SDK 都保留 21 个合法样本、拒绝 29 个反例。动态工具仍需应用确认有效目录和权限。rev780 可配合新版源码客户端。[原请求与回包的对照](evidence/serve-response-tool-policy-20261214/README.md)

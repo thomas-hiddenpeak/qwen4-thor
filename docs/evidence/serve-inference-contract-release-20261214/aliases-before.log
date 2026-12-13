@@ -1,0 +1,22 @@
+test_empty_model_aliases_preserve_the_previous_recovery_contract (tools.serve_recovery.test_profile_migration.MigrationTests.test_empty_model_aliases_preserve_the_previous_recovery_contract) ... ERROR
+
+======================================================================
+ERROR: test_empty_model_aliases_preserve_the_previous_recovery_contract (tools.serve_recovery.test_profile_migration.MigrationTests.test_empty_model_aliases_preserve_the_previous_recovery_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_recovery/test_profile_migration.py", line 726, in test_empty_model_aliases_preserve_the_previous_recovery_contract
+    grant = automatic(source, target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/serve_recovery/test_profile_migration.py", line 719, in automatic
+    return migration.permit(old[0], new[0], old[1], new[1],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/serve_recovery/profile_migration.py", line 846, in permit
+    ledger.require(type(allow_capability_extension) is bool and
+  File "tools/serve_recovery/ledger.py", line 40, in require
+    raise LedgerError(message)
+tools.serve_recovery.ledger.LedgerError: migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features
+
+----------------------------------------------------------------------
+Ran 1 test in 0.036s
+
+FAILED (errors=1)
