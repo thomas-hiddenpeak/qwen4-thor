@@ -133,9 +133,12 @@ class WorkerTests(unittest.TestCase):
         self.assertNotEqual(self.execute(dict(self.spec,path=str(link))).returncode,0)
 
 
-class VersionTests(resource_tests.KernelTests):
+class VersionTests(unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        host = resource_tests.KernelTests()
+        self.addCleanup(host.doCleanups)
+        host.setUp()
+        self.binding = host.binding
         self.register=test_version_registration.RegistrationTests();self.register.setUp()
         self.addCleanup(self.register.doCleanups)
         old=self.register.base.old;digest=replace_sources(old)
@@ -165,6 +168,24 @@ class VersionTests(resource_tests.KernelTests):
         self.assertEqual(before,(state/'ledger.json').read_bytes())
         contract=version_contract.payload(self.register.fallback)
         self.assertEqual(version_contract.accepted_fallback(self.register.receipt,contract),self.register.receipt)
+
+    def test_native_memory_observation_still_requires_each_resource_hook(self):
+        primary = Path(self.register.registration['payloads']['primary']['descriptor']['package'])
+        self.assertTrue(adapter.aware(primary))
+        path = primary/(adapter.PREFIX+'controller.py')
+        original = path.read_bytes()
+        path.chmod(0o600)
+        try:
+            for marker in (b'resources.snapshot() is None or', b'try: resources.tick(',
+                           b"reason = 'resource_observation_unavailable'",
+                           b'resources.cancel()'):
+                with self.subTest(marker=marker):
+                    self.assertEqual(original.count(marker), 1)
+                    path.write_bytes(original.replace(marker, b'pass  # missing hook'))
+                    self.assertFalse(adapter.aware(primary))
+        finally:
+            path.write_bytes(original)
+            path.chmod(0o400)
 
     def test_unadapted_payload_never_silently_loses_resource_observation(self):
         run=self.register.state/'runs'/str(uuid.uuid4());run.mkdir(mode=0o700)

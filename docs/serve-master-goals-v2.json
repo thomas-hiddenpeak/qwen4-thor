@@ -14699,7 +14699,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
-        "evidence/serve-program-python-owner-20261212/README.md"
+        "evidence/serve-program-python-owner-20261212/README.md",
+        "evidence/serve-observer-thread-capacity-20261213/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -15857,7 +15858,8 @@
         "evidence/serve-mps-backing-20261213/README.md",
         "evidence/serve-mps-driver-budget-20261213/README.md",
         "evidence/serve-mps-server-custody-20261213/README.md",
-        "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-observer-thread-capacity-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17022,7 +17024,8 @@
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-async-tool-flags-20261213/README.md",
         "evidence/serve-tool-history-20261213/README.md",
-        "evidence/serve-quicktime-legacy-20261213/README.md"
+        "evidence/serve-quicktime-legacy-20261213/README.md",
+        "evidence/serve-observer-thread-capacity-20261213/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19162,7 +19165,8 @@
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-host-trigger-removal-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
-        "evidence/serve-quicktime-legacy-20261213/README.md"
+        "evidence/serve-quicktime-legacy-20261213/README.md",
+        "evidence/serve-observer-thread-capacity-20261213/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22851,7 +22855,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev778 已登记。异步工具、发现与历史的两份客户端源码可独立接入。无 ftyp 的 MOV 已通过原生 L2；需要这些预构建改动时集中一次综合发行。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳继续按各自条件推进。35B-A3B 暂缓。",
+  "next": "rev778 已登记。异步工具、发现与历史的两份客户端源码可独立接入。无 ftyp 的 MOV、辅助线程失能下的同代服务、可选资源域双包启动配置已通过 L2；需要这些预构建改动时集中一次综合发行。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳继续按各自条件推进。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30605,7 +30609,9 @@
         "registered_revision": 778,
         "scope": [
           "asynchronous tool and discovery items, including Responses and Conversation history readers",
-          "self-contained QuickTime with optional ftyp and Dropbox media type projection"
+          "self-contained QuickTime with optional ftyp and Dropbox media type projection",
+          "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
+          "resource-bound configuration of the registered primary and fallback with native memory observation"
         ],
         "levels": [
           1,
@@ -30613,7 +30619,8 @@
         ],
         "evidence": [
           "evidence/serve-tool-history-20261213/README.md",
-          "evidence/serve-quicktime-legacy-20261213/README.md"
+          "evidence/serve-quicktime-legacy-20261213/README.md",
+          "evidence/serve-observer-thread-capacity-20261213/README.md"
         ],
         "issue_when": "A deployment needs these prebuilt fixes and a shared release window is available; use one grouped L3 (2–4 hours)."
       }

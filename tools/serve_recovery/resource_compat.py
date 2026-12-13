@@ -348,6 +348,29 @@ def changes(original, *, profile_history, reclaim=True):
     return result
 
 
+def native_observation_form(raw):
+    """Map the two reviewed native memory observers to the retained hook form.
+
+    This is used only to inspect direct clients. Every resource predicate,
+    collector tick, fault and cleanup hook is still checked in full below.
+    """
+    return raw.replace(
+        b'                self.observations.unavailable or memory_missing or\n',
+        b'                self.observations.unavailable or\n',
+    ).replace(
+        b'        if self.watchdog is not None:\n'
+        b'            self.watchdog.maintain()\n'
+        b'        self.monitor.tick(', b'        self.monitor.tick(',
+    ).replace(
+        b'            memory_missing = (self.watchdog is not None and\n'
+        b"                self.watchdog.snapshot()['reason'] == 'memory_observation_unavailable')\n"
+        b"            if self.phase == 'READY' and memory_missing and not self.monitor.fatal:\n"
+        b"                reason = 'memory_observation_unavailable'\n"
+        b'            self.channel.health(self.phase, self.observation(memory_missing=memory_missing), reason,\n',
+        b'            self.channel.health(self.phase, self.observation(), reason,\n',
+    )
+
+
 def aware(package):
     """Recognize the actual hooks and exact client, not a capability flag."""
     package = Path(package)
@@ -355,6 +378,8 @@ def aware(package):
         reclaim = client_variant(package)
         for name in PATCHES:
             text = (package/(PREFIX+name)).read_bytes()
+            if name == 'controller.py' and (package/(PREFIX+'resource_client.py')).is_file():
+                text = native_observation_form(text)
             fragments = hooks(name, reclaim)
             native = all(text.count(new.encode()) == 1 for _,new in fragments)
             legacy = all(text.count(legacy_imports(new.encode())) == 1 for _,new in fragments)

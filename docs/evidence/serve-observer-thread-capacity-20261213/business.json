@@ -1,0 +1,221 @@
+{
+  "status": "PASS",
+  "registered_revision": 778,
+  "protected": {
+    "client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "phases": {
+    "degraded": {
+      "business_ready": true,
+      "model_ready": true,
+      "model_generation": 1,
+      "model_pid": 566660,
+      "guardian_pid": 566501,
+      "controller_pid": 566509,
+      "gateway_pid": 566504,
+      "state": "READY_DEGRADED",
+      "controller_health": {
+        "auxiliary_io": {
+          "acknowledged_operations": 1,
+          "dropped_bytes": 0,
+          "failed_operations": 1,
+          "pending_records": 0,
+          "queued_bytes": 0,
+          "queued_records": 0,
+          "worker_pid": 566661,
+          "worker_state": "AVAILABLE",
+          "worker_unreaped": false
+        },
+        "observation": "UNKNOWN",
+        "phase": "READY",
+        "reason": "auxiliary_io_unavailable"
+      },
+      "reason": ""
+    },
+    "rearmed": {
+      "business_ready": true,
+      "model_ready": true,
+      "model_generation": 1,
+      "model_pid": 566660,
+      "guardian_pid": 566501,
+      "controller_pid": 566509,
+      "gateway_pid": 566504,
+      "state": "READY_DEGRADED",
+      "controller_health": {
+        "auxiliary_io": {
+          "acknowledged_operations": 1,
+          "dropped_bytes": 0,
+          "failed_operations": 1,
+          "pending_records": 0,
+          "queued_bytes": 0,
+          "queued_records": 0,
+          "worker_pid": 566661,
+          "worker_state": "AVAILABLE",
+          "worker_unreaped": false
+        },
+        "observation": "UNKNOWN",
+        "phase": "READY",
+        "reason": "auxiliary_io_unavailable"
+      },
+      "reason": ""
+    }
+  },
+  "answers": [
+    {
+      "label": "degraded-json",
+      "stream": false,
+      "http": 200,
+      "answer": "42",
+      "sha256": "d73d6ad971ecf3de4ec21d1ef3ffe675bcba01c6693f8953c82c5a82a1a46fe8"
+    },
+    {
+      "label": "rearmed-sse",
+      "stream": true,
+      "http": 200,
+      "answer": "42",
+      "sha256": "26f5aec8956d994bd964048bc5daa1de74274081853a070cb5f74d6e059d615e"
+    }
+  ],
+  "states": [
+    {
+      "state": "STARTING",
+      "business_ready": false,
+      "model_generation": 0,
+      "model_pid": null,
+      "reason": ""
+    },
+    {
+      "state": "STARTING",
+      "business_ready": false,
+      "model_generation": 0,
+      "model_pid": null,
+      "reason": "gateway_verifying"
+    },
+    {
+      "state": "STARTING",
+      "business_ready": false,
+      "model_generation": 0,
+      "model_pid": null,
+      "reason": "gateway_model_not_ready"
+    },
+    {
+      "state": "WAIT_DEPENDENCY",
+      "business_ready": false,
+      "model_generation": 0,
+      "model_pid": null,
+      "reason": "gateway_model_not_ready"
+    },
+    {
+      "state": "WAIT_DEPENDENCY",
+      "business_ready": false,
+      "model_generation": 1,
+      "model_pid": null,
+      "reason": "gateway_model_not_ready"
+    },
+    {
+      "state": "WAIT_DEPENDENCY",
+      "business_ready": false,
+      "model_generation": 1,
+      "model_pid": 566660,
+      "reason": "gateway_model_not_ready"
+    },
+    {
+      "state": "WAIT_DEPENDENCY",
+      "business_ready": false,
+      "model_generation": 1,
+      "model_pid": 566660,
+      "reason": "gateway_client_policy_unavailable"
+    },
+    {
+      "state": "READY_DEGRADED",
+      "business_ready": true,
+      "model_generation": 1,
+      "model_pid": 566660,
+      "reason": ""
+    }
+  ],
+  "output_sinks": {
+    "stdout": "/dev/null",
+    "stderr": "socket:[110188020]",
+    "nonblocking": true,
+    "writable_null_fds": [
+      1,
+      3
+    ]
+  },
+  "roles": {
+    "guardian_pid": [
+      566501,
+      535822534
+    ],
+    "controller_pid": [
+      566509,
+      535822584
+    ],
+    "gateway_pid": [
+      566504,
+      535822548
+    ],
+    "model_pid": [
+      566660,
+      535824960
+    ]
+  },
+  "ready_after": {
+    "status": "ready",
+    "live": true,
+    "ready": true
+  },
+  "exit": 0,
+  "drain": {
+    "scope_id": "13365216-8111-43e8-a656-71efc2675deb",
+    "supervisor": {
+      "pid": 566410,
+      "start_ticks": 535820277,
+      "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8"
+    },
+    "root": {
+      "pid": 566414,
+      "start_ticks": 535820290,
+      "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8"
+    },
+    "root_exit_code": 0,
+    "reaped": [],
+    "kernel_echild": true,
+    "device_authorized": false,
+    "model_actions": false
+  },
+  "ledger": {
+    "desired": "STOPPED",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "generations": {
+      "controller": 1,
+      "gateway": 1,
+      "model": 1
+    },
+    "attempts": {
+      "controller": [],
+      "gateway": [],
+      "model": []
+    },
+    "quarantine": null
+  },
+  "ports_free": true,
+  "protected_unchanged": true
+}

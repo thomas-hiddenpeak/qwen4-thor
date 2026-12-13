@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R01、R08、Q01、Q02 已补齐辅助线程创建失败后的同代业务连续性，正式主、回退包的可选资源域启动配置也已核对。日志采集缺失在本代保持可见，持续低内存保护及启动准入仍然生效。设备登记 rev778，新管理源码进入下一次适用的阶段发行。 [Thor 业务与宿主配置](evidence/serve-observer-thread-capacity-20261213/README.md)
+
 A07、A10、A11 与 Q01 已完成无品牌标记 QuickTime 的原生文件输入、MCP 类型保留及 Responses 业务短验。受控 Dropbox 下载覆盖通用二进制和显式 QuickTime 两种响应；实际租户账号另列。Q02 归入下一次有预构建需求的综合发行。 [源码、帧与端到端证据](evidence/serve-quicktime-legacy-20261213/README.md)
 
 A07、A08、A12 和 Q01 的 SDK 读取现覆盖项目工具调用的输入历史与会话历史。三张真实原页和分别派生的分页合同均已验证。此项只变更客户端，可与实时工具读取同批分发。 [历史项与下一页](evidence/serve-tool-history-20261213/README.md)

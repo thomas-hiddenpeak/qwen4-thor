@@ -1,0 +1,95 @@
+[
+  {
+    "kind": "guardian_config",
+    "pid": 566414,
+    "monotonic": 5358225.346171952,
+    "candidate": "7888481a8118fd3be17317dd9933618f065641ce256ef6e88369ef400b899a42"
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358249.608604151,
+    "name": "q4t-observation-drain",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358249.71921438,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "valid_memory",
+    "pid": 566509,
+    "monotonic": 5358249.719941355,
+    "mode": "owner_loop",
+    "available": 123288514560,
+    "state": "OPEN"
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358254.734546436,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358259.779209614,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358264.827077098,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358269.876524696,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358274.886139805,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "kernel_refused",
+    "pid": 566509,
+    "monotonic": 5358279.925033513,
+    "name": "q4t-memory-watchdog",
+    "error": "can't start new thread",
+    "limit": 1
+  },
+  {
+    "kind": "rearmed",
+    "pid": 566509,
+    "monotonic": 5358284.942502441,
+    "name": "q4t-memory-watchdog",
+    "thread_id": 567661
+  },
+  {
+    "kind": "valid_memory",
+    "pid": 566509,
+    "monotonic": 5358285.943639072,
+    "mode": "thread",
+    "available": 33233313792,
+    "state": "OPEN"
+  }
+]

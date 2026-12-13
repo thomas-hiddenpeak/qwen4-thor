@@ -12,6 +12,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| 观测线程耗尽时继续服务、可选资源域启动 | L2 源码已验，133 项去重定向检查；同一代真实 JSON 和 SSE、低内存保护、主／回退双包资源配置已核对 | 启用资源域的版本接管以及要求承受观测线程不足的预构建部署，需要新管理器；与客户端、旧式 MOV 集中一次 L3，有窗口时预留 2～4 小时。 [证据](evidence/serve-observer-thread-capacity-20261213/README.md) |
 | 无 `ftyp` 的旧式 MOV、Dropbox 媒体类型 | L2 源码已验，13 项 CPU 合同、7 个公开请求，成功响应和预期的 400 均核对 | 仅依赖旧式 MOV 预构建输入的部署等待综合发行，与两份客户端文件合批；具备部署需求和设备窗口后预留 2～4 小时。 [验收与边界](evidence/serve-quicktime-legacy-20261213/README.md) |
 | 旧 SDK 读取异步标志、工具发现和调用历史 | L1 源码已验，四版 Python、两版 Node 读回实时工具业务与两种历史页；两份客户端文件可独立使用 | 源码接入已可进行；仅需要预构建文件的部署依赖下次适用的综合发行。[原始回包](evidence/serve-async-tool-flags-20261213/README.md) · [历史页与游标](evidence/serve-tool-history-20261213/README.md) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |

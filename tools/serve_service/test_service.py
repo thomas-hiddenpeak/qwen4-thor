@@ -432,6 +432,26 @@ raise SystemExit(g.run_guard([sys.executable, '-B', {str(fixture)!r}],
         self.assertFalse(service.normal_stop(False, True, interrupt))
         self.assertTrue(service.normal_stop(True, True, dict(status='COMPLETED')))
 
+    def test_log_thread_denied_child_keeps_running_and_drains_cleanly(self):
+        marker = self.root/'wrote_output'
+        script = ('import os,time; from pathlib import Path; '
+                  'os.write(1,b"x"*1048576); os.write(2,b"x"*1048576); '
+                  f'Path({str(marker)!r}).touch(); time.sleep(30)')
+        deadline = time.monotonic()+4
+        seen = set()
+        def observe(pid, port):
+            self.assertLess(time.monotonic(), deadline)
+            seen.add(pid)
+            if marker.is_file():
+                pkg.save(self.root/'runtime/stop.request.json', {})
+            return self.observation(pid)
+        deny = mock.patch.object(sup.RotatingLog, 'start', side_effect=RuntimeError('no thread'))
+        rc, state = self.run_supervisor(observe, script=script, isolated=True, patch=deny,
+                                        config_overrides=dict(startup_seconds=2))
+        self.assertEqual((rc, state['attempts'], state['restarts'], len(seen)), (0, 1, 0, 1))
+        self.assertTrue(marker.is_file() and state['cleanup_confirmed'])
+        self.assertEqual(state['auxiliary_io']['backend_log']['state'], 'UNAVAILABLE')
+
     def test_memory_gate_refuses_launch_on_low_or_unknown_sample(self):
         for available in (0, None):
             with self.subTest(available=available):

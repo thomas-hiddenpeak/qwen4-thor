@@ -1,0 +1,55 @@
+{
+  "level": 2,
+  "scope": "Observation thread startup failure, identity-bound tripwire fallback, retained resource observer recognition and actual registered version preparation",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-observer-thread-capacity-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-observer-thread-capacity-20261213/verify.py",
+  "host_unittest": {
+    "tools/serve_recovery/test_resource_compat.py": "docs/evidence/serve-observer-thread-capacity-20261213/host.log"
+  },
+  "inputs": {
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4",
+    "src/server/serve_diagnostics.cpp": "d355b53db372c1dc971a4835363320fcf88eb3584852eecb1179a1c8bf932034",
+    "tools/ci/check_change.py": "15ff4cd5d55c52bc009a5057ac2f1b0ff0ec9f262fe068e3bdf896885047bb9d",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_audit/inventory.json": "472f12bcbb815b5f70eeabda804fd89b8b841569bd28ed14dba5a208e41560a8",
+    "tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+    "tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+    "tools/serve_recovery/observation_io.py": "7f5a25dce12e0ea9a91184abced1bad24d27fccdb27409823f199970e98cc915",
+    "tools/serve_recovery/resource_compat.py": "fcf1351a1bd098d75e5ef8e86b37b39ddf080f1c44cadd9936c806c0221852aa",
+    "tools/serve_recovery/test_child.py": "943b773ff12181c7675f5660f5cb67ed727b879bde739bf8abb7c15174a59111",
+    "tools/serve_recovery/test_observation_io.py": "7b4790c09dc71b154ea0bd2d9c3a4daff14d83f961a6bbbaa5142f7e18471298",
+    "tools/serve_recovery/test_resource_compat.py": "d930642fe42268ce3b995954306ea31f711691170f19c2047d7bcaf88192a663",
+    "tools/serve_recovery/test_resource_install.py": "c7de18552baa46cd989bb24ccf0f48318d7fa5cea3506cd6b15ca487a9ca8614",
+    "tools/serve_recovery/test_resource_memory.py": "6191c2da629eb587e685d5df0e2ddeeef38a943b1feb1e3a0c8523d54b8cd860",
+    "tools/serve_recovery/test_runtime.py": "1f44f83a8123ffd6fe5873a2c52ca4bcb3133b4e75f3b0503612f3c58a03ef16",
+    "tools/serve_recovery/version_launch.py": "9a3c5408b3094e9a47a393b5c72a3a96fb573969409c02e64c2a8c695d1b953d",
+    "tools/serve_service/auxiliary.py": "ecb4c51c4082708a9e99636e54d8eae5cdfb025c43339411627944e99d038bc1",
+    "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
+    "tools/serve_service/supervisor.py": "bda812e26a852235c3df30a3326c697e739b7bdd296a9dd2ab8f693fb4934cc7",
+    "tools/serve_service/test_auxiliary.py": "176b95087db6f0868356cd2548c63cabbdab76591f1e7270db22cc96f64463c0",
+    "tools/serve_service/test_memory.py": "b70981e67fc91708ec28c993ac3c500ce1e91abc9ebf2d9a2c28a50424fa8ab9",
+    "tools/serve_service/test_service.py": "7c4d1c149d0a4684da2e1206ac3442ea8aa40b02141467b142f148691eca0564"
+  },
+  "artifacts": {
+    "docs/evidence/serve-observer-thread-capacity-20261213/business.json": "5920baf864bf20f5c5a0de1a07b38ccaa661324ae985457f6019e3fcd3237cd5",
+    "docs/evidence/serve-observer-thread-capacity-20261213/cpu.log.gz": "457d362a24d5f16b3adaa8227d51fa540e420e6daf610af7e063720e9eca556c",
+    "docs/evidence/serve-observer-thread-capacity-20261213/degraded-json.wire.gz": "6333af7f31df4ec344c89a63aeebce5942e504aa71a448510d3d4698c99b6a58",
+    "docs/evidence/serve-observer-thread-capacity-20261213/drivers.tar.gz": "28a4a125b2316f23c4f0cbcd63d1844c05afeb904ac796d5ae83d7ba23b823c7",
+    "docs/evidence/serve-observer-thread-capacity-20261213/events.json.gz": "51daf96eb4dddb27366892ccb8b26fd1d02198a7d7cf869fdd369c2017242f6d",
+    "docs/evidence/serve-observer-thread-capacity-20261213/host.log": "cb6608353dddf0742c7df7ce8a12c24bf8d839f248fb6f1d3ab7ba18ac0f38d8",
+    "docs/evidence/serve-observer-thread-capacity-20261213/identities.json": "0bfc7fa108fdcae4b8ae11d34e140d58a697960042d302f2a47a32a9952c415f",
+    "docs/evidence/serve-observer-thread-capacity-20261213/kernel.json": "796526e034e1aedf888a7231fed872ec631204754ecb2833decacc2e26652678",
+    "docs/evidence/serve-observer-thread-capacity-20261213/lease.json": "3dfa9b31429980dff0d0c5b2f5fe3f2dc83a09a2bf90a5ebfef637530daa908f",
+    "docs/evidence/serve-observer-thread-capacity-20261213/nvml.json.gz": "4941a4f527a4be71d501973cf45ded6b05e8952df6b0741101f6d7f73aabab28",
+    "docs/evidence/serve-observer-thread-capacity-20261213/observations.json": "f243d8672de516a62502b6af6badcd1e5e2389ef528286d550225eb6a917ddb5",
+    "docs/evidence/serve-observer-thread-capacity-20261213/previous.json.gz": "a8aed39d452dc39505f1a4881910d699a2177d6e35cb5a75c8e59ca62cbae507",
+    "docs/evidence/serve-observer-thread-capacity-20261213/rearmed-sse.wire.gz": "795342f527321d1725fc7ada9e27da80a33cf6dd53dab7180c84e84f112a896f",
+    "docs/evidence/serve-observer-thread-capacity-20261213/registered-resource.json": "11ffc623814fa6d0a08da941bebb53f4dd66b603f24ebe6fb6cb03d96698a295",
+    "docs/evidence/serve-observer-thread-capacity-20261213/standalone.log.gz": "428eef5e2802d60d247cec7631f992b3b23f6db0930e2566326171acc34165b2",
+    "docs/evidence/serve-observer-thread-capacity-20261213/verify.py": "92a5bed845798aff9158a561209030800e4372400512ef47f4d462b1b930fa03"
+  }
+}

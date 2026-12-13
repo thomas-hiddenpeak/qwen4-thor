@@ -153,6 +153,8 @@ class Controller:
     def tick(self, *, allow_query=True):
         # No detached heartbeat thread. Every receipt, HTTP wait and cleanup
         # progresses this same loop; jobs never block it on NVML or fsync.
+        if self.watchdog is not None:
+            self.watchdog.maintain()
         self.monitor.tick(allow_query=allow_query and not self.stopping and not self.frozen)
         resources = getattr(self, 'resource_memory', None)
         if resources is not None:
@@ -496,8 +498,11 @@ class Controller:
             if not reply['ok']:
                 self.frozen = True
                 return False
-            journal.send(parent, dict(version=1, ticket=self.grant['ticket'],
-                controller_generation=self.channel.generation, model_generation=self.grant['generation']))
+            permit = dict(version=1, ticket=self.grant['ticket'],
+                controller_generation=self.channel.generation, model_generation=self.grant['generation'])
+            if self.capture.thread is None:
+                permit['discard_output'] = True
+            journal.send(parent, permit)
         finally:
             endpoint.close()
             parent.close()

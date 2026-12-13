@@ -142,6 +142,9 @@ class Watchdog:
             floor_bytes=settings['critical_memory_mib']*1024**2,
             reason=None, signal_sent=False)
         self.thread = None
+        self.monitor_retry_at = None
+        self.fallback_sample_at = 0
+        self.fallback_pending = None
 
     def snapshot(self):
         with self.lock:
@@ -222,6 +225,7 @@ class Watchdog:
             self._signal()
 
     def check(self):
+        self.maintain()
         if self.tripped.is_set():
             raise RuntimeError(self.snapshot()['reason'])
 
@@ -232,18 +236,64 @@ class Watchdog:
 
     def start_monitoring(self):
         """Monitor an admitted process; gaps alone cannot retire its generation."""
-        def poll():
-            while not self.done.wait(self.cfg['memory_poll_seconds']):
-                self.sample()
-                if self.tripped.is_set():
-                    break
-        self.thread = threading.Thread(target=poll, name='q4t-memory-watchdog',
-                                       daemon=True)
-        self.thread.start()
+        with self.lock:
+            if self.thread is not None or self.done.is_set() or self.tripped.is_set():
+                return
+            now = self.now()
+            if self.monitor_retry_at is not None and now < self.monitor_retry_at:
+                return
+            try:
+                thread = threading.Thread(target=self._poll, name='q4t-memory-watchdog', daemon=True)
+                thread.start()
+            except (RuntimeError, OSError):
+                if self.monitor_retry_at is None:
+                    self._record(None, now, False)
+                self.monitor_retry_at = now + self.cfg['memory_unknown_seconds']
+                return
+            self.thread = thread
+            self.monitor_retry_at = None
+            self.fallback_pending = None
+
+    def _poll(self):
+        while not self.done.wait(self.cfg['memory_poll_seconds']):
+            self.sample()
+            if self.tripped.is_set():
+                break
+
+    def maintain(self):
+        """While a poller is unavailable, consume bounded reads from the owner loop."""
+        if self.monitor_retry_at is None:
+            return
+        self.start_monitoring()
+        with self.lock:
+            if self.monitor_retry_at is None or self.done.is_set() or self.tripped.is_set():
+                return
+            now = self.now()
+            interval = self.cfg['memory_poll_seconds']
+            if self.fallback_pending is not None:
+                started, future = self.fallback_pending
+                if not future.done() and now - started < interval:
+                    return
+                self.fallback_pending = None
+                value = None
+                if future.done() and 0 <= now - started <= interval:
+                    try:
+                        value = _observation(future.result())
+                    except ValueError:
+                        pass
+                self._record(value, now, False)
+            if now >= self.fallback_sample_at and not self.tripped.is_set():
+                self.fallback_sample_at = now + interval
+                try:
+                    self.fallback_pending = now, _reader.submit(self.reader, 0)
+                except (OSError, RuntimeError, TimeoutError):
+                    self._record(None, now, False)
 
     def close(self):
         with self.lock:
             self.done.set()
+            self.monitor_retry_at = None
+            self.fallback_pending = None
         if self.thread is not None:
             self.thread.join(2)
             if self.thread.is_alive():

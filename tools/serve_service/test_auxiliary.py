@@ -110,6 +110,28 @@ class IsolationTests(unittest.TestCase):
             self.assertEqual(ledger.snapshot()['status']['errno'], number)
             self.assertFalse(path.with_name(path.name+'.new').exists())
 
+    def test_new_log_reader_can_start_during_disk_backoff(self):
+        self.now = 100
+        ledger = auxiliary.Observations(clock=lambda: self.now)
+        ledger.record_failure('backend_log', OSError(errno.ENOSPC, 'full'))
+        path = self.root/'backend.log'
+        logger = sup.RotatingLog(path, 4096, observations=ledger)
+        with logger.child_output() as sink:
+            self.assertNotEqual(sink, subprocess.DEVNULL)
+            os.write(sink, b'skipped')
+            deadline = time.monotonic() + 2
+            while not ledger.snapshot()['backend_log']['skipped_operations']:
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(.005)
+            self.assertFalse(path.exists())
+            self.now += auxiliary.RETRY_SECONDS
+            os.write(sink, b'recovered')
+        logger.thread.join(timeout=2)
+        self.assertFalse(logger.thread.is_alive())
+        self.assertEqual(path.read_bytes(), b'recovered')
+        row = ledger.snapshot()['backend_log']
+        self.assertEqual((row['state'], row['dropped_bytes']), ('AVAILABLE', 7))
+
     @mock.patch.object(guard, 'processes', return_value={})
     def test_collector_exception_suspends_and_does_not_spawn_more_workers(self, _):
         self.now = 100

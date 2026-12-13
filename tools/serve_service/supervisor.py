@@ -1,4 +1,5 @@
 """One managed generation: bounded recovery, no request replay."""
+from contextlib import contextmanager
 import ctypes
 import os
 from pathlib import Path
@@ -89,9 +90,45 @@ class RotatingLog:
             pipe.close()
 
     def start(self, pipe):
-        self.thread = threading.Thread(target=self.capture, args=(pipe,),
-                                       name='q4t-managed-log', daemon=True)
-        self.thread.start()
+        thread = threading.Thread(target=self.capture, args=(pipe,),
+                                  name='q4t-managed-log', daemon=True)
+        thread.start()
+        self.thread = thread
+
+    @contextmanager
+    def child_output(self):
+        """Select a drained pipe or the null sink before starting the backend."""
+        write_fd = None
+
+        def prepare():
+            nonlocal write_fd
+            read_fd, write_fd = os.pipe()
+            try:
+                pipe = os.fdopen(read_fd, 'rb', buffering=0)
+            except BaseException:
+                os.close(read_fd)
+                raise
+            try:
+                self.start(pipe)
+            except BaseException:
+                pipe.close()
+                raise
+
+        started = False
+        try:
+            try:
+                prepare()
+            except (OSError, RuntimeError) as error:
+                if self.observations is None:
+                    raise
+                self.observations.record_failure('backend_log', error)
+            yield write_fd if self.thread is not None else subprocess.DEVNULL
+            started = True
+        finally:
+            if write_fd is not None:
+                os.close(write_fd)
+            if not started and self.thread is not None:
+                self.thread.join(timeout=2)
 
 
 def expected_configuration(profile=None):
@@ -334,8 +371,8 @@ def run(package, digest, output, *, observe=None, read_memory=None):
     def clean():
         nonlocal child, logger
         if child is not None:
-            processes.stop_children({'backend': child},
-                {'backend': logger.thread}, grace=cfg['stop_seconds'],
+            readers = {'backend': logger.thread} if logger.thread is not None else {}
+            processes.stop_children({'backend': child}, readers, grace=cfg['stop_seconds'],
                 kill_grace=cfg['kill_seconds'])
             pkg.require(logger.error is None, 'backend log capture failed')
             child, logger = None, None
@@ -370,14 +407,13 @@ def run(package, digest, output, *, observe=None, read_memory=None):
                     if stopped():
                         break
                     start = time.monotonic()
-                    child = subprocess.Popen(backend_command(package, manifest, output),
-                        cwd=manifest['repository'], env=env, stdin=subprocess.DEVNULL,
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        start_new_session=True, close_fds=True,
-                        pass_fds=inherited)
                     logger = RotatingLog(output/'backend.log', cfg['log_bytes'],
                                          observations=observations)
-                    logger.start(child.stdout)
+                    with logger.child_output() as sink:
+                        child = subprocess.Popen(backend_command(package, manifest, output),
+                            cwd=manifest['repository'], env=env, stdin=subprocess.DEVNULL,
+                            stdout=sink, stderr=subprocess.STDOUT,
+                            start_new_session=True, close_fds=True, pass_fds=inherited)
                     state['attempts'] += 1
                     owner = process_identity(child.pid)
                     watchdog.attach(owner)

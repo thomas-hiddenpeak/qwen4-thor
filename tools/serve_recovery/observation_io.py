@@ -43,6 +43,7 @@ class Observations:
         self.lock = threading.RLock()
         self.failed = self.dropped = self.acknowledged = 0
         self.unavailable = False
+        self.capture_missing = False
 
     def fail(self, size):
         # Also used for unconfirmed writes: a prefix may already be on disk.
@@ -52,7 +53,7 @@ class Observations:
 
     def success(self):
         self.acknowledged = min(ledger.MAX_INTEGER, self.acknowledged+1)
-        self.unavailable = False
+        self.unavailable = self.capture_missing
 
     def snapshot(self, writer=None):
         with self.lock:
@@ -265,16 +266,26 @@ class Capture:
     def __init__(self, writer, pipe):
         self.writer, self.pipe = writer, pipe
         self.stopped = threading.Event()
-        self.thread = threading.Thread(target=self.run, name='q4t-observation-drain',
-                                       daemon=True)
-        os.set_blocking(pipe.fileno(), False)
-        self.thread.start()
+        self.thread = None
+        with writer.lock:
+            try:
+                os.set_blocking(pipe.fileno(), False)
+                thread = threading.Thread(target=self.run, name='q4t-observation-drain', daemon=True)
+                thread.start()
+            except (OSError, RuntimeError):
+                writer.observations.capture_missing = True
+                writer.observations.fail(0)
+            else:
+                self.thread = thread
+                writer.observations.capture_missing = False
 
     def run(self):
         try:
+            poller = select.poll()
+            poller.register(self.pipe, select.POLLIN)
             while not self.stopped.is_set():
                 self.writer.tick()
-                if not select.select([self.pipe], [], [], 0.01)[0]:
+                if not poller.poll(10):
                     continue
                 for _ in range(16):
                     try:
@@ -294,6 +305,9 @@ class Capture:
         # Call only after the owned model tree has exited. While it is live,
         # the pipe must remain open even when all observations are discarded.
         self.stopped.set()
+        if self.thread is None:
+            self.pipe.close()
+            return True
         self.thread.join(timeout=0.2)
         return not self.thread.is_alive()
 

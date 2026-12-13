@@ -52,8 +52,8 @@ class ChildTests(unittest.TestCase):
         with self.assertRaises(ledger.LedgerError):
             child.verify_lease(self.fd, self.path)
 
-    def barrier(self, permit):
-        marker = self.path.parent/'unexpected-exec'
+    def barrier(self, permit, *, expect_discard=False):
+        marker = self.path.parent/'exec-result'
         parent, endpoint = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         with (self.path.parent/'child.log').open('wb') as log:
             process = subprocess.Popen([sys.executable, '-I', '-B',
@@ -61,8 +61,10 @@ class ChildTests(unittest.TestCase):
                 '--parent-pid', str(os.getpid()), '--parent-start',
                 str(journal.process_start(os.getpid())), '--lease-fd', str(self.fd),
                 '--lease-path', str(self.path), '--controller-generation', '3', '--',
-                sys.executable, '-c', 'from pathlib import Path; import sys; '
-                'Path(sys.argv[1]).write_text("executed")', str(marker)],
+                sys.executable, '-c', 'from pathlib import Path; import json,os,sys; '
+                'fds = [os.readlink(f"/proc/self/fd/{fd}") for fd in (1,2)]; '
+                'sizes = [os.write(fd,b"x"*1048576) for fd in (1,2)]; '
+                'Path(sys.argv[1]).write_text(json.dumps([fds,sizes]))', str(marker)],
                 pass_fds=(endpoint.fileno(), self.fd), stdout=log, stderr=log)
             endpoint.close()
             try:
@@ -73,8 +75,15 @@ class ChildTests(unittest.TestCase):
                 if permit is not None:
                     journal.send(parent, permit)
                 parent.close()
-                self.assertNotEqual(process.wait(timeout=3), 0)
-                self.assertFalse(marker.exists())
+                rc = process.wait(timeout=3)
+                if expect_discard:
+                    self.assertEqual(rc, 0)
+                    self.assertEqual(json.loads(marker.read_bytes()),
+                                     [[os.devnull, os.devnull], [1048576, 1048576]])
+                    self.assertEqual(log.tell(), 0)
+                else:
+                    self.assertNotEqual(rc, 0)
+                    self.assertFalse(marker.exists())
                 child.verify_lease(self.fd, self.path)
             finally:
                 parent.close()
@@ -85,9 +94,17 @@ class ChildTests(unittest.TestCase):
     def test_lost_permit_channel_never_executes_target(self):
         self.barrier(None)
 
+    def test_permitted_target_discards_both_outputs_without_a_reader(self):
+        self.barrier(dict(version=1, ticket=str(uuid.uuid4()), controller_generation=3,
+                          model_generation=1, discard_output=True), expect_discard=True)
+
     def test_stale_controller_permit_never_executes_target(self):
         self.barrier(dict(version=1, ticket=str(uuid.uuid4()),
                           controller_generation=2, model_generation=1))
+
+    def test_invalid_output_selection_never_executes_target(self):
+        self.barrier(dict(version=1, ticket=str(uuid.uuid4()), controller_generation=3,
+                          model_generation=1, discard_output="true"))
 
     def observed_exec(self, progress_fd, extra=()):
         parent, endpoint = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)

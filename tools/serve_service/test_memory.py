@@ -1,9 +1,11 @@
 """Deterministic timing/parsing/ownership checks, no GPU or HTTP."""
+from concurrent.futures import Future
 import os
 import signal
 import threading
 import warnings
 import unittest
+from unittest import mock
 
 from tools.serve_service import memory, package
 
@@ -168,6 +170,53 @@ class MemoryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'memory_observation_unavailable'):
             self.watch.check()
         self.assertFalse(self.sent)
+
+    def test_missing_monitor_thread_rearms_without_signalling_owner(self):
+        self.watch.attach('model')
+        self.watch.sample(startup=True)
+        cfg = self.watch.cfg
+        with mock.patch.object(threading.Thread, 'start', side_effect=RuntimeError('no thread')) as start:
+            self.watch.start_monitoring()
+            for i in range(20):
+                self.now = i / 20
+                self.watch.check()
+            self.assertEqual(start.call_count, 1)
+            self.assertIsNone(self.watch.thread)
+        self.now = cfg['memory_unknown_seconds']
+        self.watch.check()
+        self.assertTrue(self.watch.thread.is_alive())
+        self.assertEqual(self.sent, [])
+        self.watch.close()
+        self.assertFalse(self.watch.thread.is_alive())
+
+    def test_fallback_checks_confirmed_pressure_and_discards_stale_samples(self):
+        self.watch.attach('model')
+        jobs = []
+        def submit(reader, timeout):
+            self.assertEqual(timeout, 0)
+            job = Future()
+            jobs.append(job)
+            return job
+        self.watch.cfg.update(memory_unknown_seconds=60, memory_poll_seconds=1, memory_low_seconds=2)
+        low = dict(self.value, available_bytes=0)
+        with mock.patch.object(threading.Thread, 'start', side_effect=RuntimeError('no thread')), \
+             mock.patch.object(memory._reader, 'submit', side_effect=submit):
+            self.watch.start_monitoring()
+            self.watch.maintain()
+            jobs[0].set_result(low)
+            self.now = 3
+            self.watch.check()
+            self.assertEqual(self.watch.snapshot()['state'], 'UNKNOWN')
+            for when in (3, 4, 5):
+                self.now = when
+                self.watch.maintain()
+                jobs[-1].set_result(low)
+                self.watch.maintain()
+            self.assertEqual(self.watch.snapshot()['reason'], 'critical_memory_pressure')
+            self.assertEqual(self.sent, ['model'])
+            self.watch.close()
+            self.watch.maintain()
+        self.assertIsNone(self.watch.thread)
 
     def test_trip_before_attachment_signals_late_owned_child_only_once(self):
         self.sample(0, 0)

@@ -29,19 +29,36 @@ class Observations:
     def had_gaps(self):
         return any(row['failed_operations'] for row in self.snapshot().values())
 
+    def _channel(self, channel):
+        if channel not in CHANNELS:
+            raise ValueError('unknown observation channel')
+        return self.channels.setdefault(channel, dict(state='AVAILABLE',
+            failed_operations=0, skipped_operations=0, dropped_bytes=0,
+            first_failure_monotonic=None, last_failure_monotonic=None,
+            last_success_monotonic=None, next_attempt_monotonic=0,
+            error_type=None, errno=None))
+
+    def record_failure(self, channel, error, *, size=0, now=None):
+        now = self.clock() if now is None else now
+        with self.lock:
+            row = self._channel(channel)
+            if row['first_failure_monotonic'] is None:
+                row['first_failure_monotonic'] = now
+            row.update(state='UNAVAILABLE',
+                failed_operations=row['failed_operations']+1,
+                dropped_bytes=row['dropped_bytes']+size,
+                last_failure_monotonic=now,
+                next_attempt_monotonic=now+RETRY_SECONDS,
+                error_type=type(error).__name__[:64],
+                errno=error.errno if isinstance(error, OSError) else None)
+
     def perform(self, channel, operation, *, size=0):
         # dropped_bytes counts input to unsuccessful/skipped log operations.
         # A partial write may have persisted a prefix: this is a conservative
         # unconfirmed-byte count, not an exact measurement of disk data loss.
-        if channel not in CHANNELS:
-            raise ValueError('unknown observation channel')
         now = self.clock()
         with self.lock:
-            row = self.channels.setdefault(channel, dict(state='AVAILABLE',
-                failed_operations=0, skipped_operations=0, dropped_bytes=0,
-                first_failure_monotonic=None, last_failure_monotonic=None,
-                last_success_monotonic=None, next_attempt_monotonic=0,
-                error_type=None, errno=None))
+            row = self._channel(channel)
             if now < row['next_attempt_monotonic']:
                 row['skipped_operations'] += 1
                 row['dropped_bytes'] += size
@@ -49,16 +66,7 @@ class Observations:
         try:
             operation()
         except (OSError, ValueError, TypeError, RuntimeError) as error:
-            with self.lock:
-                if row['first_failure_monotonic'] is None:
-                    row['first_failure_monotonic'] = now
-                row.update(state='UNAVAILABLE',
-                    failed_operations=row['failed_operations']+1,
-                    dropped_bytes=row['dropped_bytes']+size,
-                    last_failure_monotonic=now,
-                    next_attempt_monotonic=now+RETRY_SECONDS,
-                    error_type=type(error).__name__[:64],
-                    errno=error.errno if isinstance(error, OSError) else None)
+            self.record_failure(channel, error, size=size, now=now)
             return False
         with self.lock:
             row.update(state='AVAILABLE', last_success_monotonic=now,
