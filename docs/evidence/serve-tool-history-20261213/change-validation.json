@@ -1,0 +1,22 @@
+{
+  "level": 1,
+  "scope": "Strict Responses input item and conversation history readers on the three original business pages and derived cursor contracts",
+  "verify": "docs/evidence/serve-tool-history-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
+    "docs/evidence/serve-node-compaction-type-20261212/node.json": "978b3dc2cd18335f1d1ac2bd10659e7ef92c362417ae72ad177f8ace674c3516",
+    "docs/evidence/serve-tool-discovery-business-20261113/business.tar.gz": "82af6ddaea0d77cdb4289e62dc4b5e97ef2c713b78e223661824c06ea8560fad",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4",
+    "tools/serve_responses/test_compact_client.py": "fbf2abd43ea7ed2cf77ed45495de6ec224643afeedbf386a2f132ef6a770643c",
+    "tools/serve_responses/test_program_client.py": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tool-history-20261213/consumer.mts": "64197311a97a9200468759f65238f39043e2e84e536f449b27f0522636c8aa58",
+    "docs/evidence/serve-tool-history-20261213/history_node.mjs": "8ee5d366ed2e025c9d473d164fe229b6930305172b7785b6eab1ee667b6de210",
+    "docs/evidence/serve-tool-history-20261213/history_sdk.py": "4eb08e73ec1280ba496247698ff4eaceb0b77a371e1c911e0a2042c8141c8093",
+    "docs/evidence/serve-tool-history-20261213/matrix.json": "19493980f1145ac89cb8052e79c76ccfef02febbf5fec9ccd0cc6874f8463fe2",
+    "docs/evidence/serve-tool-history-20261213/verify.py": "e11cf06b663ff01df4e6cf90ac9067facf4759e46d6ee9cf013213594687cae7"
+  }
+}

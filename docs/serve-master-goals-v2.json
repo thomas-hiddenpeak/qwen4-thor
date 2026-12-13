@@ -2836,7 +2836,8 @@
         "evidence/serve-response-idle-20261213/README.md",
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
-        "evidence/serve-async-tool-flags-20261213/README.md"
+        "evidence/serve-async-tool-flags-20261213/README.md",
+        "evidence/serve-tool-history-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5121,7 +5122,8 @@
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-handover-writing-20261213/README.md",
-        "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-tool-history-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11287,7 +11289,8 @@
         "evidence/serve-response-idle-20261213/README.md",
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
-        "evidence/serve-async-tool-flags-20261213/README.md"
+        "evidence/serve-async-tool-flags-20261213/README.md",
+        "evidence/serve-tool-history-20261213/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17014,7 +17017,8 @@
         "evidence/serve-response-idle-20261213/README.md",
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
-        "evidence/serve-async-tool-flags-20261213/README.md"
+        "evidence/serve-async-tool-flags-20261213/README.md",
+        "evidence/serve-tool-history-20261213/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -22842,7 +22846,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev778 已登记。异步工具与工具发现的两份客户端源码已验，可独立接入，预构建随下一次有实际需求的综合发行交付。私有供应商、R07 冷启动与 R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳各按有限队列的条件推进。",
+  "next": "rev778 已登记。异步工具、工具发现与历史翻页的两份客户端源码已验，可独立接入，预构建随下一次有实际需求的综合发行交付。私有供应商、R07 冷启动与 R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳各按有限队列的条件推进。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30701,7 +30705,14 @@
       "sdk_replays": 130,
       "python_unit_runs": 72,
       "registered_revision": 778,
-      "evidence": "evidence/serve-async-tool-flags-20261213/matrix.json"
+      "evidence": "evidence/serve-async-tool-flags-20261213/matrix.json",
+      "history": {
+        "evidence": "evidence/serve-tool-history-20261213/matrix.json",
+        "raw_pages": 3,
+        "original_sdk_reads": 30,
+        "derived_cursor_requests": 90,
+        "python_unit_runs": 80
+      }
     },
     "integrated_group_history": [
       {

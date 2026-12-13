@@ -93,6 +93,12 @@ export type ProgramStreamEvent<E extends Tagged> =
       ? { [K in keyof E]: K extends 'response' ? ProgramResponse<R> : E[K] }
       : E;
 
+/** Use with the SDK's ResponseItem or ConversationItem on stored history pages. */
+export type ProgramHistoryItem<I extends Tagged> = OutputWithProgram<
+  I extends { type: 'function_call_output' } ? I & { caller?: Caller | null; namespace?: string | null }
+    : I extends { type: 'custom_tool_call_output' } ? I & { caller?: Caller | null } : I
+>;
+
 export class ResponseStreamError extends Error {
   constructor(event: ErrorEvent, responseId?: string);
   readonly event: ErrorEvent;

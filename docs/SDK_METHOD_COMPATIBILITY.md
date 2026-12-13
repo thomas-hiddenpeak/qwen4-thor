@@ -8,6 +8,21 @@ Python 2.8.1、2.33.0 使用源码 `tools/serve_responses/program_client.py` 的
 
 工具发现可能返回 `tool_search_call` 和 `tool_search_output`。客户端执行的搜索会给出供回填的 `call_id`，服务端执行时可为空。展开 `tool_search_output.tools` 后，子工具与顶层声明使用相同的字段合同。Python 用 `async_`、Node 用 `async` 读取函数／自定义工具的异步标志，延迟加载字段均为 `defer_loading`。rev778 配旧 SDK 时需使用主线的 `program_client.py` 或 `stream_client.d.mts` 取得此次补全的类型。 [逐版读回与样本](evidence/serve-async-tool-flags-20261213/README.md)
 
+查询以往工具调用时，Python 可直接沿用官方分页器。下例使用已开启 `_strict_response_validation=True` 的 `client` 和有权访问的响应 ID，读到后续页时仍校验发现项与嵌套工具。
+
+```python
+from openai.pagination import SyncCursorPage
+from tools.serve_responses.program_client import ProgramResponseItem
+
+raw = client.responses.input_items.with_raw_response.list(response_id, order="asc")
+page = raw.parse(to=SyncCursorPage[ProgramResponseItem])
+for item in page:
+    if item.type == "custom_tool_call" and item.async_:
+        print(item.call_id)
+```
+
+查询 `client.conversations.items` 时使用 `SyncConversationCursorPage[ProgramConversationItem]`。异步分别使用 `AsyncCursorPage` 和 `AsyncConversationCursorPage`，通过 `async for` 读取。Node 使用官方列表方法及 `ProgramHistoryItem<ResponseItem>` 或 `ProgramHistoryItem<ConversationItem>`。 [原始历史页与游标验证](evidence/serve-tool-history-20261213/README.md)
+
 ## 自动容器和 Evals 采样凭据
 
 Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。原生服务保留可见的域名和文件 ID，SDK 的工具声明、流终态、同 ID 读取和 Evals 运行资源均去除私有授权。Thor 真实采样通过了 1 次项目回执评分。Python 3.55.1 的标准客户端读取三个真实正文；严格 Evals 读取沿用项目可空类型。使用设备发行的客户需要取得包含这项修复的双包。 [运行与 SDK 记录](evidence/serve-container-tool-credentials-20261212/README.md)

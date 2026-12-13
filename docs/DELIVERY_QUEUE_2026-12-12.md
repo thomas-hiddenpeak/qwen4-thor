@@ -10,7 +10,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
-| 旧 SDK 读取异步标志与工具发现 | L1 源码已验，四版 Python、两版 Node 读回原工具业务；两份客户端文件可独立使用 | 源码接入已可进行；仅需要预构建文件的部署依赖下次适用的综合发行。[原始回包与版本](evidence/serve-async-tool-flags-20261213/README.md) |
+| 旧 SDK 读取异步标志、工具发现和调用历史 | L1 源码已验，四版 Python、两版 Node 读回实时工具业务与两种历史页；两份客户端文件可独立使用 | 源码接入已可进行；仅需要预构建文件的部署依赖下次适用的综合发行。[原始回包](evidence/serve-async-tool-flags-20261213/README.md) · [历史页与游标](evidence/serve-tool-history-20261213/README.md) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |
 | 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
 | R07 · NVML 不可用时冷启动 | L2，验证不可用冷启动、设备故障保护与实际业务 | 需要维护窗口及独立 GPU 占用证据，窗口开放后首例约半天 |

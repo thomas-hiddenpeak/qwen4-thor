@@ -1,0 +1,81 @@
+{
+  "python": {
+    "2.8.1": {
+      "version": "2.8.1",
+      "counts": {
+        "sync": 3,
+        "asynchronous": 3,
+        "sync_cursor": 9,
+        "async_cursor": 9
+      },
+      "native": {
+        "custom-inputs": "rejected",
+        "client-inputs": "rejected",
+        "conversation-items": "rejected"
+      },
+      "units": 20
+    },
+    "2.33.0": {
+      "version": "2.33.0",
+      "counts": {
+        "sync": 3,
+        "asynchronous": 3,
+        "sync_cursor": 9,
+        "async_cursor": 9
+      },
+      "native": {
+        "custom-inputs": "async_attribute_missing",
+        "client-inputs": "read",
+        "conversation-items": "read"
+      },
+      "units": 20
+    },
+    "3.42.1": {
+      "version": "3.42.1",
+      "counts": {
+        "sync": 3,
+        "asynchronous": 3,
+        "sync_cursor": 9,
+        "async_cursor": 9
+      },
+      "native": {
+        "custom-inputs": "read",
+        "client-inputs": "read",
+        "conversation-items": "read"
+      },
+      "units": 20
+    },
+    "3.55.1": {
+      "version": "3.55.1",
+      "counts": {
+        "sync": 3,
+        "asynchronous": 3,
+        "sync_cursor": 9,
+        "async_cursor": 9
+      },
+      "native": {
+        "custom-inputs": "read",
+        "client-inputs": "read",
+        "conversation-items": "read"
+      },
+      "units": 20
+    }
+  },
+  "node": {
+    "6.34.0": {
+      "original": 3,
+      "cursor": 9,
+      "sdk_types_sha256": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187"
+    },
+    "7.47.0": {
+      "original": 3,
+      "cursor": 9,
+      "sdk_types_sha256": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b"
+    }
+  },
+  "originals": {
+    "custom-inputs": "a918efc490780a4409bc1c43658eec90b898c389842449db43eacbec8cd0de83",
+    "client-inputs": "e3491ee0b855fd64cf424cab028d8e4f2bd01886868f2410d9cca227ddbc479b",
+    "conversation-items": "4cdedbb1bc6db1941c8f76eb5ebe356ddc85202e212e38f6d2de90ac7ca6a5e6"
+  }
+}
