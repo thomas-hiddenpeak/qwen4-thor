@@ -4,7 +4,7 @@ Development candidate; see docs/AGENT_TOOL_CLIENT_2026-11-02.md. No requests,
 tool execution, retries, or model imports happen when this module is imported.
 """
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
 import io
@@ -150,6 +150,23 @@ def load_json(value, *, exact_numbers=False):
     except (ValueError, UnicodeError, RecursionError, InvalidOperation,
             OverflowError) as error:
         raise ProtocolError("invalid JSON: " + str(error)) from error
+
+
+def same_json_value(left, right):
+    if isinstance(left, dict):
+        return (isinstance(right, dict) and left.keys() == right.keys() and
+                all(same_json_value(value, right[key]) for key, value in left.items()))
+    if isinstance(left, list):
+        return (isinstance(right, list) and len(left) == len(right) and
+                all(same_json_value(a, b) for a, b in zip(left, right)))
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    # Compare decimals to the JSON spelling of a float, not its binary expansion.
+    if isinstance(left, float):
+        left = Decimal(str(left))
+    if isinstance(right, float):
+        right = Decimal(str(right))
+    return left == right
 
 
 def _argument_text(value):
@@ -438,13 +455,17 @@ class Completion:
     logprobs: dict | None = None
     moderation: dict | None = None
     q4t_moderation_usage: dict | None = None
+    created: int | None = None
+    service_tier: str | None = None
 
 
 def _completion(identifier, model, message, finish, usage, logprobs=None,
                 choice_count=1, moderation=None, moderation_usage=None, *,
-                preserve_tool_arguments=False):
+                created=None, service_tier=None, preserve_tool_arguments=False):
     _text(identifier, "missing response id", True)
     _text(model, "missing response model", True)
+    require(created is None or type(created) is int, "invalid response creation time")
+    _service_tier(service_tier)
     require(finish in ("stop", "tool_calls", "function_call", "length", "content_filter"),
             "unsupported or missing finish_reason")
     require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
@@ -462,7 +483,7 @@ def _completion(identifier, model, message, finish, usage, logprobs=None,
     counts = None if usage is None else _usage(usage, choice_count)
     return Completion(identifier, model, message, finish, counts,
                       _logprobs(logprobs), _moderation(moderation),
-                      _moderation_usage(moderation_usage))
+                      _moderation_usage(moderation_usage), created, service_tier)
 
 
 @dataclass(frozen=True)
@@ -473,6 +494,8 @@ class MultiCompletion:
     usage: dict | None
     moderation: dict | None = None
     q4t_moderation_usage: dict | None = None
+    created: int | None = None
+    service_tier: str | None = None
 
     def select(self, index, *, preserve_tool_arguments=False):
         require(type(index) is int and 0 <= index < len(self.choices),
@@ -481,13 +504,13 @@ class MultiCompletion:
         return _completion(self.id, self.model, choice["message"],
                            choice["finish_reason"], self.usage,
                            choice["logprobs"], len(self.choices), self.moderation,
-                           self.q4t_moderation_usage,
+                           self.q4t_moderation_usage, created=self.created, service_tier=self.service_tier,
                            preserve_tool_arguments=preserve_tool_arguments)
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
                         moderation_usage=None, *, require_usage=True,
-                        preserve_tool_arguments=False):
+                        created=None, service_tier=None, preserve_tool_arguments=False):
     require(usage is not None or not require_usage, "missing usage")
     require(isinstance(choices, list) and 1 <= len(choices) <= 128,
             "invalid choice count")
@@ -501,13 +524,50 @@ def _choices_completion(identifier, model, choices, usage, moderation=None,
         item = _completion(identifier, model, choice.get("message"),
                            choice.get("finish_reason"), usage,
                            choice.get("logprobs"), len(choices), moderation, moderation_usage,
+                           created=created, service_tier=service_tier,
                            preserve_tool_arguments=preserve_tool_arguments)
         result.append(dict(index=choice["index"], message=item.message,
                            finish_reason=item.finish_reason, logprobs=item.logprobs))
     if len(choices) == 1:
         return item
-    return MultiCompletion(identifier, model, result, item.usage,
-                           _moderation(moderation), _moderation_usage(moderation_usage))
+    return MultiCompletion(identifier, model, result, item.usage, item.moderation,
+                           item.q4t_moderation_usage, created, service_tier)
+
+
+COMPLETION_RECEIPT_VERSION = 2
+
+
+def completion_matches_receipt(completion, receipt, version):
+    """Check saved fields against the wire using the writer's receipt format."""
+    if (not isinstance(receipt, dict) or type(version) is not int or
+            version not in (1, COMPLETION_RECEIPT_VERSION)):
+        return False
+    expected = asdict(completion)
+    if version == 1:
+        for key in ("logprobs", "moderation", "q4t_moderation_usage"):
+            if key not in receipt and expected.get(key) is None:
+                expected.pop(key, None)
+        if {"created", "service_tier"}.isdisjoint(receipt):
+            del expected["created"], expected["service_tier"]
+    if "created" in receipt and type(receipt["created"]) is not type(completion.created):
+        return False
+    return same_json_value(expected, receipt)
+
+
+def _service_tier(value):
+    require(value is None or value in ("auto", "default", "flex", "scale", "priority", "fast"),
+            "invalid response service_tier")
+
+
+def _wire_event(raw):
+    event = load_json(raw)
+    if isinstance(event, dict) and type(event.get("created")) is float:
+        # JSON integers can use fractional or exponent notation. Inspect their
+        # exact decimal value before accepting a timestamp rounded by binary64.
+        stamp = Decimal(str(load_json(raw, exact_numbers=True)["created"]))
+        require(stamp == stamp.to_integral_value(), "invalid response creation time")
+        event["created"] = int(stamp)
+    return event
 
 
 def _envelope(value, kind):
@@ -515,6 +575,9 @@ def _envelope(value, kind):
     if "error" in value:
         raise RemoteError(200, value["error"])
     require(value.get("object") == kind, "unexpected response object")
+    if "created" in value:
+        require(type(value["created"]) is int, "invalid response creation time")
+    _service_tier(value.get("service_tier"))
     _text(value.get("id"), "missing response id", True)
     _text(value.get("model"), "missing response model", True)
     require(isinstance(value.get("choices"), list), "missing choices")
@@ -683,6 +746,7 @@ class _ChoiceStream:
 class _Stream:
     def __init__(self):
         self.identity = None
+        self.service_tier = None
         self.choices = {}
         self.usage = None
         self.moderation = self.moderation_usage = None
@@ -698,6 +762,11 @@ class _Stream:
         if self.identity is None:
             self.identity = identity
         require(self.identity == identity, "response identity changed mid-stream")
+        tier = event.get("service_tier")
+        if tier is not None:
+            require(self.service_tier is None or self.service_tier == tier,
+                    "response service_tier changed mid-stream")
+            self.service_tier = tier
         choices = event["choices"]
         if not choices and event.get("moderation") is not None:
             require(self.finish is not None and self.usage is None and
@@ -732,6 +801,7 @@ class _Stream:
         return _choices_completion(*self.identity[:2], values, self.usage,
                                    self.moderation, self.moderation_usage,
                                    require_usage=require_usage,
+                                   created=self.identity[2], service_tier=self.service_tier,
                                    preserve_tool_arguments=preserve_tool_arguments)
 
 
@@ -807,7 +877,7 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
                             "DONE before requested usage")
                     done = True
                 else:
-                    state.feed(load_json(payload))
+                    state.feed(_wire_event(payload))
             data, event_size = [], 0
         elif line.startswith(b":"):
             continue
@@ -864,11 +934,12 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_too
     require(len(raw) <= max_bytes, "response byte budget exceeded")
     if sink:
         sink(raw)
-    event = load_json(raw)
+    event = _wire_event(raw)
     _envelope(event, "chat.completion")
     return _choices_completion(event["id"], event["model"], event["choices"],
                                event.get("usage"), event.get("moderation"),
                                event.get("q4t_moderation_usage"),
+                               created=event.get("created"), service_tier=event.get("service_tier"),
                                preserve_tool_arguments=preserve_tool_arguments)
 
 

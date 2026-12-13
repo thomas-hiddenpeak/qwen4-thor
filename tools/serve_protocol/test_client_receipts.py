@@ -12,6 +12,9 @@ import threading
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.ci.selected_unit import pinned_node_sdk
+
 CLIENT_ROOT = Path(os.environ.get("Q4T_CLIENT_ARTIFACT_ROOT", ROOT)).resolve()
 sys.path.insert(0, str(ROOT / "tools/examples"))  # Public fixture helpers.
 sys.path.insert(0, str(CLIENT_ROOT / "tools/examples"))
@@ -50,7 +53,7 @@ def response(request, *, finish="stop", review_error=False):
             id="read-1", type="function", function=dict(name="read_project_record",
             arguments='{"path":"docs/MODEL.md","start_line":1,"line_count":8}'))])
     count = request.get("n", 1)
-    return dict(id=request["request_id"], model=request["model"], created=1,
+    return dict(id=request["request_id"], model=request["model"], created=1, service_tier="default",
         object="chat.completion", choices=[dict(index=i, message=deepcopy(message),
             finish_reason=finish, logprobs=deepcopy(logprobs)) for i in range(count)],
         usage=dict(prompt_tokens=20, completion_tokens=count, total_tokens=20+count),
@@ -62,7 +65,7 @@ def response(request, *, finish="stop", review_error=False):
 def wire(value, stream):
     if not stream:
         return json.dumps(value).encode()
-    envelope = {k: value[k] for k in ("id", "model", "created")}
+    envelope = {k: value[k] for k in ("id", "model", "created", "service_tier")}
     envelope["object"] = "chat.completion.chunk"
     events = []
     for choice in value["choices"]:
@@ -78,16 +81,18 @@ def wire(value, stream):
     if "moderation" in value:
         events.append(dict(envelope, choices=[], moderation=value["moderation"],
             q4t_moderation_usage=value["q4t_moderation_usage"]))
-    events.append(dict(envelope, choices=[], usage=value["usage"]))
+    if value.get("usage") is not None:
+        events.append(dict(envelope, choices=[], usage=value["usage"]))
     return ("".join("data: "+json.dumps(v)+"\r\n\r\n" for v in events)+
             "data: [DONE]\r\n\r\n").encode()
 
 
 class SdkReceipts(unittest.TestCase):
-    def call(self, *, stream, choices=1, review_error=False, malformed=False):
-        sdk = Path(os.environ.get("Q4T_NODE_SDK_DIR",
-            ROOT/".q4t-work/serve-protocol-20261103/sdk"))
-        self.assertTrue((sdk/"node_modules/openai/package.json").is_file())
+    @classmethod
+    def setUpClass(cls):
+        cls.sdk = cls.enterClassContext(pinned_node_sdk(ROOT / ".q4t-work/serve-protocol-20261103/sdk"))
+
+    def call(self, *, stream, choices=1, review_error=False, malformed=False, include_usage=True):
         observed, errors = [], []
 
         class Handler(BaseHTTPRequestHandler):
@@ -103,6 +108,8 @@ class SdkReceipts(unittest.TestCase):
                         raise ValueError("unexpected request size")
                     request = json.loads(self.rfile.read(size))
                     value = response(request, review_error=review_error)
+                    if stream and not include_usage:
+                        del value["usage"]
                     if malformed:
                         value["q4t_moderation_usage"]["input_tokens"] = -1
                     raw = wire(value, request["stream"])
@@ -128,7 +135,10 @@ class SdkReceipts(unittest.TestCase):
             stream=stream, moderation=dict(model=MODEL))
         request["n"] = choices
         request["logprobs"] = True
-        client = JsSdkClient(f"http://127.0.0.1:{server.server_port}", sdk, timeout=3)
+        request["service_tier"] = "priority"
+        if stream:
+            request["stream_options"]["include_usage"] = include_usage
+        client = JsSdkClient(f"http://127.0.0.1:{server.server_port}", self.sdk, timeout=3)
         sink = io.BytesIO()
         try:
             if malformed:
@@ -148,10 +158,12 @@ class SdkReceipts(unittest.TestCase):
         self.assertEqual(sink.getvalue(), raw)
         if malformed:
             return
-        expected = (chat_client.read_sse if stream else chat_client.read_json)(
-            io.BytesIO(raw))
+        expected = (chat_client.read_sse(io.BytesIO(raw), require_usage=include_usage) if stream
+                    else chat_client.read_json(io.BytesIO(raw)))
         self.assertEqual(asdict(result), asdict(expected))
         selected = result.select(choices-1) if choices > 1 else result
+        self.assertEqual((selected.created, selected.service_tier), (1, "default"))
+        self.assertEqual(selected.usage is None, stream and not include_usage)
         self.assertEqual(selected.moderation, value["moderation"])
         self.assertEqual(selected.q4t_moderation_usage, value["q4t_moderation_usage"])
         self.assertEqual(selected.logprobs, value["choices"][0]["logprobs"])
@@ -167,6 +179,9 @@ class SdkReceipts(unittest.TestCase):
 
     def test_multiple_sse(self):
         self.call(stream=True, choices=2)
+
+    def test_multiple_sse_without_requested_usage(self):
+        self.call(stream=True, choices=2, include_usage=False)
 
     def test_score_error_is_preserved(self):
         self.call(stream=True, review_error=True)
@@ -188,7 +203,7 @@ class RecoveryReceipts(unittest.TestCase):
         history = [dict(role="user", content="A")]
         request = chat_client.make_request(history, [], stream=stream)
         values = {
-            "run-started.json": dict(journal_version=1, initial_messages=history,
+            "run-started.json": dict(journal_version=1 if legacy else 2, initial_messages=history,
                 max_requests=4, max_tool_calls=8, model=MODEL),
             "capabilities.json": capabilities(),
             "round-00-request.json": request,
@@ -202,7 +217,7 @@ class RecoveryReceipts(unittest.TestCase):
             io.BytesIO(raw))
         values["round-00-response.json"] = asdict(completion)
         if legacy:
-            for key in ("logprobs", "moderation", "q4t_moderation_usage"):
+            for key in ("logprobs", "moderation", "q4t_moderation_usage", "created", "service_tier"):
                 del values["round-00-response.json"][key]
         for name, value in values.items():
             tool_recovery.save_receipt(directory/name, value)
@@ -260,6 +275,21 @@ class RecoveryReceipts(unittest.TestCase):
     def test_older_receipts_without_optional_fields_remain_readable(self):
         directory, _, _ = self.journal(legacy=True)
         self.assertEqual(self.inspect(directory)["state"], "FINAL_RESPONSE_SAVED")
+
+    def test_envelope_receipt_rejects_modified_or_partially_removed_fields(self):
+        directory, _, _ = self.journal()
+        path = directory / "round-00-response.json"
+        original = json.loads(path.read_bytes())
+        for key, value in (("created", 2), ("created", True), ("service_tier", "priority"),
+                           ("service_tier", None)):
+            path.write_text(json.dumps(dict(original, **{key: value})))
+            self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
+        for key in ("created", "service_tier"):
+            path.write_text(json.dumps({k: v for k, v in original.items() if k != key}))
+            self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
+        path.write_text(json.dumps({k: v for k, v in original.items()
+                                    if k not in ("created", "service_tier")}))
+        self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
 
     def test_reviewed_tools_preserve_pending_and_unknown_boundaries(self):
         directory, history, completion = self.journal(finish="tool_calls")

@@ -51,7 +51,8 @@ def specification(binding, question, *, max_requests=4, max_tools=8,
 
 def completion(value):
     return chat._completion(value["id"], value["model"], value["message"],
-                            value["finish_reason"], value["usage"])
+                            value["finish_reason"], value["usage"], created=value.get("created"),
+                            service_tier=value.get("service_tier"))
 
 
 def request_contract(value, spec, history):
@@ -140,7 +141,8 @@ def replay(ledger):
             raw = wire_path.read_bytes()
             parsed = (chat.read_sse if spec["stream"] else chat.read_json)(io.BytesIO(raw))
             store.require(value["wire_sha256"] == hashlib.sha256(raw).hexdigest()
-                and value["completion"] == asdict(parsed) and
+                and chat.completion_matches_receipt(parsed, value["completion"],
+                                                    value.get("receipt_version", 1)) and
                 parsed.id == state["request"]["request_id"] and
                 parsed.model == spec["binding"]["model"], "wire/response identity")
             state.update(phase="RESPONSE_SAVED", response=value["completion"])
@@ -383,7 +385,7 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
             store.sync(ledger.path)
             store.require(answer.id == request["request_id"] and
                           answer.model == binding["model"], "response identity")
-            commit("response", dict(completion=asdict(answer),
+            commit("response", dict(receipt_version=chat.COMPLETION_RECEIPT_VERSION, completion=asdict(answer),
                 wire_sha256=hashlib.sha256(wire_path.read_bytes()).hexdigest()))
         elif phase == "RESPONSE_SAVED":
             answer = completion(state["response"])

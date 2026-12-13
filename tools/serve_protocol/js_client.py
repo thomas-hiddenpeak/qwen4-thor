@@ -15,7 +15,7 @@ import threading
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/examples"))
 from chat_client import (_completion, _choices_completion, prepare_tool_calls,
-                         require, validate_capabilities, dump_json, load_json)
+                         require, stream_requires_usage, validate_capabilities, dump_json, load_json)
 from project_records import VALIDATORS, CUSTOM_VALIDATORS
 
 
@@ -123,11 +123,14 @@ class JsSdkClient:
         if "choices" in value:
             return _choices_completion(value["id"], value["model"],
                 value["choices"], value["usage"], value.get("moderation"),
-                value.get("q4t_moderation_usage"))
+                value.get("q4t_moderation_usage"), created=value.get("created"),
+                service_tier=value.get("service_tier"),
+                require_usage=not request.get("stream") or stream_requires_usage(request))
         completion = _completion(value["id"], value["model"], value["message"],
             value["finish_reason"], value["usage"], value.get("logprobs"),
             moderation=value.get("moderation"),
-            moderation_usage=value.get("q4t_moderation_usage"))
+            moderation_usage=value.get("q4t_moderation_usage"), created=value.get("created"),
+            service_tier=value.get("service_tier"))
         if completion.finish_reason in ("tool_calls", "function_call"):
             expected = [asdict(p) for p in prepare_tool_calls(completion, VALIDATORS, custom_validators=CUSTOM_VALIDATORS)]
             require(payload["planned_tools"] == expected, "JS/Python tool plan disagreement")

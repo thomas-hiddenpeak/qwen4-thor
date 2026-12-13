@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.project_tasks import engine as e, store, runner, transport
+from tools.serve_gateway import tls_fixture
 from project_records import ProjectRecords
 from test_chat_client import capabilities, whole
 
@@ -152,6 +153,13 @@ class Tasks(unittest.TestCase):
         self.assertEqual(again["answer"], result["answer"])
         self.assertEqual((fake.cap_calls, len(fake.calls), self.count()), (0, 0, 1))
         self.assertEqual(self.status()["revision"], result["revision"])
+        with store.open_task(self.root, self.name, exclusive=False) as ledger:
+            responses = [entry["payload"] for entry in ledger.events() if entry["kind"] == "response"]
+            self.assertEqual(len(responses), 2)
+            for receipt in responses:
+                self.assertEqual(receipt["receipt_version"], 2)
+                self.assertIn("created", receipt["completion"])
+                self.assertIn("service_tier", receipt["completion"])
 
     def test_key_conflict_scope_and_config_binding(self):
         with self.assertRaisesRegex(ValueError, "conflicts"):
@@ -358,7 +366,9 @@ class Tasks(unittest.TestCase):
 
     def test_profile_is_private_tls_bound_and_secret_free_projection(self):
         ca = self.directory / "ca.pem"
-        ca.write_bytes((store.ROOT / ".q4t-work/serve-tls-lifecycle-20261104/gateway-1/gateway/trusted-ca.pem").read_bytes())
+        with tempfile.TemporaryDirectory(dir=self.directory) as temporary:
+            cert, _ = tls_fixture.ca(Path(temporary) / "issuer")
+            ca.write_bytes(cert.read_bytes())
         path = self.directory / "profile.json"
         value = {k: BINDING[k] for k in ("client_id", "base_url", "connect_host", "model",
                                        "protocol_sha256", "template_sha256")}

@@ -1,0 +1,107 @@
+{
+  "recovery": {
+    "controls_per_task": [
+      "matching",
+      "time",
+      "tier",
+      "missing_tier",
+      "missing_pair"
+    ],
+    "journal": [
+      "COMPLETED",
+      2,
+      1,
+      false
+    ],
+    "migrated": {
+      "after": "COMPLETED",
+      "before": "runtime_changed",
+      "migrations": 1,
+      "repeated_apply": "already_applied",
+      "requests": 2,
+      "saved_tool_results": 1,
+      "tool_attempts": 1
+    },
+    "tasks": {
+      "046a0b433f07816ca08e6ef6f71656b523b4a82791ba49c7ae957fc56ed18683": {
+        "answer_sha256": "2491ca2d2b29e8ba5c2832efd0c60f5cc504bc43c3e60df771150d45cb64692e",
+        "ledger_sha256": "c5aa1491ce39362c04deba3dc7429393699e24834eb37a3f14b511403a6cb6e0",
+        "requests": 2,
+        "saved_tool_results": 1,
+        "state": "COMPLETED"
+      },
+      "63d0d534c64bd098564f5f82cd5dc28c45f12923acc927caa8de1a8c36488b9b": {
+        "answer_sha256": "2491ca2d2b29e8ba5c2832efd0c60f5cc504bc43c3e60df771150d45cb64692e",
+        "ledger_sha256": "c9078cd136fb82b01ced64e3d5c77b359c7918880d1700a5a6361eeee09fb6ca",
+        "requests": 3,
+        "saved_tool_results": 1,
+        "state": "COMPLETED"
+      },
+      "7ea52a98f65ab399068d86c72f1dd09bddac5f0063c0f7e57e77743710d13161": {
+        "answer_sha256": "2491ca2d2b29e8ba5c2832efd0c60f5cc504bc43c3e60df771150d45cb64692e",
+        "ledger_sha256": "dd576ade0a2c63c53d2fef3735314ca15a30e6b3002c43e35e16030d621839e0",
+        "requests": 2,
+        "saved_tool_results": 1,
+        "state": "COMPLETED"
+      }
+    }
+  },
+  "responses": {
+    "fallback/audio_answer": {
+      "events": 4,
+      "expected": [
+        1796957995,
+        "default"
+      ],
+      "mime": "text/event-stream"
+    },
+    "fallback/budget_answer": {
+      "events": 1,
+      "expected": [
+        1796958002,
+        "default"
+      ],
+      "mime": "application/json"
+    },
+    "fallback/request_tool": {
+      "events": 1,
+      "expected": [
+        1796957993,
+        "default"
+      ],
+      "mime": "application/json"
+    },
+    "primary/audio_answer": {
+      "events": 1,
+      "expected": [
+        1796958163,
+        "default"
+      ],
+      "mime": "application/json"
+    },
+    "primary/budget_answer": {
+      "events": 10,
+      "expected": [
+        1796958169,
+        "default"
+      ],
+      "mime": "text/event-stream"
+    },
+    "primary/request_tool": {
+      "events": 1,
+      "expected": [
+        1796958161,
+        "default"
+      ],
+      "mime": "application/json"
+    }
+  },
+  "sdk_versions": [
+    "node-6.34.0",
+    "node-7.47.0",
+    "python-2.33.0",
+    "python-2.8.1",
+    "python-3.42.1",
+    "python-3.55.1"
+  ]
+}

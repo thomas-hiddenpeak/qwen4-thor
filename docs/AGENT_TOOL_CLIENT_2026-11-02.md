@@ -58,6 +58,8 @@ e6fdd13b不变。
 
 ## 接口与职责
 
+完整响应可读 `created`（Unix 秒）和 `service_tier`（实际采用的服务档位）。例如请求带 `priority` 时，回包仍可能给出 `default`。多选择结果和 Python 的 `select(i)` 都保留这些值；流式响应有多个不同的非空档位时，客户端报告协议错误。没有档位的旧回包在 Python 中得到 `None`，在 Node 中保持字段缺失。新工具日志用 v2 校验完整回执，v1 继续从原始报文核对已有字段。[客户端与旧任务验收](evidence/serve-chat-envelope-20261214/README.md)
+
 Chat 返回音频时，Python 和 Node 的完整响应均可从 `message.audio` 读取 Base64 数据、转写、ID 和有效期。使用 `append_final` 或 `appendFinal` 续写会话，客户端会把音频投影为 `{"id": "audio_…"}`，已接收的完整响应仍可保存或播放。流式响应在结束标记和用量均到齐后才返回。[实机音频回放](evidence/serve-chat-audio-readers-20261207/summary.json)
 
 [chat_client.py](../tools/examples/chat_client.py)只用Python标准库，要求

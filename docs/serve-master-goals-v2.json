@@ -207,7 +207,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-chat-null-contract-20261213/README.md",
-        "evidence/serve-chat-tool-history-20261214/README.md"
+        "evidence/serve-chat-tool-history-20261214/README.md",
+        "evidence/serve-chat-envelope-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11308,7 +11309,8 @@
         "evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-chat-tool-history-20261214/README.md",
-        "evidence/serve-chat-journal-numbers-20261214/README.md"
+        "evidence/serve-chat-journal-numbers-20261214/README.md",
+        "evidence/serve-chat-envelope-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17045,7 +17047,8 @@
         "evidence/serve-quicktime-legacy-20261213/README.md",
         "evidence/serve-observer-thread-capacity-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
-        "evidence/serve-chat-journal-numbers-20261214/README.md"
+        "evidence/serve-chat-journal-numbers-20261214/README.md",
+        "evidence/serve-chat-envelope-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -30646,6 +30649,14 @@
         "plain_chat_top_level_defaults": {
           "level": 1,
           "evidence": "evidence/serve-chat-null-contract-20261213/README.md"
+        },
+        "chat_response_envelope": {
+          "level": 1,
+          "evidence": "evidence/serve-chat-envelope-20261214/README.md"
+        },
+        "legacy_chat_task_receipts": {
+          "level": 2,
+          "evidence": "evidence/serve-chat-envelope-20261214/README.md"
         }
       }
     },

@@ -6,7 +6,6 @@ Use only on a stopped run. An unknown outcome always needs reconciliation.
 import argparse
 from contextlib import contextmanager
 from dataclasses import asdict
-from decimal import Decimal
 import fcntl
 import io
 from itertools import islice
@@ -15,9 +14,13 @@ import os
 from pathlib import Path
 import tempfile
 
-from chat_client import (CustomToolInvocation, _arguments, _invocation_calls, ToolInvocation, _completion, append_final,
-                         append_tool_results, dump_json, load_json, read_json, read_sse,
-                         require, stream_requires_usage, tool_result_content, validate_capabilities)
+from chat_client import (
+    COMPLETION_RECEIPT_VERSION, CustomToolInvocation, ToolInvocation,
+    _arguments, _invocation_calls, append_final, append_tool_results,
+    completion_matches_receipt, dump_json, load_json, read_json, read_sse,
+    require, same_json_value, stream_requires_usage, tool_result_content,
+    validate_capabilities,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,23 +70,6 @@ def journal_lock(directory, *, create=False):
         os.close(fd)
 
 
-def _same_json(left, right):
-    if isinstance(left, dict):
-        return (isinstance(right, dict) and left.keys() == right.keys() and
-                all(_same_json(value, right[key]) for key, value in left.items()))
-    if isinstance(left, list):
-        return (isinstance(right, list) and len(left) == len(right) and
-                all(_same_json(a, b) for a, b in zip(left, right)))
-    if isinstance(left, bool) or isinstance(right, bool):
-        return left is right
-    # Compare decimals to the JSON spelling of a float, not its binary expansion.
-    if isinstance(left, float):
-        left = Decimal(str(left))
-    if isinstance(right, float):
-        right = Decimal(str(right))
-    return left == right
-
-
 def _inspect(directory):
     paths = list(islice(directory.iterdir(), 257))
     require(len(paths) <= 256, "too many journal files")
@@ -114,7 +100,7 @@ def _inspect(directory):
     start = read("run-started.json", True)
     require(isinstance(start, dict) and
             type(start.get("journal_version")) is int and
-            start["journal_version"] == 1,
+            start["journal_version"] in (1, COMPLETION_RECEIPT_VERSION),
             "unversioned journals cannot prove recovery boundaries")
     history = start.get("initial_messages")
     require(isinstance(history, list) and history, "missing initial history")
@@ -180,18 +166,14 @@ def _inspect(directory):
                 "credentials. Do not commit partial text or execute tools.")
         require(isinstance(response, dict) and wire is not None,
                 "response receipt requires raw wire")
-        completion = _completion(response.get("id"), response.get("model"),
-            response.get("message"), response.get("finish_reason"),
-            response.get("usage"), response.get("logprobs"),
-            moderation=response.get("moderation"),
-            moderation_usage=response.get("q4t_moderation_usage"))
+        source = io.BytesIO(wire)
+        completion = (read_sse(source, require_usage=stream_requires_usage(request))
+                      if request["stream"] else read_json(source))
+        require(completion_matches_receipt(completion, response, start["journal_version"]),
+                "wire/receipt mismatch")
         require(completion.id == request.get("request_id") and
                 completion.model == request.get("model"),
                 "saved response identity mismatch")
-        source = io.BytesIO(wire)
-        decoded = (read_sse(source, require_usage=stream_requires_usage(request))
-                   if request["stream"] else read_json(source))
-        require(asdict(decoded) == asdict(completion), "wire/receipt mismatch")
         saved_history = read(label + "-history.json")
         if completion.finish_reason == "content_filter":
             require(saved_history is None, "filtered turn was committed")
@@ -221,14 +203,14 @@ def _inspect(directory):
                 _arguments(call["function"]["arguments"])))
             for call in _invocation_calls(completion.message)]
         plan = read(label + "-plan.json", exact_numbers=True)
-        require(plan is None or _same_json(plan, invocations), "tool plan mismatch")
+        require(plan is None or same_json_value(plan, invocations), "tool plan mismatch")
         results, pending, unknown = {}, [], []
         for index, invocation in enumerate(invocations):
             tool_label = f"{label}-tool-{index:03d}"
             started = read(tool_label + "-started.json", exact_numbers=True)
             result = read(tool_label + "-result.json")
             require(started is None or (plan is not None and
-                    _same_json(started, invocation)), "tool start/plan mismatch")
+                    same_json_value(started, invocation)), "tool start/plan mismatch")
             if started is not None:
                 attempted_tools += 1
             if result is not None:

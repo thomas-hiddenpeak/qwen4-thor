@@ -10,8 +10,8 @@ import os
 from pathlib import Path
 import secrets
 
-from chat_client import (ChatClient, append_final, append_tool_results,
-                         make_request, prepare_tool_calls, require)
+from chat_client import (COMPLETION_RECEIPT_VERSION, ChatClient, append_final,
+                         append_tool_results, make_request, prepare_tool_calls, require)
 from tool_recovery import journal_lock, save_receipt
 
 
@@ -68,7 +68,7 @@ def _run_locked(directory, client, base_url, model, stream, thinking,
     save(directory / "run-started.json", dict(base_url=base_url, model=model,
         max_requests=max_rounds, max_tool_calls=max_tool_calls,
         session_id=session_id, stream=stream, thinking=thinking,
-        journal_version=1, initial_messages=history, max_tokens=max_tokens))
+        journal_version=COMPLETION_RECEIPT_VERSION, initial_messages=history, max_tokens=max_tokens))
     calls = 0
     try:
         save(directory / "capabilities.json", client.capabilities(model=model))

@@ -1,7 +1,7 @@
 """Query real project records through Q4T's local Chat Completions API.
 
 This sends real model requests. Use the shared GPU lease for validation.
-Tool receipts use the existing version-1 recovery inspector, without replay.
+Tool receipts can be inspected after a stop without replaying requests.
 """
 import argparse
 from dataclasses import asdict
@@ -11,8 +11,8 @@ from pathlib import Path
 import re
 
 from agent_tools_demo import new_file
-from chat_client import (ChatClient, append_final, append_tool_results,
-                         make_request, prepare_tool_calls, require)
+from chat_client import (COMPLETION_RECEIPT_VERSION, ChatClient, append_final,
+                         append_tool_results, make_request, prepare_tool_calls, require)
 from project_records import ProjectRecords, TOOLS, VALIDATORS, CUSTOM_VALIDATORS
 from tool_recovery import journal_lock, save_receipt as save
 
@@ -63,7 +63,7 @@ def _run(directory, client, base_url, question, stream, rounds, tool_limit, mode
     history = [{"role": "system", "content": SYSTEM},
                {"role": "user", "content": question}]
     save(directory / "run-started.json", dict(base_url=base_url, model=model,
-        max_requests=rounds, max_tool_calls=tool_limit, journal_version=1,
+        max_requests=rounds, max_tool_calls=tool_limit, journal_version=COMPLETION_RECEIPT_VERSION,
         initial_messages=history, stream=stream, thinking=False, max_tokens=max_tokens))
     calls, citations = 0, set()
     try:

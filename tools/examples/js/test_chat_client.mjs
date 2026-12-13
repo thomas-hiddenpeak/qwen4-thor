@@ -35,6 +35,34 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('response creation time and actual service tier survive JSON and interleaved SSE choices', () => {
+  const parse = value => parseJsonWire(Buffer.from(JSON.stringify(value))).result;
+  for (const tier of ['auto', 'default', 'flex', 'scale', 'priority', 'fast', null]) {
+    const result = parse({ ...jsonResponse(), created: 0, service_tier: tier });
+    assert.equal(result.created, 0);
+    assert.equal(result.service_tier, tier);
+  }
+  assert.equal(Object.hasOwn(parse(jsonResponse()), 'service_tier'), false);
+  const timestamp = token => parseJsonWire(Buffer.from(
+    JSON.stringify({ ...jsonResponse(), created: '__STAMP__' }).replace('"__STAMP__"', token))).result.created;
+  assert.equal(timestamp('1.0'), 1);
+  assert.equal(timestamp('1e3'), 1000);
+  assert.throws(() => timestamp('1.000000000000000000000000000001'), ProtocolError);
+  for (const fields of [{ created: false }, { created: null }, { created: 1.5 },
+    { service_tier: 'unknown' }, { service_tier: { tier: 'flex' } }])
+    assert.throws(() => parse({ ...jsonResponse(), ...fields }), ProtocolError);
+  const events = streamEvents();
+  for (const packet of events.slice(0, -1)) packet.choices.push({ ...packet.choices[0], index: 1 });
+  events[0].service_tier = null;
+  events.at(-1).service_tier = 'flex';
+  const result = parseSseWire(encode(events)).result;
+  assert.equal(result.choices.length, 2);
+  assert.equal(result.created, events[0].created);
+  assert.equal(result.service_tier, 'flex');
+  for (const fields of [{ created: 43 }, { service_tier: 'priority' }])
+    assert.throws(() => parseSseWire(encode([{ ...events[0], ...fields }, ...events.slice(1)])), ProtocolError);
+});
+
 test('Chat audio JSON and SSE preserve bytes and transcript, and history uses the ID', () => {
   const audio = { id: 'audio_turn-1', expires_at: 42, transcript: '早安', data: 'AAEC/w==' };
   for (const content of [null, audio.transcript]) {
