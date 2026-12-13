@@ -1,0 +1,142 @@
+{
+  "declared_types": 59,
+  "previous_wire_types": 49,
+  "wire_types": 55,
+  "added_types": [
+    "response.audio.delta",
+    "response.audio.done",
+    "response.audio.transcript.delta",
+    "response.audio.transcript.done",
+    "response.shell_call_output_content.delta",
+    "response.shell_call_output_content.done"
+  ],
+  "remaining_types": [
+    "response.image_generation_call.completed",
+    "response.image_generation_call.generating",
+    "response.image_generation_call.in_progress",
+    "response.image_generation_call.partial_image"
+  ],
+  "updated_rows": 36,
+  "source_frames": {
+    "responses_pcm": 24,
+    "hosted_shell": 31
+  },
+  "stock_http_replays": 12,
+  "model_starts": 0,
+  "device_reader_receipts_reused": 12,
+  "stock_reader_outcomes": {
+    "python-2.8.1/response.audio.delta": [
+      "declared_model"
+    ],
+    "python-2.33.0/response.audio.delta": [
+      "declared_model"
+    ],
+    "python-3.42.1/response.audio.delta": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.audio.delta": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.audio.delta": [
+      "js_object"
+    ],
+    "node-7.47.0/response.audio.delta": [
+      "js_object"
+    ],
+    "python-2.8.1/response.audio.done": [
+      "declared_model"
+    ],
+    "python-2.33.0/response.audio.done": [
+      "declared_model"
+    ],
+    "python-3.42.1/response.audio.done": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.audio.done": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.audio.done": [
+      "js_object"
+    ],
+    "node-7.47.0/response.audio.done": [
+      "js_object"
+    ],
+    "python-2.8.1/response.audio.transcript.delta": [
+      "declared_model"
+    ],
+    "python-2.33.0/response.audio.transcript.delta": [
+      "declared_model"
+    ],
+    "python-3.42.1/response.audio.transcript.delta": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.audio.transcript.delta": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.audio.transcript.delta": [
+      "js_object"
+    ],
+    "node-7.47.0/response.audio.transcript.delta": [
+      "js_object"
+    ],
+    "python-2.8.1/response.audio.transcript.done": [
+      "declared_model"
+    ],
+    "python-2.33.0/response.audio.transcript.done": [
+      "declared_model"
+    ],
+    "python-3.42.1/response.audio.transcript.done": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.audio.transcript.done": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.audio.transcript.done": [
+      "js_object"
+    ],
+    "node-7.47.0/response.audio.transcript.done": [
+      "js_object"
+    ],
+    "python-2.8.1/response.shell_call_output_content.delta": [
+      "fallback_model"
+    ],
+    "python-2.33.0/response.shell_call_output_content.delta": [
+      "fallback_model"
+    ],
+    "python-3.42.1/response.shell_call_output_content.delta": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.shell_call_output_content.delta": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.shell_call_output_content.delta": [
+      "js_object"
+    ],
+    "node-7.47.0/response.shell_call_output_content.delta": [
+      "js_object"
+    ],
+    "python-2.8.1/response.shell_call_output_content.done": [
+      "fallback_model"
+    ],
+    "python-2.33.0/response.shell_call_output_content.done": [
+      "fallback_model"
+    ],
+    "python-3.42.1/response.shell_call_output_content.done": [
+      "declared_model"
+    ],
+    "python-3.55.1/response.shell_call_output_content.done": [
+      "declared_model"
+    ],
+    "node-6.34.0/response.shell_call_output_content.done": [
+      "js_object"
+    ],
+    "node-7.47.0/response.shell_call_output_content.done": [
+      "js_object"
+    ]
+  },
+  "prior_matrix_sha256": "7ee22d648481375f80fbd6c0c6be75c97b41f4da2d59a5857924c4d2051305ec",
+  "sources_sha256": {
+    "responses_pcm": "8cbe694c1e600e9ffc928b9b4d80739b2641a0c5112cd3ff2ae9a49528a4224a",
+    "hosted_shell": "9bb510a39d7e4590b53dc52ba664299966fc8d22804ae19021510d6a720f9b33"
+  }
+}

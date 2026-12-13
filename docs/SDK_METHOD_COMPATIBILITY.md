@@ -152,7 +152,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按 Responses 事件查客户端行为
 
-逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。49 个标签已有可追溯记录，其中 45 个有原始 SSE 回包。损坏录音触发的 `response.failed` 已取得设备原始回包。六版 SDK 通过 24 次本机 HTTP 回放读取 4 条设备流，各自收到 81 帧，所有传输字段相符。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-mcp-audio-results-20261211/stream-events.csv) · [六版回放凭据](evidence/serve-mcp-audio-results-20261211/stream-events.json) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
+逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。55 个标签已有 Thor 原始 SSE 回包，4 个图像生成标签留待真实后端。最近补入音频与转录 4 种、托管 shell 输出 2 种。六版客户端都保留了线上字段。Python 2.8.1、2.33.0 的默认读取器会为两种 shell 输出返回回退类型，按类型分派可使用项目的 `CompatibleStreamEvent`。 [当前逐事件 CSV](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [原始流与版本差异](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 ## 按方法查真实业务回包
 

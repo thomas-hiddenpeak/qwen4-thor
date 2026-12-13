@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "scope": "Extend six official SDK event rows from two original Thor streams using existing per-version results and 12 loopback stock SDK replays",
+  "verify": "docs/evidence/serve-audio-shell-event-matrix-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-stored-tool-wire-20261212/summary.json": "ce64f9e1d07911f0dbbe53929ad391fd401058e5e9bc9456454b9374e21db902",
+    "docs/evidence/serve-stored-tool-wire-20261212/matrix.csv": "7ee22d648481375f80fbd6c0c6be75c97b41f4da2d59a5857924c4d2051305ec",
+    "docs/evidence/serve-responses-audio-20261212/execution.json": "8feae3e5321ae9c52e9a856b13eafb145f416bc71e4b9b92b090d17caf475cda",
+    "docs/evidence/serve-responses-audio-20261212/wire.json.gz": "f808cfa090d70f6d160fe2d9fdb4e06f36915f5244553cf4384ee0abbbdd1312",
+    "docs/evidence/serve-responses-audio-20261212/readers.json": "e76cadc8cdd87e45cffd3057e57feb46be03fda323a8ca0c45f087765914158c",
+    "docs/evidence/serve-responses-audio-20261212/coverage.json": "a1f8f137594aac0647820b4ce0e2b7b23d127c7fe86f22548b3c892130cc1feb",
+    "docs/evidence/serve-hosted-shell-output-20261212/execution.json": "096bb1ad40a148c3afa7243a0f682629797124aa58bc38b3f113c42e2683f7d2",
+    "docs/evidence/serve-hosted-shell-output-20261212/wire.json.gz": "82d22112505203e5d381ed36a09be59b4f0f100481b482b3c5fd1c706f04979b",
+    "docs/evidence/serve-hosted-shell-output-20261212/readers.json": "d1b0d503e863084f384f302bbeddfd94285e9d1f58147cad2b29c44ea17f7f4e",
+    "docs/evidence/serve-hosted-shell-output-20261212/coverage.json": "f89775f091a70b30f16451cd3e8d99a0c0301c1da6226f567b0626de92b602c7",
+    "tools/serve_audit/replay_response_events.py": "1724d8b6af1370453c5e8c19da474b8ae644d7203b2a13d05a13bf5ae7616013",
+    "tools/serve_audit/response_event_matrix.py": "f21574239d5a903dd416fef7eb56ae8430bfbe5b46b444f2b2c909629276ede7",
+    "tools/serve_audit/response_event_reader.py": "e28a4a72432c3ea172973003b22d739e01d1ea68688cd4e484759ab52e8985d9",
+    "tools/serve_audit/response_event_reader.mjs": "b48f6e3121fb5359ed390e27df335f9d36843a89bede78b784592dc2641eae5d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-audio-shell-event-matrix-20261213/verify.py": "3b517646ba8c6cedbb0a026ae07cd51d84648e72431d73fbd885867156257253",
+    "docs/evidence/serve-audio-shell-event-matrix-20261213/matrix.csv": "c6ccdb8643e8cc61eba4f365cb90923283a473a515b3cd60476444cf16ce2ba7",
+    "docs/evidence/serve-audio-shell-event-matrix-20261213/summary.json": "1c2cce7656c5f0d145fe7b811e38717074f7e70a758ca1ee9db1ca2c3071fc71",
+    "docs/evidence/serve-audio-shell-event-matrix-20261213/stock-events.json.xz": "c54a2bd1a1a2d82ab8dacb9059cc6b90b6db2e5a2e54f71652d49e68165075a2"
+  }
+}
