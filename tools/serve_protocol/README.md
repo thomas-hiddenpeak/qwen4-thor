@@ -15,12 +15,14 @@
 
 ## 机器合同
 
-- [完整输入结构](../../docs/serve-chat-request-v1.schema.json)：38 顶层字段，
+- [完整输入结构](../../docs/serve-chat-request-v1.schema.json)：53 个顶层字段，
   嵌套消息、工具与有限 schema，显式 null、默认和组合拒绝。
 - [必需语义清单](../../docs/serve-input-semantics-v1.json)：精确 JSON 数字、
   UTF-8 字节、工具历史完整批次、有限 schema 语义和源码身份。
-- [OpenAPI 3.1](../../docs/serve-openapi-v1.json)：10 路由、请求及已有响应
+- [OpenAPI 3.1](../../docs/serve-openapi-v1.json)：167 条路径的请求及已有响应
   投影。capabilities 是可扩展发现对象，不宣称完整响应字段静态 schema。
+
+`response_format` 为 null 时也可使用原始提示和非解析输出。使用旧声明的客户端可省略该字段。JSON、严格工具和强制工具的组合要求继续生效。[原生与两版声明对照](../../docs/evidence/serve-chat-history-shapes-20261214/README.md)
 
 标准 JSON Schema 不能独自证明准入；`x-q4t-*` 是有意标明的额外规则。
 `check_contract.py` 的受限扩展检查精确数值和字节，其余强制语义由生产

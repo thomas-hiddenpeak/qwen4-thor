@@ -210,7 +210,10 @@ def chat_schema():
         add_vision_id=dict(type="boolean", default=False)))
     nonempty_tools = dict(type="array", minItems=1)
     parsed = dict(required=["messages"], properties=dict(parse_response=dict(const=True)))
-    json_output = present("response_format", present("type", dict(enum=["json_object", "json_schema"])))
+    # JSON Schema ignores required/properties on null. Only an actual JSON
+    # format object activates the parsed-message constraint.
+    json_output = present("response_format", dict(type="object",
+        **present("type", dict(enum=["json_object", "json_schema"]))))
     forced = present("tool_choice", dict(anyOf=[dict(const="required"),
         dict(type="object", **present("type", dict(enum=["function", "custom"]))),
         dict(type="object", allOf=[present("type", dict(const="allowed_tools")),

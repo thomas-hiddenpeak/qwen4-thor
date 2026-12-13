@@ -3375,6 +3375,7 @@
             ],
             "properties": {
               "response_format": {
+                "type": "object",
                 "required": [
                   "type"
                 ],
