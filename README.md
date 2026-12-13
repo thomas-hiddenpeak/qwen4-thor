@@ -766,6 +766,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 | `--cuda-allocation-limit-mib` | `auto`，生产wrapper请求字节额度为mem_fraction×MemTotal；0显式关闭，正整数指定MiB，独立于`--no-budget`。不覆盖DSO内部/host堆/driver/文件缓存/CUDA池保留，不是整机RAM硬限额；交付状态见STATUS |
 | `--cuda-async-pool-limit-mib` | 默认 `0`，沿用设备分配策略。正整数（MiB）限制 q4t 链接的 `cudaMallocAsync` 私有池，例如 `1024` 表示 1 GiB。可在 `/v1/config` 中核对生效值。 [分配范围与监护配置](docs/SERVE_CUDA_QUOTA_INTEGRATION_2026-11-04.md#服务异步内存池) |
 | `--require-cuda-mps` | 外部使用 CUDA MPS 时可显式要求连接。q4t 在加载权重前向 CUDA 驱动核实本进程的连接，缺失则退出。生效时 `/v1/config` 返回 `require_cuda_mps: true`。受管容量可用同名布尔字段绑定经验证的程序。设备分配限额由 MPS 单独配置，整服务物理内存上限仍待验。[Thor 实测和部署边界](docs/SERVE_RESOURCE_DOMAIN_2026-11-12.md#cuda-mps-客户端与主机内存) |
+| `--owned-cuda-mps-limit-mib N` | 受管容量可写 `{"version":2,"owned_cuda_mps_limit_mib":98304}`。服务使用系统的 NVIDIA MPS 创建私有实例，按 MiB 设置本模型的 CUDA 客户端限额。原生程序需要随包启动器传入的私有连接。正常停止或模型退出后，监护者清理自己的驱动进程再释放租约。主机内存另行计量。 [Thor 业务与故障验收](docs/evidence/serve-owned-mps-20261213/README.md) |
 | `--startup-memory-headroom-mib` | `2048`，大分配前要求真实MemAvailable容纳估算总量及余量；元数据前/ready前复查余量，0禁用，`--no-budget`同时绕过此估算检查 |
 | `--min-available-memory-mib` | `2048`，运行时全局内存准入门限；0显式禁用，独立于`--no-budget` |
 | `--memory-recovery-margin-mib` | `512`，正数；关闭后需达到门限+余量才恢复；门限0时忽略 |

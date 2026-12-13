@@ -642,7 +642,7 @@
     "include/q4t/server/request_limits.h": "b844bb3f98754f74e22ec74f5e1c5f78662e6f170eaa679fb567767fca01eadb",
     "include/q4t/server/responses_plan.h": "644e0bff526f3874ac8ab5167c71f1f5459b012439bc8479ee08dc0ca2af6c01",
     "include/q4t/server/sequence_admission.h": "ed25a8d14d1b09c9bc2d1f4a50b1ed31796c6024c0442e5777db7b2e44337d91",
-    "include/q4t/server/server_options.h": "a212b3088a99c3564b00e0a9368933fc623e9f5b2716dd7c6b8e05ef56f6b371",
+    "include/q4t/server/server_options.h": "085973757b11ce59bc9a53a3ece196f709e2ff743f638ec7ecdbb941a1d34b88",
     "include/q4t/server/service_health.h": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f",
     "include/q4t/server/session_media.h": "7973093f19264f1860def6b2dc3259b451c242d721cc30ff0eca353f8b46a379",
     "include/q4t/server/startup_admission.h": "8e0f2c482642e3ba226b5b8af6619258e3f7c6a5a1911bd3813916b7769a9f7e",
@@ -698,13 +698,13 @@
     "src/server/chat_model_step.h": "cf87c20569d7b175b69369d092c3318b84a50393df6f4a64e38842da24065c34",
     "src/server/chat_moderation.cpp": "0c7dc6c4ac42b1bd8bd904056344f58418a60e0e5879b20255ecad208d7ac5a5",
     "src/server/chat_moderations.cpp": "8f8b89dbfa7503b618e96083e2a6867a6a53c057360ea04030dc46d10da3c455",
-    "src/server/chat_plan.cpp": "f3eaf805f2f0503fe769337d74ba0dc2941b639702f8426fb2b87ffa7429726e",
+    "src/server/chat_plan.cpp": "6bcf8543402eea6964536bc95b3af753b439e9f829f5a5d00df3521c7a2c2e27",
     "src/server/chat_preflight.cpp": "520847d00534e9fdf376845c237fb89408bfe3a780a4bbfd91b00c7a57841e9d",
     "src/server/chat_prompt.cpp": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
     "src/server/chat_responses.cpp": "1e0d42b60014d1a4bbb8bb7da70c8a9643890161c7b11171bed3615f4d83ca6a",
     "src/server/chat_scheduler.cpp": "a0844e61f23629d574b1ef9515cf59427cbddf55058453e95f07eda2917f42f6",
-    "src/server/chat_server.cpp": "22cd9b91090e151097cf8302b17a6868b05d11bef9301e21bb727deab1baaacd",
+    "src/server/chat_server.cpp": "4aa9a1a0ae7114775ac469735c9acd75d8f90ce82cea2788fa2cb2644a688ef0",
     "src/server/chat_storage.cpp": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
@@ -763,7 +763,7 @@
     "src/server/schema_receipt.cpp": "14d9eaffc89238dcc7f46b7a237ceb342b65d9d98a74403d940f8c6694d521d8",
     "src/server/schema_string.cpp": "25c30718abc2336fc4a5aa4e32949f8580690c53742b08bb86fb807a20be2ee7",
     "src/server/schema_token_guard.cpp": "a08e932fe0d67acc7d18427b15f15a5417bddc10295ced2a3a3f92d385295e2f",
-    "src/server/server_options.cpp": "945bc13386562f61c3aa3d321332159e3cc91cdcecc7c3e89db431409a76fe1c",
+    "src/server/server_options.cpp": "f3a5cbd82b2f59a5ffb3b84f91f8bfeba7613724788ccc9c2203cfbe3b7415f1",
     "src/server/session_cache.cpp": "9d3d8b0b612fccd2b3e2bf418a3672b4c90736592da7cfc082d80d33b08d9e06",
     "src/server/state_key_admin.cpp": "1dce98f5ddcc5d20bf28da3b072b920297042b940f3871f87c6ba09f97b0f4e8",
     "src/server/state_retention_cli.cpp": "ba09eff3bb06975049ade23c6f86652fd60c8e0738ffb9f2884714214334c2a3",
@@ -777,7 +777,7 @@
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
     "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
     "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
-    "tools/serve_ops/contracts.py": "5e514a18829ad90e4503f22b0860614f3fefe30fe26e8c26aa6e602cce85ff71",
-    "tools/serve_service/capacity.py": "01a49047bec9983770d09a476ae3865c5f2fc42358cd3d3b7a6886b72052570c"
+    "tools/serve_ops/contracts.py": "20557130b4e2d5c7cc42c98df1f3d592964567e063285d4f115117534e7cf601",
+    "tools/serve_service/capacity.py": "17cb5d1ac46f2ca02e81bc4ac39e589732fd4b119b610d59103a784fe70de2ae"
   }
 }

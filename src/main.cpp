@@ -131,6 +131,7 @@ void PrintUsage(const char* prog) {
       "[--startup-memory-headroom-mib N] "
       "[--cuda-allocation-limit-mib auto|0|N] "
       "[--cuda-async-pool-limit-mib 0|N] [--require-cuda-mps] "
+      "[--owned-cuda-mps-limit-mib N] "
       "[--client-policy-file FILE] [--access-program-policy-file FILE] "
       "[--file-input-policy-file FILE] [--webhook-policy-file FILE] "
       "[--mcp-policy-file FILE] "

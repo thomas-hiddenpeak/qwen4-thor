@@ -1760,6 +1760,12 @@
         "checks"
       ]
     },
+    "owned_cuda_mps_limit_mib": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1048576,
+      "description": "Effective per-client CUDA device memory limit verified with the private MPS server before model loading, in MiB."
+    },
     "require_cuda_mps": {
       "type": "boolean",
       "const": true,

@@ -15685,7 +15685,8 @@
         "evidence/serve-live-stability-handoff-20261123/README.md",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-resource-pool-quota-20261202/memory-max.json",
-        "evidence/serve-mps-resource-limit-20261213/README.md"
+        "evidence/serve-mps-resource-limit-20261213/README.md",
+        "evidence/serve-owned-mps-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16069,6 +16070,13 @@
           "two clients held 320 MiB device allocations simultaneously",
           "one client held 320 MiB device and 320 MiB anonymous memory under two independent 512 MiB limits"
         ]
+      },
+      "owned_mps_20261213": {
+        "state": "source_qualified_optional_private_mps",
+        "evidence": "evidence/serve-owned-mps-20261213/change-validation.json",
+        "scope": "Single native model, private CUDA MPS, exact MiB client policy, clean stop and SIGKILL lease handoff",
+        "issued": false,
+        "whole_service_hard_cap": false
       }
     },
     {
@@ -30217,15 +30225,14 @@
           "blocks": "Deployments requiring this cold-start guarantee."
         },
         {
-          "task": "R08 managed CUDA ownership, aggregate physical memory hard limit and pressure",
+          "task": "R08 aggregate physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "a bounded foreground MPS lifecycle under the recovery process tree and a concrete number of allowed CUDA clients",
-            "for a physical service guarantee, independently bounded aggregate host/driver budgets, imported allocations and overhead"
+            "aggregate host and driver budgets, admitted client count, imported allocations and measured overhead"
           ],
-          "estimate": "0.5–1 engineering day for the first scoped lifecycle trial on this Thor; estimate the hard-cap stage after proving coverage.",
-          "blocks": "Only deployments selecting managed MPS or requiring a hard aggregate GPU/DRAM quota.",
-          "source_qualified": "evidence/serve-mps-resource-limit-20261213/change-validation.json"
+          "estimate": "Half to one engineering day for the first scoped accounting pass; overall delivery depends on coverage.",
+          "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
+          "source_qualified": "evidence/serve-owned-mps-20261213/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",

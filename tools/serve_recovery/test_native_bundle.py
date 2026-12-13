@@ -70,6 +70,23 @@ class BundleTests(unittest.TestCase):
                 self.policy, self.backend, self.directory/'package',
                 native_receipt=self.build, native_ingress=self.ingress, **options)
 
+    def test_owned_mps_bundle_carries_its_manager_and_rejects_tampering(self):
+        from tools.serve_service import capacity
+        from tools.serve_recovery import build_tools
+        selected = dict(version=2, owned_cuda_mps_limit_mib=1536)
+        self.base['settings']['profile'] = capacity.normalize(selected)
+        receipt = self.prepare(capacity_config=selected)
+        root = Path(receipt['package'])
+        manifest = bundle.verify(root, receipt['manifest_sha256'])
+        for name in bundle.engine.OWNED_MPS_SOURCES:
+            self.assertIn(name, build_tools.BUILDER_SOURCES)
+            self.assertEqual(manifest['files']['source/'+name], bundle.engine.sha(ROOT/name))
+        helper = root/'source'/bundle.engine.OWNED_MPS_LAUNCHER
+        helper.chmod(0o600)
+        helper.write_text('# modified')
+        with self.assertRaisesRegex(ValueError, 'file identity changed'):
+            bundle.verify(root, receipt['manifest_sha256'])
+
     def test_default_package_has_native_binary_and_no_nginx_dependency(self):
         receipt = self.prepare()
         value = bundle.verify(receipt['package'], receipt['manifest_sha256'])
