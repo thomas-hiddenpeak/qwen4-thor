@@ -48,6 +48,28 @@ class ReleaseHandoffTest(unittest.TestCase):
                                                 required_methods=21, declared_methods=matched)))
         refresh(self.root, self.root, self.receipt)
 
+    def test_deployment_conditions_follow_both_package_identities(self):
+        path = self.docs / "serve-master-goals-v2.json"
+        observed = {"primary": self.primary, "fallback": self.fallback}
+        for role in (None, "primary", "fallback"):
+            pair = observed.copy()
+            if role:
+                pair[role] = "f" * 64
+            condition = dict(condition="Scoped prebuilt feature",
+                             observed_on_revision=22, observed_packages=pair)
+            legacy = {"condition": "Unreviewed legacy deployment"}
+            queue = dict(registered_baseline=22,
+                         conditional_deployment_blockers=[condition, legacy])
+            with self.subTest(changed_role=role):
+                path.write_text(json.dumps(dict(tasks=[dict(id="Q02")], execution_queue=queue)))
+                self.run_refresh()
+                first = path.read_bytes()
+                self.run_refresh()
+                self.assertEqual(path.read_bytes(), first)
+                actual = json.loads(first)["execution_queue"]["conditional_deployment_blockers"]
+                expected = "requires_package_review" if role else "observed_on_installed_pair"
+                self.assertEqual(actual, [dict(condition, package_status=expected), legacy])
+
     def test_all_issued_receipts_refresh_idempotently(self):
         for stage in ('issued', 'device_issued_handoffs_prepared', 'stopped_default_and_operator_handoff'):
             with self.subTest(stage=stage):

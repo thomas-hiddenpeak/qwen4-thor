@@ -1,0 +1,17 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "kernel": "6.8.12-1021-tegra",
+  "device_models_started": 0,
+  "parent": "b147d3de46becec98201fa092792ea8d3d10cb34",
+  "compared": {
+    "registered": {
+      "server_lib": "5d6229434d9e7ee7fd1f13b5264885df200ee0c61cd428cbc98a26d9fdd1277e",
+      "cpu_binary": "6a3bb66db08536fa1a83b012cfd45dd5ec25f79d7c7f705dacd5e569bb6362ff"
+    },
+    "main": {
+      "server_lib": "d7dd8a3458cafbf536d9e7a4c32a894ab0b971b143495e54f40d8bebe7c256fb",
+      "cpu_binary": "2bf57dfb9c8f63d97805bc8da93512a8addd67b1cac04f1376d4673977bd886c"
+    }
+  }
+}

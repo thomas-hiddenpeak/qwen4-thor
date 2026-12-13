@@ -55,9 +55,17 @@ def refresh_queue(matrix, record, ref, receipt_path, day):
     queue = matrix.get("execution_queue")
     if queue is None:
         return
-    revision = record["publication"]["publication_revision"]
+    publication = record["publication"]
+    revision = publication["publication_revision"]
     same_revision = queue.get("registered_baseline") == revision
     queue.update(registered_baseline=revision, registration=ref)
+    installed = {role: publication.get(role) for role in ("primary", "fallback")}
+    for condition in queue.get("conditional_deployment_blockers", []):
+        if "observed_packages" in condition:
+            matches = (condition["observed_packages"] == installed and
+                       all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v)
+                           for v in installed.values()))
+            condition["package_status"] = "observed_on_installed_pair" if matches else "requires_package_review"
     if day or not same_revision:
         queue["handoff"] = day["receipt"] if day else ref
     if "bounded_next" in queue:

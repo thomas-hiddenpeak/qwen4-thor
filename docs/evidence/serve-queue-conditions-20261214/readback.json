@@ -1,0 +1,157 @@
+{
+  "model_starts": 0,
+  "packages": {
+    "serve-observer-mov-release-20261213": {
+      "fallback": {
+        "host_sources": {
+          "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+          "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+          "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+          "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+          "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+        },
+        "manifest": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+        "native_audio_cache": "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+        "native_heartbeat": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+        "node_history": "null in request history",
+        "python_history": "invalid tool call list",
+        "readers": {
+          "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+          "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+          "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4"
+        }
+      },
+      "primary": {
+        "host_sources": {
+          "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+          "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+          "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+          "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+          "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+        },
+        "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+        "native_audio_cache": "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+        "native_heartbeat": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+        "node_history": "null in request history",
+        "python_history": "invalid tool call list",
+        "readers": {
+          "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+          "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+          "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4"
+        }
+      }
+    },
+    "serve-tools-stream-release-20261213": {
+      "fallback": {
+        "host_sources": {
+          "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+          "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+          "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+          "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+          "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+        },
+        "manifest": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
+        "native_heartbeat": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+        "readers": {
+          "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+          "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+          "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec"
+        }
+      },
+      "primary": {
+        "host_sources": {
+          "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+          "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+          "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+          "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+          "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+        },
+        "manifest": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+        "native_heartbeat": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
+        "readers": {
+          "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+          "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+          "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec"
+        }
+      }
+    }
+  },
+  "rev778_heartbeats": {
+    "fallback": 27,
+    "primary": 27
+  },
+  "rev780_sdk": {
+    "fallback": {
+      "node-6.34.0": {
+        "consumer": "accepted",
+        "negative_controls": 4
+      },
+      "node-7.47.0": {
+        "consumer": "accepted",
+        "negative_controls": 4
+      },
+      "python-2.33.0": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-2.8.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-3.42.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-3.55.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      }
+    },
+    "primary": {
+      "node-6.34.0": {
+        "consumer": "accepted",
+        "negative_controls": 4
+      },
+      "node-7.47.0": {
+        "consumer": "accepted",
+        "negative_controls": 4
+      },
+      "python-2.33.0": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-2.8.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-3.42.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      },
+      "python-3.55.1": {
+        "custom": "read",
+        "function": "read",
+        "invalid_nested_mode": "literal_error",
+        "typed_patch_caller": true
+      }
+    }
+  },
+  "revisions": [
+    778,
+    780
+  ]
+}

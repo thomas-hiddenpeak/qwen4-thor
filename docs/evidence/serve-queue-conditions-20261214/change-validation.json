@@ -1,0 +1,23 @@
+{
+  "level": 1,
+  "scope": "Report conditional deployment findings by verified primary and fallback identities. Historical rows retain their resolution receipts.",
+  "inputs": {
+    "tools/serve_audit/refresh_release_handoff.py": "ba3386d900a8a6ada267dd562afdf5edfa50418968e6a4dfcb5cc5bb6477d4e7",
+    "tools/serve_audit/test_release_handoff.py": "9fec72dd1d0f28d0e86736d6d04f74a29c76bddba798ea581f2bf5d07857987a",
+    "tools/serve_audit/test_operator_handoff.py": "75b78a0b256cfea57d2b01cf0c28dfe23aecfc97b1f012715bd0900b354f85f2",
+    "docs/serve-master-goals-v2.json": "3862bc50d4c914d9fc596ce8ebf17f7ef1783b3e7acc4ada93d7e7380d93e805",
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/source-reuse.json": "a182e3096e307a16879308a240a4eabb88adef596d742a8acf806ba957c4c167",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/managed.json": "3e3fd403d6d4b368c762ec73ef10de1031d1a46acf94bdf892fea967e152c0a5",
+    "docs/evidence/serve-observer-mov-release-20261213/issued.json": "0e1d11df7217296f2904529d8c6a977a0771cedfbd52339119c0201da0925b62",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d",
+    "docs/evidence/serve-response-idle-20261213/change-validation.json": "f07c1fe4e767bded4ff528ffdf873067b49fc65d7f5bc3039752a46243e02c20",
+    "docs/evidence/serve-chat-audio-cache-20261214/native-build.json": "839884e3a84dec21cb559913d643a49b917937bbc7ae7eb24701d72e01773a11"
+  },
+  "artifacts": {
+    "docs/evidence/serve-queue-conditions-20261214/readback.json": "b42cef8a436b3147176b47b1fb6b311e974f7a3dc3c20eff32f760272c0dc254",
+    "docs/evidence/serve-queue-conditions-20261214/verify.py": "6e4c080cfa98e9383e590d98776c41cc8d9dcf1a652cb17a17ef931d9f464e0d"
+  },
+  "verify": "docs/evidence/serve-queue-conditions-20261214/verify.py"
+}

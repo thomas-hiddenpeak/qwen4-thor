@@ -1,0 +1,30 @@
+{
+  "level": 2,
+  "scope": "Batch frozen PDF and ASR input: durable reopen, post-expansion breakpoint coordinates and rate reserve on Thor.",
+  "inputs": {
+    "tests/server_batch_preparation_test.cpp": "b3e9a73738ce5977718669e53275cdfa98defeafda49fd2909df355040a3e813",
+    "tests/fixtures/asr/asr_zh.wav": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+    "tests/fixtures/file_nested/page.pdf": "7b9fe6a89654dd19c8571c1c2387d9dd50ca1830b02113ef0eb0f489c91f2023",
+    "src/server/batch_preparation.cpp": "ed88190b17068a6dfe0f74338bb0d22a8154946774be384c90fa2672cf882e3a",
+    "src/server/batch_budget.cpp": "c9a977d2b3b5f16324493118a3d15ee11f4ba70b9166cc56db0fa624acf75ec5",
+    "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
+    "src/server/chat_audio_inputs.cpp": "9a9f94790bcf4171a0c65ed6dc6655bcd834ac909ae394573aa6e4850a1d0ba1",
+    "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
+    "docs/evidence/serve-chat-audio-cache-20261214/http.json.gz": "a6cdd8be745589bbaaec81145468ac2d458b5c3a8b025b195447274b91007380",
+    "docs/evidence/serve-chat-audio-http-20261118/batch-result.wire": "3c58b20ad58328b8f8dea6e3d876723d0b07af1145c0f6861f4233994823b70d",
+    "docs/evidence/serve-chat-audio-http-20261118/batch-terminal.json": "8a6591904bf26d82447087eda0a87c9eb4b5da66153a8c5765f10d8db30f7c59",
+    "docs/evidence/serve-asr-http-20261117/service-http-05/zh-quality.json": "01d5203b0763ef7f428efe526303c8e8bd9f31009a9c932b87b25cd9a19f5b3b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-batch-audio-boundary-20261214/host.json": "944750ce007d0c96ebe27a8703235bbfb267cb82924513673fa86822dcad98bf",
+    "docs/evidence/serve-batch-audio-boundary-20261214/main.txt": "ea60e50f88522b4d632f1c23e83ec1371d492c73fc2c56bc898273df079544e3",
+    "docs/evidence/serve-batch-audio-boundary-20261214/native-source.tar.gz": "f4ce158a16c4ec742d11a1fe44b31ccbc268e8f0dc029dda9693234ee949d739",
+    "docs/evidence/serve-batch-audio-boundary-20261214/registered.txt": "f6655f9904b4767eaf21bfce5689c3a1aabab7a00e2db26f9fa54dfef6208da7",
+    "docs/evidence/serve-batch-audio-boundary-20261214/verify.py": "224134a7e1cd5d415d0f107da8d26cbad31a9f2c93ed11df3a827413745e2cde"
+  },
+  "verify": "docs/evidence/serve-batch-audio-boundary-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-batch-audio-boundary-20261214/host.json"
+  }
+}
