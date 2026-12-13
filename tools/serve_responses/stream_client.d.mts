@@ -114,19 +114,38 @@ export class ResponseStreamProtocolError extends Error {
 }
 
 export class ResponseStreamCursor {
-  constructor(responseId?: string | null, sequenceNumber?: number | null);
+  constructor(responseId?: string | null, sequenceNumber?: number | null, sawOutput?: boolean);
   readonly response_id: string | null;
   readonly sequence_number: number | null;
+  readonly saw_output: boolean;
 }
+
+/** Pass the original create body, including moderation and any cache prewarm flag. */
+export interface ResponseReadOptions {
+  responseId?: string;
+  request?: object;
+}
+
+export interface ResponseReviewUsage {
+  q4t_moderation_usage?: {
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+    model_steps: number;
+  };
+}
+
+export function readResponseResource<R extends Resource>(
+  resource: R, options?: ResponseReadOptions,
+): R & ResponseReviewUsage;
 
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,
-  options?: {
-    responseId?: string;
+  options?: ResponseReadOptions & {
     cursor?: ResponseStreamCursor;
     retrieveStored?: (responseId: string) => R | PromiseLike<R>;
   },
-): Promise<R>;
+): Promise<R & ResponseReviewUsage>;
 
 interface AssistantErrorEvent {
   event: 'error';

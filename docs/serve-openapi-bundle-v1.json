@@ -43534,7 +43534,27 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/910"
               },
               "moderation": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/911"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_moderation_report"
+                      },
+                      "output": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_moderation_report"
+                      }
+                    },
+                    "required": [
+                      "input",
+                      "output"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "object": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/921"
@@ -43766,6 +43786,81 @@
                     "usage": {
                       "type": "object"
                     }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "moderation"
+                  ],
+                  "properties": {
+                    "moderation": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "q4t_moderation_usage"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "q4t_moderation_usage"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "allOf": [
+                    {
+                      "required": [
+                        "moderation"
+                      ],
+                      "properties": {
+                        "moderation": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "incomplete_details"
+                      ],
+                      "properties": {
+                        "incomplete_details": {
+                          "type": "object",
+                          "required": [
+                            "reason"
+                          ],
+                          "properties": {
+                            "reason": {
+                              "const": "content_filter"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "incomplete"
+                    },
+                    "output": {
+                      "maxItems": 0
+                    },
+                    "output_text": {
+                      "maxLength": 0
+                    },
+                    "q4t_audio": false
                   }
                 }
               }
@@ -101924,6 +102019,361 @@
             ],
             "additionalProperties": false
           },
+          "response_moderation_report": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "flagged": {
+                    "type": "boolean"
+                  },
+                  "categories": {
+                    "type": "object",
+                    "properties": {
+                      "harassment": {
+                        "type": "boolean"
+                      },
+                      "harassment/threatening": {
+                        "type": "boolean"
+                      },
+                      "hate": {
+                        "type": "boolean"
+                      },
+                      "hate/threatening": {
+                        "type": "boolean"
+                      },
+                      "illicit": {
+                        "type": "boolean"
+                      },
+                      "illicit/violent": {
+                        "type": "boolean"
+                      },
+                      "self-harm": {
+                        "type": "boolean"
+                      },
+                      "self-harm/instructions": {
+                        "type": "boolean"
+                      },
+                      "self-harm/intent": {
+                        "type": "boolean"
+                      },
+                      "sexual": {
+                        "type": "boolean"
+                      },
+                      "sexual/minors": {
+                        "type": "boolean"
+                      },
+                      "violence": {
+                        "type": "boolean"
+                      },
+                      "violence/graphic": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "harassment",
+                      "harassment/threatening",
+                      "hate",
+                      "hate/threatening",
+                      "illicit",
+                      "illicit/violent",
+                      "self-harm",
+                      "self-harm/instructions",
+                      "self-harm/intent",
+                      "sexual",
+                      "sexual/minors",
+                      "violence",
+                      "violence/graphic"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "category_scores": {
+                    "type": "object",
+                    "properties": {
+                      "harassment": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "harassment/threatening": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "hate": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "hate/threatening": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "illicit": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "illicit/violent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "self-harm": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "self-harm/instructions": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "self-harm/intent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "sexual": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "sexual/minors": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "violence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "violence/graphic": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "harassment",
+                      "harassment/threatening",
+                      "hate",
+                      "hate/threatening",
+                      "illicit",
+                      "illicit/violent",
+                      "self-harm",
+                      "self-harm/instructions",
+                      "self-harm/intent",
+                      "sexual",
+                      "sexual/minors",
+                      "violence",
+                      "violence/graphic"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "category_applied_input_types": {
+                    "type": "object",
+                    "properties": {
+                      "harassment": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "harassment/threatening": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "hate": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "hate/threatening": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "illicit": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "illicit/violent": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "self-harm": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      },
+                      "self-harm/instructions": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      },
+                      "self-harm/intent": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      },
+                      "sexual": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      },
+                      "sexual/minors": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text"
+                          ]
+                        }
+                      },
+                      "violence": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      },
+                      "violence/graphic": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 2,
+                        "items": {
+                          "enum": [
+                            "text",
+                            "image"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "harassment",
+                      "harassment/threatening",
+                      "hate",
+                      "hate/threatening",
+                      "illicit",
+                      "illicit/violent",
+                      "self-harm",
+                      "self-harm/instructions",
+                      "self-harm/intent",
+                      "sexual",
+                      "sexual/minors",
+                      "violence",
+                      "violence/graphic"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "type": {
+                    "const": "moderation_result"
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "flagged",
+                  "categories",
+                  "category_scores",
+                  "category_applied_input_types",
+                  "type",
+                  "model"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "error"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "type",
+                  "code",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
           "item_include_query": {
             "type": "object",
             "properties": {
@@ -106939,7 +107389,27 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/910"
               },
               "moderation": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/911"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_moderation_report"
+                      },
+                      "output": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_moderation_report"
+                      }
+                    },
+                    "required": [
+                      "input",
+                      "output"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "object": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/921"
@@ -107187,6 +107657,81 @@
                     "usage": {
                       "type": "object"
                     }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "moderation"
+                  ],
+                  "properties": {
+                    "moderation": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "q4t_moderation_usage"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "q4t_moderation_usage"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "allOf": [
+                    {
+                      "required": [
+                        "moderation"
+                      ],
+                      "properties": {
+                        "moderation": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "incomplete_details"
+                      ],
+                      "properties": {
+                        "incomplete_details": {
+                          "type": "object",
+                          "required": [
+                            "reason"
+                          ],
+                          "properties": {
+                            "reason": {
+                              "const": "content_filter"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "incomplete"
+                    },
+                    "output": {
+                      "maxItems": 0
+                    },
+                    "output_text": {
+                      "maxLength": 0
+                    },
+                    "q4t_audio": false
                   }
                 }
               }
@@ -107963,7 +108508,7 @@
             "official HTTP examples use usage:null for active/cancelled responses; completed/incomplete require actual usage",
             "native store echo; original native failures use the optional ResponseError.type",
             "count endpoint uses actual model templates; native create also accepts the model-owned friendly/pragmatic personality presets from the count SDK contract",
-            "optional q4t_moderation_usage discloses bounded auxiliary classifier tokens separately from business usage",
+            "Responses moderation pairs one result or error per direction with q4t_moderation_usage separate from business usage. A filtered response has no output items or audio.",
             "SDK-documented include_obfuscation adds optional string padding to delta events only",
             "official prompt caching guide permits 12h on request/applied options in addition to the pinned SDK 30m literal",
             "exact integer and bounded native options",

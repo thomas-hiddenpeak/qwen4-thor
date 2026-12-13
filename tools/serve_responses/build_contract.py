@@ -560,6 +560,19 @@ def schema(graph):
     response['properties']['store'] = dict(type='boolean')
     # Native auxiliary classification is separately disclosed and charged to
     # the same client TPM lease; ordinary usage remains business generation.
+    # Responses returns a single result per direction, without Chat's wrapper.
+    report = copy.deepcopy(definitions['moderation_result'])
+    report['properties'].update(type=dict(const='moderation_result'),
+                                model=dict(type='string', minLength=1))
+    report['required'] += ['type', 'model']
+    review_error = obj(dict(type=dict(const='error'),
+                            code=dict(type='string', minLength=1, maxLength=128),
+                            message=dict(type='string', minLength=1, maxLength=1024)),
+                       ['type', 'code', 'message'])
+    definitions['response_moderation_report'] = dict(oneOf=[report, review_error])
+    directions = ('input', 'output')
+    response['properties']['moderation'] = nullable(obj(
+        {key: ref('response_moderation_report') for key in directions}, directions))
     response['properties']['q4t_moderation_usage'] = obj(dict(
         input_tokens=dict(type='integer', minimum=0),
         output_tokens=dict(type='integer', minimum=0, maximum=1024),
@@ -578,6 +591,18 @@ def schema(graph):
     response['allOf'] = [{'if': dict(required=['status'], properties=dict(
         status=dict(enum=['completed', 'incomplete']))), 'then': dict(
         required=['usage'], properties=dict(usage=dict(type='object')))}]
+    reviewed = dict(required=['moderation'], properties=dict(moderation=dict(type='object')))
+    filtered = dict(required=['incomplete_details'], properties=dict(
+        incomplete_details=dict(type='object', required=['reason'],
+                                properties=dict(reason=dict(const='content_filter')))))
+    response['allOf'] += [
+        {'if': reviewed, 'then': dict(required=['q4t_moderation_usage']),
+         'else': {'not': dict(required=['q4t_moderation_usage'])}},
+        {'if': dict(allOf=[reviewed, filtered]),
+         'then': dict(required=['status'], properties=dict(
+             status=dict(const='incomplete'), output=dict(maxItems=0),
+             output_text=dict(maxLength=0), q4t_audio=False))},
+    ]
 
     request = root('response_create')
     # SDKs expose these four stream events, but no named create selector.
@@ -752,7 +777,7 @@ def schema(graph):
                 'official HTTP examples use usage:null for active/cancelled responses; completed/incomplete require actual usage',
                 'native store echo; original native failures use the optional ResponseError.type',
                 'count endpoint uses actual model templates; native create also accepts the model-owned friendly/pragmatic personality presets from the count SDK contract',
-                'optional q4t_moderation_usage discloses bounded auxiliary classifier tokens separately from business usage',
+                'Responses moderation pairs one result or error per direction with q4t_moderation_usage separate from business usage. A filtered response has no output items or audio.',
                 'SDK-documented include_obfuscation adds optional string padding to delta events only',
                 'official prompt caching guide permits 12h on request/applied options in addition to the pinned SDK 30m literal',
                 'exact integer and bounded native options',

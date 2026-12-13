@@ -1,5 +1,27 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 的审核回执
+
+从源码加载 `tools/serve_responses/stream_client` 中的读取器。传入原请求，只有成功读回并完成审核后才能分发工具调用。示例中的 `body` 是已经提交的非流式请求。后台任务须等到终态后再校验，查询时也传原创建请求。
+
+```python
+from tools.serve_responses.stream_client import read_response_resource
+
+response = read_response_resource(client.responses.create(**body), request=body)
+stored = read_response_resource(client.responses.retrieve(response.id),
+                                response_id=response.id, request=body)
+```
+
+```js
+import { readResponseResource } from './tools/serve_responses/stream_client.mjs';
+
+const response = readResponseResource(await client.responses.create(body), { request: body });
+const stored = readResponseResource(await client.responses.retrieve(response.id),
+  { responseId: response.id, request: body });
+```
+
+历史查询需要已保存的响应和原客户身份。只需传入 `moderation` 和 `prompt_cache_options` 两项原始选项即可校验，Python 也读取 `extra_body`。省略请求时仍校验现有回执，但无法发现整份缺失。分类用量见 `q4t_moderation_usage`。打分可能返回明确的分类错误。拦截模式缺少判定时读取器报错。早期失败、取消或已拦截的终态都不能触发工具。[六版 SDK 实测及随包版本](evidence/serve-response-review-20261214/README.md)
+
 ## 使用已有语音回答续聊
 
 从成功结束的回答中选择一个候选。Python 可以把 `choice.message.model_dump()` 放进消息列表交给项目的 `make_request`，Node 可传 `choice.message` 给 `makeRequest`。使用 SSE 时先收齐增量和终态。两种构造器均保留助手文本、已有工具调用及对应结果，音频只发送 ID。用户的 `input_audio` 仍携带录音。

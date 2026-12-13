@@ -1,7 +1,49 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  ResponseStreamProtocolError } from './stream_client.mjs';
+  readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
+
+test('score preserves explicit classifier errors and block requires a decision', async () => {
+  const error = { type: 'error', code: 'unavailable', message: 'No classification' };
+  const item = { id: 'resp_review', object: 'response', status: 'completed', output: [],
+    moderation: { input: error, output: error },
+    q4t_moderation_usage: { input_tokens: 0, output_tokens: 0, total_tokens: 0, model_steps: 0 } };
+  const request = { moderation: { model: 'local', policy: { output: { mode: 'block' } } } };
+  assert.equal(readResponseResource(item, { request: { moderation: { model: 'local' } } }), item);
+  assert.throws(() => readResponseResource(item, { request }), ResponseStreamProtocolError);
+  assert.throws(() => readResponseResource({ ...item, q4t_moderation_usage: null }), ResponseStreamProtocolError);
+  const cursor = new ResponseStreamCursor();
+  async function* stream() {
+    yield { type: 'response.created', response: { id: item.id }, sequence_number: 0 };
+    request.moderation.policy.output.mode = 'score';
+    yield { type: 'response.completed', response: item, sequence_number: 1 };
+  }
+  await assert.rejects(readResponseTerminal(stream(), { cursor, request,
+    retrieveStored() { assert.fail('unexpected retry'); } }),
+  error => error instanceof ResponseStreamProtocolError && error.response_id === item.id);
+  assert.equal(cursor.sequence_number, 0);
+  Object.assign(item.q4t_moderation_usage, { input_tokens: 1, total_tokens: 1 });
+  assert.throws(() => readResponseResource(item), ResponseStreamProtocolError);
+});
+
+test('stored lookup requires the same receipt but allows early cancellation', async () => {
+  const request = { moderation: { model: 'local' } };
+  const item = { id: 'resp_review', object: 'response', status: 'completed', output: [] };
+  const cursor = new ResponseStreamCursor(item.id);
+  const calls = [];
+  const prefix = [{ type: 'response.output_text.delta', delta: 'visible', sequence_number: 0 }];
+  await assert.rejects(readResponseTerminal(prefix, {
+    cursor, request, retrieveStored(id) { calls.push(id); return item; }
+  }), ResponseStreamProtocolError);
+  assert.deepEqual(calls, [item.id]);
+  assert.equal(cursor.saw_output, true);
+  assert.throws(() => new ResponseStreamCursor(null, null, true), TypeError);
+  for (const status of ['cancelled', 'failed']) {
+    item.status = status;
+    assert.equal(readResponseResource(item, { request }), item);
+  }
+  assert.throws(() => readResponseResource(item, { responseId: 'different' }), ResponseStreamProtocolError);
+});
 
 const runCancelled = { event: 'thread.run.cancelled', data: { id: 'r', thread_id: 't', status: 'cancelled' } };
 const partial = { id: 'one', thread_id: 't', run_id: 'r', status: 'incomplete',

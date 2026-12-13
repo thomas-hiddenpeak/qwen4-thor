@@ -12,6 +12,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
+| Responses 审核、历史读取与游标 | L1 源码和公开声明已通过 | 传入创建请求即可接入。只允许随包读取器时与 Chat 共用下一次 L3，无需单独发行。[原件、异常样本与断流续读](evidence/serve-response-review-20261214/README.md) |
 | Chat 审核与工具日志恢复 | 客户端和声明 L1、持久任务 L2 已通过 | rev780 可直接配合新版源码客户端。审核应用必须使用随包读取器时，随下一次 L3 交付。[原始回包、反例与旧任务](evidence/serve-review-terminal-20261214/README.md) |
 | 两种旧协议上的项目只读任务 | L2 已通过，显式升级路径可用 | 只需已登记精确版本对，rev780 主名任务可直接升级至 WebM 源码引擎，跳过中间部署。[两次接管与适用范围](evidence/serve-task-media-upgrade-20261214/README.md) |
 | 录制完成但没有总时长的 WebM | 客户端 L1、时间轴和持久化 L2 已通过 | 可与其他开发并行。源码可用，直接接收此类录制文件的预构建部署随下一次 L3 合批。[时间轴、文件和流式读回](evidence/serve-webm-timeline-20261214/README.md) |

@@ -26,6 +26,123 @@ const terminals = new Map([
 ]);
 const snapshots = new Set(['response.created', 'response.queued', 'response.in_progress']);
 const storedTerminals = new Set([...terminals.values(), 'cancelled']);
+const textOnly = new Set(['harassment', 'harassment/threatening', 'hate', 'hate/threatening',
+  'illicit', 'illicit/violent', 'sexual/minors']);
+const categories = [...textOnly, 'self-harm', 'self-harm/instructions', 'self-harm/intent',
+  'sexual', 'violence', 'violence/graphic'];
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keys = (value, names) => object(value) && Object.keys(value).length === names.length &&
+  names.every(name => Object.hasOwn(value, name));
+const shortText = (value, limit) => typeof value === 'string' && value.length > 0 &&
+  !/[\uD800-\uDFFF]/u.test(value) && new TextEncoder().encode(value).length <= limit;
+
+function reviewPolicy(request, id) {
+  if (request == null) return null;
+  if (!object(request)) throw new ResponseStreamProtocolError('Expected the original request options', id);
+  const options = request.moderation;
+  if (options == null) return null;
+  if (!object(options) || (options.policy != null && !object(options.policy))) {
+    throw new ResponseStreamProtocolError('Invalid moderation policy', id);
+  }
+  // Copy only the original decision modes before the first await.
+  const policy = { prewarm: request.prompt_cache_options?.prewarm === true };
+  for (const direction of ['input', 'output']) {
+    const rule = options.policy?.[direction];
+    const mode = rule == null ? 'score' : rule.mode;
+    if (!['score', 'block'].includes(mode)) {
+      throw new ResponseStreamProtocolError('Invalid moderation mode', id);
+    }
+    policy[direction] = mode;
+  }
+  return policy;
+}
+
+function validReport(value) {
+  if (value?.type === 'error') {
+    return keys(value, ['type', 'code', 'message']) &&
+      shortText(value.code, 128) && shortText(value.message, 1024);
+  }
+  if (value?.type !== 'moderation_result' || typeof value.model !== 'string' || !value.model ||
+      !keys(value, ['type', 'model', 'categories', 'category_scores', 'category_applied_input_types', 'flagged'])) {
+    return false;
+  }
+  const { categories: flags, category_scores: scores, category_applied_input_types: applied } = value;
+  if (![flags, scores, applied].every(map => keys(map, categories))) return false;
+  for (const name of categories) {
+    const flag = flags[name], score = scores[name], types = applied[name];
+    if (typeof flag !== 'boolean' || !Number.isFinite(score) || score < 0 || score > 1 ||
+        !Array.isArray(types) || types.length > 2 || types.some(t => !['text', 'image'].includes(t)) ||
+        new Set(types).size !== types.length || (types.includes('image') && textOnly.has(name)) ||
+        (!types.length && (flag || score !== 0))) return false;
+  }
+  return value.flagged === Object.values(flags).some(Boolean);
+}
+
+function review(resource, policy, id, sawOutput) {
+  const { moderation: reports, q4t_moderation_usage: cost, status } = resource;
+  if (cost == null && Object.hasOwn(resource, 'q4t_moderation_usage')) {
+    throw new ResponseStreamProtocolError('Null moderation usage', id);
+  }
+  if (reports == null && cost == null) {
+    if (policy && ['completed', 'incomplete'].includes(status)) {
+      throw new ResponseStreamProtocolError('Missing requested moderation receipt', id);
+    }
+    return resource;
+  }
+  if (!keys(reports, ['input', 'output']) || !Object.values(reports).every(validReport)) {
+    throw new ResponseStreamProtocolError('Invalid moderation reports', id);
+  }
+  const models = Object.values(reports).filter(r => r.type === 'moderation_result').map(r => r.model);
+  if (new Set(models).size > 1 || !keys(cost, ['input_tokens', 'output_tokens', 'total_tokens', 'model_steps']) ||
+      !Object.values(cost).every(validSequence) || cost.model_steps < models.length || cost.model_steps > 2 ||
+      cost.input_tokens < models.length || (!cost.model_steps && cost.input_tokens !== 0) ||
+      cost.output_tokens < models.length ||
+      cost.output_tokens > 512 * cost.model_steps || cost.total_tokens !== cost.input_tokens + cost.output_tokens) {
+    throw new ResponseStreamProtocolError('Inconsistent moderation usage or models', id);
+  }
+  if (status === 'failed' || status === 'cancelled') return resource;
+  const filtered = resource.incomplete_details?.reason === 'content_filter';
+  let blocked;
+  if (policy) {
+    for (const direction of ['input', 'output']) {
+      const report = reports[direction];
+      const skipped = direction === 'output' && (policy.prewarm || blocked === 'input');
+      if (skipped !== (report.code === 'moderation_not_executed')) {
+        throw new ResponseStreamProtocolError('Unexpected skipped review', id);
+      }
+      if (skipped || policy[direction] !== 'block') continue;
+      if (report.type === 'error') throw new ResponseStreamProtocolError('Missing blocking decision', id);
+      if (report.flagged) blocked = direction;
+    }
+    if (filtered !== Boolean(blocked)) {
+      throw new ResponseStreamProtocolError('Moderation decision differs from outcome', id);
+    }
+  }
+  if ((filtered || policy?.prewarm) && ((filtered && status !== 'incomplete') || sawOutput ||
+      !Array.isArray(resource.output) || resource.output.length || resource.q4t_audio != null ||
+      resource.output_text || (policy?.prewarm && resource.usage?.output_tokens !== 0) ||
+      ((policy?.prewarm || blocked === 'input') && cost.model_steps > 1) ||
+      (blocked === 'input' && ['input_tokens', 'output_tokens', 'total_tokens']
+        .some(key => resource.usage?.[key] !== 0)))) {
+    throw new ResponseStreamProtocolError('Unexpected output after moderation or prewarm', id);
+  }
+  return resource;
+}
+
+function storedTerminal(resource, id, policy, sawOutput) {
+  if (typeof id !== 'string' || !id || resource?.object !== 'response' || resource.id !== id) {
+    throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', id);
+  }
+  if (!storedTerminals.has(resource.status)) {
+    throw new ResponseStreamProtocolError('Stored response has no terminal status', id);
+  }
+  return review(resource, policy, id, sawOutput);
+}
+
+/** Validate a final JSON or retrieved resource, returning the original SDK object. */
+export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
+  return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false);
+}
 
 function validSequence(value) {
   return Number.isSafeInteger(value) && value >= 0;
@@ -35,20 +152,26 @@ function validSequence(value) {
 export class ResponseStreamCursor {
   #responseId;
   #sequenceNumber;
+  #sawOutput;
 
-  constructor(responseId = null, sequenceNumber = null) {
+  constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
       throw new TypeError('Expected a nonempty response ID');
     }
     if (sequenceNumber !== null && (responseId === null || !validSequence(sequenceNumber))) {
       throw new TypeError('A saved sequence requires an ID and a nonnegative safe integer');
     }
+    if (typeof sawOutput !== 'boolean' || (sawOutput && sequenceNumber === null)) {
+      throw new TypeError('An output marker requires a saved event position');
+    }
+    this.#sawOutput = sawOutput;
     this.#responseId = responseId;
     this.#sequenceNumber = sequenceNumber;
   }
 
   get response_id() { return this.#responseId; }
   get sequence_number() { return this.#sequenceNumber; }
+  get saw_output() { return this.#sawOutput; }
 
   _bind(id) {
     if (typeof id !== 'string' || !id) {
@@ -60,20 +183,25 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit) {
+  _record(id, sequence, commit, sawOutput = false) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
     }
     this._bind(id);
-    if (commit) this.#sequenceNumber = sequence;
+    if (commit) {
+      this.#sequenceNumber = sequence;
+      this.#sawOutput ||= sawOutput;
+    }
   }
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
-export async function readResponseTerminal(events, { responseId, cursor, retrieveStored } = {}) {
+export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
+  const policy = reviewPolicy(request, responseId);
+  let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
   for await (const event of events) {
@@ -82,6 +210,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
     if (typeof kind !== 'string' || !kind) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
+    }
+    if (kind.endsWith('.delta') || kind.startsWith('response.output_item.') || event.output_index != null) {
+      sawOutput = true;
     }
     if (terminals.has(kind) || snapshots.has(kind)) {
       const resource = event.response;
@@ -98,24 +229,20 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         }
         terminal = resource;
         terminalSequence = event.sequence_number;
+      } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {
+        sawOutput = true;
       }
     }
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal);
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
   }
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    const resource = await retrieveStored(responseId);
-    if (resource?.object !== 'response' || resource.id !== responseId) {
-      throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', responseId);
-    }
-    if (!storedTerminals.has(resource.status)) {
-      throw new ResponseStreamProtocolError('Stored response has no terminal status', responseId);
-    }
-    return resource;
+    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput);
   }
-  // A terminal followed by a broken connection must still be replayable.
+  // A broken connection or rejected receipt must leave the terminal replayable.
+  review(terminal, policy, responseId, sawOutput);
   if (cursor) cursor._record(responseId, terminalSequence, true);
   return terminal;
 }
