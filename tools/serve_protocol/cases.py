@@ -452,6 +452,27 @@ def cases():
     prior = json.loads((ROOT / "docs/evidence/serve-preflight-20261103/cpu/template-diff/cases.json").read_text())
     for row in prior:
         add("reused-shape-"+row["id"], row["request"], "reject_param" not in row)
+    # An explicit null does not constrain output. Each entry point must
+    # still enforce independently constrained tools and JSON requests.
+    unparsed = dict(base(), parse_response=False)
+    for name, request, accepts in (
+        ("prompt", dict(prompt="q", response_format=None), True),
+        ("raw", dict(prompt="q", parse_response=False, response_format=None), True),
+        ("messages", dict(unparsed, response_format=None), True),
+        ("tools", dict(unparsed, tools=[tool()], response_format=None), True),
+        ("history", dict(history(), parse_response=False, response_format=None), True),
+        ("text", dict(unparsed, response_format=dict(type="text")), True),
+        ("strict", dict(unparsed, tools=[tool(strict=True)], response_format=None), False),
+        ("forced", dict(unparsed, tools=[tool()], tool_choice="required", response_format=None), False),
+        ("object", dict(unparsed, response_format=dict(type="json_object")), False),
+        ("schema", dict(unparsed, response_format=dict(type="json_schema",
+            json_schema=dict(name="result", strict=True, schema=EMPTY))), False),
+        ("empty", dict(unparsed, response_format={}), False),
+        ("nested-null", dict(unparsed, response_format=dict(type=None)), False),
+    ):
+        add("format-mode-"+name, request, accepts, field="response_format")
+        add("preflight-format-mode-"+name, dict(request=request), accepts,
+            kind="preflight", field="response_format")
     from tools.serve_protocol.completion_cases import cases as completion_cases
     rows.extend(completion_cases())
     assert len(rows) <= 750

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Chat 和预检的公开声明已修复 `response_format: null` 对原始提示及关闭解析请求的误拒。32 份请求共 64 个入口组合均符合预期，包含工具历史与媒体。rev780 两包的内置声明仍有该问题，可直接省略空值或采用新声明。[声明差分与使用边界](evidence/serve-chat-history-shapes-20261214/README.md)
+
 源码现可读取缺少封装总时长、末帧仍有可靠区间的 VP8 和 VP9 WebM。Thor 一次模型启动验证 10 个请求，内联和文件 ID 均正确识别红转蓝，六版 SDK 读回通过。rev780 主包和回退包对此类文件仍返回 400，普通 WebM 可用。预构建需求与另四组一起排期。[时间轴、文件和流式读回](evidence/serve-webm-timeline-20261214/README.md)
 
 保存的助手语音消息现可交给 Python 和 Node 源码客户端直接构造下一轮请求。五份历史回包、六个候选、六版 SDK 和 #533 旧任务的四种状态已核对。rev780 两包可直接使用音频 ID，保持当前登记。 [使用与验证](evidence/serve-audio-history-client-20261214/README.md)
