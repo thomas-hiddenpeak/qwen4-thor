@@ -819,7 +819,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
                    supported.message().c_str());
     } else {
       PhaseTimer pt("startup_resource_plan");
-      s = startup_reservation_.Prepare(cfg, opts);
+      s = startup_reservation_.Prepare(cfg, opts, cuda_quota_limit_bytes_);
       if (!s.ok()) return s;
       planned_startup = true;
       std::fprintf(stderr, "[q4t][startup-plan] mode=%s active=1\n",

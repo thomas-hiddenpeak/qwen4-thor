@@ -279,10 +279,12 @@
         "src/runtime/cuda_quota_backend.h",
         "include/q4t/server/cuda_quota_policy.h",
         "include/q4t/server/cuda_quota_metrics.h",
+        "include/q4t/runtime/reservation_owner.h",
+        "include/q4t/runtime/startup_reservation.h",
         "src/runtime/startup_reservation.cpp",
         "cmake/CudaCleanupBoundary.cmake"
       ],
-      "contract": "Production-linked CUDA requested-byte quota covers device, managed, both pinned APIs and async allocations, including startup physical reservations and process caches. Default auto resolves mem_fraction times MemTotal; zero explicitly disables, independently of no-budget. Fixed tables reject before backend. Take does not double charge; async free remains pending until a successful matching-generation stream or device synchronization. Event and stream destruction are not completion credit. Direct recoverable serve buffers report cuda_allocation_quota_exhausted; partial model execution failures keep existing stop policy. Configure once per process. External DSOs, host heap, file cache, driver and retained CUDA pools are excluded: not a physical RAM limit."
+      "contract": "Eager startup reservations reject a plan larger than the verified MPS client ceiling or the resolved q4t allocation quota before the first allocation. Production-linked CUDA requested-byte quota covers device, managed, both pinned APIs and async allocations, including startup physical reservations and process caches. Default auto resolves mem_fraction times MemTotal; zero explicitly disables, independently of no-budget. Fixed tables reject before backend. Take does not double charge; async free remains pending until a successful matching-generation stream or device synchronization. Event and stream destruction are not completion credit. Direct recoverable serve buffers report cuda_allocation_quota_exhausted; partial model execution failures keep existing stop policy. Configure once per process. External DSOs, host heap, file cache, driver and retained CUDA pools are excluded: not a physical RAM limit."
     },
     {
       "id": "cuda-async-pool",
@@ -601,6 +603,8 @@
     "include/q4t/runtime/cleanup_policy.h": "41acdb66d9bf371534a0b110efc5ab73d233be2c5930dafdec130485a17f3ee7",
     "include/q4t/runtime/cuda_allocation_quota.h": "6a510cf29c3c282a09eb49002e4d90069f75c19566eaf3bad3cc22e2126d6c14",
     "include/q4t/runtime/model_health.h": "19e05818f3a4462fe5c81e6098549205ce156f03c7aeaa89e593fb319670f26a",
+    "include/q4t/runtime/reservation_owner.h": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9",
+    "include/q4t/runtime/startup_reservation.h": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187",
     "include/q4t/server/actual_usage.h": "8eb8a2ca44a418184b1d6248e9859cd9962b127a23305fa19544771d1be6a61b",
     "include/q4t/server/application_owner.h": "722cb383b3cbe48525c7444d852cac99d508679e7099ca9236aab50e8a38f87b",
     "include/q4t/server/application_routes.h": "00f0d1b7c0429b22291552eb0d75a32ca97594943384f3dfd90a014f1db6eecd",
@@ -659,7 +663,7 @@
     "src/ple/ple_embedding.cpp": "5f2a8584698642f55d0b2931aa6f44fdf0571d49e0f9b8cf22a345ac6fd5f400",
     "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
     "src/runtime/cuda_quota_backend.h": "ed5a378f24a18d4fbd91ee6a4473e5c14a93f10a9a221bf4a1e2c581ccf7e9ca",
-    "src/runtime/startup_reservation.cpp": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+    "src/runtime/startup_reservation.cpp": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad",
     "src/runtime/system_memory.cpp": "ecb094e8748fc1816bdadcf4bd847a5903c2e520bd02fad20ad1fb61519be2a1",
     "src/server/application_owner.cpp": "15796bb55a96ae0f74e7b271d21f3e734e5d251903fd00d5f3155294ba8cfdf1",
     "src/server/application_query.cpp": "e89038b005b5a975a042ab8c20a202f61ab4769fe2342a5feefff7c423784187",
@@ -704,7 +708,7 @@
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
     "src/server/chat_responses.cpp": "1e0d42b60014d1a4bbb8bb7da70c8a9643890161c7b11171bed3615f4d83ca6a",
     "src/server/chat_scheduler.cpp": "a0844e61f23629d574b1ef9515cf59427cbddf55058453e95f07eda2917f42f6",
-    "src/server/chat_server.cpp": "2a987e2470421912f62e88ecd74e0d4329eb2d2f4c8d2a2a82b1cbba684f5b6f",
+    "src/server/chat_server.cpp": "12f39c58f4417dfe2b21032bb1c9b3543f638a96b68d76456ce3e5c950b342b6",
     "src/server/chat_storage.cpp": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",

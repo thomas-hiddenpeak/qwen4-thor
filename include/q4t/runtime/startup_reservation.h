@@ -2,6 +2,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <memory>
 
 #include "q4t/runtime/reservation_owner.h"
@@ -37,8 +38,10 @@ class StartupReservation {
   StartupReservation& operator=(const StartupReservation&) = delete;
 
   Status Prepare(const model::ModelConfig& cfg,
-                 const server::ServerOptions& opts);
-  Status Prepare(const StartupPlan& plan);
+                 const server::ServerOptions& opts,
+                 uint64_t cuda_quota_limit_bytes = 0);
+  Status Prepare(const StartupPlan& plan,
+                 reservation::AllocationLimits limits = {});
   Status Complete();
   bool active() const noexcept;
   bool prepared() const noexcept;

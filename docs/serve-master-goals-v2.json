@@ -15688,7 +15688,8 @@
         "evidence/serve-mps-resource-limit-20261213/README.md",
         "evidence/serve-owned-mps-20261213/README.md",
         "evidence/serve-mps-aggregate-20261213/README.md",
-        "evidence/serve-mps-backing-20261213/README.md"
+        "evidence/serve-mps-backing-20261213/README.md",
+        "evidence/serve-mps-driver-budget-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16107,6 +16108,28 @@
         "dma_buf_export_supported_in_tested_mps": false,
         "model_starts": 0,
         "physical_limit_proved": false
+      },
+      "private_driver_budget_20261213": {
+        "evidence": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
+        "source_qualified": true,
+        "issued": false,
+        "model_plan_bytes": 85541278088,
+        "prior_wasted_peak_bytes": 8502069248,
+        "mps_and_linked_plan_refusals_before_allocation": true,
+        "scope": "Eager startup reservation, single private MPS server, client PID and multiple contexts",
+        "server_memcg_oom": true,
+        "same_pid_secondary_context_uses_original_quota": true,
+        "context_headroom_debit_bytes": 156572624,
+        "whole_service_hard_cap": false,
+        "module_global_storage_mib": [
+          32,
+          288
+        ],
+        "module_loading_modes": [
+          "EAGER",
+          "LAZY"
+        ],
+        "driver_module_over_limit_returned_oom": true
       }
     },
     {
@@ -22549,7 +22572,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev774 可用于普通部署；已在源码验收的写作、续问、私有 MPS 启停与后续客户端额度按实际预构建需要合批。R08 下一步限定一类分配，验证驱动私有开销或共享存储的归属与强制上限。私有账号、媒体后端、设备维护和试听各按实际依赖推进，24 小时长稳由用户运行。35B-A3B 暂缓。",
+  "next": "普通部署使用 rev774，已验源码按预构建需要合批。R08 已验私有服务器主机内存、同进程多 CUDA 上下文和超额启动计划早期拒绝，下一项核对客户额度之外的设备分配与域外驱动开销。私有账号、媒体后端、维护窗口、试听及用户长稳分别推进。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30258,12 +30281,12 @@
           "task": "R08 aggregate physical memory hard limit and pressure",
           "level": 2,
           "depends_on": [
-            "enforceable coverage for every independent allocation and driver-private overhead",
-            "a validated upper bound on admitted clients and pressure recovery"
+            "coverage of server/driver device allocations outside proven client and host accounting",
+            "bounded admitted processes and aggregate pressure recovery"
           ],
-          "estimate": "Half an engineering day for the next scoped attribution pass. Aggregate qualification depends on enforceable coverage.",
+          "estimate": "Half an engineering day for one further allocation-channel test. The complete hard limit depends on enforceable coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
-          "source_qualified": "evidence/serve-mps-aggregate-20261213/change-validation.json",
+          "source_qualified": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
           "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing."
         },
         {

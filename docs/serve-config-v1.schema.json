@@ -1768,7 +1768,7 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1048576,
-      "description": "MPS device memory ceiling in MiB for each subsequent client. Verified on the active and future private server before weights load. Cannot exceed the initial model client limit."
+      "description": "MPS device memory ceiling in MiB for each subsequently connected client process. Additional contexts in an already connected process share its original ceiling. Verified on the active and future private server before weights load. Cannot exceed the initial model client limit."
     },
     "owned_cuda_mps_limit_mib": {
       "type": "integer",
