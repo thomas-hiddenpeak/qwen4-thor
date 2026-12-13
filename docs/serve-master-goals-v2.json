@@ -30684,9 +30684,23 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
-      "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-tools-stream-release-20261213/issued.json"
+      "task": "Deliver observer continuity, resource-domain admission, legacy MOV and strict async/tool-history readers in one grouped stage",
+      "state": "four_capacities_qualified",
+      "source": "428ac1e789204815f1dc53e9739fbd70ae2e88fd",
+      "source_items": [
+        "asynchronous tool and discovery items, including Responses and Conversation history readers",
+        "self-contained QuickTime with optional ftyp and Dropbox media type projection",
+        "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
+        "resource-bound configuration of the registered primary and fallback with native memory observation"
+      ],
+      "revision_before": 778,
+      "capacity": "evidence/serve-observer-mov-release-20261213/device.json",
+      "next": [
+        "sealed service business",
+        "protected review and exact phase CI",
+        "stopped registration",
+        "operator handoff"
+      ]
     },
     "last_issued_group": {
       "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",

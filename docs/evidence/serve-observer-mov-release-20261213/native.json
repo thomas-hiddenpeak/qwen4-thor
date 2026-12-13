@@ -1,0 +1,58 @@
+{
+  "source_commit": "428ac1e789204815f1dc53e9739fbd70ae2e88fd",
+  "registered_revision": 778,
+  "roles": {
+    "primary": {
+      "parent": "effd87e6ce61f782b9817395f33229a9aad7dae5",
+      "source": "0526d99c315582770f7edad9070b1efe04172c39",
+      "tree": "3f0e28f1d1ee7c5676744650f961a9d76a59da8e",
+      "ref": "refs/heads/rev778-observer-mov-primary",
+      "prerequisite": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "source_bundle_sha256": "47764fc6226a6a9773a0cdd5f93c846916fe889cb349c64562373c6b9c113971",
+      "settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "inputs": 1152,
+      "registered_protocol": "5f2ccb5b126499500d3a029beb92d07590de94628c2d3ae18c2845257dbe07c8",
+      "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "registered_inventory": "1cdad3bd44890dd008cd149bddd7eb2330c69dd894dc338f659066b6e9a9e4d2",
+      "inventory": "f41420fd167b7eecd7e1b1f630e8ef1690939fc807a9ffdcee03ee002de47fda",
+      "changed_sources": [
+        "cmake/ChatProtocolIdentity.cmake",
+        "src/server/file_document.cpp",
+        "src/server/file_video.cpp",
+        "src/server/file_video_container.h",
+        "src/server/file_video_orientation.h",
+        "src/server/file_video_worker.cpp",
+        "src/server/mcp_projection.cpp",
+        "src/server/mcp_provider_dropbox.cpp",
+        "tests/server_file_video_test.cpp",
+        "tests/server_mcp_provider_test.cpp"
+      ]
+    },
+    "fallback": {
+      "parent": "6d49e8333c6d0de1168908031a87c97744947972",
+      "source": "f1ce1084e075493c2170013de57045aad391113a",
+      "tree": "0df6dab067e53720e4127739173f16cf69b82d2b",
+      "ref": "refs/heads/rev778-observer-mov-fallback",
+      "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+      "source_bundle_sha256": "03d6284b9bc0e411d4afddb69def678353d9bc3cb517374819582ac739625d6d",
+      "settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "inputs": 1152,
+      "registered_protocol": "d8715e66cb0daeabe3c6a18be815e6632e1255ccbe5a9c932f156ad8131b9ef4",
+      "protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+      "registered_inventory": "77c90676ee5345c78b19e48196b99b2bab891439f46266fcddf8983259b5f123",
+      "inventory": "7fafede6ad996b5a329814dad7e40c6ee294891dcad1b97f82e6bd492fe22e88",
+      "changed_sources": [
+        "cmake/ChatProtocolIdentity.cmake",
+        "src/server/file_document.cpp",
+        "src/server/file_video.cpp",
+        "src/server/file_video_container.h",
+        "src/server/file_video_orientation.h",
+        "src/server/file_video_worker.cpp",
+        "src/server/mcp_projection.cpp",
+        "src/server/mcp_provider_dropbox.cpp",
+        "tests/server_file_video_test.cpp",
+        "tests/server_mcp_provider_test.cpp"
+      ]
+    }
+  }
+}

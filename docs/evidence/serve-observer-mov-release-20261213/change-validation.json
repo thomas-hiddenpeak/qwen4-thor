@@ -1,0 +1,42 @@
+{
+  "level": 2,
+  "scope": "Four real TLS capacity runs, distinct native package lineages, project-tool wire and strict client regressions",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-observer-mov-release-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-observer-mov-release-20261213/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "39db63bbedb20eea0633d13639acabcda6d08b2c583b0e82c6a0d4805d7ab71a",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.d.mts": "45d1b31a48c2e4bcf01025c9356491e176afd95a3987e887f06ccf510bc3edd4",
+    "docs/MODEL.md": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+    "docs/evidence/serve-tools-stream-release-20261213/issued.json": "516a4fb9e289a9456abb55b792dbf277abd3786d9fb3a3ebfa47808943e5f780",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4",
+    "docs/evidence/serve-tools-stream-release-20261213/capacity_actor.py": "1e51011e6fbd6fcdabc3ecaa6360cfc9da9de93212b17b99c2dfaf884349f707",
+    "docs/evidence/serve-observer-thread-capacity-20261213/change-validation.json": "670ff52170d1e9fd584ecec2c3b909f1020f61debf416d3ea14006951ecba370",
+    "docs/evidence/serve-quicktime-legacy-20261213/change-validation.json": "f29017fb8ff70fd3e40ff4755a6212cc82365b71f2ab6354f0c7db896e0e582b",
+    "docs/evidence/serve-tool-history-20261213/change-validation.json": "71819ef1d93acb0d1f33c8c8c67ea9a3641dfc3fb061b029e31fd97e252025ba",
+    "docs/evidence/serve-async-tool-flags-20261213/change-validation.json": "5af8c792110aed76492ba0f02036b4769877f726718586cdf88adf17b73c3589",
+    "docs/evidence/serve-async-tool-flags-20261213/matrix.json": "a28fb07df2186d377832b0c314e2dcce220869b08a1c2c19afa350c838e0067b",
+    "docs/evidence/serve-tool-history-20261213/matrix.json": "19493980f1145ac89cb8052e79c76ccfef02febbf5fec9ccd0cc6874f8463fe2"
+  },
+  "artifacts": {
+    "docs/evidence/serve-observer-mov-release-20261213/capacity.wire.tar.gz": "d5edebf5f13a4f07f53d3810632b38787e3ba19fc034fc6abb624efc6725bd54",
+    "docs/evidence/serve-observer-mov-release-20261213/device.json": "f3e56335500a900c688c9d27100afd1c98f520dbb25fef2a004255a2f1068bf2",
+    "docs/evidence/serve-observer-mov-release-20261213/distribution-plan.json": "a9f27bfab255cb21d35afa11d42014e471060909e89c1aa8775634e8a82d508c",
+    "docs/evidence/serve-observer-mov-release-20261213/earlier-reader-count.log": "b543fbabac53420a33d82aa5b08a3a3320cc0929b141dc23e1c19f5681e59913",
+    "docs/evidence/serve-observer-mov-release-20261213/fallback-material.json": "a9030d0d70550bbadecd662d5e9504718d7298de376adc06e40c04dc714e9236",
+    "docs/evidence/serve-observer-mov-release-20261213/fallback-source.bundle": "03d6284b9bc0e411d4afddb69def678353d9bc3cb517374819582ac739625d6d",
+    "docs/evidence/serve-observer-mov-release-20261213/fallback-verification.json": "546b2a736bd227a908044b10d816dc49ffa80ca6535e8015f46fd809d17110de",
+    "docs/evidence/serve-observer-mov-release-20261213/lease.json": "027f1c71cfb83c297c76ee4a7b7602484a4855854be7f16a6d7e1c7c3ec49eb4",
+    "docs/evidence/serve-observer-mov-release-20261213/managed_mov.py": "49c7c62a1ecdbda5058a6289593bb7a0f7eec1188987346f7201c4d14e183707",
+    "docs/evidence/serve-observer-mov-release-20261213/native.json": "1d06a88ff6798dad8dbf7bb36ab8be31b6b1426c5ac57bcdd870fda363c7f3b2",
+    "docs/evidence/serve-observer-mov-release-20261213/primary-material.json": "8718b52d835d5da6b40860dd54b757525e29ac3d5678db832857ea6720d3497e",
+    "docs/evidence/serve-observer-mov-release-20261213/primary-source.bundle": "47764fc6226a6a9773a0cdd5f93c846916fe889cb349c64562373c6b9c113971",
+    "docs/evidence/serve-observer-mov-release-20261213/primary-verification.json": "5b82b6005524987922076404f782492fdce5d7f9e29505a94122e52f37521657",
+    "docs/evidence/serve-observer-mov-release-20261213/programs.json": "f81ac88e9a9ef7be530192e4483ae183ff61ab2adb31fc7f6c07870c31093c98",
+    "docs/evidence/serve-observer-mov-release-20261213/qualified-async.json": "5512096c600f68869d8ad6ff9dd5f3e6e955dcd8b61711dc7a07e217ed977095",
+    "docs/evidence/serve-observer-mov-release-20261213/verify.py": "4589215188a97b7e11b45ac7132975fbc445ee65b091ed4fdd75fc1634969b1d"
+  }
+}

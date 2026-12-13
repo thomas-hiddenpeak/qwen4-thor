@@ -1,0 +1,138 @@
+"""Independently read the two production builds and the four original TLS traces."""
+import copy
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tarfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path[:0] = [str(HERE.parent / "serve-tools-stream-release-20261213"), str(ROOT)]
+from capacity_actor import check_http, READER
+from tools.evalscope.nvml_process_query import verify_lease_samples
+from tools.serve_recovery import ledger, profile_live_reuse
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def reject_wrong_caller(wire, sdk):
+    mutated = copy.deepcopy(wire)
+    dispatch = json.loads(mutated["dispatch"]["body"])
+    dispatch["output"][1]["caller"]["caller_id"] = sdk["child"]
+    mutated["dispatch"]["body"] = json.dumps(dispatch)
+    try:
+        check_http(mutated, sdk)
+    except AssertionError:
+        return
+    raise AssertionError("Mismatched project tool caller accepted")
+
+
+def main():
+    freeze = HERE
+    previous = HERE.parent / "serve-tools-stream-release-20261213"
+    scope = read(freeze / "native.json")
+    old = read(previous / "registration/packages.json")
+    issued = read(previous / "issued.json")["publication"]
+    builds, device, lease = (read(HERE / (name + ".json")) for name in ("programs", "device", "lease"))
+    assert scope["registered_revision"] == issued["publication_revision"] == device["previous"] == 778
+    assert lease["status"] == "COMPLETED" and lease["child_returncode"] == 0
+    assert lease["nvml_session"]["worker_reaped"] and lease["lease_inherited_by_child"]
+    assert device["lease_sha256"] == digest((HERE / "lease.json").read_bytes())
+    original = read(HERE.parent / "serve-async-tool-flags-20261213/matrix.json")
+    final = read(HERE / "qualified-async.json")
+    history = read(HERE.parent / "serve-tool-history-20261213/matrix.json")
+    assert set(final) == set(original)
+    assert all(final[k] == original[k] for k in original if k != "python")
+    assert set(final["python"]) == set(original["python"]) == set(history["python"])
+    for version, old_result in original["python"].items():
+        units = history["python"][version]["units"]
+        assert old_result["units"] == 18 and units == 20
+        assert final["python"][version] == dict(old_result, units=units)
+    calls = generations = 0
+    with tarfile.open(HERE / "capacity.wire.tar.gz") as data:
+        def raw(name):
+            return data.extractfile(name).read()
+        def item(name):
+            return json.loads(raw(name))
+        jobs, plan = item("executions.json"), item("plan.json")
+        samples = [json.loads(line) for line in raw("nvml-queries.jsonl").splitlines()]
+        verify_lease_samples(lease, samples)
+        pids = {j["pid"] for group in jobs.values() for j in group.values()}
+        assert len(pids) == 4 and {pid for row in samples for pid in row["pids"]} == pids
+        assert not samples[-1]["pids"] and device["pid_samples"] == len(samples)
+        assert plan["actor_sha256"] == digest((previous / "capacity_actor.py").read_bytes())
+        assert plan["issued_sha256"] == digest((previous / "issued.json").read_bytes())
+        protected = {Path(n).relative_to("build/service-native-state").parts[0]
+                     for n in plan["protected"] if n.startswith("build/service-native-state/")}
+        assert {"ledger.json", "client-access", "client-limits", "client-usage", "outer-recovery",
+                "service-publication", "version-selection", "profile-selection"} <= protected
+        assert len(plan["protected"]) == 20 and len({x["engine"] for x in builds.values()}) == 2
+        for role, version, parent in (("primary", 215, 213), ("fallback", 214, 212)):
+            program = builds[role]
+            frozen = scope["roles"][role]
+            m = read(HERE / (role + "-material.json"))
+            v = read(HERE / (role + "-verification.json"))
+            pins = profile_live_reuse.INTEGRATED_RELEASES["q4t-profile-business-v" + str(version)]
+            assert pins["parent"] == "q4t-profile-business-v" + str(parent)
+            assert pins["acceptance"] == v["acceptance"] == digest((HERE / (role + "-material.json")).read_bytes())
+            assert pins["reviewed"] == v["profile_hashes"] and v["status"] == "PASS"
+            assert m["previous_manifest"] == old[role]["manifest_sha256"] == program["parent_manifest"] == issued[role]
+            assert m["frozen"] == scope["source_commit"] and m["source"] == frozen["source"] == program["source"]
+            assert program["source_inventory"] == frozen["inventory"] and program["inputs"] == frozen["inputs"] == 1152
+            assert program["settings_sha256"] == frozen["settings_sha256"]
+            assert len(program["selected_options"]) == 33 and program["compiler_steps"] > 1000
+            assert program["selected_options"]["Q4T_BUILD_TESTS"] == "OFF" and program["selected_options"]["CMAKE_BUILD_TYPE"] == "Release"
+            assert frozen["source_bundle_sha256"] == digest((freeze / (role + "-source.bundle")).read_bytes())
+            assert m["container_source"] == digest((ROOT / "src/server/file_video_container.h").read_bytes())
+            assert "src/server/file_video_container.h" in frozen["changed_sources"]
+            assert len(frozen["changed_sources"]) == 10 and frozen["parent"] == old[role]["native_source"]
+            assert m["ingress"] == program["ingress"] == old[role]["ingress_sha256"]
+            preflight = program["preflight"]
+            assert preflight["candidate_engine"] == program["engine"] == m["engine"] != program["parent_engine"] == old[role]["binary"]
+            assert preflight["candidate_protocol"] == program["protocol"] == m["protocol"] == frozen["protocol"]
+            assert preflight["registered_protocol"] == old[role]["protocol"]
+            assert len(preflight["schemas"]) == 11 and not any(r["changed"] for r in preflight["schemas"].values())
+            for cap in ("primary", "light"):
+                prefix = role + "/" + cap + "/"
+                sdk = item(prefix + "sdk.json")
+                wire = json.loads(gzip.decompress(raw(prefix + "http.json.gz")))
+                check_http(wire, sdk)
+                reject_wrong_caller(wire, sdk)
+                j, obs = jobs[role][cap], m["witnesses"][cap]
+                assert j["status"] == "PASS" and j["ports_free"] and j["registered_unchanged"]
+                assert j["model_exit"] == 0 and j["starts"] == 1 and j["pid"] == obs["model_pid"]
+                assert sdk == obs["customer"] == device["programs"][role][cap]
+                assert sdk["transport"] == "https" and sdk["official_python"] == ("2.8.1" if role == "primary" else "2.33.0")
+                assert sdk["reader_sha256"] == plan["sdk_actor_sha256"] == digest((ROOT / READER).read_bytes())
+                assert j["engine"] == program["engine"] and j["protocol"] == program["protocol"]
+                assert obs["retained_profile_sha256"] == old[role]["profile_sha256"][cap]
+                assert obs["lease_cleanup"] and obs["lease_sha256"] == device["lease_sha256"]
+                assert ledger.digest(obs) == pins["witnesses"][cap]
+                assert obs["sdk_sha256"] == j["customer_sha256"] == digest(raw(prefix + "sdk.json"))
+                assert obs["wire_sha256"] == j["wire_sha256"] == digest(raw(prefix + "http.json.gz"))
+                for key, name in (("configuration","settings.wire"), ("capabilities","capabilities.wire"), ("normalized_arguments","process-arguments.json")):
+                    assert j[key] == digest(raw(prefix + name))
+                settings = item(prefix + "settings.wire")
+                assert settings["runtime"]["mtp_enabled"] == (cap == "primary")
+                quota = settings["cuda_allocation_quota"]
+                assert quota["enabled"] and quota["effective_limit_bytes"] > 0 and quota["physical_ram_limit"] is False
+                assert item(prefix + "capabilities.wire")["protocol_source_sha256"] == program["protocol"]
+                assert j["model_requests"] == sdk["model_requests"] == 2 and j["http_calls"] == sdk["requests"] + 1
+                calls += j["http_calls"]
+                generations += j["model_requests"]
+            assert len(set(v["negative_controls"])) == len(v["negative_controls"]) == 2 * (14 + len(sdk))
+    assert calls == device["public_requests"] == 20 and generations == device["model_requests"] == 8
+    assert device["starts"] == 4
+    print("Verified two production binaries, four capacities and 20 public requests.")
+
+
+if __name__ == "__main__":
+    main()

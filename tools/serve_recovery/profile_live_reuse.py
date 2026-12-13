@@ -2009,6 +2009,38 @@ INTEGRATED_RELEASES = {
             'primary': 'cd21893928ab718f0a5ed02ded876f797a95d102db88150067bc9050a5617e25',
             'light': '2cff8ea063df0b0e838b76e16c6be8a934dc070667879915d46f9f4cb63a9ee8'
         }
+    },
+    'q4t-profile-business-v214': {
+        'parent': 'q4t-profile-business-v212',
+        'format': 'q4t-observer-mov-fallback-v1',
+        'label': 'ACCEPT_OBSERVER_MOV_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'observer-mov-fallback.json',
+        'acceptance': 'a9030d0d70550bbadecd662d5e9504718d7298de376adc06e40c04dc714e9236',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '959fa81a26e0d0528c221125ff8becf293772e2c6d7a572b6bfec0ac2a05a96a',
+            'light': '1edd492b7795ebc47a66aaf9802bf8a981e5b6e4c61093afec068c1b93aa8fea'
+        },
+        'reviewed': {
+            'primary': '31e487dd21384b314c5b77957573dd9d42652fa39b7f8fdaf7c13dbe99df3c90',
+            'light': '4fc3e8fb3a92090b2d20280d9a7d1d78e2046ecdf5f3548d2e307f8eb0b58a05'
+        }
+    },
+    'q4t-profile-business-v215': {
+        'parent': 'q4t-profile-business-v213',
+        'format': 'q4t-observer-mov-primary-v1',
+        'label': 'ACCEPT_OBSERVER_MOV_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'observer-mov-primary.json',
+        'acceptance': '8718b52d835d5da6b40860dd54b757525e29ac3d5678db832857ea6720d3497e',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': 'ee28a0ddd4b2aae28f53c533d7a7d8654dc96dc16de9ce8a085e226f58c43e88',
+            'light': '4eb26fd289c09b9dc6862b3d5bef330eb1d3ab6e2af22b43ba0117defae2a12a'
+        },
+        'reviewed': {
+            'primary': 'f96ad9a25f649df1baffed75b48340257feeba4061d6acb9170cc7342a4706a3',
+            'light': 'aed65ba797f9a3eb096599cf4b1351bc42b9c6d4432d451aeb2554192b8dad43'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES

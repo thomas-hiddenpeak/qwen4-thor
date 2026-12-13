@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-async-tool-flags-20261213/verify.py", line 215, in <module>
+    verify(matrix, rows)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-async-tool-flags-20261213/verify.py", line 177, in verify
+    assert row["version"] == version and row["sync"] == row["asynchronous"] == count and row["units"] == 18
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
