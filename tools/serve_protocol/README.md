@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+启用 Chat 审核时，Python 和 Node 客户端在返回结果前校验方向、类别、分类用量及请求中的拦截条件。复核历史时需保留原始请求。[原始回包、反例与旧任务](../../docs/evidence/serve-review-terminal-20261214/README.md)
+
 使用受管原生入口时，将 OpenAPI 客户端的服务地址设为实际部署地址，
 为普通 API 操作配置 `ProjectKey`。ChatKit 浏览器使用会话凭据，附件上传
 使用上传描述符中的凭据，图片预览直接请求返回的签名 URL。Realtime

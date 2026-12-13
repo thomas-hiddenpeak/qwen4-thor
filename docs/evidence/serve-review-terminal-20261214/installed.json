@@ -1,0 +1,94 @@
+{
+  "primary": {
+    "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+    "sources": {
+      "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+      "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+    },
+    "clients": [
+      "python",
+      "node-7.47.0"
+    ],
+    "falsely_accepted": [
+      "json-no-q4t_moderation_usage",
+      "json-no-moderation",
+      "json-output_tokens1025",
+      "json-model_steps3",
+      "json-model_steps1",
+      "json-input_tokens0",
+      "json-output_tokens0",
+      "json-partial",
+      "json-duplicate",
+      "json-false-summary",
+      "json-unexpected-category",
+      "json-mixed-model",
+      "sse-no-q4t_moderation_usage",
+      "sse-output_tokens1025",
+      "sse-model_steps3",
+      "sse-model_steps1",
+      "sse-input_tokens0",
+      "sse-output_tokens0",
+      "sse-partial",
+      "sse-duplicate",
+      "sse-false-summary",
+      "sse-unexpected-category",
+      "sse-mixed-model",
+      "json-dropped",
+      "sse-dropped",
+      "sse-review-on-choice",
+      "sse-extra-cost",
+      "sse-late-choice",
+      "json-unfiltered",
+      "json-leak",
+      "json-block-error",
+      "json-empty-error"
+    ]
+  },
+  "fallback": {
+    "manifest": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+    "sources": {
+      "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+      "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+    },
+    "clients": [
+      "python",
+      "node-7.47.0"
+    ],
+    "falsely_accepted": [
+      "json-no-q4t_moderation_usage",
+      "json-no-moderation",
+      "json-output_tokens1025",
+      "json-model_steps3",
+      "json-model_steps1",
+      "json-input_tokens0",
+      "json-output_tokens0",
+      "json-partial",
+      "json-duplicate",
+      "json-false-summary",
+      "json-unexpected-category",
+      "json-mixed-model",
+      "sse-no-q4t_moderation_usage",
+      "sse-output_tokens1025",
+      "sse-model_steps3",
+      "sse-model_steps1",
+      "sse-input_tokens0",
+      "sse-output_tokens0",
+      "sse-partial",
+      "sse-duplicate",
+      "sse-false-summary",
+      "sse-unexpected-category",
+      "sse-mixed-model",
+      "json-dropped",
+      "sse-dropped",
+      "sse-review-on-choice",
+      "sse-extra-cost",
+      "sse-late-choice",
+      "json-unfiltered",
+      "json-leak",
+      "json-block-error",
+      "json-empty-error"
+    ]
+  }
+}

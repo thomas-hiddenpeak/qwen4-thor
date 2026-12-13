@@ -69675,7 +69675,12 @@
         "q4t_moderation_usage": {
           "$ref": "#/$defs/chat_chatModerationUsage"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/chat_moderationReceipt"
+        }
+      ]
     },
     "chat_chunk": {
       "type": "object",
@@ -69929,6 +69934,21 @@
             }
           }
         ]
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/chat_moderationReceipt"
+        }
+      ],
+      "else": {
+        "properties": {
+          "moderation": {
+            "type": "null"
+          },
+          "usage": {
+            "type": "null"
+          }
+        }
       }
     },
     "chat_readiness": {
@@ -70397,6 +70417,31 @@
           "url_citation"
         ],
         "additionalProperties": false
+      }
+    },
+    "chat_moderationReceipt": {
+      "description": "A non-null Chat review and its separate classifier usage travel together.",
+      "if": {
+        "required": [
+          "moderation"
+        ],
+        "properties": {
+          "moderation": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "q4t_moderation_usage"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "q4t_moderation_usage"
+          ]
+        }
       }
     },
     "stored_chat_query": {

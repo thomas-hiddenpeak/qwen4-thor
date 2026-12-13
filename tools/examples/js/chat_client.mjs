@@ -345,8 +345,14 @@ function logprobs(value) {
   return clone(value);
 }
 
+const textCategories = new Set(['harassment', 'harassment/threatening', 'hate', 'hate/threatening',
+  'illicit', 'illicit/violent', 'sexual/minors']);
+const moderationCategories = [...textCategories, 'self-harm', 'self-harm/instructions',
+  'self-harm/intent', 'sexual', 'violence', 'violence/graphic'].sort();
+
 function moderationMetadata(value = {}) {
   const result = {};
+  const models = [];
   if (value.moderation != null) {
     const reports = value.moderation;
     requireValue(object(reports) && Object.keys(reports).length === 2 &&
@@ -354,23 +360,30 @@ function moderationMetadata(value = {}) {
     for (const report of Object.values(reports)) {
       requireValue(object(report), 'invalid moderation report');
       if (report.type === 'error') {
-        text(report.code, 'missing moderation error code', true);
-        text(report.message, 'missing moderation error message');
+        const code = text(report.code, 'missing moderation error code', true);
+        const detail = text(report.message, 'missing moderation error message', true);
+        requireValue(Object.keys(report).length === 3 && Buffer.byteLength(code) <= 128 &&
+          Buffer.byteLength(detail) <= 1024, 'invalid moderation error');
         continue;
       }
-      requireValue(report.type === 'moderation_results' && Array.isArray(report.results) && report.results.length > 0,
-        'missing actual moderation results');
-      text(report.model, 'missing moderation model', true);
+      requireValue(Object.keys(report).length === 3 && report.type === 'moderation_results' &&
+        Array.isArray(report.results) && report.results.length === 1,
+      'expected one moderation result per direction');
+      models.push(text(report.model, 'missing moderation model', true));
       for (const item of report.results) {
-        requireValue(object(item) && item.type === 'moderation_result' && item.model === report.model &&
+        requireValue(object(item) && Object.keys(item).length === 6 &&
+          item.type === 'moderation_result' && item.model === report.model &&
           typeof item.flagged === 'boolean', 'invalid moderation result');
         const categories = item.categories, scores = item.category_scores, applied = item.category_applied_input_types;
-        requireValue(object(categories) && object(scores) && object(applied) && Object.keys(categories).length > 0 &&
-          isDeepStrictEqual(Object.keys(categories).sort(), Object.keys(scores).sort()) &&
-          isDeepStrictEqual(Object.keys(applied).sort(), Object.keys(scores).sort()), 'incomplete moderation categories');
+        requireValue([categories, scores, applied].every(map => object(map) &&
+          isDeepStrictEqual(Object.keys(map).sort(), moderationCategories)), 'incomplete moderation categories');
         requireValue(Object.values(categories).every(v => typeof v === 'boolean') &&
+          Object.values(categories).some(Boolean) === item.flagged &&
           Object.values(scores).every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1) &&
-          Object.values(applied).every(v => Array.isArray(v) && v.every(x => ['text', 'image'].includes(x))),
+          Object.entries(applied).every(([key, types]) => Array.isArray(types) && types.length <= 2 &&
+            new Set(types).size === types.length && types.every(t => ['text', 'image'].includes(t)) &&
+            !(textCategories.has(key) && types.includes('image')) &&
+            (types.length || (!categories[key] && scores[key] === 0))),
         'invalid moderation scores or modalities');
       }
     }
@@ -379,10 +392,38 @@ function moderationMetadata(value = {}) {
   if (value.q4t_moderation_usage != null) {
     const usage = value.q4t_moderation_usage;
     requireValue(object(usage) && Object.keys(usage).length === 3 &&
-      ['input_tokens', 'output_tokens', 'model_steps'].every(k => integer(usage[k])), 'invalid moderation usage');
+      ['input_tokens', 'output_tokens', 'model_steps'].every(k => integer(usage[k])) &&
+      usage.model_steps <= 2 && usage.output_tokens <= 1024, 'invalid moderation usage');
+    requireValue(new Set(models).size <= 1 && models.length <= usage.model_steps &&
+      usage.input_tokens >= models.length && usage.output_tokens >= models.length,
+    'inconsistent moderation reports and usage');
     result.q4t_moderation_usage = clone(usage);
   }
   return result;
+}
+
+function validateModerationReceipt(request, result) {
+  if (request.moderation == null) return;
+  requireValue(object(request.moderation) && result.moderation != null, 'missing requested moderation receipt');
+  const policy = request.moderation.policy;
+  if (policy == null) return;
+  requireValue(object(policy), 'invalid moderation policy');
+  for (const direction of ['input', 'output']) {
+    const rule = policy[direction];
+    if (rule == null) continue;
+    requireValue(object(rule) && ['score', 'block'].includes(rule.mode), 'invalid moderation rule');
+    if (rule.mode !== 'block') continue;
+    const report = result.moderation[direction];
+    requireValue(report.type === 'moderation_results', 'missing blocking decision');
+    if (report.results[0].flagged) {
+      const choices = result.choices ?? [result];
+      requireValue(choices.every(c => c.finish_reason === 'content_filter' && c.logprobs == null &&
+        Object.entries(c.message).every(([k, v]) => k === 'role' || v == null || v === '')),
+      'output survived moderation block');
+      // An input block prevents the output classifier from running.
+      return;
+    }
+  }
 }
 
 function choiceResults(id, model, values, counts, metadata, { requireUsage = true, preserveToolArguments = false } = {}) {
@@ -445,6 +486,8 @@ function envelope(value, kind) {
     throw new RemoteError(value.error);
   }
   requireValue(value.object === kind && Number.isSafeInteger(value.created) && Array.isArray(value.choices), 'invalid response envelope');
+  requireValue(Object.hasOwn(value, 'q4t_moderation_usage') === (value.moderation != null) &&
+    (value.moderation == null || value.q4t_moderation_usage != null), 'incomplete moderation receipt');
   requireValue(value.service_tier == null || ['auto', 'default', 'flex', 'scale', 'priority', 'fast'].includes(value.service_tier),
     'invalid response service_tier');
   text(value.id, 'missing response ID', true); text(value.model, 'missing response model', true);
@@ -487,6 +530,7 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       requireValue(finished() && counts === null, 'unexpected usage terminal');
       counts = usage(event.usage, states.size); return;
     }
+    requireValue(metadata.moderation == null && event.moderation == null, 'choice during or after moderation terminal');
     requireValue(event.choices.length >= 1 && event.choices.length <= 128 && counts === null && event.usage == null,
       'choice after usage or mixed usage');
     const indices = new Set();
@@ -1095,6 +1139,7 @@ export class ChatClient {
       }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (!request.request_id || parsed.result.id === request.request_id), 'request/response identity mismatch');
+      validateModerationReceipt(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {
       error.capture = [{ raw: response.raw, status: response.status, headers: response.headers,

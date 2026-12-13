@@ -404,6 +404,14 @@ def _logprobs(value):
     return deepcopy(value)
 
 
+_TEXT_CATEGORIES = frozenset((
+    "harassment", "harassment/threatening", "hate", "hate/threatening",
+    "illicit", "illicit/violent", "sexual/minors"))
+_MODERATION_CATEGORIES = _TEXT_CATEGORIES.union((
+    "self-harm", "self-harm/instructions", "self-harm/intent", "sexual",
+    "violence", "violence/graphic"))
+
+
 def _moderation(value):
     if value is None:
         return None
@@ -412,40 +420,56 @@ def _moderation(value):
     for report in value.values():
         require(isinstance(report, dict), "invalid moderation report")
         if report.get("type") == "error":
-            _text(report.get("code"), "missing moderation error code", True)
-            _text(report.get("message"), "missing moderation error message")
+            code = _text(report.get("code"), "missing moderation error code", True)
+            message = _text(report.get("message"), "missing moderation error message", True)
+            require(len(report) == 3 and len(code.encode()) <= 128 and
+                    len(message.encode()) <= 1024, "invalid moderation error")
             continue
-        require(report.get("type") == "moderation_results" and
-                isinstance(report.get("results"), list) and report["results"],
-                "missing actual moderation results")
+        require(len(report) == 3 and report.get("type") == "moderation_results" and
+                isinstance(report.get("results"), list) and len(report["results"]) == 1,
+                "expected one moderation result per direction")
         _text(report.get("model"), "missing moderation model", True)
         for result in report["results"]:
-            require(isinstance(result, dict) and
+            require(isinstance(result, dict) and len(result) == 6 and
                     result.get("type") == "moderation_result" and
                     result.get("model") == report["model"] and
                     type(result.get("flagged")) is bool,
                     "invalid moderation result")
             categories, scores = result.get("categories"), result.get("category_scores")
-            require(isinstance(categories, dict) and categories and
+            require(isinstance(categories, dict) and set(categories) == _MODERATION_CATEGORIES and
                     isinstance(scores, dict) and set(categories) == set(scores),
                     "incomplete moderation categories")
             require(all(type(v) is bool for v in categories.values()) and
+                    any(categories.values()) == result["flagged"] and
                     all(type(v) in (int, float) and 0 <= v <= 1 for v in scores.values()),
                     "invalid moderation scores")
             applied = result.get("category_applied_input_types")
-            require(isinstance(applied, dict) and set(applied) == set(scores) and
-                    all(isinstance(v, list) and all(x in ("text", "image") for x in v)
-                        for v in applied.values()), "invalid moderation modalities")
+            require(isinstance(applied, dict) and set(applied) == set(scores),
+                    "invalid moderation modalities")
+            for name, types in applied.items():
+                require(isinstance(types, list) and len(types) <= 2 and
+                        all(t in ("text", "image") for t in types) and
+                        len(types) == len(set(types)) and
+                        not (name in _TEXT_CATEGORIES and "image" in types) and
+                        (types or (not categories[name] and scores[name] == 0)),
+                        "invalid moderation modalities")
     return deepcopy(value)
 
 
-def _moderation_usage(value):
+def _moderation_usage(value, reports):
+    require((reports is None) == (value is None), "incomplete moderation receipt")
     if value is None:
         return None
     require(isinstance(value, dict) and
             set(value) == {"input_tokens", "output_tokens", "model_steps"} and
-            all(type(v) is int and v >= 0 for v in value.values()),
+            all(type(v) is int and v >= 0 for v in value.values()) and
+            value["model_steps"] <= 2 and value["output_tokens"] <= 1024,
             "invalid moderation usage")
+    # Both directions use the canonical served model, even for an alias.
+    models = [r["model"] for r in reports.values() if r["type"] == "moderation_results"]
+    require(len(set(models)) <= 1 and len(models) <= value["model_steps"] and
+            value["input_tokens"] >= len(models) and value["output_tokens"] >= len(models),
+            "inconsistent moderation reports and usage")
     return deepcopy(value)
 
 
@@ -484,11 +508,12 @@ def _completion(identifier, model, message, finish, usage, logprobs=None,
             "refusal cannot authorize tool execution")
     require(finish != "function_call" or legacy, "function finish without call")
     require(not legacy or finish in ("function_call", "length"), "legacy call finish mismatch")
-    require(finish != "stop" or not (has_tools or legacy), "tool calls with stop finish")
+    require(not has_tools or finish in ("tool_calls", "length"), "tool call finish mismatch")
     counts = None if usage is None else _usage(usage, choice_count)
+    reports = _moderation(moderation)
     return Completion(identifier, model, message, finish, counts,
-                      _logprobs(logprobs), _moderation(moderation),
-                      _moderation_usage(moderation_usage), created, service_tier, _chat_metadata(metadata))
+                      _logprobs(logprobs), reports,
+                      _moderation_usage(moderation_usage, reports), created, service_tier, _chat_metadata(metadata))
 
 
 @dataclass(frozen=True)
@@ -513,6 +538,38 @@ class MultiCompletion:
                            self.q4t_moderation_usage, created=self.created,
                            service_tier=self.service_tier, metadata=self.metadata,
                            preserve_tool_arguments=preserve_tool_arguments)
+
+
+def validate_moderation_receipt(request, result):
+    """Check a parsed result against the policy saved with this request."""
+    options = request.get("moderation")
+    if options is None:
+        return
+    require(isinstance(options, dict) and result.moderation is not None and
+            result.q4t_moderation_usage is not None,
+            "missing requested moderation receipt")
+    policy = options.get("policy")
+    if policy is None:
+        return
+    require(isinstance(policy, dict), "invalid moderation policy")
+    for direction in ("input", "output"):
+        rule = policy.get(direction)
+        if rule is None:
+            continue
+        require(isinstance(rule, dict) and rule.get("mode") in ("score", "block"),
+                "invalid moderation rule")
+        if rule["mode"] != "block":
+            continue
+        report = result.moderation[direction]
+        require(report["type"] == "moderation_results", "missing blocking decision")
+        if report["results"][0]["flagged"]:
+            choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+            require(all(c["finish_reason"] == "content_filter" and
+                        c.get("logprobs") is None and
+                        all(v in (None, "") for k, v in c["message"].items() if k != "role")
+                        for c in choices), "output survived moderation block")
+            # An input block prevents the output classifier from running.
+            return
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
@@ -603,6 +660,10 @@ def _envelope(value, kind):
     _text(value.get("id"), "missing response id", True)
     _text(value.get("model"), "missing response model", True)
     require(isinstance(value.get("choices"), list), "missing choices")
+    if value.get("moderation") is not None:
+        require(value.get("q4t_moderation_usage") is not None, "incomplete moderation receipt")
+    else:
+        require("q4t_moderation_usage" not in value, "unexpected moderation usage")
 
 
 def _choice(choices):
@@ -794,7 +855,7 @@ class _Stream:
             require(self.finish is not None and self.usage is None and
                     self.moderation is None, "unexpected moderation terminal")
             self.moderation = _moderation(event["moderation"])
-            self.moderation_usage = _moderation_usage(event.get("q4t_moderation_usage"))
+            self.moderation_usage = _moderation_usage(event.get("q4t_moderation_usage"), self.moderation)
             if event.get("usage") is None:
                 return
         if not choices:
@@ -802,6 +863,8 @@ class _Stream:
                     "unexpected or duplicate usage terminal")
             self.usage = _usage(event.get("usage"), len(self.choices))
             return
+        require(self.moderation is None and event.get("moderation") is None,
+                "choice during or after moderation terminal")
         require(self.usage is None and event.get("usage") is None and
                 len(choices) <= 128, "choice after usage or mixed usage")
         seen = set()
@@ -1396,6 +1459,9 @@ class ChatClient:
                 "this client requires parsed messages")
         stream = body.get("stream", False)
         require(type(stream) is bool, "invalid stream flag")
+        # A capture callback must not change the policy after submission.
+        if body.get("moderation") is not None:
+            body = dict(body, moderation=deepcopy(body["moderation"]))
         require_usage = stream and stream_requires_usage(body)
         timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,
@@ -1415,6 +1481,7 @@ class ChatClient:
         require(result.model == body.get("model") and
                 ("request_id" not in body or result.id == body["request_id"]),
                 "response identity mismatch")
+        validate_moderation_receipt(body, result)
         return result
 
     def cancel(self, body):

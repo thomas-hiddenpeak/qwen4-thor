@@ -539,7 +539,7 @@
         "tools/examples/chat_client.py",
         "tools/examples/js/chat_client.mjs"
       ],
-      "contract": "Chat moderation selects the served model or a configured alias with independent input/output score or block policy; null disables it. Actual expanded messages and aggregate content from all generated choices are classified in two bounded native steps with 512 output tokens each. Reports use standard moderation_results wrappers or explicit errors and separate actual classifier usage. Block holds original SSE pieces within 32MiB and publishes/stores only reviewed output; a flagged result removes every choice body, call and probability and ends content_filter. Score retains explicit classifier errors, never zero-filled safety. One external RPM/cancel/admission owner covers both steps and primary work; actual cumulative input/output is charged, Batch precharges the dynamic input ceiling and 1024 auxiliary output. A serial classifier borrows the original grammar admission only after the primary decoder/slot is released. Python/JS preserve JSON/SSE metadata and reject duplicate review terminals. Local 13-category scores at threshold0.5 are not cloud calibration; other actual backends remain required work."
+      "contract": "Chat moderation selects the served model or a configured alias with independent input/output score or block policy; null disables it. Actual expanded messages and aggregate content from all generated choices are classified in two bounded native steps with 512 output tokens each. Reports use standard moderation_results wrappers or explicit errors and separate actual classifier usage. Block holds original SSE pieces within 32MiB and publishes/stores only reviewed output; a flagged result removes every choice body, call and probability and ends content_filter. Score retains explicit classifier errors, never zero-filled safety. One external RPM/cancel/admission owner covers both steps and primary work; actual cumulative input/output is charged, Batch precharges the dynamic input ceiling and 1024 auxiliary output. A serial classifier borrows the original grammar admission only after the primary decoder/slot is released. The Q4T Python and Node clients require the requested review and separate classifier usage. One empty-choices review chunk follows all candidates and can carry or precede final usage. Block decisions must agree with every choice before a caller receives an answer or tool plan. Saved tool requests retain the same checks. Local 13-category scores at threshold0.5 are not cloud calibration; other actual backends remain required work."
     },
     {
       "id": "native-standalone-moderations",
@@ -802,8 +802,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "cbeef3c60042e80445c50e9822394a49622a7ee0b3bb5b6fc83013d30a85298e",
-    "tools/examples/js/chat_client.mjs": "3dceea5229f2a66b1eb6ff3e1255f2d78978c6af099ff07ac82ebcf1a03f54ff",
+    "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+    "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

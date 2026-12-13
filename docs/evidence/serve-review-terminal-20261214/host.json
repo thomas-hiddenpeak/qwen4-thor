@@ -1,0 +1,12 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "python": "3.12.3",
+  "raw_recordings": 9,
+  "cases_per_reader": 51,
+  "legacy_false_accepts": 32,
+  "targeted_cases": 27,
+  "prior_runtime": "d412398e0a84768707319b697d434130d05829a2",
+  "new_model_starts": 0
+}
