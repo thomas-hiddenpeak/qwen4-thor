@@ -346,6 +346,42 @@ class ClientContracts(unittest.TestCase):
         self.network.start()
         self.addCleanup(self.network.stop)
 
+    def test_response_creation_time_and_actual_tier_survive_json_and_sse(self):
+        value = whole()
+        for tier in ("auto", "default", "flex", "scale", "priority", "fast", None):
+            raw = json.dumps(dict(value, created=0, service_tier=tier)).encode()
+            result = client.read_json(io.BytesIO(raw))
+            self.assertEqual((result.created, result.service_tier), (0, tier))
+        absent = client.read_json(io.BytesIO(json.dumps(value).encode()))
+        self.assertIsNone(absent.created)
+        self.assertIsNone(absent.service_tier)
+        template = json.dumps(dict(value, created="__STAMP__")).encode()
+        def timestamp(token):
+            return client.read_json(io.BytesIO(template.replace(b'"__STAMP__"', token))).created
+        self.assertEqual(timestamp(b"1.0"), 1)
+        self.assertEqual(timestamp(b"1e3"), 1000)
+        with self.assertRaises(client.ProtocolError):
+            timestamp(b"1.000000000000000000000000000001")
+        for fields in ({"created": True}, {"created": None}, {"created": 1.2},
+                       {"service_tier": ""}, {"service_tier": {"tier": "priority"}}):
+            with self.assertRaises(client.ProtocolError):
+                client.read_json(io.BytesIO(json.dumps(dict(value, **fields)).encode()))
+
+        packets = [dict(chunk({"role": "assistant"}), created=9, service_tier=None),
+                   dict(chunk({"content": "ok"}), created=9), dict(chunk({}, "stop"), created=9)]
+        for packet in packets:
+            packet["choices"].append(dict(packet["choices"][0], index=1))
+        terminal = dict(packets[-1], choices=[], usage=USAGE, service_tier="flex")
+        def read(frames):
+            return client.read_sse(io.BytesIO(b"".join(frame(v) for v in frames) + b"data: [DONE]\n\n"))
+        result = read(packets + [terminal])
+        self.assertEqual((result.created, result.service_tier), (9, "flex"))
+        self.assertEqual((result.select(1).created, result.select(1).service_tier), (9, "flex"))
+        for wrong in (dict(created=10), dict(service_tier="priority")):
+            altered = [dict(packets[0], **wrong)] + packets[1:] + [terminal]
+            with self.assertRaises(client.ProtocolError):
+                read(altered)
+
     def test_stream_and_json_preserve_message_and_usage(self):
         raw = stream(tool_deltas())
         captured = io.BytesIO()

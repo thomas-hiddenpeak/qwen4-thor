@@ -1,0 +1,70 @@
+{
+  "source": "0c02c2fd8377d1495cc9ec4bb7efe9c1f39bd649",
+  "original_responses": {
+    "fallback/audio_answer": {
+      "events": 4,
+      "wire_created": 1796957995,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    },
+    "fallback/budget_answer": {
+      "events": 1,
+      "wire_created": 1796958002,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    },
+    "fallback/request_tool": {
+      "events": 1,
+      "wire_created": 1796957993,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    },
+    "primary/audio_answer": {
+      "events": 1,
+      "wire_created": 1796958163,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    },
+    "primary/budget_answer": {
+      "events": 10,
+      "wire_created": 1796958169,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    },
+    "primary/request_tool": {
+      "events": 1,
+      "wire_created": 1796958161,
+      "wire_tier": "default",
+      "python_created": false,
+      "python_tier": false,
+      "node_created": false,
+      "node_tier": false
+    }
+  },
+  "legacy_sqlite": {
+    "046a0b433f07816ca08e6ef6f71656b523b4a82791ba49c7ae957fc56ed18683": {
+      "error": "wire/response identity"
+    },
+    "63d0d534c64bd098564f5f82cd5dc28c45f12923acc927caa8de1a8c36488b9b": {
+      "error": "wire/response identity"
+    },
+    "7ea52a98f65ab399068d86c72f1dd09bddac5f0063c0f7e57e77743710d13161": {
+      "error": "wire/response identity"
+    }
+  }
+}

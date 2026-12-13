@@ -384,6 +384,8 @@ function moderationMetadata(value = {}) {
 function choiceResults(id, model, values, counts, metadata, { requireUsage = true, preserveToolArguments = false } = {}) {
   requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
   const extra = moderationMetadata(metadata);
+  extra.created = metadata.created;
+  if (Object.hasOwn(metadata, 'service_tier')) extra.service_tier = metadata.service_tier;
   requireValue(values.length >= 1 && values.length <= 128, 'invalid choice count');
   values.sort((a, b) => a.index - b.index);
   for (const [index, value] of values.entries()) requireValue(value.index === index, 'missing or duplicate choice index');
@@ -427,7 +429,9 @@ function envelope(value, kind) {
     requireValue(value.error.param === null || typeof value.error.param === 'string', 'invalid error param');
     throw new RemoteError(value.error);
   }
-  requireValue(value.object === kind && integer(value.created) && value.created > 0 && Array.isArray(value.choices), 'invalid response envelope');
+  requireValue(value.object === kind && Number.isSafeInteger(value.created) && Array.isArray(value.choices), 'invalid response envelope');
+  requireValue(value.service_tier == null || ['auto', 'default', 'flex', 'scale', 'priority', 'fast'].includes(value.service_tier),
+    'invalid response service_tier');
   text(value.id, 'missing response ID', true); text(value.model, 'missing response model', true);
 }
 
@@ -446,13 +450,18 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
   requireValue(source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
   let data = [], eventBytes = 0, done = false, identity, counts = null;
   const states = new Map(), events = [];
-  let metadata = {};
+  let metadata = {}, serviceTier;
   const finished = () => states.size > 0 && [...states.values()].every(state => state.finish !== null);
   function feed(event) {
     envelope(event, 'chat.completion.chunk');
     const current = [event.id, event.model, event.created];
     identity ??= current;
     requireValue(isDeepStrictEqual(current, identity), 'response identity changed');
+    if (Object.hasOwn(event, 'service_tier')) {
+      requireValue(serviceTier == null || event.service_tier == null || serviceTier === event.service_tier,
+        'response service_tier changed mid-stream');
+      serviceTier ??= event.service_tier;
+    }
     events.push(event);
     if (event.choices.length === 0 && event.moderation != null) {
       requireValue(finished() && counts === null && metadata.moderation === undefined, 'unexpected moderation terminal');
@@ -575,6 +584,8 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
     if (state.functionCall) msg.function_call = state.functionCall;
     return { index, message: msg, finish_reason: state.finish, logprobs: state.logprobs };
   });
+  metadata.created = identity[2];
+  if (serviceTier !== undefined) metadata.service_tier = serviceTier;
   return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, { requireUsage, preserveToolArguments }), events };
 }
 
