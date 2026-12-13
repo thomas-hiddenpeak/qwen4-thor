@@ -20,13 +20,16 @@ from tools.serve_recovery import test_host_install as fixtures
 class Manager:
     def __init__(self, roots):
         self.roots = roots; self.calls = []; self.active = {}; self.overrides = {}; self.fail = False
+        self.cached = {}
 
     def __call__(self, *arguments):
         self.calls.append(arguments)
         if self.fail: raise OSError('injected optional manager failure')
         args = [x for x in arguments if x not in ('--runtime', '--no-block')]
         operation = args[0]
-        if operation == 'daemon-reload': return ''
+        if operation == 'daemon-reload':
+            self.cached.clear()
+            return ''
         name = args[1]
         paths = [root/name for root in self.roots.values() if (root/name).exists()]
         if operation == 'show':
@@ -34,6 +37,7 @@ class Manager:
                 ActiveState='active' if self.active.get(name) else 'inactive',
                 SubState='running' if self.active.get(name) else 'dead',
                 FragmentPath=str(paths[0]) if paths else '', DropInPaths='')
+            value.update(self.cached.get(name, {}))
             value.update(self.overrides.get(name, {}))
             return '\n'.join(k+'='+v for k, v in value.items())
         if operation in ('start', 'stop'):
@@ -42,10 +46,15 @@ class Manager:
         raise AssertionError('unexpected manager command '+repr(arguments))
 
 
-class AdapterTests(fixtures.HostTests):
+class AdapterTests(unittest.TestCase):
     def setUp(self):
-        super().setUp(); self.initialize_host(); host.configure(self.host, enabled=True)
-        self.unit_roots = {scope: self.parent/('units-'+scope) for scope in ('runtime', 'persistent')}
+        self.fixture = fixtures.HostTests()
+        self.addCleanup(lambda: self.assertTrue(self.fixture.doCleanups()))
+        self.fixture.setUp()
+        self.fixture.initialize_host()
+        self.host = self.fixture.host
+        host.configure(self.host, enabled=True)
+        self.unit_roots = {scope: self.fixture.parent/('units-'+scope) for scope in ('runtime', 'persistent')}
         for path in self.unit_roots.values(): path.mkdir(mode=0o755); path.chmod(0o755)
         self.manager = Manager(self.unit_roots)
         self.patches = (mock.patch.object(adapter, 'DIRECTORIES', self.unit_roots),
@@ -63,7 +72,7 @@ class AdapterTests(fixtures.HostTests):
             env=host.environment(), capture_output=True, text=True, timeout=5)
 
     def test_render_is_optional_and_real_systemd_parser_accepts_owned_units(self):
-        before = self.state_files(); value = host.public(self.host)
+        before = self.fixture.state_files(); value = host.public(self.host)
         units = adapter.render(self.host, value)
         self.assertFalse(self.manager.calls)
         self.assertFalse((self.host/'admin'/adapter.RECORD).exists())
@@ -79,10 +88,10 @@ class AdapterTests(fixtures.HostTests):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(adapter.quote('/run/a$B%q"\\z'), '"/run/a$$B%%q\\"\\\\z"')
         with self.assertRaises(ValueError): adapter.quote('/run/a\nExecStart=bad')
-        self.assertEqual(before, self.state_files())
+        self.assertEqual(before, self.fixture.state_files())
 
     def test_explicit_registration_and_enablement_leave_model_intent_unchanged(self):
-        before = self.state_files(); result = self.install_trigger(); original = self.record()
+        before = self.fixture.state_files(); result = self.install_trigger(); original = self.record()
         self.assertTrue(result['registered']); self.assertFalse(result['enabled'])
         self.assertFalse(any('start' in c for c in self.manager.calls))
         self.install_trigger(); self.assertEqual(self.record(), original)
@@ -90,7 +99,7 @@ class AdapterTests(fixtures.HostTests):
         self.assertTrue(adapter.configure(self.host, enabled=True)['enabled'])
         self.assertIn(('--no-block', 'start', adapter.names(host.load(self.host))[1]), self.manager.calls)
         self.assertFalse(adapter.configure(self.host, enabled=False)['enabled'])
-        self.assertEqual(before, self.state_files())
+        self.assertEqual(before, self.fixture.state_files())
 
     def test_native_entry_without_optional_registration_never_calls_manager(self):
         self.manager.fail = True
@@ -162,25 +171,81 @@ class AdapterTests(fixtures.HostTests):
         self.assertEqual(self.record()['phase'], 'removing'); self.assertFalse(self.record()['enabled'])
         self.assertTrue(path.exists()); self.assertFalse(any('stop' in c for c in self.manager.calls))
 
+    def test_orphan_enable_link_must_still_select_the_owned_timer(self):
+        self.install_trigger()
+        service, timer = adapter.names(host.load(self.host))
+        root = self.unit_roots['runtime']
+        (root/timer).unlink()
+        wants = root/'timers.target.wants'
+        wants.mkdir(mode=0o755)
+        link = wants/timer
+        for target in ('../another-fixture.timer', '../absent-directory/../' + timer):
+            link.symlink_to(target)
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'enable link differs'):
+                adapter.remove(self.host)
+            self.assertEqual(os.readlink(link), target)
+            self.assertTrue((root/service).exists())
+            self.assertEqual(self.record()['phase'], 'removing')
+            link.unlink()
+        link.symlink_to('../' + timer)
+        self.assertTrue(adapter.remove(self.host)['removed'])
+        self.assertFalse(os.path.lexists(link))
+
+    def test_absent_files_do_not_turn_manager_failure_into_success(self):
+        self.install_trigger()
+        for name in self.record()['units']:
+            (self.unit_roots['runtime']/name).unlink()
+        self.manager.fail = True
+        with self.assertRaises(OSError):
+            adapter.remove(self.host)
+        self.assertEqual(self.record()['phase'], 'removing')
+        self.manager.fail = False
+        self.assertTrue(adapter.remove(self.host)['removed'])
+
+    def test_retry_syncs_the_enable_directory_after_an_interrupted_unlink(self):
+        self.install_trigger()
+        _, timer = adapter.names(host.load(self.host))
+        root = self.unit_roots['runtime']
+        (root/timer).unlink()
+        wants = root/'timers.target.wants'
+        wants.mkdir(mode=0o755)
+        link = wants/timer
+        link.symlink_to('../' + timer)
+        sync = adapter.artifact.fsync_directory
+
+        def fail(path):
+            if path == wants:
+                raise OSError('interrupted enable directory sync')
+            sync(path)
+
+        with mock.patch.object(adapter.artifact, 'fsync_directory', side_effect=fail):
+            with self.assertRaisesRegex(OSError, 'interrupted enable directory sync'):
+                adapter.remove(self.host)
+        self.assertFalse(os.path.lexists(link))
+        self.assertEqual(self.record()['phase'], 'removing')
+        with mock.patch.object(adapter.artifact, 'fsync_directory', wraps=sync) as completed:
+            self.assertTrue(adapter.remove(self.host)['removed'])
+        completed.assert_any_call(wants)
+
     def test_disable_is_durable_when_manager_fails_and_old_trigger_cannot_restart(self):
-        self.install_trigger(); adapter.configure(self.host, enabled=True); self.helper('running')
-        before = self.state_files(); self.manager.fail = True
+        self.install_trigger(); adapter.configure(self.host, enabled=True); self.fixture.helper('running')
+        before = self.fixture.state_files(); self.manager.fail = True
         with self.assertRaises(OSError): adapter.configure(self.host, enabled=False)
         self.assertFalse(self.record()['enabled'])
         result = self.trigger_entry(); self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)['reason'], 'trigger_disabled')
-        self.assertEqual(before, self.state_files())
+        self.assertEqual(before, self.fixture.state_files())
         self.assertFalse(adapter.status(self.host)['manager_verified'])
 
     def test_active_helper_delays_removal_without_stopping_native_core(self):
         self.install_trigger(); adapter.configure(self.host, enabled=True)
         service, timer = adapter.names(host.load(self.host)); self.manager.active[service] = True
-        before = self.state_files()
+        before = self.fixture.state_files()
         with self.assertRaisesRegex(ValueError, 'helper is active'): adapter.remove(self.host)
         self.assertFalse(self.manager.active[timer]); self.assertTrue(self.manager.active[service])
         self.manager.active[service] = False
         result = adapter.remove(self.host); self.assertTrue(result['removed'])
-        self.assertEqual(result, adapter.remove(self.host)); self.assertEqual(before, self.state_files())
+        self.assertEqual(result, adapter.remove(self.host)); self.assertEqual(before, self.fixture.state_files())
 
     def test_partial_unit_unlink_resumes_with_original_binding(self):
         self.install_trigger(); original = Path.unlink; once = False
@@ -203,12 +268,27 @@ class AdapterTests(fixtures.HostTests):
     def test_missing_timer_file_still_withdraws_loaded_trigger(self):
         self.install_trigger(); adapter.configure(self.host, enabled=True)
         _, timer = adapter.names(host.load(self.host)); path = self.unit_roots['runtime']/timer
+        wants = path.parent/'timers.target.wants'
+        wants.mkdir(mode=0o755)
+        link = wants/timer
+        link.symlink_to(path)
         path.unlink()
-        self.manager.overrides[timer] = dict(LoadState='loaded', FragmentPath=str(path))
+        self.manager.cached[timer] = dict(LoadState='loaded', FragmentPath=str(path))
         self.assertTrue(self.manager.active[timer])
         self.assertTrue(adapter.remove(self.host)['removed'])
         self.assertFalse(self.manager.active[timer])
-        self.assertIn(('--runtime', 'disable', timer), self.manager.calls)
+        self.assertIn(('stop', timer), self.manager.calls)
+        self.assertFalse(os.path.lexists(link))
+
+    def test_manager_must_confirm_withdrawal_before_committing_removed(self):
+        self.install_trigger()
+        _, timer = adapter.names(host.load(self.host))
+        self.manager.overrides[timer] = dict(LoadState='loaded', FragmentPath=str(self.unit_roots['runtime']/timer))
+        with self.assertRaisesRegex(ValueError, 'remains loaded'):
+            adapter.remove(self.host)
+        self.assertEqual(self.record()['phase'], 'removing')
+        self.manager.overrides.clear()
+        self.assertTrue(adapter.remove(self.host)['removed'])
 
     def test_native_entry_uninstall_requires_trigger_removal_and_preserves_history(self):
         self.install_trigger()

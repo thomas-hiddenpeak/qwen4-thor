@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "scope": "Withdraw an optional systemd timer when fragments or the final removal receipt are missing. Exercise the real Thor system manager and native Guardian with CPU service roles.",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-host-trigger-removal-20261213/device.json"
+  },
+  "verify": "docs/evidence/serve-host-trigger-removal-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458",
+    "docs/evidence/serve-response-idle-20261213/result.json": "a9c057260307750c7245d6815dc876c8c742805f561f1e30fba990cd337480f9",
+    "tools/ci/check_change.py": "b5e7e0d166c8a9359a4cbec26fcae4c4eccae358617526797cdb6591ad84cdee",
+    "tools/ci/test_check_change.py": "87f3603a7f7a769bc4e7cc8e39cef5c0f279ff7c27886e5dcd6dc829bd67145a",
+    "tools/serve_audit/inventory.json": "126ec5e7043dd723b66fdcc016b8270413197350d1a506eac7b44130ea719957",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4",
+    "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+    "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+    "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+    "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+    "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878",
+    "tools/serve_recovery/test_host_ensure.py": "a64b4221641a1f052ac1b7ffcb4fa80d7ed84e11b42c5d8e7693e974a7a5abad",
+    "tools/serve_recovery/test_host_install.py": "b4b1b0c451f3a36a533ae9faab70e328ddea5395e2ec23bcef675b7b13ae1fdf",
+    "tools/serve_recovery/test_host_systemd.py": "351e45bc687e897ad444e89de70c7f52219c7c099a5554ec8b5f4ace72328780",
+    "tools/serve_recovery/test_host_systemd_live.py": "0c4491c5d88bdc6d19cab971ab96f0a49ac9f9ce457a0092e8b6892f036b0eda",
+    "tools/serve_recovery/test_native_bundle.py": "7aaf9914cf244dd35e46ed5a4fbcab75c0f32e25097a601e027210921c07b0d6",
+    "tools/serve_recovery/test_outer_runtime.py": "47b930907906f0ae2a21c17e0fbc2f8919d1ca496a88cedd82ab16c7c7890fd6",
+    "tools/serve_recovery/test_resource_install.py": "c7de18552baa46cd989bb24ccf0f48318d7fa5cea3506cd6b15ca487a9ca8614",
+    "tools/serve_recovery/test_resource_launch.py": "5b55a23213df6cc62fb6c73c13a90526de7d32456488b48d1b4df28c86985b22"
+  },
+  "host_unittest": {
+    "tools/serve_recovery/test_host_systemd.py": "docs/evidence/serve-host-trigger-removal-20261213/test_host_systemd.log",
+    "tools/serve_recovery/test_host_systemd_live.py": "docs/evidence/serve-host-trigger-removal-20261213/test_host_systemd_live.log"
+  },
+  "artifacts": {
+    "docs/evidence/serve-host-trigger-removal-20261213/baseline.py": "4f4991257ce4602f185b25a86d70a52deb23ed381cc3b3e449633a438820b282",
+    "docs/evidence/serve-host-trigger-removal-20261213/continuity.json": "4f0f170ac02b8682fc04fd4d6739dad81ae0dc058275960964629142673f4f17",
+    "docs/evidence/serve-host-trigger-removal-20261213/continuity.py": "88f278e4f9fc0651fe1c0a333886e0c9952dcbd28b94e51f9574944c5679a020",
+    "docs/evidence/serve-host-trigger-removal-20261213/device.json": "d606e88f6e5b726ec0160e6b68b11f32bf52185bf55543cf1aca3d636dc4eb72",
+    "docs/evidence/serve-host-trigger-removal-20261213/host-runs.tar.gz": "35cd2e644b3d1cf69b8b0f5949b047fda3b1a5a50b21b7d84c1eb60eaf755389",
+    "docs/evidence/serve-host-trigger-removal-20261213/test_host_systemd.log": "06c56bfad995d7c3be565eac127bc5446ca985973154c985971e68219d21d4f7",
+    "docs/evidence/serve-host-trigger-removal-20261213/test_host_systemd_live.log": "a56de9b8f92574ab7d1db1cc45d56a88d4ccc1b6b787a6c55c19c35d465189c5",
+    "docs/evidence/serve-host-trigger-removal-20261213/verify.py": "d83a73b9b05cb3f18babff68ead1be158ccba8cb6ea9b03d1d3a9c44bf437a8a"
+  }
+}

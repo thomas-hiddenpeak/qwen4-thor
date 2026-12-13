@@ -14553,7 +14553,8 @@
         "evidence/serve-lifecycle-capacity-fix-20261109/README.md",
         "evidence/serve-lifecycle-business-20261109/README.md",
         "evidence/serve-lifecycle-delivery-20261109/README.md",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-host-trigger-removal-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "3072f28c801366b0ab0b3ec718f47102ff955e1ba121ba2b0e321fbc0ffef025",
@@ -16378,7 +16379,8 @@
         "evidence/serve-version-prepare-history-20261205/profiles.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-program-python-owner-20261212/README.md",
-        "evidence/serve-integrated-recovery-release-20261213/issued.json"
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-host-trigger-removal-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -19139,7 +19141,8 @@
         "evidence/serve-handover-writing-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-response-idle-20261213/README.md",
-        "evidence/serve-program-tool-contract-20261213/README.md"
+        "evidence/serve-program-tool-contract-20261213/README.md",
+        "evidence/serve-host-trigger-removal-20261213/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22819,7 +22822,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev776 已登记。主线已验证的长工具流心跳与严格程序化工具读取共用下一次适用的综合发行。私有供应商、NVML 冷启动与宿主重启、整服务内存强制、12 项媒体方法、试听及用户长稳按各自前置条件推进。35B-A3B 暂缓。",
+  "next": "rev776 已登记。长工具流心跳、严格程序化工具读取和可选宿主定时器的中断清理共用下一次适用的综合发行。物理重启及实际 NVML 冷启动按维护窗口，私有供应商、整服务内存强制、12 项媒体方法、试听及用户长稳按各自依赖推进。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30196,6 +30199,11 @@
         "condition": "An older Python or TypeScript application requires strict namespaced program definitions and typed child ownership from the prebuilt bundle.",
         "source_qualified": "evidence/serve-program-tool-contract-20261213/change-validation.json",
         "remaining": "Use the verified source readers now or take the next integrated package; both rev776 roles retain the earlier files."
+      },
+      {
+        "condition": "An operator maintaining the optional systemd timer with the rev776 packaged manager must remove a missing fragment or resume removal after unit withdrawal.",
+        "source_qualified": "evidence/serve-host-trigger-removal-20261213/change-validation.json",
+        "remaining": "Use the validated source management entry or the next integrated package. The native service can remain in operation."
       }
     ],
     "programmatic_code_interpreter": {
@@ -30492,7 +30500,7 @@
       "registered_revision": 776,
       "tracks": [
         {
-          "task": "Deliver qualified SSE liveness and strict programmatic-tool clients together when a prebuilt deployment needs them",
+          "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",
           "state": "next_applicable_integrated_release",
           "level": 3,
           "depends_on": [
@@ -30500,9 +30508,10 @@
             "qualified role identities, affected business and protected phase CI before stopped publication"
           ],
           "estimate": "2–4 hours after an integrated candidate is frozen.",
-          "scope": "Long foreground streams over short idle limits; older Python and TypeScript applications using typed program tools.",
+          "scope": "Prebuilt clients with short idle limits or typed program tools, and operators withdrawing a damaged optional host timer.",
           "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json",
-          "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json"
+          "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json",
+          "host_trigger_qualification": "evidence/serve-host-trigger-removal-20261213/change-validation.json"
         },
         {
           "task": "Private supplier project-record read",
@@ -30542,7 +30551,8 @@
             "actual host launch method and a window permitting takeover"
           ],
           "estimate": "Size the host takeover once the entry point and window are known.",
-          "blocks": "Deployments requiring this host takeover composition."
+          "blocks": "Deployments requiring this host takeover composition.",
+          "qualified_optional_trigger_removal": "evidence/serve-host-trigger-removal-20261213/README.md"
         },
         {
           "task": "Twelve generation/provenance methods and their dependent Batch/events",
@@ -30983,6 +30993,27 @@
       "heartbeat_comments": 27,
       "durable_events": 41,
       "starts": 1
+    },
+    "host_trigger_withdrawal_20261213": {
+      "level": 2,
+      "tasks": [
+        "R09",
+        "N07",
+        "Q02"
+      ],
+      "state": "source_verified",
+      "registered_parent": 776,
+      "old_manager_return_codes": [
+        5,
+        1
+      ],
+      "adapter_contracts": 19,
+      "real_systemd_contracts": 3,
+      "live_native_guardian": true,
+      "live_model": "CPU role fixture",
+      "physical_reboot": false,
+      "gpu_model_starts": 0,
+      "evidence": "evidence/serve-host-trigger-removal-20261213/README.md"
     }
   }
 }

@@ -64,6 +64,7 @@ DEVICE_CONTROL = {'tools/evalscope/gpu_exclusive.py', 'tools/evalscope/nvml_proc
 # These suites install root-owned cgroups or units in the real system manager.
 HOST_INSTALL_TESTS = {
     'tools/serve_recovery/test_host_install.py',
+    'tools/serve_recovery/test_host_systemd.py',
     'tools/serve_recovery/test_host_systemd_live.py',
     'tools/serve_recovery/test_host_trigger_admission.py',
 }
