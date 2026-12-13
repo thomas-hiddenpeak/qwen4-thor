@@ -15,10 +15,10 @@ from pathlib import Path
 import tempfile
 
 from chat_client import (
-    COMPLETION_RECEIPT_VERSION, CustomToolInvocation, ToolInvocation,
+    CustomToolInvocation, ToolInvocation,
     _arguments, _invocation_calls, append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
-    require, same_json_value, stream_requires_usage, tool_result_content,
+    require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities,
 )
 
@@ -99,8 +99,7 @@ def _inspect(directory):
 
     start = read("run-started.json", True)
     require(isinstance(start, dict) and
-            type(start.get("journal_version")) is int and
-            start["journal_version"] in (1, COMPLETION_RECEIPT_VERSION),
+            supported_receipt_version(start.get("journal_version")),
             "unversioned journals cannot prove recovery boundaries")
     history = start.get("initial_messages")
     require(isinstance(history, list) and history, "missing initial history")

@@ -57,6 +57,7 @@ def response(request, *, finish="stop", review_error=False):
         object="chat.completion", choices=[dict(index=i, message=deepcopy(message),
             finish_reason=finish, logprobs=deepcopy(logprobs)) for i in range(count)],
         usage=dict(prompt_tokens=20, completion_tokens=count, total_tokens=20+count),
+        metadata=dict(stage="saved"),
         moderation=dict(input=error if review_error else deepcopy(report),
                         output=deepcopy(report)),
         q4t_moderation_usage=dict(input_tokens=41, output_tokens=23, model_steps=2))
@@ -163,6 +164,7 @@ class SdkReceipts(unittest.TestCase):
         self.assertEqual(asdict(result), asdict(expected))
         selected = result.select(choices-1) if choices > 1 else result
         self.assertEqual((selected.created, selected.service_tier), (1, "default"))
+        self.assertEqual(selected.metadata, None if stream else {"stage": "saved"})
         self.assertEqual(selected.usage is None, stream and not include_usage)
         self.assertEqual(selected.moderation, value["moderation"])
         self.assertEqual(selected.q4t_moderation_usage, value["q4t_moderation_usage"])
@@ -203,7 +205,8 @@ class RecoveryReceipts(unittest.TestCase):
         history = [dict(role="user", content="A")]
         request = chat_client.make_request(history, [], stream=stream)
         values = {
-            "run-started.json": dict(journal_version=1 if legacy else 2, initial_messages=history,
+            "run-started.json": dict(journal_version=1 if legacy else chat_client.COMPLETION_RECEIPT_VERSION,
+                initial_messages=history,
                 max_requests=4, max_tool_calls=8, model=MODEL),
             "capabilities.json": capabilities(),
             "round-00-request.json": request,
@@ -217,7 +220,7 @@ class RecoveryReceipts(unittest.TestCase):
             io.BytesIO(raw))
         values["round-00-response.json"] = asdict(completion)
         if legacy:
-            for key in ("logprobs", "moderation", "q4t_moderation_usage", "created", "service_tier"):
+            for key in ("logprobs", "moderation", "q4t_moderation_usage", "created", "service_tier", "metadata"):
                 del values["round-00-response.json"][key]
         for name, value in values.items():
             tool_recovery.save_receipt(directory/name, value)
@@ -275,6 +278,24 @@ class RecoveryReceipts(unittest.TestCase):
     def test_older_receipts_without_optional_fields_remain_readable(self):
         directory, _, _ = self.journal(legacy=True)
         self.assertEqual(self.inspect(directory)["state"], "FINAL_RESPONSE_SAVED")
+
+    def test_business_metadata_is_bound_to_wire_in_current_receipts(self):
+        directory, _, _ = self.journal()
+        path = directory / "round-00-response.json"
+        saved = json.loads(path.read_bytes())
+        self.assertEqual(saved["metadata"], {"stage": "saved"})
+        for labels in (None, {}, {"stage": "other"}):
+            path.write_text(json.dumps(dict(saved, metadata=labels)))
+            self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
+        del saved["metadata"]
+        path.write_text(json.dumps(saved))
+        self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
+        start = directory / "run-started.json"
+        start.write_text(json.dumps(dict(json.loads(start.read_bytes()), journal_version=2)))
+        self.assertEqual(self.inspect(directory)["state"], "FINAL_RESPONSE_SAVED")
+        del saved["service_tier"]
+        path.write_text(json.dumps(saved))
+        self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
 
     def test_envelope_receipt_rejects_modified_or_partially_removed_fields(self):
         directory, _, _ = self.journal()

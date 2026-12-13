@@ -157,9 +157,10 @@ class Tasks(unittest.TestCase):
             responses = [entry["payload"] for entry in ledger.events() if entry["kind"] == "response"]
             self.assertEqual(len(responses), 2)
             for receipt in responses:
-                self.assertEqual(receipt["receipt_version"], 2)
+                self.assertEqual(receipt["receipt_version"], e.chat.COMPLETION_RECEIPT_VERSION)
                 self.assertIn("created", receipt["completion"])
                 self.assertIn("service_tier", receipt["completion"])
+                self.assertIn("metadata", receipt["completion"])
 
     def test_key_conflict_scope_and_config_binding(self):
         with self.assertRaisesRegex(ValueError, "conflicts"):

@@ -124,7 +124,11 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 计划/迁移操作成功，不表示业务任务完成。之后用新profile显式resume。
 已知结果复用、未知状态及原预算保持；旧Key不能继续操作新绑定任务。
 
-当前登记已验SRV-11到SRV-11g的精确源码来源；同client Key轮换仍只
+当前登记表包含早期 SRV 运行器、rev780 对应的任务源码，以及 #525、#526、
+#527 主线的精确任务源码身份。对这些版本，先按上面的命令生成计划，再
+按摘要应用；已完成任务可用 `inspect` 读回答案。每个新登记来源均已对
+已完成任务、已保存结果和两种未知状态做过升级与快照验证。
+[确切提交和结果](../../docs/evidence/serve-task-source-upgrade-20261214/README.md)。同client Key轮换仍只
 能使用原CA，不允许同时换client、TLS origin/IP、模型/协议/模板、
 问题或预算。
 未知源码须先审查适配。实际Key撤销仍需先准备新网关私有包、停旧

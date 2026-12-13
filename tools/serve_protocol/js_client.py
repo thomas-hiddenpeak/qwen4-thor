@@ -124,13 +124,13 @@ class JsSdkClient:
             return _choices_completion(value["id"], value["model"],
                 value["choices"], value["usage"], value.get("moderation"),
                 value.get("q4t_moderation_usage"), created=value.get("created"),
-                service_tier=value.get("service_tier"),
+                service_tier=value.get("service_tier"), metadata=value.get("metadata"),
                 require_usage=not request.get("stream") or stream_requires_usage(request))
         completion = _completion(value["id"], value["model"], value["message"],
             value["finish_reason"], value["usage"], value.get("logprobs"),
             moderation=value.get("moderation"),
             moderation_usage=value.get("q4t_moderation_usage"), created=value.get("created"),
-            service_tier=value.get("service_tier"))
+            service_tier=value.get("service_tier"), metadata=value.get("metadata"))
         if completion.finish_reason in ("tool_calls", "function_call"):
             expected = [asdict(p) for p in prepare_tool_calls(completion, VALIDATORS, custom_validators=CUSTOM_VALIDATORS)]
             require(payload["planned_tools"] == expected, "JS/Python tool plan disagreement")

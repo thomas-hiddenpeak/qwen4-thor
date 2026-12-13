@@ -35,6 +35,17 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('Chat business labels preserve null and count Unicode characters', () => {
+  const parse = metadata => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), metadata }))).result;
+  assert.equal(Object.hasOwn(parse(undefined), 'metadata'), false);
+  for (const metadata of [null, {}, { ['🚀'.repeat(64)]: '中'.repeat(512) },
+    Object.fromEntries(Array.from({ length: 16 }, (_, i) => [String(i), '']))])
+    assert.deepEqual(parse(metadata).metadata, metadata);
+  for (const metadata of [[], { x: false }, { x: '中'.repeat(513) }, { ['🚀'.repeat(65)]: '' },
+    Object.fromEntries(Array.from({ length: 17 }, (_, i) => [String(i), '']))])
+    assert.throws(() => parse(metadata), ProtocolError);
+});
+
 test('response creation time and actual service tier survive JSON and interleaved SSE choices', () => {
   const parse = value => parseJsonWire(Buffer.from(JSON.stringify(value))).result;
   for (const tier of ['auto', 'default', 'flex', 'scale', 'priority', 'fast', null]) {

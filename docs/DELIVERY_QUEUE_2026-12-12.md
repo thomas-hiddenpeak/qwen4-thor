@@ -13,7 +13,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
 | Chat 创建时间、实际服务档位及旧任务读回 | 客户端 L1、持久化 L2 已通过，源码可用 | 6 份实机回包与 3 份历史数据库均已复核。正式升级入口读回原答案，重复应用未新增工具执行。[验收](evidence/serve-chat-envelope-20261214/README.md) |
-| Chat 业务标签 `metadata` 的客户端读回 | L1，普通响应、存储后读取、多选择和空值的字段合同 | 已有带标签的 POST 与 GET 原件，可独立开始，预计 1～2 小时。[原始返回](evidence/serve-chat-storage-prefix-20261109/business-01/json.wire) |
+| Chat 业务标签与近期任务源码升级 | 字段 L1、持久状态 L2 均已通过，源码可用 | 5 份原始报文、4 个源码身份、16 个任务和 4 份快照已核对。需升级正在使用的持久任务时，可直接使用显式迁移入口。[结果及适用版本](evidence/serve-task-source-upgrade-20261214/README.md) |
 | 高精度工具日志的写入、重开与中断接管 | L2 已在 Thor 文件系统通过，源码读取器和写入器可用 | 三个持久化边界已验，可与客户端字段开发并行。 [精度和业务结果](evidence/serve-chat-journal-numbers-20261214/README.md) |
 | Chat 工具结果分段、旧式函数空结果、错误参数反馈和已有回执读取 | L1 已通过，源码客户端可用 | Python、两版 Node SDK 和原生提示回放完成。需要预构建交付的部署随下一次综合发行取包。 [原件与使用方式](evidence/serve-chat-tool-history-20261214/README.md) |
 | 观测线程、资源域启动、旧式 MOV 与异步工具／历史读取器 | L1 客户端、L2 源码和同一次 L3 均已通过 | rev780 的独立两包均已可供部署。 [签封业务](evidence/serve-observer-mov-release-20261213/registration/managed.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json) |

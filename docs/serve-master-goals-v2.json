@@ -208,7 +208,8 @@
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-chat-null-contract-20261213/README.md",
         "evidence/serve-chat-tool-history-20261214/README.md",
-        "evidence/serve-chat-envelope-20261214/README.md"
+        "evidence/serve-chat-envelope-20261214/README.md",
+        "evidence/serve-task-source-upgrade-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11310,7 +11311,8 @@
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-chat-tool-history-20261214/README.md",
         "evidence/serve-chat-journal-numbers-20261214/README.md",
-        "evidence/serve-chat-envelope-20261214/README.md"
+        "evidence/serve-chat-envelope-20261214/README.md",
+        "evidence/serve-task-source-upgrade-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17048,7 +17050,8 @@
         "evidence/serve-observer-thread-capacity-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-chat-journal-numbers-20261214/README.md",
-        "evidence/serve-chat-envelope-20261214/README.md"
+        "evidence/serve-chat-envelope-20261214/README.md",
+        "evidence/serve-task-source-upgrade-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -30657,6 +30660,14 @@
         "legacy_chat_task_receipts": {
           "level": 2,
           "evidence": "evidence/serve-chat-envelope-20261214/README.md"
+        },
+        "chat_business_metadata": {
+          "level": 1,
+          "evidence": "evidence/serve-task-source-upgrade-20261214/README.md"
+        },
+        "four_recent_task_source_upgrades": {
+          "level": 2,
+          "evidence": "evidence/serve-task-source-upgrade-20261214/README.md"
         }
       }
     },

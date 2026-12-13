@@ -1,0 +1,175 @@
+{
+  "chat_metadata": {
+    "json-retrieve.wire": {
+      "choices": 2,
+      "metadata": {
+        "stage": "json"
+      },
+      "sha256": "1814ac589fcabd15135affca459fa4f570bd4b69de857fdd122c9d5dd41d4c66"
+    },
+    "json.wire": {
+      "choices": 2,
+      "metadata": {
+        "stage": "json"
+      },
+      "sha256": "1814ac589fcabd15135affca459fa4f570bd4b69de857fdd122c9d5dd41d4c66"
+    },
+    "stream-stored.wire": {
+      "choices": 2,
+      "metadata": {
+        "stage": "stream"
+      },
+      "sha256": "afb21a90534dfbaa99de4da34e1f9de1d05d7856c97693fafd7f7b687f4318c0"
+    },
+    "stream.wire": {
+      "choices": 2,
+      "metadata": null,
+      "sha256": "701f067f42688c67c19b9c51d1efaa49d3e7b917b34545c8c850b0f81e38140b"
+    },
+    "unretained.wire": {
+      "choices": 1,
+      "metadata": {
+        "stage": "response-only"
+      },
+      "sha256": "1366a34160b4e1d1f105f8a23d41154af090fdacb1daebed31521f0a6363a58a"
+    }
+  },
+  "upgrades": {
+    "pr525-main-9d530335f": {
+      "altered_source": "runtime_unsupported",
+      "explicit_known_result_model_calls": 1,
+      "repeated_tool_reads": 0,
+      "source_commit": "9d530335f612a38ef0d0ddda853d68a5dd72c2aa",
+      "source_map_sha256": "43d33ba646db07a3b59927d0ab365de578776eb8cece35b6c117905e1cd8e221",
+      "tasks": {
+        "completed": {
+          "after": "COMPLETED",
+          "before": "COMPLETED",
+          "requests": 2,
+          "saved_tool_results": 1
+        },
+        "tool_result": {
+          "after": "TOOLS_PENDING",
+          "before": "TOOLS_PENDING",
+          "requests": 1,
+          "saved_tool_results": 1
+        },
+        "tool_returned": {
+          "after": "TOOL_UNKNOWN",
+          "before": "TOOL_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        },
+        "wire": {
+          "after": "REQUEST_UNKNOWN",
+          "before": "REQUEST_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        }
+      },
+      "verified_snapshot": true
+    },
+    "pr526-main-0c02c2fd8": {
+      "altered_source": "runtime_unsupported",
+      "explicit_known_result_model_calls": 1,
+      "repeated_tool_reads": 0,
+      "source_commit": "0c02c2fd8377d1495cc9ec4bb7efe9c1f39bd649",
+      "source_map_sha256": "dcbb3a6ef60e9046e59a72ff6e3f612ca9bc66f2fe9e0235175ba8e12ee74e76",
+      "tasks": {
+        "completed": {
+          "after": "COMPLETED",
+          "before": "COMPLETED",
+          "requests": 2,
+          "saved_tool_results": 1
+        },
+        "tool_result": {
+          "after": "TOOLS_PENDING",
+          "before": "TOOLS_PENDING",
+          "requests": 1,
+          "saved_tool_results": 1
+        },
+        "tool_returned": {
+          "after": "TOOL_UNKNOWN",
+          "before": "TOOL_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        },
+        "wire": {
+          "after": "REQUEST_UNKNOWN",
+          "before": "REQUEST_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        }
+      },
+      "verified_snapshot": true
+    },
+    "pr527-main-b3873c9ad": {
+      "altered_source": "runtime_unsupported",
+      "explicit_known_result_model_calls": 1,
+      "repeated_tool_reads": 0,
+      "source_commit": "b3873c9ad508323590764428dd67705f13bca33b",
+      "source_map_sha256": "d6b32810d04a11d35817d0113a0aba30505e0422683cfef82112db0e44ce91dc",
+      "tasks": {
+        "completed": {
+          "after": "COMPLETED",
+          "before": "COMPLETED",
+          "requests": 2,
+          "saved_tool_results": 1
+        },
+        "tool_result": {
+          "after": "TOOLS_PENDING",
+          "before": "TOOLS_PENDING",
+          "requests": 1,
+          "saved_tool_results": 1
+        },
+        "tool_returned": {
+          "after": "TOOL_UNKNOWN",
+          "before": "TOOL_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        },
+        "wire": {
+          "after": "REQUEST_UNKNOWN",
+          "before": "REQUEST_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        }
+      },
+      "verified_snapshot": true
+    },
+    "rev780-source-76f4a1a49": {
+      "altered_source": "runtime_unsupported",
+      "explicit_known_result_model_calls": 1,
+      "repeated_tool_reads": 0,
+      "source_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
+      "source_map_sha256": "525ab901b943c58d6db1b2765e228981e7499d8454fe6b993f8329c41afde62d",
+      "tasks": {
+        "completed": {
+          "after": "COMPLETED",
+          "before": "COMPLETED",
+          "requests": 2,
+          "saved_tool_results": 1
+        },
+        "tool_result": {
+          "after": "TOOLS_PENDING",
+          "before": "TOOLS_PENDING",
+          "requests": 1,
+          "saved_tool_results": 1
+        },
+        "tool_returned": {
+          "after": "TOOL_UNKNOWN",
+          "before": "TOOL_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        },
+        "wire": {
+          "after": "REQUEST_UNKNOWN",
+          "before": "REQUEST_UNKNOWN",
+          "requests": 1,
+          "saved_tool_results": 0
+        }
+      },
+      "verified_snapshot": true
+    }
+  }
+}

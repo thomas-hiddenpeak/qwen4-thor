@@ -346,6 +346,15 @@ class ClientContracts(unittest.TestCase):
         self.network.start()
         self.addCleanup(self.network.stop)
 
+    def test_chat_business_metadata_keeps_labels_and_unicode_limits(self):
+        def read(labels):
+            return client.read_json(io.BytesIO(json.dumps(dict(whole(), metadata=labels)).encode()))
+        for labels in (None, {}, {"🚀" * 64: "中" * 512}, {str(i): "x" for i in range(16)}):
+            self.assertEqual(read(labels).metadata, labels)
+        for labels in ({"x": None}, {"x": "中" * 513}, {"🚀" * 65: "x"}, [], {str(i): "" for i in range(17)}):
+            with self.assertRaises(client.ProtocolError):
+                read(labels)
+
     def test_response_creation_time_and_actual_tier_survive_json_and_sse(self):
         value = whole()
         for tier in ("auto", "default", "flex", "scale", "priority", "fast", None):
