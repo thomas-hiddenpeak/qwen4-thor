@@ -77,6 +77,39 @@
       "release": "discovery-to-webm-4fc1e0e21",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "4fc1e0e21500d5fa1fc3e55f6d6b637c501d62c6fc04de0a7e78bc2bd3f58db9"
+    },
+    {
+      "archive_sha256": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266",
+      "basis": "Reuse the reviewed rev780 to WebM transition. The six new inputs affect Responses tool output resolution, conversation storage and error paths. The read-only Chat task uses explicit IDs. Its public model, template, tool syntax, prompt, parser and budgets are unchanged. No Responses, media, alias, tenant or general session migration is granted. Recheck admission and preserve saved reads and unknown outcomes.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-response-result-binding-20261214/records.tar.gz",
+      "from_protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "model": "qwen3.8-flash-next",
+      "release": "rev780-to-results-152c3aab6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    {
+      "archive_sha256": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266",
+      "basis": "Reuse the reviewed discovery to WebM transition. The six new inputs affect Responses tool output resolution, conversation storage and error paths. The read-only Chat task uses explicit IDs. Its public model, template, tool syntax, prompt, parser and budgets are unchanged. No Responses, media, alias, tenant or general session migration is granted. Recheck admission and preserve saved reads and unknown outcomes.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-response-result-binding-20261214/records.tar.gz",
+      "from_protocol_sha256": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e",
+      "model": "qwen3.8-flash-next",
+      "release": "discovery-to-results-152c3aab6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    {
+      "archive_sha256": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266",
+      "basis": "The six new inputs affect Responses tool output resolution, conversation storage and error paths. The read-only Chat task uses explicit IDs. Its public model, template, tool syntax, prompt, parser and budgets are unchanged. No Responses, media, alias, tenant or general session migration is granted. Recheck admission and preserve saved reads and unknown outcomes.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-response-result-binding-20261214/records.tar.gz",
+      "from_protocol_sha256": "4fc1e0e21500d5fa1fc3e55f6d6b637c501d62c6fc04de0a7e78bc2bd3f58db9",
+      "model": "qwen3.8-flash-next",
+      "release": "webm-to-results-152c3aab6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
     }
   ]
 }

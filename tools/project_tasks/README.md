@@ -131,8 +131,9 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 
 当前登记表包含早期 SRV 运行器、rev780 对应的任务源码，以及 #525、#526、
 #527、#529、#531、#532、[#533](../../docs/evidence/serve-audio-history-client-20261214/README.md)、
-[#534 至 #536 共用](../../docs/evidence/serve-task-media-upgrade-20261214/README.md)
-和 [#537](../../docs/evidence/serve-review-terminal-20261214/README.md) 的任务源码身份。对这些版本，先按上面的命令生成计划，再
+[#534 至 #536 共用](../../docs/evidence/serve-task-media-upgrade-20261214/README.md)、
+[#537](../../docs/evidence/serve-review-terminal-20261214/README.md)
+和 [#538 至 #541 共用](../../docs/evidence/serve-response-result-binding-20261214/README.md)的任务源码身份。对这些版本，先按上面的命令生成计划，再
 按摘要应用；已完成任务可用 `inspect` 读回答案。每个新登记来源均已对
 已完成任务、已保存结果和两种未知状态做过升级与快照验证。
 [确切提交和结果](../../docs/evidence/serve-task-source-upgrade-20261214/README.md)。同client Key轮换仍只
@@ -152,6 +153,11 @@ rev780 主包的 `d24cf789` 到发现候选 `0b5a80f2` 已验证主名
 直接显式升级到 `4fc1e0e2`，无需部署中间引擎。前缀仅供查阅，实际配置用
 [登记表](compatible_protocols.json)中的完整摘要。两条路径均已验证真实中断续答，
 不涵盖别名、逆向迁移或下一次尚未确定的包身份。
+
+需要函数回填源码版时，上述三个主名来源均可直接显式升级到
+`152c3aab`。本次复用已验的旧协议，新增差异限于 Responses 和
+Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与预算。
+[定向回归与范围](../../docs/evidence/serve-response-result-binding-20261214/README.md)
 
 已审核的协议升级使用独立`plan-protocol`/`apply-protocol`，参数与上面
 迁移命令相同，新profile仅改变protocol_sha256。先停妥旧任务进程，

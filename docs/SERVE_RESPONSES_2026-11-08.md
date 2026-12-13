@@ -54,8 +54,10 @@ Chat 的缺省行为不改。此规则与输入字段来源一起冻结，不默
 ## 输入与输出模块检查点
 
 `responses_input` 在进程内归一化消息、图片、reasoning、function/custom
-items 和回填；完整原始 items 留给 A08。工具结果按 call_id 关联，
-拒绝缺失、重复和串用；助手 phase 以明确文字标签适配 Qwen，混合
+items 和回填。工具结果按 call_id 关联。2026-12-14 起，源码可为
+缺省或空值的函数结果 ID 补全同一历史内的唯一待回填调用，歧义、重复
+和串用仍被拒绝。[关联与版本要求](evidence/serve-response-result-binding-20261214/README.md)。
+助手 phase 以明确文字标签适配 Qwen，混合
 refusal 保序拆成助手片段。原图 detail 不被改成 auto；媒体后端仍需
 A10 实现各 detail 与工具图片输入，这一适配测试不是媒体业务通过。
 文件、item 引用、加密内容及内建工具须由所属模块解析后接入，当前

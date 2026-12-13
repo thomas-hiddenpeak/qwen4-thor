@@ -1000,14 +1000,15 @@
     },
     "POST /v1/conversations": {
       "semantics": "原生Conversations会话及items CRUD/分页，认证owner与Responses关联。",
-      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。",
+      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_CONVERSATIONS_2026-11-09.md",
         "include/q4t/server/application_routes.h",
         "tests/server_conversation_api_test.cpp",
         "tools/serve_recovery/test_native_access.py",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/conversations/{conversation_id}": {
@@ -1024,14 +1025,15 @@
     },
     "POST /v1/conversations/{conversation_id}/items": {
       "semantics": "原生Conversations会话及items CRUD/分页，认证owner与Responses关联。",
-      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。",
+      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_CONVERSATIONS_2026-11-09.md",
         "include/q4t/server/application_routes.h",
         "tests/server_conversation_api_test.cpp",
         "tools/serve_recovery/test_native_access.py",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/prompts": {
@@ -1075,7 +1077,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -1091,7 +1093,8 @@
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
         "docs/evidence/serve-hosted-shell-output-20261212/README.md",
-        "docs/evidence/serve-response-idle-20261213/README.md"
+        "docs/evidence/serve-response-idle-20261213/README.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/responses/compact": {
@@ -1121,7 +1124,7 @@
     },
     "POST /v1/responses/input_tokens": {
       "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -1131,7 +1134,8 @@
         "tools/serve_responses/test_input_tokens_ingress.py",
         "docs/SERVE_FILE_INPUTS_2026-11-10.md",
         "docs/evidence/serve-prepared-source-business-20261116/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "DELETE /v1/files/{file_id}": {
@@ -4344,7 +4348,7 @@
     "include/q4t/server/text_stop.h": "9b5dd8313aae0b9dddb2404ac187476a4cd800adad72afc901d76e48e6ee97d8",
     "include/q4t/server/thinking_budget.h": "3fe102b73f218f02b8bab0d49a6c6a83040666aef14a1f66e5c0208c937eccf2",
     "include/q4t/server/token_logprobs.h": "39e07ab03385abbae505cb35c8948e564fff26419f050fb8d99dc121b5f28da2",
-    "include/q4t/server/tool_result_contracts.h": "a55f00b2efae3172356bd27afe04db1f95a781642132bb28f5a8160a4f0cd770",
+    "include/q4t/server/tool_result_contracts.h": "050d5acb0b32f94e9836c7f7cb0670e53a5e63062cd3e4d308fa2e47cec52e59",
     "include/q4t/server/tool_result_schema.h": "9b458aff192168e0872f67f4e1fc4c7aec16a3044b74e0f345612814305d57fa",
     "include/q4t/server/tts_assets.h": "a26e811c6680f7bf9e6fc31178a4a6c1641a0c9fe579a0629bbb2c2d01f4e147",
     "include/q4t/server/tts_service.h": "f333a7f2c11e9f9c1aefdb9851e0704a7346874ffea12e019846e20256e4e42e",
@@ -4689,7 +4693,7 @@
     "src/server/contracts/openai_webhook_types_v1.json": "eb26dfeed54d544ca1d820ab2d95b19c3ac811cef50a4f5746839b5b74e9f739",
     "src/server/contracts/shell_workspace.sha256": "b15645525712b46057b6f27788cc0f9e97be66b3872c666a1d031ca5190751c2",
     "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
-    "src/server/conversation_state.cpp": "edaaea4ba65e4b1b60686a378f7d84af3d266b385e300558a73772c505d95436",
+    "src/server/conversation_state.cpp": "0574f82064738c7a7c2611e07e14519692e9ae576b98baa5939185c690482831",
     "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
     "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
@@ -4960,7 +4964,7 @@
     "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
     "src/server/responses_compaction.cpp": "1ab9d6613fe783371b6d31dd6f59da821885264ef54b0f4167432f8961cc1b92",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
-    "src/server/responses_execution.cpp": "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+    "src/server/responses_execution.cpp": "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb",
     "src/server/responses_execution_compaction.cpp": "69b511da3cca4fdacb910be7b48a8966611c2b9eb80b8edd6244293283395ad9",
     "src/server/responses_execution_files.cpp": "63b0782b8c243d9708d900fe8c9ce57c31f950cf52e0281520db5aeed80ada7c",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
@@ -4971,7 +4975,7 @@
     "src/server/responses_file_search_execution.cpp": "c89cb972cc4c5c9e06b158aafd6c8aa82cadbe06735345c04bbf78d5738224d1",
     "src/server/responses_file_search_output.cpp": "70734679d62a5c624ab52ff89f78e9fe857c309a6ae35656972fc87610a376c1",
     "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
-    "src/server/responses_input.cpp": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037",
+    "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
     "src/server/responses_item_shape.cpp": "4cffb0a1d8e032883e887022a502ae2d94e9ea9ecfbd11e7fb88eb88dd7cf760",
     "src/server/responses_jobs.cpp": "93c5f29eae80146a804c556c999fe0d09b0f46b388b79bd485f5cc2939890d79",
     "src/server/responses_json.h": "4a294c22ea40b8344fca9c238ad432cbcc6a5b93a77e05a7d49cb250fa0864b2",
@@ -4993,7 +4997,7 @@
     "src/server/responses_python_execution.cpp": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9",
     "src/server/responses_reasoning.cpp": "d05e3c2d3aead4ee7d2dead0c67c98be562899e55876aac01375dc3a58fed1e9",
     "src/server/responses_shell_execution.cpp": "68a7e917b97b151e2c66f4b63a1a4e50cdb29139129c001e71cecb12ab2a4123",
-    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "src/server/responses_state.cpp": "adba8d2546c074692af8801fdcd699c13f322580bc384d543d6fc71b39b94bd4",
     "src/server/responses_summary.cpp": "c9ddf70b2de5aae3ba85dfc52885b581d48158f68372d4aae940a9acd375721a",
     "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
@@ -5071,7 +5075,7 @@
     "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
     "src/server/thinking_budget.cpp": "05410d285b3cd6bbdb1d5e19282655f89b5d17a3205a35529e99ec2ec1f60962",
     "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
-    "src/server/tool_result_contracts.cpp": "9b5d46c3583eb4ed9d22e63a48a3f3b2691abf0a48de306290c9df495c87a2af",
+    "src/server/tool_result_contracts.cpp": "323afda120c45f86ee0f6da65bb4c735c16c79652748cf388844ecec3529dda7",
     "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
     "src/server/translation_media_call.cpp": "cf67d573dc652ba02820b144e4a42183077f2d0a512957afeabbba7109856d02",
     "src/server/translation_media_call.h": "debbe4707b370f19ec750f7a4c9ab912361103a24e3e966b0444ef643b6c3f95",
@@ -6359,14 +6363,15 @@
     },
     "POST /v1/conversations": {
       "semantics": "原生Conversations会话及items CRUD/分页，认证owner与Responses关联。",
-      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。",
+      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_CONVERSATIONS_2026-11-09.md",
         "include/q4t/server/application_routes.h",
         "tests/server_conversation_api_test.cpp",
         "tools/serve_recovery/test_native_access.py",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/conversations/{conversation_id}": {
@@ -6383,14 +6388,15 @@
     },
     "POST /v1/conversations/{conversation_id}/items": {
       "semantics": "原生Conversations会话及items CRUD/分页，认证owner与Responses关联。",
-      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。",
+      "boundary": "实际模型续接、工具历史、重启和过期治理已交付；历史对象读取不等于可绕过当前模型/容量/权限。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_CONVERSATIONS_2026-11-09.md",
         "include/q4t/server/application_routes.h",
         "tests/server_conversation_api_test.cpp",
         "tools/serve_recovery/test_native_access.py",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/prompts": {
@@ -6437,7 +6443,7 @@
     },
     "POST /v1/responses": {
       "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6452,7 +6458,8 @@
         "docs/evidence/serve-mcp-delivery-20261116/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
-        "docs/evidence/serve-hosted-shell-output-20261212/README.md"
+        "docs/evidence/serve-hosted-shell-output-20261212/README.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "POST /v1/responses/compact": {
@@ -6481,7 +6488,7 @@
     },
     "POST /v1/responses/input_tokens": {
       "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -6491,7 +6498,8 @@
         "tools/serve_responses/test_input_tokens_ingress.py",
         "docs/SERVE_FILE_INPUTS_2026-11-10.md",
         "docs/evidence/serve-prepared-source-business-20261116/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-response-result-binding-20261214/README.md"
       ]
     },
     "OPTIONS /v1/responses/input_tokens": {
@@ -14456,6 +14464,12 @@
   "chat_audio_breakpoint_review_20261214": {
     "review": "Explicit markers on user input_audio enter the original admission planner and follow the source-bound ASR transcript through effective planning. Existing role, mode, TTL and nested error-path checks remain in force.",
     "evidence": "docs/evidence/serve-chat-audio-cache-20261214/README.md",
+    "source_qualified": true,
+    "registered_revision": 780
+  },
+  "responses_result_review_20261214": {
+    "review": "Function outputs with missing or null IDs require one authorized pending call. Explicit IDs, custom tools, authenticated program owners, saved result identity and invocation-time schemas remain checked.",
+    "evidence": "docs/evidence/serve-response-result-binding-20261214/README.md",
     "source_qualified": true,
     "registered_revision": 780
   }

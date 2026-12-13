@@ -1,0 +1,9 @@
+400 invalid_request input[2].call_id: orphan, duplicate or mismatched output
+  CHECK failed: Ok(next.Prepare(request, Config(), Access(), 44, true)) (line 245)
+[FAIL] tool_result_optional_id_preserves_owner_schema_and_frozen_inputs
+400 invalid_request items[0].namespace: Expected text
+  CHECK failed: Ok(result) (line 281)
+[FAIL] tool_result_optional_id_persists_once_in_conversation
+  CHECK failed: NormalizeResponsesInput(request, &plan, &error) (line 39)
+[FAIL] responses_optional_function_output_id_uses_pending_owner
+3 tests, 0 passed, 3 failed, 0 skipped

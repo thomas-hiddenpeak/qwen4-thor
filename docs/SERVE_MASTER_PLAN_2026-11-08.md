@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A11、A12、Q01 和 Q02 的函数结果关联已做 L2 实机及持久化验证，SDK 与错误字段位置按 L1 验证。原 ID 明确时沿用原关联。新源码允许在同一历史中补全唯一关联，rev780 仍要求原 ID。需要预构建支持时并入下一次综合发行。[原始回包与迁移](evidence/serve-response-result-binding-20261214/README.md)
+
 A07、A11、A12、Q01 和 Q02 的 Responses 函数及自定义调用回执按 L1 通过。已核对命名空间、异步标志、程序归属、同名工具和已存调用的恢复。源码读取器可用，随包版本与语音和审核共用后续发行。[九份工具记录与断流恢复](evidence/serve-response-call-identity-20261214/README.md)
 
 A07、A10、A12、Q01 和 Q02 的语音响应读取已通过 L1。复用真实语音、历史读取与取消回包。源码客户端可用，随包版本保留综合发行需求，人工听感仍待验。[录音、异常样本与 24 个中断位置](evidence/serve-response-audio-reader-20261214/README.md)

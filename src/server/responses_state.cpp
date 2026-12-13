@@ -251,6 +251,14 @@ void CanonicalItem(Json* item) {
     Default(&action, "timeout_ms", Json());
   }
   if (type == "shell_call_output") Default(item, "max_output_length", Json());
+  if (type == "function_call_output") {
+    // Nullable input selectors are optional strings in stored item views.
+    std::erase_if(item->object, [](const auto& field) {
+      return field.second.IsNull() &&
+             (field.first == "call_id" || field.first == "name" ||
+              field.first == "namespace");
+    });
+  }
   if (type == "computer_call_output") {
     const auto* checks = item->Find("acknowledged_safety_checks");
     if (checks && checks->IsNull())
@@ -495,14 +503,17 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
     const bool projected_python =
         item.GetString("type") == "code_interpreter_call" &&
         !Nonnull(item, "outputs");
-    if (explicit_item && (shell_output || projected_python)) {
-      // Public SDK views may omit a shell target or Python logs. Restore from
-      // the authenticated owner's item before comparing and persisting it.
+    const bool projected_output =
+        shell_output || (item.GetString("type") == "function_call_output" &&
+                         !item.Has("call_id"));
+    if (explicit_item && (projected_output || projected_python)) {
+      // Restore an omitted target or Python logs from this owner's original
+      // item before comparing. A stored output must never acquire a new ID.
       auto existing = Get(ObjectKind::kConversationItem, id, access);
       if (existing.ok()) {
         auto original = Data(existing, "item");
         if (!original.ok()) return original;
-        if (shell_output && !item.Has("call_id")) {
+        if (projected_output && !item.Has("call_id")) {
           if (const auto* target = original.value.Find("call_id"))
             Set(&item, "call_id", *target);
         } else if (projected_python && original.value.GetString("type") ==
@@ -803,15 +814,18 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
       if (!reply.ok()) return reply;
     }
   }
+  if (plan->history.array.size() + plan->own_input.array.size() > 4096)
+    return Error(400, "input_limit_exceeded",
+                 "Resolved history exceeds 4096 items");
+  auto targets = ResolveFunctionOutputIds(plan->history.array,
+                                          plan->own_input.array, "input");
+  if (!targets.ok()) return targets;
   plan->history.array.insert(plan->history.array.end(),
                              plan->own_input.array.begin(),
                              plan->own_input.array.end());
   auto result_contracts = BindToolResultContracts(plan->request, plan->history,
                                                   &plan->tool_contracts);
   if (!result_contracts.ok()) return result_contracts;
-  if (plan->history.array.size() > 4096)
-    return Error(400, "input_limit_exceeded",
-                 "Resolved history exceeds 4096 items");
   ObjectReply result;
   result.value = plan->history;
   return result;

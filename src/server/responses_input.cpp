@@ -21,6 +21,7 @@
 #include "q4t/server/responses_mcp_binding.h"
 #include "q4t/server/responses_program.h"
 #include "q4t/server/responses_tool_search.h"
+#include "q4t/server/tool_result_contracts.h"
 #include "q4t/trace/sha256.h"
 #include "native_shell.h"
 #include "q4t/server/shell_network.h"
@@ -664,6 +665,9 @@ Status NormalizeResponsesInput(const io::Json& request,
   }
   if (plan.items.array.size() > 4096)
     return Invalid(error, "input", "input exceeds 4096 items");
+  auto binding = ResolveFunctionOutputIds({}, plan.items.array, "input");
+  if (!binding.ok())
+    return Invalid(error, binding.value.GetString("param"), binding.message);
 
   ResponsesToolHistory discovery;
   const auto* declared = request.Find("tools");

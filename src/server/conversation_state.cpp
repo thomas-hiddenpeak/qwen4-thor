@@ -290,7 +290,11 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   const auto* all_items = data.GetArray("items");
   if (!all_items || added > all_items->array.size()) return StateError();
   RemoveContainerHistorySecrets(Field(data, "items"));
-  const auto new_items = std::span(all_items->array).last(added);
+  auto items = std::span(Field(data, "items").array);
+  const auto new_items = items.last(added);
+  auto targets = ResolveFunctionOutputIds(items.first(items.size() - added),
+                                          new_items, "items");
+  if (!targets.ok()) return targets;
   auto checked = MergeInputSnapshots(Json(), *all_items, &bindings);
   if (!checked.ok()) return checked;
   auto contracts =

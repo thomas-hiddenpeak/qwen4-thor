@@ -179,6 +179,32 @@ Q4T_TEST(responses_async_late_results_preserve_chronology_and_chat_boundary) {
   return true;
 }
 
+Q4T_TEST(responses_async_optional_id_waits_for_unambiguous_result) {
+  auto later = Call();
+  Set(&later, "id", String("fc_later"));
+  Set(&later, "call_id", String("later"));
+  auto output = Result();
+  Set(&output, "call_id", Json());
+  auto request = Object(
+      {{"input", Array({Call(), Read(R"({"role":"user","content":"next"})"),
+                        later, output})}});
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error) &&
+            error.param == "input[3].call_id");
+  auto& items = Field(request, "input").array;
+  items.insert(items.begin() + 3, Result());
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(plan.items.array.back().GetString("call_id") == "later");
+  Set(&items[2], "status", String("incomplete"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error) &&
+            error.param == "input[4].call_id");
+  Set(&items[2], "status", String("completed"));
+  Set(&items[2], "call_id", String("late"));
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  return true;
+}
+
 Q4T_TEST(responses_async_mixed_batch_keeps_synchronous_result_requirement) {
   auto sync = Call();
   Set(&sync, "id", String("fc_sync"));

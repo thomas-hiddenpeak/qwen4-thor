@@ -1,0 +1,22 @@
+{
+  "source_commit": "c267aaec0f5db16a5f6a8f647f5c6419df0fb2aa",
+  "runtime_digest": "decb9f9363597a24dbc0c89a80a92edc775002c89ac88629275d9ce4b94663f1",
+  "before": {
+    "rev780": "protocol_unsupported",
+    "discovery": "protocol_unsupported",
+    "webm": "protocol_unsupported"
+  },
+  "previous_review": "23077611fafac34d0f8474e9207c79b8979d20c9d117dd31ed6c707dc210d95f",
+  "registered": {
+    "primary": {
+      "binary": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+      "package": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+      "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded"
+    },
+    "fallback": {
+      "binary": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+      "package": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+      "protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332"
+    }
+  }
+}

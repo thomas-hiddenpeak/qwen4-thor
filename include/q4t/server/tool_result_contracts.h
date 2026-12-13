@@ -1,10 +1,18 @@
 #pragma once
 
+#include <span>
+#include <string_view>
+
 #include "q4t/server/responses_state.h"
 
 namespace q4t::server {
 
 bool IsResultBoundToolCall(const io::Json& item);
+// Resolve only omitted/null function output IDs on a private working copy.
+// Both spans must already belong to the same authenticated request history.
+ObjectReply ResolveFunctionOutputIds(std::span<const io::Json> history,
+                                     std::span<io::Json> incoming,
+                                     std::string_view param);
 // Private invocation-time bindings. Null schema means explicitly unbound, not
 // permission to inherit a later request's declaration. No public item changes.
 ObjectReply MergeToolResultContracts(const io::Json& source,

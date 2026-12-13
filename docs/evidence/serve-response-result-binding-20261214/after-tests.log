@@ -1,0 +1,7 @@
+[PASS] tool_result_optional_id_preserves_owner_schema_and_frozen_inputs
+[PASS] tool_result_error_param_indexes_the_submitted_input
+[PASS] tool_result_optional_id_persists_once_in_conversation
+[PASS] responses_optional_function_output_id_uses_pending_owner
+[PASS] responses_optional_function_output_requires_same_program_parent
+[PASS] responses_async_optional_id_waits_for_unambiguous_result
+6 tests, 6 passed, 0 failed, 0 skipped
