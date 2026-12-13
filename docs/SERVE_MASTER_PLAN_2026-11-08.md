@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12、Q01 和 Q02 已核对 Chat 预检在实际录音、PDF 与审核组合上的报告。别名和协议摘要可从候选响应读回；主包与回退包的旧预检声明已核对，按部署需求纳入阶段发行。 [验收](evidence/serve-preflight-plans-20261214/README.md)
+
 Q02 · 已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)
 
 R01、R08、Q01、Q02 已补齐辅助线程创建失败后的同代业务连续性，正式主、回退包的可选资源域启动配置也已核对。日志采集缺失在本代保持可见，持续低内存保护及启动准入仍然生效。新管理源码已进入 rev780 两包。 [Thor 业务与宿主配置](evidence/serve-observer-thread-capacity-20261213/README.md)

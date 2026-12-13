@@ -405,6 +405,33 @@
         "tools/project_tasks/transport.py": "e49136f6bd3d2f14d1b153c42a639a50582381177f7214ed31a48664db5fdc4f"
       },
       "source_commit": "58720de49f29d10bf551a890cfc76350982beded"
+    },
+    {
+      "archive_sha256": "f2ddea85b6c4d607340202f4d06476ac452790536754ccc762308579408eeeff",
+      "budget_profile": "q4t-project-budget-v1",
+      "evidence": "docs/evidence/serve-preflight-plans-20261214/source-history.tar.gz",
+      "release": "pr531-main-932448bdb",
+      "runtime_sources": {
+        "tools/examples/agent_tools_demo.py": "f7f9d42f03367151b2495be973fcbd21136defe456dd6a5e303732fb397d7bfd",
+        "tools/examples/chat_client.py": "11ced6d66a93d7f8bd4ce9bc24ff0c7b31a4f5616ae0bc8f0041fcd0d724dbb4",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+        "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+        "tools/examples/tool_recovery.py": "dc59abdb7fc5d950fb941e7d93c5f2ace1a44e548a6e78e37385e30bcf51e3f0",
+        "tools/project_tasks/backup.py": "fe06d9a995396d9393b24dd13f31e25910634eceedc5309b6227818c34b0aae0",
+        "tools/project_tasks/budget.py": "7328c9524eac3257a1b841089d9889975915d96b487d7886196106b560dc0412",
+        "tools/project_tasks/compatible_protocols.json": "9201fc828ad184dacf782aadf11a3004e4428acfdc7fec4ec4b24a9994d56204",
+        "tools/project_tasks/compatible_runtimes.json": "009e5e626a9f19ba6342bbb2516b81448629871d9df4bec9f932db8e662e13f2",
+        "tools/project_tasks/engine.py": "924991d84b98afcb28bd16b7d107ea6214986f74e2d649caa2c9bebdafb6db7c",
+        "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+        "tools/project_tasks/migration.py": "57d123d3b61dbb01cc6eabc8c7d4a099987f8f5dc9c340d26236655af3a65be3",
+        "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+        "tools/project_tasks/retention.py": "71fe34a4405d4399fc397b6416f638c0668ccdd4f3730c29199caeca6f1b6593",
+        "tools/project_tasks/runner.py": "ee07b7466310f242866ce2f6e1cea6e8aa6e4b0f570bf055694ede483950e51e",
+        "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+        "tools/project_tasks/transport.py": "e49136f6bd3d2f14d1b153c42a639a50582381177f7214ed31a48664db5fdc4f"
+      },
+      "source_commit": "932448bdb234209dbc36052ccf1963632af0dda0"
     }
   ]
 }

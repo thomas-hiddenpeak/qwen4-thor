@@ -1,0 +1,29 @@
+[
+  {
+    "attempt": "guard",
+    "outcome": "COMMAND_FAILED",
+    "started_utc": "2026-12-13T18:38:29.445991+00:00",
+    "finished_utc": "2026-12-13T18:38:30.740925+00:00",
+    "seconds": 1.29,
+    "model_starts": 0,
+    "requests": 0
+  },
+  {
+    "attempt": "audio",
+    "outcome": "COMMAND_FAILED",
+    "started_utc": "2026-12-13T18:38:58.424808+00:00",
+    "finished_utc": "2026-12-13T18:39:32.183141+00:00",
+    "seconds": 33.76,
+    "model_starts": 1,
+    "requests": 3
+  },
+  {
+    "attempt": "combined",
+    "outcome": "COMPLETED",
+    "started_utc": "2026-12-13T18:41:07.027863+00:00",
+    "finished_utc": "2026-12-13T18:41:48.960090+00:00",
+    "seconds": 41.93,
+    "model_starts": 1,
+    "requests": 3
+  }
+]

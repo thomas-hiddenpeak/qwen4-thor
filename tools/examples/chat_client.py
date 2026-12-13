@@ -1142,6 +1142,32 @@ def validate_capabilities(value, model, *, protocol_sha256=None,
     return deepcopy(value)
 
 
+def _audio_preflight(result, parts):
+    required = {"object", "profile", "status", "input", "output", "audio",
+                "checks", "execution_guaranteed"}
+    require(required <= result.keys() <= required | {"model", "protocol_source_sha256", "requested_model"}
+            and result["status"] == "requires_audio_preparation"
+            and result["execution_guaranteed"] is False, "invalid audio preflight")
+    source, output, audio = result["input"], result["output"], result["audio"]
+    require(isinstance(source, dict) and source.keys() == {"tokens", "mode", "capacity"}
+            and source["tokens"] is None and source["mode"] == "context_upper_bound"
+            and type(source["capacity"]) is int and source["capacity"] > 0,
+            "invalid pre-transcription input bound")
+    require(isinstance(audio, dict) and audio.keys() == {"parts", "transcribed"}
+            and type(audio["parts"]) is int and 1 <= parts == audio["parts"] <= 8
+            and audio["transcribed"] is False, "preflight audio parts mismatch")
+    limits = {"reserved_tokens": 1, "auxiliary_tokens": 0, "preparation_tokens": 1}
+    require(isinstance(output, dict) and output.keys() == limits.keys()
+            and all(type(output[k]) is int and output[k] >= v for k, v in limits.items()),
+            "invalid pre-transcription output bound")
+    checked = {"input", "file_inputs", "container_headers"}
+    pending = {"audio_decoded", "media", "web_search", "template", "tokenizer",
+               "budget", "request_registered", "gpu_executed"}
+    checks = result["checks"]
+    require(isinstance(checks, dict) and checks.keys() == checked | pending
+            and all(checks[k] is (k in checked) for k in checks), "invalid audio preflight checks")
+
+
 class ChatClient:
     def __init__(self, base_url, *, api_key=None, ca_file=None,
                  connect_host=None, timeout=None):
@@ -1217,20 +1243,22 @@ class ChatClient:
             protocol_sha256=protocol_sha256, template_sha256=template_sha256)
 
     @staticmethod
-    def _extension(response, *, object_name, profile, max_bytes):
+    def _extension(response, *, object_names, profile, max_bytes):
         require(response.status == 200 and
                 response.headers.get_content_type() == "application/json",
                 "unexpected extension response")
         raw = response.read(max_bytes + 1)
         require(len(raw) <= max_bytes, "oversized extension response")
         result = load_json(raw)
-        require(isinstance(result, dict) and result.get("object") == object_name
+        require(isinstance(result, dict) and result.get("object") in object_names
                 and result.get("profile") == profile,
                 "unsupported extension profile")
-        digest = result.get("protocol_source_sha256")
-        require(isinstance(digest, str) and len(digest) == 64 and
-                all(c in "0123456789abcdef" for c in digest),
-                "invalid extension protocol identity")
+        # Early audio plans have no issuer identity. The caller can still
+        # inspect the bound, but cannot match such a plan to a protocol pin.
+        if result["object"] != "q4t.preflight" or "protocol_source_sha256" in result:
+            digest = result.get("protocol_source_sha256")
+            require(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest),
+                    "invalid extension protocol identity")
         return result
 
     def configuration(self):
@@ -1240,7 +1268,7 @@ class ChatClient:
         request = urllib.request.Request(self.base + "/config", headers=headers,
                                          method="GET")
         with self._open(request, 10) as response:
-            return self._extension(response, object_name="q4t.serve.config",
+            return self._extension(response, object_names=("q4t.serve.config",),
                                    profile="q4t-config-v1", max_bytes=65536)
 
     def preflight(self, body, *, include_prompt=False, include_token_ids=False,
@@ -1251,27 +1279,64 @@ class ChatClient:
         envelope = dict(request=body, include_prompt=include_prompt,
                         include_token_ids=include_token_ids)
         with self._post("/chat/preflight", envelope, 30) as response:
-            result = self._extension(response, object_name="q4t.chat.preflight",
-                profile="q4t-preflight-v1", max_bytes=8 * 1024 * 1024)
+            result = self._extension(response, object_names=("q4t.chat.preflight", "q4t.preflight"),
+                                     profile="q4t-preflight-v1", max_bytes=8 * 1024 * 1024)
         require(result.get("execution_guaranteed") is False,
                 "preflight cannot guarantee execution")
+        if protocol_sha256 is not None:
+            require(result.get("protocol_source_sha256") == protocol_sha256,
+                    "preflight protocol identity mismatch")
+        messages = body.get("messages")
+        parts = 0
+        for message in messages if isinstance(messages, list) else ():
+            if (isinstance(message, dict) and message.get("role") == "user"
+                    and isinstance(message.get("content"), list)):
+                parts += sum(isinstance(p, dict) and p.get("type") == "input_audio"
+                             for p in message["content"])
+        deferred = result["object"] == "q4t.preflight"
+        require(deferred == bool(parts), "preflight input mode mismatch")
+        if deferred:
+            _audio_preflight(result, parts)
+            require(("model" in result) == ("protocol_source_sha256" in result)
+                    and ("requested_model" not in result or "model" in result),
+                    "incomplete audio preflight identity")
+        if "model" in result or not deferred:
+            model = _text(result.get("model"), "missing preflight model", True)
+            requested = result.get("requested_model", model)
+            if "requested_model" in result:
+                require(isinstance(requested, str) and requested != model
+                        and requested == body.get("model"), "preflight alias mismatch")
+            if "model" in body:
+                require(requested == body["model"], "preflight model mismatch")
+        if deferred:
+            return result
         count = result.get("prompt_tokens")
         require(type(count) is int and count > 0, "invalid preflight token count")
         require(("prompt" in result) == include_prompt and
                 ("token_ids" in result) == include_token_ids,
                 "preview selection mismatch")
+        for section, keys in (("checks", ("gpu_executed", "request_registered")),
+                              ("admission", ("slot_reserved", "availability_checked")),
+                              ("file_preparation", ("snapshots_persisted",)),
+                              ("moderation", ("scores_executed",))):
+            if section in result:
+                block = result[section]
+                require(isinstance(block, dict) and all(block.get(k) is False for k in keys),
+                        "invalid read-only preflight " + section)
+        if "file_preparation" in result:
+            steps = result["file_preparation"].get("model_steps")
+            require(type(steps) is int and steps == 0, "file preflight executed model")
         if include_prompt:
-            _text(result["prompt"], "preflight prompt", nonempty=True)
+            preview = _text(result["prompt"], "preflight prompt", nonempty=True)
+            if "prompt_bytes" in result:
+                require(type(result["prompt_bytes"]) is int and
+                        len(preview.encode("utf-8")) == result["prompt_bytes"],
+                        "preflight prompt byte count mismatch")
         if include_token_ids:
             ids = result["token_ids"]
             require(isinstance(ids, list) and len(ids) == count and
                     all(type(n) is int and n >= 0 for n in ids),
                     "invalid preflight token IDs")
-        if "model" in body:
-            require(result.get("model") == body["model"], "preflight model mismatch")
-        if protocol_sha256 is not None:
-            require(result["protocol_source_sha256"] == protocol_sha256,
-                    "preflight protocol identity mismatch")
         return result
 
     def complete(self, body, *, sink=None, preserve_tool_arguments=False):

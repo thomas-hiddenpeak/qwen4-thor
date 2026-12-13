@@ -352,6 +352,10 @@ Status ChatPreflightJson(const io::Json& envelope, const ChatPlanConfig& config,
       R"("admission_and_deadline","request_id_and_session_leases",)"
       R"("grammar_compilation","thinking_boundary_tokens",)"
       R"("cache_hits","generation_and_output_validation"])";
+  if (const auto* request = envelope.Find("request")) {
+    const auto model = request->GetString("model", config.model);
+    if (model != config.model) out += R"(,"requested_model":)" + Quote(model);
+  }
   if (plan.moderation.enabled) {
     out += R"(,"moderation":{"model":)" + Quote(plan.moderation.model) +
            R"(,"steps_max":2,"auxiliary_output_tokens":1024,)"

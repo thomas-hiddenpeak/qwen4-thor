@@ -65,6 +65,8 @@ ObjectReply PlanChatAudioBudget(const io::Json& request,
                                 const ChatPlanConfig& config,
                                 const ChatAudioInputs& inputs,
                                 ChatAudioBudget* output);
-io::Json ChatAudioPreflight(const ChatAudioInputs& inputs,
+io::Json ChatAudioPreflight(const io::Json& request,
+                            const ChatPlanConfig& config,
+                            const ChatAudioInputs& inputs,
                             const ChatAudioBudget& budget);
 }  // namespace q4t::server

@@ -13,6 +13,8 @@ cmake --build .q4t-work/serve-preflight-20261103/engine --target q4t_preflight_p
   --output .q4t-work/serve-preflight-20261103/cpu/template-diff
 ```
 
+Python 的 `ChatClient.preflight(body, protocol_sha256=...)` 和 Node 的 `ChatClient.preflight(body, { protocolSha256 })` 都只提交一次预检。读取录音计划时，`input.capacity` 是转写前的容量上界；`input.tokens` 为 `null`。已编码的提示使用 `prompt_tokens`，可选择读回 `prompt` 和 `token_ids`。配置了服务别名时，`model` 表示服务模型，`requested_model` 表示此次使用的别名。rev780 的旧录音计划可在未指定协议摘要时读取。 [Thor 回包及调用示例](../../docs/evidence/serve-preflight-plans-20261214/README.md)
+
 请求包装与响应机器合同见`docs/serve-preflight-v1.schema.json`；配置
 见`docs/serve-config-v1.schema.json`。完整Chat输入schema仍由SRV-08跟踪。
 

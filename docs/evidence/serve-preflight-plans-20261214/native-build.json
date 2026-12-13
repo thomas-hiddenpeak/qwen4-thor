@@ -1,0 +1,40 @@
+{
+  "protocol": "a5cc83e1c2b974ea6c853402da7b40de509f753ede2036af7f6ed248de76d08a",
+  "candidate": "64d31a297ae0b26ab360af9ff614ab38f523030cc1c188719eafc1a8b777c5b5",
+  "registered_engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+  "native_inputs": 1152,
+  "changed_inputs": {
+    "include/q4t/server/chat_audio_inputs.h": [
+      "138e38da74c637674ccb75dd41e8f97bca9c9a9c4040df7f96d2a5a529259c20",
+      "de99227926103b0825c3874ee7900424d4c64ba909d93215062623aa437cf89e"
+    ],
+    "src/server/chat_audio_inputs.cpp": [
+      "9a9f94790bcf4171a0c65ed6dc6655bcd834ac909ae394573aa6e4850a1d0ba1",
+      "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba"
+    ],
+    "src/server/chat_plan.cpp": [
+      "0214a50dfca150db8d134e6d9f6f0e290713b316d6351bcb767f33dcc3ff0cbe",
+      "91ac3c2e9c9b94b188fa6e442e687bd1716393a321eebf782894aee3db5a46a8"
+    ],
+    "src/server/chat_preflight.cpp": [
+      "520847d00534e9fdf376845c237fb89408bfe3a780a4bbfd91b00c7a57841e9d",
+      "665de61edd96a6cac36af662424a425db9391aba63873b5f17ed3128478a9836"
+    ],
+    "src/server/prompt_cache_policy.cpp": [
+      "ff1465e9636de3a3dce4c6fa953c2fb0141de2f481ea99bf8076676dfdfe9c0a",
+      "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9"
+    ]
+  },
+  "recompiled": [
+    "chat_audio_inputs.cpp",
+    "chat_capabilities.cpp",
+    "chat_plan.cpp",
+    "chat_preflight.cpp",
+    "prompt_cache_policy.cpp",
+    "responses_compaction.cpp",
+    "responses_crypto.cpp",
+    "responses_mcp_state.cpp",
+    "responses_program.cpp"
+  ],
+  "tests": 21
+}

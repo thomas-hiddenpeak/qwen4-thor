@@ -197,6 +197,54 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey 
       } }), { status, headers: { 'content-type': stream ? 'text/event-stream' : 'application/json', 'x-request-id': 'trace-unit' } });
     } }) };
 }
+test('read-only preflight distinguishes exact, pre-ASR and unbound historical plans', async () => {
+  const path = new URL('../../../docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire', import.meta.url);
+  const old = JSON.parse(readFileSync(path));
+  const req = { model: 'voice', messages: [{ role: 'user', content: [{ type: 'input_audio' }] }] };
+  const current = { ...old, model: MODEL, requested_model: 'voice', protocol_source_sha256: HEX };
+  async function check(plan, input = req, options = {}) {
+    const { api, requests } = client(Buffer.from(JSON.stringify(plan)));
+    try {
+      return await api.preflight(input, { includePrompt: true, includeTokenIds: true, ...options });
+    } finally {
+      assert.equal(requests.length, 1);
+      assert.equal(new URL(requests[0].url).pathname, '/v1/chat/preflight');
+      assert.deepEqual(JSON.parse(requests[0].body), { request: input, include_prompt: true, include_token_ids: true });
+    }
+  }
+  assert.deepEqual(await check(old), old);
+  assert.deepEqual(await check(current, req, { protocolSha256: HEX }), current);
+  const exact = { object: 'q4t.chat.preflight', profile: old.profile, model: MODEL, protocol_source_sha256: HEX,
+    requested_model: 'voice', prompt_tokens: 2, prompt: 'text', token_ids: [1, 2], execution_guaranteed: false };
+  assert.deepEqual(await check(exact, { model: 'voice', prompt: 'text' }), exact);
+  for (const change of [{ input: { ...old.input, tokens: 0 } }, { checks: { ...old.checks, gpu_executed: 0 } },
+    { audio: { parts: 2, transcribed: false } }, { token_ids: [] }, { prompt_tokens: 12288 }, { admission: {} },
+    { execution_guaranteed: true }, { output: { ...old.output, reserved_tokens: true } }, { model: MODEL }])
+    await assert.rejects(check({ ...old, ...change }), ProtocolError);
+  await assert.rejects(check(old, {}), ProtocolError);
+  await assert.rejects(check(old, req, { protocolSha256: HEX }), ProtocolError);
+  await assert.rejects(check(current, req, { protocolSha256: 'b'.repeat(64) }), ProtocolError);
+  await assert.rejects(check({ ...current, requested_model: 'another' }), ProtocolError);
+  for (const extra of [{ token_ids: [1] }, { prompt_bytes: 9 }, { moderation: { scores_executed: true } },
+    { file_preparation: { snapshots_persisted: false, model_steps: 1 } }, { admission: { slot_reserved: true } }])
+    await assert.rejects(check({ ...exact, ...extra }, { model: 'voice' }), ProtocolError);
+});
+
+test('preflight preserves signed 64-bit seeds and large requested token previews', async () => {
+  const req = { model: MODEL, prompt: 'q', seed: 9223372036854775807n };
+  const plan = { object: 'q4t.chat.preflight', profile: 'q4t-preflight-v1', model: MODEL,
+    protocol_source_sha256: HEX, execution_guaranteed: false, sampling: { seed: null },
+    prompt_tokens: 70000, token_ids: Array(70000).fill(42) };
+  const api = new ChatClient(OpenAI, { fetchImpl: async (_, init) => {
+    assert.match(init.body, /"seed":922337203685477580[67][,}]/);
+    return Response.json({ ...plan, sampling: { seed: JSON.rawJSON('9223372036854775807') } });
+  } });
+  const result = await api.preflight(req, { includeTokenIds: true });
+  assert.equal(result.token_ids.length, 70000);
+  assert.equal(result.sampling.seed.lexeme, '9223372036854775807');
+  await assert.rejects(api.preflight({ ...req, seed: req.seed - 1n }, { includeTokenIds: true }), /seed mismatch/);
+});
+
 function toolMessage() {
   return { role: 'assistant', content: null, tool_calls: ['a', 'b'].map(id => ({ id,
     type: 'function', function: { name: 'read', arguments: JSON.stringify({ path: 'docs/MODEL.md', start_line: 1, line_count: 8 }) } })) };

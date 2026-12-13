@@ -1,0 +1,28 @@
+{
+  "primary": {
+    "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+    "engine": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+    "protocol": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+    "schema": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+    "python": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+    "node": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+    "native_audio": "9a9f94790bcf4171a0c65ed6dc6655bcd834ac909ae394573aa6e4850a1d0ba1",
+    "readback": {
+      "audio_schema": false,
+      "pdf_schema": false
+    }
+  },
+  "fallback": {
+    "manifest": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+    "engine": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+    "protocol": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332",
+    "schema": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+    "python": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+    "node": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+    "native_audio": "9a9f94790bcf4171a0c65ed6dc6655bcd834ac909ae394573aa6e4850a1d0ba1",
+    "readback": {
+      "audio_schema": false,
+      "pdf_schema": false
+    }
+  }
+}
