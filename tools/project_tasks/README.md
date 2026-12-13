@@ -130,8 +130,9 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 已知结果复用、未知状态及原预算保持；旧Key不能继续操作新绑定任务。
 
 当前登记表包含早期 SRV 运行器、rev780 对应的任务源码，以及 #525、#526、
- #527、#529、#531、#532、[#533](../../docs/evidence/serve-audio-history-client-20261214/README.md)
-和 [#534 至 #536 共用](../../docs/evidence/serve-task-media-upgrade-20261214/README.md)的任务源码身份。对这些版本，先按上面的命令生成计划，再
+#527、#529、#531、#532、[#533](../../docs/evidence/serve-audio-history-client-20261214/README.md)、
+[#534 至 #536 共用](../../docs/evidence/serve-task-media-upgrade-20261214/README.md)
+和 [#537](../../docs/evidence/serve-review-terminal-20261214/README.md) 的任务源码身份。对这些版本，先按上面的命令生成计划，再
 按摘要应用；已完成任务可用 `inspect` 读回答案。每个新登记来源均已对
 已完成任务、已保存结果和两种未知状态做过升级与快照验证。
 [确切提交和结果](../../docs/evidence/serve-task-source-upgrade-20261214/README.md)。同client Key轮换仍只

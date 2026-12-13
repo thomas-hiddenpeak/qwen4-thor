@@ -3,9 +3,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.ci import check_change as gate
 from tools.ci import check_phase
+from tools.ci import selected_unit
 
 
 class ImpactTests(unittest.TestCase):
@@ -218,6 +220,23 @@ class ImpactTests(unittest.TestCase):
         row['artifacts'][log] = gate.file_digest(self.root / log)
         self.write(name, json.dumps(row))
         self.assertIn(suite, gate.verify_receipt(self.root, name)[1])
+
+    def test_schema_setup_is_limited_to_affected_protocol_suites(self):
+        for module in ('chat_moderation', 'chat_output_contract', 'chat_annotations'):
+            path = Path('tools/serve_protocol/test_' + module + '.py')
+            self.assertTrue(selected_unit.schema_suite(path))
+        for name in ('tools/examples/test_chat_client.py', 'tools/serve_protocol/test_client_receipts.py',
+                     'tools/serve_protocol/sdk.mjs'):
+            self.assertFalse(selected_unit.schema_suite(Path(name)))
+        pins = dict(line.split('==') for line in selected_unit.SCHEMA_REQUIREMENTS.read_text().splitlines()
+                    if line and not line.startswith('#'))
+        with patch.object(selected_unit.metadata, 'version', side_effect=pins.__getitem__):
+            self.assertTrue(selected_unit.schema_versions_match())
+            pins['referencing'] = 'unverified'
+            self.assertFalse(selected_unit.schema_versions_match())
+        with patch.object(selected_unit.metadata, 'version',
+                          side_effect=selected_unit.metadata.PackageNotFoundError):
+            self.assertFalse(selected_unit.schema_versions_match())
 
     def test_selected_python_suite_requires_an_executed_test(self):
         test = 'test_selection.py'

@@ -94,6 +94,35 @@ process.stdout.write(JSON.stringify(withJsonSchema(makeRequest(row.messages,
             output=dict(mode='block', bypass=True))), shape=False,
             param='moderation.policy.output.bypass')
 
+    def test_published_review_pair_on_create_retrieve_update_and_list(self):
+        spec = json.loads((ROOT / 'docs/serve-openapi-bundle-v1.json').read_bytes())
+        root = '/v1/chat/completions'
+        summary = dict(type='error', code='unavailable', message='Unavailable')
+        value = dict(id='review', model='model', created=1, object='chat.completion',
+            choices=[dict(index=0, finish_reason='stop', logprobs=None,
+                          message=dict(role='assistant', content='Hello'))],
+            usage=dict(prompt_tokens=1, completion_tokens=1, total_tokens=2),
+            moderation=dict(input=summary, output=summary),
+            q4t_moderation_usage=dict(input_tokens=0, output_tokens=0, model_steps=0))
+        for path in (root, root + '/{completion_id}'):
+            for method in ('post', 'get'):
+                route = spec['paths'][path][method]['responses']['200']['content']
+                schema = route['application/json']['schema']
+                validator = Validator(dict(schema, components=spec['components']))
+                def wrapped(item):
+                    if path == root and method == 'get':
+                        return dict(object='list', first_id='review', last_id='review',
+                                    data=[item], has_more=False)
+                    return item
+                with self.subTest(path=path, method=method):
+                    validator.validate(wrapped(value))
+                    for field in ('moderation', 'q4t_moderation_usage'):
+                        single = {k:v for k, v in value.items() if k != field}
+                        self.assertFalse(validator.is_valid(wrapped(single)))
+                    absent = {k:v for k, v in value.items() if k not in (
+                        'moderation', 'q4t_moderation_usage')}
+                    validator.validate(wrapped(dict(absent, moderation=None)))
+
     def test_json_sse_clients_keep_reports_and_reject_duplicate_terminal(self):
         fixtures = os.environ.get('Q4T_MODERATION_FIXTURES')
         if fixtures:

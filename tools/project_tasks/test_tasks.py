@@ -143,6 +143,19 @@ class Tasks(unittest.TestCase):
         return runner.resolve(self.root, self.binding, "key", decision,
             revision or state["revision"], "explicit contract decision")
 
+    def test_missing_requested_review_cannot_commit_a_tool_turn(self):
+        original = e.chat.make_request
+        def reviewed(*args, **kwargs):
+            return original(*args, **kwargs, moderation={"model": BINDING["model"]})
+        with patch.object(e.chat, "make_request", reviewed):
+            with self.assertRaisesRegex(e.chat.ProtocolError, "missing requested moderation"):
+                self.execute()
+        self.assertEqual(self.status()["state"], "REQUEST_UNKNOWN")
+        self.assertEqual(self.count(), 0)
+        client = FakeClient()
+        self.assertEqual(self.execute(client)["state"], "REQUEST_UNKNOWN")
+        self.assertEqual((client.calls, self.count()), ([], 0))
+
     def test_complete_then_duplicate_is_read_only(self):
         result = self.execute()
         self.assertEqual((result["state"], result["outcome"], self.count()),

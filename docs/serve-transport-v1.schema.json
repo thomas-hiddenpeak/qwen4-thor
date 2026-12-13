@@ -16,7 +16,7 @@
     "control_connection_reserve": 4,
     "draining_control_window_max_ms": 2000,
     "header_flood_guarantee": false,
-    "stream_usage": "When requested, ordinary choice chunks use null and the final usage chunk carries usage. A moderation report may arrive in a separate empty-choices chunk.",
+    "stream_usage": "When requested, usage is null on ordinary choice chunks and is reported at the end. Requested moderation follows all choices in one empty-choices chunk with classifier usage. Ordinary usage can share that chunk or follow it.",
     "stream_error": "one error then DONE when writable; partial write failure closes without another terminal"
   },
   "oneOf": [
@@ -493,7 +493,12 @@
         "q4t_moderation_usage": {
           "$ref": "#/$defs/chatModerationUsage"
         }
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/moderationReceipt"
+        }
+      ]
     },
     "chunk": {
       "type": "object",
@@ -747,6 +752,21 @@
             }
           }
         ]
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/moderationReceipt"
+        }
+      ],
+      "else": {
+        "properties": {
+          "moderation": {
+            "type": "null"
+          },
+          "usage": {
+            "type": "null"
+          }
+        }
       }
     },
     "readiness": {
@@ -1215,6 +1235,31 @@
           "url_citation"
         ],
         "additionalProperties": false
+      }
+    },
+    "moderationReceipt": {
+      "description": "A non-null Chat review and its separate classifier usage travel together.",
+      "if": {
+        "required": [
+          "moderation"
+        ],
+        "properties": {
+          "moderation": {
+            "type": "object"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "q4t_moderation_usage"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "q4t_moderation_usage"
+          ]
+        }
       }
     }
   }

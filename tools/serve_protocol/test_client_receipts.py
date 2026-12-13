@@ -1,6 +1,7 @@
 """Real SDK bridge and read-only journal contracts; CPU fixtures, no model."""
 from copy import deepcopy
 from dataclasses import asdict
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
@@ -10,6 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -36,11 +38,13 @@ MODEL = "qwen3.8-flash-next"
 
 def response(request, *, finish="stop", review_error=False):
     """Synthetic public protocol fixture, not model/business quality evidence."""
+    categories = json.loads((ROOT / "docs/serve-transport-v1.schema.json").read_bytes())[
+        "$defs"]["moderationCategoryMap"]["required"]
+    flags = {key: key == "violence" and finish == "content_filter" for key in categories}
     report = dict(type="moderation_results", model=MODEL, results=[dict(
         type="moderation_result", model=MODEL, flagged=finish == "content_filter",
-        categories={"violence": finish == "content_filter"},
-        category_scores={"violence": .9 if finish == "content_filter" else .1},
-        category_applied_input_types={"violence": ["text"]})])
+        categories=flags, category_scores={key: .9 if flags[key] else .1 for key in categories},
+        category_applied_input_types={key: ["text"] for key in categories})])
     error = dict(type="error", code="classifier_unavailable", message="Fixture")
     logprobs = dict(content=[dict(token="A", bytes=[65], logprob=-.5,
                                  top_logprobs=[])], refusal=None)
@@ -75,7 +79,7 @@ def wire(value, stream):
             call["index"] = index
         events.append(dict(envelope, usage=None, choices=[dict(
             index=choice["index"], delta=message, finish_reason=None,
-            logprobs=choice["logprobs"])]))
+            logprobs=choice.get("logprobs"))]))
         events.append(dict(envelope, usage=None, choices=[dict(
             index=choice["index"], delta={}, finish_reason=choice["finish_reason"],
             logprobs=None)]))
@@ -86,6 +90,39 @@ def wire(value, stream):
         events.append(dict(envelope, choices=[], usage=value["usage"]))
     return ("".join("data: "+json.dumps(v)+"\r\n\r\n" for v in events)+
             "data: [DONE]\r\n\r\n").encode()
+
+
+class ReviewBoundaries(unittest.TestCase):
+    def test_capture_callback_cannot_unblock_tool_calls(self):
+        for stream in (False, True):
+            with self.subTest(stream=stream):
+                policy = dict(input=dict(mode="block"))
+                request = chat_client.make_request([dict(role="user", content="A")], [],
+                    stream=stream, moderation=dict(model=MODEL, policy=policy))
+                value = response(request, finish="tool_calls")
+                value["moderation"]["input"] = response(
+                    request, finish="content_filter")["moderation"]["input"]
+                body = io.BytesIO(wire(value, stream))
+                body.status = 200
+                body.headers = Message()
+                body.headers["Content-Type"] = "text/event-stream" if stream else "application/json"
+                def capture(_):
+                    request["moderation"]["policy"]["input"]["mode"] = "score"
+                api = chat_client.ChatClient("http://127.0.0.1/v1")
+                with patch.object(api, "_post", return_value=body) as post:
+                    with self.assertRaisesRegex(chat_client.ProtocolError, "survived moderation block"):
+                        api.complete(request, sink=capture)
+                    post.assert_called_once()
+                self.assertEqual(request["moderation"]["policy"]["input"]["mode"], "score")
+
+    def test_filtered_turn_cannot_include_calls(self):
+        request = dict(model=MODEL, request_id="test")
+        value = response(request, finish="tool_calls")
+        value["choices"][0]["finish_reason"] = "content_filter"
+        for reader, stream in ((chat_client.read_json, False), (chat_client.read_sse, True)):
+            with self.subTest(stream=stream), self.assertRaisesRegex(
+                    chat_client.ProtocolError, "tool call finish mismatch"):
+                reader(io.BytesIO(wire(value, stream)))
 
 
 class SdkReceipts(unittest.TestCase):
@@ -111,7 +148,9 @@ class SdkReceipts(unittest.TestCase):
                     value = response(request, review_error=review_error)
                     if stream and not include_usage:
                         del value["usage"]
-                    if malformed:
+                    if malformed == "missing":
+                        del value["moderation"], value["q4t_moderation_usage"]
+                    elif malformed:
                         value["q4t_moderation_usage"]["input_tokens"] = -1
                     raw = wire(value, request["stream"])
                     observed.append((request, value, raw))
@@ -169,6 +208,11 @@ class SdkReceipts(unittest.TestCase):
         self.assertEqual(selected.moderation, value["moderation"])
         self.assertEqual(selected.q4t_moderation_usage, value["q4t_moderation_usage"])
         self.assertEqual(selected.logprobs, value["choices"][0]["logprobs"])
+
+    def test_missing_requested_review_has_no_retry(self):
+        for stream in (False, True):
+            with self.subTest(stream=stream):
+                self.call(stream=stream, malformed="missing")
 
     def test_single_json(self):
         self.call(stream=False)
@@ -233,6 +277,16 @@ class RecoveryReceipts(unittest.TestCase):
         self.assertFalse(result["automatic_retry"])
         self.assertEqual(before, {p.name: p.read_bytes() for p in directory.iterdir()})
         return result
+
+    def test_recovery_requires_review_even_when_wire_and_receipt_agree(self):
+        for stream in (False, True):
+            with self.subTest(stream=stream):
+                directory, _, _ = self.journal(stream=stream, legacy=True, finish="tool_calls")
+                path = directory/"round-00-request.json"
+                request = json.loads(path.read_bytes())
+                self.assertEqual(self.inspect(directory)["state"], "TOOLS_PENDING")
+                path.write_text(json.dumps(dict(request, moderation=dict(model=MODEL))))
+                self.assertEqual(self.inspect(directory)["state"], "RECORDS_INVALID")
 
     def test_metadata_roundtrip_json_and_sse(self):
         for stream in (False, True):
