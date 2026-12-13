@@ -1,0 +1,73 @@
+{
+  "status": "SOURCE_QUALIFIED",
+  "registered_revision": 774,
+  "registered_state": "STOPPED",
+  "registered_inputs": 13,
+  "source_base": "acad89c31262e3d5cffbe444430eb8c05b35464e",
+  "final": {
+    "engine": "79f8495e5f5c704e3e8cd5c2853ae0f3849e12cb05f097be5ce684fc10608771",
+    "protocol": "8eda313b7b38e5857a18df1460406b69d28985c34d0b05d06c144d8baa07e75a"
+  },
+  "original_image": "tests/fixtures/file_images/original.png",
+  "original_image_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+  "attempts": [
+    {
+      "attempt": 1,
+      "model_starts": 1,
+      "requests": 0,
+      "lease_seconds": 32.731,
+      "outcome": "COMMAND_FAILED",
+      "core": "d68a9256a7d8daa4f293af5e4256fb341e04d5cfbf24126f77a21bce02a22eb9",
+      "protected_files": 13
+    },
+    {
+      "attempt": 2,
+      "model_starts": 1,
+      "requests": 11,
+      "lease_seconds": 41.899,
+      "outcome": "COMPLETED",
+      "core": "d68a9256a7d8daa4f293af5e4256fb341e04d5cfbf24126f77a21bce02a22eb9",
+      "protected_files": 13
+    },
+    {
+      "attempt": 3,
+      "model_starts": 1,
+      "requests": 3,
+      "lease_seconds": 39.865,
+      "outcome": "COMMAND_FAILED",
+      "core": "d68a9256a7d8daa4f293af5e4256fb341e04d5cfbf24126f77a21bce02a22eb9",
+      "protected_files": 13
+    },
+    {
+      "attempt": 4,
+      "model_starts": 1,
+      "requests": 6,
+      "lease_seconds": 36.79,
+      "outcome": "COMPLETED",
+      "core": "2d874d5ed988312d2443a734b69a34fcc33808b09a8fb0aa0b2fe65f285c1765",
+      "protected_files": 13
+    },
+    {
+      "attempt": 5,
+      "model_starts": 1,
+      "requests": 2,
+      "lease_seconds": 35.806,
+      "outcome": "COMPLETED",
+      "core": "79f8495e5f5c704e3e8cd5c2853ae0f3849e12cb05f097be5ce684fc10608771",
+      "protected_files": 13
+    }
+  ],
+  "model_starts": 5,
+  "client_requests": 22,
+  "lease_seconds": 187.091,
+  "cpu_cases": 13,
+  "recovered_response": "resp_82c1d4513b1f4b3349ee68950dee9785",
+  "input_tokens": 596,
+  "frames": 20,
+  "six_client_replay": {
+    "http_calls": 12,
+    "versions": 6,
+    "frames_per_reader": 20
+  },
+  "archive_sha256": "2b4cc28f91e979d65aa1253ba1066e58afd09c5436c89bd22b5fb91c6af3f04d"
+}

@@ -1,5 +1,7 @@
 #include "q4t/server/responses_input.h"
 
+#include <algorithm>
+
 #include "../src/server/responses_json.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_template.h"
@@ -631,6 +633,48 @@ Q4T_TEST(responses_namespace_history_maps_without_current_declarations) {
   result.object.emplace_back("namespace", Read(R"("support")"));
   Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
   Q4T_CHECK(error.param == "input[3].namespace");
+  return true;
+}
+
+Q4T_TEST(responses_completed_assistant_text_keeps_pending_parallel_batch) {
+  using q4t::server::responses_detail::Field;
+  auto request = Read(R"({"input":[
+    {"type":"function_call","call_id":"a","name":"read","arguments":"{}"},
+    {"id":"msg_gap","type":"message","role":"assistant","status":"completed",
+     "content":[{"type":"output_text","text":"\n","annotations":[],"logprobs":[]}]},
+    {"type":"function_call","call_id":"b","name":"read","arguments":"{}"},
+    {"type":"function_call_output","call_id":"b","output":"second result"},
+    {"type":"function_call_output","call_id":"a","output":"first result"}]})");
+  auto& items = Field(request, "input").array;
+  auto& gap = items[1];
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  for (const auto* text : {"\n", "Waiting for both records."}) {
+    Field(Field(gap, "content").array[0], "text").str = text;
+    Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+    Q4T_CHECK(OutputJson(plan.items) == OutputJson(*request.Find("input")));
+    Q4T_CHECK(plan.messages.array.size() == 3);
+    const auto& assistant = plan.messages.array[0];
+    Q4T_CHECK(assistant.GetString("role") == "assistant" &&
+              assistant.GetString("content") == text &&
+              assistant.GetArray("tool_calls")->array.size() == 2);
+    std::vector<size_t> order;
+    Q4T_CHECK(PlanToolResultOrder(plan.messages, &order) &&
+              order == std::vector<size_t>({0, 2, 1}));
+  }
+  Field(gap, "status").str = "incomplete";
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Field(gap, "status").str = "completed";
+  auto interleaved = request;
+  auto& partial = Field(interleaved, "input").array;
+  // An assistant message after a client result is a different turn.
+  std::rotate(partial.begin() + 1, partial.begin() + 2, partial.begin() + 4);
+  Q4T_CHECK(!NormalizeResponsesInput(interleaved, &plan, &error));
+  Field(items[3], "call_id").str = "a";
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Field(items[3], "call_id").str = "b";
+  items.pop_back();
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
   return true;
 }
 

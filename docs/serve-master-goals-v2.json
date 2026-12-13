@@ -4933,7 +4933,8 @@
         "synthetic_worker_completions": 2,
         "model_starts": 0,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
-      }
+      },
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
     },
     {
       "id": "A08",
@@ -6327,7 +6328,8 @@
         "downloaded_bytes": 85,
         "foreign_status": 404,
         "evidence": "evidence/serve-program-file-citation-20261213/README.md"
-      }
+      },
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
     },
     {
       "id": "A09",
@@ -13843,7 +13845,8 @@
         "python_versions": 4,
         "node_versions": 2,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
-      }
+      },
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
     },
     {
       "id": "N01",
@@ -18771,7 +18774,8 @@
         "synthetic_worker_completions": 2,
         "model_starts": 0,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
-      }
+      },
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
     },
     {
       "id": "Q02",
@@ -30612,6 +30616,14 @@
       "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
       "receipt": "evidence/serve-assistant-refusal-history-20261213/change-validation.json",
       "prebuilt_boundary": "evidence/serve-assistants-terminal-release-20261213/registration/parallel-source.json"
+    },
+    "parallel_visual_tool_continuation": {
+      "state": "source_qualified_including_existing_response",
+      "level": 2,
+      "evidence": "evidence/serve-responses-parallel-media-20261213/summary.json",
+      "clients": "evidence/serve-responses-parallel-media-20261213/clients.json",
+      "registered_revision": 774,
+      "prebuilt": "consolidate when deployment requires these fixes"
     }
   }
 }

@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "q4t/server/chat_template.h"
+#include "q4t/server/chat_tool_history.h"
 #include "q4t/server/media_admission.h"
 #include "q4t/server/legacy_tools.h"
 
@@ -233,15 +234,28 @@ Status PrepareChatPrompt(
     const auto* vision_id = options ? options->Find("add_vision_id") : nullptr;
     if (!vision_id) vision_id = req.Find("add_vision_id");
     int image_count = 0, video_count = 0;
-    std::vector<std::string> contents;
+    std::vector<std::string> contents(messages->array.size());
+    std::vector<size_t> result_order;
+    if (responses_tool_media && async_call_ids.empty() &&
+        std::ranges::any_of(messages->array, [](const io::Json& message) {
+          return message.GetString("role") == "tool" &&
+                 message.GetArray("content");
+        })) {
+      auto history = PlanToolResultOrder(*messages, &result_order, {},
+                                         error_param);
+      if (!history) return history;
+    }
     if (layout) layout->part_ends.resize(messages->array.size());
-    for (size_t index = 0; index < messages->array.size(); ++index) {
+    for (size_t pos = 0; pos < messages->array.size(); ++pos) {
+      // Collect features and number visual markers in template order. Keep
+      // content, source spans and error locations indexed by the input.
+      const size_t index = result_order.empty() ? pos : result_order[pos];
       const auto& message = messages->array[index];
       std::string error;
-      contents.push_back(RenderContent(
+      contents[index] = RenderContent(
           message, &items, &error, vision_id && vision_id->boolean,
           &image_count, &video_count, index, error_param, error_code,
-          layout ? &layout->part_ends[index] : nullptr, responses_tool_media));
+          layout ? &layout->part_ends[index] : nullptr, responses_tool_media);
       if (!error.empty()) return fail(error);
       error_param->clear();
     }

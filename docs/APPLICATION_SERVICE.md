@@ -2,6 +2,10 @@
 
 截至 2026 年 12 月 4 日，当前接入范围见 [API 兼容矩阵](#api-兼容矩阵)，设备发行身份见[项目状态](STATUS.md)。下文带 rev 的条目保留各版本验收时的结论。
 
+### Responses 并行工具的图像与视频结果
+
+主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。需要预构建此修复的部署进入阶段发行队列。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
+
 ### Chat 工具调用与严格 Python 客户端
 
 函数工具的终态消息携带 `id`、`type: function`、`function.name` 和字符串 `function.arguments`。自定义工具使用 `type: custom`、`custom.name` 和字符串 `custom.input`。SSE 通过 `index` 关联分片，后续片段可以只携带参数或输入的一部分。已存回答沿用相同的终态结构。[传输声明](serve-transport-v1.schema.json)

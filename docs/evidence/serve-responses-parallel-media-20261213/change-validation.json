@@ -1,0 +1,37 @@
+{
+  "level": 2,
+  "scope": "Synchronous Responses tool media ordering and completed assistant output within a pending call batch, including persisted previous_response_id continuation, strict output and SDK history order.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-responses-parallel-media-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-responses-parallel-media-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/serve-input-semantics-v1.json": "780d692cbe62ac5186ab0355972d38aa0c1002044f8b4729f5340478835dc4f7",
+    "docs/serve-master-goals-v2.json": "849ea2ce414b94427f04a8ed5e09097f8f843e883174cc56e7f8a8a28e0e0c0d",
+    "include/q4t/server/chat_tool_history.h": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f",
+    "src/server/chat_prompt.cpp": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/chat_tool_history.cpp": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+    "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+    "src/server/responses_input.cpp": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "tests/fixtures/file_images/original.png": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+    "tests/fixtures/file_images/webp/lossless.png": "88de047d2f5b9fbedd8ee93f8950b36db076e130715a21961e8ec57f9c23a3ea",
+    "tests/fixtures/file_video/vp8.webm": "c7ca4f1261e62e936ab1def3169f716a00c05dc7c889ea4c4f8fb610f9f52b8f",
+    "tests/server_chat_tool_history_test.cpp": "f2da4fd39d45f1684269796a42752592aba4d51aca20eb340c9e1928e2c7c4ff",
+    "tests/server_responses_async_test.cpp": "a58fbd5a69cc1e147634288519cb1a27a8c6b5a6df5eaf237be31b78bdc5e891",
+    "tests/server_responses_files_test.cpp": "9adc4cf5a2649a62307f40314838011eabae61cbf03b8fa94e420c7eccfc8b88",
+    "tests/server_responses_input_test.cpp": "ef5f6ff6de3c79dd1296281e16d6077e1443bb47d2cd3ca3af514e5bc2ed20d1",
+    "tools/serve_audit/inventory.json": "34d12660e9c5a4c728d129b5f96385b0b407d9093a2dca368662d6307ece415d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-parallel-media-20261213/clients.json": "a75d61f5fe868acc3bda226b07ab65fb2ccdb63644c7502c2612f6753f9aa54c",
+    "docs/evidence/serve-responses-parallel-media-20261213/lease.json": "382127e32c7ed1801b319d69fc648ed05b994ff05c4b0050337bcf567573b47c",
+    "docs/evidence/serve-responses-parallel-media-20261213/runs.tar.gz": "2b4cc28f91e979d65aa1253ba1066e58afd09c5436c89bd22b5fb91c6af3f04d",
+    "docs/evidence/serve-responses-parallel-media-20261213/summary.json": "5a3773c54c294e2e85c168765df15cebd32a5692671d5a72339c233330fcb1e2",
+    "docs/evidence/serve-responses-parallel-media-20261213/verify.py": "e5d6bdefa5a1fc70931d59740beb6022008fe1a027aa984b09b5ed19b7095363"
+  }
+}

@@ -12,8 +12,8 @@ namespace q4t::server {
 
 // Validate identified assistant/tool batches. When requested, return message
 // indices in rendering order: only consecutive tool results can move. No JSON
-// or content copies. Reordered batches must contain only text results, so
-// vision features still match their original content order. Batches without IDs
+// or content copies. The prompt and vision feature collectors follow this
+// same order, retaining source indices for diagnostics. Batches without IDs
 // retain legacy template behavior. render_order is cleared on failure; nullptr
 // performs validation only.
 Status PlanToolResultOrder(const io::Json& messages,

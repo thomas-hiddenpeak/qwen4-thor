@@ -557,6 +557,83 @@ Q4T_TEST(responses_video_tool_result_reaches_template_without_public_bypass) {
   return true;
 }
 
+Q4T_TEST(responses_parallel_media_results_follow_call_ids_and_source_offsets) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto image =
+      Upload(objects, Bytes("file_images/original.png"), "a.png");
+  const auto image_b =
+      Upload(objects, Bytes("file_images/webp/lossless.png"), "b.png");
+  const auto clip = Upload(objects, Bytes("file_video/vp8.webm"), "b.webm");
+  const auto call = [](const char* id) {
+    return Object({{"type", String("function_call")},
+                   {"call_id", String(id)},
+                   {"name", String("read_asset")},
+                   {"arguments", String("{}")}});
+  };
+  const auto output = [](const char* id, Json part) {
+    return Object({{"type", String("function_call_output")},
+                   {"call_id", String(id)},
+                   {"output", Array({std::move(part)})}});
+  };
+  const auto picture = [](const std::string& id) {
+    return Object({{"type", String("input_image")},
+                   {"file_id", String(id)},
+                   {"detail", String("auto")}});
+  };
+  const auto first = output("a", picture(image));
+  auto second = output("b", picture(image_b));
+  Field(second, "output").array.push_back(Stored(clip));
+  std::string canonical;
+  std::vector<VisionItem> reference;
+  for (const bool reversed : {false, true}) {
+    auto input = Array({call("a"), call("b"), reversed ? second : first,
+                        reversed ? first : second});
+    auto request = Object({{"input", input}, {"store", Boolean(false)}});
+    ResponsesExecution run(objects);
+    Q4T_CHECK(Ok(run.Prepare(request, f.config, Access(), 42)));
+    Q4T_CHECK(OutputJson(*run.Envelope().request.Find("input")) ==
+              OutputJson(input));
+    auto chat = run.Generation().generation_request;
+    Set(&chat, "add_vision_id", Boolean(true));
+    std::string prompt, param;
+    std::vector<VisionItem> media;
+    ChatPromptLayout layout;
+    Q4T_CHECK(PrepareChatPrompt(chat, {}, &prompt, &media, &param, nullptr,
+                                &layout, false, {}, true));
+    Q4T_CHECK(media.size() == 3 && media[0].kind == VisionItem::kImage &&
+              media[1].kind == VisionItem::kImage &&
+              media[2].kind == VisionItem::kVideo &&
+              media[0].frames != media[1].frames);
+    const size_t a = reversed ? 2 : 1, b = reversed ? 1 : 2;
+    Q4T_CHECK(media[0].message_index == a && media[1].message_index == b &&
+              media[2].message_index == b);
+    const auto picture_a =
+        prompt.find("Picture 1: <|vision_start|><|image_pad|>");
+    const auto picture_b =
+        prompt.find("Picture 2: <|vision_start|><|image_pad|>");
+    const auto video = prompt.find("Video 1: ");
+    Q4T_CHECK(
+        video != prompt.npos && layout.messages[a].prompt_begin <= picture_a &&
+        picture_a < layout.messages[a].prompt_end &&
+        layout.messages[a].prompt_end <= layout.messages[b].prompt_begin &&
+        layout.messages[b].prompt_begin <= picture_b && picture_b < video &&
+        video < layout.messages[b].prompt_end);
+    Q4T_CHECK(media[0].part_index < layout.part_ends[a].size() &&
+              media[1].part_index < media[2].part_index &&
+              media[2].part_index < layout.part_ends[b].size());
+    if (reversed) {
+      Q4T_CHECK(prompt == canonical && media[0].frames == reference[0].frames &&
+                media[1].frames == reference[1].frames &&
+                media[2].frames == reference[2].frames);
+    } else {
+      canonical = prompt;
+      reference = std::move(media);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_video_combined_scan_budget_does_not_refill_per_file) {
   Fixture f;
   auto options = std::make_shared<FileExpansionOptions>(*f.config.file_inputs);
