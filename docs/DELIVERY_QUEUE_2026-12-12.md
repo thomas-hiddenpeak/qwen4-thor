@@ -6,17 +6,13 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-本次 L3 已启动。四组容量资格已具备，两个受管包的真实业务、阶段 CI 和停止态登记继续推进。普通内网部署仍可使用 rev778。 [容量原件与源码包](evidence/serve-observer-mov-release-20261213/README.md)
-
 本阶段按现有模型收口。Qwen4-35B-A3B 适配依用户决定暂缓。
 
-普通受控内网部署可使用 rev778 的原生 TLS、JSON/SSE、项目工具回填、受管恢复及独立回退包。本组预构建交付已完成。需要私有 MPS 的部署可选用 rev776 已独立验收的既有包。 [当前设备](evidence/serve-tools-stream-release-20261213/issued.json) · [两份包](evidence/serve-tools-stream-release-20261213/registration/packages.json) · [已验选配包](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
+普通受控内网部署可使用 rev780。原生 TLS、项目工具回填、观测失能时继续服务和双包回退均已具备。 [当前设备](evidence/serve-observer-mov-release-20261213/issued.json) · [实包与回退](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [独立私有 MPS 选配](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
-| 观测线程耗尽时继续服务、可选资源域启动 | L2 源码已验，133 项去重定向检查；同一代真实 JSON 和 SSE、低内存保护、主／回退双包资源配置已核对 | 启用资源域的版本接管以及要求承受观测线程不足的预构建部署，需要新管理器；与客户端、旧式 MOV 集中一次 L3，有窗口时预留 2～4 小时。 [证据](evidence/serve-observer-thread-capacity-20261213/README.md) |
-| 无 `ftyp` 的旧式 MOV、Dropbox 媒体类型 | L2 源码已验，13 项 CPU 合同、7 个公开请求，成功响应和预期的 400 均核对 | 仅依赖旧式 MOV 预构建输入的部署等待综合发行，与两份客户端文件合批；具备部署需求和设备窗口后预留 2～4 小时。 [验收与边界](evidence/serve-quicktime-legacy-20261213/README.md) |
-| 旧 SDK 读取异步标志、工具发现和调用历史 | L1 源码已验，四版 Python、两版 Node 读回实时工具业务与两种历史页；两份客户端文件可独立使用 | 源码接入已可进行；仅需要预构建文件的部署依赖下次适用的综合发行。[原始回包](evidence/serve-async-tool-flags-20261213/README.md) · [历史页与游标](evidence/serve-tool-history-20261213/README.md) |
+| 观测线程、资源域启动、旧式 MOV 与异步工具／历史读取器 | L1 客户端、L2 源码和同一次 L3 均已通过 | rev780 的独立两包均已可供部署。 [签封业务](evidence/serve-observer-mov-release-20261213/registration/managed.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |
 | 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
 | R07 · NVML 不可用时冷启动 | L2，验证不可用冷启动、设备故障保护与实际业务 | 需要维护窗口及独立 GPU 占用证据，窗口开放后首例约半天 |
@@ -30,13 +26,27 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
 
-现有后端的其余程序化工具、输入输出类型和错误恢复组合继续列在 A07、A09、A11、A12。后续从具体调用链选择单个有业务影响的缺口，再排对应的 L1 或 L2。
+现有后端的聊天默认值与显式空值、工具输入输出、应用历史、错误和恢复组合仍列于 A01、A07、A08、A09、A11、A12。具备原始报文的客户端组合可独立排 L1，每组预计 1～2 小时。涉及运行状态的组合排 L2，按实际调用链预留设备窗口。音频与 shell 工具有 6 个事件已完成六版 SDK 的 L1 读回。普通用户消息的 37 个 Chat 顶层字段也已完成 L1，带工具和媒体的条件组合单列。 [原始事件与字段矩阵](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [Chat 省略与空值](evidence/serve-chat-null-contract-20261213/matrix.csv)
 
 rev778 从首组容量租约到登记结束用了 113.5 分钟。上一版 rev776 用了 2 小时 33 分钟，含首次 CI 失败、修复及再验证。下一次综合发行在已有修复确需预构建部署时排期，输入齐备后同类双包窗口预留 2～4 小时。局部协议或客户端变动通常预留 1～2 小时做 L1，独立源码与定向验证可直接从主线推进。若涉及推理优化，另按已定性能规范验收。 [rev778 发行计时](evidence/serve-tools-stream-release-20261213/issued.json) · [rev776 发行计时](evidence/serve-integrated-recovery-release-20261213/issued.json)
 
+### 本组实际依赖与排期
+
+发布登记依赖精确提交的阶段 CI、两包资格与受管业务均通过，并核对设备仍处于预期的停止态。容量检查和受管业务共享同一台 GPU，分别持有独占租约。两个角色的来源准备、SDK 报文复核、保留槽位规划和操作员入口预检可独立进行。已签封的程序与声明可在设备登记期间用于局部合同验证。
+
+有实际预构建部署需求时安排一次 L3，输入齐备后预留 2～4 小时；局部字段与客户端组合的 L1 预留 1～2 小时。私有账号、设备维护窗口和真实媒体后端分别决定相应项目的起点，见上表。
+
 ## 冻结版本与验收结论
 
-### rev778 当前部署
+### rev780 当前部署
+
+已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)
+
+同一提交的阶段 CI 通过 4,280 项，用时 51.8 分钟。受管业务与 CI 重叠 5.5 分钟。停止态登记用时 54.4 分钟，从第一组容量到登记结束为 115.4 分钟。 [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49119333485)
+
+音频与 shell 的事件矩阵在阶段 CI 期间合入，Chat 37 个字段的默认和空值合同在设备登记期间合入。 [两次主线合并及时间](evidence/serve-observer-mov-release-20261213/registration/parallel-source-work.json)
+
+### rev778 历史交接
 
 Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
 
@@ -172,19 +182,21 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-当前 rev778 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-tools-stream-release-20261213/issued.json)
+当前 rev780 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-observer-mov-release-20261213/issued.json)
 
-登记后只读预检记录可用 13.70 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
+登记后只读预检记录可用 16.39 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-observer-mov-release-20261213/registration/operator-readback.json)
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/audio-day.sh run
 ```
+
+本次无损归档净释放 6.15 GiB。归档覆盖已关闭的调试记录、已签封构建的中间目标，以及旧构建的 CMake 预处理输出。操作员入口仍会在实际开始时检查可用空间。 [归档与恢复位置](evidence/serve-observer-mov-release-20261213/registration/storage-headroom.json)
 
 ## 执行规则
 

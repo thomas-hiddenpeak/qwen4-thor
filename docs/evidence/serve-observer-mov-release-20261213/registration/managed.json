@@ -1,0 +1,108 @@
+{
+  "packages": [
+    {
+      "role": "fallback",
+      "binary": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+      "package": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+      "observed": {
+        "guardian_pid": 596229,
+        "controller_pid": 596235,
+        "gateway_pid": 596232,
+        "model_pid": 596271,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "591175d7e0399db19456eb5df71555f76c396298a06521818e9da7e6d35f5743",
+        "model_start_ticks": 536088207
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 3,
+        "http_requests": 10,
+        "answer_matched": true,
+        "id": "resp_c1b5d05d5d59e8a981c10448a942760b",
+        "answer": "MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_ffb70aab0ee4cbce4188a16dc4b7db97",
+        "child": "call_p_66987970deb1354ee7afee7f4eb7351c26d9f8d94542d6493f1db587",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "video_bytes": 1712,
+        "video_sha256": "7226465363db132d6397d60e5847b7a26d1c6a10a16633b37601624cf822b690",
+        "video_events": 20,
+        "video_answer": {
+          "start": "red",
+          "end": "blue"
+        },
+        "input_tokens": 992,
+        "video_receipt_sha256": "f2ce18302f103aa10becb0eda0f4333ddfb0b6ac298850adf313e86bddaea60a",
+        "wire_sha256": "8daf21c913b8f8396a494273f5e572e5ece10a2b6821b61be84a54981e2a4037",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "9ccf4f060104371d7ad8d1a4eb3e1e32faa8513c62e9948817a22b94a6f246e9",
+        "official_python": "2.33.0"
+      },
+      "client_sha256": "2c31c86fd39103a07975e1bcfce3a66eeeec3b169eedad81f4125864e20cacf9",
+      "cleanup_sha256": "234322a99e2f0961c6f2bbf2fd534324d0ab9187a3e42d2e8c5c4579aeff55af"
+    },
+    {
+      "role": "primary",
+      "binary": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+      "package": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+      "observed": {
+        "guardian_pid": 597617,
+        "controller_pid": 597630,
+        "gateway_pid": 597627,
+        "model_pid": 597788,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
+        "model_start_ticks": 536110211
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 3,
+        "http_requests": 10,
+        "answer_matched": true,
+        "id": "resp_935ab93bcd305560b7995a043170c3f1",
+        "answer": "MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_989b2fcbba3b3569942d42d5d8e78368",
+        "child": "call_p_7bae1844ce7b551b56bc5339d64800de0974494ace4c6e81183b6307",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "video_bytes": 1712,
+        "video_sha256": "7226465363db132d6397d60e5847b7a26d1c6a10a16633b37601624cf822b690",
+        "video_events": 20,
+        "video_answer": {
+          "start": "red",
+          "end": "blue"
+        },
+        "input_tokens": 992,
+        "video_receipt_sha256": "2de9777ee9a3ba24c665b93f3b520eca844f0a754576c8ec642c3126371dbb2c",
+        "wire_sha256": "b8e36de198e6902480e45dbbe520f1afdbebac4e58aac27d9ad11ca3508ed97d",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "194854385324b71e536b9971ba59fd19eb0c18610529c52edf2789eb9b329744",
+        "official_python": "2.8.1"
+      },
+      "client_sha256": "7a3327c3e81d143ff33e1ce040d258505c4dbeab0f5aaeb145e0a4a016e00215",
+      "cleanup_sha256": "4e204929b26b9b3bd1e3017517f4f2e008e3f775ccdf6db594f81aa97e07d415"
+    }
+  ],
+  "model_starts": 2,
+  "model_requests": 6,
+  "http_requests": 20,
+  "physical_revision": 778,
+  "status_scope": "Sealed service, typed project tool, legacy MOV input, streaming, ownership and malformed input",
+  "answer_matches": 2,
+  "protected_files": 20,
+  "lease_held_for_both": true,
+  "client_requests": 20,
+  "status": "PASS",
+  "strict_samples": 435,
+  "monitor_reaped": true,
+  "plan_sha256": "00a1bfa02406c9f9b2b5f669095ad88e6151e1eece5b8c2088f3cc61fb2fe298",
+  "lease_sha256": "fafa04fd6eee47f34e786b4112c631bf95ad4533d312a9ebd0e6daaa47efb105"
+}

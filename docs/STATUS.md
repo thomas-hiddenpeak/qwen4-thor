@@ -1,18 +1,20 @@
 # 当前状态（2026-12-13）
 
+已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)
+
 Chat 的 37 个标准顶层字段已按普通用户消息逐个核对省略与显式空值。冻结规范允许为空的 26 个字段全部通过原生规划器，11 项非默认对照逐一改变了相应配置。70 种 CPU 请求中，62 种成功，8 种返回预期字段错误。 [字段表](evidence/serve-chat-null-contract-20261213/matrix.csv) · [条件与原件](evidence/serve-chat-null-contract-20261213/README.md)
 
 公开 Responses SSE 兼容矩阵现覆盖 55/59 种原始事件、六版 SDK。复用已验原件补齐 36 个组合，明确两版旧 Python 读取托管 shell 输出时的回退类型。4 种图像生成事件仍需实际后端。 [逐事件矩阵](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [复核与证据](evidence/serve-audio-shell-event-matrix-20261213/README.md)
 
-主包与独立回退包的正式程序已完成 Thor 四组容量验证。原生 TLS 上的项目工具回填、SSE、存储读回和租户隔离均通过，共 4 次启动、8 次生成、20 个公开请求。观测线程、资源域配置、旧式 MOV 和两份客户端改动共用本次综合发行。 当前登记为 rev778，签封和停止态登记继续使用同一发行窗口。 [容量原件与源码包](evidence/serve-observer-mov-release-20261213/README.md)
+主包与独立回退包的正式程序已完成 Thor 四组容量验证。原生 TLS 上的项目工具回填、SSE、存储读回和租户隔离均通过，共 4 次启动、8 次生成、20 个公开请求。观测线程、资源域配置、旧式 MOV 和两份客户端改动共用本次综合发行。 两包均已随 rev780 登记。 [容量原件与源码包](evidence/serve-observer-mov-release-20261213/README.md)
 
-辅助观测线程被内核拒绝时，Thor 上同一代模型仍能回答 JSON；内存监控恢复后，SSE 回答和终帧均正常。日志缺失持续对外报告，确认的低内存仍可触发保护。另修复了可选资源域对正式主、回退包的启动配置误拒。133 项去重定向检查通过。设备保持 rev778，需预构建这些修复的部署随下一次综合发行接入。 [业务、首次失败与边界](evidence/serve-observer-thread-capacity-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+辅助观测线程被内核拒绝时，Thor 上同一代模型仍能回答 JSON；内存监控恢复后，SSE 回答和终帧均正常。日志缺失持续对外报告，确认的低内存仍可触发保护。另修复了可选资源域对正式主、回退包的启动配置误拒。133 项去重定向检查通过。rev780 已随包提供这些修复。 [业务、首次失败与边界](evidence/serve-observer-thread-capacity-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
 
-无 `ftyp` 的 QuickTime 视频已通过 Thor 单候选 L2。旧版的三项失败都已修复，13 项 CPU 合同通过。直接 JSON、上传后 SSE 和持久读回都识别出先红后蓝，源文件各自的输入计数与生成用量相等。当前设备继续使用 rev778；需要预构建支持的部署随下一次综合发行接入。 [原始业务、首次失败与复核](evidence/serve-quicktime-legacy-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
+无 `ftyp` 的 QuickTime 视频已通过 Thor 单候选 L2。旧版的三项失败都已修复，13 项 CPU 合同通过。直接 JSON、上传后 SSE 和持久读回都识别出先红后蓝，源文件各自的输入计数与生成用量相等。rev780 两包均已交付此输入支持。 [原始业务、首次失败与复核](evidence/serve-quicktime-legacy-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
-工具发现和异步调用已可从 Responses 输入历史、Conversations 会话历史按原 ID 与游标读回。四版 Python、两版 Node 完成 30 次原始页读取及 90 次独立分页合同请求。历史项、现场回包和 SSE 的客户端源码均可直接接入；设备继续使用 rev778。 [原始页面、对照与翻页](evidence/serve-tool-history-20261213/README.md)
+工具发现和异步调用已可从 Responses 输入历史、Conversations 会话历史按原 ID 与游标读回。四版 Python、两版 Node 完成 30 次原始页读取及 90 次独立分页合同请求。历史项、现场回包和 SSE 的客户端文件已随 rev780 交付。 [原始页面、对照与翻页](evidence/serve-tool-history-20261213/README.md)
 
-异步工具与工具发现的严格客户端已完成 L1。已修复旧 Python 无法从 `async_` 读取真实异步标志、2.8.1 拒绝工具发现，以及旧 Node 缺少发现结果的子工具类型。四版 Python 和两版 Node 回放 13 个 Thor 原始请求，按原调用 ID 得到项目文档引用。使用这两份客户端源码即可接入，设备两包仍为 rev778。 [修复前后与业务证据](evidence/serve-async-tool-flags-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
+异步工具与工具发现的严格客户端已完成 L1。已修复旧 Python 无法从 `async_` 读取真实异步标志、2.8.1 拒绝工具发现，以及旧 Node 缺少发现结果的子工具类型。四版 Python 和两版 Node 回放 13 个 Thor 原始请求，按原调用 ID 得到项目文档引用。rev780 两包均已包含这两份客户端文件。 [修复前后与业务证据](evidence/serve-async-tool-flags-20261213/README.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
 
@@ -3017,13 +3019,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev778**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev778 发行回执](evidence/serve-tools-stream-release-20261213/issued.json)
+本机登记的发行版本为 **rev780**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev780 发行回执](evidence/serve-observer-mov-release-20261213/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8` |
-| 回退服务包清单 | `59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86` |
-| 默认引擎 | `c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08` |
+| 主服务包清单 | `565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d` |
+| 回退服务包清单 | `a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df` |
+| 默认引擎 | `2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

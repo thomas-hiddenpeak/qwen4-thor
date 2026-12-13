@@ -1,12 +1,14 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-R01、R08、Q01、Q02 已补齐辅助线程创建失败后的同代业务连续性，正式主、回退包的可选资源域启动配置也已核对。日志采集缺失在本代保持可见，持续低内存保护及启动准入仍然生效。设备登记 rev778，新管理源码进入下一次适用的阶段发行。 [Thor 业务与宿主配置](evidence/serve-observer-thread-capacity-20261213/README.md)
+Q02 · 已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)
 
-A07、A10、A11 与 Q01 已完成无品牌标记 QuickTime 的原生文件输入、MCP 类型保留及 Responses 业务短验。受控 Dropbox 下载覆盖通用二进制和显式 QuickTime 两种响应；实际租户账号另列。Q02 归入下一次有预构建需求的综合发行。 [源码、帧与端到端证据](evidence/serve-quicktime-legacy-20261213/README.md)
+R01、R08、Q01、Q02 已补齐辅助线程创建失败后的同代业务连续性，正式主、回退包的可选资源域启动配置也已核对。日志采集缺失在本代保持可见，持续低内存保护及启动准入仍然生效。新管理源码已进入 rev780 两包。 [Thor 业务与宿主配置](evidence/serve-observer-thread-capacity-20261213/README.md)
 
-A07、A08、A12 和 Q01 的 SDK 读取现覆盖项目工具调用的输入历史与会话历史。三张真实原页和分别派生的分页合同均已验证。此项只变更客户端，可与实时工具读取同批分发。 [历史项与下一页](evidence/serve-tool-history-20261213/README.md)
+A07、A10、A11 与 Q01 已完成无品牌标记 QuickTime 的原生文件输入、MCP 类型保留及 Responses 业务短验。受控 Dropbox 下载覆盖通用二进制和显式 QuickTime 两种响应；实际租户账号另列。Q02 已随 rev780 交付两份预构建包。 [源码、帧与端到端证据](evidence/serve-quicktime-legacy-20261213/README.md)
 
-A07、A11、A12 和 Q01 已补齐旧版 Python／Node 读取异步与延迟工具声明、搜索调用和发现结果的合同。13 个 Thor 原始请求完成 130 次官方 SDK 离线读回，覆盖独立续聊、服务端及客户端发现、工具回填和持久结果。源码可单独采用，预构建交付随下一次适用的 Q02 综合发行。 [原始回包与逐版结果](evidence/serve-async-tool-flags-20261213/README.md)
+A07、A08、A12 和 Q01 的 SDK 读取现覆盖项目工具调用的输入历史与会话历史。三张真实原页和分别派生的分页合同均已验证。历史读取与实时工具读取已随 rev780 同批分发。 [历史项与下一页](evidence/serve-tool-history-20261213/README.md)
+
+A07、A11、A12 和 Q01 已补齐旧版 Python／Node 读取异步与延迟工具声明、搜索调用和发现结果的合同。13 个 Thor 原始请求完成 130 次官方 SDK 离线读回，覆盖独立续聊、服务端及客户端发现、工具回填和持久结果。源码可单独采用，rev780 的两份预构建包均已交付。 [原始回包与逐版结果](evidence/serve-async-tool-flags-20261213/README.md)
 
 Q02 · Thor 已登记 rev778。长工具调用心跳、程序化工具严格读取与可选宿主定时器清理已进入主包和独立回退包。四组容量与两个受管包共处理 46 个公开请求、14 次生成。两包的真实视频调用耗时 138.5～138.8 秒，分别收到 27 和 27 个心跳，回放与下载一致。设备按 STOPPED 意图登记，切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-tools-stream-release-20261213/issued.json) · [原始受管业务](evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz) · [长稳入口](evidence/serve-tools-stream-release-20261213/registration/operator-readback.json)
 

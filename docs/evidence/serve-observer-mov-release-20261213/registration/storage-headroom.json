@@ -1,0 +1,27 @@
+{
+  "closed_router_pair_files": 1700,
+  "router_net_bytes": 1258311680,
+  "sealed_build_intermediates": {
+    "volumes": 10,
+    "members": 7020,
+    "freed_after_all_archive_metadata_bytes": 1082081280,
+    "verified_each_member": true,
+    "original_allocated_bytes": 1657040896,
+    "retained_directory_allocated_bytes": 574959616,
+    "summary_sha256": "dbd233e3883eabc1a5ec170f24a10bb2094e8093712a5611d5ad0034744712b4",
+    "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/retained-objects/RESTORE.txt"
+  },
+  "completed_scanner_outputs": {
+    "files": 1393,
+    "volumes": 43,
+    "source_allocated_bytes": 4892315648,
+    "protected_files": 18,
+    "protected_unchanged": true,
+    "manifest_sha256": "3482eb418f0e87a8b9bf39cc0437d497e7bd5528ff0c9b7d813d39aad9823494",
+    "verifier_sha256": "49acef82ebadc08f7474b8b2135c014cdf15a5be8aba50216186e099a94614c0",
+    "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/retained-preprocess/RESTORE.txt",
+    "net_freed_bytes": 4261646336,
+    "available_bytes_after": 17699250176
+  },
+  "total_net_freed_bytes": 6602039296
+}

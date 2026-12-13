@@ -1,0 +1,788 @@
+{
+  "node-6.34.0": {
+    "version": "6.34.0",
+    "roles": {
+      "primary": {
+        "node": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "node": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "node-7.47.0": {
+    "version": "7.47.0",
+    "roles": {
+      "primary": {
+        "node": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "node": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-2.33.0": {
+    "version": "2.33.0",
+    "roles": {
+      "primary": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-2.8.1": {
+    "version": "2.8.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-3.42.1": {
+    "version": "3.42.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_57cc9481cc0e859646a64acc45d6edf1",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "truncated": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_eeac926faca787660a923704e966f762",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 992
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "truncated"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "truncated"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  }
+}

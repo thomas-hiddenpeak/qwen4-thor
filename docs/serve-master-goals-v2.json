@@ -2839,7 +2839,8 @@
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-async-tool-flags-20261213/README.md",
         "evidence/serve-tool-history-20261213/README.md",
-        "evidence/serve-quicktime-legacy-20261213/README.md"
+        "evidence/serve-quicktime-legacy-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -6833,7 +6834,8 @@
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
-        "evidence/serve-quicktime-legacy-20261213/README.md"
+        "evidence/serve-quicktime-legacy-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "findings": [
@@ -7028,7 +7030,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Additional video format combinations beyond the previously issued modes and source-qualified self-contained, unbranded QuickTime clips; group this native change in the next applicable prebuilt delivery.",
+        "Additional video format combinations beyond the issued self-contained, unbranded QuickTime inputs and previously accepted modes.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -9693,6 +9695,11 @@
         "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
         "revision": 716,
         "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
+      },
+      "issued_legacy_quicktime": {
+        "revision": 780,
+        "evidence": "evidence/serve-observer-mov-release-20261213/registration/managed.json",
+        "sdk_errors": "evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json"
       }
     },
     {
@@ -9782,7 +9789,8 @@
         "evidence/serve-program-video-artifact-20261213/README.md",
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-async-tool-flags-20261213/README.md",
-        "evidence/serve-quicktime-legacy-20261213/README.md"
+        "evidence/serve-quicktime-legacy-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "security_requirements": [
@@ -11294,7 +11302,10 @@
         "evidence/serve-program-tool-contract-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-async-tool-flags-20261213/README.md",
-        "evidence/serve-tool-history-20261213/README.md"
+        "evidence/serve-tool-history-20261213/README.md",
+        "evidence/serve-audio-shell-event-matrix-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14701,7 +14712,8 @@
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-program-python-owner-20261212/README.md",
-        "evidence/serve-observer-thread-capacity-20261213/README.md"
+        "evidence/serve-observer-thread-capacity-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -15659,7 +15671,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/delivery.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "development_status": "Explicit root domain management has 20 targeted CPU passes; strict FD handoff and narrow retained-controller cold-awareness have 10 CPU passes and actual accepted v16-origin adaptation b5e14f73. The original host preflight observed busy device handles and left the policy, model and default unchanged. Real initial qualification, bounded cold business and release remain required. Continue all master tasks. Cold business/host drivers have 10 targeted CPU passes including actual subreaper entry. Frozen 1 start / 3 Chat / 1 probe / 600s; no host policy or GPU work yet. Candidate d53caf4d is prepared; plan-v2 fixes validation-only sealed import ordering (4 affected CPU plus actual package check passed), original refusal retained. Device cleanup completed on 2026-11-26. Both services were stopped and disabled and their handles released. The user-deferred NVML-unavailable cold run remains pending.",
@@ -15739,10 +15752,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 778,
-        "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "5f572c666f71a81708f289b932fec13cc028a363f5aeaa1cd6253d3c4051b737",
+        "revision": 780,
+        "receipt": "evidence/serve-observer-mov-release-20261213/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "aabb00d842a4282becd69a596fb1cfb3c16291e36be6ab748eb00fbfef6c1e58",
         "model_starts": 0,
         "executed": false
       },
@@ -15860,7 +15873,8 @@
         "evidence/serve-mps-driver-budget-20261213/README.md",
         "evidence/serve-mps-server-custody-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
-        "evidence/serve-observer-thread-capacity-20261213/README.md"
+        "evidence/serve-observer-thread-capacity-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17026,7 +17040,8 @@
         "evidence/serve-async-tool-flags-20261213/README.md",
         "evidence/serve-tool-history-20261213/README.md",
         "evidence/serve-quicktime-legacy-20261213/README.md",
-        "evidence/serve-observer-thread-capacity-20261213/README.md"
+        "evidence/serve-observer-thread-capacity-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19025,7 +19040,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev778_delivered_remaining_deliveries",
+      "state": "rev780_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -19167,7 +19182,8 @@
         "evidence/serve-host-trigger-removal-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-quicktime-legacy-20261213/README.md",
-        "evidence/serve-observer-thread-capacity-20261213/README.md"
+        "evidence/serve-observer-thread-capacity-20261213/README.md",
+        "evidence/serve-observer-mov-release-20261213/issued.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -19189,13 +19205,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 778,
+        "revision": 780,
         "state": "STOPPED",
-        "primary_manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
-        "fallback_manifest_sha256": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
-        "binary_sha256": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+        "primary_manifest_sha256": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+        "fallback_manifest_sha256": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+        "binary_sha256": "2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-tools-stream-release-20261213/issued.json"
+        "evidence": "evidence/serve-observer-mov-release-20261213/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21877,6 +21893,15 @@
         "binary_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+      },
+      "release_revision_778": {
+        "revision": 778,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+        "fallback_manifest_sha256": "59d3f139c8736ef7de8998cf394621e3704af234ebad9963d80f98c60089df86",
+        "binary_sha256": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-tools-stream-release-20261213/issued.json"
       }
     },
     {
@@ -22087,27 +22112,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "182d67f91037e2a6240d0c9339580fb423246c5aca4f92c67f6a84a462ca7b01",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "0977ef68c27adf5844e25ef46caa708ea18215773aa66d02656c04edc8c125db",
-        "checked_at": "2026-12-13T09:54:47.084011+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "5b651e0b4b5f8d9e05552cdbef3eb0d75b5713a601b405b2ed963944f8fd4cb3",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "339377f4c5dcf3fda5caa74763744f3b6a31dd25e698bde391684b6ae334c530",
+        "checked_at": "2026-12-13T14:16:31.992671+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 778,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/stream-tool-operator-cbdad1f11fe0/source",
+        "revision": 780,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-tools-stream-release-20261213/paired/primary/bundle",
-          "manifest_sha256": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/paired/primary/bundle",
+          "manifest_sha256": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d"
         },
-        "source_commit": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
-        "handoff_sha256": "6a9aa24099daca29ec107687ab37a21c406593077302fb058d4c57d525481c0d",
+        "source_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
+        "handoff_sha256": "2e704b9382848ed3aca59eb01d519ae34e7acae89ca2fb63c4a61f36ae397dd4",
         "source_files": 761,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 15021920256
+          "observed_free_bytes": 13419794432
         }
       },
       "video_affine_detail_20261117": {
@@ -22516,9 +22541,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 778,
-        "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
-        "plan_sha256": "182d67f91037e2a6240d0c9339580fb423246c5aca4f92c67f6a84a462ca7b01",
+        "revision": 780,
+        "receipt": "evidence/serve-observer-mov-release-20261213/issued.json",
+        "plan_sha256": "5b651e0b4b5f8d9e05552cdbef3eb0d75b5713a601b405b2ed963944f8fd4cb3",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -22526,7 +22551,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 15021920256
+          "observed_free_bytes": 13419794432
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -22856,7 +22881,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev778 已登记。异步工具、发现与历史的两份客户端源码可独立接入。无 ftyp 的 MOV、辅助线程失能下的同代服务、可选资源域双包启动配置已通过 L2；需要这些预构建改动时集中一次综合发行。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳继续按各自条件推进。35B-A3B 暂缓。",
+  "next": "rev780 已完成观测、资源域、旧式 MOV 与工具客户端的合批登记。已合入的 Chat 普通消息空值和客户端事件矩阵可直接复用。带工具、媒体、故障和历史的其余组合继续按实际影响排 L1/L2。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳分别跟踪。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -29854,10 +29879,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 778,
-    "registration": "evidence/serve-tools-stream-release-20261213/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/515",
-    "handoff": "evidence/serve-tools-stream-release-20261213/issued.json",
+    "registered_baseline": 780,
+    "registration": "evidence/serve-observer-mov-release-20261213/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/521",
+    "handoff": "evidence/serve-observer-mov-release-20261213/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29888,10 +29913,13 @@
       "evidence/serve-assistant-client-readers-20261213/change-validation.json",
       "evidence/serve-assistants-terminal-release-20261213/issued.json",
       "evidence/serve-assistants-terminal-release-20261213/registration/managed.json",
-      "evidence/serve-assistant-refusal-history-20261213/README.md"
+      "evidence/serve-assistant-refusal-history-20261213/README.md",
+      "evidence/serve-observer-mov-release-20261213/issued.json",
+      "evidence/serve-observer-mov-release-20261213/registration/installed-resource.json",
+      "evidence/serve-observer-mov-release-20261213/registration/managed.json"
     ],
-    "frozen_source_commit": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
-    "frozen_source_comparison": "evidence/serve-tools-stream-release-20261213/registration/source-reuse.json",
+    "frozen_source_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
+    "frozen_source_comparison": "evidence/serve-observer-mov-release-20261213/registration/source-reuse.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -30531,7 +30559,7 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 778,
+      "registered_revision": 780,
       "tracks": [
         {
           "task": "Private supplier project-record read",
@@ -30606,24 +30634,15 @@
       "deferred_by_user": [
         "Qwen4-35B-A3B adaptation"
       ],
-      "qualified_pending_prebuilt": {
-        "registered_revision": 778,
-        "scope": [
-          "asynchronous tool and discovery items, including Responses and Conversation history readers",
-          "self-contained QuickTime with optional ftyp and Dropbox media type projection",
-          "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
-          "resource-bound configuration of the registered primary and fallback with native memory observation"
-        ],
-        "levels": [
-          1,
-          2
-        ],
-        "evidence": [
-          "evidence/serve-tool-history-20261213/README.md",
-          "evidence/serve-quicktime-legacy-20261213/README.md",
-          "evidence/serve-observer-thread-capacity-20261213/README.md"
-        ],
-        "issue_when": "A deployment needs these prebuilt fixes and a shared release window is available; use one grouped L3 (2–4 hours)."
+      "verified_independent": {
+        "response_audio_shell_events": {
+          "level": 1,
+          "evidence": "evidence/serve-audio-shell-event-matrix-20261213/README.md"
+        },
+        "plain_chat_top_level_defaults": {
+          "level": 1,
+          "evidence": "evidence/serve-chat-null-contract-20261213/README.md"
+        }
       }
     },
     "public_project_provider": {
@@ -30685,8 +30704,13 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
+      "state": "no_stage_release_pending",
+      "next_queue": "bounded_next",
+      "last_issued": "evidence/serve-observer-mov-release-20261213/issued.json"
+    },
+    "last_issued_group": {
       "task": "Deliver observer continuity, resource-domain admission, legacy MOV and strict async/tool-history readers in one grouped stage",
-      "state": "four_capacities_qualified",
+      "state": "issued_stopped",
       "source": "428ac1e789204815f1dc53e9739fbd70ae2e88fd",
       "source_items": [
         "asynchronous tool and discovery items, including Responses and Conversation history readers",
@@ -30696,30 +30720,29 @@
       ],
       "revision_before": 778,
       "capacity": "evidence/serve-observer-mov-release-20261213/device.json",
-      "next": [
-        "sealed service business",
-        "protected review and exact phase CI",
-        "stopped registration",
-        "operator handoff"
-      ]
-    },
-    "last_issued_group": {
-      "task": "Deliver qualified SSE liveness, strict programmatic-tool clients and host trigger withdrawal in one applicable integrated group",
-      "state": "issued_stopped",
-      "level": 3,
-      "depends_on": [
-        "a prebuilt deployment requiring this fix or a scheduled integrated group",
-        "qualified role identities, affected business and protected phase CI before stopped publication"
-      ],
-      "estimate": "2–4 hours after an integrated candidate is frozen.",
-      "scope": "Prebuilt clients with short idle limits or typed program tools, and operators withdrawing a damaged optional host timer.",
-      "source_qualification": "evidence/serve-response-idle-20261213/change-validation.json",
-      "client_qualification": "evidence/serve-program-tool-contract-20261213/change-validation.json",
-      "host_trigger_qualification": "evidence/serve-host-trigger-removal-20261213/change-validation.json",
-      "revision": 778,
-      "source": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
-      "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
-      "sealed_http": "evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz"
+      "revision": 780,
+      "receipt": "evidence/serve-observer-mov-release-20261213/issued.json",
+      "sealed_http": "evidence/serve-observer-mov-release-20261213/registration/managed.http.tar.gz",
+      "installed_resources": "evidence/serve-observer-mov-release-20261213/registration/installed-resource.json",
+      "frozen_items": {
+        "registered_revision": 778,
+        "scope": [
+          "asynchronous tool and discovery items, including Responses and Conversation history readers",
+          "self-contained QuickTime with optional ftyp and Dropbox media type projection",
+          "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
+          "resource-bound configuration of the registered primary and fallback with native memory observation"
+        ],
+        "levels": [
+          1,
+          2
+        ],
+        "evidence": [
+          "evidence/serve-tool-history-20261213/README.md",
+          "evidence/serve-quicktime-legacy-20261213/README.md",
+          "evidence/serve-observer-thread-capacity-20261213/README.md"
+        ],
+        "issue_when": "A deployment needs these prebuilt fixes and a shared release window is available; use one grouped L3 (2–4 hours)."
+      }
     },
     "registered_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
     "registered_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
@@ -30845,6 +30868,42 @@
         "source": "cbdad1f11fe042f1e2901b6b3314ca3cfe9cdcb1",
         "receipt": "evidence/serve-tools-stream-release-20261213/issued.json",
         "sealed_http": "evidence/serve-tools-stream-release-20261213/registration/managed.http.tar.gz"
+      },
+      {
+        "task": "Deliver observer continuity, resource-domain admission, legacy MOV and strict async/tool-history readers in one grouped stage",
+        "state": "issued_stopped",
+        "source": "428ac1e789204815f1dc53e9739fbd70ae2e88fd",
+        "source_items": [
+          "asynchronous tool and discovery items, including Responses and Conversation history readers",
+          "self-contained QuickTime with optional ftyp and Dropbox media type projection",
+          "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
+          "resource-bound configuration of the registered primary and fallback with native memory observation"
+        ],
+        "revision_before": 778,
+        "capacity": "evidence/serve-observer-mov-release-20261213/device.json",
+        "revision": 780,
+        "receipt": "evidence/serve-observer-mov-release-20261213/issued.json",
+        "sealed_http": "evidence/serve-observer-mov-release-20261213/registration/managed.http.tar.gz",
+        "installed_resources": "evidence/serve-observer-mov-release-20261213/registration/installed-resource.json",
+        "frozen_items": {
+          "registered_revision": 778,
+          "scope": [
+            "asynchronous tool and discovery items, including Responses and Conversation history readers",
+            "self-contained QuickTime with optional ftyp and Dropbox media type projection",
+            "observer thread startup refusal, high model log descriptors and monitored recovery on the same generation",
+            "resource-bound configuration of the registered primary and fallback with native memory observation"
+          ],
+          "levels": [
+            1,
+            2
+          ],
+          "evidence": [
+            "evidence/serve-tool-history-20261213/README.md",
+            "evidence/serve-quicktime-legacy-20261213/README.md",
+            "evidence/serve-observer-thread-capacity-20261213/README.md"
+          ],
+          "issue_when": "A deployment needs these prebuilt fixes and a shared release window is available; use one grouped L3 (2–4 hours)."
+        }
       }
     ],
     "handover_writing_quality": {

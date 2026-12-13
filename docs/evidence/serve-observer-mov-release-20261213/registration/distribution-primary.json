@@ -1,0 +1,24 @@
+{
+  "manifest": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+  "profile": "q4t-release-declarations-v3",
+  "schemas": {
+    "schemas/application.json": "6c7c0990c9e9d602215fb085b4e4f5975d30b182dfe30bf091fe0bc73c408138",
+    "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+    "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+    "schemas/config.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+    "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+    "schemas/openapi.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+    "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+    "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+    "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+    "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+    "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+  },
+  "distribution": {
+    "role": "primary",
+    "predecessor": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+    "source_commit": "76f4a1a4905c390fcd144b137612fe0dceb38e61",
+    "members": 203,
+    "plan_sha256": "873a2c4bae749537b6956ef7c2f075c439944c7ff2a7b303070857ffc3ac8b2b"
+  }
+}

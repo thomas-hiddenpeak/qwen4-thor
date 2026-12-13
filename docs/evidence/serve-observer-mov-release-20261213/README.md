@@ -8,4 +8,14 @@ Thor 在同一独占租约内启动两份程序的 primary、light 容量。每�
 
 观测线程降级、真实低内存保护、资源域配置与旧式 MOV 的先导实机记录继续有效。 [观测故障与资源域](../serve-observer-thread-capacity-20261213/README.md) · [旧式 MOV 与原始失败](../serve-quicktime-legacy-20261213/README.md)
 
-本页先记录容量资格。签封后的项目工具、短视频输入、阶段 CI、停止态登记与操作员入口随后在本阶段登记。
+## 已登记 rev780
+
+已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [当前主包和回退包](registration/packages.json) · [公开业务原件](registration/managed.http.tar.gz) · [无模型启动的资源域检查](registration/installed-resource.json)
+
+同一提交的阶段 CI 通过 4,280 项，用时 51.8 分钟。受管业务与 CI 重叠 5.5 分钟。停止态登记用时 54.4 分钟，从第一组容量到登记结束为 115.4 分钟。 [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49119333485)
+
+四版 Python 的同步／异步入口与两版 Node 在阶段 CI 运行期间完成 60 次本机 HTTP 合同回放。两包的截断视频均留下原始 400 代码及字段路径，同租户可读回已存响应，异租户得到 404。默认重试没有产生额外请求。复用签封设备的原始回包，新增 GPU 启动 0 次。[SDK 结果](registration/mov-error-sdks.json) · [回放命令](registration/mov_error_matrix.py)
+
+客户端计数按用例身份核验。原有 18 个方法及共享辅助代码完全相同，新增两项历史合同。[用例身份](registration/client-case-identities.json)
+
+24 小时长稳的操作员入口已经只读核验，实际运行由用户安排。完整宿主重启、NVML 不可用冷启动、整服务物理内存硬上限、私人供应商授权、语音试听与缺少后端的 12 个方法分别保留在有限队列。 [发行](issued.json) · [操作员预检](registration/operator-readback.json)

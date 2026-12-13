@@ -1,0 +1,43 @@
+{
+  "previous_commit": "f35af28587c1da60c86aca85c71f34afcf2cda32",
+  "product_commit": "428ac1e789204815f1dc53e9739fbd70ae2e88fd",
+  "modules": {
+    "tools/serve_responses/test_compact_client.py": {
+      "previous": "fbf2abd43ea7ed2cf77ed45495de6ec224643afeedbf386a2f132ef6a770643c",
+      "current": "fbf2abd43ea7ed2cf77ed45495de6ec224643afeedbf386a2f132ef6a770643c",
+      "original_cases": [
+        "CompactReader.test_compaction_stream_uses_typed_progress_and_items",
+        "CompactReader.test_compatible_reader_covers_the_public_event_catalog",
+        "CompactReader.test_program_and_hosted_shell_items_remain_typed_in_the_combined_stream",
+        "CompactReader.test_progress_requires_item_and_sequence",
+        "CompactReader.test_public_failure_keeps_its_wire_error_code",
+        "CompactReader.test_saved_error_representations_preserve_their_wire_type",
+        "CompactReader.test_saved_namespace_tools_and_function_argument_names",
+        "CompactReader.test_sealed_windows_require_the_memory_and_approval_fields",
+        "CompactReader.test_shell_data_contract_preserves_output_and_rejects_malformed_outcomes",
+        "CompactReader.test_strict_replay_of_both_retained_tool_streams"
+      ],
+      "added_cases": [],
+      "original_module_ast": "dd284e120f54e98c881a5527c2e84310f4275bb9a2651b2079625ab7792572da"
+    },
+    "tools/serve_responses/test_program_client.py": {
+      "previous": "f9e464e3794715919a91d4cb3f661aa1e4dfd5f65e19c8390012fed0e1501409",
+      "current": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b",
+      "original_cases": [
+        "ProgramEvents.test_async_and_deferred_flags_preserve_wire_presence",
+        "ProgramEvents.test_child_call_requires_its_program_id",
+        "ProgramEvents.test_discovered_declarations_use_the_same_types_as_the_original_tools",
+        "ProgramEvents.test_namespace_children_keep_their_own_contracts",
+        "ProgramEvents.test_patch_items_expose_a_typed_program_caller",
+        "ProgramEvents.test_program_and_result_round_trip",
+        "ProgramEvents.test_search_discriminator_required_fields_and_execution",
+        "ProgramEvents.test_supported_declarations_preserve_and_validate_caller_modes"
+      ],
+      "added_cases": [
+        "ProgramEvents.test_history_preserves_response_and_conversation_custom_item_shapes",
+        "ProgramEvents.test_history_rejects_invalid_flags_and_discovered_children"
+      ],
+      "original_module_ast": "22cb81c056c4a9bb0b6e8080357786acfed81d4b5487d999a5ca30b43e40e0be"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+"""Reconstruct the two sealed requests and verify the stopped publication."""
+import base64
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tarfile
+
+HERE = Path(__file__).resolve().parent
+PHASE = HERE.parent
+ROOT = PHASE.parents[2]
+sys.path[:0] = [str(PHASE), str(PHASE.parent / "serve-tools-stream-release-20261213"), str(ROOT)]
+from capacity_actor import check_http, READER
+from managed_mov import check_http as verify_video
+from tools.evalscope.nvml_process_query import verify_lease_samples
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def managed():
+    result = read(HERE / "managed.json")
+    lease = read(HERE / "managed-lease.json")
+    roles = read(HERE / "packages.json")
+    migrations = read(HERE / "migrations.json")
+    plan = read(HERE / "distribution-plan.json")
+    reuse = read(HERE / "source-reuse.json")
+    frozen = read(PHASE / "distribution-plan.json")
+    assert result["status"] == "PASS" and result["physical_revision"] == 778
+    assert result["model_starts"] == len(roles) == 2 and result["model_requests"] == 6 and result["http_requests"] == 20
+    assert lease["status"] == "COMPLETED" and lease["child_returncode"] == 0
+    assert lease["lease_inherited_by_child"] and lease["nvml_session"]["worker_reaped"]
+    pids = set()
+    with tarfile.open(HERE / "managed.http.tar.gz") as archive:
+        def raw(name):
+            return archive.extractfile(name).read()
+        def item(name):
+            return json.loads(raw(name))
+        samples = [json.loads(line) for line in raw("nvml-queries.jsonl").splitlines()]
+        verify_lease_samples(lease, samples)
+        for run in result["packages"]:
+            role = run["role"]
+            pkg = roles[role]
+            receipt = read(HERE / ("distribution-" + role + ".json"))
+            assert receipt["manifest"] == pkg["manifest_sha256"] == run["package"]
+            assert receipt["distribution"]["members"] == 203 and receipt["distribution"]["role"] == role
+            assert receipt["distribution"]["plan_sha256"] == sha((HERE / "distribution-plan.json").read_bytes())
+            assert receipt["distribution"]["source_commit"] == pkg["manager"] == plan["source_commit"]
+            members = plan["roles"][role]
+            assert set(members["changes"]) == set(frozen["roles"][role]["changes"]) | {"source/tools/serve_recovery/profile_live_reuse.py"}
+            assert len(members["changes"]) == 13 and len(members["files"]) == 203
+            assert migrations[role]["previous"] == pkg["parent"] and migrations[role]["target"] == run["package"]
+            assert migrations[role]["malformed_refused"] and migrations[role]["model_starts"] == 0
+            prefix = role + "/"
+            observed = item(prefix + "observed.json")
+            cleanup = item(prefix + "cleanup.json")
+            assert observed == run["observed"] and observed["business_ready"] and observed["model_generation"] == 1
+            assert observed["engine_sha256"] == run["binary"] == pkg["binary"]
+            assert cleanup["models"] == [[observed["model_pid"], observed["model_start_ticks"]]]
+            assert all(cleanup[k] for k in ("normal_stop", "ports_free", "owned_processes_gone"))
+            assert run["cleanup_sha256"] == sha(raw(prefix + "cleanup.json"))
+            pids.add(observed["model_pid"])
+            metrics = item(prefix + "client/result.json")
+            sdk = item(prefix + "client/sdk.json")
+            wire = json.loads(gzip.decompress(raw(prefix + "client/http.json.gz")))
+            check_http(wire, sdk)
+            assert sdk["transport"] == "http" and sdk["reader_sha256"] == pkg["client_files"][READER]
+            assert sdk["official_python"] == ("2.8.1" if role == "primary" else "2.33.0")
+            assert run["metrics"] == metrics and metrics["official_python"] == sdk["official_python"]
+            assert run["client_sha256"] == sha(raw(prefix + "client/result.json"))
+            assert metrics["sdk_capture_sha256"] == sha(raw(prefix + "client/sdk.json"))
+            assert metrics["wire_sha256"] == sha(raw(prefix + "client/http.json.gz"))
+            video = item(prefix + "client/video/video.json")
+            verify_video(json.loads(gzip.decompress(raw(prefix + "client/video/http.json.gz"))), video)
+            assert metrics["video_receipt_sha256"] == sha(raw(prefix + "client/video/video.json"))
+            assert metrics["video_answer"] == video["answer"] and metrics["video_sha256"] == video["source_sha256"]
+            assert metrics["model_requests"] == sdk["model_requests"] + video["model_requests"] == 3
+            assert metrics["http_requests"] == sdk["requests"] + len(video["requests"]) == 10
+            assert all(pkg["client_files"][n] == h for n,h in reuse["client_sources"].items())
+        assert len(pids) == 2 and {p for sample in samples for p in sample["pids"]} == pids
+        assert not samples[-1]["pids"] and len(samples) == result["strict_samples"]
+    history = PHASE.parent / "serve-tool-history-20261213"
+    assert reuse["history_matrix"] == sha((history / "matrix.json").read_bytes())
+    assert reuse["async_matrix"] == sha((PHASE / "qualified-async.json").read_bytes())
+    inputs = read(history / "change-validation.json")["inputs"]
+    assert all(inputs[k] == v for k, v in reuse["client_sources"].items())
+    observer = PHASE.parent / "serve-observer-thread-capacity-20261213"
+    assert reuse["thread_business"] == sha((observer / "business.json").read_bytes())
+    assert reuse["source_preparation"] == sha((observer / "registered-resource.json").read_bytes())
+    assert len(reuse["service_sources"]) == 7 and reuse["signed_resource_aware"]
+    for pkg in roles.values():
+        assert all(pkg["service_sources"][n] == pin for n, pin in reuse["service_sources"].items())
+    assert len(reuse["python"]) == 4 and len(reuse["node"]) == 2
+    import runpy
+    sdk_checks = runpy.run_path(str(HERE / "mov_error_matrix.py"))
+    sdk_checks["verify"](read(HERE / "mov-error-sdks.json"))
+    print("Verified both sealed project tool flows, bare MOV, actual tokens, stored SSE and tenant isolation.")
+
+
+def registered():
+    record = read(PHASE / "issued.json")
+    pub = record["publication"]
+    prior = read(PHASE.parent / "serve-tools-stream-release-20261213/issued.json")["publication"]
+    roles = read(HERE / "packages.json")
+    assert record["status"] == "PASS" and pub["desired"] == "STOPPED"
+    assert record["previous"] == prior and pub["publication_revision"] == prior["publication_revision"] + 2 == 780
+    assert pub["engine"] == roles["primary"]["binary"] and pub["protected_files"] == 13 and pub["model_starts"] == 0
+    for role,pkg in roles.items():
+        assert pub[role] == pkg["manifest_sha256"] and prior[role] == pkg["parent"]
+    resource = read(HERE / "installed-resource.json")
+    assert resource["issued"]["prepared"] and resource["empty_domain_removed"]
+    assert resource["model_actions"] == 0 and resource["protected_files"] == pub["protected_files"]
+    assert set(resource["issued"]["roles"]) == set(roles)
+    for name, binding in resource["issued"]["roles"].items():
+        assert binding["manifest"] == pub[name] and binding["version"] == 6 and binding["aware"]
+        key = "source/tools/serve_recovery/resource_memory.py"
+        assert binding["worker"] == read(HERE / "distribution-plan.json")["roles"][name]["files"][key]
+
+    lease = read(HERE / "lease.json")
+    samples = [json.loads(line) for line in gzip.decompress((HERE / "registration-samples.jsonl.gz").read_bytes()).splitlines()]
+    verify_lease_samples(lease, samples)
+    assert lease["status"] == "COMPLETED" and lease["child_returncode"] == 0 and lease["nvml_session"]["worker_reaped"]
+    assert len(samples) == record["monitored_registration"]["samples"] and not any(row["pids"] for row in samples)
+    pr, phase, suite = record["manager_review"], record["source_phase"], record["phase_host_suite"]
+    assert pr["state"] == "MERGED" and pr["headRefOid"] == phase["commit"] == roles["primary"]["manager"] and phase["checked"]
+    assert suite["total"] == suite["passed"] > 4239 and suite["failed"] == suite["skipped"] == 0
+    assert len(record["pending_methods"]) == 12 and record["declared_methods"] == 219
+    assert record["day"]["hours_executed"] == 0 and record["day"]["day_owned_by"] == "user"
+    assert record["cold"]["checked"] and not record["cold"]["actually_executed"]
+    import runpy
+    identities = runpy.run_path(str(HERE / "client_cases.py"))
+    assert identities["capture"]() == read(HERE / "client-case-identities.json")
+    readback = read(HERE / "operator-readback.json")
+    assert readback["publication_revision"] == 780 and readback["result"]["source_verified"]
+    assert readback["result"]["model_actions"] == 0 and readback["result"]["package"]["manifest_sha256"] == pub["primary"]
+    print("Verified rev780 stopped registration, independent rollback and checked operator entry.")
+
+
+if __name__ == "__main__":
+    managed()
+    if sys.argv[1:] != ["managed"]:
+        registered()
