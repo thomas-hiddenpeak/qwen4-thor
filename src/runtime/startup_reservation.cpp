@@ -12,6 +12,7 @@
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/cuda_allocation_quota.h"
 #include "q4t/runtime/startup_plan.h"
+#include "q4t/server/server_options.h"
 #include "q4t/trace/sha256.h"
 #include "cuda_quota_backend.h"
 
@@ -183,14 +184,17 @@ StartupReservation::StartupReservation() noexcept = default;
 StartupReservation::~StartupReservation() noexcept { Finalize(); }
 
 Status StartupReservation::Prepare(const model::ModelConfig& cfg,
-                                   const server::ServerOptions& opts) {
+                                   const server::ServerOptions& opts,
+                                   uint64_t cuda_quota_limit_bytes) {
   if (attempted_ || finalized_) {
     return Status::Fail("startup reservation: prepare called twice");
   }
   try {
     StartupPlan plan;
     const Status status = BuildStartupPlan(cfg, opts, &plan);
-    if (status.ok()) return Prepare(plan);
+    if (status.ok())
+      return Prepare(plan, {cuda_quota_limit_bytes,
+                            uint64_t(opts.owned_cuda_mps_limit_mib) << 20});
     attempted_ = true;
     summary_.ownership.result.error = reservation::Error::kInvalidPlan;
     Report("prepare_failed", summary_);
@@ -203,7 +207,8 @@ Status StartupReservation::Prepare(const model::ModelConfig& cfg,
   }
 }
 
-Status StartupReservation::Prepare(const StartupPlan& plan) {
+Status StartupReservation::Prepare(const StartupPlan& plan,
+                                   reservation::AllocationLimits limits) {
   const Guard guard;
   if (attempted_ || finalized_) {
     if (impl_) impl_->owner.Reject(reservation::Error::kWrongPhase);
@@ -223,9 +228,21 @@ Status StartupReservation::Prepare(const StartupPlan& plan) {
     return Status::Fail("startup reservation: metadata construction failed");
   }
   registry.active = &impl_->owner;
-  const auto result = impl_->owner.Prepare();
+  const auto result = impl_->owner.Prepare(limits);
+  const bool over_limit = result.error == reservation::Error::kMpsClientLimit ||
+                          result.error == reservation::Error::kCudaQuotaLimit;
+  if (over_limit) registry.active = nullptr;
   summary_ = impl_->Snapshot();
   Report(result.ok() ? "prepared" : "prepare_failed", summary_);
+  if (over_limit) {
+    return Status::Fail(std::string("startup reservation: ") +
+                        reservation::ErrorName(result.error) +
+                        " plan_bytes=" + std::to_string(plan.device_bytes()) +
+                        " mps_client_limit_bytes=" +
+                        std::to_string(limits.mps_client_bytes) +
+                        " cuda_allocation_limit_bytes=" +
+                        std::to_string(limits.cuda_quota_bytes));
+  }
   return StatusResult(result);
 }
 

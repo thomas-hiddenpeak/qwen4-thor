@@ -385,6 +385,8 @@ set(protocol_inputs
   src/vision/processor.cpp
   cmake/CudaCleanupBoundary.cmake
   include/q4t/runtime/cleanup_policy.h
+  include/q4t/runtime/reservation_owner.h
+  include/q4t/runtime/startup_reservation.h
   src/runtime/startup_reservation.cpp
   src/model/model_owner.cpp
   src/model/model.cu

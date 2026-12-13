@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <span>
 #include <type_traits>
@@ -25,6 +26,8 @@ enum class Error {
   kAlreadyReleased,
   kRelease,
   kHandedStillLive,
+  kMpsClientLimit,
+  kCudaQuotaLimit,
 };
 
 inline const char* ErrorName(Error error) {
@@ -53,9 +56,20 @@ inline const char* ErrorName(Error error) {
       return "release_completion_unknown";
     case Error::kHandedStillLive:
       return "handed_still_live";
+    case Error::kMpsClientLimit:
+      return "mps_client_limit_exceeded";
+    case Error::kCudaQuotaLimit:
+      return "cuda_allocation_limit_exceeded";
   }
   return "unknown";
 }
+
+// All planned allocations coexist before the first is handed to the model.
+// A zero ceiling leaves enforcement to the other applicable limits.
+struct AllocationLimits {
+  uint64_t cuda_quota_bytes = 0;
+  uint64_t mps_client_bytes = 0;
+};
 
 enum class ReleaseReason { kApplication, kRollback, kExitUnhanded };
 
@@ -131,7 +145,7 @@ class Owner {
   bool healthy() const { return error_.ok() && !finalized_; }
   size_t consumed() const { return consumed_; }
 
-  Result Prepare() noexcept {
+  Result Prepare(AllocationLimits limits = {}) noexcept {
     if (started_ || finalized_ || !error_.ok()) {
       return Fail(Error::kWrongPhase);
     }
@@ -144,6 +158,10 @@ class Owner {
       }
       total += bytes;
     }
+    if (limits.mps_client_bytes && total > limits.mps_client_bytes)
+      return Fail(Error::kMpsClientLimit);
+    if (limits.cuda_quota_bytes && total > limits.cuda_quota_bytes)
+      return Fail(Error::kCudaQuotaLimit);
     for (size_t i : physical_order_) {
       void* pointer = nullptr;
       const int rc = backend_.Allocate(i, plan_[i], &pointer);

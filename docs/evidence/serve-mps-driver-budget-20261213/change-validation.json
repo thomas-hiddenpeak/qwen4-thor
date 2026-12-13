@@ -1,0 +1,43 @@
+{
+  "level": 2,
+  "scope": "Private MPS process and host memory boundaries, CUDA driver module storage, deterministic whole-plan admission before backend allocations, real native startup and JSON/SSE.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mps-driver-budget-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-mps-driver-budget-20261213/verify.py",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "192dc6db2e80a6d1312dfb16d6b51dbe416317e3b50b6935996a1b29c959ec87",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-mps-aggregate-20261213/summary.json": "807b9bf9d8577674f5aa58e46bcf278e0131b4254194462c6e7d3a0a62e4121c",
+    "docs/serve-config-v1.schema.json": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+    "docs/serve-input-semantics-v1.json": "8d8c375aa53cd6df08bc443f43af3b3c28960f0eb9d7b28ae301bf1e35010282",
+    "docs/serve-openapi-bundle-v1.json": "eb98500ed6a6b87e19618b6a5de51a97c01d82f31a387c944905547d58e07e5f",
+    "include/q4t/runtime/allocation_quota.h": "f3707f500c3dc5492bcd56e434c52e98b64cdfb83113139d32161ee3ddbb381c",
+    "include/q4t/runtime/reservation_owner.h": "57996990c18a46a6b4071d01e873f887499c8a225e01de4578f4139efae6b4d9",
+    "include/q4t/runtime/startup_plan.h": "51c91bf9f4b4f0ef0c555662e9d9566caa7709e86c80eb31bcdbbb596ed8ae77",
+    "include/q4t/runtime/startup_reservation.h": "a59f663ff3708da6639668dc575ebeefefd5bd4a4e48dc7b8180b48b6e883187",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
+    "src/runtime/startup_plan.cpp": "28b4bb782facbaadb1a6fe0d54b63ddf375608787930183be504d3f7b87dcc76",
+    "src/runtime/startup_reservation.cpp": "d2c8b80f76310b244c79894581d1616f8b3a96a68f09287050ec60a5d632c4ad",
+    "src/server/chat_server.cpp": "12f39c58f4417dfe2b21032bb1c9b3543f638a96b68d76456ce3e5c950b342b6",
+    "tests/runtime_allocation_quota_test.cpp": "7be2a2d141f400851c7c3f2bf43342f758b1f088e0f2e1116133cb40e2f6e58d",
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/serve_audit/check_inventory.py": "7e75276c18e48303f8be5435c2c675b3962dae216d4830622b9d50689919736c",
+    "tools/serve_audit/inventory.json": "c286c2c89e01918d525821adc264d9df0bfdd4a2cb32cf8988ecb6f6bbf728f0",
+    "tools/serve_audit/refresh_release_handoff.py": "ad0e9e67150c7a8cf0ec4b2a74218eb3e0187fc34ecfa7d2699da0524bc890e4",
+    "tools/serve_protocol/build_contract.py": "fe12ac8f6f17d182400c4ac6b0425adcfaea2248a0f2526514fc7c873add061f",
+    "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_service/capacity.py": "35b4496b07dcaac0a0f66eec4f91479141ff8ab5c6b1a28331ec6d3716101550",
+    "tools/serve_service/owned_mps.py": "6351aac4a3793ff78e7c5094f2f4a9176c10d7c78fa0a5b32e8d09d18de63065",
+    "tools/serve_service/package.py": "61d7d3dcb68f172c84f78779259a02993b0f9c4933e28550adda8cb1c0521aff",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mps-driver-budget-20261213/lease.json": "031b8033515bcb12c29f960ebd3fc1a9c8566a331e72bb28c1aa227ce8ced756",
+    "docs/evidence/serve-mps-driver-budget-20261213/runs.tar.gz": "e66ea02ceab4513113047ffd5f8534a2c064ebce60971875be34841817846e95",
+    "docs/evidence/serve-mps-driver-budget-20261213/summary.json": "0c64ab7fd0d019dd2cd7cd637ea9d7d076183409157427ef7ae47ec622c77dbd",
+    "docs/evidence/serve-mps-driver-budget-20261213/verify.py": "bad895101c8e6e2199ea27eddddb2f1f81dc23b197a6016beab0ebdca2de7916"
+  }
+}

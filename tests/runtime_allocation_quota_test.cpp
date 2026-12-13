@@ -557,6 +557,27 @@ void StartupOwner() {
       return fixture.api.Free(p, quota::Release::kDevice).ok() ? 0 : 1;
     }
   } backend{fixture};
+  struct Refusal {
+    reserve::AllocationLimits limits;
+    reserve::Error error;
+  };
+  for (auto [limits, error] :
+       {Refusal{{0, 23}, reserve::Error::kMpsClientLimit},
+        Refusal{{23, 0}, reserve::Error::kCudaQuotaLimit},
+        Refusal{{24, 23}, reserve::Error::kMpsClientLimit},
+        Refusal{{23, 24}, reserve::Error::kCudaQuotaLimit}}) {
+    const std::array<size_t, 3> plan{8, 8, 8};
+    reserve::Owner owner(plan, backend);
+    Check(owner.Prepare(limits).error == error, "wrong plan limit");
+    Check(owner.Prepare(limits).error == reserve::Error::kWrongPhase,
+          "refused owner reused");
+    auto summary = owner.Finalize();
+    Check(summary.result.error == error && !summary.prepared &&
+              summary.allocated == 0 && summary.freed == 0,
+          "refused plan ownership");
+    Check(fixture.backend.allocations == 0 && fixture.backend.frees == 0,
+          "impossible plan touched the backend");
+  }
   {
     const std::array<size_t, 3> plan{8, 8, 8};
     reserve::Owner<StartupBackend> owner(plan, backend);
@@ -569,7 +590,7 @@ void StartupOwner() {
   {
     const std::array<size_t, 3> plan{8, 8, 4};
     reserve::Owner<StartupBackend> owner(plan, backend);
-    Check(owner.Prepare().ok(), "exact plan accepted");
+    Check(owner.Prepare({20, 20}).ok(), "exact plan accepted");
     std::array<void*, 3> pointers{};
     for (size_t i = 0; i < pointers.size(); ++i)
       Check(owner.Take(i == 2 ? 4 : 8, &pointers[i]).ok(), "handoff");

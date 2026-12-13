@@ -1,0 +1,30 @@
+{
+  "registered_revision": 774,
+  "model_starts": 0,
+  "chat_requests": 0,
+  "allocation_count": 2,
+  "bytes_each": 16777216,
+  "private_mps_limit_mib": 512,
+  "distinct_storage_shared_device_inode": true,
+  "dma_buf_supported": false,
+  "default_context_headroom_deductions_bytes": {
+    "untraced": [
+      156572624,
+      156572624
+    ],
+    "traced": [
+      166172624,
+      166172624
+    ]
+  },
+  "aggregate_physical_hard_limit": false,
+  "receipts": {
+    "driver/backing.cpp": "20811605bac48ed4dc93d9c4bd7e746e136a52bb41b00807f49ae1836c871ccc",
+    "driver/run.py": "9771966b7687927ac761770a4cf32cda98c4a76cb432afd1f19c53d590b947c4",
+    "lease-01/events.jsonl": "46b63b6b95ad9be264d65470d6cd23bef9d608058b7076b39412df6753cfe4c5",
+    "lease-01/exit.json": "1a87d3d486e734bf75a67ca58063261537b90d6a4777efb97cf6b6a9ad04d72e",
+    "lease-01/nvml-queries.jsonl": "14fa933beea5eabe5eb0fcd484d075399433c12550ee3fd0144f3e26d37b5b3c",
+    "probe-01/probe.txt": "c856795d3773972fc2c2a0738dfd1da51e8b1d45d3b42586898eab1c3aa65c1e",
+    "probe-01/result.json": "3787ddc0ec2d3dfe4c85826264f94dd9662bb55934bbd0458d04e7f5fbad11f4"
+  }
+}
