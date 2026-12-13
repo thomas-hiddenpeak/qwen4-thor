@@ -1,0 +1,90 @@
+{
+  "previous": 776,
+  "lease_sha256": "937904d15c59b1e3c5576d81f96f17f9c30bd09fbbeb3d909b4dcf980a83c0a8",
+  "pid_samples": 300,
+  "programs": {
+    "primary": {
+      "primary": {
+        "id": "resp_5be6ef8f1dcd7eade3ce1bb265323798",
+        "parent": "call_prog_535010eff56e0169e3d921cfb0fd4996",
+        "child": "call_p_d43d7c438b39343ab2f395af361fcdf0dbeff4d01dea7b1d87a6ffa6",
+        "answer": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "model_requests": 2,
+        "requests": 4,
+        "events": 51,
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "capacity": "primary",
+        "official_python": "2.8.1",
+        "reader_sha256": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+        "transport": "https"
+      },
+      "light": {
+        "id": "resp_4f87dd6fd43ae324632c9d920caa09ff",
+        "parent": "call_prog_96fa0ffcaac1eae413eec5f748bfc789",
+        "child": "call_p_17e5fbcb8d6c6040f9689292a0f61449bd47a6f8749bfede421797cb",
+        "answer": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "model_requests": 2,
+        "requests": 4,
+        "events": 51,
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "capacity": "light",
+        "official_python": "2.8.1",
+        "reader_sha256": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+        "transport": "https"
+      }
+    },
+    "fallback": {
+      "primary": {
+        "id": "resp_3bc8523c3df1eaa7658967c0bffb351c",
+        "parent": "call_prog_f99a98e25d0c5583740b2bc46dd6d2fd",
+        "child": "call_p_283d7d4a31841356a57c986631ac84bbff7b70303da65fee3483aaef",
+        "answer": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "model_requests": 2,
+        "requests": 4,
+        "events": 51,
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "capacity": "primary",
+        "official_python": "2.33.0",
+        "reader_sha256": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+        "transport": "https"
+      },
+      "light": {
+        "id": "resp_3e9e4a94d0132de8b280376835e6f8d2",
+        "parent": "call_prog_c545e743edcba1bf2b2c505cbd68f3f6",
+        "child": "call_p_faeaddfc789aa6c1ed5282cf470a2fcf1fdbbfb378c4f3b96b79d026",
+        "answer": "MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "model_requests": 2,
+        "requests": 4,
+        "events": 51,
+        "final_event": "response.completed",
+        "reason": "completed",
+        "stored_matches": true,
+        "foreign_status": 404,
+        "capacity": "light",
+        "official_python": "2.33.0",
+        "reader_sha256": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+        "transport": "https"
+      }
+    }
+  },
+  "starts": 4,
+  "model_requests": 8,
+  "public_requests": 20
+}
