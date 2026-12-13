@@ -1,0 +1,44 @@
+{
+  "shipping_manager": "759998d4051dc91039d94c59dc40bf426503fcf7",
+  "sealed_candidate": {
+    "primary": {
+      "manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+      "binary": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+      "native_build_sha256": "864d033c84c63cb1ab610d3cc19810f19cb6d7e48498e4d6c6285283cce6f65b",
+      "engine_manifest_sha256": "e6e0bb15bf3132269723f0fe1de3b233dc6e2d6aebae691da6ac16daf178e65d",
+      "protocol": "8eda313b7b38e5857a18df1460406b69d28985c34d0b05d06c144d8baa07e75a"
+    },
+    "fallback": {
+      "manifest_sha256": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+      "binary": "0b0d45c9ab7dae4842302a2f879adeeb894e514596c11690edd9e8caa1b4931d",
+      "native_build_sha256": "ec080a86b1dafb3880293ac69fed58a96f5d763c00a954b5135446e6b4a7160b",
+      "engine_manifest_sha256": "959ad59db53c40099abac70104c992a852a92c4613bd4c40fd736f03c922fd3e",
+      "protocol": "a97c89ae3ad96c56204458e05bffcd36b360d1908ef3c62c3ace55eda3b14962"
+    }
+  },
+  "restored": {
+    "status": "PASS_EXACT_PUBLIC_RECONSTRUCTION",
+    "records": {
+      "primary": {
+        "sha256": "6735ce7b5da19365557f6e763010ca6ff742315387ef2f5ce1ad7e8a9a6d4927",
+        "bytes": 5643954
+      },
+      "light": {
+        "sha256": "55f0a9b2ca23d08d7a55eec38615edd6ed298fe9b60fb371f2d9b30bbf53110c",
+        "bytes": 8351587
+      }
+    }
+  },
+  "targeted_tests": 21,
+  "model_starts": 0,
+  "failure": {
+    "head": "759998d4051dc91039d94c59dc40bf426503fcf7",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49068312925",
+    "conclusion": "failure",
+    "step": "Check reference ICL and Realtime recovery contracts",
+    "suite_tests": 463,
+    "errors": 2,
+    "local_reproduced": 2,
+    "failed_step_log_sha256": "c16461e0752358c34028832e0afdaf9da51818fda198f9f65d2dde59735a8eb1"
+  }
+}

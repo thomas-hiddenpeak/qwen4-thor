@@ -1,0 +1,16 @@
+{
+  "level": 1,
+  "scope": "Reconstruct the two archived MCP profile records with their original observation fields and exercise rejection of a changed quota, role or projection.",
+  "verify": "docs/evidence/serve-integrated-recovery-release-20261213/phase-repair/verify.py",
+  "inputs": {
+    "tools/serve_recovery/test_profile_mcp.py": "b61db5ea4b697202ac9d4506db2a45acef3848eacc5ddee89061eb5b4ae08e34",
+    "docs/evidence/serve-realtime-mcp-binding-delivery-20261120/reconstruct.py": "6c12d3142ae84526d0a333fcb64cfce3225029caa0c7dc0ccf15e99fc4c32f8e",
+    "docs/evidence/serve-realtime-mcp-binding-delivery-20261120/acceptance.json": "3ac074a645d3e74702acfd8623b9af81d06d7f099abfd431dbf6c0f6068ad278",
+    "tools/serve_recovery/profile_mcp_reuse.py": "c1da2ae33277ca9e250bdaabf29c5d4ed4490981a4d3aa297845088207490f3d",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-integrated-recovery-release-20261213/phase-repair/verify.py": "fe118c7aa50f4f5c760322b067f214851f52fc1adfc6b371596bc10dc1e3d190",
+    "docs/evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json": "fc3530aa5a8bc02e32246d26964d367639cc3765ffd05370036bcdda7a52ee1d"
+  }
+}
