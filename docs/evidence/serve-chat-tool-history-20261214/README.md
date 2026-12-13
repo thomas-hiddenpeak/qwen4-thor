@@ -12,4 +12,4 @@
 
 本次为 L1。原始模型回包来自既有验收，本次新增模型启动 0 次。两个历史容量角色共用同一套已核验的主包原生规划程序。旧式调用也有真正的历史回包；错误参数反馈属于派生对照。已部署的 rev780 和源码客户端分别登记。真实模型纠错与工具回填的既有业务另外留存。 [本次依赖与提示摘要](replay.json) · [原生程序身份](../serve-chat-null-contract-20261213/source.json) · [历史纠错业务](../serve-chat-history-arguments-20261125/business.json)
 
-从仓库根目录运行 `python3 -IB docs/evidence/serve-chat-tool-history-20261214/verify.py` 可核对原件、当前 Python 读取器及项目资料。指定 `--sdk-plan`、`--native-dir` 和 `--official` 可分别重放两版 Node SDK、原生程序以及冻结的官方 schema。 [复核程序](verify.py) · [Node 读取器回放](reader.mjs)
+在本次源码提交 `363904dfc` 的仓库根目录运行 `python3 -IB docs/evidence/serve-chat-tool-history-20261214/verify.py` 可核对原件、当前 Python 读取器及项目资料。指定 `--sdk-plan`、`--native-dir` 和 `--official` 可分别重放两版 Node SDK、原生程序以及冻结的官方 schema。 [复核程序](verify.py) · [Node 读取器回放](reader.mjs)

@@ -82,7 +82,7 @@ Python 3.11或更新版本。面向本项目的单choice、greedy、解析messag
 `{preserveToolArguments: true}`，随后调用 `appendToolErrors`。两种语言都要求已完整结束的工具回合和逐项对应的结果。业务执行仍须经 `prepare_tool_calls` 或 `prepareToolCalls` 校验整批。磁盘恢复读取器会核对已完成的分段文本和旧式空结果，只有启动回执的调用仍需人工核实。[客户端和原始业务回放](evidence/serve-chat-tool-history-20261214/README.md)
 
 工具定义仍由应用提供。默认输出JSON解析拒绝重复键、NaN/Infinity、数组型
-arguments及无效UTF-8；JSON大整数使用Python整数，arguments原文不重写。
+arguments及无效UTF-8；工具参数保留精确数值，arguments 原文可读。执行计划和启动回执也保留十进制精度，恢复时按 JSON 类型核对参数。[数值与恢复验收](evidence/serve-chat-journal-numbers-20261214/README.md)
 工具参数的业务校验由注册的纯validator负责：成功返回None，失败抛
 异常，布尔返回值不当作通过。不把服务器的类型转换当作
 完整schema保证。客户端不执行模型生成的shell、模块名或网络地址。

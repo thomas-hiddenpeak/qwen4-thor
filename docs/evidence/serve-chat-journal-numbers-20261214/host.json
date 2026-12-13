@@ -1,0 +1,8 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "kernel": "6.8.12-1021-tegra",
+  "python": "3.12.3",
+  "fs_type": "ext2/ext3",
+  "new_model_starts": 0
+}

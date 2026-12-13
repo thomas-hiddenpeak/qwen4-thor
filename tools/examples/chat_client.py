@@ -100,8 +100,9 @@ def _exact_number(token):
     return exact
 
 
-def dump_json(value):
+def dump_json(value, *, max_bytes=16 * 1024 * 1024):
     """Bounded JSON encoder retaining Decimal and arbitrary integer data."""
+    require(type(max_bytes) is int and max_bytes > 0, "invalid JSON byte limit")
     nodes = 0
     def encode(item, depth=0):
         nonlocal nodes
@@ -131,8 +132,8 @@ def dump_json(value):
                               for k, v in item.items()) + "}"
     try:
         encoded = encode(value)
-        require(len(encoded.encode("utf-8")) <= 16 * 1024 * 1024,
-                "JSON exceeds 16 MiB")
+        limit = "16 MiB" if max_bytes == 16 * 1024 * 1024 else f"{max_bytes} bytes"
+        require(len(encoded.encode("utf-8")) <= max_bytes, f"JSON exceeds {limit}")
         return encoded
     except (ValueError, RecursionError, OverflowError) as error:
         raise ProtocolError("invalid JSON: " + str(error)) from error

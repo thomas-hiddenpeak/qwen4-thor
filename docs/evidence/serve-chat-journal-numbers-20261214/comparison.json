@@ -1,0 +1,24 @@
+{
+  "baseline_sha": "9d530335f612a38ef0d0ddda853d68a5dd72c2aa",
+  "baseline_plan_error": "exact plan could not be saved Object of type Decimal is not JSON serializable",
+  "previous_replay": {
+    "identical_outcomes": [
+      "python_histories",
+      "historical_answers",
+      "journal",
+      "sdk_histories",
+      "official_schema_sha256",
+      "native"
+    ],
+    "changed_sources": {
+      "tools/examples/chat_client.py": {
+        "old": "476a1146f0b4894ae362527c535f0d4f7be2ee60ce71202204e34ddefc9eb7db",
+        "new": "58ddcdf22089526dd9b08ed7114791c82af449dadbe0527e77dfd1300c5f6654"
+      },
+      "tools/examples/tool_recovery.py": {
+        "old": "e6a784a6e9a8a56919867f10e1f276b1b49bac55fbf9beb1931f25067d408ff3",
+        "new": "74ce0ed3196bb48b28fc3969672c3422bff452ba2e5f7d9de3b46fc681333494"
+      }
+    }
+  }
+}

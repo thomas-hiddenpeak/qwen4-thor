@@ -1,6 +1,7 @@
 """Offline crash-boundary contracts. No requests or tool dispatch."""
 from copy import deepcopy
 from dataclasses import asdict
+from decimal import Decimal
 import io
 import json
 import os
@@ -137,6 +138,50 @@ class RecoveryContracts(unittest.TestCase):
         (self.directory / "round-00-request.json").write_text(json.dumps(self.request))
         path.write_bytes(wire.split(b"data: [DONE]")[0])
         self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_exact_numeric_plan_and_started_receipt_survive_reopen(self):
+        value = "0.100000000000000000000000000001"
+        args = '{"nested":[1,' + value + ',1e400],"verified":true}'
+        call = dict(CALL, function=dict(name="lookup", arguments=args))
+        _, plan = self.planned(dict(MESSAGE, tool_calls=[call]))
+        numbers = plan[0]["arguments"]["nested"]
+        self.assertEqual(numbers, [1, Decimal(value), Decimal("1e400")])
+        self.assertEqual(self.inspect()["pending_tool_calls"], plan)
+        stored = (self.directory / "round-00-plan.json").read_text()
+        self.assertIn(value, stored)
+        self.assertNotIn('"' + value + '"', stored)
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.save("round-00-tool-000-result.json", dict(tool_call_id=CALL["id"], content="done"))
+        self.assertEqual(self.inspect()["state"], "READY_TO_REQUEST")
+
+    def test_numeric_and_boolean_corruption_is_detected_at_both_receipts(self):
+        call = dict(CALL, function=dict(name="lookup", arguments='{"rate":0.1,"flags":[true,1]}'))
+        _, plan = self.planned(dict(MESSAGE, tool_calls=[call]))
+        self.save("round-00-tool-000-started.json", plan[0])
+        for name in ("round-00-plan.json", "round-00-tool-000-started.json"):
+            path = self.directory / name
+            original = path.read_bytes()
+            good = path.read_text().replace("0.1", "1e-1")
+            path.write_text(good)
+            self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+            for bad in (good.replace("1e-1", str(Decimal.from_float(0.1))), good.replace("true", "1"),
+                        good.replace("1e-1", "0.1000000000000000000001")):
+                path.write_text(bad)
+                self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+            path.write_bytes(original)
+
+    def test_exact_receipts_use_the_journal_byte_budget(self):
+        value = {"rate": Decimal("0.123456789012345678901"), "text": "a" * (16 * 1024 * 1024)}
+        path = self.directory / "large.json"
+        with self.assertRaisesRegex(client.ProtocolError, "16 MiB"):
+            client.dump_json(value)
+        recovery.save_receipt(path, value)
+        self.assertEqual(client.load_json(path.read_bytes(), exact_numbers=True), value)
+        rejected = self.directory / "too-large.json"
+        with patch.object(recovery, "MAX_FILE_BYTES", 128), self.assertRaises(client.ProtocolError):
+            recovery.save_receipt(rejected, value)
+        self.assertFalse(rejected.exists())
 
     def test_no_request_or_submission_is_not_an_unknown_execution(self):
         self.assertEqual(self.inspect()["state"], "READY_TO_REQUEST")
