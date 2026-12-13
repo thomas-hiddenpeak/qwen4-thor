@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A12、Q01 和 Q02 已按 L1 验证 Responses 文字和拒答在流式展示、历史补查及终态之间的一致性。采用源读取器时传入原始流式选项，随包限定仍沿用现有综合发行条件。[两份原件与六版 SDK](evidence/serve-response-text-replay-20261214/README.md)
+
 A07、A11、A12、Q01 和 Q02 已完成 Responses 工具选择的客户端 L1。可识别事件和终态一致但与原请求冲突的调用。重读时保留原始工具声明和选择条件，应用继续负责授权与去重。[限定名、动态发现与程序子调用](evidence/serve-response-tool-policy-20261214/README.md)
 
 A07、A08、A11、A12、Q01 和 Q02 的函数结果关联已做 L2 实机及持久化验证，SDK 与错误字段位置按 L1 验证。原 ID 明确时沿用原关联。新源码允许在同一历史中补全唯一关联，rev780 仍要求原 ID。需要预构建支持时并入下一次综合发行。[原始回包与迁移](evidence/serve-response-result-binding-20261214/README.md)

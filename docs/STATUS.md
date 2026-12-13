@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Responses 源码客户端在传入含 `stream: true` 的原请求时，已能拒绝流中显示文字与完成消息冲突的回答。六版 SDK 均保留 6 组合法结果、拒绝 24 组反例。两份实机原件共 72 个中断位置均可恢复。rev780 可配合新版源码客户端。[工具回填后的标题、语音文字与断点](evidence/serve-response-text-replay-20261214/README.md)
+
 Responses 的 Python 和 Node 源码读取器现按原请求核对直接工具选择、静态声明与程序归属。三条路径和六版 SDK 都保留 21 个合法样本、拒绝 29 个反例。动态工具仍需应用确认有效目录和权限。rev780 可配合新版源码客户端。[原请求与回包的对照](evidence/serve-response-tool-policy-20261214/README.md)
 
 Responses 源码现可为缺省或空值的函数结果 ID 匹配唯一待回填调用。歧义、重复及跨客户访问均被拒绝，调用时的输出约束继续生效。原生 L2 一次启动完成 19 个 TLS 请求，JSON 和 SSE 均准确引用项目文档。随后只修正报错下标，在创建和计数入口做了定向验证。rev780 两包继续显式回传原 ID。主名只读任务已登记三条直达新源码的升级路径。[实机、六版 SDK 和恢复](evidence/serve-response-result-binding-20261214/README.md)

@@ -298,6 +298,129 @@ def _audio(resource, identifier, speech, *, stored):
     return resource
 
 
+_TEXT_EVENTS = {'response.' + kind + '.' + action: (action, kind)
+                for kind in ('output_text', 'refusal') for action in ('delta', 'done')}
+
+
+class _Messages:
+    """Compare each visible message's received interval with its terminal parts."""
+
+    def __init__(self, suffix):
+        self.suffix = suffix
+        self.rows = {}
+        self.size = 0
+
+    def _value(self, value, rid):
+        if not isinstance(value, str):
+            raise ResponseStreamProtocolError('Invalid message text', rid)
+        try:
+            self.size += 64 + len(value.encode())
+        except UnicodeError:
+            raise ResponseStreamProtocolError('Invalid message encoding', rid) from None
+        if self.size > 32 * 1024 * 1024:
+            raise ResponseStreamProtocolError('Message stream capacity exceeded', rid)
+        return value
+
+    def _content(self, item, rid):
+        parts = _field(item, 'content')
+        if _field(item, 'role') != 'assistant' or not isinstance(parts, list):
+            raise ResponseStreamProtocolError('Invalid message snapshot', rid)
+        values = []
+        for part in parts:
+            family = _field(part, 'type')
+            if family not in ('output_text', 'refusal'):
+                raise ResponseStreamProtocolError('Unexpected message part', rid)
+            key = 'text' if family == 'output_text' else 'refusal'
+            values.append((family, self._value(_field(part, key), rid)))
+        return tuple(values)
+
+    def accept(self, kind, event, rid):
+        item, part = _field(event, 'item'), _field(event, 'part')
+        if kind in ('response.output_item.added', 'response.output_item.done'):
+            if _field(item, 'type') != 'message':
+                return False
+            identifier = _field(item, 'id')
+            key = ('open' if kind.endswith('.added') else 'close',)
+            value = self._content(item, rid)
+        else:
+            if kind in _TEXT_EVENTS:
+                action, family = _TEXT_EVENTS[kind]
+                source = event
+            elif (kind in ('response.content_part.added', 'response.content_part.done')
+                  and _field(part, 'type') in ('output_text', 'refusal')):
+                action = 'start' if kind.endswith('.added') else 'end'
+                family, source = _field(part, 'type'), part
+            else:
+                return False
+            identifier = _field(event, 'item_id')
+            position = _field(event, 'content_index')
+            if not _valid_sequence(position):
+                raise ResponseStreamProtocolError('Invalid content position', rid)
+            key = (action, position, family)
+            field = 'delta' if action == 'delta' else 'text' if family == 'output_text' else 'refusal'
+            value = self._value(_field(source, field), rid)
+        index = _field(event, 'output_index')
+        if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
+            raise ResponseStreamProtocolError('Invalid message position or ID', rid)
+        self._value(identifier, rid)  # Also bound snapshots with empty content.
+        owner, events = self.rows.setdefault(index, (identifier, []))
+        if owner != identifier:
+            raise ResponseStreamProtocolError('Message ID changed in stream', rid)
+        if key[0] == 'delta':
+            if not events or events[-1][0] != key:
+                events.append((key, []))
+            events[-1][1].append(value)
+        else:
+            events.append((key, value))
+        return True
+
+    def verify(self, resource, rid, *, stored):
+        if _field(resource, 'status') != 'completed':
+            return
+        output = _field(resource, 'output')
+        if not isinstance(output, list):
+            raise ResponseStreamProtocolError('Missing message output', rid)
+        seen, matched = set(), set()
+        for index, item in enumerate(output):
+            if _field(item, 'type') != 'message':
+                continue
+            identifier = _field(item, 'id')
+            if not _short_text(identifier, 1024) or identifier in seen:
+                raise ResponseStreamProtocolError('Invalid or repeated message ID', rid)
+            seen.add(identifier)
+            if index not in self.rows and (self.suffix or stored):
+                continue
+            if index not in self.rows or self.rows[index][0] != identifier:
+                raise ResponseStreamProtocolError('Missing or different message', rid)
+            matched.add(index)
+            events = self.rows[index][1]
+            parts = self._content(item, rid)
+            expected = [(('open',), ())]
+            for n, (family, value) in enumerate(parts):
+                expected.append((('start', n, family), ''))
+                if value:
+                    expected.append((('delta', n, family), value))
+                expected.extend(((('done', n, family), value), (('end', n, family), value)))
+            expected.append((('close',), parts))
+            offset = next((i for i, (key, _) in enumerate(expected) if key == events[0][0]), -1)
+            end = offset + len(events)
+            if (offset < 0 or (offset and not self.suffix) or end > len(expected)
+                    or (not stored and end != len(expected))):
+                raise ResponseStreamProtocolError('Missing or extra message event', rid)
+            for i, (key, value) in enumerate(events):
+                wanted, text = expected[offset + i]
+                if key != wanted:
+                    raise ResponseStreamProtocolError('Unexpected message event or position', rid)
+                if key[0] == 'delta':
+                    if _matches_segment(''.join(value), text, begins=i != 0, ends=i + 1 < len(events)):
+                        continue
+                elif value == text:
+                    continue
+                raise ResponseStreamProtocolError('Stream differs from message text', rid)
+        if matched != self.rows.keys():
+            raise ResponseStreamProtocolError('Message missing from terminal', rid)
+
+
 _CALL_TYPES = ('function_call', 'custom_tool_call')
 _ARG_EVENTS = {
     'response.' + tag + '.' + action: (kind, action)
@@ -519,7 +642,8 @@ class _Calls:
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
 
 
-def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None):
+def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
+                     messages=None):
     if (not isinstance(response_id, str) or not response_id or
             _field(resource, 'object') != 'response' or _field(resource, 'id') != response_id):
         raise ResponseStreamProtocolError('Stored response differs from the streamed resource', response_id)
@@ -527,6 +651,8 @@ def _stored_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
         raise ResponseStreamProtocolError('Stored response has no terminal status', response_id)
     _review(resource, policy, response_id, saw_output)
+    if messages is not None:
+        messages.verify(resource, response_id, stored=True)
     if calls is not None:
         calls.verify(resource, response_id, stored=True)
     return _audio(resource, response_id, speech, stored=True)
@@ -603,6 +729,7 @@ class _Terminal:
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
+        self.messages = _Messages(suffix) if request.get('stream') is True else None
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         permits = _call_policy(request)
         self.calls = _Calls(permits, suffix) if permits else None
@@ -620,12 +747,14 @@ class _Terminal:
         if not isinstance(kind, str) or not kind:
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
         pending = self.calls is not None and self.calls.accept(kind, event, self.response_id)
+        if self.messages is not None:
+            pending |= self.messages.accept(kind, event, self.response_id)
         if self.speech is not None:
             pending |= kind.startswith('response.audio.') or kind in (
                 'response.output_text.done', 'response.refusal.done')
             self.speech.accept(kind, event, self.response_id)
         if pending and self.cursor is not None and self.cursor is self.checkpoint:
-            # Hold the public position before any unverified speech or tool data.
+            # Hold the public position before any unverified output.
             self.cursor = ResponseStreamCursor(self.cursor.response_id,
                 self.cursor.sequence_number, saw_output=self.cursor.saw_output)
         if (kind.endswith('.delta') or kind.startswith('response.output_item.')
@@ -665,6 +794,8 @@ class _Terminal:
                 'Stream ended before a terminal response', self.response_id)
         # A rejected receipt must leave the terminal eligible for replay.
         _review(self.response, self.policy, self.response_id, self.saw_output)
+        if self.messages is not None:
+            self.messages.verify(self.response, self.response_id, stored=False)
         if self.calls is not None:
             self.calls.verify(self.response, self.response_id, stored=False)
         _audio(self.response, self.response_id, self.speech, stored=False)
@@ -678,14 +809,15 @@ class _Terminal:
 
 
 def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None, request=None):
-    """Pass the original request to require its review on the terminal or single lookup."""
+    """Pass the original request with stream=True to also check visible message text."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request)
     for event in events:
         terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls)
+                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls,
+                                terminal.messages)
     return resource
 
 
@@ -697,7 +829,8 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls)
+                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls,
+                                terminal.messages)
     return resource
 
 

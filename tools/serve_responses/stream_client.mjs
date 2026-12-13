@@ -244,6 +244,121 @@ function verifyAudio(resource, id, speech, stored) {
   return resource;
 }
 
+const textEvents = new Map(['output_text', 'refusal'].flatMap(family =>
+  ['delta', 'done'].map(action => ['response.' + family + '.' + action, [action, family]])));
+
+// Compare each visible message's received interval with its terminal parts.
+class Messages {
+  constructor(suffix) {
+    this.suffix = suffix;
+    this.rows = new Map();
+    this.size = 0;
+  }
+
+  value(value, id) {
+    if (typeof value !== 'string' || /[\uD800-\uDFFF]/u.test(value)) {
+      throw new ResponseStreamProtocolError('Invalid message text', id);
+    }
+    this.size += 64 + Buffer.byteLength(value);
+    if (this.size > 32 * 1024 * 1024) {
+      throw new ResponseStreamProtocolError('Message stream capacity exceeded', id);
+    }
+    return value;
+  }
+
+  content(item, id) {
+    if (item.role !== 'assistant' || !Array.isArray(item.content)) {
+      throw new ResponseStreamProtocolError('Invalid message snapshot', id);
+    }
+    return item.content.map(part => {
+      if (!['output_text', 'refusal'].includes(part?.type)) {
+        throw new ResponseStreamProtocolError('Unexpected message part', id);
+      }
+      return [part.type, this.value(part.type === 'output_text' ? part.text : part.refusal, id)];
+    });
+  }
+
+  accept(kind, event, id) {
+    const { item, part, output_index: index, content_index: position } = event;
+    let identifier, key, value;
+    if (kind === 'response.output_item.added' || kind === 'response.output_item.done') {
+      if (item?.type !== 'message') return false;
+      identifier = item.id;
+      key = [kind.endsWith('.added') ? 'open' : 'close'];
+      value = this.content(item, id).flat();
+    } else {
+      let action, family, source;
+      if (textEvents.has(kind)) {
+        [action, family] = textEvents.get(kind);
+        source = event;
+      } else if (['response.content_part.added', 'response.content_part.done'].includes(kind) &&
+                 ['output_text', 'refusal'].includes(part?.type)) {
+        action = kind.endsWith('.added') ? 'start' : 'end';
+        family = part.type;
+        source = part;
+      } else return false;
+      identifier = event.item_id;
+      if (!validSequence(position)) throw new ResponseStreamProtocolError('Invalid content position', id);
+      key = [action, position, family];
+      const field = action === 'delta' ? 'delta' : family === 'output_text' ? 'text' : 'refusal';
+      value = this.value(source[field], id);
+    }
+    if (!validSequence(index) || index >= 512 || !shortText(identifier, 1024)) {
+      throw new ResponseStreamProtocolError('Invalid message position or ID', id);
+    }
+    this.value(identifier, id); // Also bound snapshots with empty content.
+    if (!this.rows.has(index)) this.rows.set(index, { identifier, events: [] });
+    const row = this.rows.get(index);
+    if (row.identifier !== identifier) throw new ResponseStreamProtocolError('Message ID changed in stream', id);
+    if (key[0] === 'delta') {
+      if (!row.events.length || !sameFields(row.events.at(-1)[0], key)) row.events.push([key, []]);
+      row.events.at(-1)[1].push(value);
+    } else row.events.push([key, value]);
+    return true;
+  }
+
+  verify(resource, id, stored) {
+    if (resource.status !== 'completed') return;
+    if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing message output', id);
+    const seen = new Set();
+    let matched = 0;
+    for (const [index, item] of resource.output.entries()) {
+      if (item?.type !== 'message') continue;
+      if (!shortText(item.id, 1024) || seen.has(item.id)) {
+        throw new ResponseStreamProtocolError('Invalid or repeated message ID', id);
+      }
+      seen.add(item.id);
+      const row = this.rows.get(index);
+      if (!row && (this.suffix || stored)) continue;
+      if (row?.identifier !== item.id) throw new ResponseStreamProtocolError('Missing or different message', id);
+      matched++;
+      const { events } = row;
+      const parts = this.content(item, id);
+      const expected = [[['open'], []]];
+      for (const [n, [family, value]] of parts.entries()) {
+        expected.push([['start', n, family], '']);
+        if (value) expected.push([['delta', n, family], value]);
+        expected.push([['done', n, family], value], [['end', n, family], value]);
+      }
+      expected.push([['close'], parts.flat()]);
+      const offset = expected.findIndex(([key]) => sameFields(key, events[0][0]));
+      const end = offset + events.length;
+      if (offset < 0 || (offset && !this.suffix) || end > expected.length || (!stored && end !== expected.length)) {
+        throw new ResponseStreamProtocolError('Missing or extra message event', id);
+      }
+      for (const [i, [key, value]] of events.entries()) {
+        const [wanted, text] = expected[offset + i];
+        if (!sameFields(key, wanted)) throw new ResponseStreamProtocolError('Unexpected message event or position', id);
+        if (key[0] === 'delta') {
+          if (matchesSegment(value.join(''), text, i !== 0, i + 1 < events.length)) continue;
+        } else if (Array.isArray(text) ? sameFields(value, text) : value === text) continue;
+        throw new ResponseStreamProtocolError('Stream differs from message text', id);
+      }
+    }
+    if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Message missing from terminal', id);
+  }
+}
+
 const callTypes = ['function_call', 'custom_tool_call'];
 const argEvents = new Map(
   ['function_call_arguments', 'custom_tool_call_input'].flatMap((tag, index) =>
@@ -417,7 +532,7 @@ class Calls {
   }
 }
 
-function storedTerminal(resource, id, policy, sawOutput, speech, calls) {
+function storedTerminal(resource, id, policy, sawOutput, speech, calls, messages) {
   if (typeof id !== 'string' || !id || resource?.object !== 'response' || resource.id !== id) {
     throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', id);
   }
@@ -425,6 +540,7 @@ function storedTerminal(resource, id, policy, sawOutput, speech, calls) {
     throw new ResponseStreamProtocolError('Stored response has no terminal status', id);
   }
   review(resource, policy, id, sawOutput);
+  messages?.verify(resource, id, true);
   calls?.verify(resource, id, true);
   return verifyAudio(resource, id, speech, true);
 }
@@ -501,6 +617,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const policy = reviewPolicy(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
+  const messages = request?.stream === true ? new Messages(suffix) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const permits = callPolicy(request);
   const calls = permits ? new Calls(permits, suffix) : null;
@@ -515,13 +632,14 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
     }
     let pending = calls?.accept(kind, event, responseId);
+    if (messages?.accept(kind, event, responseId)) pending = true;
     if (speech) {
       pending ||= kind.startsWith('response.audio.') ||
         ['response.output_text.done', 'response.refusal.done'].includes(kind);
       speech.accept(kind, event, responseId);
     }
     if (pending && cursor && cursor === checkpoint) {
-      // Keep unverified speech or tool data replayable after disconnect.
+      // Keep unverified output replayable after disconnect.
       cursor = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number, cursor.saw_output);
     }
     if (kind.endsWith('.delta') || kind.startsWith('response.output_item.') || event.output_index != null) {
@@ -552,10 +670,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech, calls);
+    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech, calls, messages);
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   review(terminal, policy, responseId, sawOutput);
+  messages?.verify(terminal, responseId, false);
   calls?.verify(terminal, responseId, false);
   verifyAudio(terminal, responseId, speech, false);
   if (cursor) cursor._record(responseId, terminalSequence, true);
