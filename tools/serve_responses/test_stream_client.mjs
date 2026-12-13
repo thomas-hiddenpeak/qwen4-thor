@@ -4,6 +4,65 @@ import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
 
+function messageFixture() {
+  const message = { type: 'message', id: 'msg_a', role: 'assistant' };
+  const content = [{ type: 'output_text', text: '答案🌱' }, { type: 'refusal', refusal: '拒绝' }];
+  const item = { ...message, content };
+  const response = { object: 'response', id: 'resp_a', status: 'completed', output: [{ type: 'reasoning' }, item] };
+  const events = [
+    { type: 'response.created', response: { id: 'resp_a' } },
+    { type: 'response.output_item.added', output_index: 1, item: { ...message, content: [] } },
+  ];
+  for (const [n, part] of content.entries()) {
+    const key = n === 0 ? 'text' : 'refusal';
+    const position = { output_index: 1, content_index: n, item_id: item.id };
+    events.push(
+      { ...position, type: 'response.content_part.added', part: { ...part, [key]: '' } },
+      { ...position, type: 'response.' + part.type + '.delta', delta: part[key] },
+      { ...position, type: 'response.' + part.type + '.done', [key]: part[key] },
+      { ...position, type: 'response.content_part.done', part: { ...part } },
+    );
+  }
+  events.push({ type: 'response.output_item.done', output_index: 1, item },
+    { type: 'response.completed', response });
+  events.forEach((event, index) => { event.sequence_number = index; });
+  return { events, response, request: { stream: true } };
+}
+
+test('a conflicting visible answer keeps the whole message replayable', async () => {
+  const { events, request, response } = messageFixture();
+  for (const change of [{ delta: 'other' }, { delta: '\ud800' }, { content_index: true },
+    { item_id: 'msg_b' }, { output_index: 0 }]) {
+    const cursor = new ResponseStreamCursor();
+    const modified = events.slice();
+    modified[3] = { ...events[3], ...change };
+    await assert.rejects(readResponseTerminal(modified, { cursor, request }), ResponseStreamProtocolError);
+    assert.equal(cursor.response_id, 'resp_a');
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(await readResponseTerminal(events.slice(1), { cursor, request }), response);
+    assert.equal(cursor.sequence_number, 11);
+  }
+});
+
+test('partial refusal lookup and legacy cursor', async () => {
+  const { events, request, response } = messageFixture();
+  const cursor = new ResponseStreamCursor();
+  const prefix = [...events.slice(0, 7), { ...events[7], delta: '接受' }];
+  await assert.rejects(readResponseTerminal(prefix, { cursor, request,
+    retrieveStored(id) { assert.equal(id, 'resp_a'); return response; }
+  }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+  const saved = new ResponseStreamCursor('resp_a', 8);
+  assert.equal(await readResponseTerminal(events.slice(9), { cursor: saved, request }), response);
+});
+
+test('interrupted generation can retain partial text', async () => {
+  const { events, request, response } = messageFixture();
+  response.status = 'incomplete';
+  const prefix = [...events.slice(0, 4), { type: 'response.incomplete', response }];
+  assert.equal(await readResponseTerminal(prefix, { request }), response);
+});
+
 function callFixture() {
   const request = { tools: [{ type: 'function', name: 'lookup' }] };
   const call = { type: 'function_call', id: 'fc_a', call_id: 'call_a', name: 'lookup',

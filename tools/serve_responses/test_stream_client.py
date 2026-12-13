@@ -8,6 +8,67 @@ from tools.serve_responses.stream_client import (
     read_response_resource, read_response_terminal, read_response_terminal_async)
 
 
+class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.request = dict(extra_body={'stream': True})
+        message = dict(type='message', id='msg_a', role='assistant')
+        item = dict(message, content=[dict(type='output_text', text='答案🌱'),
+                                      dict(type='refusal', refusal='拒绝')])
+        self.response = dict(object='response', id='resp_a', status='completed',
+                             output=[dict(type='reasoning'), item])
+        self.events = [
+            dict(type='response.created', response=dict(id='resp_a')),
+            dict(type='response.output_item.added', output_index=1, item=dict(message, content=[]))]
+        for n, part in enumerate(item['content']):
+            tag = part['type']
+            key = 'text' if n == 0 else 'refusal'
+            position = dict(output_index=1, content_index=n, item_id=item['id'])
+            self.events.extend([
+                dict(position, type='response.content_part.added', part=dict(part, **{key: ''})),
+                dict(position, type='response.' + tag + '.delta', delta=part[key]),
+                dict(position, type='response.' + tag + '.done', **{key: part[key]}),
+                dict(position, type='response.content_part.done', part=dict(part))])
+        self.events.extend([dict(type='response.output_item.done', output_index=1, item=item),
+                            dict(type='response.completed', response=self.response)])
+        for seq, event in enumerate(self.events):
+            event['sequence_number'] = seq
+
+    def test_bad_visible_text_keeps_message_replayable(self):
+        for patch in (dict(delta='other'), dict(delta='\ud800'), dict(content_index=True),
+                      dict(item_id='msg_b'), dict(output_index=0)):
+            cursor = ResponseStreamCursor()
+            events = self.events.copy()
+            events[3] = {**events[3], **patch}
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, cursor=cursor, request=self.request)
+            self.assertEqual((cursor.response_id, cursor.sequence_number), ('resp_a', 0))
+            result = read_response_terminal(self.events[1:], cursor=cursor, request=self.request)
+            self.assertIs(result, self.response)
+            self.assertEqual(cursor.sequence_number, 11)
+
+    async def test_partial_refusal_lookup_and_legacy_cursor(self):
+        async def prefix():
+            for event in self.events[:7]:
+                yield event
+            yield dict(self.events[7], delta='接受')
+        async def get(identifier):
+            self.assertEqual(identifier, 'resp_a')
+            return self.response
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(prefix(), cursor=cursor, request=self.request,
+                                               retrieve_stored=get)
+        self.assertEqual(cursor.sequence_number, 0)
+        historical = ResponseStreamCursor('resp_a', 8)
+        self.assertIs(read_response_terminal(self.events[9:], cursor=historical,
+                                             request=self.request), self.response)
+
+    def test_interrupted_generation_can_retain_partial_text(self):
+        self.response['status'] = 'incomplete'
+        events = self.events[:4] + [dict(type='response.incomplete', response=self.response)]
+        self.assertIs(read_response_terminal(events, request=self.request), self.response)
+
+
 class ResponseCallTests(unittest.TestCase):
     def setUp(self):
         self.request = dict(tools=[dict(type='function', name='lookup')])

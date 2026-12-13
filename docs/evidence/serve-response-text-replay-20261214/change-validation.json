@@ -1,0 +1,31 @@
+{
+  "level": 1,
+  "scope": "Check visible text, refusal and cursor recovery in native Responses streams using retained project and audio SSE.",
+  "inputs": {
+    "docs/evidence/serve-response-call-identity-20261214/cases.py": "cff9c56e818e1dc7a16891b56e0b42748c8a4defec56e60acc7dd93ac7bbbce3",
+    "docs/evidence/serve-response-call-identity-20261214/reader.mjs": "8826b508e45892f3ce42da74a7ce8755450694f30a07912b29646495a2a85b6f",
+    "docs/evidence/serve-response-call-identity-20261214/reader.py": "bf26cd9a1ac96546810afb287129aebc3719e6190b338a71d92d58db7888b10f",
+    "docs/evidence/serve-response-result-binding-20261214/http.json.gz": "b7b033f363fcfce7ce62d5b4dbf73d7d1ec17a755052646db5446deba8222e31",
+    "docs/evidence/serve-response-result-binding-20261214/requests.json.gz": "d0831df12a90ce854c814ff6f48f51a9647e8f1c324ed119805ac6a61d8f00c3",
+    "docs/evidence/serve-response-tool-policy-20261214/change-validation.json": "543a9d13a33b90f422a3b83a7f27a5a7781d1a2512b1760157c10459d761f365",
+    "docs/evidence/serve-responses-audio-20261212/wire.json.gz": "f808cfa090d70f6d160fe2d9fdb4e06f36915f5244553cf4384ee0abbbdd1312",
+    "src/server/responses_agent_execution.cpp": "b1f2020e97aa51378e7de682e106348cdde11b30514b6935f74555f4525f317b",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+    "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+    "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+    "tools/serve_responses/test_stream_client.mjs": "5a044c3c89b6550562549522d6d1662a9370c0d2e468adc078da6cbe38277c64",
+    "tools/serve_responses/test_stream_client.py": "f8b3b501e1c29e0b995b58cb068f82e8ed2a0155620a80b227abfc6d9854b945"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-text-replay-20261214/after.json": "0aa644d6ac8b2286664f908ee24fab014a4bd00bcd19cb6d3ffac0bdbbd3bd0f",
+    "docs/evidence/serve-response-text-replay-20261214/before.json": "5839e73631b7a91f5314b3d7a37ee7bc430ca8222f722c123fc6660dcbc013ca",
+    "docs/evidence/serve-response-text-replay-20261214/replay.py": "c56ae7e2fa613c1183d17e1445a17ba5cd941239e09de6f0871b20e599d15d01",
+    "docs/evidence/serve-response-text-replay-20261214/sdk.json": "00c6e6e5aa2a4d7f61352a525847383b5246b1be06006ae6d74a0d29c8618f15",
+    "docs/evidence/serve-response-text-replay-20261214/transport.mjs": "79e2236f069868e7537e6b483e3378db34eff2e4f4ced0774283ef657fed87eb",
+    "docs/evidence/serve-response-text-replay-20261214/transport.py": "885460fc07338800680fa3b55a5cae0a6346c25b4af281d22b23e57abf14434a",
+    "docs/evidence/serve-response-text-replay-20261214/verify.py": "2900aee45cf86e30f5e9b22e09dd9b593b6a2a8c158dd1944917306f1e6800b9"
+  },
+  "verify": "docs/evidence/serve-response-text-replay-20261214/verify.py"
+}

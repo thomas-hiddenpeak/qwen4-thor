@@ -22,6 +22,27 @@ The published graph above includes compact and input-token types. The initial
 extractions require review before replacing this source-bound graph.
 
 
+## Visible answers and resumable streams
+
+Pass the original streaming request, including `stream: true`, to the terminal
+reader. Python accepts `request=body` and Node accepts `{ request: body }`.
+Keep the same options for a resumed stream. Python also accepts the SDK's
+`extra_body` wrapper. Without the stream flag the existing cursor behavior
+is preserved and visible text is not checked against the terminal.
+
+For a completed native response the reader compares assistant message IDs,
+output and content positions, text and refusal fragments, part completions
+and item snapshots with the returned message. This checks the displayed
+content, including JSON text. Applications still validate their own schema,
+citations and tool permissions. A failed or incomplete turn can retain
+diagnostic text.
+
+Keep the cursor before the first unverified message until the terminal
+passes. A clean partial stream may use the same-ID stored lookup. A saved
+position inside a message checks only the received interval. To verify all
+the fragments start at the beginning. Treat displayed deltas as provisional
+and use the verified terminal before acting on the answer.
+
 ## Function and custom tool results
 
 Pass the original create body, including `tools` and `tool_choice`, to the

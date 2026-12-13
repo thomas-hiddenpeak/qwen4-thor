@@ -120,7 +120,7 @@ export class ResponseStreamCursor {
   readonly saw_output: boolean;
 }
 
-/** Pass the original create body, including tools, tool_choice, q4t_audio, moderation and cache prewarm. */
+/** Pass the original body, including stream, tools, tool_choice, q4t_audio, moderation and cache prewarm. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
@@ -150,6 +150,7 @@ export function readResponseResource<R extends Resource>(
   resource: R, options?: ResponseReadOptions,
 ): R & ResponseReviewUsage & ResponseSpeech;
 
+/** With request.stream set to true, keep visible messages replayable until their received text is verified. */
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,
   options?: ResponseReadOptions & {
