@@ -18,7 +18,7 @@ constexpr auto kHostMargin = SpeechWeightUploadBudget::kHostMargin;
 }  // namespace
 
 std::string ChatServer::NativeAsrHealthJson() const {
-  auto result = AsrHealthJson(asr_health_.Snapshot(), gpu_healthy_.load());
+  auto result = AsrHealthJson(asr_health_.Snapshot(), GpuHealthy());
   result.pop_back();
   result += R"(,"asset_cleanup_pending":)";
   result += detail::IsolatedCleanupPending(IsolatedWorkerDomain::kModelAssets)

@@ -364,6 +364,16 @@
       "contract": "Availability/registry/cache lease/GPU health/deadline/cancellation/grammar compilation are not established by schema or offline probe. Chat/preflight share a configured inflight bound through output cleanup; only generation enters the separately bounded capacity-FIFO slot queue after preparation. Queue fullness can reject independently of whole-server RAM and connection/body limits. Preflight does not reserve slots or guarantee execution or answer quality."
     },
     {
+      "id": "owned-mps-health",
+      "sources": [
+        "include/q4t/server/owned_mps_client.h",
+        "src/server/chat_health.cpp",
+        "src/server/chat_server.cpp",
+        "src/server/chat_metrics.cpp"
+      ],
+      "contract": "A private MPS client receives the bound execution server's live kernel pidfd before loading weights. Its exit closes readiness and rejects new model work with gpu_unhealthy. The administrative endpoint and NVML are not required for this health check."
+    },
+    {
       "id": "permanent-model-health",
       "sources": [
         "include/q4t/runtime/model_health.h",
@@ -617,7 +627,7 @@
     "include/q4t/server/chat_audio_inputs.h": "138e38da74c637674ccb75dd41e8f97bca9c9a9c4040df7f96d2a5a529259c20",
     "include/q4t/server/chat_moderation.h": "8fa5bfef3abccfc9cde2e621e7323eae8522650a964a225188e39213b4763d14",
     "include/q4t/server/chat_plan.h": "eb4abce9996b4855c6b5ec2f2a9698ea0a295024029f41943588d536d37dbb04",
-    "include/q4t/server/chat_server.h": "f12fc49b2b2dd5be0a1e61b8623734b20fbc50817f019567d614b17e2b489881",
+    "include/q4t/server/chat_server.h": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
     "include/q4t/server/completion_plan.h": "3974785c56eb107ef29c4904f7d04476080c1d11315f8d621b7ea49a8856d896",
     "include/q4t/server/completion_response.h": "4728686120ce9577aa66f60460982212d0450c429eb27d0e2ecdfa9e2b355f98",
     "include/q4t/server/cuda_quota_metrics.h": "ebf7d87993dd7aaca790f182094546c88e47874d221f5cecd5ef9b51c068dd39",
@@ -637,6 +647,7 @@
     "include/q4t/server/moderations_execution.h": "85014d7bd65cb4710e3cf755f7297e0f4e65bddf595445bb9a16a0600d1f1088",
     "include/q4t/server/moderations_plan.h": "f33b9685f35057d70b7b969db80d951a894bd687b3d306aa0b74e4637fbe2140",
     "include/q4t/server/object_retention.h": "f5dd11a1415b894c8d0b0cd1b38bd04267a932662b7f05a7f84a50ae3061efe5",
+    "include/q4t/server/owned_mps_client.h": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc",
     "include/q4t/server/prefix_cache_policy.h": "91ef4f963c51a8098f1e333a74ac3cc56c046cf87f987b0e026a1e27d4c304c4",
     "include/q4t/server/prompt_cache_policy.h": "b6a175587473df0e8c6e67fdd1bbec1de748c88e7fdddf49ee1d1677548a5215",
     "include/q4t/server/refusal_frame.h": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c",
@@ -691,13 +702,13 @@
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
     "src/server/chat_embeddings.cpp": "2210c8e0d5429bf2ff0a8ca05bacc425af220a13ac61c383bf0f86fcc9630a69",
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
-    "src/server/chat_generation.cpp": "9a8c91069d16ffe074517099cd82f91c4bcb8fd2730b465c946c40af2c1c2a3d",
-    "src/server/chat_health.cpp": "2380e984879a0daaff9a0582664be5ac7e3f02d3b21b7ac6489eb0cc1caeb7f7",
+    "src/server/chat_generation.cpp": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25",
+    "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
     "src/server/chat_http.cpp": "012e58d81ae3c22b16b80d158892af1b745c80ef112438fc0d43ba8572bc9d0f",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",
-    "src/server/chat_metrics.cpp": "609f2eb7ba6a0bd4af652263d3cbda4c2c8ab7dba5e4ca4a131647a0cf59fefa",
+    "src/server/chat_metrics.cpp": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01",
     "src/server/chat_model_step.cpp": "9c35822451f375b2ab440749eddbb345616e74153c7958f48fa3afcd7b7807ea",
     "src/server/chat_model_step.h": "cf87c20569d7b175b69369d092c3318b84a50393df6f4a64e38842da24065c34",
     "src/server/chat_moderation.cpp": "0c7dc6c4ac42b1bd8bd904056344f58418a60e0e5879b20255ecad208d7ac5a5",
@@ -708,7 +719,7 @@
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
     "src/server/chat_responses.cpp": "1e0d42b60014d1a4bbb8bb7da70c8a9643890161c7b11171bed3615f4d83ca6a",
     "src/server/chat_scheduler.cpp": "a0844e61f23629d574b1ef9515cf59427cbddf55058453e95f07eda2917f42f6",
-    "src/server/chat_server.cpp": "12f39c58f4417dfe2b21032bb1c9b3543f638a96b68d76456ce3e5c950b342b6",
+    "src/server/chat_server.cpp": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6",
     "src/server/chat_storage.cpp": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
@@ -781,7 +792,7 @@
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
     "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
     "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
-    "tools/serve_ops/contracts.py": "a9d0ec26686939ffeabc8ec46c441d11184dd14515e4f4907031e44e2e50aa07",
-    "tools/serve_service/capacity.py": "35b4496b07dcaac0a0f66eec4f91479141ff8ab5c6b1a28331ec6d3716101550"
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+    "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }
 }

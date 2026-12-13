@@ -346,6 +346,7 @@ set(protocol_inputs
   include/q4t/model/sequence.h
   include/q4t/runtime/model_health.h
   include/q4t/server/service_health.h
+  include/q4t/server/owned_mps_client.h
   include/q4t/ple/page_reader.h
   include/q4t/ple/ple_embedding.h
   src/ple/page_reader.cpp

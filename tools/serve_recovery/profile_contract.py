@@ -233,6 +233,9 @@ def qualification(name, selected, fixed, capability, observed, memory, evidence)
     fixed = identity(fixed)
     configuration(selected, observed)
     normalized = capabilities(capability, selected['mtp_enabled'])
+    if 'cuda_allocation_limit_mib' in selected:
+        ledger.require(package.supports_allocation_quota(capability),
+                       'qualified CUDA allocation quota capability differs')
     if 'cuda_async_pool_limit_mib' in selected:
         ledger.require(package.supports_async_pool(capability),
                        'qualified CUDA async pool capability differs')

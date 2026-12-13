@@ -3639,7 +3639,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (!s.ok()) seq.Fail();
     }
     if ((prefill_cancelled || cancelled()) &&
-        gpu_healthy_.load(std::memory_order_relaxed)) {
+        GpuHealthy()) {
       // Scheduler chunks have drained before notification; the inline path
       // drains above. The request thread still owns fd and all request buffers.
       std::fprintf(stderr,

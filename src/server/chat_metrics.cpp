@@ -345,8 +345,9 @@ void ChatServer::HandleMetrics(int fd) {
          '\n';
   gauge("q4t_control_connections", "Classified control connections (limit 4).",
         control_conns_.load());
+  const auto health = ObserveHealth(memory.state);
   gauge("q4t_ready", "Ready for business; ordinary slot occupancy is separate.",
-        ObserveHealth(memory.state).Ready() ? 1 : 0);
+        health.Ready() ? 1 : 0);
   gauge("q4t_structured_active",
         "Structured leases held through response cleanup (limit 1).",
         metrics_.structured_active.load());
@@ -358,8 +359,8 @@ void ChatServer::HandleMetrics(int fd) {
         metrics_.structured_vocab_bytes.load());
   gauge("q4t_seq_slots_total", "Sequence-state pool size (max_seq).", max_seq_);
   gauge("q4t_seq_slots_free", "Free sequence-state slots.", free_slots);
-  gauge("q4t_gpu_healthy", "1 if no sticky CUDA error observed, else 0.",
-        gpu_healthy_.load() ? 1 : 0);
+  gauge("q4t_gpu_healthy", "CUDA context and bound execution server health.",
+        health.gpu_healthy ? 1 : 0);
 
   histogram(
       "q4t_ttft_seconds",

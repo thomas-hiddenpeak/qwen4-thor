@@ -242,6 +242,28 @@ def readiness(value, http_status, *, liveness=False):
     return value
 
 
+def cuda_allocation_limit(value):
+    if (type(value) is not dict or value.get('profile') != 'q4t-linked-cuda-quota-v1' or
+            value.get('scope') != 'process_requested_cuda_bytes' or
+            value.get('source') not in ('builtin_default', 'server_options', 'cli') or
+            value.get('physical_ram_limit') is not False or
+            value.get('external_library_calls_covered') is not False or
+            value.get('no_budget_bypasses_quota') is not False):
+        raise InvalidObservation('invalid_cuda_allocation_quota')
+    requested = value.get('requested_mib')
+    effective = integer(value.get('effective_limit_bytes'))
+    if requested == 'auto':
+        valid = effective > 0 and value.get('resolution') == 'mem_fraction_times_mem_total'
+    else:
+        requested = integer(requested, 0, 1048576)
+        resolution = 'requested_mib' if requested else 'explicitly_disabled'
+        valid = (effective == requested << 20 and value.get('resolution') == resolution and
+                 value['source'] != 'builtin_default')
+    if not valid or value.get('enabled') is not (effective != 0):
+        raise InvalidObservation('invalid_cuda_allocation_quota')
+    return requested
+
+
 def async_pool_limit(value):
     if (type(value) is not dict or
             value.get('profile') != 'q4t-linked-cuda-async-pool-v1' or
@@ -298,6 +320,8 @@ def configuration(value, *, version=3):
             result['startup_memory_headroom_mib'] = integer(
                 value['startup_memory']['headroom_mib']['effective'],
                 maximum=1048576)
+        if 'cuda_allocation_quota' in value:
+            result['cuda_allocation_limit_mib'] = cuda_allocation_limit(value['cuda_allocation_quota'])
         if 'cuda_async_pool' in value:
             result['cuda_async_pool_limit_mib'] = async_pool_limit(value['cuda_async_pool'])
         if 'require_cuda_mps' in value:

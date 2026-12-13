@@ -18,7 +18,7 @@ constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 
 std::string ChatServer::NativeAlignerHealthJson() const {
   auto result =
-      AlignerHealthJson(aligner_health_.Snapshot(), gpu_healthy_.load());
+      AlignerHealthJson(aligner_health_.Snapshot(), GpuHealthy());
   result.pop_back();
   result += R"(,"asset_cleanup_pending":)";
   result += detail::IsolatedCleanupPending(IsolatedWorkerDomain::kModelAssets)

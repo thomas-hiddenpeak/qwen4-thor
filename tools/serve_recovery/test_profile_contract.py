@@ -53,6 +53,24 @@ class ProfileContractTests(unittest.TestCase):
             with self.assertRaises((ValueError,RuntimeError)):
                 contract.profiles(dict(self.primary,mtp_enabled=enabled))
 
+    def test_allocation_quota_qualification_binds_supported_calls_and_effective_limit(self):
+        selected = dict(self.primary, cuda_allocation_limit_mib=32)
+        observed = dict(self.observed, cuda_allocation_limit_mib=32)
+        args = ('primary', selected, self.fixed)
+        receipt = contract.qualification(*args, self.caps, observed, self.memory, 'a'*64)
+        self.assertEqual(receipt['capacity_sha256'], ledger.digest(selected))
+        with self.assertRaisesRegex(ValueError, 'capacity differs'):
+            contract.qualification(*args, self.caps, self.observed, self.memory, 'a'*64)
+        for override in (None, {'configure_once': 1}, {'allocation_apis': ['cudaMalloc']},
+                         {'external_library_calls_covered': True}, {'physical_ram_limit': True}):
+            caps = copy.deepcopy(self.caps)
+            if override is None:
+                del caps['cuda_allocation_quota']
+            else:
+                caps['cuda_allocation_quota'].update(override)
+            with self.assertRaisesRegex(ValueError, 'quota capability'):
+                contract.qualification(*args, caps, observed, self.memory, 'a'*64)
+
     def test_explicit_async_pool_qualification_binds_capability_and_effective_limit(self):
         from tools.serve_service.test_async_pool_capacity import capability
         selected = dict(self.primary, cuda_async_pool_limit_mib=32)

@@ -38,6 +38,7 @@
 #include "q4t/runtime/memory_budget.h"
 #include "q4t/runtime/residency_config.h"
 #include "q4t/server/cuda_quota_policy.h"
+#include "q4t/server/owned_mps_client.h"
 #include "q4t/server/embedding_assets.h"
 #include "q4t/server/asr_assets.h"
 #include "q4t/server/aligner_assets.h"
@@ -148,7 +149,8 @@ ChatServer::~ChatServer() {
 namespace {
 // The pinned launcher passes a one-use Unix socket. Its private controller
 // checks that this PID is the sole client and reads the server's actual limit.
-Status ConfirmOwnedMps(int limit_mib, int next_client_mib) {
+Status ConfirmOwnedMps(int limit_mib, int next_client_mib,
+                       service::OwnedFd* server) {
   const char* value = std::getenv("Q4T_OWNED_MPS_FD");
   if (!value) return Status::Fail("owned CUDA MPS controller missing");
   const std::string_view text(value);
@@ -168,17 +170,13 @@ Status ConfirmOwnedMps(int limit_mib, int next_client_mib) {
   if (next_client_mib > 0) limits += " " + std::to_string(next_client_mib);
   const std::string request = "BIND " + limits;
   pollfd descriptor{fd, POLLIN, 0};
-  char response[64];
   valid = valid && send(fd, request.data(), request.size(), MSG_NOSIGNAL) ==
                        static_cast<ssize_t>(request.size()) &&
           poll(&descriptor, 1, next_client_mib ? 22000 : 12000) == 1;
-  ssize_t count = valid ? recv(fd, response, sizeof(response),
-                               MSG_TRUNC | MSG_DONTWAIT) : -1;
+  auto status = valid ? ReceiveOwnedMpsServer(fd, "BOUND " + limits, server)
+                      : Status::Fail("owned CUDA MPS binding failed");
   close(fd);
-  if (count <= 0 || static_cast<size_t>(count) > sizeof(response) ||
-      std::string_view(response, count) != "BOUND " + limits)
-    return Status::Fail("owned CUDA MPS client or effective limit unconfirmed");
-  return {};
+  return status;
 }
 
 // Per-phase startup timer: prints "[q4t][startup] <phase> <ms> ms" on scope
@@ -221,7 +219,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
       return Status::Fail("--require-cuda-mps: CUDA started without MPS");
     if (opts.owned_cuda_mps_limit_mib > 0) {
       const Status bound = ConfirmOwnedMps(
-          opts.owned_cuda_mps_limit_mib, opts.owned_cuda_mps_next_client_limit_mib);
+          opts.owned_cuda_mps_limit_mib,
+          opts.owned_cuda_mps_next_client_limit_mib, &owned_mps_server_);
       if (!bound.ok()) return bound;
     }
   }

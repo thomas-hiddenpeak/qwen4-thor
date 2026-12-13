@@ -18,7 +18,7 @@ constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 
 std::string ChatServer::NativeVoiceHealthJson() const {
   auto result =
-      SpeechHealthJson(voice_health_.Snapshot(), gpu_healthy_.load(),
+      SpeechHealthJson(voice_health_.Snapshot(), GpuHealthy(),
                        "qwen3-tts-12hz-1.7b-base-reference", TtsFailureCode);
   result.pop_back();
   result += R"(,"reference_encoder":true,"asset_cleanup_pending":)";

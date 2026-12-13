@@ -1,4 +1,5 @@
 """Run one native serve PID with a private, lease-bound NVIDIA MPS server."""
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
@@ -54,18 +55,23 @@ def private_environment(directory):
     return dict(CUDA_MPS_PIPE_DIRECTORY=directory, CUDA_MPS_LOG_DIRECTORY=directory)
 
 
-def bind_client(environment, daemon, model, limit):
+@contextmanager
+def bound_client(environment, daemon, model, limit):
     server = admin(environment, 'get_server_list')
     require(re.fullmatch(r'[1-9][0-9]*', server), 'expected one private MPS server')
-    fields = Path('/proc', server, 'stat').read_text().rsplit(')', 1)[1].split()
-    require(int(fields[1]) == daemon and
-            os.path.basename(os.readlink(f'/proc/{server}/exe')) == 'nvidia-cuda-mps-server',
-            'MPS server is outside the private control process')
-    require(admin(environment, f'get_client_list {server}') == str(model),
-            'model is not the sole private MPS client')
-    require(confirms_limit(admin(environment, f'get_device_pinned_mem_limit {server} 0'), limit),
-            'effective MPS server memory limit differs')
-    return server
+    fd = os.pidfd_open(int(server))
+    try:
+        fields = Path('/proc', server, 'stat').read_text().rsplit(')', 1)[1].split()
+        require(int(fields[1]) == daemon and
+                os.path.basename(os.readlink(f'/proc/{server}/exe')) == 'nvidia-cuda-mps-server',
+                'MPS server is outside the private control process')
+        require(admin(environment, f'get_client_list {server}') == str(model),
+                'model is not the sole private MPS client')
+        require(confirms_limit(admin(environment, f'get_device_pinned_mem_limit {server} 0'), limit),
+                'effective MPS server memory limit differs')
+        yield server, fd
+    finally:
+        os.close(fd)
 
 
 def limit_later_clients(environment, server, model, limit):
@@ -113,10 +119,12 @@ def serve_owner(channel, parent, lease, limit, next_limit):
                     request = channel.recv(64)
                     limits = f'{limit} {next_limit}' if next_limit else str(limit)
                     require(request == f'BIND {limits}'.encode(), 'model did not request its selected limits')
-                    server = bind_client(environment, root['pid'], parent, limit)
-                    if next_limit:
-                        limit_later_clients(environment, server, parent, next_limit)
-                    channel.sendall(f'BOUND {limits}'.encode())
+                    with bound_client(environment, root['pid'], parent, limit) as (server, fd):
+                        if next_limit:
+                            limit_later_clients(environment, server, parent, next_limit)
+                        reply = f'BOUND {limits}'.encode()
+                        require(socket.send_fds(channel, [reply], [fd]) == len(reply),
+                                'private MPS server handle handoff failed')
                     channel.close()
                     death.poll()
                 finally:
