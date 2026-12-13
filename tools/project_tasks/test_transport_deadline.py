@@ -195,7 +195,8 @@ class TaskState(unittest.TestCase):
         self.assertEqual(len(later.preflight_calls), 2)
 
     def test_registered_previous_source_migrates_without_tool_replay(self):
-        entry = __import__('json').loads((store.ROOT / migration.REGISTRY).read_bytes())['releases'][-1]
+        entries = __import__('json').loads((store.ROOT / migration.REGISTRY).read_bytes())['releases']
+        entry, = (item for item in entries if item['release'] == 'srv11i-3967b862')
         self.assertEqual(entry['release'], 'srv11i-3967b862')
         self.assertEqual(len(entry['runtime_sources']), 17)
         with patch.object(engine, 'sources', return_value=entry['runtime_sources']):

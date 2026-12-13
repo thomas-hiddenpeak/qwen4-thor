@@ -246,6 +246,17 @@
       "contract": "Default/null temperature=1; temperature0 is explicit greedy. Per-choice RNG from exact signed64 seed, top_p nucleus, generated-history penalties and token bias are applied to actual target logits after candidate masks. Non-greedy/logprob requests bypass greedy MTP/packed argmax. Token bias IDs must be distinct numerically and in the served vocabulary. Logprobs describe raw finite vocabulary distribution before masks/penalties; selected outside raw top20 is -9999. Hidden-only tokens excluded, boundary-crossing tokens retain actual bytes/probability once. Choices share one request/cancel/admission and prompt charge; output quota/usage sum across choices. JSON response<=32MiB; pending/collected probability storage each<=16MiB."
     },
     {
+      "id": "chat-model-discovery",
+      "sources": [
+        "include/q4t/server/model_catalog.h",
+        "src/server/model_catalog.cpp",
+        "src/server/chat_capabilities.cpp",
+        "src/server/chat_metrics.cpp",
+        "src/server/chat_plan.cpp"
+      ],
+      "contract": "Capabilities identify the served Chat model and up to 32 exact UTF-8 aliases. An absent alias list in earlier replies confirms only the canonical name. Other models listed for embedding, ASR or speech are separate. Preflight retains the canonical name and echoes a validated alias as requested_model. Chat completions retain the requested name."
+    },
+    {
       "id": "configured-capabilities",
       "sources": [
         "src/server/chat_plan.cpp"
@@ -642,7 +653,7 @@
     "include/q4t/server/http_observation.h": "603f10404ef826dab21b6eb451723413b7794a5772c6215178552eef3b381072",
     "include/q4t/server/http_request.h": "6c346c83edcf5702e755898a78ef92358f6b19bfa635cf8f56a784bb8799c882",
     "include/q4t/server/media_admission.h": "08fdd3453746652ab6c270ecf0a0a16bdfc7dc37232bc14037fddebbd8e255aa",
-    "include/q4t/server/model_catalog.h": "19bb1b450170b4d7c1d8895593f41baa1ad91c90aaafc58977894bcf76d52143",
+    "include/q4t/server/model_catalog.h": "5b03cf1e4f617caf4622135b6b3beafad5b11e1bc9abd18ed92dd0d62a4cb8aa",
     "include/q4t/server/moderation_options.h": "8b7f7950f2aafbc9650e337316e2fb483ff5d130aa8f26bc577b02994a3aaf2b",
     "include/q4t/server/moderations_execution.h": "85014d7bd65cb4710e3cf755f7297e0f4e65bddf595445bb9a16a0600d1f1088",
     "include/q4t/server/moderations_plan.h": "f33b9685f35057d70b7b969db80d951a894bd687b3d306aa0b74e4637fbe2140",
@@ -697,6 +708,7 @@
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
+    "src/server/chat_capabilities.cpp": "5b19ff8c8f83ef9692f169c07ed9faa1133585a1769eef50777c8a8d3500bcc7",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175",
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
@@ -708,12 +720,12 @@
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",
-    "src/server/chat_metrics.cpp": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01",
+    "src/server/chat_metrics.cpp": "90ded51e84c96034995406594f528249b32a5ed50489137973a43426e7c471ba",
     "src/server/chat_model_step.cpp": "9c35822451f375b2ab440749eddbb345616e74153c7958f48fa3afcd7b7807ea",
     "src/server/chat_model_step.h": "cf87c20569d7b175b69369d092c3318b84a50393df6f4a64e38842da24065c34",
     "src/server/chat_moderation.cpp": "0c7dc6c4ac42b1bd8bd904056344f58418a60e0e5879b20255ecad208d7ac5a5",
     "src/server/chat_moderations.cpp": "8f8b89dbfa7503b618e96083e2a6867a6a53c057360ea04030dc46d10da3c455",
-    "src/server/chat_plan.cpp": "91ac3c2e9c9b94b188fa6e442e687bd1716393a321eebf782894aee3db5a46a8",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
     "src/server/chat_preflight.cpp": "665de61edd96a6cac36af662424a425db9391aba63873b5f17ed3128478a9836",
     "src/server/chat_prompt.cpp": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29",
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
@@ -748,7 +760,7 @@
     "src/server/media_admission.cpp": "cb8791e4a45118a830b5a094d518886e0cf0f33d88c8683cb4c0ebeea2a18902",
     "src/server/media_cache.cpp": "ad3e2fae8415b04cd2cc233b7aaa61626704433c440675d478e7f69c14253a28",
     "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
-    "src/server/model_catalog.cpp": "8d0808b669e3ecbc95794d8b07bd6a86b38dc310cf93c98e18befade71fd2d7e",
+    "src/server/model_catalog.cpp": "79a0f192eec0e28ff5e9c6613f98101896562eb18cf7df1689feb35ad3191589",
     "src/server/model_preparation.cpp": "aafc482c00248920b6edde2331f84da53b3970d57800b5848dab4ba5098b23ab",
     "src/server/moderation.cpp": "6cbbf4046419304d592f91a04a128562a74fda85aceeeb7b654042862dd8eafb",
     "src/server/moderations_execution.cpp": "d06279668f68239ce7dfffbe4f160dbbdbc685a58baefa767016124b0c7034c6",
@@ -790,8 +802,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "80216ffe83663972ab0cb7e474c6690fc8991ffeb9de2ba975cdd9dba016c6a9",
-    "tools/examples/js/chat_client.mjs": "310ecf1bcf2541bf407917dc3b6d84a7f1f1264470055b014cbfef1b3ee0e46f",
+    "tools/examples/chat_client.py": "6a79c428c77c0c37d1a7289aef873a08d9a3416980b075f30bc0400512f91a18",
+    "tools/examples/js/chat_client.mjs": "c919cb8ec47943f40a54cda5195620369b7cf281a1190f0669cb28fad37e4b8b",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

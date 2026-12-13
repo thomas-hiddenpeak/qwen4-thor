@@ -82,7 +82,7 @@ def replay(ledger):
                  dict(role="user", content=spec["question"])],
         citations=set(), tool_ids=set(), results={}, planned=[], request=None, response=None,
         active_tool=None, answer=None, outcome=None, revision=ledger.initial,
-        preflight_checks=0, planned_request=None, preflight_error=None,
+        preflight_checks=0, planned_request=None, preflight_error=None, served_model=None,
         execution_spec=spec, migrations=0)
     ids, tokens, planning_ids, planning_tokens = set(), set(), set(), set()
     for event in ledger.events():
@@ -103,6 +103,9 @@ def replay(ledger):
             store.require(phase == ("PREFLIGHT_APPROVED" if checked else "READY") and
                 state["requests"] < spec["max_requests"], "request budget/state")
             request_contract(value, spec, state["history"])
+            if not checked:
+                # Pre-budget clients could only submit the exact served name.
+                state["served_model"] = spec["binding"]["model"]
             store.require(value["request_id"] not in ids and value["cancel_token"] not in tokens and
                 (not checked or value == state["planned_request"]),
                 "request contract/identity changed")
@@ -121,10 +124,13 @@ def replay(ledger):
         elif kind == "preflight_result":
             store.require(checked and phase == "PREFLIGHT_PENDING", "unexpected preflight result")
             path = check_wire(ledger, state["preflight_checks"])
-            store.require(store.private(path).st_size <= budget.MAX_CHECK_BYTES and
+            store.require(isinstance(value, dict) and store.private(path).st_size <= budget.MAX_CHECK_BYTES and
                 chat.load_json(path.read_bytes()) == value, "preflight wire/receipt mismatch")
-            budget.validate(value, state["planned_request"], spec["binding"])
-            state.update(phase="PREFLIGHT_APPROVED")
+            # The first approved wire pins the alias target across resumes.
+            # Later plans and discovery must agree, even after a key rotation.
+            served = state["served_model"] or chat.validate_model_id(value.get("model"))
+            budget.validate(value, state["planned_request"], spec["binding"], served_model=served)
+            state.update(phase="PREFLIGHT_APPROVED", served_model=served)
         elif kind == "preflight_rejected":
             store.require(checked and phase == "PREFLIGHT_PENDING", "unexpected preflight rejection")
             budget.validate_rejection(value)
@@ -323,6 +329,8 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
                                template_sha256=binding["template_sha256"])
     chat.validate_capabilities(caps, binding["model"], protocol_sha256=binding["protocol_sha256"],
                                template_sha256=binding["template_sha256"])
+    store.require(state["served_model"] in (None, caps["model"]),
+                  "task model target changed", code="binding_changed")
     store.require(caps["tools"].get("strict") is True and
                   "required" in caps["tools"]["tool_choice"] and
                   "none" in caps["tools"]["tool_choice"] and
@@ -358,7 +366,7 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
                         value = client.preflight(request, sink=check_sink)
                         os.fsync(wire.fileno())
                     store.sync(ledger.path)
-                    budget.validate(value, request, binding)
+                    budget.validate(value, request, binding, served_model=caps["model"])
                 except (OSError, ValueError, chat.RemoteError) as error:
                     commit("preflight_rejected", budget.rejection(error))
                     return public(ledger, replay(ledger))

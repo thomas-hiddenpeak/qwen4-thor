@@ -720,12 +720,16 @@
                     "data": {
                       "type": "array",
                       "minItems": 1,
-                      "maxItems": 33,
+                      "maxItems": 38,
                       "items": {
                         "type": "object",
                         "properties": {
                           "id": {
-                            "type": "string"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256,
+                            "pattern": "^[^\\u0000-\\u0020\\u007f]+$",
+                            "x-q4t-max-utf8-bytes": 256
                           },
                           "object": {
                             "const": "model"
@@ -822,7 +826,11 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\u0000-\\u0020\\u007f]+$",
+                      "x-q4t-max-utf8-bytes": 256
                     },
                     "object": {
                       "const": "model"
@@ -1031,7 +1039,45 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "Additive implementation/profile discovery; validate profile and protocol_source_sha256. Not acceptance or model quality evidence."
+                  "description": "The Chat model and its configured aliases. Earlier replies without model_aliases confirm only the primary name.",
+                  "required": [
+                    "object",
+                    "schema_version",
+                    "model",
+                    "protocol_source_sha256"
+                  ],
+                  "properties": {
+                    "object": {
+                      "const": "q4t.capabilities"
+                    },
+                    "schema_version": {
+                      "const": 1
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256,
+                      "pattern": "^[^\\u0000-\\u0020\\u007f]+$",
+                      "x-q4t-max-utf8-bytes": 256
+                    },
+                    "model_aliases": {
+                      "type": "array",
+                      "maxItems": 32,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^\\u0000-\\u0020\\u007f]+$",
+                        "x-q4t-max-utf8-bytes": 256
+                      },
+                      "description": "Distinct from the canonical Chat model."
+                    },
+                    "protocol_source_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
                 }
               }
             }

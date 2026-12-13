@@ -1,5 +1,13 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Chat 名称与能力发现
+
+使用主名时，源码版 Python 和 Node 都能读取已登记 rev780 的能力文档。rev780 两份包内的 Node 读取器只接受旧模板。源码版还识别 `qwen3.8-openai-v4`，同时核对其 JSON 和流式拒答声明。
+
+在声明别名的服务上，Python 调用 `client.capabilities(model="项目/voice", protocol_sha256=pin, template_sha256=reference)`。Node 可用 `new ChatClient(OpenAI, {baseURL, model: '项目/voice', protocolSha256: pin, templateSha256: reference})`，再调用 `await client.capabilities()`。两个摘要分别对应受信发行记录的协议和模板参考文件。
+
+能力文档的 `model` 是主名，`model_aliases` 是当前 Chat 可选别名。只有主名的旧能力文档只确认该主名。别名预检在 `requested_model` 返回请求名；实际 Chat 的 JSON 和 SSE 在 `model` 返回请求名。独立 ASR 条目可出现在模型目录。六个 SDK 版本已完成两代发现、项目查询与流式工具回填的回放。[实机与读取记录](evidence/serve-model-discovery-20261214/README.md)
+
 ## 程序化工具的命名空间与调用方
 
 Python 2.8.1、2.33.0 使用源码 `tools/serve_responses/program_client.py` 的 `ProgramResponse` 和 `ProgramStreamEvent`。在 `responses.with_raw_response` 的结果上调用 `parse(to=ProgramResponse)`，同步流传 `Stream[ProgramStreamEvent]`，异步流传 `AsyncStream[ProgramStreamEvent]`。同时读取压缩或 shell 进度事件的应用把 `compact_client.py` 放在同一目录。3.42.1 和 3.55.1 直接使用 SDK 自带的程序类型。Node 6.34.0、7.47.0 的 TypeScript 客户端可用配套的 `ProgramResponse<Response>` 和 `ProgramStreamEvent<ResponseStreamEvent>`。 [六版合同](evidence/serve-program-tool-contract-20261213/README.md)

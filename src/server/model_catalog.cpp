@@ -36,6 +36,15 @@ Status DecodeModelPath(std::string_view path, std::string* id) {
   return Status();
 }
 
+std::string ModelAliasesJson(std::span<const std::string> aliases) {
+  std::string json = "[";
+  for (const auto& alias : aliases) {
+    if (json.size() > 1) json += ',';
+    json += '"' + detail::JsonEscape(alias) + '"';
+  }
+  return json + ']';
+}
+
 Status ModelCatalog::Configure(std::string name,
                                std::vector<std::string> aliases,
                                int64_t created) {

@@ -490,6 +490,39 @@ test('capability validation binds protocol and template identities', async () =>
   assert.equal((await run.api.capabilities()).model, MODEL);
 });
 
+test('v4 discovery binds only declared Chat aliases to the served model', async () => {
+  const file = new URL('../../../docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json', import.meta.url);
+  const caps = JSON.parse(JSON.parse(readFileSync(file, 'utf8')).raw);
+  caps.template.message_profile = 'qwen3.8-openai-v4';
+  caps.chat.refusal_output = { profile: 'q4t-refusal-v1', chat_json: true, chat_sse: true };
+  caps.model_aliases = ['project/voice', '中文', 'a"b\\c', 'a'.repeat(256)];
+  for (const name of [MODEL, ...caps.model_aliases])
+    assert.equal(validateCapabilities(caps, name, caps.protocol_source_sha256, caps.template.reference_sha256).model, MODEL);
+  for (const model_aliases of [null, 'project/voice', {}, [MODEL], ['a', 'a'], ['a b'], ['a\x7f'], [''],
+    [42], ['界'.repeat(86)], Array.from({length: 33}, (_, i) => String(i))])
+    assert.throws(() => validateCapabilities({ ...caps, model_aliases }, MODEL), ProtocolError);
+  for (const name of ['voice', 'project%2Fvoice', 'qwen3-asr-0.6b'])
+    assert.throws(() => validateCapabilities(caps, name), ProtocolError);
+  for (const patch of [{ chat_json: 1 }, { chat_sse: false }, { profile: 'unknown' }]) {
+    const bad = structuredClone(caps);
+    Object.assign(bad.chat.refusal_output, patch);
+    assert.throws(() => validateCapabilities(bad, 'project/voice'), /refusal/);
+  }
+  assert.throws(() => validateCapabilities(caps, '中文', undefined, '0'.repeat(64)), /template/);
+  for (const tool_choice of ['auto', ['auto', 1]])
+    assert.throws(() => validateCapabilities({ ...caps, tools: { ...caps.tools, tool_choice } }, MODEL), /tools/);
+  let count = 0;
+  const api = new ChatClient(OpenAI, { model: '中文', protocolSha256: caps.protocol_source_sha256,
+    templateSha256: caps.template.reference_sha256, fetchImpl: async (url, init) => {
+      assert.equal(new URL(url).pathname, '/v1/capabilities');
+      assert.equal(init.method, 'GET');
+      count++;
+      return Response.json(caps);
+    } });
+  assert.deepEqual(await api.capabilities(), caps);
+  assert.equal(count, 1);
+});
+
 for (const [name, raw] of [
   ['duplicate object keys', '{"a":1,"a":2}'], ['nested duplicate keys', '{"b":{"a":1,"a":2}}'],
   ['near integer rounding', '{"n":2.0000000000000000001}'], ['unsafe integer', '{"n":9007199254740992}'],

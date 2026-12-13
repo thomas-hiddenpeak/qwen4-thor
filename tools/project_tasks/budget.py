@@ -23,11 +23,17 @@ def integer(value, lower=1, upper=1048576):
     return type(value) is int and lower <= value <= upper
 
 
-def validate(value, request, binding):
+def validate(value, request, binding, *, served_model=None):
     needed(isinstance(value, dict))
+    requested = binding["model"]
+    canonical = requested if served_model is None else served_model
+    needed(request.get("model") == requested and value.get("model") == canonical)
+    if requested == canonical:
+        needed("requested_model" not in value)
+    else:
+        needed(value.get("requested_model") == requested)
     needed(value.get("object") == "q4t.chat.preflight" and
            value.get("profile") == "q4t-preflight-v1" and
-           value.get("model") == binding["model"] and
            value.get("protocol_source_sha256") == binding["protocol_sha256"])
     needed(value.get("execution_guaranteed") is False and
            "prompt" not in value and "token_ids" not in value)

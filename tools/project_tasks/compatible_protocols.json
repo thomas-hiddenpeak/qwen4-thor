@@ -44,6 +44,17 @@
       "release": "srv-current-a56bd448",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "cc321239ced843d6d618d07b72ed81ed65958b2fdc29261fc2b042d9118c40d5"
+    },
+    {
+      "archive_sha256": "14d624d92d78223371a20be57e59c79a04b3b3cb2dd54b031831769660d60014",
+      "basis": "Thor rev780 primary to the discovery candidate, canonical read-only project tasks only. The ten source changes add audio cache inputs, preflight identity and Chat alias discovery. Text rendering, tokenizer, tool definitions, response parsing on the server and budgets are unchanged. Preserve prior receipts, rerun read-only admission, and never repeat saved tools.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-model-discovery-20261214/records.tar.gz",
+      "from_protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded",
+      "model": "qwen3.8-flash-next",
+      "release": "rev780-primary-to-discovery-0b5a80f24",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "0b5a80f24cbbb4e25be1da1b53559e5245bf972ed50857b37608c72f52df883e"
     }
   ]
 }

@@ -737,16 +737,43 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
   return jsonSchema === undefined ? request : withJsonSchema(request, jsonSchema, { name: schemaName });
 }
 
-export function validateCapabilities(value, model, protocolSha256) {
-  requireValue(value?.object === 'q4t.capabilities' && value.schema_version === 1 && value.model === model, 'incompatible capabilities');
+function checkModelId(name) {
+  text(name, 'invalid model identifier', true);
+  requireValue(Buffer.byteLength(name) <= 256 && !/[\x00-\x20\x7f]/.test(name), 'invalid model identifier');
+}
+
+export function validateCapabilities(value, model, protocolSha256, templateSha256) {
+  requireValue(value?.object === 'q4t.capabilities' && value.schema_version === 1, 'incompatible capabilities');
+  const aliases = Object.hasOwn(value, 'model_aliases') ? value.model_aliases : [];
+  requireValue(Array.isArray(aliases) && aliases.length <= 32, 'invalid model aliases');
+  checkModelId(value.model);
+  const names = new Set([value.model]);
+  for (const alias of aliases) {
+    checkModelId(alias);
+    requireValue(!names.has(alias), 'duplicate model alias');
+    names.add(alias);
+  }
+  requireValue(names.has(model), 'capability model mismatch');
   for (const key of ['messages', 'reasoning_content', 'tool_calls', 'stream', 'stream_include_usage']) requireValue(value.chat?.[key] === true, 'missing chat capability ' + key);
-  requireValue(value.tools?.type === 'function' && value.tools.execution === 'client' &&
-    value.tools.tool_choice?.includes('auto') && value.tools.parallel_tool_calls?.includes(true), 'incompatible tools');
-  requireValue(['qwen3.8-native-v2', 'qwen3.8-openai-v3'].includes(value.template?.message_profile),
+  const tools = value.tools;
+  requireValue(tools?.type === 'function' && tools.execution === 'client' &&
+    Array.isArray(tools.tool_choice) && tools.tool_choice.every(choice => typeof choice === 'string') &&
+    tools.tool_choice.includes('auto') && Array.isArray(tools.parallel_tool_calls) &&
+    tools.parallel_tool_calls.every(flag => typeof flag === 'boolean') &&
+    tools.parallel_tool_calls.includes(true), 'incompatible tools');
+  const profile = value.template?.message_profile;
+  requireValue(['qwen3.8-native-v2', 'qwen3.8-openai-v3', 'qwen3.8-openai-v4'].includes(profile),
     'incompatible message profile');
+  if (profile === 'qwen3.8-openai-v4') {
+    const refusal = value.chat.refusal_output;
+    requireValue(refusal?.profile === 'q4t-refusal-v1' && refusal.chat_json === true &&
+      refusal.chat_sse === true, 'incompatible refusal capability');
+  }
   for (const hash of [value.protocol_source_sha256, ...['reference_sha256', 'renderer_source_sha256',
-    'tool_history_source_sha256', 'fixture_sha256'].map(k => value.template[k])]) requireValue(/^[0-9a-f]{64}$/.test(hash), 'invalid capability identity');
-  requireValue(!protocolSha256 || value.protocol_source_sha256 === protocolSha256, 'protocol identity mismatch');
+    'tool_history_source_sha256', 'fixture_sha256'].map(k => value.template[k])])
+    requireValue(typeof hash === 'string' && hash.length === 64 && /^[0-9a-f]{64}$/.test(hash), 'invalid capability identity');
+  requireValue(protocolSha256 === undefined || value.protocol_source_sha256 === protocolSha256, 'protocol identity mismatch');
+  requireValue(templateSha256 === undefined || value.template.reference_sha256 === templateSha256, 'template identity mismatch');
   return clone(value);
 }
 
@@ -877,7 +904,7 @@ function checkPreflight(plan, request, includePrompt, includeTokenIds, pin) {
 export class ChatClient {
   #apiKey;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
-    protocolSha256, timeoutMs = 120000, apiKey, caFile, connectHost, fetchImpl } = {}) {
+    protocolSha256, templateSha256, timeoutMs = 120000, apiKey, caFile, connectHost, fetchImpl } = {}) {
     const url = new URL(baseURL);
     const rawPath = /^https?:\/\/[^/?#]+(\/[^?#]*)?$/.exec(baseURL)?.[1];
     requireValue(['http:', 'https:'].includes(url.protocol) && !url.username && !url.password &&
@@ -890,7 +917,8 @@ export class ChatClient {
     requireValue(fetchImpl === undefined || typeof fetchImpl === 'function' && caFile === undefined &&
       connectHost === undefined, 'custom Fetch cannot silently override CA or connection IP');
     this.OpenAI = OpenAI; this.baseURL = url.href.replace(/\/$/, ''); this.model = model;
-    this.protocolSha256 = protocolSha256; this.timeoutMs = timeoutMs;
+    this.protocolSha256 = protocolSha256; this.templateSha256 = templateSha256;
+    this.timeoutMs = timeoutMs;
     this.#apiKey = apiKey ?? 'q4t-local-no-auth';
     this.fetchImpl = fetchImpl ?? nodeFetch(this.baseURL, { caFile, connectHost });
   }
@@ -981,8 +1009,14 @@ export class ChatClient {
 
   async capabilities(options) {
     const response = await this.transaction((sdk, signal) => sdk.get('/capabilities', { signal, maxRetries: 0 }), options);
+    requireValue(response.status === 200 &&
+      response.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/json',
+      'unexpected capability response');
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
-    return validateCapabilities(raw, this.model, this.protocolSha256);
+    const interpreted = { ...response.value };
+    delete interpreted._request_id;
+    requireValue(isDeepStrictEqual(raw, interpreted), 'SDK/wire capability interpretation differs');
+    return validateCapabilities(raw, this.model, this.protocolSha256, this.templateSha256);
   }
 
   async preflight(input, { includePrompt = false, includeTokenIds = false,

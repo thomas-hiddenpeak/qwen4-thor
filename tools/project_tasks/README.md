@@ -34,6 +34,11 @@ python3 -B tools/project_tasks/runner.py init \
 }
 ```
 
+设置 `model` 时可选能力文档中的主名或明确列出的 Chat 别名。rev780
+使用主名。支持别名的服务会在预检中同时确认主名和请求名，任务从
+首次批准的预检固定主名。若别名换了目标，恢复前需恢复原绑定。
+新任务及正在恢复的任务都会核对协议与模板摘要。
+
 提交一个有业务意义且稳定的幂等键。相同client/key与相同请求合同会
 返回已有状态；改变问题或预算却复用同一键会拒绝。这里的client_id
 是私有配置，不是可供远端调用者自行冒充身份的HTTP参数。
@@ -125,7 +130,7 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 已知结果复用、未知状态及原预算保持；旧Key不能继续操作新绑定任务。
 
 当前登记表包含早期 SRV 运行器、rev780 对应的任务源码，以及 #525、#526、
-#527 主线的精确任务源码身份。对这些版本，先按上面的命令生成计划，再
+#527、#529、#531 和 #532 主线的任务源码身份。对这些版本，先按上面的命令生成计划，再
 按摘要应用；已完成任务可用 `inspect` 读回答案。每个新登记来源均已对
 已完成任务、已保存结果和两种未知状态做过升级与快照验证。
 [确切提交和结果](../../docs/evidence/serve-task-source-upgrade-20261214/README.md)。同client Key轮换仍只
@@ -135,6 +140,11 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 网关并确认清理、再运行新包；迁移命令不管理服务，不证明新Key的
 远端client映射。原因中不要填写凭据。详见
 [迁移合同](../../docs/SERVE_TASK_MIGRATION_2026-11-04.md)。
+
+rev780 主包的 `d24cf789` 到发现候选 `0b5a80f2` 已验证主名
+`qwen3.8-flash-next` 的只读任务有向升级。按下方命令使用完整摘要。
+该路径只适用于登记的精确协议、客户和模板绑定。
+[真实中断、续答与旧任务](../../docs/evidence/serve-model-discovery-20261214/README.md)
 
 已审核的协议升级使用独立`plan-protocol`/`apply-protocol`，参数与上面
 迁移命令相同，新profile仅改变protocol_sha256。先停妥旧任务进程，
