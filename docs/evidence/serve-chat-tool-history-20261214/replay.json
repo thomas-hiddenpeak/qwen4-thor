@@ -1,0 +1,65 @@
+{
+  "sources": {
+    "docs/evidence/serve-chat-optional-usage-20261209/generated-wires.json.gz": "6b19c139da6618fa39cb714d6b4cd1b30c9c306e39e025d44e2018f493c5b3db",
+    "docs/evidence/serve-legacy-tools-20261108/business-01/tool.wire": "3fda835ca907abf86f16e80218dc7bc961fdbef3dc2a95fff7777b786a519e98",
+    "docs/evidence/serve-legacy-tools-20261108/business-01/tool.request.json": "cdd4a03251adcc8e34834dbb052f92369b7b86d18bb11d38267afdd0515d0106",
+    "docs/evidence/serve-legacy-tools-20261108/business-01/tool-final.request.json": "6a05f1a29385bf07b93cbd1bd559d387ebda37a3e50a0dfb34cc891fdb902d3f",
+    "docs/evidence/serve-chat-history-arguments-20261125/business.json": "c4141ad0286f299a8ed520eb12b5935ebbac110e076505d414d3d2be38c10072",
+    "docs/evidence/serve-chat-null-contract-20261213/source.json": "9b6948683cc9dcac02ecc42b6864e72efc2463ec4627615ea1b31e7e6aa23212",
+    "docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json": "5d83a7728a0050c7f7ad855019fff3745a6c120441cbcecc63be310c2575bd9e",
+    "tools/examples/chat_client.py": "476a1146f0b4894ae362527c535f0d4f7be2ee60ce71202204e34ddefc9eb7db",
+    "tools/examples/js/chat_client.mjs": "c0b6f9e30c1710d974eb11e91dcf85c275673c31d56beef8f13973fceb13cf77",
+    "tools/examples/tool_recovery.py": "e6a784a6e9a8a56919867f10e1f276b1b49bac55fbf9beb1931f25067d408ff3"
+  },
+  "python_histories": 9,
+  "historical_answers": {
+    "primary": {
+      "publication_revision": 722
+    },
+    "fallback": {
+      "publication_revision": 722
+    }
+  },
+  "journal": {
+    "primary": [
+      "TOOL_OUTCOME_UNKNOWN",
+      "READY_TO_REQUEST"
+    ],
+    "fallback": [
+      "TOOL_OUTCOME_UNKNOWN",
+      "READY_TO_REQUEST"
+    ],
+    "legacy": [
+      "TOOL_OUTCOME_UNKNOWN",
+      "READY_TO_REQUEST"
+    ]
+  },
+  "sdk_histories": {
+    "node-6.34.0": 9,
+    "node-7.47.0": 9
+  },
+  "official_schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "native": {
+    "primary": {
+      "original": "967870051392b7bc66c9a835daa3408eb764b9a19e321e209f6b7c3dbeb03e0d",
+      "typed": "967870051392b7bc66c9a835daa3408eb764b9a19e321e209f6b7c3dbeb03e0d",
+      "error": "4e7f6244c993ebfb5c7bf07abe97d6d21d9bf3b3fb59a65125b5dc6642d9f6f3",
+      "control": "b99ad66877dc8c8cebed2589e1278439a03dc27f2d5f207f2310373ea7810d58",
+      "wrong_association": "messages[2].tool_call_id"
+    },
+    "fallback": {
+      "original": "967870051392b7bc66c9a835daa3408eb764b9a19e321e209f6b7c3dbeb03e0d",
+      "typed": "967870051392b7bc66c9a835daa3408eb764b9a19e321e209f6b7c3dbeb03e0d",
+      "error": "4e7f6244c993ebfb5c7bf07abe97d6d21d9bf3b3fb59a65125b5dc6642d9f6f3",
+      "control": "b99ad66877dc8c8cebed2589e1278439a03dc27f2d5f207f2310373ea7810d58",
+      "wrong_association": "messages[2].tool_call_id"
+    },
+    "legacy": {
+      "original": "e940b1a081eb6d2c7ed87f1158ba9214430d3eafef4d8937cef415e145151f1d",
+      "null": "1bd2f6d47f33ff64a3216c166ecc26c7e108e6e065774b6b79379de93263ccf7",
+      "error": "df512a0d6277bc02dd86b6e77ea0a863a39e2c41ecb2925ba38b9f1aeff0d596",
+      "control": "1bd2f6d47f33ff64a3216c166ecc26c7e108e6e065774b6b79379de93263ccf7",
+      "wrong_association": "messages[2].name"
+    }
+  }
+}

@@ -16,7 +16,7 @@ import tempfile
 
 from chat_client import (CustomToolInvocation, _invocation_calls, ToolInvocation, _completion, append_final,
                          append_tool_results, load_json, read_json, read_sse,
-                         require, validate_capabilities)
+                         require, stream_requires_usage, tool_result_content, validate_capabilities)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -166,7 +166,9 @@ def _inspect(directory):
         require(completion.id == request.get("request_id") and
                 completion.model == request.get("model"),
                 "saved response identity mismatch")
-        decoded = (read_sse if request["stream"] else read_json)(io.BytesIO(wire))
+        source = io.BytesIO(wire)
+        decoded = (read_sse(source, require_usage=stream_requires_usage(request))
+                   if request["stream"] else read_json(source))
         require(asdict(decoded) == asdict(completion), "wire/receipt mismatch")
         saved_history = read(label + "-history.json")
         if completion.finish_reason == "content_filter":
@@ -210,10 +212,10 @@ def _inspect(directory):
             if result is not None:
                 require(started is not None and isinstance(result, dict) and
                         set(result) == {"tool_call_id", "content"} and
-                        result["tool_call_id"] == invocation["call_id"] and
-                        isinstance(result["content"], str),
+                        result["tool_call_id"] == invocation["call_id"],
                         "tool result/start mismatch")
-                results[invocation["call_id"]] = result["content"]
+                results[invocation["call_id"]] = tool_result_content(
+                    result["content"], legacy=completion.message.get("function_call") is not None)
                 completed_tools += 1
             else:
                 pending.append(invocation)

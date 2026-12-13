@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -206,7 +206,8 @@
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-tools-stream-release-20261213/issued.json",
-        "evidence/serve-chat-null-contract-20261213/README.md"
+        "evidence/serve-chat-null-contract-20261213/README.md",
+        "evidence/serve-chat-tool-history-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -232,7 +233,7 @@
       "remaining_required": [
         "Qualify expressive speech on additional prompts and provider-specific voices. The Vivian neutral greeting is tracked separately as a model-quality limit. The recorded Ryan fast and slow example was transcribed exactly in both capacity profiles. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
-        "Remaining conditional default/null combinations, nested messages and response projections, including tool and media histories. Standard top-level omission/null in a plain user turn has native admission and effective-plan evidence."
+        "Remaining conditional default/null combinations, nested messages and response projections, including tool and media histories. Standard top-level omission/null in a plain user turn has native admission and effective-plan evidence. Typed Chat tool outputs, legacy null results and opt-in malformed-argument feedback now have client and native prompt replay; retain the other conditional, media and projection cases."
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
@@ -11305,7 +11306,8 @@
         "evidence/serve-tool-history-20261213/README.md",
         "evidence/serve-audio-shell-event-matrix-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/registration/mov-error-sdks.json",
-        "evidence/serve-observer-mov-release-20261213/issued.json"
+        "evidence/serve-observer-mov-release-20261213/issued.json",
+        "evidence/serve-chat-tool-history-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -22881,7 +22883,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev780 已完成观测、资源域、旧式 MOV 与工具客户端的合批登记。已合入的 Chat 普通消息空值和客户端事件矩阵可直接复用。带工具、媒体、故障和历史的其余组合继续按实际影响排 L1/L2。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳分别跟踪。35B-A3B 暂缓。",
+  "next": "rev780 已完成观测、资源域、旧式 MOV 与工具客户端的合批登记。Chat 普通消息空值、工具结果与错误反馈和客户端事件矩阵均有可复用证据。带工具、媒体、故障和历史的其余组合继续按实际影响排 L1/L2。私有供应商、R07 冷启动、R09 宿主重启、整服务内存强制、12 个媒体方法、人工试听和用户长稳分别跟踪。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",

@@ -440,13 +440,16 @@ class Completion:
 
 
 def _completion(identifier, model, message, finish, usage, logprobs=None,
-                choice_count=1, moderation=None, moderation_usage=None):
+                choice_count=1, moderation=None, moderation_usage=None, *,
+                preserve_tool_arguments=False):
     _text(identifier, "missing response id", True)
     _text(model, "missing response model", True)
     require(finish in ("stop", "tool_calls", "function_call", "length", "content_filter"),
             "unsupported or missing finish_reason")
-    # The token budget can end inside the arguments string.
-    message = _message(message, check_arguments=_argument_text if finish == "length" else _arguments)
+    require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
+    raw_arguments = finish == "length" or (
+        preserve_tool_arguments and finish in ("tool_calls", "function_call"))
+    message = _message(message, check_arguments=_argument_text if raw_arguments else _arguments)
     has_tools = bool(message.get("tool_calls"))
     require(finish != "tool_calls" or has_tools, "tool finish without calls")
     legacy = message.get("function_call") is not None
@@ -470,18 +473,20 @@ class MultiCompletion:
     moderation: dict | None = None
     q4t_moderation_usage: dict | None = None
 
-    def select(self, index):
+    def select(self, index, *, preserve_tool_arguments=False):
         require(type(index) is int and 0 <= index < len(self.choices),
                 "invalid choice selection")
         choice = self.choices[index]
         return _completion(self.id, self.model, choice["message"],
                            choice["finish_reason"], self.usage,
                            choice["logprobs"], len(self.choices), self.moderation,
-                           self.q4t_moderation_usage)
+                           self.q4t_moderation_usage,
+                           preserve_tool_arguments=preserve_tool_arguments)
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
-                        moderation_usage=None, *, require_usage=True):
+                        moderation_usage=None, *, require_usage=True,
+                        preserve_tool_arguments=False):
     require(usage is not None or not require_usage, "missing usage")
     require(isinstance(choices, list) and 1 <= len(choices) <= 128,
             "invalid choice count")
@@ -494,7 +499,8 @@ def _choices_completion(identifier, model, choices, usage, moderation=None,
     for choice in choices:
         item = _completion(identifier, model, choice.get("message"),
                            choice.get("finish_reason"), usage,
-                           choice.get("logprobs"), len(choices), moderation, moderation_usage)
+                           choice.get("logprobs"), len(choices), moderation, moderation_usage,
+                           preserve_tool_arguments=preserve_tool_arguments)
         result.append(dict(index=choice["index"], message=item.message,
                            finish_reason=item.finish_reason, logprobs=item.logprobs))
     if len(choices) == 1:
@@ -527,7 +533,6 @@ class _ChoiceStream:
         self.identifier = self.model = self.finish = self.usage = None
         self.role = False
         self.logprobs = None
-        self.choice_count = 1
         self.reasoning_field = None
         self.content, self.reasoning, self.calls = [], [], []
         self.refusal = None
@@ -562,6 +567,9 @@ class _ChoiceStream:
                     self.logprobs[key].extend(probabilities[key])
         delta = choice.get("delta")
         require(isinstance(delta, dict), "missing delta")
+        if "finish_reason" not in choice:
+            require(set(delta) == {"audio"} and isinstance(delta["audio"], dict) and
+                    set(delta["audio"]) == {"expires_at"}, "missing finish_reason outside audio expiry")
         require(not (set(delta) - {"role", "content", "reasoning_content", "reasoning",
                                    "refusal", "tool_calls", "function_call", "annotations",
                                    "audio"}), "unsupported delta field")
@@ -640,7 +648,7 @@ class _ChoiceStream:
             if source in definition:
                 call[target].append(_text(definition[source], "invalid tool " + source))
 
-    def result(self):
+    def message(self):
         require(self.role and self.finish is not None,
                 "incomplete SSE terminal")
         content, reasoning = "".join(self.content), "".join(self.reasoning)
@@ -668,8 +676,7 @@ class _ChoiceStream:
             message["function_call"] = {k: "".join(v) for k,v in self.function_call.items()}
             if not content:
                 message["content"] = None
-        return _completion(self.identifier, self.model, message,
-                           self.finish, self.usage, self.logprobs, self.choice_count)
+        return message
 
 
 class _Stream:
@@ -715,18 +722,16 @@ class _Stream:
             state = self.choices.setdefault(index, _ChoiceStream())
             state.feed(dict(event, choices=[dict(choice, index=0)]))
 
-    def result(self, require_usage):
+    def result(self, require_usage, preserve_tool_arguments):
         require(self.finish is not None, "incomplete SSE terminal")
         values = []
         for index, state in self.choices.items():
-            state.usage = self.usage
-            state.choice_count = len(self.choices)
-            item = state.result()
-            values.append(dict(index=index, message=item.message,
-                               finish_reason=item.finish_reason, logprobs=item.logprobs))
+            values.append(dict(index=index, message=state.message(),
+                               finish_reason=state.finish, logprobs=state.logprobs))
         return _choices_completion(*self.identity[:2], values, self.usage,
                                    self.moderation, self.moderation_usage,
-                                   require_usage=require_usage)
+                                   require_usage=require_usage,
+                                   preserve_tool_arguments=preserve_tool_arguments)
 
 
 def _sse_lines(response, max_bytes, max_event_bytes):
@@ -762,8 +767,17 @@ def _sse_lines(response, max_bytes, max_event_bytes):
         require(len(pending) <= max_event_bytes, "SSE event byte budget exceeded")
 
 
+def stream_requires_usage(request):
+    options = request.get("stream_options")
+    require(options is None or isinstance(options, dict) and
+            set(options) <= {"include_usage", "include_obfuscation"} and
+            all(type(value) is bool for value in options.values()),
+            "invalid stream options")
+    return (options or {}).get("include_usage", False)
+
+
 def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
-             max_event_bytes=MAX_EVENT_BYTES, require_usage=True):
+             max_event_bytes=MAX_EVENT_BYTES, require_usage=True, preserve_tool_arguments=False):
     """Return only after successful terminal AND EOF; no partial tool callback."""
     require(type(require_usage) is bool, "require_usage must be boolean")
     require(type(max_bytes) is int and max_bytes > 0 and
@@ -802,7 +816,7 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
         else:
             raise ProtocolError("unsupported SSE field")
     require(done and not data, "missing DONE or incomplete SSE event at EOF")
-    return state.result(require_usage)
+    return state.result(require_usage, preserve_tool_arguments)
 
 
 class _ChunkInput(io.RawIOBase):
@@ -834,14 +848,15 @@ class _ChunkInput(io.RawIOBase):
 
 
 def read_sse_chunks(chunks, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
-                    max_event_bytes=MAX_EVENT_BYTES, require_usage=True):
+                    max_event_bytes=MAX_EVENT_BYTES, require_usage=True, preserve_tool_arguments=False):
     """Read an SDK byte iterator through the same Chat SSE and terminal checks."""
     with io.BufferedReader(_ChunkInput(chunks)) as response:
         return read_sse(response, sink=sink, max_bytes=max_bytes,
-                        max_event_bytes=max_event_bytes, require_usage=require_usage)
+                        max_event_bytes=max_event_bytes, require_usage=require_usage,
+                        preserve_tool_arguments=preserve_tool_arguments)
 
 
-def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES):
+def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_tool_arguments=False):
     require(type(max_bytes) is int and max_bytes > 0,
             "byte limit must be a positive integer")
     raw = response.read(max_bytes + 1)
@@ -852,7 +867,8 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES):
     _envelope(event, "chat.completion")
     return _choices_completion(event["id"], event["model"], event["choices"],
                                event.get("usage"), event.get("moderation"),
-                               event.get("q4t_moderation_usage"))
+                               event.get("q4t_moderation_usage"),
+                               preserve_tool_arguments=preserve_tool_arguments)
 
 
 SCHEMA_INSTRUCTION = (
@@ -1156,19 +1172,14 @@ class ChatClient:
                     "preflight protocol identity mismatch")
         return result
 
-    def complete(self, body, *, sink=None):
+    def complete(self, body, *, sink=None, preserve_tool_arguments=False):
+        require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         require(body.get("parse_response", True) is True and
                 isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
         stream = body.get("stream", False)
         require(type(stream) is bool, "invalid stream flag")
-        if stream:
-            options = body.get("stream_options")
-            require(options is None or isinstance(options, dict) and
-                    set(options) <= {"include_usage", "include_obfuscation"} and
-                    all(type(value) is bool for value in options.values()),
-                    "invalid stream options")
-            require_usage = (options or {}).get("include_usage", False)
+        require_usage = stream and stream_requires_usage(body)
         timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,
                 "invalid request deadline")
@@ -1178,9 +1189,10 @@ class ChatClient:
             require(response.headers.get_content_type() == expected,
                     "unexpected response content type")
             if stream:
-                result = read_sse(response, sink=sink, require_usage=require_usage)
+                result = read_sse(response, sink=sink, require_usage=require_usage,
+                                  preserve_tool_arguments=preserve_tool_arguments)
             else:
-                result = read_json(response, sink=sink)
+                result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
         require((len(result.choices) if isinstance(result, MultiCompletion) else 1) ==
                 (body.get("n") or 1), "response choice count mismatch")
         require(result.model == body.get("model") and
@@ -1222,16 +1234,12 @@ def _invocation_calls(message):
 
 
 def prepare_tool_calls(completion, validators, *, custom_validators=None):
-    require(hasattr(completion, "message") and hasattr(completion, "finish_reason"),
-            "select an explicit choice before preparing tools")
     """Validate the entire batch without executing any tool or changing history.
 
     validators maps allowed names to pure checks: return None or raise.
     The application, not this helper, owns execution and any side effects.
     """
-    require(completion.finish_reason in ("tool_calls", "function_call"), "not a completed tool turn")
-    calls = _invocation_calls(_message(completion.message))
-    require(calls, "missing tool calls")
+    calls = _invocation_calls(_tool_turn_message(completion, _arguments))
     planned = []
     for call in calls:
         if call["type"] == "custom":
@@ -1252,25 +1260,65 @@ def prepare_tool_calls(completion, validators, *, custom_validators=None):
     return planned
 
 
-def _history_message(value):
-    message = _message(value)
+def _history_message(value, *, check_arguments=_arguments):
+    message = _message(value, check_arguments=check_arguments)
     if message.get("audio") is not None:
         message["audio"] = {"id": message["audio"]["id"]}
     return message
 
 
+def _tool_turn_message(completion, check_arguments):
+    require(hasattr(completion, "message") and hasattr(completion, "finish_reason"),
+            "select an explicit choice before handling tools")
+    message = _history_message(completion.message, check_arguments=check_arguments)
+    legacy = message.get("function_call") is not None
+    require(message.get("refusal") is None and (legacy or message.get("tool_calls")) and
+            completion.finish_reason == ("function_call" if legacy else "tool_calls"),
+            "not a completed tool turn")
+    return message
+
+
+def tool_result_content(value, *, legacy=False):
+    """Validate and copy a completed Chat tool result in its request dialect."""
+    if legacy and value is None:
+        return None
+    if legacy or isinstance(value, str):
+        return _text(value, "expected a text tool result")
+    require(isinstance(value, list) and value, "expected nonempty tool text parts")
+    for part in value:
+        require(isinstance(part, dict) and part.get("type") == "text" and
+                part.keys() <= {"type", "text", "prompt_cache_breakpoint"},
+                "expected a text part in tool result")
+        _text(part.get("text"), "invalid tool result text")
+        if "prompt_cache_breakpoint" in part:
+            marker = part["prompt_cache_breakpoint"]
+            require(isinstance(marker, dict) and marker.get("mode") == "explicit" and
+                    marker.keys() <= {"mode", "ttl"} and
+                    marker.get("ttl", "30m") in ("30m", "12h"),
+                    "invalid tool result cache breakpoint")
+    return deepcopy(value)
+
+
 def append_tool_results(history, completion, results):
-    require(completion.finish_reason in ("tool_calls", "function_call"), "not a completed tool turn")
-    message = _history_message(completion.message)
+    return _append_tool_messages(history, completion, results, _arguments)
+
+
+def append_tool_errors(history, completion, errors):
+    """Return caller-supplied feedback for every call without decoding or dispatching it."""
+    return _append_tool_messages(history, completion, errors, _argument_text)
+
+
+def _append_tool_messages(history, completion, results, check_arguments):
+    message = _tool_turn_message(completion, check_arguments)
     calls = _invocation_calls(message)
-    require(calls and isinstance(results, dict) and
+    require(isinstance(results, dict) and
             set(results) == {c["id"] for c in calls},
             "provide exactly one result for every tool call id")
     following = [message]
+    legacy = message.get("function_call") is not None
     for call in calls:
-        content = _text(results[call["id"]], "tool results must be text")
-        following.append(dict(role="function", name=call["function"]["name"], content=content)
-                         if message.get("function_call") is not None else
+        content = tool_result_content(results[call["id"]], legacy=legacy)
+        following.append(dict(role="function", name=call["id"], content=content) if legacy else
                          dict(role="tool", tool_call_id=call["id"], content=content))
     return deepcopy(history) + following
 

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import chat_client as client
 import tool_recovery as recovery
-from test_chat_client import CALL, MESSAGE, capabilities, whole
+from test_chat_client import CALL, MESSAGE, capabilities, chunk, frame, whole
 
 
 class RecoveryContracts(unittest.TestCase):
@@ -87,6 +87,56 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-tool-000-started.json",plan[0])
         self.save("round-00-tool-000-result.json",dict(tool_call_id="lookup",content="actual"))
         self.assertEqual(self.inspect()["messages"][-1],dict(role="function",name="lookup",content="actual"))
+
+    def test_persisted_text_parts_survive_a_partial_batch(self):
+        second = dict(deepcopy(CALL), id="call-1")
+        _, plan = self.planned(dict(MESSAGE, tool_calls=[CALL, second]))
+        self.save("round-00-tool-000-started.json", plan[0])
+        parts = [{"type": "text", "text": "first"}, {"type": "text", "text": "第二"}]
+        record = "round-00-tool-000-result.json"
+        self.save(record, dict(tool_call_id=CALL["id"], content=parts))
+        pending = self.inspect()
+        self.assertEqual(pending["state"], "TOOLS_PENDING")
+        self.assertEqual(pending["known_results"], {CALL["id"]: parts})
+        self.assertEqual(pending["pending_tool_calls"], [plan[1]])
+        (self.directory / record).write_text(json.dumps(dict(tool_call_id=CALL["id"], content=[])))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_legacy_null_receipt_is_a_completed_result(self):
+        message = dict(role="assistant", content=None, function_call=CALL["function"])
+        result = self.response(message, finish="function_call")
+        item, = client.prepare_tool_calls(result, {"lookup": lambda value: None})
+        self.save("round-00-plan.json", [asdict(item)])
+        self.save("round-00-tool-000-started.json", asdict(item))
+        self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.save("round-00-tool-000-result.json", dict(tool_call_id="lookup", content=None))
+        state = self.inspect()
+        self.assertEqual(state["completed_tool_calls"], 1)
+        self.assertEqual(state["messages"][-1], dict(role="function", name="lookup", content=None))
+
+    def test_stream_recovery_uses_the_persisted_usage_request(self):
+        self.request["stream"] = True
+        self.request.pop("stream_options", None)
+        self.submitted()
+        rid = self.request["request_id"]
+        wire = b"".join(frame(event) for event in (
+            chunk({"role": "assistant"}, identifier=rid),
+            chunk({"tool_calls": [dict(index=0, **CALL)]}, identifier=rid),
+            chunk({}, "tool_calls", rid))) + b"data: [DONE]\n\n"
+        path = self.directory / "round-00-wire.bin"
+        path.write_bytes(wire)
+        result = client.read_sse(io.BytesIO(wire), require_usage=False)
+        self.save("round-00-response.json", asdict(result))
+        self.assertEqual(self.inspect()["state"], "TOOLS_PENDING")
+        for options, expected in ((None, "TOOLS_PENDING"), ({}, "TOOLS_PENDING"),
+                                  ({"include_usage": False}, "TOOLS_PENDING"),
+                                  ({"include_usage": True}, "RECORDS_INVALID"),
+                                  ({"include_usage": 0}, "RECORDS_INVALID")):
+            (self.directory / "round-00-request.json").write_text(json.dumps(dict(self.request, stream_options=options)))
+            self.assertEqual(self.inspect()["state"], expected)
+        (self.directory / "round-00-request.json").write_text(json.dumps(self.request))
+        path.write_bytes(wire.split(b"data: [DONE]")[0])
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
 
     def test_no_request_or_submission_is_not_an_unknown_execution(self):
         self.assertEqual(self.inspect()["state"], "READY_TO_REQUEST")

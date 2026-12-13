@@ -281,6 +281,11 @@ function appendAudioDelta(state, delta) {
   if (Object.hasOwn(delta, 'transcript')) audio.transcript.push(text(delta.transcript, 'invalid audio transcript'));
 }
 
+function audioExpiryOnly(delta) {
+  return object(delta) && Object.keys(delta).length === 1 && object(delta.audio) &&
+    Object.keys(delta.audio).length === 1 && Object.hasOwn(delta.audio, 'expires_at');
+}
+
 function message(value, checkArguments = argumentsObject) {
   fields(value, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations', 'audio']);
   requireValue(value.role === 'assistant' && Object.hasOwn(value, 'content'), 'expected assistant message');
@@ -376,29 +381,32 @@ function moderationMetadata(value = {}) {
   return result;
 }
 
-function choiceResults(id, model, values, counts, metadata = {}, requireUsage = true) {
+function choiceResults(id, model, values, counts, metadata, { requireUsage = true, preserveToolArguments = false } = {}) {
+  requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
   const extra = moderationMetadata(metadata);
   requireValue(values.length >= 1 && values.length <= 128, 'invalid choice count');
   values.sort((a, b) => a.index - b.index);
   for (const [index, value] of values.entries()) requireValue(value.index === index, 'missing or duplicate choice index');
   const checked = counts === null && !requireUsage ? null : usage(counts, values.length);
   const choices = values.map(value => {
-    const result = completion(id, model, value.message, value.finish_reason, checked);
+    const result = completion(id, model, value.message, value.finish_reason, checked, preserveToolArguments);
     return { index: value.index, message: result.message, finish_reason: result.finish_reason,
       logprobs: logprobs(value.logprobs) };
   });
   if (choices.length === 1) {
-    const result = completion(id, model, choices[0].message, choices[0].finish_reason, checked);
-    if (choices[0].logprobs !== null) result.logprobs = choices[0].logprobs;
-    return { ...result, ...extra };
+    const { message, finish_reason, logprobs } = choices[0];
+    return { id, model, message, finish_reason, usage: checked,
+      ...(logprobs !== null ? { logprobs } : {}), ...extra };
   }
   return { id, model, choices, usage: checked, ...extra };
 }
 
-function completion(id, model, msg, finish, checkedUsage) {
+function completion(id, model, msg, finish, checkedUsage, preserveToolArguments) {
   text(id, 'missing completion ID', true); text(model, 'missing model', true);
   requireValue(['stop', 'length', 'tool_calls', 'function_call', 'content_filter'].includes(finish), 'unsupported finish reason');
-  const result = message(msg, finish === 'length' ? argumentText : argumentsObject);
+  const rawArguments = finish === 'length' ||
+    (preserveToolArguments && ['tool_calls', 'function_call'].includes(finish));
+  const result = message(msg, rawArguments ? argumentText : argumentsObject);
   const calls = result.tool_calls ?? [];
   requireValue(result.refusal == null || (!calls.length && result.function_call == null),
     'refusal cannot authorize tool execution');
@@ -423,14 +431,14 @@ function envelope(value, kind) {
   text(value.id, 'missing response ID', true); text(value.model, 'missing response model', true);
 }
 
-export function parseJsonWire(raw) {
+export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   const event = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(raw));
   envelope(event, 'chat.completion');
-  return { result: choiceResults(event.id, event.model, clone(event.choices), event.usage, event), events: [event] };
+  return { result: choiceResults(event.id, event.model, clone(event.choices), event.usage, event, { preserveToolArguments }), events: [event] };
 }
 
-export function parseSseWire(raw, { requireUsage = true } = {}) {
+export function parseSseWire(raw, { requireUsage = true, preserveToolArguments = false } = {}) {
   requireValue(typeof requireUsage === 'boolean', 'requireUsage must be boolean');
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   // Keep the leading BOM until its original bytes have been counted.
@@ -476,6 +484,8 @@ export function parseSseWire(raw, { requireUsage = true } = {}) {
       }
     }
     fields(delta, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations', 'audio']);
+    requireValue(Object.hasOwn(choice, 'finish_reason') || audioExpiryOnly(delta),
+      'missing finish_reason outside audio expiry');
     if (Object.hasOwn(delta, 'role')) { requireValue(!role && delta.role === 'assistant', 'invalid role delta'); role = true; }
     requireValue(role, 'delta before role');
     if (delta.audio != null) appendAudioDelta(state, delta.audio);
@@ -565,12 +575,11 @@ export function parseSseWire(raw, { requireUsage = true } = {}) {
     if (state.functionCall) msg.function_call = state.functionCall;
     return { index, message: msg, finish_reason: state.finish, logprobs: state.logprobs };
   });
-  return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, requireUsage), events };
+  return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, { requireUsage, preserveToolArguments }), events };
 }
 
 export function prepareToolCalls(result, validators, customValidators = {}) {
-  requireValue(['tool_calls', 'function_call'].includes(result.finish_reason), 'not a completed tool turn');
-  return invocationCalls(message(result.message)).map(call => {
+  return invocationCalls(toolTurnMessage(result, argumentsObject)).map(call => {
     if (call.type === 'custom') {
       const { name, input } = call.custom;
       requireValue(Object.hasOwn(customValidators, name) && typeof customValidators[name] === 'function', 'unregistered custom tool');
@@ -589,20 +598,55 @@ function invocationCalls(msg) {
     [{ id: msg.function_call.name, type: 'function', function: msg.function_call }];
 }
 
-function historyMessage(value) {
-  const msg = message(value);
+function historyMessage(value, checkArguments = argumentsObject) {
+  const msg = message(value, checkArguments);
   if (msg.audio != null) msg.audio = { id: msg.audio.id };
   return msg;
 }
 
+function toolTurnMessage(result, checkArguments) {
+  const msg = historyMessage(result.message, checkArguments);
+  const legacy = msg.function_call != null;
+  requireValue(msg.refusal == null && (legacy || msg.tool_calls?.length) &&
+    result.finish_reason === (legacy ? 'function_call' : 'tool_calls'), 'not a completed tool turn');
+  return msg;
+}
+
+function toolResultContent(value, legacy) {
+  if (legacy && value === null) return null;
+  if (legacy || typeof value === 'string') return text(value, 'expected a text tool result');
+  requireValue(Array.isArray(value) && value.length > 0, 'expected nonempty tool text parts');
+  for (const part of value) {
+    fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
+    requireValue(part.type === 'text', 'expected a text part in tool result');
+    text(part.text, 'invalid tool result text');
+    if (Object.hasOwn(part, 'prompt_cache_breakpoint')) {
+      const marker = part.prompt_cache_breakpoint;
+      fields(marker, ['mode', 'ttl']);
+      requireValue(marker.mode === 'explicit' &&
+        (!Object.hasOwn(marker, 'ttl') || ['30m', '12h'].includes(marker.ttl)),
+      'invalid tool result cache breakpoint');
+    }
+  }
+  return clone(value);
+}
+
 export function appendToolResults(history, result, results) {
-  requireValue(['tool_calls', 'function_call'].includes(result.finish_reason) && object(results), 'not a completed tool batch');
-  const msg = historyMessage(result.message), calls = invocationCalls(msg);
-  requireValue(calls.length && calls.length === Object.keys(results).length && calls.every(c => Object.hasOwn(results, c.id)), 'provide exactly one result per tool ID');
+  return appendToolMessages(history, result, results, argumentsObject);
+}
+
+export function appendToolErrors(history, result, errors) {
+  return appendToolMessages(history, result, errors, argumentText);
+}
+
+function appendToolMessages(history, result, results, checkArguments) {
+  const msg = toolTurnMessage(result, checkArguments), calls = invocationCalls(msg);
+  requireValue(object(results) && calls.length === Object.keys(results).length &&
+    calls.every(c => Object.hasOwn(results, c.id)), 'provide exactly one result per tool ID');
   return [...clone(history), msg, ...calls.map(c => ({
-    ...(msg.function_call != null ? { role: 'function', name: c.function.name } :
+    ...(msg.function_call != null ? { role: 'function', name: c.id } :
       { role: 'tool', tool_call_id: c.id }),
-    content: text(results[c.id], 'tool result must be text') }))];
+    content: toolResultContent(results[c.id], msg.function_call != null) }))];
 }
 
 export function appendFinal(history, result) {
@@ -678,11 +722,9 @@ function sdkStreamEventMatches(wire, decoded) {
   // The expiry-only audio choice omits finish_reason on the wire. SDK 7.47
   // fills missing reasons with null; SDK 6.34 retains the original choice.
   const choices = wire.choices.map((choice, index) => {
-    const audio = choice.delta.audio;
     if (!Object.hasOwn(choice, 'finish_reason') &&
         decoded?.choices?.[index]?.finish_reason === null &&
-        Object.keys(choice.delta).length === 1 && object(audio) &&
-        Object.keys(audio).length === 1 && Object.hasOwn(audio, 'expires_at'))
+        audioExpiryOnly(choice.delta))
       return { ...choice, finish_reason: null };
     return choice;
   });
@@ -825,6 +867,8 @@ export class ChatClient {
   }
 
   async chat(input, options = {}) {
+    const { preserveToolArguments = false } = options;
+    requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
     requireValue(request.messages?.length && request.parse_response !== false &&
       request.model === this.model, 'client requires parsed messages and the served model');
@@ -842,8 +886,8 @@ export class ChatClient {
     }, options);
     try {
       const parsed = request.stream
-        ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true })
-        : parseJsonWire(response.raw);
+        ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true, preserveToolArguments })
+        : parseJsonWire(response.raw, { preserveToolArguments });
       if (request.stream) {
         requireValue(parsed.events.length === response.value.length &&
           parsed.events.every((event, i) => sdkStreamEventMatches(event, response.value[i])),

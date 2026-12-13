@@ -1,0 +1,24 @@
+{
+  "base": "422ab418d52a03003cec5d4e1862a4903845aa96",
+  "source_sha256": {
+    "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+    "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b"
+  },
+  "captured_errors": {
+    "python": {
+      "primary": "tool results must be text",
+      "fallback": "tool results must be text",
+      "legacy": "tool results must be text"
+    },
+    "node": {
+      "primary": "tool result must be text",
+      "fallback": "tool result must be text",
+      "legacy": "tool result must be text"
+    }
+  },
+  "uncounted_journal_reopen": {
+    "expected": "TOOLS_PENDING",
+    "observed": "RECORDS_INVALID",
+    "failure": "missing requested usage check applied to a stream that did not request usage"
+  }
+}
