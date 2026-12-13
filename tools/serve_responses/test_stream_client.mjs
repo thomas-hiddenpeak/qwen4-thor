@@ -4,6 +4,56 @@ import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
 
+function callFixture() {
+  const request = { tools: [{ type: 'function', name: 'lookup' }] };
+  const call = { type: 'function_call', id: 'fc_a', call_id: 'call_a', name: 'lookup',
+    arguments: '{}', status: 'completed' };
+  const response = { object: 'response', id: 'resp_a', status: 'completed', output: [call] };
+  const events = [
+    { type: 'response.created', response: { id: 'resp_a' } },
+    { type: 'response.output_item.added', output_index: 0,
+      item: { ...call, status: 'in_progress', arguments: '' } },
+    { type: 'response.function_call_arguments.delta', item_id: 'fc_a', output_index: 0, delta: '{}' },
+    { type: 'response.function_call_arguments.done', item_id: 'fc_a', output_index: 0, arguments: '{}' },
+    { type: 'response.output_item.done', output_index: 0, item: { ...call } },
+    { type: 'response.completed', response },
+  ].map((event, sequence_number) => ({ ...event, sequence_number }));
+  return { request, call, response, events };
+}
+
+test('mismatched arguments or identity leave the complete call replayable', async () => {
+  const { request, call, response, events } = callFixture();
+  for (const [index, change] of [[2, { delta: '[]' }], [3, { name: 'other' }], [3, { output_index: 1 }],
+    [2, { item_id: 'fc_b' }], [4, { item: { ...call, call_id: 'call_b' } }]]) {
+    const modified = events.slice();
+    modified[index] = { ...events[index], ...change };
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(modified, {
+      request, cursor, retrieveStored() { assert.fail('unexpected retry'); }
+    }), error => error instanceof ResponseStreamProtocolError && error.response_id === 'resp_a');
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(await readResponseTerminal(events.slice(1), { cursor, request }), response);
+    assert.equal(cursor.sequence_number, 5);
+  }
+});
+
+test('JSON and lookup reject duplicate tool call IDs', async () => {
+  const { request, call, response, events } = callFixture();
+  response.output.push({ ...call, id: 'fc_b' });
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  await assert.rejects(readResponseTerminal(events.slice(0, 2), { request, retrieveStored: () => response }),
+    ResponseStreamProtocolError);
+});
+
+test('truncated arguments remain available for diagnostics', async () => {
+  const { request, call, response, events } = callFixture();
+  Object.assign(call, { arguments: '{', status: 'incomplete' });
+  response.status = 'incomplete';
+  const result = await readResponseTerminal([...events.slice(0, 2), { type: 'response.incomplete', response }],
+    { request });
+  assert.equal(result.output[0], call);
+});
+
 function spoken() {
   const request = { q4t_audio: { format: 'pcm16', voice: 'Ryan' } };
   const item = { id: 'resp_say', object: 'response', status: 'completed',

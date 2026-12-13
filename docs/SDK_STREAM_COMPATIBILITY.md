@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+Responses 函数和自定义调用需要将含有非空 `tools` 的原请求传给源码读取器。读取器按输出位置和 ID 关联首帧、分片、完成事件和最终项。程序子调用可能在首帧给出参数，历史结束事件可能没有名称。只对已完成的响应考虑分发工具，并由应用核对参数、权限和去重。按 `call_id` 回填结果。若发生中断，应从公开游标继续读取同一响应。[接入示例](../tools/serve_responses/README.md#function-and-custom-tool-results) · [九份工具记录与断流恢复](evidence/serve-response-call-identity-20261214/README.md)
+
 请求 Responses 语音时，给读取器传含 `q4t_audio` 的原始选项。它会校验 24 kHz 单声道 PCM16、摘要、助手消息与转录，以及收到的音频和转录事件。成功前游标保留在未核验片段之前。只读后缀不能证明已经跳过的片段。取消和预算耗尽时可以有未完成的音频事件，不应将其当作完整录音。[Python 和 Node 示例](../tools/serve_responses/README.md#spoken-responses) · [录音、异常样本与 24 个中断位置](evidence/serve-response-audio-reader-20261214/README.md)
 
 使用 Responses 审核策略时，Python 传入 `read_response_terminal(stream, request=body, cursor=cursor)` 或 `await read_response_terminal_async(stream, request=body, cursor=cursor)`。Node 使用 `await readResponseTerminal(stream, { request: body, cursor })`。在终态通过前不要按中间事件执行工具。已知响应 ID 且流正常耗尽时可以选用一次存储查询，查询结果也要通过原请求的审核检查。

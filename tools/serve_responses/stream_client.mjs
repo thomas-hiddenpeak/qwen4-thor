@@ -158,6 +158,14 @@ function pcm(encoded, limit, id) {
   throw new ResponseStreamProtocolError('Invalid canonical audio data', id);
 }
 
+// A caller may enter on a suffix and/or finish via a stored GET.
+function matchesSegment(observed, expected, begins, ends) {
+  if (begins && ends) return observed === expected;
+  if (begins) return expected.startsWith(observed);
+  if (ends) return expected.endsWith(observed);
+  return expected.includes(observed);
+}
+
 // Native events are ordered as samples, audio.done, transcript, transcript.done.
 // A saved cursor can start partway through any of these groups.
 class Speech {
@@ -205,12 +213,8 @@ class Speech {
   matches(audio, stored) {
     if (!this.phase) return stored || this.suffix;
     if (!stored && this.phase !== 4) return false;
-    const matches = (observed, expected, done) => {
-      if (this.suffix) return done ? expected.endsWith(observed) : expected.includes(observed);
-      return done ? expected === observed : expected.startsWith(observed);
-    };
-    return matches(this.data.join(''), audio.data, this.phase >= 2) &&
-      matches(this.text.join(''), audio.transcript, this.phase === 4);
+    return matchesSegment(this.data.join(''), audio.data, !this.suffix, this.phase >= 2) &&
+      matchesSegment(this.text.join(''), audio.transcript, !this.suffix, this.phase === 4);
   }
 }
 
@@ -240,7 +244,111 @@ function verifyAudio(resource, id, speech, stored) {
   return resource;
 }
 
-function storedTerminal(resource, id, policy, sawOutput, speech) {
+const callTypes = ['function_call', 'custom_tool_call'];
+const argEvents = new Map(
+  ['function_call_arguments', 'custom_tool_call_input'].flatMap((tag, index) =>
+    ['delta', 'done'].map(action => ['response.' + tag + '.' + action, [callTypes[index], action]])));
+const sameFields = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
+const nonempty = value => typeof value === 'string' && value.length > 0;
+
+function callItem(item, id) {
+  const { type, call_id, name, namespace, caller, status } = item;
+  const owner = caller == null ? 'direct' : caller.type;
+  const parent = caller?.caller_id ?? null;
+  const data = type === 'function_call' ? item.arguments : item.input;
+  if (![item.id, call_id, name].every(nonempty) || typeof data !== 'string' ||
+      (namespace != null && !nonempty(namespace)) || (item.async != null && typeof item.async !== 'boolean') ||
+      !['direct', 'program'].includes(owner) || (owner === 'program' ? !nonempty(parent) : parent != null)) {
+    throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
+  }
+  return { identity: [type, item.id, call_id, name, namespace ?? null, item.async ?? false, owner, parent],
+    data, status };
+}
+
+// Match fragments by output position. Parallel calls can share a tool name.
+class Calls {
+  constructor(suffix = false) {
+    this.suffix = suffix;
+    this.rows = new Map();
+    this.size = 0;
+  }
+  accept(kind, event, id) {
+    const argument = argEvents.get(kind);
+    if (!argument && (!['response.output_item.added', 'response.output_item.done'].includes(kind) ||
+        !callTypes.includes(event.item?.type))) return false;
+    const index = event.output_index;
+    if (!validSequence(index) || index >= 512) {
+      throw new ResponseStreamProtocolError('Invalid tool output index', id);
+    }
+    const previous = this.rows.has(index);
+    const row = this.rows.get(index) ?? { parts: [] };
+    this.rows.set(index, row);
+    if (row.done) throw new ResponseStreamProtocolError('Event after tool completion', id);
+    let data;
+    if (argument) {
+      const [tool, action] = argument;
+      const identity = [tool, event.item_id];
+      if (row.end != null || (row.argument && !sameFields(row.argument, identity)) || !nonempty(event.item_id)) {
+        throw new ResponseStreamProtocolError('Conflicting tool argument event', id);
+      }
+      row.argument = identity;
+      const field = tool === 'function_call' ? 'arguments' : 'input';
+      data = action === 'delta' ? event.delta : event[field];
+      if (typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid tool argument data', id);
+      if (action === 'done') {
+        row.end = data;
+        row.name = event.name; // Older streams can omit the name.
+      } else row.parts.push(data);
+    } else {
+      const item = callItem(event.item, id);
+      data = item.data;
+      if (kind.endsWith('.added')) {
+        if (previous) throw new ResponseStreamProtocolError('Duplicate or late tool start', id);
+        row.start = item.identity;
+        row.parts.push(data); // Program children can supply the entire payload here.
+      } else row.done = item;
+    }
+    if (/[\uD800-\uDFFF]/u.test(data)) throw new ResponseStreamProtocolError('Invalid tool text', id);
+    this.size += Buffer.byteLength(data) + 1;
+    if (this.size > 32 * 1024 * 1024) throw new ResponseStreamProtocolError('Tool stream capacity exceeded', id);
+    return true;
+  }
+  verify(resource, id, stored) {
+    if (resource.status !== 'completed') return;
+    if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', id);
+    const ids = new Set(), callIds = new Set();
+    let matched = 0;
+    for (const [index, item] of resource.output.entries()) {
+      if (!callTypes.includes(item?.type)) continue;
+      const { identity, data, status } = callItem(item, id);
+      if (ids.has(item.id) || callIds.has(item.call_id) || (status != null && status !== 'completed')) {
+        throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
+      }
+      ids.add(item.id);
+      callIds.add(item.call_id);
+      const row = this.rows.get(index);
+      if (!row && (stored || this.suffix)) continue;
+      if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
+          (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
+        throw new ResponseStreamProtocolError('Missing tool event', id);
+      }
+      matched++;
+      if ((row.start && !sameFields(row.start, identity)) ||
+          (row.done && (!sameFields(row.done.identity, identity) || row.done.data !== data ||
+            (row.done.status != null && row.done.status !== 'completed'))) ||
+          (row.argument && !sameFields(row.argument, identity.slice(0, 2))) ||
+          (row.name != null && row.name !== item.name) || (row.end != null && row.end !== data)) {
+        throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
+      }
+      if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null)) {
+        throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
+      }
+    }
+    if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
+  }
+}
+
+function storedTerminal(resource, id, policy, sawOutput, speech, calls) {
   if (typeof id !== 'string' || !id || resource?.object !== 'response' || resource.id !== id) {
     throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', id);
   }
@@ -248,13 +356,14 @@ function storedTerminal(resource, id, policy, sawOutput, speech) {
     throw new ResponseStreamProtocolError('Stored response has no terminal status', id);
   }
   review(resource, policy, id, sawOutput);
+  calls?.verify(resource, id, true);
   return verifyAudio(resource, id, speech, true);
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
   return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false,
-    request?.q4t_audio == null ? null : new Speech());
+    request?.q4t_audio == null ? null : new Speech(), request?.tools?.length ? new Calls() : null);
 }
 
 function validSequence(value) {
@@ -321,7 +430,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
   const checkpoint = cursor;
-  const speech = request?.q4t_audio == null ? null : new Speech(cursor?.sequence_number != null);
+  const suffix = cursor?.sequence_number != null;
+  const speech = request?.q4t_audio == null ? null : new Speech(suffix);
+  const calls = request?.tools?.length ? new Calls(suffix) : null;
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
@@ -332,13 +443,15 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (typeof kind !== 'string' || !kind) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
     }
+    let pending = calls?.accept(kind, event, responseId);
     if (speech) {
-      if (cursor && cursor === checkpoint && (kind.startsWith('response.audio.') ||
-          ['response.output_text.done', 'response.refusal.done'].includes(kind))) {
-        // Hold the last public position until the entire speech receipt is verified.
-        cursor = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number, cursor.saw_output);
-      }
+      pending ||= kind.startsWith('response.audio.') ||
+        ['response.output_text.done', 'response.refusal.done'].includes(kind);
       speech.accept(kind, event, responseId);
+    }
+    if (pending && cursor && cursor === checkpoint) {
+      // Keep unverified speech or tool data replayable after disconnect.
+      cursor = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number, cursor.saw_output);
     }
     if (kind.endsWith('.delta') || kind.startsWith('response.output_item.') || event.output_index != null) {
       sawOutput = true;
@@ -368,10 +481,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech);
+    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech, calls);
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   review(terminal, policy, responseId, sawOutput);
+  calls?.verify(terminal, responseId, false);
   verifyAudio(terminal, responseId, speech, false);
   if (cursor) cursor._record(responseId, terminalSequence, true);
   if (cursor !== checkpoint) checkpoint._advance(cursor);
