@@ -52,18 +52,23 @@ type ProgramItem =
       status: 'completed' | 'incomplete' };
 
 type Caller = { type: 'direct' } | { type: 'program'; caller_id: string };
-type AttributedItem = 'function_call' | 'custom_tool_call' | 'shell_call' |
-  'shell_call_output' | 'apply_patch_call' | 'apply_patch_call_output';
+type AsyncFlag = { async?: boolean };
+type Deferred = { defer_loading?: boolean };
 
 type OutputWithProgram<I extends Tagged> =
-  | (I extends { type: AttributedItem } ? I & { caller?: Caller | null } : I)
+  | (I extends { type: 'function_call' | 'custom_tool_call' } ? I & { caller?: Caller | null } & AsyncFlag
+    : I extends { type: 'shell_call' | 'shell_call_output' | 'apply_patch_call' | 'apply_patch_call_output' }
+      ? I & { caller?: Caller | null }
+    : I extends { type: 'tool_search_output'; tools: (infer T extends Tagged)[] }
+      ? Omit<I, 'tools'> & { tools: ToolWithProgram<T>[] } : I)
   | Exclude<ProgramItem, { type: I['type'] }>;
 
-type CallableTool = 'function' | 'custom' | 'shell' | 'apply_patch' | 'code_interpreter' | 'mcp';
 type CallerModes = { allowed_callers?: ('direct' | 'programmatic')[] | null };
 type ProgramDefinition<T extends Tagged> =
-  T extends { type: 'function' } ? T & CallerModes & { output_schema?: Record<string, unknown> | null } :
-  T extends { type: CallableTool } ? T & CallerModes : T;
+  T extends { type: 'function' } ? T & CallerModes & AsyncFlag & Deferred & { output_schema?: Record<string, unknown> | null } :
+  T extends { type: 'custom' } ? T & CallerModes & AsyncFlag & Deferred :
+  T extends { type: 'mcp' } ? T & CallerModes & Deferred :
+  T extends { type: 'shell' | 'apply_patch' | 'code_interpreter' } ? T & CallerModes : T;
 
 type ToolWithProgram<T extends Tagged> =
   | (T extends { type: 'namespace'; tools: (infer Child extends Tagged)[] }

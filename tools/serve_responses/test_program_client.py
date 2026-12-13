@@ -86,3 +86,72 @@ class ProgramEvents(unittest.TestCase):
             self.assertEqual(self.event(dict(item, caller={"type": "direct"})).item.caller.type, "direct")
             with self.assertRaises(ValidationError):
                 self.event(dict(item, caller={"type": "program"}))
+
+    def test_async_and_deferred_flags_preserve_wire_presence(self):
+        from pydantic import ValidationError
+
+        def declaration(data):
+            return self.tools(data)[0]
+
+        def call(data):
+            return self.event(data).item
+
+        for parse, base, flags in (
+            (declaration, dict(type="function", name="read"), ("async", "defer_loading")),
+            (declaration, dict(type="custom", name="raw"), ("async", "defer_loading")),
+            (declaration, dict(type="mcp", server_label="records"), ("defer_loading",)),
+            (call, dict(type="function_call", name="read", call_id="c", arguments="{}"), ("async",)),
+            (call, dict(type="custom_tool_call", name="raw", call_id="c", input="hi"), ("async",)),
+        ):
+            for field in flags:
+                with self.subTest(kind=base["type"], field=field):
+                    self.assertNotIn(field, parse(base).to_dict())
+                    for value in (True, False, None):
+                        data = {**base, field: value}
+                        typed = parse(data)
+                        self.assertIs(getattr(typed, "async_" if field == "async" else field), value)
+                        self.assertEqual(typed.to_dict(), data)
+                    for invalid in ("later", 1):
+                        with self.assertRaises(ValidationError):
+                            parse({**base, field: invalid})
+
+    def test_discovered_declarations_use_the_same_types_as_the_original_tools(self):
+        from pydantic import ValidationError
+
+        header = dict(type="tool_search_output", id="ts_1", call_id=None,
+                      status="completed", execution="server")
+        for kind in ("function", "custom"):
+            child = {"type": kind, "name": "read", "async": False, "defer_loading": True,
+                     "allowed_callers": ["programmatic"]}
+            if kind == "function":
+                child["output_schema"] = {"type": "object"}
+            namespace = dict(type="namespace", name="project", description="Docs", tools=[child])
+            found = self.event(dict(header, tools=[namespace])).item.tools[0].tools[0]
+            declared = self.tools(namespace)[0].tools[0]
+            for obj in (found, declared):
+                self.assertIs(obj.async_, False)
+                self.assertIs(obj.defer_loading, True)
+                self.assertEqual(obj.to_dict(), child)
+            for invalid in ({"async": "later"}, {"defer_loading": []}, {"allowed_callers": ["bad"]}):
+                bad = dict(namespace, tools=[{**child, **invalid}])
+                with self.subTest(kind=kind, invalid=invalid), self.assertRaises(ValidationError):
+                    self.event(dict(header, tools=[bad]))
+
+    def test_search_discriminator_required_fields_and_execution(self):
+        from pydantic import ValidationError
+
+        header = dict(id="ts_2", execution="client", status="in_progress", call_id="search")
+        for kind, payload in (("tool_search_call", {"arguments": {"query": "doc"}}),
+                              ("tool_search_output", {"tools": []})):
+            data = dict(header, type=kind, **payload)
+            self.assertEqual(self.event(data).item.to_dict(), data)
+            for key in ("id", "execution", "status", *payload):
+                with self.subTest(kind=kind, missing=key), self.assertRaises(ValidationError):
+                    self.event({k: v for k, v in data.items() if k != key})
+            for invalid in (dict(execution="remote"), dict(status="running"), dict(call_id=12)):
+                with self.assertRaises(ValidationError):
+                    self.event({**data, **invalid})
+        definition = dict(type="tool_search", execution="client", parameters={"type": "object"})
+        self.assertEqual(self.tools(definition)[0].to_dict(), definition)
+        with self.assertRaises(ValidationError):
+            self.tools(dict(definition, execution="remote"))

@@ -1,0 +1,24 @@
+{
+  "level": 1,
+  "scope": "Strict client-side async/deferred fields and tool discovery types on retained real Responses JSON/SSE",
+  "verify": "docs/evidence/serve-async-tool-flags-20261213/verify.py",
+  "inputs": {
+    "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
+    "docs/evidence/serve-node-compaction-type-20261212/node.json": "978b3dc2cd18335f1d1ac2bd10659e7ef92c362417ae72ad177f8ace674c3516",
+    "docs/evidence/serve-tool-discovery-business-20261113/business.tar.gz": "82af6ddaea0d77cdb4289e62dc4b5e97ef2c713b78e223661824c06ea8560fad",
+    "docs/evidence/serve-tools-stream-release-20261213/registration/packages.json": "cdd50920c784c250ec7fbedece6722604e840d3080ff8e59f429cd95d2d750b4",
+    "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "tools/serve_responses/program_client.py": "172d4cff325a98052298212fe5f31f1529f99d3994b36a2e77a054fe97079ec0",
+    "tools/serve_responses/stream_client.d.mts": "c4ba435fffe9787b3bc29f3844e082aad742d63489c62bde23b1fdbf587ebab7",
+    "tools/serve_responses/test_compact_client.py": "fbf2abd43ea7ed2cf77ed45495de6ec224643afeedbf386a2f132ef6a770643c",
+    "tools/serve_responses/test_program_client.py": "f9e464e3794715919a91d4cb3f661aa1e4dfd5f65e19c8390012fed0e1501409"
+  },
+  "artifacts": {
+    "docs/evidence/serve-async-tool-flags-20261213/consumer.mts": "375c977faff5a17c2f066a16e63436e9d8d1db25e20a89525d23fa7701f80a3f",
+    "docs/evidence/serve-async-tool-flags-20261213/controls.mts": "23dc0905ceecee8e133b4b3cde4f5c2ffbc246208823fe7a1e3b52878aaa02cf",
+    "docs/evidence/serve-async-tool-flags-20261213/matrix.json": "a28fb07df2186d377832b0c314e2dcce220869b08a1c2c19afa350c838e0067b",
+    "docs/evidence/serve-async-tool-flags-20261213/node_reader.mjs": "2726f76189382629015667315617f4e6ce163dd909cb8e6f04e9191d4c0b17e3",
+    "docs/evidence/serve-async-tool-flags-20261213/python_reader.py": "69081cc671edf8123fddfa32bed5f852a8dce445f54e44dd1f2fd29c9f875403",
+    "docs/evidence/serve-async-tool-flags-20261213/verify.py": "6ae527912798e3b4160054b1ecec6886e45880f10492002e83508a676a1b0fc3"
+  }
+}

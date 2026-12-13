@@ -1,4 +1,4 @@
-"""Strict Responses JSON and SSE types for clients reading programmatic tools.
+"""Strict Responses JSON and SSE types for tool calls and discovery.
 
 Pass ProgramResponse or Stream[ProgramStreamEvent] to the OpenAI client's
 raw response parse(to=...) method. Both names resolve to the
@@ -71,9 +71,11 @@ else:
             parameters: object | None = None
 
     caller = Annotated[DirectCaller | ProgramCaller, Field(discriminator="type")]
+    async_flag = (bool | None, Field(default=None, alias="async"))
+    deferred = (bool | None, None)
     calls = {
         model: create_model(model.__name__, __base__=model, caller=(caller | None, None),
-                            namespace=(str | None, None))
+                            namespace=(str | None, None), async_=async_flag)
         for model in (ResponseFunctionToolCall, ResponseCustomToolCall)
     }
     for model in (ResponseFunctionShellToolCall, ResponseFunctionShellToolCallOutput,
@@ -86,10 +88,13 @@ else:
                             **fields)
 
     definitions = {model: with_callers(model)
-                   for model in (CustomTool, FunctionShellTool, ApplyPatchTool, CodeInterpreter, Mcp)}
+                   for model in (FunctionShellTool, ApplyPatchTool, CodeInterpreter)}
+    definitions[Mcp] = with_callers(Mcp, defer_loading=deferred)
+    execution_flags = dict(async_=async_flag, defer_loading=deferred)
+    definitions[CustomTool] = with_callers(CustomTool, **execution_flags)
     output_schema = (dict[str, object] | None, None)
-    definitions[FunctionTool] = with_callers(FunctionTool, output_schema=output_schema)
-    namespace_function = with_callers(ToolFunction, output_schema=output_schema)
+    definitions[FunctionTool] = with_callers(FunctionTool, output_schema=output_schema, **execution_flags)
+    namespace_function = with_callers(ToolFunction, output_schema=output_schema, **execution_flags)
     namespace_child = Annotated[namespace_function | definitions[CustomTool], Field(discriminator="type")]
     namespace = create_model("NamespaceTool", __base__=NamespaceTool, tools=(list[namespace_child], ...))
     additions = (ProgrammaticTool,)
@@ -97,8 +102,38 @@ else:
         definitions[NamespaceTool] = namespace
     else:
         additions += (namespace,)
-    OutputItem = extend_union(ResponseOutputItem, calls, (Program, ProgramOutput))
+    if not hasattr(responses, "ToolSearchTool"):
+        class ToolSearchTool(BaseModel):
+            type: Literal["tool_search"]
+            description: str | None = None
+            execution: Literal["server", "client"] | None = None
+            parameters: object | None = None
+
+        additions += (ToolSearchTool,)
     ProgramTool = extend_union(Tool, definitions, additions)
+
+    items = (Program, ProgramOutput)
+    if hasattr(responses, "ResponseToolSearchOutputItem"):
+        model = responses.ResponseToolSearchOutputItem
+        calls[model] = create_model(model.__name__, __base__=model, tools=(list[ProgramTool], ...))
+    else:
+        class SearchItem(BaseModel):
+            id: str
+            execution: Literal["server", "client"]
+            status: Literal["in_progress", "completed", "incomplete"]
+            call_id: str | None = None
+            created_by: str | None = None
+
+        class ResponseToolSearchCall(SearchItem):
+            type: Literal["tool_search_call"]
+            arguments: object
+
+        class ResponseToolSearchOutputItem(SearchItem):
+            type: Literal["tool_search_output"]
+            tools: list[ProgramTool]
+
+        items += (ResponseToolSearchCall, ResponseToolSearchOutputItem)
+    OutputItem = extend_union(ResponseOutputItem, calls, items)
 
     _cache = Response.model_fields["prompt_cache_retention"]
 

@@ -1,0 +1,251 @@
+{
+  "python": {
+    "2.8.1": {
+      "version": "2.8.1",
+      "sync": 13,
+      "asynchronous": 13,
+      "events_per_transport": 194,
+      "registered": {
+        "function-call": {
+          "wire": true,
+          "attribute": "missing"
+        },
+        "custom-call": {
+          "wire": true,
+          "attribute": "missing"
+        },
+        "server-function": [
+          [
+            [
+              "output",
+              0
+            ],
+            "union_tag_invalid"
+          ],
+          [
+            [
+              "output",
+              1
+            ],
+            "union_tag_invalid"
+          ],
+          [
+            [
+              "tools",
+              0
+            ],
+            "union_tag_invalid"
+          ]
+        ],
+        "server-custom": [
+          [
+            [
+              "output",
+              0
+            ],
+            "union_tag_invalid"
+          ],
+          [
+            [
+              "output",
+              1
+            ],
+            "union_tag_invalid"
+          ],
+          [
+            [
+              "tools",
+              0
+            ],
+            "union_tag_invalid"
+          ]
+        ],
+        "client-search": [
+          [
+            [
+              "output",
+              0
+            ],
+            "union_tag_invalid"
+          ],
+          [
+            [
+              "tools",
+              0
+            ],
+            "union_tag_invalid"
+          ]
+        ],
+        "invalid_discovered_async": "union_tag_invalid"
+      },
+      "units": 18
+    },
+    "2.33.0": {
+      "version": "2.33.0",
+      "sync": 13,
+      "asynchronous": 13,
+      "events_per_transport": 194,
+      "registered": {
+        "function-call": {
+          "wire": true,
+          "attribute": "missing"
+        },
+        "custom-call": {
+          "wire": true,
+          "attribute": "missing"
+        },
+        "server-function": "read",
+        "server-custom": "read",
+        "client-search": "read",
+        "invalid_discovered_async": "accepted"
+      },
+      "units": 18
+    },
+    "3.42.1": {
+      "version": "3.42.1",
+      "sync": 13,
+      "asynchronous": 13,
+      "events_per_transport": 194,
+      "registered": {
+        "function-call": {
+          "wire": true,
+          "attribute": true
+        },
+        "custom-call": {
+          "wire": true,
+          "attribute": true
+        },
+        "server-function": "read",
+        "server-custom": "read",
+        "client-search": "read",
+        "invalid_discovered_async": "bool_type"
+      },
+      "units": 18
+    },
+    "3.55.1": {
+      "version": "3.55.1",
+      "sync": 13,
+      "asynchronous": 13,
+      "events_per_transport": 194,
+      "registered": {
+        "function-call": {
+          "wire": true,
+          "attribute": true
+        },
+        "custom-call": {
+          "wire": true,
+          "attribute": true
+        },
+        "server-function": "read",
+        "server-custom": "read",
+        "client-search": "read",
+        "invalid_discovered_async": "bool_type"
+      },
+      "units": 18
+    }
+  },
+  "node": {
+    "6.34.0": {
+      "requests": 13,
+      "events": 194,
+      "registered_errors": [
+        "allowed_callers",
+        "async",
+        "output_schema"
+      ],
+      "types_sha256": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187"
+    },
+    "7.47.0": {
+      "requests": 13,
+      "events": 194,
+      "registered_errors": [],
+      "types_sha256": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b"
+    }
+  },
+  "originals": {
+    "function-call": {
+      "id": "resp_8763ac795ca6129087136ee9bcf6c63b",
+      "action": "create",
+      "events": 43,
+      "wire_sha256": "7cc28e6f380136ff169b0f10a0f0ef62cab3dedeb7fe1c1aaf75ca1b0dbe03b2"
+    },
+    "custom-call": {
+      "id": "resp_df30d0c2b4403a29bf84aad3d25b2e0e",
+      "action": "create",
+      "events": 41,
+      "wire_sha256": "325ff145f0c49fae46221ddf864256b8483642b71a5c2403073a8a978e8a4f57"
+    },
+    "custom-independent": {
+      "id": "resp_a65827871a543f3da2411e2b7dd63741",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "b545b337c2b94b6c1fac61b81479c46d2a0143bd8c56a5528a54e1a2e1125a0c"
+    },
+    "custom-result": {
+      "id": "resp_06e41e51b8a595a6b07bc86fd8a744c3",
+      "action": "create",
+      "events": 47,
+      "wire_sha256": "89cf3dfca56888f27b36a7669ff683db95809a11be6bc911f165979bc150296e"
+    },
+    "server-function": {
+      "id": "resp_b33489bbb4c9afb921f716d2728f10e5",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "ba9d6eee35608694303dc6f4060df35222f6a1e88d176d9046a1752f0ced3222"
+    },
+    "server-function-answer": {
+      "id": "resp_1449d196a4dc75aa29bf3d98c25d549c",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "819a6e9496e320e9cfbd7bbd12f9d4386e68e66c95bb995739e77a7673c16b30"
+    },
+    "server-custom": {
+      "id": "resp_210f85ae096da47dec872ece26331223",
+      "action": "create",
+      "events": 16,
+      "wire_sha256": "b58f1d31e5945cfaec13a8683c14dd3aafb5f99d8c1395da3a1b795b5be2e464"
+    },
+    "server-custom-answer": {
+      "id": "resp_ffb10402635e6fc8e3b87f74a76ddc61",
+      "action": "create",
+      "events": 47,
+      "wire_sha256": "ad9c801ea84fc869ed730c033211c5a52664e4a9435bb3460eea0e6877afac39"
+    },
+    "client-search": {
+      "id": "resp_e60bc7f502c668317d035932840f3694",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "994ffa51af268e2673ceb3bf4c58a7116effc3ff1f085acd09b19f4d1c171337"
+    },
+    "client-search-get": {
+      "id": "resp_e60bc7f502c668317d035932840f3694",
+      "action": "retrieve",
+      "events": 0,
+      "wire_sha256": "994ffa51af268e2673ceb3bf4c58a7116effc3ff1f085acd09b19f4d1c171337"
+    },
+    "client-loaded": {
+      "id": "resp_0ad7ff71eb612a426e3bb3bdbec7ceb4",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "23a8c9e858e4f1abc83391d616f9ff006fe43e4c268ea7e899d02794b721b5d4"
+    },
+    "client-function-answer": {
+      "id": "resp_1788627fce628de637b34c7d8fc4fc82",
+      "action": "create",
+      "events": 0,
+      "wire_sha256": "55f922897944e689f44b37bc239df32a6ec99bee676baac40a8d1245f5db630f"
+    },
+    "client-function-get": {
+      "id": "resp_1788627fce628de637b34c7d8fc4fc82",
+      "action": "retrieve",
+      "events": 0,
+      "wire_sha256": "a9febdf452b2c285f9df7405bad03b0ec1fcf40ab7928ec55791abe6dee6814e"
+    }
+  },
+  "registered": {
+    "tools/serve_responses/program_client.py": "b272b6c68cb5b319df8ae22336bcff58b950e9e67c7f0b303df826611517dacb",
+    "tools/serve_responses/stream_client.d.mts": "a35ed021ea213af2c5489575ece2048806def947598077115a5b99aa3afe55ec"
+  },
+  "compiler": "Version 5.9.3",
+  "compiler_sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419"
+}
