@@ -57,6 +57,34 @@ class WriterTests(unittest.TestCase):
         self.writer = io.Writer(self.directory, self.fd, self.stats, clock=self.clock)
         self.wait(lambda: self.writer.state == 'AVAILABLE')
 
+    def test_log_reader_above_select_limit_preserves_bytes(self):
+        self.start()
+        data = b'high descriptor\n'
+        read_fd, write_fd = os.pipe()
+        with os.fdopen(read_fd, 'rb', buffering=0) as low:
+            pipe = os.fdopen(fcntl.fcntl(low, fcntl.F_DUPFD_CLOEXEC, 1024), 'rb', buffering=0)
+        capture = io.Capture(self.writer, pipe)
+        try:
+            with os.fdopen(write_fd, 'wb', buffering=0) as out:
+                out.write(data)
+            self.wait(lambda: self.stats.acknowledged > 0)
+            self.assertEqual((self.directory/'model.log').read_bytes(), data)
+        finally:
+            self.assertTrue(capture.stop())
+
+    def test_missing_capture_stays_visible_after_other_writes(self):
+        self.start()
+        with open(os.devnull, 'rb', buffering=0) as pipe, \
+             mock.patch.object(io.threading.Thread, 'start', side_effect=RuntimeError('no thread')):
+            capture = io.Capture(self.writer, pipe)
+            self.assertIsNone(capture.thread)
+            self.writer.save_self_check({'ok': True})
+            self.wait(lambda: self.stats.acknowledged > 0)
+            self.assertTrue(self.stats.unavailable)
+            self.assertEqual(self.stats.failed, 1)
+            self.assertTrue(capture.stop())
+            self.assertTrue(pipe.closed)
+
     def test_real_writer_preserves_bytes_and_self_check_is_observation_copy(self):
         self.start()
         raw = b'prefix\x00\xff\n'

@@ -112,6 +112,9 @@ def run(args):
             boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip()))
         channel.settimeout(10)
         permit = journal.receive(channel)
+        ledger.require(type(permit) is dict, 'missing model exec permit')
+        discard_output = permit.pop('discard_output', False)
+        ledger.require(type(discard_output) is bool, 'invalid output selection')
         ledger.keys(permit, ('version', 'ticket', 'controller_generation',
                              'model_generation'))
         ledger.require(type(permit['version']) is int and permit['version'] == 1
@@ -128,6 +131,11 @@ def run(args):
         # The permit barrier must close, including for an interpreter target.
         os.set_inheritable(args.fd, False)
         os.set_inheritable(args.lease_fd, True)
+        if discard_output:
+            # A missing log reader must never block the model on a full pipe.
+            with open(os.devnull, 'wb', buffering=0) as sink:
+                os.dup2(sink.fileno(), 1)
+                os.dup2(sink.fileno(), 2)
         os.execve(command[0], command, progress_environment(args, permit))
 
 

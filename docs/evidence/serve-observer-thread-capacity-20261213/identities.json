@@ -1,0 +1,56 @@
+{
+  "version": 778,
+  "registered_manifest": "65102e2e714319ef22c8f2ed7f8552358ed73b3fac5a6257221cc98c04d3a1a8",
+  "candidate_manifest": "7888481a8118fd3be17317dd9933618f065641ce256ef6e88369ef400b899a42",
+  "engine_sha256": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08",
+  "ports": [
+    39235,
+    34657,
+    49795
+  ],
+  "modules": {
+    "tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+    "tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+    "tools/serve_recovery/observation_io.py": "7f5a25dce12e0ea9a91184abced1bad24d27fccdb27409823f199970e98cc915",
+    "tools/serve_service/supervisor.py": "bda812e26a852235c3df30a3326c697e739b7bdd296a9dd2ab8f693fb4934cc7",
+    "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
+    "tools/serve_service/auxiliary.py": "ecb4c51c4082708a9e99636e54d8eae5cdfb025c43339411627944e99d038bc1"
+  },
+  "host_gate": "tools/serve_recovery/resource_compat.py",
+  "host_gate_sha256": "fcf1351a1bd098d75e5ef8e86b37b39ddf080f1c44cadd9936c806c0221852aa",
+  "source_base": "29d5611cd15fdcfa0edbb77be1b02d5b04a1588a",
+  "registered_source": {
+    "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
+    "tools/serve_recovery/controller.py": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+    "tools/serve_recovery/observation_io.py": "e49138b50462d1acf1a5ef6b648f8bc5d00655de04ec86f25648385fdab4d772",
+    "tools/serve_service/supervisor.py": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577",
+    "tools/serve_service/memory.py": "c8568ea4f4750d80cce04555d8fa5c21c945924d002aa0c5f4ca3659f308845b",
+    "tools/serve_service/auxiliary.py": "9b818763694570b63efa394e01fc327300d8ee375bc8f7009023937b1061bbdf"
+  },
+  "roles": {
+    "outer": {
+      "source": {
+        "tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+        "tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+        "tools/serve_recovery/observation_io.py": "7f5a25dce12e0ea9a91184abced1bad24d27fccdb27409823f199970e98cc915",
+        "tools/serve_service/supervisor.py": "bda812e26a852235c3df30a3326c697e739b7bdd296a9dd2ab8f693fb4934cc7",
+        "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
+        "tools/serve_service/auxiliary.py": "ecb4c51c4082708a9e99636e54d8eae5cdfb025c43339411627944e99d038bc1"
+      },
+      "programs": {
+        "bin/q4t-guardian": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+        "bin/q4t-ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe"
+      }
+    },
+    "engine": {
+      "source": {
+        "tools/serve_service/supervisor.py": "bda812e26a852235c3df30a3326c697e739b7bdd296a9dd2ab8f693fb4934cc7",
+        "tools/serve_service/memory.py": "ec6f2aed8ad622acd0d3ebf1937147bf4935eac32f2fc8491b0523788b4b2814",
+        "tools/serve_service/auxiliary.py": "ecb4c51c4082708a9e99636e54d8eae5cdfb025c43339411627944e99d038bc1"
+      },
+      "programs": {
+        "q4t": "c6bd718e597cff7eca9d10ade0a132eca53881760e9a7452bdb2a15ae53d3e08"
+      }
+    }
+  }
+}

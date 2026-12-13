@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+辅助观测线程被内核拒绝时，Thor 上同一代模型仍能回答 JSON；内存监控恢复后，SSE 回答和终帧均正常。日志缺失持续对外报告，确认的低内存仍可触发保护。另修复了可选资源域对正式主、回退包的启动配置误拒。133 项去重定向检查通过。设备保持 rev778，需预构建这些修复的部署随下一次综合发行接入。 [业务、首次失败与边界](evidence/serve-observer-thread-capacity-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
+
 无 `ftyp` 的 QuickTime 视频已通过 Thor 单候选 L2。旧版的三项失败都已修复，13 项 CPU 合同通过。直接 JSON、上传后 SSE 和持久读回都识别出先红后蓝，源文件各自的输入计数与生成用量相等。当前设备继续使用 rev778；需要预构建支持的部署随下一次综合发行接入。 [原始业务、首次失败与复核](evidence/serve-quicktime-legacy-20261213/README.md) · [有限交付队列](DELIVERY_QUEUE_2026-12-12.md)
 
 工具发现和异步调用已可从 Responses 输入历史、Conversations 会话历史按原 ID 与游标读回。四版 Python、两版 Node 完成 30 次原始页读取及 90 次独立分页合同请求。历史项、现场回包和 SSE 的客户端源码均可直接接入；设备继续使用 rev778。 [原始页面、对照与翻页](evidence/serve-tool-history-20261213/README.md)

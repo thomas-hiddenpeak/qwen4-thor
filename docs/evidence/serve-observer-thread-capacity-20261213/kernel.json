@@ -1,0 +1,142 @@
+{
+  "before": {
+    "pid": 554330,
+    "thread": {
+      "type": "RuntimeError",
+      "message": "can't start new thread"
+    },
+    "watchdog_start": {
+      "type": "RuntimeError",
+      "message": "can't start new thread"
+    },
+    "watchdog_cleanup": {
+      "type": "RuntimeError",
+      "message": "cannot join thread before it is started"
+    },
+    "native_capture": {
+      "type": "RuntimeError",
+      "message": "can't start new thread"
+    },
+    "standalone_capture": {
+      "type": "RuntimeError",
+      "message": "can't start new thread"
+    },
+    "post_limit_thread": {
+      "status": "ok"
+    }
+  },
+  "high_fd_before": {
+    "descriptor": 1024,
+    "input_bytes": 2048,
+    "captured_bytes": 0,
+    "input_sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+    "captured_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "failed": 1
+  },
+  "after": {
+    "high_fd": {
+      "descriptor": 1024,
+      "input_bytes": 2048,
+      "captured_bytes": 2048,
+      "input_sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+      "captured_sha256": "10fc3c51a152e90e5b90319b601d92ccf37290ef53c35ff92507687d8a911a08",
+      "failed": 0
+    },
+    "pressure": {
+      "soft_limit": 1,
+      "prior_limit": [
+        501100,
+        501100
+      ],
+      "limit_restored": true,
+      "owner": {
+        "pid": 566548,
+        "start_ticks": 535823349,
+        "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8"
+      },
+      "peer": {
+        "pid": 566549,
+        "start_ticks": 535823349,
+        "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8"
+      },
+      "peer_progress": true,
+      "target_rc": -15,
+      "floor_bytes": 131921346560,
+      "admitted": {
+        "total_bytes": 131920637952,
+        "available_bytes": 123404754944
+      },
+      "observations": [
+        {
+          "state": "UNKNOWN",
+          "samples": 1,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": "memory_observation_unavailable",
+          "signal_sent": false,
+          "sampled_monotonic": 5358233.49359711,
+          "total_bytes": null,
+          "available_bytes": null
+        },
+        {
+          "state": "LOW",
+          "samples": 2,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": null,
+          "signal_sent": false,
+          "sampled_monotonic": 5358233.500742159,
+          "total_bytes": 131920637952,
+          "available_bytes": 123403980800
+        },
+        {
+          "state": "LOW",
+          "samples": 3,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": null,
+          "signal_sent": false,
+          "sampled_monotonic": 5358233.557246826,
+          "total_bytes": 131920637952,
+          "available_bytes": 123395477504
+        },
+        {
+          "state": "LOW",
+          "samples": 4,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": null,
+          "signal_sent": false,
+          "sampled_monotonic": 5358233.613727308,
+          "total_bytes": 131920637952,
+          "available_bytes": 123394187264
+        },
+        {
+          "state": "LOW",
+          "samples": 5,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": null,
+          "signal_sent": false,
+          "sampled_monotonic": 5358233.670200031,
+          "total_bytes": 131920637952,
+          "available_bytes": 123393413120
+        },
+        {
+          "state": "TRIPPED",
+          "samples": 6,
+          "failures": 1,
+          "floor_bytes": 131921346560,
+          "reason": "critical_memory_pressure",
+          "signal_sent": true,
+          "sampled_monotonic": 5358233.726670264,
+          "total_bytes": 131920637952,
+          "available_bytes": 123392638976,
+          "tripped_monotonic": 5358233.726670264
+        }
+      ],
+      "memory_poll_seconds": 0.05,
+      "low_seconds": 0.18
+    }
+  }
+}

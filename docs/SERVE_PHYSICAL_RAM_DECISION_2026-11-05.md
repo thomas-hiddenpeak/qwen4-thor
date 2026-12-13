@@ -43,7 +43,7 @@ memcg增量约−0.008至0MiB。不能把host MemoryMax推导为全部CUDA物理
 | `src/runtime/cuda_allocation_quota.cpp`、`CMakeLists.txt`链接wrap列表 | 项目已链接的device/pinned/managed/async申请字节及生命周期账本 | DSO/driver内部申请、池物理保留、host堆及其他进程 |
 | `tools/serve_service/resources.py` | 明确owned payload的host memcg与pids，control另有预算 | 上述未被该域完整计量的CUDA；域外物理占用 |
 | 启动容量检查及`include/q4t/server/cuda_quota_policy.h` | 启动前容量估算、按MemTotal比例解析申请额度 | 物理预留、动态外部竞争或峰值同时性 |
-| `tools/serve_service/memory.py` | 每秒全局可用内存观察，持续低水位/未知触发owned进程退场 | 两次观察之间的快速耗尽、硬实时退场或不可中断任务退出 |
+| `tools/serve_service/memory.py` | 启动采样未知时拒绝新分配。运行中以连续低水位终止受管进程；样本未知时保持服务，监控线程缺失时由控制器循环采样并重建线程 | 两次观察之间的快速耗尽、硬实时退场或不可中断任务退出 |
 
 本机host、device、managed共用DRAM；CPU迁移不是容量卸载。文件缓存、
 staging、库内部缓冲都要考虑，但RSS、memcg、CUDA账和MemAvailable有
