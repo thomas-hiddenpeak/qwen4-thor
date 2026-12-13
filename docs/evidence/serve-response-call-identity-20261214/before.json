@@ -1,0 +1,58 @@
+{
+  "readers": {
+    "primary": {
+      "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+      "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+    },
+    "fallback": {
+      "tools/serve_responses/stream_client.py": "17a16d21e8d84e4b5bf5ef0ac302a15ddfb44c7976ee2194d2117c176b5ae7fb",
+      "tools/serve_responses/stream_client.mjs": "e060c317d4df2fa3d31b143459f11c3c0ed5e369e3e473bc99f891ef6b4b818a"
+    }
+  },
+  "verdicts": {
+    "namespace-function": true,
+    "namespace-custom": true,
+    "truncated": true,
+    "async-function": true,
+    "async-custom": true,
+    "program-function": true,
+    "program-custom": true,
+    "reviewed": true,
+    "mixed": true,
+    "legacy-name": true,
+    "wrong-name": true,
+    "wrong-id": true,
+    "wrong-index": true,
+    "bad-index": true,
+    "namespace-swap": true,
+    "bad-call-id": true,
+    "async-swap": true,
+    "changed-delta": true,
+    "invalid-delta": true,
+    "wrong-end": true,
+    "custom-changed": true,
+    "custom-id": true,
+    "review-mismatch": true,
+    "mixed-cross": true,
+    "terminal-name": true,
+    "terminal-id": true,
+    "terminal-call_id": true,
+    "terminal-namespace": true,
+    "terminal-status": true,
+    "terminal-arguments": true,
+    "terminal-dropped": true,
+    "bad-caller": true,
+    "lost-caller": true,
+    "duplicate-call_id": true,
+    "duplicate-id": true,
+    "missing-end": true,
+    "duplicate-end": true,
+    "missing-add": true,
+    "missing-item-end": true,
+    "duplicate-add": true,
+    "suffix": true,
+    "bad-suffix": true,
+    "lookup": true,
+    "bad-lookup": true
+  }
+}

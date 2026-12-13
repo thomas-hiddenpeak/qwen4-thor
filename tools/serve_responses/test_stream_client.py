@@ -8,6 +8,56 @@ from tools.serve_responses.stream_client import (
     read_response_resource, read_response_terminal, read_response_terminal_async)
 
 
+class ResponseCallTests(unittest.TestCase):
+    def setUp(self):
+        self.request = dict(tools=[dict(type='function', name='lookup')])
+        self.call = dict(type='function_call', id='fc_a', call_id='call_a',
+                         name='lookup', arguments='{}', status='completed')
+        self.response = dict(object='response', id='resp_a', status='completed', output=[self.call])
+        self.events = [
+            dict(type='response.created', response=dict(id='resp_a')),
+            dict(type='response.output_item.added', output_index=0,
+                 item=dict(self.call, status='in_progress', arguments='')),
+            dict(type='response.function_call_arguments.delta', item_id='fc_a',
+                 output_index=0, delta='{}'),
+            dict(type='response.function_call_arguments.done', item_id='fc_a',
+                 output_index=0, arguments='{}'),
+            dict(type='response.output_item.done', output_index=0, item=dict(self.call)),
+            dict(type='response.completed', response=self.response)]
+        for n, event in enumerate(self.events):
+            event['sequence_number'] = n
+
+    def test_call_payload_must_match_before_committing_cursor(self):
+        for index, change in [(2, dict(delta='[]')), (3, dict(name='other')),
+                              (3, dict(output_index=1)), (2, dict(item_id='fc_b')),
+                              (4, dict(item=dict(self.call, call_id='call_b')))]:
+            events = self.events.copy()
+            events[index] = dict(events[index], **change)
+            cursor = ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError) as error:
+                read_response_terminal(events, request=self.request, cursor=cursor,
+                                       retrieve_stored=lambda _: self.fail('unexpected retry'))
+            self.assertEqual((error.exception.response_id, cursor.sequence_number), ('resp_a', 0))
+            result = read_response_terminal(self.events[1:], request=self.request, cursor=cursor)
+            self.assertIs(result, self.response)
+            self.assertEqual(cursor.sequence_number, 5)
+
+    def test_json_and_lookup_reject_duplicate_identity(self):
+        self.response['output'].append(dict(self.call, id='fc_b'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:2], request=self.request,
+                                   retrieve_stored=lambda _: self.response)
+
+    def test_incomplete_arguments_remain_visible_without_a_done_event(self):
+        self.call.update(arguments='{', status='incomplete')
+        self.response['status'] = 'incomplete'
+        events = self.events[:2] + [dict(type='response.incomplete', response=self.response)]
+        result = read_response_terminal(events, request=self.request)
+        self.assertIs(result['output'][0], self.call)
+
+
 class ResponseSpeechTests(unittest.TestCase):
     def setUp(self):
         self.body = {'extra_body': {'q4t_audio': {'format': 'pcm16', 'voice': 'Ryan'}}}

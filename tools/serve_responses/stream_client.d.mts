@@ -120,7 +120,7 @@ export class ResponseStreamCursor {
   readonly saw_output: boolean;
 }
 
-/** Pass the original create body, including q4t_audio, moderation and cache prewarm. */
+/** Pass the original create body, including tools, q4t_audio, moderation and cache prewarm. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;

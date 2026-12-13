@@ -210,6 +210,17 @@ def _pcm(encoded, limit, response_id):
     raise ResponseStreamProtocolError('Invalid canonical audio data', response_id)
 
 
+def _matches_segment(observed, expected, *, begins, ends):
+    # A caller may enter on a suffix and/or finish via a stored GET.
+    if begins and ends:
+        return observed == expected
+    if begins:
+        return expected.startswith(observed)
+    if ends:
+        return expected.endswith(observed)
+    return observed in expected
+
+
 class _Speech:
     """Check only the native opt-in. A saved cursor can start inside the audio."""
 
@@ -259,10 +270,7 @@ class _Speech:
             return False
         for actual, expected, done in ((''.join(self.data), audio['data'], self.phase >= 2),
                                        (''.join(self.text), audio['transcript'], self.phase == 4)):
-            if self.suffix:
-                if not (expected.endswith(actual) if done else actual in expected):
-                    return False
-            elif not (expected == actual if done else expected.startswith(actual)):
+            if not _matches_segment(actual, expected, begins=not self.suffix, ends=done):
                 return False
         return True
 
@@ -290,7 +298,128 @@ def _audio(resource, identifier, speech, *, stored):
     return resource
 
 
-def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None):
+_CALL_TYPES = ('function_call', 'custom_tool_call')
+_ARG_EVENTS = {
+    'response.' + tag + '.' + action: (kind, action)
+    for kind, tag in zip(_CALL_TYPES, ('function_call_arguments', 'custom_tool_call_input'))
+    for action in ('delta', 'done')
+}
+
+
+def _call_item(item, response_id):
+    kind = _field(item, 'type')
+    identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
+    namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
+    owner = _field(caller, 'type') if caller is not None else 'direct'
+    parent = _field(caller, 'caller_id')
+    asynchronous = _field(item, 'async')
+    if asynchronous is None:
+        asynchronous = _field(item, 'async_')  # Python SDK alias
+    data = _field(item, 'arguments' if kind == 'function_call' else 'input')
+    if (not all(isinstance(v, str) and v for v in (identifier, call_id, name))
+            or not isinstance(data, str)
+            or (namespace is not None and (not isinstance(namespace, str) or not namespace))
+            or (asynchronous is not None and type(asynchronous) is not bool)
+            or owner not in ('direct', 'program')
+            or (owner == 'program' and (not isinstance(parent, str) or not parent))
+            or (owner == 'direct' and parent is not None)):
+        raise ResponseStreamProtocolError('Invalid tool call identity or payload', response_id)
+    identity = (kind, identifier, call_id, name, namespace, bool(asynchronous), owner, parent)
+    return identity, data, _field(item, 'status')
+
+
+class _Calls:
+    """Bind the item, argument events and completed call by output position."""
+
+    def __init__(self, suffix=False):
+        self.suffix = suffix
+        self.rows = {}
+        self.size = 0
+
+    def accept(self, kind, event, response_id):
+        item = _field(event, 'item')
+        argument = _ARG_EVENTS.get(kind)
+        if not argument and (kind not in ('response.output_item.added', 'response.output_item.done')
+                             or _field(item, 'type') not in _CALL_TYPES):
+            return False
+        index = _field(event, 'output_index')
+        if not _valid_sequence(index) or index >= 512:
+            raise ResponseStreamProtocolError('Invalid tool output index', response_id)
+        row = self.rows.setdefault(index, {'parts': []})
+        if 'done' in row:
+            raise ResponseStreamProtocolError('Event after tool completion', response_id)
+        if argument:
+            tool, action = argument
+            identity = (tool, _field(event, 'item_id'))
+            if ('end' in row or row.setdefault('argument', identity) != identity
+                    or not isinstance(identity[1], str) or not identity[1]):
+                raise ResponseStreamProtocolError('Conflicting tool argument event', response_id)
+            field = 'arguments' if tool == 'function_call' else 'input'
+            data = _field(event, 'delta' if action == 'delta' else field)
+            if not isinstance(data, str):
+                raise ResponseStreamProtocolError('Invalid tool argument data', response_id)
+            if action == 'done':
+                row['end'] = data
+                row['name'] = _field(event, 'name')  # Absent on older streams.
+            else:
+                row['parts'].append(data)
+        else:
+            identity, data, status = _call_item(item, response_id)
+            if kind.endswith('.added'):
+                if len(row) != 1:
+                    raise ResponseStreamProtocolError('Duplicate or late tool start', response_id)
+                row['start'] = identity
+                # Program children publish complete input in the added item.
+                row['parts'].append(data)
+            else:
+                row['done'] = (identity, data, status)
+        try:
+            self.size += len(data.encode()) + 1
+        except UnicodeError:
+            raise ResponseStreamProtocolError('Invalid tool text', response_id) from None
+        if self.size > 32 * 1024 * 1024:
+            raise ResponseStreamProtocolError('Tool stream capacity exceeded', response_id)
+        return True
+
+    def verify(self, resource, response_id, *, stored):
+        if _field(resource, 'status') != 'completed':
+            return  # Incomplete or failed calls are diagnostic, not executable.
+        output = _field(resource, 'output')
+        if not isinstance(output, list):
+            raise ResponseStreamProtocolError('Missing response output', response_id)
+        ids, call_ids, matched = set(), set(), set()
+        for index, item in enumerate(output):
+            if _field(item, 'type') not in _CALL_TYPES:
+                continue
+            identity, data, status = _call_item(item, response_id)
+            _, identifier, call_id, name, *_ = identity
+            if identifier in ids or call_id in call_ids or status not in (None, 'completed'):
+                raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
+            ids.add(identifier)
+            call_ids.add(call_id)
+            row = self.rows.get(index)
+            if row is None and (stored or self.suffix):
+                continue
+            if (row is None or ('start' not in row and not self.suffix)
+                    or ('done' not in row and not stored)
+                    or ('end' not in row and ('done' in row or not stored)
+                        and ('start' in row or 'argument' in row))):
+                raise ResponseStreamProtocolError('Missing tool event', response_id)
+            matched.add(index)
+            if (row.get('start', identity) != identity
+                    or ('done' in row and (row['done'][:2] != (identity, data)
+                                           or row['done'][2] not in (None, 'completed')))
+                    or row.get('argument', identity[:2]) != identity[:2]
+                    or row.get('name') not in (None, name) or row.get('end', data) != data):
+                raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
+            if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
+                                    ends='end' in row):
+                raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
+        if matched != self.rows.keys():
+            raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
+
+
+def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None):
     if (not isinstance(response_id, str) or not response_id or
             _field(resource, 'object') != 'response' or _field(resource, 'id') != response_id):
         raise ResponseStreamProtocolError('Stored response differs from the streamed resource', response_id)
@@ -298,6 +427,8 @@ def _stored_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
         raise ResponseStreamProtocolError('Stored response has no terminal status', response_id)
     _review(resource, policy, response_id, saw_output)
+    if calls is not None:
+        calls.verify(resource, response_id, stored=True)
     return _audio(resource, response_id, speech, stored=True)
 
 
@@ -307,7 +438,9 @@ def read_response_resource(resource, *, request=None, response_id=None):
         response_id = _field(resource, 'id')
     request = _posted(request, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
-    return _stored_terminal(resource, response_id, _review_policy(request, response_id), speech=speech)
+    calls = _Calls() if request.get('tools') else None
+    return _stored_terminal(resource, response_id, _review_policy(request, response_id),
+                            speech=speech, calls=calls)
 
 
 def _valid_sequence(value):
@@ -368,9 +501,9 @@ class _Terminal:
         request = _posted(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
-        self.speech = None
-        if request.get('q4t_audio') is not None:
-            self.speech = _Speech(cursor is not None and cursor.sequence_number is not None)
+        suffix = cursor is not None and cursor.sequence_number is not None
+        self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
+        self.calls = _Calls(suffix) if request.get('tools') else None
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
@@ -384,15 +517,15 @@ class _Terminal:
                 'Event after terminal response', self.response_id)
         if not isinstance(kind, str) or not kind:
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
+        pending = self.calls is not None and self.calls.accept(kind, event, self.response_id)
         if self.speech is not None:
-            if (self.cursor is not None and self.cursor is self.checkpoint
-                    and (kind.startswith('response.audio.')
-                         or kind in ('response.output_text.done', 'response.refusal.done'))):
-                # Keep the public position before the first unverified PCM
-                # fragment. Recovery needs neither the samples nor a hash state.
-                self.cursor = ResponseStreamCursor(self.cursor.response_id,
-                    self.cursor.sequence_number, saw_output=self.cursor.saw_output)
+            pending |= kind.startswith('response.audio.') or kind in (
+                'response.output_text.done', 'response.refusal.done')
             self.speech.accept(kind, event, self.response_id)
+        if pending and self.cursor is not None and self.cursor is self.checkpoint:
+            # Hold the public position before any unverified speech or tool data.
+            self.cursor = ResponseStreamCursor(self.cursor.response_id,
+                self.cursor.sequence_number, saw_output=self.cursor.saw_output)
         if (kind.endswith('.delta') or kind.startswith('response.output_item.')
                 or _field(event, 'output_index') is not None):
             self.saw_output = True
@@ -430,6 +563,8 @@ class _Terminal:
                 'Stream ended before a terminal response', self.response_id)
         # A rejected receipt must leave the terminal eligible for replay.
         _review(self.response, self.policy, self.response_id, self.saw_output)
+        if self.calls is not None:
+            self.calls.verify(self.response, self.response_id, stored=False)
         _audio(self.response, self.response_id, self.speech, stored=False)
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True)
@@ -448,7 +583,7 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech)
+                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls)
     return resource
 
 
@@ -460,7 +595,7 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     resource = terminal.finish()
     if resource is None:
         return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech)
+                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls)
     return resource
 
 

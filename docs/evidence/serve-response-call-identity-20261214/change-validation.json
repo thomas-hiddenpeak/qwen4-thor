@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Verify function and custom call IDs, output position, arguments and caller attribution across native Responses events and final resources. Exercise direct reads, replay, interruption and six local SDK transports without dispatch.",
+  "inputs": {
+    "docs/evidence/serve-async-tools-cpu-20261113/native-output/async-custom.wire": "b63a95f03eff24582bfa4df2385f0d72f88520de5ea87ca8a803080f4bd2dd4b",
+    "docs/evidence/serve-async-tools-cpu-20261113/native-output/async-function.wire": "fd6ddc233ddb118894cd6eabeaff78ed10b4ad9c789496c07c227e50d71c44cb",
+    "docs/evidence/serve-moderation-business-20261110/tool.request.json": "f49a0e43efdcb3ee06b02bceebaa747f381b7dd0eb35b2d1c39d334fb8f6c850",
+    "docs/evidence/serve-moderation-business-20261110/tool.wire": "273b8fa2217b8363fd5505587bbc6b8d648bc316d5c3d02837eabca438de4e3d",
+    "docs/evidence/serve-programmatic-business-20261113/original.tar.gz": "589bb19d016a7aa129d9160641792f4cbb1017bc9f584f5d40e18e9eeb45e31b",
+    "docs/evidence/serve-responses-core-20261108/cpu-output-01/responses/tools.wire": "3a950ae2fa2e6a224b00b029f5b908473e1abf95733edf916de3d92117a96a38",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/custom-follow.request.json.gz": "306e5c3647e3c9f7f4cda65b60c7097c0a82fddebea4b708f86dc54be9748e5e",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/function-follow.request.json.gz": "ff94a743bcfa46dd0c35b46a0687aaa3d725191c8ff8abe5f1bb3599ee151b02",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-custom.request.json.gz": "6714ea02301bc9006602f772411a9cb1c93acb54c78b9bf0cfb10ffb9b2cee66",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-custom.wire.gz": "bcf2fad6e41328c609750e2a43b4e681715b14fdbc8345bb12f8538c269d5b06",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-function.request.json.gz": "6a9a4efe360de51aa95302f5a73379261d09cbff10d1a721d98b2f3d6c79ac44",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-function.wire.gz": "b3d217f3018f761d2f88d2abe0602339b14e526bfe9e28eb60b875fd3353cd3c",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/truncated.request.json.gz": "4b9fc7a1a0d5d936ed82af36d1afd80ff739f7c07b193898e5c4052e5a5a5a0e",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/truncated.wire.gz": "79be74e72e394251f827074054111f5c65cf76583b469b4f625c3043e7978416",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d",
+    "include/q4t/server/responses_output.h": "78044703b62458baf85a7a1b2eeb88c7f34e263ce4a069c87cee54c5a843fe29",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "d153d9bf5b55f80b6519a8217742c586b2edacad8775be95db77cde0a7bfd476",
+    "tools/serve_responses/stream_client.mjs": "7dbde75db2bacb3bee2e8e16f01230f2df23420be338ed003b0f5b3fc88e7669",
+    "tools/serve_responses/stream_client.py": "5bfa4d3fe8eba66f9987f6f1f4d9dd84e13178190177135cc3948729b0c3fd1e",
+    "tools/serve_responses/test_stream_client.mjs": "fbfe6f6c8c4c08e7b6d62877792e849b030444d19feb63299753b913b610cc5a",
+    "tools/serve_responses/test_stream_client.py": "206b1caaab5e26cedf1ed69f19156989856f2a96fe22c0a563c338db8c3d964f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-call-identity-20261214/after.json": "48c5ed93c57fd36baed576a2174b4f1b0cacd5c4f44114e58c6db86dadfb1df7",
+    "docs/evidence/serve-response-call-identity-20261214/before.json": "3f0f3e7cae9aaa400f9bbd40ef5b5fab3e55383fcb51dcf9f5da92029d65dda2",
+    "docs/evidence/serve-response-call-identity-20261214/cases.py": "cff9c56e818e1dc7a16891b56e0b42748c8a4defec56e60acc7dd93ac7bbbce3",
+    "docs/evidence/serve-response-call-identity-20261214/reader.mjs": "8826b508e45892f3ce42da74a7ce8755450694f30a07912b29646495a2a85b6f",
+    "docs/evidence/serve-response-call-identity-20261214/reader.py": "bf26cd9a1ac96546810afb287129aebc3719e6190b338a71d92d58db7888b10f",
+    "docs/evidence/serve-response-call-identity-20261214/sdk.json": "cca42a749151dce7060ae9d61aca8a8c03a293fd2937269d5ad325a699afcaf7",
+    "docs/evidence/serve-response-call-identity-20261214/sdk.mjs": "64e5e6625eb20d81233581ad5980179342eeb8edaa465289c9c1b5f8d47156f9",
+    "docs/evidence/serve-response-call-identity-20261214/sdk.py": "8c12114179e5a5b865f0131263a60fd68314765a78e1ed7a15e346db411a6655",
+    "docs/evidence/serve-response-call-identity-20261214/verify.py": "61265320795c97ebe377025055f01d5b093f8e567c9ab007e53f3ac63182d81a"
+  },
+  "verify": "docs/evidence/serve-response-call-identity-20261214/verify.py"
+}

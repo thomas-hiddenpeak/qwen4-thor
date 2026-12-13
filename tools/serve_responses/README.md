@@ -22,6 +22,26 @@ The published graph above includes compact and input-token types. The initial
 extractions require review before replacing this source-bound graph.
 
 
+## Function and custom tool results
+
+Pass the original create body, including the nonempty `tools` array, to the
+source readers. Use Python `read_response_terminal(events, request=body, cursor=cursor)`
+or Node `await readResponseTerminal(events, { request: body, cursor })`.
+For a JSON result or a lookup use `read_response_resource(item, request=body)`
+or `readResponseResource(item, { request: body })`.
+
+Before returning a completed response, these readers reconcile function and
+custom calls with the received fragments, argument completion and item events.
+A program child can supply its input in the added item. Older argument events
+can omit the name. On interruption, read the stored stream from the saved
+cursor with the same request options. It keeps pending tool data replayable.
+
+Dispatch only after a completed terminal and your application's checks for
+the permitted tool, arguments, permissions and prior execution. Match each
+result by `call_id` and use the corresponding `function_call_output` or
+`custom_tool_call_output` input item. A name can occur in multiple namespaces.
+Partial calls in unsuccessful responses are for diagnostics.
+
 ## Spoken Responses
 
 A client can request a spoken copy of the final assistant message when
