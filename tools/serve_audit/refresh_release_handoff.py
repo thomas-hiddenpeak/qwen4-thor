@@ -51,6 +51,55 @@ def refresh_delivery_task(task, publication, ref):
         task["state"] = f"rev{revision}_delivered_remaining_deliveries"
 
 
+def refresh_queue(matrix, record, ref, receipt_path, day):
+    queue = matrix.get("execution_queue")
+    if queue is None:
+        return
+    revision = record["publication"]["publication_revision"]
+    same_revision = queue.get("registered_baseline") == revision
+    queue.update(registered_baseline=revision, registration=ref)
+    if day or not same_revision:
+        queue["handoff"] = day["receipt"] if day else ref
+    if "bounded_next" in queue:
+        queue["bounded_next"]["registered_revision"] = revision
+    if "current_group" in queue:
+        queue["current_group"]["last_issued"] = ref
+    upcoming = queue.get("next_integrated_release", {})
+    if upcoming.get("state") == "not_scheduled":
+        upcoming["registered_parent"] = revision
+
+    # The operator's product source and the phase CI commit can differ.
+    phase = record.get("source_phase", {})
+    product = record.get("day", {}).get("source") if day else None
+    for field, value in (("registered_source_commit", product),
+                         ("phase_qualification_commit", phase.get("commit") if phase.get("checked") is True else None)):
+        if isinstance(value, str) and re.fullmatch("[0-9a-f]{40}", value):
+            queue[field] = value
+        elif not same_revision:
+            queue.pop(field, None)
+    comparison = Path("registration/source-reuse.json")
+    if product and (receipt_path.parent / comparison).is_file():
+        queue["registered_source_comparison"] = (Path(ref).parent / comparison).as_posix()
+    elif not same_revision:
+        queue.pop("registered_source_comparison", None)
+
+    previous = queue.get("current_soak_operator", {})
+    hours = previous.get("hours_run", 0)
+    if hours and previous.get("publication_revision") != revision:
+        history = queue.setdefault("executed_soak_history", [])
+        if previous not in history:
+            history.append(previous)
+    if day:
+        if previous.get("publication_revision") == revision and hours > day["hours_run"]:
+            raise ValueError("Queue records more operator hours than the verified task handoff")
+        queue["current_soak_operator"] = dict(publication_revision=revision, receipt=day["receipt"],
+            plan_sha256=day["plan_sha256"], owned_by=day["owner"], hours_run=day["hours_run"],
+            navigation="DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口")
+    elif previous.get("publication_revision") != revision:
+        queue["current_soak_operator"] = dict(publication_revision=revision, receipt=ref,
+                                              state="awaiting_verified_plan", owned_by="user")
+
+
 def day_readiness(day):
     """Older day receipts were issued only after a successful full preflight."""
     checked = day.get("checked", "disk_preflight" not in day)
@@ -205,6 +254,10 @@ def refresh(root, deployment, receipt_path):
         if delivery is not None:
             refresh_delivery_task(delivery, pub, ref)
         if operator or delivery is not None:
+            day_handoff = None
+            if operator:
+                day_handoff = next(task["current_day_handoff"] for task in matrix["tasks"] if task["id"] == "Q03")
+            refresh_queue(matrix, record, ref, receipt_path, day_handoff)
             matrix_path.write_text(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n")
     status.write_text(text)
 
