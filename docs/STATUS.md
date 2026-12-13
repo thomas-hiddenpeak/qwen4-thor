@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+Thor 综合发行已从 rev774 的两条父源码分别重建二进制，四组容量均通过 TLS 交接写作和同线程续问，共 56 个公开请求、8 次生成。随包配置与 OpenAPI 均已重封，主包、回退包各自的前向、反向及自动回退资格已核对。设备仍登记 rev774；本阶段进入实际受管业务与集成 CI。 [双包资格](evidence/serve-integrated-recovery-release-20261213/README.md)
+
 R09 的源码已修复在途恢复请求越过管理员撤权的问题。两个真实 systemd 场景和一个原生场景均先复现了旧行为。修复后，旧调用被拒，同一安装的新调用可进入，独立原生接管保留四个服务角色的 PID。设备仍为 rev774、STOPPED，13 份受保护记录与登记一致。已核对下次综合发行的两个父包、13 个客户端读取器和两份有变化的 schema。 [Thor 回执](evidence/serve-host-trigger-admission-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)
 
 Responses 源码已修复两个并行工具回填问题。两次同名调用按原 ID 逆序返回图片后，真实模型正确区分两个面板；交换图片后答案随之交换。以前因两次调用之间的助手换行而返回 400 的已存会话，现在用原请求、原 ID 得到 20 帧完整 SSE。13 项定向 CPU 合同通过，四版 Python 和两版 Node 已复核逆序提交与列表读回。设备仍登记 rev774、STOPPED。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)

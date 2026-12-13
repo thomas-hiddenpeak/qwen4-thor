@@ -30665,6 +30665,15 @@
         "host reboot and actual NVML-unavailable cold composition",
         "integrated release for prebuilt consumers"
       ]
+    },
+    "integrated_recovery_qualification": {
+      "stage": "sealed_awaiting_managed_business_and_phase_ci",
+      "previous_registered_revision": 774,
+      "capacity_starts": 4,
+      "capacity_generations": 8,
+      "capacity_public_requests": 56,
+      "receipt": "evidence/serve-integrated-recovery-release-20261213/device.json",
+      "scope": "Direct CUDA deployment, two native lineages. Explicitly selected private MPS requires its own packaged observation."
     }
   }
 }

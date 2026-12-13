@@ -18,6 +18,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 | 语音听感 | 人工验收 | 已留存录音，等待试听反馈 | 随试听窗口 |
 | 24 小时长稳 | 用户运行现有交接入口 | 连续设备窗口、磁盘预检和对应主包；已有第 1 小时检查点 | 实跑至少 24 小时，交接时累计 0 小时 |
 
+本轮双包编译及四组容量已经通过，实际封包可并行推进业务短验与阶段 CI。 [当前资格](evidence/serve-integrated-recovery-release-20261213/README.md)
+
 下一阶段功能范围已经冻结。两份 rev774 原包的 13 个客户端读取器均可复用，配置和 OpenAPI 两份 schema 需要重新封入。原生双包可以从各自父源码开始准备。管理器封包须绑定实际二进制与对应的容量资格，签封后才验证受管业务。阶段 CI 可以与受管验证并行，登记最后汇合 CI、业务回执和可回退包。当前源码的已有 L2 记录分别覆盖写作、逆序工具回填、私有 MPS 的客户端额度、启动计划、计算进程故障和宿主撤权。 [双包冻结输入](evidence/serve-host-trigger-admission-20261213/release-inputs.json) · [写作](evidence/serve-handover-writing-20261213/README.md) · [视觉回填](evidence/serve-responses-parallel-media-20261213/README.md) · [客户端额度](evidence/serve-owned-mps-20261213/README.md) · [多客户端](evidence/serve-mps-aggregate-20261213/README.md) · [启动预算](evidence/serve-mps-driver-budget-20261213/README.md) · [计算进程恢复](evidence/serve-mps-server-custody-20261213/README.md) · [可选宿主入口](evidence/serve-host-trigger-admission-20261213/README.md)
 
 新发现的局部字段或 SDK 行为按 L1 验证，一般预留 1～2 小时；涉及真实执行、状态或调度的组合按 L2，一般预留半至一个工作日。35B-A3B 适配按用户决定暂缓。

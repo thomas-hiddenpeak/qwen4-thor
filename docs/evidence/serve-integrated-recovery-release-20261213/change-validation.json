@@ -1,0 +1,36 @@
+{
+  "level": 2,
+  "scope": "Two independently built native programs, each on primary and light capacity. Real TLS and official clients cover handover, same-thread record continuation, malformed input and tenant isolation. Profile witnesses, ordinary CUDA limits and both parent histories are verified.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-integrated-recovery-release-20261213/lease.json"
+  },
+  "verify": "docs/evidence/serve-integrated-recovery-release-20261213/verify.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "1377cf7f63b1098940778496fc2ca321989f41f60c0deb858a94a83229bca628",
+    "docs/evidence/serve-host-trigger-admission-20261213/release-inputs.json": "52b9df4135837df13b101b7c9c71f05a9206798e7065f89fdfd252604d9fe1c8",
+    "docs/evidence/serve-host-trigger-admission-20261213/change-validation.json": "9bc65c6f0dd9a546189b796d70ba1df29311fe224f66913993a821295d198db4",
+    "docs/evidence/serve-handover-writing-20261213/change-validation.json": "5c7f88321a2064c7911a218bc1104c446c830dc314f7a3fec64e0de9e53e75b2",
+    "docs/evidence/serve-responses-parallel-media-20261213/change-validation.json": "5776c4923512c1953ea28afb1e6846754796585c49c4bca2bc9a98307be31c0c",
+    "docs/evidence/serve-mps-server-custody-20261213/change-validation.json": "ad602092fe0859ee1deb66625e8643c9ba3409782067b8938b2e50a87096f261",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/packages.json": "71e0036d5b1681f35108f7d42b0383acde2d486938a40fb991902d383200e51b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-integrated-recovery-release-20261213/capacity.wire.tar.gz": "2e71888328213d14880084eebd2885d69946f8d575c4d9ae30610c5cbc2d880b",
+    "docs/evidence/serve-integrated-recovery-release-20261213/capacity_actor.py": "e4fd8bd3f9eaba79bb3ba8919682f5a82c876c78979118a19b80cca3f0acad3d",
+    "docs/evidence/serve-integrated-recovery-release-20261213/device.json": "708613e105c3653fa8c4ba72e28f3ad4efce43917d520dfc22ade378ea4d65a0",
+    "docs/evidence/serve-integrated-recovery-release-20261213/fallback-material.json": "70f4fa2ac76207a502b9b1339a5e4a2effd8fd87559fe0777830495682ea33a3",
+    "docs/evidence/serve-integrated-recovery-release-20261213/fallback-source.bundle": "ff0cc235c2b974215cdf54e9f98084f53a8a6ec15551340853ca7ad77cb578dd",
+    "docs/evidence/serve-integrated-recovery-release-20261213/fallback-verification.json": "ecab070c1805d74ff88cc4139310483a5fa45e49d824089dc0047ef627c6ee11",
+    "docs/evidence/serve-integrated-recovery-release-20261213/initial-attempt.json": "b8aece8352ff4264942d17473b3c4a8748ba3930c106caf110961189ffdd64a1",
+    "docs/evidence/serve-integrated-recovery-release-20261213/initial.http.json.gz": "598873d23b5ada81c6607ed4901cbcab867ead0ccf7c7b1e267ee39da2b2698e",
+    "docs/evidence/serve-integrated-recovery-release-20261213/lease.json": "560abf962d09c6183d13d6d9a511803b2e16f83459f579ecb956385c87fe504c",
+    "docs/evidence/serve-integrated-recovery-release-20261213/primary-material.json": "d9c1d270320a7aeab4828fda22276ec9c6692abc2667f7fb5cbd889735bf02b1",
+    "docs/evidence/serve-integrated-recovery-release-20261213/primary-source.bundle": "ef23444c97f70c08a55ed3b4900a7149d7f4a8fd6ca5d4d39a64e014ddb7e490",
+    "docs/evidence/serve-integrated-recovery-release-20261213/primary-verification.json": "b717059500da68eccbb444f0d765091d9017b760c36d64a6777b04df61bf17f8",
+    "docs/evidence/serve-integrated-recovery-release-20261213/reader.mjs": "7e43e4861ddf091ce56371791db233d641568c5ca7ba5b6886fdfc3eadf67a9f",
+    "docs/evidence/serve-integrated-recovery-release-20261213/scope.json": "9acc9ab25d9557feccd3416d075a45c260078fd15d00f88b530acec5d3560080",
+    "docs/evidence/serve-integrated-recovery-release-20261213/verify.py": "bdf87b98bc5854c0cd02877352f2356c3f62e2f8f32b4b4fbcf8ada1581a9e52"
+  }
+}

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02 已取得本轮真实四容量及双包迁移回执，R08 的普通配置以实测 CUDA 申请额度登记。工具历史的源码摘要必须与对应的构建和容量回执相符。 [资格与下一步](evidence/serve-integrated-recovery-release-20261213/README.md)
+
 R09 已验证宿主撤权与在途自动恢复的交错。真实 systemd 定时器与独立原生入口都会在最终移交前复核配置，同一安装重新授权后的新调用已通过。常规 NVML 下的本次宿主准入已完成 L2，实际重启及失去 NVML 后的冷启动组合继续列在队列。Q02 已对 rev774 双包核对下一阶段输入。 [宿主及双包证据](evidence/serve-host-trigger-admission-20261213/README.md)
 
 A07、A08、A12、Q01 新增一组 L2 证据。真实 Responses 同轮两次同名调用的逆序视觉回填、已存会话续答和跨租户读回均已验证。普通提示有一次只发出单个调用；明确给出两组参数后才观察到两个调用。此项已可直接从源码接入，预构建与阶段发行合批。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
