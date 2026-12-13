@@ -4,6 +4,7 @@ import copy
 import gzip
 import hashlib
 import json
+import runpy
 from pathlib import Path
 import tarfile
 import unittest
@@ -182,17 +183,39 @@ class BindingGuard(unittest.TestCase):
     def setUp(self):
         SourceReuse.setUp(self)
         from tools.serve_recovery.profile_mcp_source import BINDING_GUARD
-        from tools.serve_ops import contracts
         self.review = BINDING_GUARD
         archive = 'serve-realtime-mcp-binding-http-20261120'
         self.witness = leaf(archive, 'binding-business-02/primary-binding-witness.json')
         configuration = leaf(archive, 'binding-business-02/primary-config.json')
+        prior = leaf('serve-realtime-mcp-qualified-profiles-20261120',
+                     'qualified-profiles-02/qualified/primary.json')
+        reconstruct = ROOT/'docs/evidence/serve-realtime-mcp-binding-delivery-20261120/reconstruct.py'
+        self.projection = runpy.run_path(str(reconstruct))['historical_configuration']
+        self.raw = configuration
+        self.prior_configuration = prior['configuration']
         self.value = reuse.attach(self.value)
-        self.value.update(configuration=contracts.configuration(configuration, version=5),
+        self.value.update(configuration=self.projection('primary', configuration, self.prior_configuration),
             startup_memory=configuration['startup_memory']['checks']['before_allocations'])
         self.value['identity'].update(binary_sha256=BINDING_GUARD['binary_sha256'],
                                       protocol_sha256=BINDING_GUARD['protocol_sha256'])
         self.value['capabilities']['protocol_source_sha256'] = BINDING_GUARD['protocol_sha256']
+
+    def test_archived_projection_and_current_cuda_observation(self):
+        from tools.serve_ops import contracts
+        current = contracts.configuration(self.raw, version=5)
+        self.assertEqual(current['cuda_allocation_limit_mib'], 'auto')
+        self.assertNotIn('cuda_allocation_limit_mib', self.value['configuration'])
+        self.assertEqual(ledger.digest(self.value['configuration']),
+                         self.review['profiles']['primary']['configuration_sha256'])
+        changed = copy.deepcopy(self.raw)
+        changed['cuda_allocation_quota']['effective_limit_bytes'] -= 1
+        with self.assertRaises(ValueError):
+            self.projection('primary', changed, self.prior_configuration)
+        with self.assertRaises(ValueError):
+            self.projection('light', self.raw, self.prior_configuration)
+        with self.assertRaises(ValueError):
+            self.projection('primary', self.raw, dict(self.prior_configuration,
+                                                     cuda_allocation_limit_mib='auto'))
 
     def test_exact_observation_keeps_prior_business_and_does_not_mutate_input(self):
         before = copy.deepcopy(self.value)

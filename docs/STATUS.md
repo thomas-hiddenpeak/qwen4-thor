@@ -1,5 +1,7 @@
 # 当前状态（2026-12-13）
 
+首次综合 CI 的 MCP 历史资格组有 2 项失败。现行观察器会读出旧原件里已经存在的 CUDA 自动额度，而 rev416 登记的投影未包含此字段。恢复工具核对原始配置摘要，按当时登记的字段复原；两档资格的字节数和 SHA-256 均匹配原件，21 项定向用例通过。主包与回退包的身份随修复一起固定，下次综合检查直接验证这对候选。 [复原回执](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
+
 Thor 综合发行已从 rev774 的两条父源码分别重建二进制，四组容量均通过 TLS 交接写作和同线程续问，共 56 个公开请求、8 次生成。随包配置与 OpenAPI 均已重封，主包、回退包各自的前向、反向及自动回退资格已核对。设备仍登记 rev774；本阶段进入实际受管业务与集成 CI。 [双包资格](evidence/serve-integrated-recovery-release-20261213/README.md)
 
 R09 的源码已修复在途恢复请求越过管理员撤权的问题。两个真实 systemd 场景和一个原生场景均先复现了旧行为。修复后，旧调用被拒，同一安装的新调用可进入，独立原生接管保留四个服务角色的 PID。设备仍为 rev774、STOPPED，13 份受保护记录与登记一致。已核对下次综合发行的两个父包、13 个客户端读取器和两份有变化的 schema。 [Thor 回执](evidence/serve-host-trigger-admission-20261213/README.md) · [有限队列](DELIVERY_QUEUE_2026-12-12.md)

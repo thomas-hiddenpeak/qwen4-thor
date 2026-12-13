@@ -9,10 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
-sys.dont_write_bytecode = True
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+    sys.dont_write_bytecode = True
 from tools.serve_ops import contracts
-from tools.serve_recovery import profile_evidence, profile_mcp_reuse, profile_record
+from tools.serve_recovery import ledger, profile_evidence, profile_mcp_reuse, profile_record
 from tools.serve_recovery.profile_mcp_source import BINDING_GUARD
 
 
@@ -29,6 +30,26 @@ def member(archive, name, expected=None):
     if expected and digest(raw) != expected:
         raise ValueError("Evidence member identity changed: " + name)
     return json.loads(raw)
+
+
+# These are the two raw configs from qualification/{primary,light}-config.json
+# in the hash-verified rev416 archive.
+RAW_CONFIGURATION = {
+    "primary": "9c1e81db9c5bf826075a0970e4921f5eab1ef3aec33ba96bc2519d686ba6817d",
+    "light": "ca651232e7298be19c9666740ab1fb3b704f8fcca221092e1e49f7ba28f35071",
+}
+
+
+def historical_configuration(name, raw, previous):
+    """Rebuild exactly the registered observation, retaining its original field set."""
+    if ledger.digest(raw) != RAW_CONFIGURATION[name]:
+        raise ValueError("MCP configuration source differs from the archived observation")
+    observed = contracts.configuration(raw, version=5)
+    result = {field: observed[field] for field in previous}
+    expected = BINDING_GUARD["profiles"][name]["configuration_sha256"]
+    if ledger.digest(result) != expected:
+        raise ValueError("MCP configuration differs from the registered projection")
+    return result
 
 
 def main():
@@ -64,7 +85,7 @@ def main():
         value.update(
             identity=plan["identity"],
             capabilities=member(archive, "qualification/" + name + "-capabilities.json"),
-            configuration=contracts.configuration(config, version=5),
+            configuration=historical_configuration(name, config, value["configuration"]),
             startup_memory=config["startup_memory"]["checks"]["before_allocations"],
             environment=qualification["environment"])
         value = profile_mcp_reuse.attach_binding_guard(
