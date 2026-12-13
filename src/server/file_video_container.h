@@ -6,6 +6,8 @@
 
 namespace q4t::server::video_detail {
 inline constexpr std::string_view kEbmlHeader = "\x1a\x45\xdf\xa3";
+enum class EbmlTiming { kInvalid, kDeclared, kPacketEnd };
+EbmlTiming InspectEbml(std::string_view bytes);
 
 inline uint64_t BigEndianValue(std::string_view bytes) {
   uint64_t value = 0;

@@ -154,6 +154,15 @@ bool CheckComposedVideoReplay(LayerFixture fixture) {
 }
 }  // namespace
 
+Q4T_TEST(file_snapshot_streamable_webm_replays_without_original_or_decoder) {
+  Fixture f;
+  auto source = f.Extract("file_video", "streamable-vp9.webm");
+  const auto& pixels = source.document.videos.at(0).pixels;
+  Q4T_CHECK(pixels.duration_ns == 3000000000ULL &&
+            pixels.conversion.GetString("duration_source") ==
+                "video_packet_end");
+  return CheckOfflineVideoReplay(f, source);
+}
 Q4T_TEST(file_snapshot_hevc_and_av1_replay_without_original_or_decoder) {
   for (const auto* name : {"hevc-hev1.mov", "av1.webm"}) {
     Fixture f;

@@ -6,6 +6,13 @@ using fixed software GStreamer OpenH264/VP8/VP9 encoders. No GPU is used.
 These tiny checked-in files are test inputs, not generated build outputs.
 The creation commands, original colors and SHA256 values are in identity.json.
 
+The two additional streamable WebM files reuse the original VP8 and VP9
+packets. To reproduce their timelines in a scratch directory, run
+`gst-launch-1.0 -q filesrc location=vp9.webm ! matroskademux ! webmmux
+streamable=true ! filesink location=streamable-vp9.webm` and repeat for VP8.
+The muxer writes variable identifiers and dates. Compare packet hashes and
+timestamps when regenerating. Neither fixture declares the Segment duration.
+
 With `--modern`, the same generator encodes the six RGB frames as H.265 in
 MP4 (`hvc1`) and QuickTime (`hev1`), and as AV1 in WebM and MP4. The files
 exercise the software parsers, decoded colors and presentation timestamps.
