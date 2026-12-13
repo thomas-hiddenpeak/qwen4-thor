@@ -1,6 +1,12 @@
 # 当前状态（2026-12-13）
 
+rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
+
+Thor 已登记 rev776。主包和独立回退包均已通过交接写作、同线程续问与并行视觉工具回填。四组容量共 56 个公开请求，两次受管服务共 34 个请求。四版 Python 的同步、异步接口和两版 Node 对这两份包及选配恢复线程完成 60 次原始流读回。设备登记保持 STOPPED，模型启动 0 次，13 份客户和恢复文件均已核对。 [设备登记](evidence/serve-integrated-recovery-release-20261213/issued.json) · [实际包与回退](evidence/serve-integrated-recovery-release-20261213/registration/packages.json) · [可选 MPS](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json) 普通部署使用直接 CUDA。另有显式选择的私有 MPS 文本配置，可复用同一主程序。私有计算服务退出后，守护进程在 63.5 秒恢复业务；恢复前、后的 JSON 和恢复后的 SSE 均成功。跨进程共享物理内存硬上限仍待设备强制接口。
+
 常规 PR 现在会在运行配置投影、MCP 资格读取器或相应历史原件变化时执行 8 项历史绑定合同。旧选择器在 6 个直接输入上均漏选；新选择器通过 17 项规则测试，实跑这 8 项合同用时约 1.6 秒。同一 PR 已选择整组 MCP 单元时只运行一次。 [触发这次修复的历史资格](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
+
+## rev776 登记前的开发与验收记录
 
 首次综合 CI 的 MCP 历史资格组有 2 项失败。现行观察器会读出旧原件里已经存在的 CUDA 自动额度，而 rev416 登记的投影未包含此字段。恢复工具核对原始配置摘要，按当时登记的字段复原；两档资格的字节数和 SHA-256 均匹配原件，21 项定向用例通过。主包与回退包的身份随修复一起固定，下次综合检查直接验证这对候选。 [复原回执](evidence/serve-integrated-recovery-release-20261213/phase-repair/verification.json)
 
@@ -2985,13 +2991,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev774**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev774 发行回执](evidence/serve-assistants-terminal-release-20261213/issued.json)
+本机登记的发行版本为 **rev776**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev776 发行回执](evidence/serve-integrated-recovery-release-20261213/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad` |
-| 回退服务包清单 | `5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb` |
-| 默认引擎 | `458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33` |
+| 主服务包清单 | `1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305` |
+| 回退服务包清单 | `c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec` |
+| 默认引擎 | `4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

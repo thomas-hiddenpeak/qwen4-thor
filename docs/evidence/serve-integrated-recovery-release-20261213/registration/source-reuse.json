@@ -1,0 +1,671 @@
+{
+  "manager": "759998d4051dc91039d94c59dc40bf426503fcf7",
+  "roles": {
+    "primary": {
+      "manifest": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+      "engine": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+      "cases": {
+        "serve-handover-writing-20261213": {
+          "receipt_sha256": "5c7f88321a2064c7911a218bc1104c446c830dc314f7a3fec64e0de9e53e75b2",
+          "inputs": {
+            "include/q4t/server/refusal_frame.h": {
+              "basis": "native_program",
+              "prior": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c",
+              "observed": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+            },
+            "src/server/assistant_run_settings.cpp": {
+              "basis": "native_program",
+              "prior": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5",
+              "observed": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+            },
+            "tools/serve_preflight/refusal_reference.py": {
+              "basis": "operator_checkout",
+              "prior": "cc5ef613bbea3a055f40ed4757b8a9d6ab69f2cd76e4b53cec594abd94ac3757",
+              "observed": "cc5ef613bbea3a055f40ed4757b8a9d6ab69f2cd76e4b53cec594abd94ac3757"
+            },
+            "src/server/responses_input.cpp": {
+              "basis": "native_program",
+              "prior": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53",
+              "observed": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+            },
+            "src/server/responses_state.cpp": {
+              "basis": "native_program",
+              "prior": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+              "observed": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7"
+            },
+            "src/server/chat_template.cpp": {
+              "basis": "native_program",
+              "prior": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+              "observed": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+            },
+            "src/server/chat_prompt.cpp": {
+              "basis": "native_program",
+              "prior": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+              "observed": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+            }
+          },
+          "changed": [
+            "src/server/chat_prompt.cpp",
+            "src/server/responses_input.cpp"
+          ]
+        },
+        "serve-responses-parallel-media-20261213": {
+          "receipt_sha256": "5776c4923512c1953ea28afb1e6846754796585c49c4bca2bc9a98307be31c0c",
+          "inputs": {
+            "include/q4t/server/chat_tool_history.h": {
+              "basis": "native_program",
+              "prior": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f",
+              "observed": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f"
+            },
+            "src/server/chat_prompt.cpp": {
+              "basis": "native_program",
+              "prior": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29",
+              "observed": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+            },
+            "src/server/chat_template.cpp": {
+              "basis": "native_program",
+              "prior": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+              "observed": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+            },
+            "src/server/chat_tool_history.cpp": {
+              "basis": "native_program",
+              "prior": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+              "observed": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189"
+            },
+            "src/server/output_constraints.cpp": {
+              "basis": "native_program",
+              "prior": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+              "observed": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9"
+            },
+            "src/server/responses_input.cpp": {
+              "basis": "native_program",
+              "prior": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037",
+              "observed": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+            },
+            "src/server/responses_output.cpp": {
+              "basis": "native_program",
+              "prior": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+              "observed": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8"
+            },
+            "src/server/responses_state.cpp": {
+              "basis": "native_program",
+              "prior": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+              "observed": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7"
+            }
+          },
+          "changed": []
+        },
+        "serve-host-trigger-admission-20261213": {
+          "receipt_sha256": "9bc65c6f0dd9a546189b796d70ba1df29311fe224f66913993a821295d198db4",
+          "inputs": {
+            "tools/ci/check_change.py": {
+              "basis": "operator_checkout",
+              "prior": "7736f0611a0c3dcd2b2f00e793beed83e2baa53bc830e7e110166e886e4843ca",
+              "observed": "7736f0611a0c3dcd2b2f00e793beed83e2baa53bc830e7e110166e886e4843ca"
+            },
+            "tools/ci/release_preflight.py": {
+              "basis": "operator_checkout",
+              "prior": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+              "observed": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503"
+            },
+            "tools/ci/selected_unit.py": {
+              "basis": "operator_checkout",
+              "prior": "eadba4c488a4bf3a8a5852c2562983a9f3eaa73f8c4a94478c97d757f3ac8724",
+              "observed": "eadba4c488a4bf3a8a5852c2562983a9f3eaa73f8c4a94478c97d757f3ac8724"
+            },
+            "tools/serve_recovery/bundle.py": {
+              "basis": "sealed_service",
+              "prior": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+              "observed": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+            },
+            "tools/serve_recovery/cold_host.py": {
+              "basis": "sealed_service",
+              "prior": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1",
+              "observed": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1"
+            },
+            "tools/serve_recovery/host_artifact.py": {
+              "basis": "sealed_service",
+              "prior": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+              "observed": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e"
+            },
+            "tools/serve_recovery/host_entry.py": {
+              "basis": "sealed_service",
+              "prior": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+              "observed": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564"
+            },
+            "tools/serve_recovery/host_handoff.py": {
+              "basis": "sealed_service",
+              "prior": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
+              "observed": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431"
+            },
+            "tools/serve_recovery/host_install.py": {
+              "basis": "sealed_service",
+              "prior": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+              "observed": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b"
+            },
+            "tools/serve_recovery/host_systemd.py": {
+              "basis": "sealed_service",
+              "prior": "a96063e872082648838bb08d47340dfcee18828371d61e65354314e789755e38",
+              "observed": "a96063e872082648838bb08d47340dfcee18828371d61e65354314e789755e38"
+            },
+            "tools/serve_recovery/outer_daemon.py": {
+              "basis": "sealed_service",
+              "prior": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3",
+              "observed": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3"
+            },
+            "tools/serve_recovery/outer_manager.py": {
+              "basis": "sealed_service",
+              "prior": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
+              "observed": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae"
+            },
+            "tools/serve_recovery/outer_runtime.py": {
+              "basis": "sealed_service",
+              "prior": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+              "observed": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad"
+            },
+            "tools/serve_recovery/resource_install.py": {
+              "basis": "sealed_service",
+              "prior": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+              "observed": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7"
+            },
+            "tools/serve_recovery/resource_kernel.py": {
+              "basis": "sealed_service",
+              "prior": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+              "observed": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+            },
+            "tools/serve_recovery/resource_launch.py": {
+              "basis": "sealed_service",
+              "prior": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf",
+              "observed": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf"
+            },
+            "tools/serve_service/package.py": {
+              "basis": "sealed_service",
+              "prior": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+              "observed": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+            }
+          },
+          "changed": []
+        },
+        "serve-mps-server-custody-20261213": {
+          "receipt_sha256": "ad602092fe0859ee1deb66625e8643c9ba3409782067b8938b2e50a87096f261",
+          "inputs": {
+            "include/q4t/server/chat_server.h": {
+              "basis": "native_program",
+              "prior": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
+              "observed": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58"
+            },
+            "include/q4t/server/owned_mps_client.h": {
+              "basis": "native_program",
+              "prior": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc",
+              "observed": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc"
+            },
+            "include/q4t/server/service_health.h": {
+              "basis": "native_program",
+              "prior": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f",
+              "observed": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f"
+            },
+            "src/server/chat_aligner_backend.cpp": {
+              "basis": "native_program",
+              "prior": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254",
+              "observed": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254"
+            },
+            "src/server/chat_asr_backend.cpp": {
+              "basis": "native_program",
+              "prior": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af",
+              "observed": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af"
+            },
+            "src/server/chat_generation.cpp": {
+              "basis": "native_program",
+              "prior": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25",
+              "observed": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25"
+            },
+            "src/server/chat_health.cpp": {
+              "basis": "native_program",
+              "prior": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
+              "observed": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f"
+            },
+            "src/server/chat_metrics.cpp": {
+              "basis": "native_program",
+              "prior": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01",
+              "observed": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01"
+            },
+            "src/server/chat_separator_backend.cpp": {
+              "basis": "native_program",
+              "prior": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed",
+              "observed": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed"
+            },
+            "src/server/chat_server.cpp": {
+              "basis": "native_program",
+              "prior": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6",
+              "observed": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6"
+            },
+            "src/server/chat_speaker_backend.cpp": {
+              "basis": "native_program",
+              "prior": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe",
+              "observed": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe"
+            },
+            "src/server/chat_tts_backend.cpp": {
+              "basis": "native_program",
+              "prior": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd",
+              "observed": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd"
+            },
+            "src/server/chat_voice_backend.cpp": {
+              "basis": "native_program",
+              "prior": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf",
+              "observed": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf"
+            },
+            "tools/evalscope/gpu_exclusive.py": {
+              "basis": "sealed_service",
+              "prior": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+              "observed": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701"
+            },
+            "tools/serve_ops/contracts.py": {
+              "basis": "sealed_service",
+              "prior": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+              "observed": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b"
+            },
+            "tools/serve_protocol/build_contract.py": {
+              "basis": "operator_checkout",
+              "prior": "11e6b6a51240200633427c1e43455e98b5e3469ffa9f1c960a0a25bdc232d7b3",
+              "observed": "11e6b6a51240200633427c1e43455e98b5e3469ffa9f1c960a0a25bdc232d7b3"
+            },
+            "tools/serve_recovery/bundle.py": {
+              "basis": "sealed_service",
+              "prior": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+              "observed": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+            },
+            "tools/serve_recovery/controller.py": {
+              "basis": "sealed_service",
+              "prior": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+              "observed": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750"
+            },
+            "tools/serve_recovery/jobs.py": {
+              "basis": "sealed_service",
+              "prior": "e361ddf4465dff1eaa70cb911a06295216aa42f67903694054033dce09452151",
+              "observed": "e361ddf4465dff1eaa70cb911a06295216aa42f67903694054033dce09452151"
+            },
+            "tools/serve_recovery/ledger.py": {
+              "basis": "sealed_service",
+              "prior": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+              "observed": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1"
+            },
+            "tools/serve_recovery/outer_tree.py": {
+              "basis": "sealed_service",
+              "prior": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+              "observed": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c"
+            },
+            "tools/serve_recovery/policy.py": {
+              "basis": "sealed_service",
+              "prior": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
+              "observed": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2"
+            },
+            "tools/serve_recovery/profile_contract.py": {
+              "basis": "sealed_service",
+              "prior": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+              "observed": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1"
+            },
+            "tools/serve_recovery/resource_kernel.py": {
+              "basis": "sealed_service",
+              "prior": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+              "observed": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+            },
+            "tools/serve_service/capacity.py": {
+              "basis": "sealed_service",
+              "prior": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499",
+              "observed": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
+            },
+            "tools/serve_service/owned_mps.py": {
+              "basis": "operator_checkout",
+              "prior": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc",
+              "observed": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc"
+            },
+            "tools/serve_service/package.py": {
+              "basis": "sealed_service",
+              "prior": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+              "observed": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+            },
+            "tools/serve_service/supervisor.py": {
+              "basis": "sealed_service",
+              "prior": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577",
+              "observed": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577"
+            }
+          },
+          "changed": []
+        }
+      }
+    },
+    "fallback": {
+      "manifest": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+      "engine": "0b0d45c9ab7dae4842302a2f879adeeb894e514596c11690edd9e8caa1b4931d",
+      "cases": {
+        "serve-handover-writing-20261213": {
+          "receipt_sha256": "5c7f88321a2064c7911a218bc1104c446c830dc314f7a3fec64e0de9e53e75b2",
+          "inputs": {
+            "include/q4t/server/refusal_frame.h": {
+              "basis": "native_program",
+              "prior": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c",
+              "observed": "d644b7bbba8b8c89f27e7b5f18fcca08e574d357dcfd7fa015bf6040d516404c"
+            },
+            "src/server/assistant_run_settings.cpp": {
+              "basis": "native_program",
+              "prior": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5",
+              "observed": "41a4d3f7de16ea282622646a74c4d9e31f69ff676190a19d5e640373123d7cd5"
+            },
+            "tools/serve_preflight/refusal_reference.py": {
+              "basis": "operator_checkout",
+              "prior": "cc5ef613bbea3a055f40ed4757b8a9d6ab69f2cd76e4b53cec594abd94ac3757",
+              "observed": "cc5ef613bbea3a055f40ed4757b8a9d6ab69f2cd76e4b53cec594abd94ac3757"
+            },
+            "src/server/responses_input.cpp": {
+              "basis": "native_program",
+              "prior": "53cc766502c11836ea2a1bd02d09e56438807d591aecca336aa3f38db0897f53",
+              "observed": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+            },
+            "src/server/responses_state.cpp": {
+              "basis": "native_program",
+              "prior": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+              "observed": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7"
+            },
+            "src/server/chat_template.cpp": {
+              "basis": "native_program",
+              "prior": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+              "observed": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+            },
+            "src/server/chat_prompt.cpp": {
+              "basis": "native_program",
+              "prior": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
+              "observed": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+            }
+          },
+          "changed": [
+            "src/server/chat_prompt.cpp",
+            "src/server/responses_input.cpp"
+          ]
+        },
+        "serve-responses-parallel-media-20261213": {
+          "receipt_sha256": "5776c4923512c1953ea28afb1e6846754796585c49c4bca2bc9a98307be31c0c",
+          "inputs": {
+            "include/q4t/server/chat_tool_history.h": {
+              "basis": "native_program",
+              "prior": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f",
+              "observed": "32430c84333cf5ff1e3c0c6d7a3269589ed11fdbb0db0fd1668951f339b2931f"
+            },
+            "src/server/chat_prompt.cpp": {
+              "basis": "native_program",
+              "prior": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29",
+              "observed": "1317b9a13fe34e4fd79c8813dd67ec5f4e93ddc31393094528c5b08c97472f29"
+            },
+            "src/server/chat_template.cpp": {
+              "basis": "native_program",
+              "prior": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+              "observed": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+            },
+            "src/server/chat_tool_history.cpp": {
+              "basis": "native_program",
+              "prior": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+              "observed": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189"
+            },
+            "src/server/output_constraints.cpp": {
+              "basis": "native_program",
+              "prior": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+              "observed": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9"
+            },
+            "src/server/responses_input.cpp": {
+              "basis": "native_program",
+              "prior": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037",
+              "observed": "18810218bc0485c92a9f11e988dd98e679c944b72064751dc8442bd3980ad037"
+            },
+            "src/server/responses_output.cpp": {
+              "basis": "native_program",
+              "prior": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+              "observed": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8"
+            },
+            "src/server/responses_state.cpp": {
+              "basis": "native_program",
+              "prior": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+              "observed": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7"
+            }
+          },
+          "changed": []
+        },
+        "serve-host-trigger-admission-20261213": {
+          "receipt_sha256": "9bc65c6f0dd9a546189b796d70ba1df29311fe224f66913993a821295d198db4",
+          "inputs": {
+            "tools/ci/check_change.py": {
+              "basis": "operator_checkout",
+              "prior": "7736f0611a0c3dcd2b2f00e793beed83e2baa53bc830e7e110166e886e4843ca",
+              "observed": "7736f0611a0c3dcd2b2f00e793beed83e2baa53bc830e7e110166e886e4843ca"
+            },
+            "tools/ci/release_preflight.py": {
+              "basis": "operator_checkout",
+              "prior": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+              "observed": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503"
+            },
+            "tools/ci/selected_unit.py": {
+              "basis": "operator_checkout",
+              "prior": "eadba4c488a4bf3a8a5852c2562983a9f3eaa73f8c4a94478c97d757f3ac8724",
+              "observed": "eadba4c488a4bf3a8a5852c2562983a9f3eaa73f8c4a94478c97d757f3ac8724"
+            },
+            "tools/serve_recovery/bundle.py": {
+              "basis": "sealed_service",
+              "prior": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+              "observed": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+            },
+            "tools/serve_recovery/cold_host.py": {
+              "basis": "sealed_service",
+              "prior": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1",
+              "observed": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1"
+            },
+            "tools/serve_recovery/host_artifact.py": {
+              "basis": "sealed_service",
+              "prior": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+              "observed": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e"
+            },
+            "tools/serve_recovery/host_entry.py": {
+              "basis": "sealed_service",
+              "prior": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+              "observed": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564"
+            },
+            "tools/serve_recovery/host_handoff.py": {
+              "basis": "sealed_service",
+              "prior": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
+              "observed": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431"
+            },
+            "tools/serve_recovery/host_install.py": {
+              "basis": "sealed_service",
+              "prior": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+              "observed": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b"
+            },
+            "tools/serve_recovery/host_systemd.py": {
+              "basis": "sealed_service",
+              "prior": "a96063e872082648838bb08d47340dfcee18828371d61e65354314e789755e38",
+              "observed": "a96063e872082648838bb08d47340dfcee18828371d61e65354314e789755e38"
+            },
+            "tools/serve_recovery/outer_daemon.py": {
+              "basis": "sealed_service",
+              "prior": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3",
+              "observed": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3"
+            },
+            "tools/serve_recovery/outer_manager.py": {
+              "basis": "sealed_service",
+              "prior": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
+              "observed": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae"
+            },
+            "tools/serve_recovery/outer_runtime.py": {
+              "basis": "sealed_service",
+              "prior": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+              "observed": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad"
+            },
+            "tools/serve_recovery/resource_install.py": {
+              "basis": "sealed_service",
+              "prior": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+              "observed": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7"
+            },
+            "tools/serve_recovery/resource_kernel.py": {
+              "basis": "sealed_service",
+              "prior": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+              "observed": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+            },
+            "tools/serve_recovery/resource_launch.py": {
+              "basis": "sealed_service",
+              "prior": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf",
+              "observed": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf"
+            },
+            "tools/serve_service/package.py": {
+              "basis": "sealed_service",
+              "prior": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+              "observed": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+            }
+          },
+          "changed": []
+        },
+        "serve-mps-server-custody-20261213": {
+          "receipt_sha256": "ad602092fe0859ee1deb66625e8643c9ba3409782067b8938b2e50a87096f261",
+          "inputs": {
+            "include/q4t/server/chat_server.h": {
+              "basis": "native_program",
+              "prior": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
+              "observed": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58"
+            },
+            "include/q4t/server/owned_mps_client.h": {
+              "basis": "native_program",
+              "prior": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc",
+              "observed": "2cc7a97bcbc92ef129883d03c14b8d61c85862c070fa2931e1e3a29c1c75abcc"
+            },
+            "include/q4t/server/service_health.h": {
+              "basis": "native_program",
+              "prior": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f",
+              "observed": "6b95516f0c81386c469360e106b1abe544080c74f439a9525a0910c556f3490f"
+            },
+            "src/server/chat_aligner_backend.cpp": {
+              "basis": "native_program",
+              "prior": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254",
+              "observed": "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254"
+            },
+            "src/server/chat_asr_backend.cpp": {
+              "basis": "native_program",
+              "prior": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af",
+              "observed": "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af"
+            },
+            "src/server/chat_generation.cpp": {
+              "basis": "native_program",
+              "prior": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25",
+              "observed": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25"
+            },
+            "src/server/chat_health.cpp": {
+              "basis": "native_program",
+              "prior": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
+              "observed": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f"
+            },
+            "src/server/chat_metrics.cpp": {
+              "basis": "native_program",
+              "prior": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01",
+              "observed": "f3b68b8164880e703196ec69eebe2477b1a4272bdc6516be482d7097f99dfa01"
+            },
+            "src/server/chat_separator_backend.cpp": {
+              "basis": "native_program",
+              "prior": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed",
+              "observed": "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed"
+            },
+            "src/server/chat_server.cpp": {
+              "basis": "native_program",
+              "prior": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6",
+              "observed": "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6"
+            },
+            "src/server/chat_speaker_backend.cpp": {
+              "basis": "native_program",
+              "prior": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe",
+              "observed": "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe"
+            },
+            "src/server/chat_tts_backend.cpp": {
+              "basis": "native_program",
+              "prior": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd",
+              "observed": "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd"
+            },
+            "src/server/chat_voice_backend.cpp": {
+              "basis": "native_program",
+              "prior": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf",
+              "observed": "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf"
+            },
+            "tools/evalscope/gpu_exclusive.py": {
+              "basis": "sealed_service",
+              "prior": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+              "observed": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701"
+            },
+            "tools/serve_ops/contracts.py": {
+              "basis": "sealed_service",
+              "prior": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+              "observed": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b"
+            },
+            "tools/serve_protocol/build_contract.py": {
+              "basis": "operator_checkout",
+              "prior": "11e6b6a51240200633427c1e43455e98b5e3469ffa9f1c960a0a25bdc232d7b3",
+              "observed": "11e6b6a51240200633427c1e43455e98b5e3469ffa9f1c960a0a25bdc232d7b3"
+            },
+            "tools/serve_recovery/bundle.py": {
+              "basis": "sealed_service",
+              "prior": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+              "observed": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+            },
+            "tools/serve_recovery/controller.py": {
+              "basis": "sealed_service",
+              "prior": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+              "observed": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750"
+            },
+            "tools/serve_recovery/jobs.py": {
+              "basis": "sealed_service",
+              "prior": "e361ddf4465dff1eaa70cb911a06295216aa42f67903694054033dce09452151",
+              "observed": "e361ddf4465dff1eaa70cb911a06295216aa42f67903694054033dce09452151"
+            },
+            "tools/serve_recovery/ledger.py": {
+              "basis": "sealed_service",
+              "prior": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+              "observed": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1"
+            },
+            "tools/serve_recovery/outer_tree.py": {
+              "basis": "sealed_service",
+              "prior": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+              "observed": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c"
+            },
+            "tools/serve_recovery/policy.py": {
+              "basis": "sealed_service",
+              "prior": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
+              "observed": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2"
+            },
+            "tools/serve_recovery/profile_contract.py": {
+              "basis": "sealed_service",
+              "prior": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+              "observed": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1"
+            },
+            "tools/serve_recovery/resource_kernel.py": {
+              "basis": "sealed_service",
+              "prior": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+              "observed": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+            },
+            "tools/serve_service/capacity.py": {
+              "basis": "sealed_service",
+              "prior": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499",
+              "observed": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
+            },
+            "tools/serve_service/owned_mps.py": {
+              "basis": "operator_checkout",
+              "prior": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc",
+              "observed": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc"
+            },
+            "tools/serve_service/package.py": {
+              "basis": "sealed_service",
+              "prior": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+              "observed": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+            },
+            "tools/serve_service/supervisor.py": {
+              "basis": "sealed_service",
+              "prior": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577",
+              "observed": "982ed9d1482872f2a386802b814fc1e6cf702b65aa8b32e448f4c7b7946d1577"
+            }
+          },
+          "changed": []
+        }
+      }
+    }
+  }
+}

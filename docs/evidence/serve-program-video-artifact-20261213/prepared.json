@@ -1,0 +1,17 @@
+{
+  "fixture": "tests/fixtures/file_video/transition.mp4",
+  "source_sha256": "c51e7f8936131626788bc4fdbbe41f0cc9a0455aa22113f15380595fd95109d7",
+  "output_sha256": "1009e04bc87b440c9bf183f98dfb9131bb0c0f5fccfb004416d06f6a62a79405",
+  "source_bytes": 1865,
+  "output_bytes": 1888,
+  "stream": [
+    {
+      "codec_name": "h264",
+      "width": 96,
+      "height": 64,
+      "duration": "6.000000",
+      "nb_frames": "12"
+    }
+  ],
+  "model_starts": 0
+}

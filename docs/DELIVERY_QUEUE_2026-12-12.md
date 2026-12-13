@@ -6,29 +6,35 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-普通部署可直接使用 rev774 的原生 TLS、Chat／Responses 工具闭环、Assistants 输出终态和随包读取器。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
+普通内网部署可使用 rev776 的原生 TLS、JSON/SSE、工具回填、受管恢复及独立回退包。本轮预构建写作和视觉工具回填的部署阻塞已解除。以下限制只影响需要对应能力的部署。 [设备登记](evidence/serve-integrated-recovery-release-20261213/issued.json) · [实际包与回退](evidence/serve-integrated-recovery-release-20261213/registration/packages.json) · [可选 MPS](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
 
-| 下一项交付 | 验收级别 | 真正的前置条件 | 预计收敛时间 |
-|---|---|---|---|
-| 下一次预构建部署合批交付交接写作与同线程续答、Responses 并行视觉工具回填、受管 CUDA 额度与私有 MPS 恢复、宿主撤权修复 | 各组源码 L2 已通过；阶段合用一次 L3 | 两个父包和源码输入已核对。按部署选择普通配置或私有 MPS，分别验证对应的实际包；新二进制与容量资格匹配、受管业务及精确提交的阶段 CI 通过后才登记。源码开发可并行 | 需要这些预构建能力的发行窗口预留 2～4 小时，按存储和实际构建时间更新 |
-| 私有账号的项目资料查询 | L2，域名、授权、分页及只读回包 | 运营方提供域名、CA、租户凭据及一条可核验记录。公开供应商、拒绝路径和 SDK 重试已有证据 | 配置就绪后首例约半个工作日 |
-| R07 冷启动与 R09 对应的宿主接管组合 | L2，独占证据、启动、宿主接管及原状态读回 | NVML 失能冷启动需要已暂缓的设备维护窗口及独立占用证据；真实宿主重启另需获准中断。原生及可选定时器的在途撤权已在普通运行中的 Thor 验证 | 冷启动窗口就绪后约半个工作日。宿主重启按获准的操作与窗口排期 |
-| R08 整服务物理内存硬上限 | L2，受限域分配应被拒绝，同时核对域外服务、共享页及 UVM | 需要可在分配时约束服务器、客户端及相关物理分配的设备接口。当前已观察到客户端额度之外的服务器占用 47,984,640 字节 | 平台就绪后半个工作日可筛查一种配置，整项工期取决于强制与隔离结果 |
-| 12 个图像、视频生成和内容来源方法 | L2，逐后端真实业务 | 能执行相应方法的后端、模型或账号 | 资源到位后按后端分别估时 |
-| 语音听感 | 人工验收 | 已留存录音，等待试听反馈 | 随试听窗口 |
-| 24 小时长稳 | 用户运行现有交接入口 | 连续设备窗口、磁盘预检和对应主包；已有第 1 小时检查点 | 实跑至少 24 小时，交接时累计 0 小时 |
+| 范围 | 级别及出件条件 | 依赖与预计时间 |
+|---|---|---|
+| 长工具调用遇到客户端读取超时 | L1 检查 SSE 心跳和空写，L2 复用同一 MP4 及短等待客户端核对原回复、取消和清理 | 现有主包 120 秒等待时已超时，放宽等待后业务 139 秒完成。已有本地请求及原件，预计半至一个工作日；影响有短读取超时的长工具流 |
+| 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
+| R07 冷启动及 R09 宿主接管 | L2，实际启动、归属、停止意图及恢复后读回 | 需要已暂缓的 NVML 维护窗口及独立占用证据；真正宿主重启另约窗口。冷启动首例约半个工作日 |
+| R08 跨进程整服务物理内存硬上限 | L2，分配拒绝与健康域外业务要同时可观测 | 需要能约束主机、设备及驱动的接口。取得候选后半个工作日可筛查一种配置，完成时点取决于平台 |
+| 12 个媒体生成／来源方法及其下游 | L2，每个真实后端单独验证结果、SDK 及需要的恢复 | 后端、模型或账号到位后按组估时；保留现有失败、声明差异和依赖组合 |
+| 语音听感与额外场景 | 人工试听，新增模型场景按 L2 | 已留录音，等待试听；模型声音和语速差异分别保留 |
+| 24 小时长稳 | 用户运行已核验入口，保留第 1 小时检查点 | 用户选择连续设备窗口，实跑至少 24 小时，交接时 0 小时 |
 
-本轮双包编译及四组容量已经通过，实际封包可并行推进业务短验与阶段 CI。 [当前资格](evidence/serve-integrated-recovery-release-20261213/README.md)
+并行视觉工具结果的断流续读已按 L1 完成。两版 Node SDK 在两份包的持久记录上完成 36 次原生 HTTP 读取，覆盖中段、最后一帧、空后缀及租户隔离。 [游标与回包复核](evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py)
 
-下一阶段功能范围已经冻结。两份 rev774 原包的 13 个客户端读取器均可复用，配置和 OpenAPI 两份 schema 需要重新封入。原生双包可以从各自父源码开始准备。管理器封包须绑定实际二进制与对应的容量资格，签封后才验证受管业务。阶段 CI 可以与受管验证并行，登记最后汇合 CI、业务回执和可回退包。当前源码的已有 L2 记录分别覆盖写作、逆序工具回填、私有 MPS 的客户端额度、启动计划、计算进程故障和宿主撤权。 [双包冻结输入](evidence/serve-host-trigger-admission-20261213/release-inputs.json) · [写作](evidence/serve-handover-writing-20261213/README.md) · [视觉回填](evidence/serve-responses-parallel-media-20261213/README.md) · [客户端额度](evidence/serve-owned-mps-20261213/README.md) · [多客户端](evidence/serve-mps-aggregate-20261213/README.md) · [启动预算](evidence/serve-mps-driver-budget-20261213/README.md) · [计算进程恢复](evidence/serve-mps-server-custody-20261213/README.md) · [可选宿主入口](evidence/serve-host-trigger-admission-20261213/README.md)
+rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
 
-新发现的局部字段或 SDK 行为按 L1 验证，一般预留 1～2 小时；涉及真实执行、状态或调度的组合按 L2，一般预留半至一个工作日。35B-A3B 适配按用户决定暂缓。
+现有后端的其余程序化工具、输入输出类型和错误恢复组合继续列在 A07、A09、A11、A12。后续从具体调用链选择单个有业务影响的缺口，再排对应的 L1 或 L2。
 
-随包项目读取器已在四版 Python SDK（同步与异步）和两版 Node SDK 上回放，170 次读回成功，20 次正确拒绝残缺旧流。两份签封程序中实际运行的 Node 读取器已分别按源码摘要核对。rev774 的六次写作取消均留下部分拒答，同一原题在该主包上等到结束后也被拒答。主线源码已在 Thor 上完成四段写作，并验证同一线程先真实拒答、随后成功转述发行记录。需要这两项行为的预构建部署按表首行安排。 [客户端回执](evidence/serve-assistant-client-readers-20261213/README.md) · [业务与输入读回](evidence/serve-handover-writing-20261213/README.md)
+本轮从通过的首组容量租约开始到登记租约释放共 2 小时 33 分钟，含首次 CI 失败、修复及再验证。下一次综合发行在已有修复确需预构建部署时排期，输入齐备后同类双包窗口预留 2～4 小时。局部协议或客户端变动通常预留 1～2 小时做 L1，独立源码与定向验证可直接从主线推进。若涉及推理优化，另按已定性能规范验收。 [发行计时](evidence/serve-integrated-recovery-release-20261213/issued.json)
 
 ## 冻结版本与验收结论
 
-### rev774 当前部署
+### rev776 当前部署
+
+Thor 已登记 rev776。主包和独立回退包均已通过交接写作、同线程续问与并行视觉工具回填。四组容量共 56 个公开请求，两次受管服务共 34 个请求。四版 Python 的同步、异步接口和两版 Node 对这两份包及选配恢复线程完成 60 次原始流读回。设备登记保持 STOPPED，模型启动 0 次，13 份客户和恢复文件均已核对。 [设备登记](evidence/serve-integrated-recovery-release-20261213/issued.json) · [实际包与回退](evidence/serve-integrated-recovery-release-20261213/registration/packages.json) · [可选 MPS](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
+
+第一轮阶段 CI 通过 4,275 项原生合同，与受管业务重叠 4.4 分钟，随后在 2 项 MCP 历史合同处失败。修复后，阶段 CI 在精确提交上通过 4,275 项原生合同，用时 43.8 分钟。两份实际包均与修复提交中固定的清单一致。停止态登记用时 53.4 分钟。 阶段 CI 期间，普通 PR [#509](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/509) 已合入，将这 8 项历史合同提前到受影响改动。 普通部署使用直接 CUDA。另有显式选择的私有 MPS 文本配置，可复用同一主程序。私有计算服务退出后，守护进程在 63.5 秒恢复业务；恢复前、后的 JSON 和恢复后的 SSE 均成功。跨进程共享物理内存硬上限仍待设备强制接口。
+
+### rev774 历史交接
 
 Thor 已登记 rev774，主包与独立回退包均已交付 Assistants 的采样默认值、空线程、中断消息、失败步骤和随包读取器。四组容量及两次受管服务共启动 6 次模型、处理 82 个公开请求。六次取消均保留了部分拒答，同一进程随后均答出 42。设备登记保持 STOPPED，0 次模型启动，13 份客户与恢复状态逐项核对。 [设备登记](evidence/serve-assistants-terminal-release-20261213/issued.json) · [双包及模型质量边界](evidence/serve-assistants-terminal-release-20261213/README.md)
 
@@ -122,7 +128,7 @@ rev764 的两份包均已交付 Node Chat 回包写入、取消与上限，以�
 
 rev764 业务改动的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603edc5`。后续 L1 已补齐 Node 的压缩进度类型，源码客户端可独立使用。两版 SDK 复用了同一份 111 帧的实机 SSE。 [冻结提交](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/448) · [L1 结果](evidence/serve-node-compaction-type-20261212/node.json)
 
-## 部署阻塞与后续工作
+## 历次部署阻塞与保留工作
 
 托管 shell 的域凭据已从可复用提示、工具发现历史、公开 Responses 及事件回放中隔离。Thor 的 7 项定向合同通过，独立核对旧提示、工具项及会话三份实际磁盘记录。旧版本按原 ID 读回，下一次成功版本写入清理旧提示内的凭据。旧对象的磁盘清理在对应版本下次成功写入时发生。 [证据](evidence/serve-shell-credential-privacy-20261212/README.md)
 
@@ -144,7 +150,7 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 | Responses 图像事件 | 客户端声明及读取走 L1，真实事件生产走 L2 | 59 种标准事件已有 55 种取得真实回包，其余 4 种依赖实际图像生成后端。后端就绪后安排对应测试。 [六版 SDK 与剩余事件](evidence/serve-hosted-shell-output-20261212/coverage.json) |
 | NVML 失能冷启动、整服务物理硬上限、宿主接管组合 | L2，按各故障域核对 | 冷启动和物理重启需要维护窗口。普通运行时撤销宿主授权已验；超出客户端额度的服务器分配仍需平台级强制接口。 [宿主短验](evidence/serve-host-trigger-admission-20261213/README.md) · [额度证据](evidence/serve-mps-server-custody-20261213/README.md) |
 | 12 个图像、视频、内容来源方法；真实云账号、语音听感 | 适用后端、授权或试听就绪后做对应 L2 业务或人工复核 | 219/231 个方法具有预期成功状态声明。缺少真实后端的 12 项逐一保留。资源、真实账号及听感反馈到位后才能估交付日期。 [逐项清单](evidence/serve-container-count-release-20261212/issued.json) |
-| 24 小时长稳 | 用户执行，已核对预检与第 1 小时检查点 | 至少 24 小时。交接时实跑 0 小时。 [当前操作回执](evidence/serve-citations-provider-release-20261213/issued.json) |
+| 24 小时长稳 | 用户执行，已核对预检与第 1 小时检查点 | 至少 24 小时。交接时实跑 0 小时。 [rev772 操作回执](evidence/serve-citations-provider-release-20261213/issued.json) |
 
 本轮两个角色分别核对 1,148 项原生输入、9 个改动文件和 11 份 schema。四个容量样本与两份受管包已核验。 [范围及原始传输](evidence/serve-citations-provider-release-20261213/README.md)
 
@@ -152,18 +158,18 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-当前 rev774 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-assistants-terminal-release-20261213/issued.json)
+当前 rev776 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-integrated-recovery-release-20261213/issued.json)
 
-登记后只读预检记录可用 16.36 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-assistants-terminal-release-20261213/registration/operator-readback.json)
+登记后只读预检记录可用 14.43 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-integrated-recovery-release-20261213/registration/operator-readback.json)
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 ## 执行规则

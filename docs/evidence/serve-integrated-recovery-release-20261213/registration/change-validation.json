@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Actual stopped device publication, sealed business responses, opt-in private service recovery and operator readback",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-integrated-recovery-release-20261213/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-integrated-recovery-release-20261213/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-integrated-recovery-release-20261213/change-validation.json": "eefa469c2f30e1e46b38d4af7f46dc9353614a9930713e1e86eeafc45aecf12b",
+    "docs/evidence/serve-integrated-recovery-release-20261213/device.json": "708613e105c3653fa8c4ba72e28f3ad4efce43917d520dfc22ade378ea4d65a0",
+    "docs/evidence/serve-integrated-recovery-release-20261213/scope.json": "9acc9ab25d9557feccd3416d075a45c260078fd15d00f88b530acec5d3560080",
+    "docs/evidence/serve-assistants-terminal-release-20261213/issued.json": "16a12cd1ae3095fd2f524c3558329420c7048efd2cc92a804cb471834750c3b8",
+    "docs/evidence/serve-assistants-terminal-release-20261213/registration/packages.json": "71e0036d5b1681f35108f7d42b0383acde2d486938a40fb991902d383200e51b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-integrated-recovery-release-20261213/issued.json": "fb114500e0e6bb1463a03beffb983f4bdda8debbf0224221ca8099b4f789e850",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/cursor-http.json.gz": "b54401735f7c29b61994a25f7d539dfc8894252a1188e1804218f070856141f5",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/cursor-records.tar.gz": "1752c33210633ae7ecc15c9ea684905200aab0ec1752d20dd0228a998e477800",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/cursor_reader.mjs": "e3333baab9e17af2b27321d1cb43838afde58be5f5bf4d9cf312d0d7e86f1389",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py": "91fa0985a97cf9531f5abca53b467a6921b36e79811af7904df1532452a778a2",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/lease.json": "3d285894469a4483dd0c2224e628e56dd3794333215dd3c3c432e790ce0a0d80",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/managed-lease.json": "69df2b6101e0794e9988361a66105d4d7e180ab145caafb2659e96f0be5702f4",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/managed.http.tar.gz": "ecb459123de83584281c812b365885c4e6f367c4e34177ac821a867ca326bff3",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/managed.json": "021e31a85b3f36265930497f49c07b70f9c3fef5a81a6c3c047d9d66cfaed0cb",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/migrations.json": "97505af7fcfa9785d2d2d078876d8386629152c80a59ae9de2a33ad094a262b0",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/operator-readback.json": "bcd2934a98e903dfba8ed3e05096367aed96f5ca01fc31b6060d9580472dba70",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json": "4eeef09df927effeb4b35c797394178b5bbf03e76168b6ec2144dec54a768e72",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.tar.gz": "b388005c6ce98ad52ac78846fb6f5a8c7a7a08e034455174dc64052965d33d5e",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/packages.json": "9e15fde083fe25d860f055eedfefbf55c52b6c2b5b8eb18c39b6f6d89b5b1458",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/registration-samples.jsonl.gz": "e124d4eb9914cc6df669e46ca10f744957791db1bc5836ca361d9398aab90888",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/sdk-managed.json": "84b0d9601f2e81912c63296e75b8b96db9d058fd6e3dc812a10c6ce7ca41c381",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/sdk-typed.json": "4a8b3a414d28b11e81253f76cec20038cd2cec51ec24025a325785729517e143",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/sdk_readback.py": "9ee04df35e5164dfb0e30fd18a6ba08716df8e4ec6ae5ad4cd9404719857efa3",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json": "e65836163c5f2242375c57062d37d5dc09bb33a17a52ea75360fe8bfcb2f4a3c",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/storage.json": "1fc447a69ffd4a51ed291a96247ba1ef19696ec432a519ca14fe1c72dff7b908",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/typed_followup.py": "07663cf7e1bfcd5737b231248ac3b50957f5956982d5fbfed435d3aace348c71",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/verify.py": "60f67693e8584433b00e318edef2809aa3bb9c1a90bee5a50523db2f73945154",
+    "docs/evidence/serve-integrated-recovery-release-20261213/registration/verify_optional.py": "66d44b2cd218eb527fa1cd4e59b493670b968704bb6b78547c47f0953160e56c"
+  }
+}

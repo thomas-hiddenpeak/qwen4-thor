@@ -203,7 +203,8 @@
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-upload-media-parameters-20261212/thor.json",
-        "evidence/serve-chat-uploads-release-20261212/README.md"
+        "evidence/serve-chat-uploads-release-20261212/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2828,7 +2829,9 @@
         "evidence/serve-web-search-image-results-20261209/packages.json",
         "evidence/serve-program-python-progress-20261212/README.md",
         "evidence/serve-shell-provider-retry-20261213/README.md",
-        "evidence/serve-handover-writing-20261213/README.md"
+        "evidence/serve-handover-writing-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-program-video-artifact-20261213/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4934,7 +4937,46 @@
         "model_starts": 0,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
       },
-      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json",
+      "stored_visual_cursor_20261213": {
+        "task": "Resume the stored parallel visual tool output across a client interruption",
+        "level": 1,
+        "state": "verified",
+        "models_started": 0,
+        "native_cpu_gets": 36,
+        "versions": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "roles": [
+          "primary",
+          "fallback"
+        ],
+        "evidence": "evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py"
+      },
+      "program_video_file_delivery_20261213": {
+        "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+        "level": 2,
+        "depends_on": [
+          "existing Python tool workspace, container file API and small known video fixture"
+        ],
+        "estimate": "half to one working day for one bounded case",
+        "blocks": "only clients requiring this file workflow",
+        "state": "verified_on_issued_primary",
+        "revision": 776,
+        "model_starts": 1,
+        "public_https_requests": 9,
+        "stored_replay_events": 41,
+        "seconds": 173.142,
+        "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+        "prior_failed_attempt": {
+          "starts": 1,
+          "status": "client_disconnected",
+          "output_tokens": 127,
+          "idle_timeout_seconds": 120,
+          "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+        }
+      }
     },
     {
       "id": "A08",
@@ -5067,7 +5109,8 @@
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
-        "evidence/serve-handover-writing-20261213/README.md"
+        "evidence/serve-handover-writing-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -6363,7 +6406,8 @@
         "evidence/serve-file-expiration-form-20261204/business.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-upload-media-parameters-20261212/thor.json",
-        "evidence/serve-chat-uploads-release-20261212/README.md"
+        "evidence/serve-chat-uploads-release-20261212/README.md",
+        "evidence/serve-program-video-artifact-20261213/README.md"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -6689,6 +6733,29 @@
         "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json",
         "registered_revision": 682,
         "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
+      },
+      "program_video_file_delivery_20261213": {
+        "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+        "level": 2,
+        "depends_on": [
+          "existing Python tool workspace, container file API and small known video fixture"
+        ],
+        "estimate": "half to one working day for one bounded case",
+        "blocks": "only clients requiring this file workflow",
+        "state": "verified_on_issued_primary",
+        "revision": 776,
+        "model_starts": 1,
+        "public_https_requests": 9,
+        "stored_replay_events": 41,
+        "seconds": 173.142,
+        "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+        "prior_failed_attempt": {
+          "starts": 1,
+          "status": "client_disconnected",
+          "output_tokens": 127,
+          "idle_timeout_seconds": 120,
+          "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+        }
       }
     },
     {
@@ -9695,7 +9762,8 @@
         "evidence/serve-web-search-image-results-20261209/packages.json",
         "evidence/serve-program-python-progress-20261212/README.md",
         "evidence/serve-program-python-owner-20261212/README.md",
-        "evidence/serve-shell-provider-retry-20261213/README.md"
+        "evidence/serve-shell-provider-retry-20261213/README.md",
+        "evidence/serve-program-video-artifact-20261213/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -10918,6 +10986,29 @@
       "citations_provider_delivery_20261213": {
         "revision": 772,
         "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
+      },
+      "program_video_file_delivery_20261213": {
+        "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+        "level": 2,
+        "depends_on": [
+          "existing Python tool workspace, container file API and small known video fixture"
+        ],
+        "estimate": "half to one working day for one bounded case",
+        "blocks": "only clients requiring this file workflow",
+        "state": "verified_on_issued_primary",
+        "revision": 776,
+        "model_starts": 1,
+        "public_https_requests": 9,
+        "stored_replay_events": 41,
+        "seconds": 173.142,
+        "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+        "prior_failed_attempt": {
+          "starts": 1,
+          "status": "client_disconnected",
+          "output_tokens": 127,
+          "idle_timeout_seconds": 120,
+          "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+        }
       }
     },
     {
@@ -11177,7 +11268,9 @@
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-program-python-progress-20261212/README.md",
         "evidence/serve-shell-provider-retry-20261213/README.md",
-        "evidence/serve-assistant-client-readers-20261213/README.md"
+        "evidence/serve-assistant-client-readers-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-program-video-artifact-20261213/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -13846,7 +13939,46 @@
         "node_versions": 2,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
       },
-      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json",
+      "stored_visual_cursor_20261213": {
+        "task": "Resume the stored parallel visual tool output across a client interruption",
+        "level": 1,
+        "state": "verified",
+        "models_started": 0,
+        "native_cpu_gets": 36,
+        "versions": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "roles": [
+          "primary",
+          "fallback"
+        ],
+        "evidence": "evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py"
+      },
+      "program_video_file_delivery_20261213": {
+        "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+        "level": 2,
+        "depends_on": [
+          "existing Python tool workspace, container file API and small known video fixture"
+        ],
+        "estimate": "half to one working day for one bounded case",
+        "blocks": "only clients requiring this file workflow",
+        "state": "verified_on_issued_primary",
+        "revision": 776,
+        "model_starts": 1,
+        "public_https_requests": 9,
+        "stored_replay_events": 41,
+        "seconds": 173.142,
+        "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+        "prior_failed_attempt": {
+          "starts": 1,
+          "status": "client_disconnected",
+          "output_tokens": 127,
+          "idle_timeout_seconds": 120,
+          "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+        }
+      }
     },
     {
       "id": "N01",
@@ -15574,10 +15706,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 774,
-        "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "5fa9b2c3509a6b325b01b798f6010076270ff2ac06a577f9cbee6d533f122378",
+        "revision": 776,
+        "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "30f8a9b16342c99e76df64b773e6ceb754405002cf691d4c734826bc2d91f671",
         "model_starts": 0,
         "executed": false
       },
@@ -15693,7 +15825,8 @@
         "evidence/serve-mps-aggregate-20261213/README.md",
         "evidence/serve-mps-backing-20261213/README.md",
         "evidence/serve-mps-driver-budget-20261213/README.md",
-        "evidence/serve-mps-server-custody-20261213/README.md"
+        "evidence/serve-mps-server-custody-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -15725,7 +15858,6 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Ship the source-qualified owned MPS recovery and managed allocation profile when a prebuilt deployment needs them at the next consolidated release",
         "Unified physical DRAM/GPU hard boundary: bound client count, host/driver budgets, imported and unaccounted memory plus actual pressure under one aggregate service budget",
         "Cold and pressure composition beyond delivered normal-NVML resource subset"
       ],
@@ -16151,6 +16283,12 @@
         "guardian_controller_gateway_reused": true,
         "idle_server_nvml_process_bytes": 47984640,
         "whole_service_hard_cap": false
+      },
+      "private_mps_prebuilt_20261213": {
+        "delivered": "Ship the source-qualified owned MPS recovery and managed allocation profile when a prebuilt deployment needs them at the next consolidated release",
+        "scope": "Operator-selected single-profile package, distinct from directly configured ordinary pair.",
+        "verification": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
+        "unified_physical_limit": false
       }
     },
     {
@@ -16222,7 +16360,8 @@
         "evidence/serve-version-prepare-history-20261205/cpu.json",
         "evidence/serve-version-prepare-history-20261205/profiles.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
-        "evidence/serve-program-python-owner-20261212/README.md"
+        "evidence/serve-program-python-owner-20261212/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -16616,7 +16755,8 @@
         "pending": [
           "host reboot and actual NVML-unavailable cold composition",
           "integrated release for prebuilt consumers"
-        ]
+        ],
+        "prebuilt": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json"
       }
     },
     {
@@ -16841,7 +16981,9 @@
         "evidence/serve-program-python-progress-20261212/README.md",
         "evidence/serve-program-python-owner-20261212/README.md",
         "evidence/serve-shell-provider-retry-20261213/README.md",
-        "evidence/serve-handover-writing-20261213/README.md"
+        "evidence/serve-handover-writing-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "evidence/serve-program-video-artifact-20261213/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -18791,7 +18933,30 @@
         "model_starts": 0,
         "evidence": "evidence/serve-run-message-atomicity-20261213/README.md"
       },
-      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json"
+      "parallel_visual_tool_continuation_20261213": "evidence/serve-responses-parallel-media-20261213/summary.json",
+      "program_video_file_delivery_20261213": {
+        "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+        "level": 2,
+        "depends_on": [
+          "existing Python tool workspace, container file API and small known video fixture"
+        ],
+        "estimate": "half to one working day for one bounded case",
+        "blocks": "only clients requiring this file workflow",
+        "state": "verified_on_issued_primary",
+        "revision": 776,
+        "model_starts": 1,
+        "public_https_requests": 9,
+        "stored_replay_events": 41,
+        "seconds": 173.142,
+        "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+        "prior_failed_attempt": {
+          "starts": 1,
+          "status": "client_disconnected",
+          "output_tokens": 127,
+          "idle_timeout_seconds": 120,
+          "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+        }
+      }
     },
     {
       "id": "Q02",
@@ -18811,7 +18976,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev774_delivered_remaining_deliveries",
+      "state": "rev776_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18946,7 +19111,8 @@
         "evidence/serve-upload-media-parameters-20261212/release-scope.json",
         "evidence/serve-chat-uploads-release-20261212/README.md",
         "evidence/serve-assistant-client-readers-20261213/package-inputs.json",
-        "evidence/serve-handover-writing-20261213/README.md"
+        "evidence/serve-handover-writing-20261213/README.md",
+        "evidence/serve-integrated-recovery-release-20261213/issued.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -18968,13 +19134,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 774,
+        "revision": 776,
         "state": "STOPPED",
-        "primary_manifest_sha256": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
-        "fallback_manifest_sha256": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
-        "binary_sha256": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+        "primary_manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305",
+        "fallback_manifest_sha256": "c897111aee2107454967fe175bcec164dfe78eddfc1aa505dfecce1146d9dbec",
+        "binary_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+        "evidence": "evidence/serve-integrated-recovery-release-20261213/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21632,6 +21798,15 @@
         "binary_sha256": "040d2e41b72b72bb6ccf0b29f8f5b6edc1c05b562a6d5d412a85e71a80b99cf5",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
+      },
+      "release_revision_774": {
+        "revision": 774,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad",
+        "fallback_manifest_sha256": "5aeb3584510c5e3b00d772585b907ab371efabca45ce3cf1740ce4ef5e576cfb",
+        "binary_sha256": "458a75915772611f228c9b2e59fd0e785af615a71556c1dd3c942a477d626e33",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-assistants-terminal-release-20261213/issued.json"
       }
     },
     {
@@ -21842,27 +22017,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "ece68dc50bc71f0b66a6a961220404e65b472e9daabdc83d5d350c59f7b99314",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "1720f2e31a6b0a6449e5376485808bd7fac5e8eac1ef6d9f1f3c5d5df5448777",
-        "checked_at": "2026-12-12T21:53:18.808829+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "ff2ed437991a00f1a73a81e7cea4d6b878fde9bccb8abe8b3e401a8f2121b6fc",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "9b9622690a4b144458af49a0f53e44d234416d2dd4aefdb1b40738db4077ec3d",
+        "checked_at": "2026-12-13T04:54:46.905372+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 774,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/assistant-terminals-operator-01ad9d17c500/source",
+        "revision": 776,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/integrated-recovery-operator-759998d4051d/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-assistants-terminal-release-20261213/paired/primary/bundle",
-          "manifest_sha256": "a7dc5bfc5ef2a4b362523223ec858630288441c61aa1df3f06b920b042db82ad"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-integrated-recovery-release-20261213/paired/primary/bundle",
+          "manifest_sha256": "1951272fb10dc2cce26d35a86a2133f400e8fdc116f72b41202db9adc4223305"
         },
-        "source_commit": "01ad9d17c500e4e1643a45a450cb13a270068e94",
-        "handoff_sha256": "30d9176c634bd741204ebf8a0064e04611ba801b05d31c31ae1e3e1e8f5c75eb",
-        "source_files": 757,
+        "source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
+        "handoff_sha256": "bced03000550f20bd5243f7d572499c5489921a5fcc2da4eca356a68e307f275",
+        "source_files": 761,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 18530312192
+          "observed_free_bytes": 13761060864
         }
       },
       "video_affine_detail_20261117": {
@@ -22271,9 +22446,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 774,
-        "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
-        "plan_sha256": "ece68dc50bc71f0b66a6a961220404e65b472e9daabdc83d5d350c59f7b99314",
+        "revision": 776,
+        "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "plan_sha256": "ff2ed437991a00f1a73a81e7cea4d6b878fde9bccb8abe8b3e401a8f2121b6fc",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -22281,7 +22456,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 18530312192
+          "observed_free_bytes": 13761060864
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -29609,10 +29784,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 774,
-    "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/496",
-    "handoff": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+    "registered_baseline": 776,
+    "registration": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/508",
+    "handoff": "evidence/serve-integrated-recovery-release-20261213/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29645,8 +29820,8 @@
       "evidence/serve-assistants-terminal-release-20261213/registration/managed.json",
       "evidence/serve-assistant-refusal-history-20261213/README.md"
     ],
-    "frozen_source_commit": "133035d4dd19665fa4267dd12fabeb30763bd392",
-    "frozen_source_comparison": "evidence/serve-handover-writing-20261213/summary.json",
+    "frozen_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
+    "frozen_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -29978,18 +30153,7 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [
-      {
-        "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
-        "until": "A grouped prebuilt program includes both reviewed history adapters and the corrected Responses output-message shape.",
-        "scope": "evidence/serve-handover-writing-20261213/README.md"
-      },
-      {
-        "condition": "A prebuilt deployment requires the observed four-paragraph handover or release-record writing under the reproduced prompt and sampling settings.",
-        "until": "A grouped prebuilt program includes the verified ordinary-first formatting instruction.",
-        "scope": "evidence/serve-handover-writing-20261213/README.md"
-      }
-    ],
+    "conditional_deployment_blockers": [],
     "programmatic_code_interpreter": {
       "state": "registered_and_qualified_on_both_roles",
       "scope": "Automatic and named Python containers called by a sealed Responses program",
@@ -30166,8 +30330,8 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 774,
-      "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
+      "publication_revision": 776,
+      "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
       "hours_run": 0,
       "owned_by": "user",
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
@@ -30195,17 +30359,9 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "registered_parent": 774,
-      "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
-      "inputs": "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
-      "scope": [
-        "Assistants handover writing and continuing a thread after a refusal",
-        "Parallel Responses visual tool returns and stored continuation",
-        "Managed CUDA allocation budget and optional private MPS custody",
-        "Native and optional systemd in-flight ensure revocation"
-      ],
-      "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
-      "estimate": "2–4 hours from the release window, assuming qualification passes"
+      "state": "not_scheduled",
+      "registered_parent": 776,
+      "gate": "Group changes requiring prebuilt deployment into one integrated release."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -30289,22 +30445,18 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 774,
+      "registered_revision": 776,
       "tracks": [
         {
-          "task": "Ship ordinary handover writing and admitted typed Assistant histories in the next applicable prebuilt package",
-          "state": "source_on_main_next_group_on_deployment_need",
-          "level": 3,
-          "source": "133035d4dd19665fa4267dd12fabeb30763bd392",
-          "prior_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
-          "prior_source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
-          "evidence": "evidence/serve-handover-writing-20261213/README.md",
-          "qualification": "evidence/serve-handover-writing-20261213/change-validation.json",
+          "task": "Bound the public SSE idle gap during one long programmatic tool call",
+          "level": "1 for heartbeat contract and 2 for the captured long tool request",
           "depends_on": [
-            "prebuilt deployment needs the observed writing or same-thread resumption behavior, or an integrated release is scheduled",
-            "qualified independent programs, exact phase CI and supervised business before stopped registration"
+            "existing MP4 request, native TLS and client read timeout",
+            "the same streaming path and an isolated device lease for the case"
           ],
-          "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window."
+          "estimate": "Half to one engineering day for the measured case.",
+          "blocks": "Long tool requests over clients or proxies that expire a silent stream before the tool returns.",
+          "original_failure": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
         },
         {
           "task": "Private supplier project-record read",
@@ -30438,10 +30590,15 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
+      "state": "no_stage_release_pending",
+      "next_queue": "bounded_next",
+      "last_issued": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+    },
+    "last_issued_group": {
       "task": "Ship ordinary handover writing and admitted typed Assistant histories in the next applicable prebuilt package",
-      "state": "source_on_main_next_group_on_deployment_need",
+      "state": "issued_stopped",
       "level": 3,
-      "source": "133035d4dd19665fa4267dd12fabeb30763bd392",
+      "source": "3999a6b39cc93b6ccfdf71802f2d9d15923e9799",
       "prior_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
       "prior_source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
       "evidence": "evidence/serve-handover-writing-20261213/README.md",
@@ -30450,53 +30607,32 @@
         "prebuilt deployment needs the observed writing or same-thread resumption behavior, or an integrated release is scheduled",
         "qualified independent programs, exact phase CI and supervised business before stopped registration"
       ],
-      "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window."
-    },
-    "last_issued_group": {
+      "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window.",
+      "revision": 776,
       "scope": [
-        "Assistant sampling-default validation at storage",
-        "empty-thread request admission",
-        "partial message, Run and failed step terminal projection",
-        "Python sync/async and Node Assistant message readers"
+        "handover and stored Assistant history",
+        "parallel visual tools",
+        "managed CUDA quota and optional private MPS custody",
+        "host admission withdrawal"
       ],
-      "stage": "issued_stopped",
-      "capacity_evidence": "evidence/serve-assistants-terminal-release-20261213/device.json",
-      "registered_parent": 772,
-      "native_source": "5f9ab6130fcb350ff5260c65ff85d58b3583258d",
-      "native_inputs": "evidence/serve-assistant-message-terminals-20261213/release-inputs.json",
-      "client_inputs": "evidence/serve-assistant-client-readers-20261213/package-inputs.json",
-      "client_qualification": "evidence/serve-assistant-client-readers-20261213/matrix.json",
-      "trigger": "Prebuilt deployment requiring these fixes or a scheduled integrated release.",
-      "phase_dependency": [
-        "frozen native and client inputs",
-        "qualified primary and independent fallback",
-        "exact release CI and managed journeys may run concurrently",
-        "stopped-device registration after all release gates pass"
-      ],
-      "estimate_hours_after_window": [
-        2,
-        4
-      ],
-      "revision": 774,
-      "receipt": "evidence/serve-assistants-terminal-release-20261213/issued.json",
-      "source": "21b5b94c688d1980055e64d710ee51c1935ba02e",
-      "review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/496",
-      "previous_queue_item": {
-        "task": "One integrated Assistants release for sampling, empty threads, interrupted messages, failed steps and SDK readers",
-        "level": 3,
-        "state": "frozen",
-        "depends_on": [
-          "prebuilt deployment requiring the fixes or scheduled release window",
-          "frozen scoped changes and their L1/L2 evidence",
-          "independent packages, exact phase CI and managed business before registration"
+      "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+      "optional_mps": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
+      "schedule": {
+        "registered_parent": 774,
+        "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
+        "inputs": "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
+        "scope": [
+          "Assistants handover writing and continuing a thread after a refusal",
+          "Parallel Responses visual tool returns and stored continuation",
+          "Managed CUDA allocation budget and optional private MPS custody",
+          "Native and optional systemd in-flight ensure revocation"
         ],
-        "estimate": "2–4 hours once runner and device are available.",
-        "blocks": "Only prebuilt clients relying on these corrections. Existing native Chat/Responses deployment is usable.",
-        "evidence": "evidence/serve-assistant-client-readers-20261213/package-inputs.json"
+        "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
+        "estimate": "2–4 hours from the release window, assuming qualification passes"
       }
     },
-    "registered_source_commit": "21b5b94c688d1980055e64d710ee51c1935ba02e",
-    "registered_source_comparison": "evidence/serve-assistants-terminal-release-20261213/scope.json",
+    "registered_source_commit": "759998d4051dc91039d94c59dc40bf426503fcf7",
+    "registered_source_comparison": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json",
     "last_local_contract": {
       "task": "Complete ordinary writing and admit typed refusals on the next Assistant Run",
       "state": "source_qualified_on_main",
@@ -30514,20 +30650,20 @@
       "prebuilt_boundary": "evidence/serve-assistants-terminal-release-20261213/issued.json"
     },
     "latest_client_contract": {
-      "task": "A12 official Assistants readers for complete, partial and empty messages",
+      "task": "Resume the stored parallel visual tool output across a client interruption",
       "level": 1,
-      "state": "issued_stopped",
-      "receipts": [
-        "evidence/serve-assistant-client-readers-20261213/matrix.json",
-        "evidence/serve-assistant-client-readers-20261213/before.json"
+      "state": "verified",
+      "models_started": 0,
+      "native_cpu_gets": 36,
+      "versions": [
+        "6.34.0",
+        "7.47.0"
       ],
-      "model_starts": 0,
-      "depends_on": [
-        "recorded public Run SSE and message resources",
-        "installed official client versions"
+      "roles": [
+        "primary",
+        "fallback"
       ],
-      "registered_revision": 774,
-      "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+      "evidence": "evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py"
     },
     "integrated_group_history": [
       {
@@ -30562,10 +30698,47 @@
           "registered_revision": 772,
           "receipt": "evidence/serve-citations-provider-release-20261213/issued.json"
         }
+      },
+      {
+        "task": "Ship ordinary handover writing and admitted typed Assistant histories in the next applicable prebuilt package",
+        "state": "issued_stopped",
+        "level": 3,
+        "source": "3999a6b39cc93b6ccfdf71802f2d9d15923e9799",
+        "prior_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/497",
+        "prior_source": "ae2ad3b46f840ca58bcaa85e9e6cb89485f53d40",
+        "evidence": "evidence/serve-handover-writing-20261213/README.md",
+        "qualification": "evidence/serve-handover-writing-20261213/change-validation.json",
+        "depends_on": [
+          "prebuilt deployment needs the observed writing or same-thread resumption behavior, or an integrated release is scheduled",
+          "qualified independent programs, exact phase CI and supervised business before stopped registration"
+        ],
+        "estimate": "Source available now. Allow 2–4 hours in the next applicable integrated window.",
+        "revision": 776,
+        "scope": [
+          "handover and stored Assistant history",
+          "parallel visual tools",
+          "managed CUDA quota and optional private MPS custody",
+          "host admission withdrawal"
+        ],
+        "receipt": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+        "optional_mps": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
+        "schedule": {
+          "registered_parent": 774,
+          "native_main": "2edcb0fc4b8b346bbf1f8d1e999dcbece5ff1263",
+          "inputs": "evidence/serve-host-trigger-admission-20261213/release-inputs.json",
+          "scope": [
+            "Assistants handover writing and continuing a thread after a refusal",
+            "Parallel Responses visual tool returns and stored continuation",
+            "Managed CUDA allocation budget and optional private MPS custody",
+            "Native and optional systemd in-flight ensure revocation"
+          ],
+          "gate": "One integrated L3 for prebuilt deployment; qualify changed binaries and selected package configuration, reuse unchanged readers and source L2",
+          "estimate": "2–4 hours from the release window, assuming qualification passes"
+        }
       }
     ],
     "handover_writing_quality": {
-      "state": "scoped_source_writing_accepted_rev774_observed_refusal",
+      "state": "issued_and_exercised",
       "level": 2,
       "previous_stage": {
         "state": "observed_refusal_unaccepted_writing_result",
@@ -30591,7 +30764,8 @@
         "Byte-identical genuine refusal for the unavailable timetable in the paired raw completions",
         "Public subsequent Run and stored typed inputs after a genuine refusal"
       ],
-      "next": "Prebuilt delivery when the installation needs these results or at an integrated release window."
+      "next": "Retain the original rev774 quality failure.",
+      "prebuilt": "evidence/serve-integrated-recovery-release-20261213/issued.json"
     },
     "issued_local_contract_history": [
       {
@@ -30612,6 +30786,22 @@
         "scope_limit": "Two run creation entries, two sampling fields; changes to actual inference require targeted device verification.",
         "state": "issued_stopped",
         "receipt": "evidence/serve-run-sampling-contract-20261213/README.md",
+        "registered_revision": 774,
+        "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json"
+      },
+      {
+        "task": "A12 official Assistants readers for complete, partial and empty messages",
+        "level": 1,
+        "state": "issued_stopped",
+        "receipts": [
+          "evidence/serve-assistant-client-readers-20261213/matrix.json",
+          "evidence/serve-assistant-client-readers-20261213/before.json"
+        ],
+        "model_starts": 0,
+        "depends_on": [
+          "recorded public Run SSE and message resources",
+          "installed official client versions"
+        ],
         "registered_revision": 774,
         "registration": "evidence/serve-assistants-terminal-release-20261213/issued.json"
       }
@@ -30644,12 +30834,12 @@
       "prebuilt_boundary": "evidence/serve-assistants-terminal-release-20261213/registration/parallel-source.json"
     },
     "parallel_visual_tool_continuation": {
-      "state": "source_qualified_including_existing_response",
+      "state": "issued_and_exercised_on_both_roles",
       "level": 2,
       "evidence": "evidence/serve-responses-parallel-media-20261213/summary.json",
       "clients": "evidence/serve-responses-parallel-media-20261213/clients.json",
-      "registered_revision": 774,
-      "prebuilt": "consolidate when deployment requires these fixes"
+      "registered_revision": 776,
+      "prebuilt": "evidence/serve-integrated-recovery-release-20261213/registration/managed.json"
     },
     "host_admission_revocation": {
       "state": "source_qualified_real_systemd_and_native_host",
@@ -30662,18 +30852,59 @@
         "model_starts": 0
       },
       "pending": [
-        "host reboot and actual NVML-unavailable cold composition",
-        "integrated release for prebuilt consumers"
-      ]
+        "host reboot and actual NVML-unavailable cold composition"
+      ],
+      "prebuilt": "evidence/serve-integrated-recovery-release-20261213/issued.json"
     },
     "integrated_recovery_qualification": {
-      "stage": "sealed_awaiting_managed_business_and_phase_ci",
+      "stage": "issued_stopped",
       "previous_registered_revision": 774,
       "capacity_starts": 4,
       "capacity_generations": 8,
       "capacity_public_requests": 56,
       "receipt": "evidence/serve-integrated-recovery-release-20261213/device.json",
-      "scope": "Direct CUDA deployment, two native lineages. Explicitly selected private MPS requires its own packaged observation."
+      "scope": "Direct CUDA deployment, two native lineages. Explicitly selected private MPS requires its own packaged observation.",
+      "revision": 776,
+      "issued": "evidence/serve-integrated-recovery-release-20261213/issued.json",
+      "optional": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json"
+    },
+    "phase_qualification_commit": "3999a6b39cc93b6ccfdf71802f2d9d15923e9799",
+    "resolved_rev774_conditional_deployment_blockers": [
+      {
+        "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
+        "until": "A grouped prebuilt program includes both reviewed history adapters and the corrected Responses output-message shape.",
+        "scope": "evidence/serve-handover-writing-20261213/README.md",
+        "resolved_by": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+      },
+      {
+        "condition": "A prebuilt deployment requires the observed four-paragraph handover or release-record writing under the reproduced prompt and sampling settings.",
+        "until": "A grouped prebuilt program includes the verified ordinary-first formatting instruction.",
+        "scope": "evidence/serve-handover-writing-20261213/README.md",
+        "resolved_by": "evidence/serve-integrated-recovery-release-20261213/issued.json"
+      }
+    ],
+    "program_video_file_delivery_20261213": {
+      "task": "Download and re-read a programmatically returned video file with the original citation, binary bytes and tenant denial",
+      "level": 2,
+      "depends_on": [
+        "existing Python tool workspace, container file API and small known video fixture"
+      ],
+      "estimate": "half to one working day for one bounded case",
+      "blocks": "only clients requiring this file workflow",
+      "state": "verified_on_issued_primary",
+      "revision": 776,
+      "model_starts": 1,
+      "public_https_requests": 9,
+      "stored_replay_events": 41,
+      "seconds": 173.142,
+      "evidence": "evidence/serve-program-video-artifact-20261213/change-validation.json",
+      "prior_failed_attempt": {
+        "starts": 1,
+        "status": "client_disconnected",
+        "output_tokens": 127,
+        "idle_timeout_seconds": 120,
+        "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
+      }
     }
   }
 }
