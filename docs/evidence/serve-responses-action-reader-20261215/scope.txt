@@ -1,0 +1,6 @@
+A07 A12 Q01 Q02. L1 for source Python and Node readers. Reconcile client
+patch and legacy local shell proposals in completed JSON, retrieval and SSE
+against request policy and observed output items. Exercise six SDK versions,
+interruption and cursor recovery using pinned local captures. Keep execution
+and permission decisions with the application. No native changes, model
+startup, workspace actions from a response, or package installation.

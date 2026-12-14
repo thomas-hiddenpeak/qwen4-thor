@@ -507,10 +507,12 @@ def _call_item(item, response_id):
 
 _SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
 _PROGRAM_TYPES = ('program', 'program_output')
+_ACTION_TYPES = ('apply_patch_call', 'local_shell_call')
+_DIRECT_TOOLS = ('function', 'custom', 'apply_patch', 'local_shell')
 _HOSTED_SEARCH = ('file_search_call', 'web_search_call')
 _HOSTED_RUNNING = _HOSTED_SEARCH + ('mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output')
 _HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output')
-_SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES
+_SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
 
 
@@ -747,9 +749,69 @@ def _tool_rows(tools, response_id, *, discovered=False):
     return tuple(rows)
 
 
+def _action_fields(value, rid):
+    # SDK models can synthesize absent optional fields. Compare supplied fields only.
+    if isinstance(value, Mapping):
+        return value
+    names = getattr(value, 'model_fields_set', None)
+    if names is None:
+        names = getattr(value, '__fields_set__', None)
+    if not isinstance(names, (set, frozenset)):
+        raise ResponseStreamProtocolError('Invalid client action object', rid)
+    return {name: _field(value, name) for name in names}
+
+
+def _action_snapshot(item, kind, rid):
+    """Freeze the proposed operation without applying it or retaining mutable SDK objects."""
+    identifier, call, status = (_field(item, key) for key in ('id', 'call_id', 'status'))
+    caller = _field(item, 'caller')
+    if (not _short_text(identifier, 1024) or not _short_text(call, 256)
+            or status not in ('in_progress', 'completed', 'incomplete')):
+        raise ResponseStreamProtocolError('Invalid client action identity', rid)
+
+    def text(value):
+        return value == '' or (_short_text(value, 4 * 1024 * 1024) and '\0' not in value)
+
+    parent = None
+    if kind == 'apply_patch_call':
+        if caller is not None:
+            fields = _action_fields(caller, rid)
+            if fields.get('type') == 'program':
+                parent = fields.get('caller_id')
+                if set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256):
+                    raise ResponseStreamProtocolError('Invalid patch parent', rid)
+            elif fields != {'type': 'direct'}:
+                raise ResponseStreamProtocolError('Invalid patch caller', rid)
+        op = _action_fields(_field(item, 'operation'), rid)
+        action, path, diff = (op.get(key) for key in ('type', 'path', 'diff'))
+        delete = action == 'delete_file'
+        if (not text(path) or not path or action not in ('create_file', 'update_file', 'delete_file')
+                or set(op) != ({'type', 'path'} if delete else {'type', 'path', 'diff'})
+                or (not delete and not text(diff))):
+            raise ResponseStreamProtocolError('Invalid patch operation', rid)
+        payload = (action, path, diff)
+    else:
+        action = _action_fields(_field(item, 'action'), rid)
+        command, env, timeout = (action.get(k) for k in ('command', 'env', 'timeout_ms'))
+        if (caller is not None or action.get('type') != 'exec'
+                or set(action) - {'type', 'command', 'env', 'timeout_ms', 'user', 'working_directory'}
+                or not isinstance(command, list) or not all(map(text, command))
+                or (status == 'completed' and (not command or not command[0]))
+                or not isinstance(env, Mapping) or not all(text(k) and text(v) for k, v in env.items())
+                or (timeout is not None and (type(timeout) not in (int, float)
+                    or not -(2**53) < timeout < 2**53 or timeout != int(timeout)))
+                or any(action.get(k) is not None and not text(action[k]) for k in ('user', 'working_directory'))):
+            raise ResponseStreamProtocolError('Invalid local shell action', rid)
+        payload = (tuple(command), tuple(sorted(env.items())), timeout,
+                   action.get('user'), action.get('working_directory'))
+    return kind, identifier, parent, call, status, payload
+
+
 def _snapshot_item(item, response_id):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
+    if kind in _ACTION_TYPES:
+        return _action_snapshot(item, kind, response_id)
     if kind in _HOSTED_TYPES:
         if not _short_text(identifier, 1024) or (kind not in _HOSTED_RUNNING and status is not None):
             raise ResponseStreamProtocolError('Invalid hosted snapshot', response_id)
@@ -816,7 +878,9 @@ class _Catalog:
         self.prior_programs = set()
         self.ended_programs = set()
         self.direct_only = True
-        self._options(tools)
+        self.actions = {}
+        self.action_choices = None
+        self._options(tools, response_id)
         # A projected options object can omit the entire input history.
         if inputs is None and (not isinstance(request.get('tools'), (tuple, list))
                                or self.execution or self.deferred):
@@ -831,15 +895,39 @@ class _Catalog:
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
 
-    def _options(self, tools):
+    def _options(self, tools, rid):
+        declared = set()
         for tool in tools:
             kind = _field(tool, 'type')
+            if kind in ('apply_patch', 'local_shell'):
+                owners = _field(tool, 'allowed_callers')
+                if owners is None:
+                    owners = ('direct',)
+                if (kind in declared or not isinstance(owners, (tuple, list)) or not 1 <= len(owners) <= 2
+                        or any(t not in ('direct', 'programmatic') for t in owners)
+                        or (kind == 'local_shell' and tuple(owners) != ('direct',))
+                        or len(set(owners)) != len(owners)):
+                    raise ResponseStreamProtocolError('Invalid client action declaration', rid)
+                declared.add(kind)
+                self.actions[kind] = tuple(owners)
             if kind == 'tool_search':
                 self.execution = _field(tool, 'execution') or 'server'
             if kind == 'programmatic_tool_calling':
                 self.program = _field(tool, 'enabled') is not False
-            if kind not in ('namespace', 'function', 'custom'):
+            if kind != 'namespace' and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
+
+    def permits_action(self, kind, parent):
+        # require_parent already checked that this invocation is still open.
+        if parent is not None and parent in self.prior_programs:
+            return True
+        family = kind.removesuffix('_call')
+        if parent is None and self.action_choices is not None and family not in self.action_choices:
+            return False
+        owners = self.actions.get(family)
+        if owners is None:
+            return not self.closed
+        return ('programmatic' if parent is not None else 'direct') in owners
 
     def _activate(self, rows):
         # SameSlot in responses_tool_catalog_history.cpp replaces a function
@@ -903,7 +991,7 @@ class _Catalog:
                     continue
             tools = _field(item, 'tools')
             self._activate(_tool_rows(tools, rid))
-            self._options(tools)
+            self._options(tools, rid)
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 
@@ -945,7 +1033,7 @@ def _calls_for(request, suffix=False, response_id=None):
         return None
     catalog = _Catalog(request, response_id)
     selectors = None
-    named = _field(choice, 'type') in ('function', 'custom')
+    named = _field(choice, 'type') in _DIRECT_TOOLS
     # A hosted action or program can satisfy required without a direct call.
     required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
     if choice == 'none':
@@ -956,9 +1044,12 @@ def _calls_for(request, suffix=False, response_id=None):
         allowed = _field(choice, 'tools')
         selectors = allowed if isinstance(allowed, (tuple, list)) else ()
         required = _field(choice, 'mode') == 'required' and all(
-            _field(t, 'type') in ('function', 'custom') for t in selectors)
+            _field(t, 'type') in _DIRECT_TOOLS for t in selectors)
+    elif _field(choice, 'type') is not None:
+        catalog.action_choices = ()
     if selectors is not None:
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
+        catalog.action_choices = tuple(t for t, _ in selectors)
         if not any(t == 'programmatic_tool_calling' for t, _ in selectors):
             catalog.program = False
         catalog.blocked = not any(t == 'tool_search' for t, _ in selectors)
@@ -1119,7 +1210,12 @@ class _Calls:
                 ids.add(identifier)
                 if row is not None:
                     start = snapshot
-                    if kind == 'tool_search_call':
+                    if kind == 'local_shell_call':
+                        start = snapshot[:4] + ('in_progress', ((), (), None, None, None))
+                    elif kind == 'apply_patch_call' and snapshot[2] is None:
+                        # Program children are published complete in both events.
+                        start = snapshot[:4] + ('in_progress', snapshot[5])
+                    elif kind == 'tool_search_call':
                         start = snapshot[:4] + ('in_progress', '{}')
                     elif kind in _HOSTED_RUNNING:
                         identity, data = snapshot[5]
@@ -1141,7 +1237,16 @@ class _Calls:
                     matched.add(index)
                 elif not stored and not self.suffix:
                     raise ResponseStreamProtocolError('Missing tool snapshot', response_id)
-                if kind == 'program':
+                if kind in _ACTION_TYPES:
+                    parent = snapshot[2]
+                    if parent is not None:
+                        require_parent(parent)
+                    else:
+                        direct += 1
+                    if (snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent)
+                            or (self.single and direct > 1)):
+                        raise ResponseStreamProtocolError('Client action conflicts with request', response_id)
+                elif kind == 'program':
                     if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
                         raise ResponseStreamProtocolError('Unexpected new program', response_id)
                     parents.add(call_id)

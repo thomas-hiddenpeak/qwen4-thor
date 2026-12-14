@@ -63,6 +63,97 @@ test('interrupted generation can retain partial text', async () => {
   assert.equal(await readResponseTerminal(prefix, { request }), response);
 });
 
+function actions() {
+  const patch = { type: 'apply_patch_call', id: 'a', call_id: 'pa', status: 'completed',
+    operation: { type: 'update_file', path: '说明', diff: '+x' } };
+  const local = { type: 'local_shell_call', id: 'b', call_id: 'lb', status: 'completed',
+    action: { type: 'exec', command: ['read', ''], env: { LANG: 'zh' }, user: 'test',
+      working_directory: '.', timeout_ms: 100 } };
+  const request = { input: 'go', tools: [{ type: 'apply_patch' }, { type: 'local_shell' }] };
+  const response = (...output) => ({ object: 'response', id: 'resp', status: 'completed', output });
+  return { patch, local, request, response };
+}
+
+test('mixed direct actions share request limits and unique identities', () => {
+  const { patch, local, request, response } = actions();
+  const result = response(patch, local);
+  assert.equal(readResponseResource(result, { request }), result);
+  for (const change of [{ parallel_tool_calls: false }, { tool_choice: { type: 'local_shell' } },
+    { tool_choice: { type: 'allowed_tools', tools: [{ type: 'apply_patch' }] } },
+    { tools: [{ type: 'apply_patch', allowed_callers: ['programmatic'] }] }]) {
+    assert.throws(() => readResponseResource(result, { request: { ...request, ...change } }),
+      ResponseStreamProtocolError);
+  }
+  for (const duplicate of [{ id: 'a' }, { call_id: 'pa' }]) {
+    assert.throws(() => readResponseResource(response(patch, { ...local, ...duplicate }), { request }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('completed actions require valid payloads and incomplete output remains diagnostic', () => {
+  const { patch, local, request, response } = actions();
+  for (const change of [{ command: [] }, { command: [''] }, { command: ['x', '\0'] },
+    { env: { x: 1 } }, { timeout_ms: true }, { user: 1 }, { extra: 'x' }]) {
+    const item = { ...local, action: { ...local.action, ...change } };
+    assert.throws(() => readResponseResource(response(item), { request }), ResponseStreamProtocolError);
+  }
+  for (const change of [{ path: '' }, { type: 'delete_file' }, { diff: null }, { path: '\ud800' }]) {
+    const item = { ...patch, operation: { ...patch.operation, ...change } };
+    assert.throws(() => readResponseResource(response(item), { request }), ResponseStreamProtocolError);
+  }
+  const failed = { ...response({ ...local, status: 'incomplete' }), status: 'incomplete' };
+  assert.equal(readResponseResource(failed, { request }), failed);
+});
+
+test('program patch is published complete and only a live program may resume it', async () => {
+  const { patch, response } = actions();
+  const parent = { type: 'program', id: 'p', call_id: 'parent', fingerprint: 'seal', code: 'go()' };
+  const child = { ...patch, caller: { type: 'program', caller_id: 'parent' } };
+  const tools = [{ type: 'programmatic_tool_calling' }, { type: 'apply_patch', allowed_callers: ['programmatic'] }];
+  const request = { tools, tool_choice: tools[0], parallel_tool_calls: false };
+  const result = response(parent, child);
+  const events = result.output.flatMap((item, output_index) => ['added', 'done'].map(
+    phase => ({ type: 'response.output_item.' + phase, output_index, item })));
+  events.push({ type: 'response.completed', response: result });
+  assert.equal(await readResponseTerminal(events, { request }), result);
+  const continued = { input: [parent], tools: [], tool_choice: 'none' };
+  assert.deepEqual(readResponseResource(response(child), { request: continued }).output, [child]);
+  continued.input.push({ type: 'program_output', call_id: 'parent', result: '', status: 'completed', id: 'end' });
+  assert.throws(() => readResponseResource(response(child), { request: continued }), ResponseStreamProtocolError);
+});
+
+test('action permissions follow declaration order and allow a tool-only structured turn', () => {
+  const { patch, request, response } = actions();
+  request.text = { format: { type: 'json_object' } };
+  request.tool_choice = 'required';
+  assert.deepEqual(readResponseResource(response(patch), { request }).output, [patch]);
+  request.input = [{ type: 'additional_tools', tools: [{ type: 'apply_patch', allowed_callers: ['programmatic'] }] }];
+  assert.throws(() => readResponseResource(response(patch), { request }), ResponseStreamProtocolError);
+  request.input.push({ type: 'additional_tools', tools: [{ type: 'apply_patch' }] });
+  assert.deepEqual(readResponseResource(response(patch), { request }).output, [patch]);
+});
+
+test('local argv is frozen before lookup and a corrected replay keeps the cursor', async () => {
+  const { local, request, response } = actions();
+  const start = { ...local, status: 'in_progress', action: { type: 'exec', command: [], env: {} } };
+  const events = [
+    { type: 'response.created', response: { id: 'resp' }, sequence_number: 0 },
+    { type: 'response.output_item.added', item: start, output_index: 0, sequence_number: 1 },
+    { type: 'response.output_item.done', item: local, output_index: 0, sequence_number: 2 },
+  ];
+  const cursor = new ResponseStreamCursor();
+  const retrieveStored = async () => {
+    local.action.command[0] = 'changed';
+    return response(local);
+  };
+  await assert.rejects(readResponseTerminal(events, { request, cursor, retrieveStored }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+  local.action.command[0] = 'read';
+  events.push({ type: 'response.completed', response: response(local), sequence_number: 3 });
+  await readResponseTerminal(events.slice(1), { request, cursor });
+  assert.equal(cursor.sequence_number, 3);
+});
+
 function callFixture() {
   const request = { tools: [{ type: 'function', name: 'lookup' }] };
   const call = { type: 'function_call', id: 'fc_a', call_id: 'call_a', name: 'lookup',

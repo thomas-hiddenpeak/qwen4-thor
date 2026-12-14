@@ -84,10 +84,11 @@ Explicit direct selectors and `allowed_tools` resolve global names first,
 then qualified names, then a unique bare name. An explicit empty list and
 `tool_choice: "none"` both prevent direct calls in a static request.
 
-The readers count direct function and custom calls together across the
-whole terminal response, including calls before a saved cursor. Setting
-`parallel_tool_calls: false` permits at most one. Naming a function or custom
-tool requires a single call. A required subset containing only such tools
+The readers count direct function, custom, `apply_patch` and `local_shell`
+calls together across the whole terminal response, including calls before
+a saved cursor. Setting `parallel_tool_calls: false` permits at most one.
+Selecting a single one of these tools by type and name where applicable
+requires a single call. A required subset containing only such tools
 requires at least one call, even when it contains just one name. The same
 minimum applies to `"required"` with a complete direct-only catalog.
 Program children do not count toward this limit. A hosted action
@@ -97,6 +98,25 @@ Refusals, cache prewarming and unsuccessful responses can omit the call.
 A completed resource carrying an error or incomplete details is rejected.
 An SSE terminal containing calls must identify itself as a response. On
 validation failure, the saved cursor stays before the unverified output.
+
+### Client patch and local shell proposals
+
+With the original request, the source readers compare each received
+`apply_patch_call` operation, item ID, call ID and caller against the final
+proposal. A direct patch starts in progress. The server publishes a program
+child complete in both events. Keep its caller and active parent when
+replaying the history.
+
+The first `local_shell_call` event has empty command and environment fields.
+The done item carries the complete argument vector, environment, user,
+working directory and timeout. A conflicting final item or same-ID lookup
+leaves the cursor before pending output. Check the original request again
+when resuming. Earlier events outside the received suffix cannot be compared.
+
+The readers never execute these actions. Apply your application's command,
+path, environment and permission checks before dispatch. Record the result
+once and associate it with the original call. Use `apply_patch_call_output`
+or `local_shell_call_output` for the corresponding result.
 
 ### Tool discovery
 

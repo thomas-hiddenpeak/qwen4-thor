@@ -134,6 +134,90 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cursor.sequence_number, 6)
 
 
+class ClientActionTests(unittest.TestCase):
+    def setUp(self):
+        self.patch = dict(type='apply_patch_call', id='a', call_id='pa', status='completed',
+                          operation=dict(type='update_file', path='说明', diff='+x'))
+        self.local = dict(type='local_shell_call', id='b', call_id='lb', status='completed',
+                          action=dict(type='exec', command=['read', ''], env={'LANG': 'zh'},
+                                      user='test', working_directory='.', timeout_ms=100))
+        self.request = dict(input='go', tools=[dict(type='apply_patch'), dict(type='local_shell')])
+
+    @staticmethod
+    def response(*output):
+        return dict(object='response', id='resp', status='completed', output=list(output))
+
+    def test_mixed_direct_actions_and_request_limits(self):
+        resource = self.response(self.patch, self.local)
+        self.assertIs(read_response_resource(resource, request=self.request), resource)
+        for change in [dict(parallel_tool_calls=False), dict(tool_choice=dict(type='local_shell')),
+                       dict(tool_choice=dict(type='allowed_tools', tools=[dict(type='apply_patch')])),
+                       dict(tools=[dict(type='apply_patch', allowed_callers=['programmatic'])])]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=dict(self.request, **change))
+        for duplicate in [dict(id='a'), dict(call_id='pa')]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(self.patch, dict(self.local, **duplicate)), request=self.request)
+
+    def test_action_shapes_and_diagnostic_response(self):
+        for changes in [dict(command=[]), dict(command=['']), dict(command=['x', '\0']),
+                        dict(env={'x': 1}), dict(timeout_ms=True), dict(user=1), dict(extra='x')]:
+            item = dict(self.local, action=dict(self.local['action'], **changes))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(item), request=self.request)
+        for changes in [dict(path=''), dict(type='delete_file'), dict(diff=None), dict(path='\ud800')]:
+            item = dict(self.patch, operation=dict(self.patch['operation'], **changes))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(item), request=self.request)
+        failed = dict(self.response(dict(self.local, status='incomplete')), status='incomplete')
+        self.assertIs(read_response_resource(failed, request=self.request), failed)
+
+    def test_program_patch_and_resumed_history(self):
+        parent = dict(type='program', id='p', call_id='parent', fingerprint='seal', code='go()')
+        child = dict(self.patch, caller=dict(type='program', caller_id='parent'))
+        tools = [dict(type='programmatic_tool_calling'), dict(type='apply_patch', allowed_callers=['programmatic'])]
+        request = dict(tools=tools, tool_choice=tools[0], parallel_tool_calls=False)
+        result = self.response(parent, child)
+        events = [dict(type='response.output_item.' + phase, output_index=i, item=item)
+                  for i, item in enumerate(result['output']) for phase in ('added', 'done')]
+        events.append(dict(type='response.completed', response=result))
+        self.assertIs(read_response_terminal(events, request=request), result)
+        continued = dict(input=[parent], tools=[], tool_choice='none')
+        self.assertEqual(read_response_resource(self.response(child), request=continued)['output'], [child])
+        end = dict(type='program_output', call_id='parent', result='', status='completed', id='end')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response(child), request=dict(continued, input=[parent, end]))
+
+    def test_selector_replacement_and_structured_action_only(self):
+        request = dict(self.request, text=dict(format=dict(type='json_object')), tool_choice='required')
+        self.assertEqual(read_response_resource(self.response(self.patch), request=request)['output'], [self.patch])
+        request['input'] = [dict(type='additional_tools', tools=[
+            dict(type='apply_patch', allowed_callers=['programmatic'])])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response(self.patch), request=request)
+        request['input'].append(dict(type='additional_tools', tools=[dict(type='apply_patch')]))
+        self.assertEqual(read_response_resource(self.response(self.patch), request=request)['output'], [self.patch])
+
+    def test_local_argv_is_frozen_before_lookup_and_replay(self):
+        start = dict(self.local, status='in_progress', action=dict(type='exec', command=[], env={}))
+        events = [dict(type='response.created', response=dict(id='resp'), sequence_number=0),
+                  dict(type='response.output_item.added', output_index=0, item=start, sequence_number=1),
+                  dict(type='response.output_item.done', output_index=0, item=self.local, sequence_number=2)]
+        cursor = ResponseStreamCursor()
+
+        def changed(_):
+            self.local['action']['command'][0] = 'changed'
+            return self.response(self.local)
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request, cursor=cursor, retrieve_stored=changed)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.local['action']['command'][0] = 'read'
+        events.append(dict(type='response.completed', response=self.response(self.local), sequence_number=3))
+        read_response_terminal(events[1:], request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 3)
+
+
 class ResponseCallTests(unittest.TestCase):
     def setUp(self):
         self.request = dict(tools=[dict(type='function', name='lookup')])

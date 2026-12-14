@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Validate patch and local shell proposals against the submitted controls, item events and final response before advancing a cursor. Exercise stored lookup, program ownership and resumed streams on six SDK versions.",
+  "inputs": {
+    "docs/evidence/serve-client-patch-20261126/business.json": "929e01c5ee846cbf5839bbf11f4d80b951c31a4d82c20ce695ba7b681b1e81db",
+    "docs/evidence/serve-client-patch-20261126/program.json": "f2b8aac9de54d3caca3af20f9d254d14a7496f39a8c92cd5a5b0a5419baefbcc",
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-live-worker-memory-20261214/workers.json": "c7107cdee716d60f11fcb331cc9642ba68675980be5c315822cbb16b29c2ef94",
+    "docs/evidence/serve-local-shell-20261126/business.json": "21eb89c90cd2456fcdd9c5598f735eee094bbdf302ae212518b670cb5ede2143",
+    "docs/evidence/serve-responses-structured-reader-20261215/plan.json": "47b63a274ebb5b731bb6911aa21031e5620a25268f39efb53c42c5c16cd14afd",
+    "docs/evidence/serve-responses-structured-reader-20261215/read.mjs": "b42ae18e15321c3cc46dde4ccc97fdb710ab222395a4772c2947e8c4e4cec61c",
+    "docs/evidence/serve-responses-structured-reader-20261215/read.py": "260b9c70f152d91fb74ddc57365f35c903b11717512258e9a80cf5dd49cc7521",
+    "docs/serve-master-goals-v2.json": "0b727e1b95987e90812e611a81a32ff8a7575f3b51fdaafb7fe06205ec8e0300",
+    "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
+    "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
+    "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
+    "tools/ci/release_preflight.py": "9af0b493dea01461a13321ad85bbd1f30aa9520c5ad4c889fc8b96d2812d6f3d",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "858eb8f6e0a79cb2fb975568b589419ef59c78ff00589f06b33b4466bd420a56",
+    "tools/serve_responses/stream_client.mjs": "03cb6a0124bd89fbc9be21418149493804e27ca8c36e74423157554c4b6bc5dc",
+    "tools/serve_responses/stream_client.py": "08116c340f7924466da7bc3028a0721370a3e8a361947575da23d6d77db79a6b",
+    "tools/serve_responses/test_stream_client.mjs": "d11237b8562760f340d2cd1499cf694e3b21983ad4705018e40bb899973bf2d1",
+    "tools/serve_responses/test_stream_client.py": "604db9503f8e643fda8bb421d2b4d7216b5fe570d3ccabc88c6b3408283293bb"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-action-reader-20261215/base.txt": "4b378b74eac6078cb5209dde607bee810122972b8fac8bebb9f78e5d8f49ec18",
+    "docs/evidence/serve-responses-action-reader-20261215/before.json": "7fd1ea392423e703a90ab06580885fdbda7bfd63f308e33feb7ba547c2aa4a1a",
+    "docs/evidence/serve-responses-action-reader-20261215/current.json": "8baa924656192b00e2a41d736ed159bfcfd412b2a6544c4ecae7273d1919d52d",
+    "docs/evidence/serve-responses-action-reader-20261215/first-python.log": "a4f6d6fe358ad1267d487738466bc82a2b52dd2960db8fc31a3852a54e061ab7",
+    "docs/evidence/serve-responses-action-reader-20261215/node.log": "261931cf7e6125b27e8b0a98b0ff37076cb8a88d8b36d1d1eeecac6208dc6ef8",
+    "docs/evidence/serve-responses-action-reader-20261215/plan.json": "5d22154af1212f96a6c58f5ec483f683db214793bab265456d381f3f3de8b717",
+    "docs/evidence/serve-responses-action-reader-20261215/python.log": "7b69c53346c84497858ea4ba86da84aca92189456f601c6441724343444c932e",
+    "docs/evidence/serve-responses-action-reader-20261215/registered.json": "cd278bfdcb806962f7f193f6be4a3d9e613e4fbd845aa822da3da357b2cca068",
+    "docs/evidence/serve-responses-action-reader-20261215/replay.py": "6a15a2f52ca4966a98e27ed63b52803891fdd4f59368aa4549d59906f7555588",
+    "docs/evidence/serve-responses-action-reader-20261215/scope.txt": "fd786bd6f605dafa324ef0af641c12340e0d3edb22df0b924bfadd1f76fd1f74",
+    "docs/evidence/serve-responses-action-reader-20261215/verify.py": "94402f6f4e98c2439cc00c911fd9554e141982a3a4869cf4620ec8ce4ac3bf93"
+  },
+  "verify": "docs/evidence/serve-responses-action-reader-20261215/verify.py"
+}
