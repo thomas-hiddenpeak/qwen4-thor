@@ -33,9 +33,19 @@ is preserved and visible text is not checked against the terminal.
 For a completed native response the reader compares assistant message IDs,
 output and content positions, text and refusal fragments, part completions
 and item snapshots with the returned message. This checks the displayed
-content, including JSON text. Applications still validate their own schema,
-citations and tool permissions. A failed or incomplete turn can retain
+content, including JSON text. A failed or incomplete turn can retain
 diagnostic text.
+
+Pass the submitted `text.format` on the direct JSON read as well as on every
+stream and same-ID lookup. With `json_object` or `json_schema`, a completed
+answer must be one JSON object. The reader checks decoded duplicate keys
+at every depth, Unicode, the native JSON limits and required or disallowed
+root keys, including local references. It returns the original SDK resource
+without rewriting numbers. A refusal, a tool-only turn or a cache prewarm
+can complete without an answer. A rejected terminal leaves the cursor
+eligible for replay. The native service validates schema values. Applications
+still check business rules, citations and tool permissions. Without the
+original format, the reader cannot enforce these request constraints.
 
 Keep the cursor before the first unverified message until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved
