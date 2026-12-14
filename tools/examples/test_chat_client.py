@@ -290,6 +290,30 @@ class ClientContracts(unittest.TestCase):
                 api.complete(body)
             post.assert_not_called()
 
+    def test_nullable_stream_flag_uses_json_without_rewriting_the_request(self):
+        api = client.ChatClient("http://localhost")
+        base = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                    tools=LOOKUP_TOOLS)
+        for fields in ({}, {"stream": None}, {"stream": False}):
+            for options in ({}, {"stream_options": None}):
+                body = {**base, **fields, **options}
+                original = deepcopy(body)
+                wire = Response(json.dumps(whole()).encode(), "application/json")
+                with self.subTest(body=body), patch.object(api, "_post", return_value=wire) as post:
+                    result = api.complete(body)
+                    self.assertEqual(post.call_args.args[1], original)
+                    self.assertEqual(body, original)
+                    self.assertEqual(result.message["tool_calls"], [CALL])
+            with self.subTest(fields=fields), patch.object(api, "_post") as post, \
+                    self.assertRaises(client.ProtocolError):
+                api.complete({**base, **fields, "stream_options": {}})
+            post.assert_not_called()
+        for flag in (0, 1, "", "false", [], {}):
+            with self.subTest(flag=flag), patch.object(api, "_post") as post, \
+                    self.assertRaises(client.ProtocolError):
+                api.complete(dict(base, stream=flag))
+            post.assert_not_called()
+
     def test_chat_with_default_stream_options_preserves_tools_without_usage(self):
         chunks = [chunk(dict(role="assistant")), *(chunk(d) for d in tool_deltas()),
                   chunk({}, "tool_calls")]

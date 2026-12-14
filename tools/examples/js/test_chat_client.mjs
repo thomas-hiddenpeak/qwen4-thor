@@ -282,6 +282,31 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+test('stream null uses JSON and the parsed request mode is checked before sending', async () => {
+  const wire = Buffer.from(JSON.stringify(jsonResponse()));
+  const base = request(false);
+  delete base.stream;
+  for (const mode of [{}, { stream: false }, { stream: null }]) {
+    for (const options of [{}, { stream_options: null }]) {
+      const body = { ...base, ...mode, ...options };
+      const run = client(wire);
+      assert.equal((await run.api.chat(body)).message.content, '中文710003');
+      assert.deepEqual(JSON.parse(run.requests[0].body), body);
+    }
+    const run = client(wire);
+    await assert.rejects(run.api.chat({ ...base, ...mode, stream_options: {} }), ProtocolError);
+    assert.equal(run.requests.length, 0);
+  }
+  for (const patch of [...[0, 1, '', 'false', [], {}].map(stream => ({ stream })),
+    { parse_response: null }, { parse_response: 1 }, { messages: 'q' }]) {
+    const run = client(wire);
+    await assert.rejects(run.api.chat({ ...base, ...patch }), ProtocolError);
+    assert.equal(run.requests.length, 0);
+  }
+  assert.equal(Object.hasOwn(makeRequest(base.messages, { stream: null }), 'stream_options'), false);
+  assert.throws(() => makeRequest(base.messages, { stream: false, stream_options: {} }), ProtocolError);
+});
+
 test('explicit parallel functions use IDs even for one named call', async () => {
   for (const streaming of [false, true]) {
     const base = readRequest(streaming, true);

@@ -1,0 +1,397 @@
+{
+  "version": "6.34.0",
+  "results": {
+    "original": {
+      "omitted_default": [
+        "42",
+        1
+      ],
+      "omitted_null": [
+        "42",
+        1
+      ],
+      "omitted_empty": [
+        "42",
+        1
+      ],
+      "omitted_usage": [
+        "42",
+        1
+      ],
+      "null_default": [
+        "42",
+        1
+      ],
+      "null_null": [
+        "42",
+        1
+      ],
+      "null_empty": [
+        "42",
+        1
+      ],
+      "null_usage": [
+        "42",
+        1
+      ],
+      "false_default": [
+        "42",
+        1
+      ],
+      "false_null": [
+        "42",
+        1
+      ],
+      "false_empty": [
+        "42",
+        1
+      ],
+      "false_usage": [
+        "42",
+        1
+      ],
+      "mode_0": [
+        "42",
+        1
+      ],
+      "mode_1": [
+        "invalid",
+        1
+      ],
+      "mode_2": [
+        "42",
+        1
+      ],
+      "mode_3": [
+        "invalid",
+        1
+      ],
+      "mode_4": [
+        "invalid",
+        1
+      ],
+      "mode_5": [
+        "invalid",
+        1
+      ],
+      "parse_null": [
+        "42",
+        1
+      ],
+      "parse_1": [
+        "42",
+        1
+      ],
+      "non_array": [
+        "42",
+        1
+      ],
+      "final.wire": [
+        "42",
+        1
+      ],
+      "python.sse": [
+        "explicit_cancel",
+        1
+      ],
+      "node.sse": [
+        "explicit_cancel",
+        1
+      ]
+    },
+    "primary": {
+      "omitted_default": [
+        "42",
+        1
+      ],
+      "omitted_null": [
+        "42",
+        1
+      ],
+      "omitted_empty": [
+        "42",
+        1
+      ],
+      "omitted_usage": [
+        "42",
+        1
+      ],
+      "null_default": [
+        "42",
+        1
+      ],
+      "null_null": [
+        "42",
+        1
+      ],
+      "null_empty": [
+        "42",
+        1
+      ],
+      "null_usage": [
+        "42",
+        1
+      ],
+      "false_default": [
+        "42",
+        1
+      ],
+      "false_null": [
+        "42",
+        1
+      ],
+      "false_empty": [
+        "42",
+        1
+      ],
+      "false_usage": [
+        "42",
+        1
+      ],
+      "mode_0": [
+        "42",
+        1
+      ],
+      "mode_1": [
+        "invalid",
+        1
+      ],
+      "mode_2": [
+        "42",
+        1
+      ],
+      "mode_3": [
+        "invalid",
+        1
+      ],
+      "mode_4": [
+        "invalid",
+        1
+      ],
+      "mode_5": [
+        "invalid",
+        1
+      ],
+      "parse_null": [
+        "42",
+        1
+      ],
+      "parse_1": [
+        "42",
+        1
+      ],
+      "non_array": [
+        "42",
+        1
+      ],
+      "final.wire": [
+        "42",
+        1
+      ],
+      "python.sse": [
+        "explicit_cancel",
+        1
+      ],
+      "node.sse": [
+        "explicit_cancel",
+        1
+      ]
+    },
+    "fallback": {
+      "omitted_default": [
+        "42",
+        1
+      ],
+      "omitted_null": [
+        "42",
+        1
+      ],
+      "omitted_empty": [
+        "42",
+        1
+      ],
+      "omitted_usage": [
+        "42",
+        1
+      ],
+      "null_default": [
+        "42",
+        1
+      ],
+      "null_null": [
+        "42",
+        1
+      ],
+      "null_empty": [
+        "42",
+        1
+      ],
+      "null_usage": [
+        "42",
+        1
+      ],
+      "false_default": [
+        "42",
+        1
+      ],
+      "false_null": [
+        "42",
+        1
+      ],
+      "false_empty": [
+        "42",
+        1
+      ],
+      "false_usage": [
+        "42",
+        1
+      ],
+      "mode_0": [
+        "42",
+        1
+      ],
+      "mode_1": [
+        "invalid",
+        1
+      ],
+      "mode_2": [
+        "42",
+        1
+      ],
+      "mode_3": [
+        "invalid",
+        1
+      ],
+      "mode_4": [
+        "invalid",
+        1
+      ],
+      "mode_5": [
+        "invalid",
+        1
+      ],
+      "parse_null": [
+        "42",
+        1
+      ],
+      "parse_1": [
+        "42",
+        1
+      ],
+      "non_array": [
+        "42",
+        1
+      ],
+      "final.wire": [
+        "42",
+        1
+      ],
+      "python.sse": [
+        "explicit_cancel",
+        1
+      ],
+      "node.sse": [
+        "explicit_cancel",
+        1
+      ]
+    },
+    "candidate": {
+      "omitted_default": [
+        "42",
+        1
+      ],
+      "omitted_null": [
+        "42",
+        1
+      ],
+      "omitted_empty": [
+        "invalid",
+        0
+      ],
+      "omitted_usage": [
+        "invalid",
+        0
+      ],
+      "null_default": [
+        "42",
+        1
+      ],
+      "null_null": [
+        "42",
+        1
+      ],
+      "null_empty": [
+        "invalid",
+        0
+      ],
+      "null_usage": [
+        "invalid",
+        0
+      ],
+      "false_default": [
+        "42",
+        1
+      ],
+      "false_null": [
+        "42",
+        1
+      ],
+      "false_empty": [
+        "invalid",
+        0
+      ],
+      "false_usage": [
+        "invalid",
+        0
+      ],
+      "mode_0": [
+        "invalid",
+        0
+      ],
+      "mode_1": [
+        "invalid",
+        0
+      ],
+      "mode_2": [
+        "invalid",
+        0
+      ],
+      "mode_3": [
+        "invalid",
+        0
+      ],
+      "mode_4": [
+        "invalid",
+        0
+      ],
+      "mode_5": [
+        "invalid",
+        0
+      ],
+      "parse_null": [
+        "invalid",
+        0
+      ],
+      "parse_1": [
+        "invalid",
+        0
+      ],
+      "non_array": [
+        "invalid",
+        0
+      ],
+      "final.wire": [
+        "42",
+        1
+      ],
+      "python.sse": [
+        "explicit_cancel",
+        1
+      ],
+      "node.sse": [
+        "explicit_cancel",
+        1
+      ]
+    }
+  }
+}

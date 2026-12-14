@@ -992,7 +992,11 @@ def _sse_lines(response, max_bytes, max_event_bytes):
 
 
 def stream_requires_usage(request):
+    """Validate the response mode. Omission and JSON null both select JSON."""
+    stream = request.get("stream")
+    require(stream is None or type(stream) is bool, "invalid stream flag")
     options = request.get("stream_options")
+    require(options is None or stream is True, "stream_options requires stream=true")
     require(options is None or isinstance(options, dict) and
             set(options) <= {"include_usage", "include_obfuscation"} and
             all(type(value) is bool for value in options.values()),
@@ -1542,15 +1546,14 @@ class ChatClient:
         require(body.get("parse_response", True) is True and
                 isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
-        stream = body.get("stream", False)
-        require(type(stream) is bool, "invalid stream flag")
         # The caller may reuse the request dict from its capture callback.
         # Pin the selection as well as identity, count and moderation policy.
         body = dict(body)
         for key in ("moderation", "tools", "functions", "tool_choice", "function_call"):
             if body.get(key) is not None:
                 body[key] = deepcopy(body[key])
-        require_usage = stream and stream_requires_usage(body)
+        require_usage = stream_requires_usage(body)
+        stream = body.get("stream") is True
         timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,
                 "invalid request deadline")

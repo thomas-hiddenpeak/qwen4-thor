@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Chat 的流式选择
+
+直接调用 Python `complete` 或 Node `chat` 时，省略 `stream`、显式 `null` 或 `false` 都读 JSON。只有 `true` 允许非空 `stream_options`，其中提供的开关必须是布尔值。普通 JSON 回包仍须提供用量。桥接端按发送时的选项验收多候选流。工具日志仍须显式保存布尔模式。rev782 主备包使用明确布尔值，普通请求省略流选项。[请求与回包对照](evidence/serve-chat-stream-projection-20261214/README.md)
+
 ## Chat 显式取消
 
 Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别使用 `client.cancel(request)` 与 `await client.cancel(request)`。使用原请求的客户端身份、请求 ID 及取消令牌。两端均只转发两项凭据，要求 HTTP 202、JSON 和仅含 `cancel_requested: true` 的对象。不得据此断定槽位已释放。Node 的本地网络中止是独立操作。当前源码可配合 rev782，两份旧包中 Node 缺此入口，Python 对受理回执校验不足。[三种组合与旧包对照](evidence/serve-client-cancel-20261214/README.md)

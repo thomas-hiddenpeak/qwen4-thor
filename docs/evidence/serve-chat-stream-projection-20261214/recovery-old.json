@@ -1,0 +1,18 @@
+{
+  "null": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "empty": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "usage": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "obfuscation": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  }
+}

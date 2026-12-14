@@ -847,6 +847,14 @@ export function withJsonSchema(body, schema, { name = 'answer' } = {}) {
   return result;
 }
 
+function checkStreamOptions({ stream, stream_options: options }) {
+  requireValue(stream == null || typeof stream === 'boolean', 'invalid stream flag');
+  if (options == null) return;
+  requireValue(stream === true, 'stream_options requires stream=true');
+  fields(options, ['include_usage', 'include_obfuscation']);
+  requireValue(Object.values(options).every(v => typeof v === 'boolean'), 'invalid stream options');
+}
+
 export function makeRequest(messages, options = {}, { jsonSchema, schemaName = 'answer' } = {}) {
   requireValue(Array.isArray(messages) && messages.length, 'messages are required');
   requireValue(!(Object.hasOwn(options, 'max_tokens') && Object.hasOwn(options, 'max_completion_tokens')),
@@ -859,7 +867,8 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
   if (Object.hasOwn(options, 'max_tokens')) delete request.max_completion_tokens;
   const budget = request.max_tokens ?? request.max_completion_tokens;
   requireValue(Number.isInteger(budget) && budget >= 1 && budget <= 2147483647, 'invalid output budget');
-  if (!request.stream) delete request.stream_options;
+  if (request.stream !== true && !Object.hasOwn(options, 'stream_options')) delete request.stream_options;
+  checkStreamOptions(request);
   return jsonSchema === undefined ? request : withJsonSchema(request, jsonSchema, { name: schemaName });
 }
 
@@ -1201,13 +1210,11 @@ export class ChatClient {
     const { preserveToolArguments = false } = options;
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
-    requireValue(request.messages?.length && request.parse_response !== false &&
+    requireValue(Array.isArray(request.messages) && request.messages.length &&
+      (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
+    checkStreamOptions(request);
     const streamOptions = request.stream_options;
-    if (request.stream && streamOptions != null) {
-      fields(streamOptions, ['include_usage', 'include_obfuscation']);
-      requireValue(Object.values(streamOptions).every(v => typeof v === 'boolean'), 'invalid stream options');
-    }
     const response = await this.transaction(async (sdk, signal) => {
       const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });
       if (!request.stream) return result;
