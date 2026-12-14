@@ -1,0 +1,23 @@
+test_failed_private_verification_never_loads_privileged_adapter (tools.serve_recovery.test_cold_host_acceptance.OwnerTests.test_failed_private_verification_never_loads_privileged_adapter) ... Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance_owner.py", line 29, in verify
+    checker(plan)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_host_acceptance.py", line 116, in verify
+    def verify(_):raise ValueError('CPU private identity rejected')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: CPU private identity rejected
+ok
+test_privileged_cold_preflight_checks_private_policy_as_original_owner (tools.serve_recovery.test_cold_host_acceptance.OwnerTests.test_privileged_cold_preflight_checks_private_policy_as_original_owner) ... ok
+test_real_private_source_check_runs_after_permanent_owner_drop (tools.serve_recovery.test_outer_acceptance.OwnerTests.test_real_private_source_check_runs_after_permanent_owner_drop) ... ok
+test_invalid_owner_or_failed_child_never_advances_to_resource_action (tools.serve_recovery.test_outer_acceptance.OwnerTests.test_invalid_owner_or_failed_child_never_advances_to_resource_action) ... Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance_owner.py", line 29, in verify
+    checker(plan)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_acceptance.py", line 232, in fail
+    def fail(_):raise ValueError('explicit CPU private source rejection')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: explicit CPU private source rejection
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.209s
+
+OK

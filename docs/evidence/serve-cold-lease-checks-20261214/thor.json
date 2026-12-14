@@ -1,0 +1,27 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "base": "db9cf2db3d630a6f8bd1d54b600ffa3eb9751576",
+  "source_before": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807",
+  "source_after": "d0ba56e5e402d4bc72521da8308cbee0ddfb812b8cd953cd2d310fec3602cfc0",
+  "packages": {
+    "primary": {
+      "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "issuer": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807"
+    },
+    "fallback": {
+      "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "issuer": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807"
+    }
+  },
+  "protected_files": 13,
+  "revision": 782,
+  "release_state": "STOPPED",
+  "cold_plan_sha256": "617add1f826de9b4c3285420bf68ea626b919474445641f8a7f3cdabfd2d75b3",
+  "resource_and_install_dirs_before": 0,
+  "resource_and_install_dirs_after": 0,
+  "lease_free": true,
+  "real_device_filters": 0,
+  "model_actions": 0
+}

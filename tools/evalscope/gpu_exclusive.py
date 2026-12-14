@@ -400,7 +400,13 @@ def run_guard(command, out, lock_path, interval=1.0, grace=30.0, lease_fd=None,
             # configuration write and removes it only after verified restore.
             # Check under the lease, including externally supplied leases.
             recovery = lock_path.with_name(lock_path.name + '.recovery-required')
-            if os.path.lexists(recovery):
+            # Only ENOENT establishes absence. Other lookup errors reach the
+            # existing ENV_ABORT path before any writes to the held lease.
+            try:
+                os.lstat(recovery)
+            except FileNotFoundError:
+                pass
+            else:
                 status['status'] = 'RECOVERY_REQUIRED'
                 status['reason'] = 'unfinished configuration recovery'
                 status['recovery_marker'] = str(recovery)

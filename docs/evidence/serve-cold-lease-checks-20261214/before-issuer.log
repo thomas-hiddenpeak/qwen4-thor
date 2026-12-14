@@ -1,0 +1,23 @@
+test_recovery_blocks_armed_issuer_before_observation_or_charge (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_recovery_blocks_armed_issuer_before_observation_or_charge) ... FAIL
+test_late_recovery_marker_preserves_original_intent_and_device_budget (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_late_recovery_marker_preserves_original_intent_and_device_budget) ... FAIL
+
+======================================================================
+FAIL: test_recovery_blocks_armed_issuer_before_observation_or_charge (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_recovery_blocks_armed_issuer_before_observation_or_charge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_issuer.py", line 218, in test_recovery_blocks_armed_issuer_before_observation_or_charge
+    with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+AssertionError: BlockingIOError not raised
+
+======================================================================
+FAIL: test_late_recovery_marker_preserves_original_intent_and_device_budget (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_late_recovery_marker_preserves_original_intent_and_device_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_issuer.py", line 240, in test_late_recovery_marker_preserves_original_intent_and_device_budget
+    with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+AssertionError: BlockingIOError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 4.089s
+
+FAILED (failures=2)

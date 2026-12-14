@@ -258,6 +258,40 @@ print(guard.common_lock())
                         self.assertTrue(os.path.lexists(marker))
                     marker.unlink()
 
+    def test_unreadable_recovery_status_aborts_before_scan_or_launch(self):
+        marker = self.lock.with_name(self.lock.name + '.recovery-required')
+        marker.write_text('unrestored')
+        original = os.lstat
+        def read(path, *args, **kwargs):
+            if path == marker:
+                raise OSError(error, os.strerror(error), str(path))
+            return original(path, *args, **kwargs)
+        for error in (errno.EIO, errno.EACCES):
+            for external in (False, True):
+                with self.subTest(error=error, external=external), self.lock.open('w+') as held:
+                    self.out = self.root / f'unknown-{error}-{external}'
+                    held.write('previous owner')
+                    held.flush()
+                    if external:
+                        fcntl.flock(held, fcntl.LOCK_EX)
+                    with patch.object(os, 'lstat', side_effect=read), \
+                            patch.object(guard, 'inspect', return_value={'conflicts': []}) as scan:
+                        code = guard.run_guard(
+                            [sys.executable, '-c', 'pass'], self.out, self.lock,
+                            interval=0.01, lease_fd=held.fileno() if external else None)
+                    self.assertEqual(code, 75)
+                    scan.assert_not_called()
+                    self.assertEqual(self.outcome()['status'], 'ENV_ABORT')
+                    self.assertIsNone(self.outcome()['child_returncode'])
+                    self.assertEqual(self.lock.read_text(), 'previous owner')
+                    self.assertEqual(marker.read_text(), 'unrestored')
+                    with self.lock.open('r+') as probe:
+                        if external:
+                            with self.assertRaises(BlockingIOError):
+                                fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        else:
+                            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
     def test_external_lease_survives_guard_success_and_failure(self):
         for exit_code in (0, 7):
             with self.subTest(exit_code=exit_code), self.lock.open('w+') as held:

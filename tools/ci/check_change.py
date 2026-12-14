@@ -82,6 +82,7 @@ DEVICE_CONTROL = {'tools/evalscope/gpu_exclusive.py', 'tools/evalscope/nvml_proc
                   'tools/serve_soak/native_stage.py'}
 # These suites install root-owned cgroups or units in the real system manager.
 HOST_INSTALL_TESTS = {
+    'tools/serve_recovery/test_cold_issuer.py',
     'tools/serve_recovery/test_device_domain.py',
     'tools/serve_recovery/test_device_resource.py',
     'tools/serve_recovery/test_resource_compat.py',
@@ -139,6 +140,11 @@ def affects_inventory(paths, root):
 
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if 'tools/serve_recovery/cold_authority.py' in paths:
+        add_unit('tools/serve_recovery/test_cold_issuer.py', jobs, needs)
+    if 'tools/serve_recovery/acceptance_owner.py' in paths:
+        jobs.update(unit_for('tools/serve_recovery/test_' + name + '.py')
+                    for name in ('cold_host_acceptance', 'outer_acceptance'))
     if {'tools/serve_protocol/build_probe.py', 'tools/serve_protocol/contract_probe.cpp'}.intersection(paths):
         jobs.update(unit_for(path) for path in PROBE_VARIABLES)
     if affects_inventory(set(paths), root):
