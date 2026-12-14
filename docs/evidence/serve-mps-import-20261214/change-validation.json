@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "scope": "Thor direct CUDA storage exported to a limited MPS client. Repeated import rejection leaves client-attributed usage until client exit. Not an aggregate physical memory limit or model qualification.",
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-mps-aggregate-20261213/runs.tar.gz": "6571e8a1e19cb982142daadff616a5365b6ef84dae44a0eb86e6f317db79bef1",
+    "docs/serve-master-goals-v2.json": "2ae4b6504fb1ff1721bea3b414da7f69e2e1b77addf1f8a8f8455a6f11bdf90d",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_audit/refresh_release_handoff.py": "ba3386d900a8a6ada267dd562afdf5edfa50418968e6a4dfcb5cc5bb6477d4e7",
+    "tools/serve_cuda_quota_integration/common.py": "e65a736b096c323ef8a81fc0399865258710499231a19d7ec91f36c7252863ee",
+    "tools/serve_cuda_quota_integration/vmm_import.cpp": "be983fa6a75ecbd39266ac52d5ad6ec41f89dda53fc0704c4b9882a843c4e1e7",
+    "tools/serve_cuda_quota_integration/vmm_import.py": "14429acaeee886dbdb8695f3eee18264efb469e3223b77219c687262e7f1b6a8",
+    "tools/serve_recovery/child.py": "ec09bd36fd3b909fe5e93a9637927e9b2952d47ba91a676938b35931ebf8ad27",
+    "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+    "tools/serve_service/owned_mps.py": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mps-import-20261214/audit.json": "a85e74fe89ac7c87b7c798f59f7483de56c394ec447a0a8fc04de34ffe8282e8",
+    "docs/evidence/serve-mps-import-20261214/lease.json": "50ff0f75c98dee84f1cd62be4f9e9b4c096ca356b2f719a995fa6d9bb7cc8943",
+    "docs/evidence/serve-mps-import-20261214/observations.json": "2db02a40db4e6cf4652eef9d539776a165340e10831f623b4c16db3aaacc0bc6",
+    "docs/evidence/serve-mps-import-20261214/runs.tar.gz": "0fb3f7aa6da2d7ab707a3295c4eeddf23b6beb94621e0010f59c34871b881c9b",
+    "docs/evidence/serve-mps-import-20261214/verify.py": "8d1c3bdb036ada9635317506fa6483f37666542626ff2fc2a5ef4fb23b3f255d"
+  },
+  "verify": "docs/evidence/serve-mps-import-20261214/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mps-import-20261214/lease.json"
+  }
+}
