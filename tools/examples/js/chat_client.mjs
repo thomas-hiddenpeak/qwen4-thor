@@ -1049,7 +1049,8 @@ export class ChatClient {
     this.fetchImpl = fetchImpl ?? nodeFetch(this.baseURL, { caFile, connectHost });
   }
 
-  async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES, expectedType) {
+  async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES,
+    expectedType, expectedStatus = 200) {
     requireValue(integer(maxResponseBytes) && maxResponseBytes > 0 && maxResponseBytes <= MAX_RESPONSE_BYTES,
       'invalid response byte limit');
     const controller = new AbortController(), records = [];
@@ -1114,7 +1115,7 @@ export class ChatClient {
       // SDK success includes other 2xx statuses. Only a complete response of
       // the requested kind may authorize a tool plan or a discovery result.
       if (expectedType !== undefined) {
-        requireValue(record.status === 200, 'unexpected HTTP success status');
+        requireValue(record.status === expectedStatus, 'unexpected HTTP success status');
         const type = record.headers['content-type']?.split(';')[0].trim().toLowerCase();
         requireValue(type === expectedType, 'unexpected response content type');
       }
@@ -1149,6 +1150,26 @@ export class ChatClient {
     delete interpreted._request_id;
     requireValue(isDeepStrictEqual(raw, interpreted), 'SDK/wire capability interpretation differs');
     return validateCapabilities(raw, this.model, this.protocolSha256, this.templateSha256);
+  }
+
+  // Explicit cancellation is independent of aborting a local Fetch. A receipt
+  // says the server accepted the request, not that the original work drained.
+  async cancel(input, { signal, sink } = {}) {
+    requireValue(object(input), 'invalid cancellation credentials');
+    const { request_id, cancel_token } = input;
+    requireValue(typeof request_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(request_id) &&
+      !/^(?:chatcmpl|cmpl)-auto-/.test(request_id) &&
+      typeof cancel_token === 'string' && /^[0-9a-f]{64}$/.test(cancel_token),
+    'invalid cancellation credentials');
+    const body = { request_id, cancel_token };
+    const response = await this.transaction((sdk, abort) => sdk.post('/requests/cancel',
+      { body, signal: abort, maxRetries: 0 }), { signal, sink }, 65536, 'application/json', 202);
+    const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
+    const interpreted = { ...response.value };
+    delete interpreted._request_id;
+    requireValue(isDeepStrictEqual(raw, { cancel_requested: true }) &&
+      isDeepStrictEqual(raw, interpreted), 'invalid cancellation receipt');
+    return raw;
   }
 
   async preflight(input, { includePrompt = false, includeTokenIds = false,

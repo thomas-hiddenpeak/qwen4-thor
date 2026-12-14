@@ -221,7 +221,8 @@
         "evidence/serve-chat-nested-history-20261214/README.md",
         "evidence/serve-legacy-parallel-20261214/README.md",
         "evidence/serve-shared-contract-probe-20261214/README.md",
-        "evidence/serve-preflight-binding-20261214/README.md"
+        "evidence/serve-preflight-binding-20261214/README.md",
+        "evidence/serve-client-cancel-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11495,7 +11496,8 @@
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
-        "evidence/serve-preflight-binding-20261214/README.md"
+        "evidence/serve-preflight-binding-20261214/README.md",
+        "evidence/serve-client-cancel-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17387,7 +17389,8 @@
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
-        "evidence/serve-preflight-binding-20261214/README.md"
+        "evidence/serve-preflight-binding-20261214/README.md",
+        "evidence/serve-client-cancel-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19575,7 +19578,8 @@
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
-        "evidence/serve-promotion-handoff-20261214/README.md"
+        "evidence/serve-promotion-handoff-20261214/README.md",
+        "evidence/serve-client-cancel-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30738,6 +30742,11 @@
           "remaining": "Keep the original dict unchanged through preflight or use the updated source reader. Ship with the same bundled Python client update when required.",
           "readback": "evidence/serve-preflight-binding-20261214/thor.json",
           "source_qualified": "evidence/serve-preflight-binding-20261214/change-validation.json"
+        },
+        "explicit_cancel": {
+          "source_qualified": "evidence/serve-client-cancel-20261214/change-validation.json",
+          "readback": "evidence/serve-client-cancel-20261214/thor.json",
+          "remaining": "Bundle the validated Python and Node clients in the existing grouped release when prebuilt explicit cancellation is required. The 202 acknowledgement never proves completion."
         }
       },
       {
@@ -31780,6 +31789,23 @@
           "confirmed_same_intent": true,
           "model_starts": 0,
           "limit": "Real controller loop and durable journal, simulated generation and time. Stops at the planned drain request. No service retirement, aggregate physical memory limit or cold startup qualification."
+        },
+        "explicit_chat_cancel": {
+          "receipt": "evidence/serve-client-cancel-20261214/change-validation.json",
+          "client_level": 1,
+          "task_upgrade_level": 2,
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "installed_python_invalid_accepts": 10,
+          "installed_node_method": false,
+          "wire_cases": 16,
+          "node_versions": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "task_states": 4,
+          "model_starts": 0,
+          "limit": "Scoped offline reply replay. No live cancellation, completion or slot release asserted."
         }
       }
     },

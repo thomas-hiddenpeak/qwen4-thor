@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Chat 显式取消
+
+Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别使用 `client.cancel(request)` 与 `await client.cancel(request)`。使用原请求的客户端身份、请求 ID 及取消令牌。两端均只转发两项凭据，要求 HTTP 202、JSON 和仅含 `cancel_requested: true` 的对象。不得据此断定槽位已释放。Node 的本地网络中止是独立操作。当前源码可配合 rev782，两份旧包中 Node 缺此入口，Python 对受理回执校验不足。[三种组合与旧包对照](evidence/serve-client-cancel-20261214/README.md)
+
 ## Chat 预检的请求复用
 
 项目的 Python 源码客户端会在网络调用前记录模型名、模型字段是否存在及用户录音段数。将同一字典用于下一轮请求时，已发送请求的校验仍依据原值。rev782 的随包 Python 客户端需要保持原字典及其嵌套消息不变，直至收到回包。该检查不会给服务端未提供身份的历史计划补造模型或协议摘要。请勿在组装或序列化请求过程中并发改写输入。[单段、双段和文件预检](evidence/serve-preflight-binding-20261214/README.md)

@@ -1,0 +1,17 @@
+✔ explicit cancel projects only the original credentials and accepts the native 202 (16.284745ms)
+✔ cancel rejects ambiguous success and never retries a failed request (29.843908ms)
+✔ cancel fails locally on invalid credentials or local abort (0.775771ms)
+✔ legacy function partial cancellation and mismatched terminal never execute (80.348212ms)
+✔ a stalled capture sink releases the Chat transaction on caller abort (22.440046ms)
+✔ a structured HTTP error cancels a pending capture with the SDK status intact (3.182412ms)
+✔ a cancelled custom Fetch discards and closes a late response (1.072183ms)
+✔ a cancelled SDK action cannot return success after reading the complete response (6.720655ms)
+✔ request creation uses fresh independent cancellation credentials (0.324377ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.374859

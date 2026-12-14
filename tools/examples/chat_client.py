@@ -1574,12 +1574,24 @@ class ChatClient:
 
     def cancel(self, body):
         """Explicit cancellation only; 202 is acceptance, not completed cleanup."""
-        payload = {key: body[key] for key in ("request_id", "cancel_token")}
+        require(isinstance(body, dict), "invalid cancellation credentials")
+        request_id, token = body.get("request_id"), body.get("cancel_token")
+        require(isinstance(request_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id)
+                and not request_id.startswith(("chatcmpl-auto-", "cmpl-auto-"))
+                and isinstance(token, str) and re.fullmatch(r"[0-9a-f]{64}", token),
+                "invalid cancellation credentials")
+        payload = dict(request_id=request_id, cancel_token=token)
         with self._post("/requests/cancel", payload, 10) as response:
             require(response.status == 202, "cancellation was not accepted")
+            require(response.headers.get_content_type() == "application/json",
+                    "unexpected cancel response content type")
             raw = response.read(65537)
             require(len(raw) <= 65536, "oversized cancel response")
-            return load_json(raw)
+            result = load_json(raw)
+            require(isinstance(result, dict) and len(result) == 1
+                    and result.get("cancel_requested") is True,
+                    "invalid cancellation receipt")
+            return result
 
 
 @dataclass(frozen=True)

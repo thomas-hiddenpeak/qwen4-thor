@@ -1,0 +1,25 @@
+{
+  "version": "6.34.0",
+  "packagedCancel": [
+    false,
+    false
+  ],
+  "results": {
+    "accepted": "accepted",
+    "parameters": "accepted",
+    "unknown": "remote",
+    "wrong_status": "invalid",
+    "wrong_type": "invalid",
+    "hidden_error": "invalid",
+    "empty": "invalid",
+    "false": "invalid",
+    "number": "invalid",
+    "string": "invalid",
+    "wrong_id": "invalid",
+    "error_field": "invalid",
+    "wrong_shape": "invalid",
+    "non_native": "invalid",
+    "duplicate": "invalid",
+    "oversized": "invalid"
+  }
+}
