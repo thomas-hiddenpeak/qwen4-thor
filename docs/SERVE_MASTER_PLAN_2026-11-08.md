@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12、Q01、Q02 已把请求凭据的校验延伸至 Chat 发送前和中断工具日志。客户端按 L1、显式旧任务迁移按 L2 验收，保留当前两包的差异。[验收与迁移](evidence/serve-chat-request-credentials-20261214/README.md)
+
 R08、Q01、Q02 已在 Thor 验证只收紧内存回收阈值时的选择性拒绝和请求恢复。保留驱动与设备端总量、实包迁移和长稳待验项。[业务记录](evidence/serve-optional-high-20261214/README.md)
 
 R05、R08、Q02 已用 Thor 的进程和线程轨迹验证任务名额满时保留轻量模型。拒绝次数为零时同样检查已绑定的任务上限。旧版双包仍需按同一资源恢复条件交付，保留整服务物理内存上限和冷启动待验项。[实机与分发证据](evidence/serve-task-headroom-20261214/README.md)

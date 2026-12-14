@@ -23,3 +23,5 @@ Python、Node 和 Python 调 Node 的入口都在发送前检查。错误信息�
 [历史升级](upgrade.json)逐文件核对 18 份原运行源码。完成、待执行、请求结果未知、工具结果未知四个状态均保留。拒绝被替换的来源。仅在明确提供已知工具结果后继续一次模拟模型调用，没有自动重发。
 
 在本提交运行 `python3 -IB docs/evidence/serve-chat-request-credentials-20261214/verify.py` 可核对实际观察、重放 Python 和检查历史升级。原回包和测试输入保留在 [Python 驱动](replay.py)，[Node 驱动](replay.mjs)使用同一批输入。rev782 两个包仍使用旧客户端。
+
+[更新的分发预演](plan.json)与上一次相比，每包仅两份 Chat 客户端的源码身份改变。相对现行登记每包仍有 19 处需要更新。源码任务存储使用自己的兼容登记和显式迁移流程。

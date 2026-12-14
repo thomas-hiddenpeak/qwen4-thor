@@ -77,6 +77,20 @@ def wire():
             assert f'Ran {count} tests' in log and log.strip().endswith('OK')
 
 
+def distribution():
+    previous = read('../serve-task-headroom-20261214/plan.json')
+    plan = read('plan.json')
+    previous['source_commit'] = plan['source_commit']
+    for role in ('primary', 'fallback'):
+        files = previous['roles'][role]['files']
+        assert len(files) == 203 and len(plan['roles'][role]['changes']) == 19
+        for key in ('tools/examples/chat_client.py', 'tools/examples/js/chat_client.mjs'):
+            name = 'engine/clients/' + key
+            assert files[name] == read('thor.json')['before'][key]
+            files[name] = read('thor.json')['after'][key]
+    assert plan == previous
+
+
 def tasks():
     base = (HERE / 'base.txt').read_text().strip()
     log = read('upgrade.json')
@@ -108,4 +122,5 @@ def tasks():
 if __name__ == '__main__':
     wire()
     tasks()
+    distribution()
     print('Verified 58 cases per reader, eight journal IDs and four explicit upgrades.')
