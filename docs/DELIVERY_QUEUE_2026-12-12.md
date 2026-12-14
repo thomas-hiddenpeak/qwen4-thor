@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**内存回收阈值**　[逐级检查 memory.high 与 memory.max](evidence/serve-optional-high-20261214/README.md)已通过源码 L2。要求新可选任务在回收阈值前被拒的部署，需在原有预构建组中更新两包程序及协议身份。[最新迁移预演](evidence/serve-optional-high-20261214/preview.json)保留六个待验方向，不增加独立发行周期。
+
 **任务名额与升档**　[满额但尚无拒绝的恢复判断](evidence/serve-task-headroom-20261214/README.md)通过源码 L2。下一次综合发行沿用资源压力组的窗口，[最新预演](evidence/serve-task-headroom-20261214/plan.json)替换两个控制器相关文件的身份。只在要求此保护的部署上阻塞，不新增发行窗口。
 
 **共享内存准入与继承限制**　[12 类隔离进程的共享准入](evidence/serve-isolated-worker-memory-20261214/README.md)与[更严格的部署限制](evidence/serve-worker-inheritance-20261214/README.md)已通过源码 L2。依赖多类进程并发保护或保留较低软限制的部署，应使用下一次综合发行验收的程序。沿用现有 12 组条件，当前协议预演有 81 处变化，独立回退保留 3 处差异。六个迁移方向均待实际双包验收。

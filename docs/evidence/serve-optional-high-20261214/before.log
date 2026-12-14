@@ -1,0 +1,10 @@
+[PASS] optional_memory_observes_each_visible_ancestor
+  CHECK failed: ReadCgroupMemoryHeadroom(member, mounts) == 40 (line 81)
+[FAIL] optional_memory_avoids_reclaim_before_the_hard_limit
+  CHECK failed: !ReadCgroupMemoryHeadroom(member, mounts) (line 101)
+[FAIL] optional_memory_validates_pressure_even_with_unlimited_max
+[PASS] optional_memory_resolves_namespace_roots_and_bind_mounts
+[PASS] optional_memory_honors_limits_above_a_narrower_mount
+[PASS] optional_memory_preserves_unlimited_and_standalone_deployments
+[PASS] optional_memory_rejects_incomplete_or_invalid_known_limits
+7 tests, 5 passed, 2 failed, 0 skipped
