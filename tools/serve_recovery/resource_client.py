@@ -104,6 +104,7 @@ class ReclaimPressure:
         self.events = 0
         self.since = None
         self.clear = False
+        self.failures = self.clear_since = None
 
     def observe(self, value, now, seconds, extra):
         if not fresh(value, now):
@@ -121,6 +122,7 @@ class ReclaimPressure:
         reclaim = self.last is not None and events > self.events
         self.clear = (self.last is not None and not reclaim and
                       recovery_clear(value, now, extra))
+        self._recovery_sample(value, at)
         self.domain, self.last, self.events = domain, at, events
         if not reclaim and value['memcg']['memory.current'] < value['high_bytes']:
             self.since = None
@@ -128,6 +130,24 @@ class ReclaimPressure:
         if self.since is None:
             self.since = at
         return at - self.since >= seconds * ledger.SECOND
+
+    def _recovery_sample(self, value, at):
+        # A short allocation failure may be over by the next usage sample.
+        # A changed counter interrupts recovery, never orders a downgrade.
+        events = value['memory_events']
+        failures = tuple(events.get(key) for key in
+                         ('max', 'oom', 'oom_kill', 'oom_group_kill'))
+        self.clear = self.clear and self.failures == failures
+        self.failures = failures
+        if not self.clear:
+            self.clear_since = None
+        elif self.clear_since is None:
+            self.clear_since = at
+
+    def recovered(self, seconds):
+        # A new global RAM observation cannot advance the cgroup clock.
+        return (self.clear_since is not None and
+                self.last - self.clear_since >= seconds * ledger.SECOND)
 
 
 class Observer:

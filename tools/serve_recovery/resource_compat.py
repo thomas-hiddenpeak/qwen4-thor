@@ -275,15 +275,28 @@ def legacy_imports(raw):
 
 # The original source profile is still used by signed recovery packages.
 ORIGINAL_CLIENT_SHA256 = 'eaf41ac8a9eccdf261007b80887b7a6fd9eda95a58290ab65cda196dcfbc6f92'
+HIGH_ONLY_SHA256 = '215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2'
 
 
 def client_source(reclaim):
     raw = Path(resource_client.__file__).read_bytes()
-    if reclaim:
+    if reclaim is True:
         return raw
     start = raw.index(b'class ReclaimPressure:')
-    previous = raw[:start] + raw[raw.index(b'class Observer:', start):]
-    ledger.require(hashlib.sha256(previous).hexdigest() == ORIGINAL_CLIENT_SHA256,
+    end = raw.index(b'class Observer:', start)
+    if reclaim == HIGH_ONLY_SHA256:
+        # Reconstruct the exact high-event-only reader shipped before the
+        # independent recovery clock. Never accept a mix of reader and hooks.
+        body = raw[start:raw.index(b'    def _recovery_sample(', start)]
+        body = body.replace(b'        self.failures = self.clear_since = None\n', b'')
+        body = body.replace(b'        self._recovery_sample(value, at)\n', b'')
+        previous = raw[:start] + body + b'\n' + raw[end:]
+        expected = HIGH_ONLY_SHA256
+    else:
+        ledger.require(reclaim is False, 'unknown resource client version')
+        previous = raw[:start] + raw[end:]
+        expected = ORIGINAL_CLIENT_SHA256
+    ledger.require(hashlib.sha256(previous).hexdigest() == expected,
                    'historical resource client differs')
     return previous
 
@@ -311,6 +324,12 @@ def hooks(name, reclaim):
         "            if self.launch == 'primary' and pressure:\n"
         "                result = dict(target='light', reason='sustained_memory_pressure')\n"
     )
+    if reclaim is True:
+        replacement += (
+            "            if (result is not None and self.launch == 'light' and resources is not None\n"
+            "                    and not self.resource_pressure.recovered(state['configuration']['recovery_seconds'])):\n"
+            "                result = None\n"
+        )
     init = 'self.resource_pressure = resource_memory.Pressure()'
     ledger.require(all(sum(after.count(fragment) for _,after in parts) == 1
                        for fragment in (init, original)), 'resource pressure hooks require review')
@@ -329,6 +348,8 @@ def client_variant(package):
         raw = memory.split(MARKER.encode(),1)[1]
     if raw == client_source(True):
         return True
+    if raw == client_source(HIGH_ONLY_SHA256):
+        return HIGH_ONLY_SHA256
     ledger.require(raw == client_source(False), 'unrecognized resource client bytes')
     return False
 

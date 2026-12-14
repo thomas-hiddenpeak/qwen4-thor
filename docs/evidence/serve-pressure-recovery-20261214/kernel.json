@@ -1,0 +1,1928 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "gpu_actions": 0,
+  "samples": [
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419035078429375,
+      "memcg": {
+        "memory.current": 19230720,
+        "memory.peak": 19230720,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124134584320
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419036090440163,
+      "memcg": {
+        "memory.current": 19234816,
+        "memory.peak": 20017152,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124130537472
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419037089550581,
+      "memcg": {
+        "memory.current": 19001344,
+        "memory.peak": 20021248,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124111769600
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419038097669802,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20021248,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124117540864
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419039085817026,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 20029440,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124119326720
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419040114159653,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20029440,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124122513408
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419041080995218,
+      "memcg": {
+        "memory.current": 19255296,
+        "memory.peak": 20029440,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124103090176
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419042092939009,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124111482880
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419043084355814,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124093935616
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419044111554056,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124092305408
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419045081614154,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124088082432
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419046094851577,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124086644736
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419047080239660,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124077170688
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419048088427851,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124080713728
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419049089111859,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124085555200
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419050093469027,
+      "memcg": {
+        "memory.current": 19001344,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124110053376
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419051097077822,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124093485056
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419052113572971,
+      "memcg": {
+        "memory.current": 19013632,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124102340608
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419053069556514,
+      "memcg": {
+        "memory.current": 19013632,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124084461568
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419054122373205,
+      "memcg": {
+        "memory.current": 18997248,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124062855168
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419055121351573,
+      "memcg": {
+        "memory.current": 19234816,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124069101568
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419056111971729,
+      "memcg": {
+        "memory.current": 18993152,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124081369088
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419057096840526,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124084862976
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419058116591353,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124087861248
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419059082556797,
+      "memcg": {
+        "memory.current": 19243008,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124102922240
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419060120023854,
+      "memcg": {
+        "memory.current": 19017728,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124084322304
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419061127828601,
+      "memcg": {
+        "memory.current": 19001344,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124086530048
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419062080399763,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124086788096
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419063108567083,
+      "memcg": {
+        "memory.current": 19013632,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124092760064
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419064111383338,
+      "memcg": {
+        "memory.current": 19021824,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124074696704
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419065087918083,
+      "memcg": {
+        "memory.current": 19001344,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124097359872
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419066663809287,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124060135424
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419067194732678,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124050321408
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419068083433251,
+      "memcg": {
+        "memory.current": 19017728,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124038950912
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419069106898162,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124065378304
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419070104653633,
+      "memcg": {
+        "memory.current": 19255296,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124061286400
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419071115957253,
+      "memcg": {
+        "memory.current": 19255296,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124057186304
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419072103233043,
+      "memcg": {
+        "memory.current": 19255296,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124072255488
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419073103857858,
+      "memcg": {
+        "memory.current": 19271680,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124056637440
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419074122728699,
+      "memcg": {
+        "memory.current": 19501056,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124083142656
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419075083510051,
+      "memcg": {
+        "memory.current": 19263488,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124067606528
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419076100785429,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124088000512
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419077071539102,
+      "memcg": {
+        "memory.current": 19021824,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124079853568
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419078089049353,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124105240576
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419079087947600,
+      "memcg": {
+        "memory.current": 19255296,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124095606784
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419080092526334,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124092968960
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419081100655587,
+      "memcg": {
+        "memory.current": 19017728,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124070342656
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419082097445403,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124085026816
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419083096126590,
+      "memcg": {
+        "memory.current": 19017728,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124069920768
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419084102404248,
+      "memcg": {
+        "memory.current": 19247104,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124099235840
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419085088291587,
+      "memcg": {
+        "memory.current": 19251200,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124091121664
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419086095531506,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124101881856
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419087107352714,
+      "memcg": {
+        "memory.current": 19021824,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124083269632
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419088093464519,
+      "memcg": {
+        "memory.current": 19017728,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124099846144
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419089103620392,
+      "memcg": {
+        "memory.current": 18997248,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124095209472
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419090097116577,
+      "memcg": {
+        "memory.current": 19001344,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124074049536
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419091097014162,
+      "memcg": {
+        "memory.current": 19238912,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124106145792
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419092101066473,
+      "memcg": {
+        "memory.current": 19247104,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124092727296
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419093117779581,
+      "memcg": {
+        "memory.current": 19488768,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124107358208
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419094067302284,
+      "memcg": {
+        "memory.current": 19263488,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124102864896
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419095114897089,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124118237184
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419096076078968,
+      "memcg": {
+        "memory.current": 19009536,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124105834496
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419097099973642,
+      "memcg": {
+        "memory.current": 19005440,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124135473152
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419098101928606,
+      "memcg": {
+        "memory.current": 19247104,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124095692800
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419099088954702,
+      "memcg": {
+        "memory.current": 18997248,
+        "memory.peak": 67108864,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 20,
+        "oom": 1,
+        "oom_kill": 2,
+        "oom_group_kill": 1
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124082479104
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    }
+  ],
+  "limit": {
+    "pid": 891129,
+    "uid": 2002,
+    "only_test_process": true,
+    "sample": {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "b13fe3e01fea04624ecebeeb84b88af4c3b1eabca4ebc156916ba8dfb6f25d0a",
+      "sampled_monotonic_ns": 5419066079451038,
+      "memcg": {
+        "memory.current": 18903040,
+        "memory.peak": 20041728,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124081811456
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    }
+  },
+  "removed": true
+}
