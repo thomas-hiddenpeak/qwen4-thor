@@ -123,7 +123,9 @@ export class ResponseStreamCursor {
 /** Pass the original body, including model, previous_response_id, conversation,
  * input, stream, tools, tool_choice, max_tool_calls,
  * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
- * and retrieval. Pending discovery and program items hold the cursor until verified. */
+ * and retrieval. Pending discovery, program and hosted tool events hold the
+ * cursor until verified. A completed response must respect the shared native
+ * tool budget across its visible output, including a resumed prefix. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;

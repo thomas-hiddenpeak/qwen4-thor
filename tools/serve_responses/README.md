@@ -103,10 +103,26 @@ labels. For client searches keep the returned `call_id` and use it on the
 corresponding `tool_search_output` in the next request. A mismatched pair in
 self-contained input can fail before any stream read or stored lookup.
 
-The cursor stays before pending discovery events until the final response
-passes. Retrieval and resume check the entire output in order. Search calls
-are checked against `max_tool_calls`. The service enforces the combined
-budget when other hosted tools are present.
+The cursor stays before pending discovery and hosted tool events until the
+final response passes. Retrieval and resume check the entire output in order.
+Pass the original request even when receiving only the last event.
+
+### Shared native tool budget
+
+The source readers check the visible work in a completed turn against the
+original `max_tool_calls` and the native ceiling of 64. Search, discovery,
+MCP approvals and calls, interpreter runs, hosted shell executions, programs
+and agent actions share that limit. A program and its result use one slot
+together. A hosted tool run by that program uses another. A resumed program
+may only have a result. An MCP denial consumes a slot. Catalog listings,
+skipped searches, local shell proposals and direct function or custom calls
+do not consume this budget.
+
+The readers match received phases and input fragments for MCP and interpreter
+calls, shell commands and approval arguments to the final items. They can
+only compare the part of a stream they receive. On a mismatch, discard the
+pending action and resume using the public cursor. Only the service can
+account for hidden work. Check results, permissions and schemas separately.
 
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
