@@ -3,12 +3,16 @@
 本阶段从上游调研提出的请求生命周期机制出发，不复制分布式框架。
 2026-09-27完成本轮有界验收并部署432fc489。模型目录/reference只读。
 
+## 2026-12-14 客户端
+
+Python 的 `client.cancel(request)` 和 Node 的 `await client.cancel(request)` 使用原凭据。两端只接受 HTTP 202、application/json 和 `{"cancel_requested":true}`。请求追踪头用于本次控制请求的关联，不能当作待取消目标的 ID。不要将回执当作清理完成，也不要在响应不确定时自动重发。[回执测试](evidence/serve-client-cancel-20261214/README.md)
+
 ## 合同
 
 - 请求在等待GPU槽位之前注册，取消状态跟随请求，不依赖它所在队列。
 - 活动状态只能变成取消或完成；Cancel与Finish竞争只有一方获胜。
   重复取消不会重置状态、原因或重复释放资源。
-- 自动ID在单进程内唯一，保留前缀chatcmpl-auto-；显式可取消请求
+- 自动ID在单进程内唯一，保留前缀 `chatcmpl-auto-` 和 `cmpl-auto-`，显式可取消请求
   提供request_id（1–128个字母/数字/下划线/连字符）及cancel_token
   （64个小写十六进制字符）。调用方应每次用安全随机数产生新token，
   即使重用request_id也不能重用token。ID重复且仍活动时409。

@@ -1,0 +1,18 @@
+{
+  "accepted": "accepted",
+  "parameters": "accepted",
+  "unknown": "remote",
+  "wrong_status": "invalid",
+  "wrong_type": "accepted",
+  "hidden_error": "accepted",
+  "empty": "accepted",
+  "false": "accepted",
+  "number": "accepted",
+  "string": "accepted",
+  "wrong_id": "accepted",
+  "error_field": "accepted",
+  "wrong_shape": "accepted",
+  "non_native": "accepted",
+  "duplicate": "invalid",
+  "oversized": "invalid"
+}

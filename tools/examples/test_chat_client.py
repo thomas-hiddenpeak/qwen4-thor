@@ -1164,13 +1164,45 @@ class ClientContracts(unittest.TestCase):
         request = client.make_request([{"role": "user", "content": "q"}], [])
         api = client.ChatClient("http://localhost")
         api.opener = MagicMock()
-        api.opener.open.return_value = Response(b'{"status":"cancelling"}',
-                                              "application/json", 202)
-        self.assertEqual(api.cancel(request), {"status": "cancelling"})
+        reply = Response(b'{"cancel_requested":true}', "application/json; charset=UTF-8", 202)
+        reply.headers["X-Request-Id"] = "trace-not-the-cancel-target"
+        api.opener.open.return_value = reply
+        self.assertEqual(api.cancel(request), {"cancel_requested": True})
+        api.opener.open.assert_called_once()
         sent = api.opener.open.call_args.args[0]
         self.assertEqual(sent.full_url, "http://localhost/v1/requests/cancel")
         self.assertEqual(json.loads(sent.data), {key: request[key] for key in
                                               ("request_id", "cancel_token")})
+
+    def test_cancel_rejects_unbound_receipts_and_never_retries(self):
+        api = client.ChatClient("http://localhost")
+        request = dict(request_id="a" * 128, cancel_token="a" * 64)
+        good = b'{"cancel_requested":true}'
+        invalid = [b'{"status":"cancelling"}', b'{"cancel_requested":false}',
+                   b'{"cancel_requested":1}', b'{"cancel_requested":true,"error":null}',
+                   b'{"cancel_requested":false,"cancel_requested":true}',
+                   b'{"cancel_requested":true,"request_id":"other"}',
+                   b'{"error":{"message":"failed"}}', b'null', good + b' ' * 65536]
+        for reply in [Response(good, "text/html", 202), Response(good, "application/json", 200),
+                      *(Response(value, "application/json", 202) for value in invalid)]:
+            with self.subTest(reply=reply.getvalue()[:64]):
+                api.opener = MagicMock()
+                api.opener.open.return_value = reply
+                with self.assertRaises(client.ProtocolError):
+                    api.cancel(request)
+                api.opener.open.assert_called_once()
+
+    def test_cancel_checks_credentials_before_sending(self):
+        api = client.ChatClient("http://localhost")
+        api.opener = MagicMock()
+        request = dict(request_id="a", cancel_token="0" * 64)
+        for invalid in [None, {}, dict(request, cancel_token="A" * 64),
+                        dict(request, cancel_token="0" * 63), dict(request, cancel_token=True),
+                        *(dict(request, request_id=v) for v in
+                          ("", 1, "a.", "a" * 129, "cmpl-auto-1", "chatcmpl-auto-2"))]:
+            with self.assertRaises(client.ProtocolError):
+                api.cancel(invalid)
+        api.opener.open.assert_not_called()
 
     def test_capability_identity_and_feature_gate(self):
         caps = capabilities()

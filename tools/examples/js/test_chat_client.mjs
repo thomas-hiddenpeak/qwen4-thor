@@ -383,6 +383,46 @@ test('a falsy error field cannot be mixed with a successful JSON or stream event
   }
 });
 
+test('explicit cancel projects only the original credentials and accepts the native 202', async () => {
+  const bytes = Buffer.from('{"cancel_requested":true}');
+  const { api, requests } = client(bytes, { status: 202, contentType: 'application/json; charset=utf-8' });
+  const body = { ...request(true), request_id: 'a'.repeat(128) };
+  const pending = api.cancel(body);
+  body.cancel_token = '1'.repeat(64);
+  body.request_id = 'reused';
+  assert.deepEqual(await pending, { cancel_requested: true });
+  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[0].url).pathname, '/v1/requests/cancel');
+  assert.equal(requests[0].method, 'POST');
+  assert.deepEqual(JSON.parse(requests[0].body), { request_id: 'a'.repeat(128), cancel_token: HEX });
+});
+
+test('cancel rejects ambiguous success and never retries a failed request', async () => {
+  const good = '{"cancel_requested":true}';
+  for (const [status, raw, contentType] of [[200, good], [202, good, 'text/plain'],
+    [404, '{"error":{"code":"request_not_found"}}'], [503, '{"error":{"code":"unavailable"}}'],
+    ...['{"status":"cancelling"}', '{"cancel_requested":false}', '{"cancel_requested":1}',
+      '{"cancel_requested":false,"cancel_requested":true}', '{"cancel_requested":true,"error":null}',
+      '{"cancel_requested":true,"request_id":"other"}', '{}', 'null'].map(value => [202, value])]) {
+    const { api, requests } = client(Buffer.from(raw), { status, contentType });
+    await assert.rejects(api.cancel(request(false)), error =>
+      status >= 400 ? error.status === status : error instanceof ProtocolError);
+    assert.equal(requests.length, 1);
+  }
+});
+
+test('cancel fails locally on invalid credentials or local abort', async () => {
+  const { api, requests } = client(Buffer.from('{}'), { status: 202 });
+  const body = request(false);
+  for (const value of [null, {}, ...['', 1, 'a.', 'a'.repeat(129), 'cmpl-auto-1', 'chatcmpl-auto-2']
+    .map(request_id => ({ ...body, request_id })),
+  ...['0'.repeat(63), 'A'.repeat(64), true].map(cancel_token => ({ ...body, cancel_token }))]) {
+    await assert.rejects(api.cancel(value), ProtocolError);
+  }
+  await assert.rejects(api.cancel(body, { signal: AbortSignal.abort() }), /aborted/);
+  assert.equal(requests.length, 0);
+});
+
 test('read-only preflight distinguishes exact, pre-ASR and unbound historical plans', async () => {
   const path = new URL('../../../docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire', import.meta.url);
   const old = JSON.parse(readFileSync(path));

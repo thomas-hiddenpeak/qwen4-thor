@@ -20,7 +20,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **旧式严格函数**　源码 L2 通过。rev782 的客户端可使用现代严格声明。若必须向预构建服务提交 `functions[].strict` 并读取旧回包，需把这一项并入下次综合发行，与其他条件性限制共用 L3 窗口。两种路径均可保留旧历史。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
 
-**客户端执行工具与预检**　Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段。Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包，预检还固定录音段数。rev782 两份随包客户端仍有旧行为。使用旧版 Python 时，预检返回前请保留原请求及嵌套消息不变。独立客户端 L1 和持久任务显式源码升级 L2 已通过。若必须随包部署，沿用同一个 L3 窗口。[工具回放](evidence/serve-chat-http-contract-20261214/README.md) · [预检与任务升级](evidence/serve-preflight-binding-20261214/README.md)
+**客户端执行工具、预检与取消**　[显式取消](evidence/serve-client-cancel-20261214/README.md)已补齐 Node 入口和 Python 受理校验，随包交付计入本项。Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段。Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包，预检还固定录音段数。rev782 两份随包客户端仍有旧行为。使用旧版 Python 时，预检返回前请保留原请求及嵌套消息不变。独立客户端 L1 和持久任务显式源码升级 L2 已通过。若必须随包部署，沿用同一个 L3 窗口。[工具回放](evidence/serve-chat-http-contract-20261214/README.md) · [预检与任务升级](evidence/serve-preflight-binding-20261214/README.md)
 
 **可选宿主接管**　依赖准备期间撤销授权或辨别策略写锁冲突的部署，应在下一次综合发行时交接新版受保护宿主入口。已登记包和旧副本保持原样。L2 的进程接管、停服及重授权已通过，整机重启仍待窗口。[宿主接管实机对照](evidence/serve-host-policy-probe-20261214/README.md)
 
