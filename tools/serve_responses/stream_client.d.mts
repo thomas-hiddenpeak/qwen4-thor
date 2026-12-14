@@ -120,8 +120,9 @@ export class ResponseStreamCursor {
   readonly saw_output: boolean;
 }
 
-/** Pass the original body, including stream, tools, tool_choice, parallel_tool_calls,
- * q4t_audio, moderation and cache prewarm. Reuse it on resume and retrieval. */
+/** Pass the original body, including input, stream, tools, tool_choice, max_tool_calls,
+ * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
+ * and retrieval. Pending discovery events keep the cursor before their output. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;

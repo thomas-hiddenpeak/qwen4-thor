@@ -45,8 +45,8 @@ and use the verified terminal before acting on the answer.
 
 ## Function and custom tool results
 
-Pass the original create body, including `tools`, `tool_choice` and
-`parallel_tool_calls`, to the source readers. Keep a reusable copy of
+Pass the original create body, including `input`, `tools`, `tool_choice`,
+`max_tool_calls` and `parallel_tool_calls`, to the source readers. Keep a reusable copy of
 the submitted arrays across retries.
 Use Python `read_response_terminal(events, request=body, cursor=cursor)`
 or Node `await readResponseTerminal(events, { request: body, cursor })`.
@@ -80,11 +80,31 @@ A completed resource carrying an error or incomplete details is rejected.
 An SSE terminal containing calls must identify itself as a response. On
 validation failure, the saved cursor stays before the unverified output.
 
-Stored history, item references, prompts and discovery can add declarations
-outside the submitted array. In that case the readers still check event
-consistency and explicit direct name and family restrictions, including
-`none`. The application must check the active catalog and program ownership.
-Without the original options the reader cannot enforce this policy.
+### Tool discovery
+
+For a self-contained request the readers begin with the eager tools.
+They apply `additional_tools` and completed `tool_search_output` items in
+input order. Replacing one tool in a namespace leaves its siblings available.
+A complete request without any declarations cannot return a direct call.
+
+For server searches the readers match each result to the earliest pending
+search, check the requested paths against the deferred tools, then activate
+the matching declarations for subsequent calls. The check covers names,
+namespaces, tool kinds, caller permissions, async and deferred flags and MCP
+labels. For client searches keep the returned `call_id` and use it on the
+corresponding `tool_search_output` in the next request. A mismatched pair in
+self-contained input can fail before any stream read or stored lookup.
+
+The cursor stays before pending discovery events until the final response
+passes. Retrieval and resume check the entire output in order. Search calls
+are checked against `max_tool_calls`. The service enforces the combined
+budget when other hosted tools are present.
+
+Stored history, item references, prompts and partial options can hide
+declarations. The readers check visible activations and explicit direct
+selectors, including `none`. Applications must resolve missing history,
+check program ownership and validate the actual schema and permissions.
+Without the original options the reader cannot enforce the request policy.
 
 Dispatch only after a completed terminal and your application's checks for
 the permitted tool, arguments, permissions and prior execution. Match each

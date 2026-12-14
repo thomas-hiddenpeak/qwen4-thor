@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 
 /** An API error delivered as a Responses event. */
 export class ResponseStreamError extends Error {
@@ -380,48 +381,203 @@ function callItem(item, id) {
     data, status, owner };
 }
 
-// Freeze the posted tool policy before consuming events. Discovery, inherited
-// history and references may activate declarations outside the create body.
-function callsFor(request, suffix = false) {
+const searchTypes = ['tool_search_call', 'tool_search_output'];
+const dispatchTypes = [...callTypes, ...searchTypes];
+
+// Snapshot identities and dispatch rights. Schemas and credentials stay with
+// the application and are never copied into the pending event state.
+function toolRows(tools, id, discovered = false) {
+  if (!Array.isArray(tools) || tools.length > 128) {
+    throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
+  }
+  const rows = [];
+  for (const group of tools) {
+    const grouped = group?.type === 'namespace';
+    const namespace = grouped ? group.name : null;
+    const children = grouped ? group.tools : [group];
+    if (grouped && (!nonempty(namespace) || !Array.isArray(children) || !children.length)) {
+      throw new ResponseStreamProtocolError('Invalid discovery namespace', id);
+    }
+    for (const tool of children) {
+      const type = tool?.type;
+      if (!['function', 'custom', 'mcp'].includes(type)) {
+        if (discovered || grouped) throw new ResponseStreamProtocolError('Unexpected discovered tool type', id);
+        continue;
+      }
+      const name = type === 'mcp' ? tool.server_label : tool.name;
+      const callers = tool.allowed_callers ?? ['direct'];
+      if (!nonempty(name) || (grouped && type === 'mcp') || !Array.isArray(callers) ||
+          !callers.length || callers.length > 2 || new Set(callers).size !== callers.length ||
+          callers.some(k => !['direct', 'programmatic'].includes(k)) ||
+          [tool.async, tool.defer_loading].some(value => value != null && typeof value !== 'boolean')) {
+        throw new ResponseStreamProtocolError('Invalid discovery declaration', id);
+      }
+      rows.push({ type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
+        direct: callers.includes('direct'), child: callers.includes('programmatic') });
+    }
+  }
+  return rows;
+}
+
+function searchItem(item, id) {
+  const { type, execution, status } = item;
+  const call = item.call_id ?? null;
+  if (!shortText(item.id, 1024) || !['server', 'client'].includes(execution) ||
+      (execution === 'server' ? call != null : !shortText(call, 256))) {
+    throw new ResponseStreamProtocolError('Invalid tool search identity', id);
+  }
+  let payload;
+  if (type === 'tool_search_output') {
+    payload = toolRows(item.tools, id, true);
+  } else {
+    if (!object(item.arguments)) {
+      throw new ResponseStreamProtocolError('Invalid tool search arguments', id);
+    }
+    payload = structuredClone(item.arguments);
+  }
+  return { type, id: item.id, execution, call, status, payload };
+}
+
+const slot = row => JSON.stringify([row.namespace, row.name]);
+
+// Follow the native eager, additional_tools and completed search order.
+class Catalog {
+  constructor(request, id) {
+    const { input } = request;
+    const tools = Array.isArray(request.tools) ? request.tools : [];
+    this.closed = (request.tools == null || Array.isArray(request.tools)) &&
+      ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
+    if (Array.isArray(input)) {
+      if (input.some(item => (item?.type == null && !item?.role) ||
+          ['item_reference', 'program', 'compaction'].includes(item?.type))) this.closed = false;
+    } else if (input != null && typeof input !== 'string') this.closed = false;
+    const rows = toolRows(tools, id);
+    this.active = rows.filter(r => !r.deferred);
+    this.deferred = rows.filter(r => r.deferred);
+    this.loaded = new Set();
+    this.execution = null;
+    this.program = false;
+    this.directOnly = true;
+    this.options(tools);
+    // A projected options object can omit the entire input history.
+    if (input == null && (!Array.isArray(request.tools) || this.execution || this.deferred.length)) {
+      this.closed = false;
+    }
+    this.blocked = false;
+    this.pending = [];
+    this.searchCount = 0;
+    this.maxCalls = request.max_tool_calls;
+    if (Array.isArray(input)) this.history(input, id);
+  }
+  options(tools) {
+    for (const tool of tools) {
+      if (tool?.type === 'tool_search') this.execution = tool.execution ?? 'server';
+      if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
+      if (!['namespace', 'function', 'custom'].includes(tool?.type)) this.directOnly = false;
+    }
+  }
+  activate(rows) {
+    // SameSlot replaces function/custom by name within the same namespace.
+    const additions = rows.filter(t => t.type !== 'mcp');
+    const keys = new Set(additions.map(slot));
+    this.active = this.active.filter(t => !keys.has(slot(t))).concat(additions);
+    for (const key of keys) this.loaded.add(key);
+  }
+  history(input, id) {
+    const clients = new Set(), seen = new Set(), returned = new Set();
+    let servers = 0;
+    for (const item of input) {
+      if (['item_reference', 'compaction'].includes(item?.type) || (item?.type == null && !item?.role)) {
+        // The opaque item may replace a previously known declaration.
+        this.loaded.clear();
+        this.execution = null;
+      }
+      if (!searchTypes.includes(item?.type) && item?.type !== 'additional_tools') continue;
+      if (item.type !== 'additional_tools') {
+        const server = item.execution === 'server';
+        const call = item.call_id;
+        const status = item.status ?? 'completed';
+        if ((item.execution != null && !['server', 'client'].includes(item.execution)) ||
+            (server ? call != null : !shortText(call, 256) || returned.has(call))) {
+          throw new ResponseStreamProtocolError('Invalid search history identity', id);
+        }
+        if (item.type === 'tool_search_call') {
+          if (!server) {
+            if (seen.has(call)) throw new ResponseStreamProtocolError('Duplicate client search call', id);
+            seen.add(call);
+          }
+          if (status === 'completed') {
+            if (server) servers++;
+            else clients.add(call);
+          }
+          continue;
+        }
+        if (this.closed && (server ? !servers : !clients.has(call))) {
+          throw new ResponseStreamProtocolError('Orphan search result', id);
+        }
+        if (status === 'in_progress') continue;
+        if (server) servers = Math.max(0, servers - 1);
+        else {
+          clients.delete(call);
+          returned.add(call);
+        }
+        if (status !== 'completed') continue;
+      }
+      this.activate(toolRows(item.tools, id));
+      this.options(item.tools);
+    }
+    if (this.closed && (clients.size || servers)) {
+      throw new ResponseStreamProtocolError('Missing search history result', id);
+    }
+  }
+  search(row, id) {
+    const { type, execution, status, payload } = row;
+    if (this.blocked || ((this.closed || this.execution) && this.execution !== execution)) {
+      throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
+    }
+    if (type === 'tool_search_call') {
+      if (status === 'incomplete') return;
+      this.searchCount++;
+      if (status !== 'completed' || this.searchCount > 64 ||
+          (Number.isInteger(this.maxCalls) && this.searchCount > this.maxCalls)) {
+        throw new ResponseStreamProtocolError('Invalid completed search call', id);
+      }
+      if (execution === 'server') {
+        const { paths } = payload;
+        if (Object.keys(payload).length !== 1 || !Array.isArray(paths) || !paths.length || paths.length > 16 ||
+            paths.some(p => !shortText(p, 256))) {
+          throw new ResponseStreamProtocolError('Invalid server search paths', id);
+        }
+        this.pending.push(paths);
+      }
+      return;
+    }
+    if (execution !== 'server' || status !== 'completed' || !this.pending.length) {
+      throw new ResponseStreamProtocolError('Unpaired tool search output', id);
+    }
+    const paths = this.pending.shift();
+    if (this.closed || this.deferred.length || this.execution) {
+      const expected = this.deferred.filter(t => paths.includes(t.namespace ?? t.name) ||
+        (t.namespace && paths.includes(t.namespace + '.' + t.name)));
+      if (!isDeepStrictEqual(payload, expected)) {
+        throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
+      }
+      this.activate(expected);
+    }
+  }
+}
+
+function callsFor(request, suffix = false, id) {
   const { tools, tool_choice: choice, input } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  if (tools == null && choice == null && !single && !prewarm) return null;
-  let closed = Array.isArray(tools) &&
-    ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
-  if (Array.isArray(input)) {
-    if (input.some(item => (item?.type == null && !item?.role) ||
-      ['item_reference', 'additional_tools', 'tool_search_output', 'tool_search_call', 'program', 'compaction']
-        .includes(item?.type))) closed = false;
-  } else if (input != null && typeof input !== 'string') closed = false;
-  const entries = [];
-  let program = false;
-  let directOnly = true;
-  for (const group of Array.isArray(tools) ? tools : []) {
-    program ||= group?.type === 'programmatic_tool_calling' && group.enabled !== false;
-    if (group?.type === 'tool_search' || group?.defer_loading) closed = false;
-    const namespace = group?.type === 'namespace' ? group.name : null;
-    const children = group?.type === 'namespace' ? group.tools : [group];
-    if (!Array.isArray(children)) {
-      closed = false;
-      continue;
-    }
-    for (const tool of children) {
-      if (tool?.defer_loading) closed = false;
-      if (!['function', 'custom'].includes(tool?.type) || !nonempty(tool.name)) {
-        directOnly = false;
-        continue;
-      }
-      const callers = tool.allowed_callers ?? ['direct'];
-      entries.push({ type: tool.type, name: tool.name, namespace, async: tool.async === true,
-        direct: Array.isArray(callers) && callers.includes('direct'),
-        child: Array.isArray(callers) && callers.includes('programmatic') });
-    }
-  }
+  const plain = tools == null && choice == null && !single && !prewarm;
+  if (plain && input == null) return null;
+  const catalog = new Catalog(request, id);
   let selectors = null;
   const named = ['function', 'custom'].includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
-  let required = named || (choice === 'required' && closed && directOnly);
+  let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
   if (choice === 'none') selectors = [];
   else if (named) selectors = [choice];
   else if (choice?.type === 'allowed_tools') {
@@ -429,9 +585,12 @@ function callsFor(request, suffix = false) {
     required = choice.mode === 'required' && selectors.every(t => ['function', 'custom'].includes(t?.type));
   }
   selectors = selectors?.map(item => [item?.type, item?.name]);
-  if (selectors) program &&= selectors.some(([type]) => type === 'programmatic_tool_calling');
+  if (selectors) {
+    catalog.program &&= selectors.some(([type]) => type === 'programmatic_tool_calling');
+    catalog.blocked = !selectors.some(([type]) => type === 'tool_search');
+  }
   function resolve([type, target]) {
-    const members = entries.filter(t => t.type === type);
+    const members = catalog.active.filter(t => t.type === type);
     // Use the server's global, qualified and unique bare name order.
     for (const match of [t => t.namespace == null && t.name === target,
       t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
@@ -440,20 +599,22 @@ function callsFor(request, suffix = false) {
     }
     return null;
   }
-  const selected = closed && selectors ? new Set(selectors.map(resolve)) : null;
   function permits([kind, , , name, namespace, asynchronous, owner, parent], parents) {
     const family = kind === 'function_call' ? 'function' : 'custom';
-    if (closed) {
-      const found = entries.filter(t => t.type === family && t.name === name && t.namespace === namespace);
+    if (catalog.closed || catalog.loaded.has(slot({ name, namespace }))) {
+      const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
-      if (owner === 'program') return program && found[0].child && parents.has(parent);
-      return found[0].direct && (!selected || selected.has(found[0]));
+      if (owner === 'program') {
+        return found[0].child && (!catalog.closed || (catalog.program && parents.has(parent)));
+      }
+      if (!found[0].direct) return false;
+      if (catalog.closed) return !selectors || selectors.some(choice => resolve(choice) === found[0]);
     }
     return owner === 'program' || selectors == null || selectors.some(
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
   }
-  return new Calls(permits, suffix, { single: single || named, required, prewarm });
+  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain });
 }
 
 function refused(output) {
@@ -468,7 +629,9 @@ function refused(output) {
 
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(permits, suffix, { single, required, prewarm }) {
+  constructor(catalog, permits, suffix, { single, required, prewarm, plain }) {
+    this.catalog = catalog;
+    this.plain = plain;
     this.permits = permits;
     this.suffix = suffix;
     this.single = single;
@@ -480,7 +643,7 @@ class Calls {
   accept(kind, event, id) {
     const argument = argEvents.get(kind);
     if (!argument && (!['response.output_item.added', 'response.output_item.done'].includes(kind) ||
-        !callTypes.includes(event.item?.type))) return false;
+        !dispatchTypes.includes(event.item?.type))) return false;
     const index = event.output_index;
     if (!validSequence(index) || index >= 512) {
       throw new ResponseStreamProtocolError('Invalid tool output index', id);
@@ -490,7 +653,17 @@ class Calls {
     this.rows.set(index, row);
     if (row.done) throw new ResponseStreamProtocolError('Event after tool completion', id);
     let data;
-    if (argument) {
+    if (!argument && searchTypes.includes(event.item?.type)) {
+      const key = kind.endsWith('.added') ? 'start' : 'done';
+      if (previous && (!row.search || key === 'start')) {
+        throw new ResponseStreamProtocolError('Conflicting discovery event', id);
+      }
+      row.search = true;
+      row[key] = searchItem(event.item, id);
+      data = JSON.stringify(row[key]);
+    } else if (row.search) {
+      throw new ResponseStreamProtocolError('Tool replaces search event', id);
+    } else if (argument) {
       const [tool, action] = argument;
       const identity = [tool, event.item_id];
       if (row.end != null || (row.argument && !sameFields(row.argument, identity)) || !nonempty(event.item_id)) {
@@ -528,7 +701,30 @@ class Calls {
     for (const [index, item] of resource.output.entries()) {
       if (item?.type === 'program') parents.add(item.call_id);
       if (item?.type === 'program_output') parents.delete(item.call_id);
+      const row = this.rows.get(index);
+      if (searchTypes.includes(item?.type)) {
+        const search = searchItem(item, id);
+        if (ids.has(search.id) || (search.call != null && callIds.has(search.call))) {
+          throw new ResponseStreamProtocolError('Duplicate search identity', id);
+        }
+        ids.add(search.id);
+        if (search.call != null) callIds.add(search.call);
+        if (row) {
+          const start = item.type === 'tool_search_call' ? { ...search, status: 'in_progress', payload: {} } : search;
+          if (!row.search || (row.start && !isDeepStrictEqual(row.start, start)) ||
+              (row.done && !isDeepStrictEqual(row.done, search)) ||
+              (!row.start && !this.suffix) || (!row.done && !stored)) {
+            throw new ResponseStreamProtocolError('Search events differ from terminal', id);
+          }
+          matched++;
+        } else if (!stored && !this.suffix) {
+          throw new ResponseStreamProtocolError('Missing search event', id);
+        }
+        this.catalog.search(search, id);
+        continue;
+      }
       if (!callTypes.includes(item?.type)) continue;
+      if (row?.search) throw new ResponseStreamProtocolError('Search replaced by tool call', id);
       const { identity, data, status, owner } = callItem(item, id);
       if (!this.permits(identity, parents)) {
         throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
@@ -542,7 +738,6 @@ class Calls {
       }
       ids.add(item.id);
       callIds.add(item.call_id);
-      const row = this.rows.get(index);
       if (!row && (stored || this.suffix)) continue;
       if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
           (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
@@ -560,6 +755,7 @@ class Calls {
         throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
       }
     }
+    if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);
@@ -572,8 +768,9 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
   // Preserve projected stream notifications with no object tag or dispatchable tools.
-  if (resource.object !== 'response' && (stored || calls || Object.hasOwn(resource, 'object') ||
-      (Array.isArray(resource.output) && resource.output.some(t => callTypes.includes(t?.type))))) {
+  const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type));
+  if (calls?.plain && !calls.rows.size && !dispatch) calls = null;
+  if (resource.object !== 'response' && (stored || calls || Object.hasOwn(resource, 'object') || dispatch)) {
     throw new ResponseStreamProtocolError('Invalid terminal response object', id);
   }
   if (!storedTerminals.has(resource.status)) {
@@ -591,7 +788,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
   return verifyTerminal(resource, responseId, { policy: reviewPolicy(request, responseId),
-    speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request), stored: true });
+    speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
 }
 
 function validSequence(value) {
@@ -661,7 +858,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const suffix = cursor?.sequence_number != null;
   const messages = request?.stream === true ? new Messages(suffix) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix);
+  const calls = callsFor(request, suffix, responseId);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
