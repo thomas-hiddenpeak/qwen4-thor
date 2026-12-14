@@ -1239,12 +1239,23 @@ function answerKeys(text, id) {
   return Object.keys(root);
 }
 
+// Finished hosted work continues to an answer. Only client handoffs can wait.
+function awaitsClient(item) {
+  const kind = item?.type, status = item?.status;
+  if (kind === 'mcp_approval_request') return status == null;
+  if (callTypes.includes(kind)) return status == null || status === 'completed';
+  if (status !== 'completed') return false;
+  return actionTypes.includes(kind) ||
+    (kind === 'tool_search_call' && item.execution === 'client') ||
+    (kind === 'shell_call' && item.environment?.type === 'local');
+}
+
 function verifyAnswer(resource, id, format, calls) {
   if (!format || resource.status !== 'completed') return;
   const { output, output_text: projected } = resource;
   if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
   const messages = output.filter(item => item?.type === 'message');
-  const nonAnswer = !messages.length && (calls?.prewarm || output.some(item => dispatchTypes.includes(item?.type)));
+  const nonAnswer = !messages.length && (calls?.prewarm || output.some(awaitsClient));
   if (nonAnswer || refused(output)) {
     if (projected != null && projected !== '') {
       throw new ResponseStreamProtocolError('Unexpected text on a non-answer turn', id);

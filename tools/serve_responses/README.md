@@ -41,8 +41,11 @@ stream and same-ID lookup. With `json_object` or `json_schema`, a completed
 answer must be one JSON object. The reader checks decoded duplicate keys
 at every depth, Unicode, the native JSON limits and required or disallowed
 root keys, including local references. It returns the original SDK resource
-without rewriting numbers. A refusal, a tool-only turn or a cache prewarm
-can complete without an answer. A rejected terminal leaves the cursor
+without rewriting numbers. A refusal, cache prewarm or outstanding client
+action can complete without an answer. This includes client tool discovery,
+local commands, patches, function or custom calls and MCP approval requests.
+A completed hosted search, program result or MCP execution alone cannot
+replace the requested answer. A rejected terminal leaves the cursor
 eligible for replay. The native service validates schema values. Applications
 still check business rules, citations and tool permissions. Without the
 original format, the reader cannot enforce these request constraints.

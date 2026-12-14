@@ -989,6 +989,28 @@ function hostedFixture() {
   return { file, web, request, response, read };
 }
 
+test('structured turns distinguish hosted work from client waits', () => {
+  const { file, web, request, response, read } = hostedFixture();
+  request.max_tool_calls = 3;
+  request.text = { format: { type: 'json_object' } };
+  const search = { type: 'tool_search_call', id: 's', execution: 'client', call_id: 'client',
+    arguments: {}, status: 'completed' };
+  const shell = { type: 'shell_call', id: 'sh', call_id: 'c', status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'local' } };
+  const approval = { type: 'mcp_approval_request', id: 'a', server_label: 'docs',
+    name: 'read', arguments: '{}' };
+  for (const wait of [search, shell, approval]) assert.equal(read(file, wait), response);
+  const hosted = { ...shell, environment: { type: 'container_reference', container_id: 'box' } };
+  const receipt = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed' };
+  const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
+  const end = { type: 'program_output', id: 'po', call_id: 'p1', status: 'completed', result: '{}' };
+  for (const items of [[file], [web], [hosted, receipt], [program, end], [{ ...search, status: 'incomplete' }]]) {
+    assert.throws(() => read(...items), /Missing or ambiguous/);
+  }
+  response.status = 'incomplete';
+  assert.equal(read(file), response);
+});
+
 test('native limit is shared across hosted tools and discovery, excluding direct calls', () => {
   const { file, web, response, read } = hostedFixture();
   const search = { type: 'tool_search_call', id: 's', execution: 'client', call_id: 'client',
