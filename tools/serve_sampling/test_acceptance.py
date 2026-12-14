@@ -1,7 +1,6 @@
 """Frozen business driver assertions, no model/listeners/GPU activity."""
 import copy
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +8,7 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_sampling.acceptance import LIMITS, requests, require_probs, require_choices
 from tools.serve_protocol.check_contract import load_validators
 
@@ -42,7 +42,7 @@ class Acceptance(unittest.TestCase):
             require_choices(SimpleNamespace(choices=[row, row]))
 
     def test_requests_reach_production_plan(self):
-        probe = Path(os.environ['Q4T_SAMPLING_PROBE'])
+        probe = driver_probe(self, __file__)
         bodies = list(requests(22).values())
         bad = dict(bodies[0], temperature=3)
         run = subprocess.run([str(probe)], input=''.join(json.dumps(dict(raw=json.dumps(b)))+'\n'

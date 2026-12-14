@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Chat 输入、采样、工具等 8 个验收驱动可共用一次 CPU 探针构建。Thor 在没有预配路径和 ensurepip 时，55 项选中检查只编译一次、准备一次 Schema 环境，另有 20 项 SDK 读取检查通过。仅影响开发验证。[共享请求探针](evidence/serve-shared-contract-probe-20261214/README.md)
+
 旧函数业务套件可在干净检出中临时构建生产请求探针。独立构建与 Thor 已验候选的 59 条判定逐字节一致。[构建对照](evidence/serve-legacy-parallel-20261214/README.md#合并检查)
 
 旧式函数声明显式开启并行现已通过源码 L2。JSON 和 SSE 均按 ID 关联两个同名调用，读取两份项目文档并正确回填。指定函数仍只允许一次。省略或关闭并行时保留旧回包。rev782 继续使用现代声明或迁移助手，原样接收旧声明随下次综合发行。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)

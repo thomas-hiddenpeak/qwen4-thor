@@ -1,11 +1,10 @@
 """Failure-sensitive checks before the bounded real schema/cache acceptance."""
 import json
-import os
-from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 import unittest
 
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_schema_v2.acceptance import (
     check_features, check_final, requests, restore_record)
 
@@ -16,7 +15,7 @@ class Driver(unittest.TestCase):
         self.assertEqual(len(rows), 6)  # Plus two actual-result follow-up turns.
         data = "".join(json.dumps(dict(raw=json.dumps(body), session_cache=True,
             prefix_cache=True)) + "\n" for body in rows.values())
-        result = subprocess.run([os.environ['Q4T_SCHEMA_PROBE']], input=data,
+        result = subprocess.run([driver_probe(self, __file__)], input=data,
             capture_output=True, text=True, check=True, timeout=15)
         answers = [json.loads(line) for line in result.stdout.splitlines()]
         self.assertEqual(len(answers), len(rows))

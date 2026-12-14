@@ -1,0 +1,52 @@
+Ran 24 tests in 0.748s
+OK
+Successfully installed attrs-23.2.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.6.3 typing-extensions-4.16.0
+test_budget_and_business_shapes (test_acceptance.Acceptance.test_budget_and_business_shapes) ... ok
+test_frozen_requests_reach_native_plan (test_acceptance.Acceptance.test_frozen_requests_reach_native_plan) ... ok
+test_real_answer_required (test_acceptance.Acceptance.test_real_answer_required) ... ok
+Ran 3 tests in 3.782s
+OK
+test_best_of_oracle_uses_each_prompt_group_and_actual_mean (test_acceptance.Driver.test_best_of_oracle_uses_each_prompt_group_and_actual_mean) ... ok
+test_cancel_is_an_independent_outcome_and_must_not_double_count (test_acceptance.Driver.test_cancel_is_an_independent_outcome_and_must_not_double_count) ... ok
+test_frozen_inputs_pass_production_semantics_before_gpu (test_acceptance.Driver.test_frozen_inputs_pass_production_semantics_before_gpu) ... ok
+Ran 3 tests in 0.003s
+OK
+test_budget_and_actual_custom_formats (test_acceptance.Driver.test_budget_and_actual_custom_formats) ... ok
+test_fragment_checks_reject_identity_and_terminal_corruption (test_acceptance.Driver.test_fragment_checks_reject_identity_and_terminal_corruption) ... ok
+test_frozen_requests_pass_production_preparation (test_acceptance.Driver.test_frozen_requests_pass_production_preparation) ... ok
+test_new_framing_budget_preserves_failed_attempts (test_acceptance.Driver.test_new_framing_budget_preserves_failed_attempts) ... ok
+test_repair_reuses_unchanged_cases_with_exact_cumulative_bound (test_acceptance.Driver.test_repair_reuses_unchanged_cases_with_exact_cumulative_bound) ... ok
+Ran 5 tests in 0.008s
+OK
+test_frozen_requests_and_budget (test_acceptance.Driver.test_frozen_requests_and_budget) ... ok
+test_incremental_assertions_reject_wrong_shape_and_identity (test_acceptance.Driver.test_incremental_assertions_reject_wrong_shape_and_identity) ... ok
+test_requests_reach_production_parser (test_acceptance.Driver.test_requests_reach_production_parser) ... ok
+Ran 3 tests in 0.005s
+OK
+test_accounting_assertion_rejects_corruption (test_acceptance.Driver.test_accounting_assertion_rejects_corruption) ... ok
+test_frozen_requests_reach_native_contract (test_acceptance.Driver.test_frozen_requests_reach_native_contract) ... ok
+test_requests_match_budget_and_official_prediction_conditions (test_acceptance.Driver.test_requests_match_budget_and_official_prediction_conditions) ... ok
+Ran 3 tests in 0.003s
+OK
+test_case_owns_only_its_temporary_build (test_build_probe.DriverProbeTests.test_case_owns_only_its_temporary_build) ... ok
+test_compiler_failure_propagates_and_cleans_up (test_build_probe.DriverProbeTests.test_compiler_failure_propagates_and_cleans_up) ... ok
+test_explicit_probe_is_never_replaced (test_build_probe.DriverProbeTests.test_explicit_probe_is_never_replaced) ... ok
+test_tokenizer_preflight_never_uses_the_chat_probe (test_build_probe.DriverProbeTests.test_tokenizer_preflight_never_uses_the_chat_probe) ... ok
+Ran 4 tests in 0.006s
+OK
+test_plan_shapes_and_bounds (test_acceptance.Acceptance.test_plan_shapes_and_bounds) ... ok
+test_probabilities_and_real_choices_are_required (test_acceptance.Acceptance.test_probabilities_and_real_choices_are_required) ... ok
+test_requests_reach_production_plan (test_acceptance.Acceptance.test_requests_reach_production_plan) ... ok
+Ran 3 tests in 3.789s
+OK
+test_cache_log_requires_unique_request_layout_and_no_error (test_acceptance.Driver.test_cache_log_requires_unique_request_layout_and_no_error) ... ok
+test_final_answer_uses_actual_title_and_matching_tool_citation (test_acceptance.Driver.test_final_answer_uses_actual_title_and_matching_tool_citation) ... ok
+test_frozen_requests_use_actual_production_planner (test_acceptance.Driver.test_frozen_requests_use_actual_production_planner) ... ok
+test_generated_values_require_exact_integer_and_real_terminal (test_acceptance.Driver.test_generated_values_require_exact_integer_and_real_terminal) ... ok
+Ran 4 tests in 0.023s
+OK
+test_frozen_requests_and_budget (test_acceptance.Driver.test_frozen_requests_and_budget) ... ok
+test_incremental_assertion_rejects_whole_call_and_identity_replay (test_acceptance.Driver.test_incremental_assertion_rejects_whole_call_and_identity_replay) ... ok
+test_request_shapes_reach_production_parser (test_acceptance.Driver.test_request_shapes_reach_production_parser) ... ok
+Ran 3 tests in 0.006s
+OK

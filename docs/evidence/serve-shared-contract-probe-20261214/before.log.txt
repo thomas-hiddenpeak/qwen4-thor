@@ -1,0 +1,216 @@
+---- chat_input-before.log ----
+test_acceptance (unittest.loader._FailedTest.test_acceptance) ... ERROR
+
+======================================================================
+ERROR: test_acceptance (unittest.loader._FailedTest.test_acceptance)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_acceptance
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 394, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/loader.py", line 337, in _get_module_from_name
+    __import__(name)
+  File "tools/serve_chat_input/test_acceptance.py", line 14, in <module>
+    from tools.serve_protocol.check_contract import load_validators
+  File "tools/serve_protocol/check_contract.py", line 12, in <module>
+    from referencing import Registry, Resource
+ModuleNotFoundError: No module named 'referencing'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+
+---- chat_input-schema-before.log ----
+.E.
+======================================================================
+ERROR: test_frozen_requests_reach_native_plan (tools.serve_chat_input.test_acceptance.Acceptance.test_frozen_requests_reach_native_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_chat_input/test_acceptance.py", line 41, in test_frozen_requests_reach_native_plan
+    probe = Path(os.environ["Q4T_CHAT_INPUT_PROBE"])
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_CHAT_INPUT_PROBE'
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.976s
+
+FAILED (errors=1)
+
+---- completions-before.log ----
+test_best_of_oracle_uses_each_prompt_group_and_actual_mean (test_acceptance.Driver.test_best_of_oracle_uses_each_prompt_group_and_actual_mean) ... ok
+test_cancel_is_an_independent_outcome_and_must_not_double_count (test_acceptance.Driver.test_cancel_is_an_independent_outcome_and_must_not_double_count) ... ok
+test_frozen_inputs_pass_production_semantics_before_gpu (test_acceptance.Driver.test_frozen_inputs_pass_production_semantics_before_gpu) ... ERROR
+
+======================================================================
+ERROR: test_frozen_inputs_pass_production_semantics_before_gpu (test_acceptance.Driver.test_frozen_inputs_pass_production_semantics_before_gpu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_completions/test_acceptance.py", line 29, in test_frozen_inputs_pass_production_semantics_before_gpu
+    run = subprocess.run([os.environ['Q4T_COMPLETION_PROBE']],
+                          ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_COMPLETION_PROBE'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=1)
+
+---- custom_tools-before.log ----
+test_budget_and_actual_custom_formats (test_acceptance.Driver.test_budget_and_actual_custom_formats) ... ok
+test_fragment_checks_reject_identity_and_terminal_corruption (test_acceptance.Driver.test_fragment_checks_reject_identity_and_terminal_corruption) ... ok
+test_frozen_requests_pass_production_preparation (test_acceptance.Driver.test_frozen_requests_pass_production_preparation) ... ERROR
+test_new_framing_budget_preserves_failed_attempts (test_acceptance.Driver.test_new_framing_budget_preserves_failed_attempts) ... ok
+test_repair_reuses_unchanged_cases_with_exact_cumulative_bound (test_acceptance.Driver.test_repair_reuses_unchanged_cases_with_exact_cumulative_bound) ... ok
+
+======================================================================
+ERROR: test_frozen_requests_pass_production_preparation (test_acceptance.Driver.test_frozen_requests_pass_production_preparation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_custom_tools/test_acceptance.py", line 60, in test_frozen_requests_pass_production_preparation
+    run=subprocess.run([os.environ['Q4T_CUSTOM_TOOLS_PROBE']],input='\n'.join(lines)+'\n',
+                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_CUSTOM_TOOLS_PROBE'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+FAILED (errors=1)
+
+---- prediction-before.log ----
+test_accounting_assertion_rejects_corruption (test_acceptance.Driver.test_accounting_assertion_rejects_corruption) ... ok
+test_frozen_requests_reach_native_contract (test_acceptance.Driver.test_frozen_requests_reach_native_contract) ... ERROR
+test_requests_match_budget_and_official_prediction_conditions (test_acceptance.Driver.test_requests_match_budget_and_official_prediction_conditions) ... ok
+
+======================================================================
+ERROR: test_frozen_requests_reach_native_contract (test_acceptance.Driver.test_frozen_requests_reach_native_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_prediction/test_acceptance.py", line 32, in test_frozen_requests_reach_native_contract
+    probe=os.environ['Q4T_PREDICTION_PROBE']
+          ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_PREDICTION_PROBE'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=1)
+
+---- sampling-before.log ----
+test_acceptance (unittest.loader._FailedTest.test_acceptance) ... ERROR
+
+======================================================================
+ERROR: test_acceptance (unittest.loader._FailedTest.test_acceptance)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_acceptance
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 394, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/loader.py", line 337, in _get_module_from_name
+    __import__(name)
+  File "tools/serve_sampling/test_acceptance.py", line 13, in <module>
+    from tools.serve_protocol.check_contract import load_validators
+  File "tools/serve_protocol/check_contract.py", line 12, in <module>
+    from referencing import Registry, Resource
+ModuleNotFoundError: No module named 'referencing'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+
+---- sampling-schema-before.log ----
+..E
+======================================================================
+ERROR: test_requests_reach_production_plan (tools.serve_sampling.test_acceptance.Acceptance.test_requests_reach_production_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_sampling/test_acceptance.py", line 45, in test_requests_reach_production_plan
+    probe = Path(os.environ['Q4T_SAMPLING_PROBE'])
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_SAMPLING_PROBE'
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.917s
+
+FAILED (errors=1)
+
+---- schema_v2-before.log ----
+test_cache_log_requires_unique_request_layout_and_no_error (test_acceptance.Driver.test_cache_log_requires_unique_request_layout_and_no_error) ... ok
+test_final_answer_uses_actual_title_and_matching_tool_citation (test_acceptance.Driver.test_final_answer_uses_actual_title_and_matching_tool_citation) ... ok
+test_frozen_requests_use_actual_production_planner (test_acceptance.Driver.test_frozen_requests_use_actual_production_planner) ... ERROR
+test_generated_values_require_exact_integer_and_real_terminal (test_acceptance.Driver.test_generated_values_require_exact_integer_and_real_terminal) ... ok
+
+======================================================================
+ERROR: test_frozen_requests_use_actual_production_planner (test_acceptance.Driver.test_frozen_requests_use_actual_production_planner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_schema_v2/test_acceptance.py", line 19, in test_frozen_requests_use_actual_production_planner
+    result = subprocess.run([os.environ['Q4T_SCHEMA_PROBE']], input=data,
+                             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_SCHEMA_PROBE'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (errors=1)
+
+---- tool_stream-before.log ----
+test_frozen_requests_and_budget (test_acceptance.Driver.test_frozen_requests_and_budget) ... ok
+test_incremental_assertion_rejects_whole_call_and_identity_replay (test_acceptance.Driver.test_incremental_assertion_rejects_whole_call_and_identity_replay) ... ok
+test_request_shapes_reach_production_parser (test_acceptance.Driver.test_request_shapes_reach_production_parser) ... ERROR
+
+======================================================================
+ERROR: test_request_shapes_reach_production_parser (test_acceptance.Driver.test_request_shapes_reach_production_parser)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_tool_stream/test_acceptance.py", line 21, in test_request_shapes_reach_production_parser
+    run=subprocess.run([os.environ['Q4T_TOOL_STREAM_PROBE']],input='\n'.join(lines)+'\n',
+                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_TOOL_STREAM_PROBE'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=1)
+
+---- isolated environment ----
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.12-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: build/schema-contract-27e8zqnl/bin/python3
+
+Traceback (most recent call last):
+  File "build/serve-shared-contract-probe-20261214/jobs.py", line 11, in <module>
+    gate.run_jobs(jobs)
+  File "tools/ci/check_change.py", line 341, in run_jobs
+    and not schema_versions_match()):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/contextlib.py", line 526, in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "tools/ci/selected_unit.py", line 89, in schema_python
+    subprocess.run([sys.executable, '-m', 'venv', tmp], check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-m', 'venv', 'build/schema-contract-27e8zqnl']' returned non-zero exit status 1.

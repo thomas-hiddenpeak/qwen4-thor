@@ -1,9 +1,9 @@
-import os
 import json
 import subprocess
 import unittest
 from types import SimpleNamespace
 
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_prediction.acceptance import LIMITS, prediction_usage, requests
 
 
@@ -29,7 +29,7 @@ class Driver(unittest.TestCase):
         with self.assertRaises(RuntimeError):prediction_usage(value)
 
     def test_frozen_requests_reach_native_contract(self):
-        probe=os.environ['Q4T_PREDICTION_PROBE']
+        probe=driver_probe(self, __file__)
         lines=[json.dumps(dict(raw=json.dumps(req))) for req in requests(22).values()]
         run=subprocess.run([probe],input='\n'.join(lines)+'\n',text=True,
             capture_output=True,timeout=10,check=True)

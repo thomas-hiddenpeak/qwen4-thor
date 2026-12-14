@@ -1,7 +1,7 @@
 """Run one selected suite and reject an empty or entirely skipped selection."""
 import ast
 from contextlib import contextmanager
-from importlib import metadata
+from importlib import metadata, util
 import json
 import os
 from pathlib import Path
@@ -43,10 +43,14 @@ RESPONSE_READER_TESTS = {'tools/serve_responses/test_compact_client.py',
                          'tools/serve_responses/test_program_client.py'}
 READER_SDK = '2.8.1'
 SCHEMA_REQUIREMENTS = Path('tools/serve_protocol/requirements-schema.txt')
+SCHEMA_DRIVERS = {'tools/serve_chat_input/test_acceptance.py',
+                  'tools/serve_sampling/test_acceptance.py'}
 
 
 def schema_suite(path):
-    if path.parent != SCHEMA_REQUIREMENTS.parent or path.suffix != '.py':
+    if path.suffix != '.py':
+        return False
+    if path.parent != SCHEMA_REQUIREMENTS.parent and path.as_posix() not in SCHEMA_DRIVERS:
         return False
     for node in ast.walk(ast.parse(path.read_bytes())):
         if isinstance(node, ast.ImportFrom):
@@ -74,6 +78,20 @@ def schema_versions_match():
     return True
 
 
+def install_test_env(directory, *requirements):
+    """Install wheels into a private interpreter, including on minimal Thor images."""
+    python = Path(directory) / 'bin/python'
+    if util.find_spec('ensurepip') is None:
+        subprocess.run([sys.executable, '-IB', '-m', 'venv', '--without-pip', directory], check=True)
+        installer = [sys.executable, '-IB', '-m', 'pip', '--python', python]
+    else:
+        subprocess.run([sys.executable, '-IB', '-m', 'venv', directory], check=True)
+        installer = [python, '-IB', '-m', 'pip']
+    subprocess.run([*installer, 'install', '--disable-pip-version-check',
+                    '--only-binary=:all:', *requirements], check=True)
+    return python
+
+
 @contextmanager
 def schema_python():
     if configured := os.environ.get('Q4T_SCHEMA_PYTHON'):
@@ -82,12 +100,7 @@ def schema_python():
     build = Path.cwd() / 'build'
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build, prefix='schema-contract-') as tmp:
-        subprocess.run([sys.executable, '-m', 'venv', tmp], check=True)
-        python = Path(tmp) / 'bin/python'
-        subprocess.run([python, '-m', 'pip', 'install', '--disable-pip-version-check',
-                        '--only-binary=:all:', '--retries', '1', '--timeout', '20',
-                        '-r', SCHEMA_REQUIREMENTS], check=True)
-        yield python
+        yield install_test_env(tmp, '--retries', '1', '--timeout', '20', '-r', SCHEMA_REQUIREMENTS)
 
 
 @contextmanager
@@ -98,12 +111,7 @@ def python_reader_sdk():
     build = Path.cwd() / 'build'
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build, prefix='reader-sdk-') as tmp:
-        subprocess.run([sys.executable, '-m', 'venv', tmp], check=True)
-        python = Path(tmp) / 'bin/python'
-        subprocess.run([python, '-m', 'pip', 'install', '--disable-pip-version-check',
-                        '--only-binary=:all:', 'openai==' + READER_SDK, 'pydantic==2.14.3'],
-                       check=True)
-        yield python
+        yield install_test_env(tmp, 'openai==' + READER_SDK, 'pydantic==2.14.3')
 
 
 if __name__ == '__main__':

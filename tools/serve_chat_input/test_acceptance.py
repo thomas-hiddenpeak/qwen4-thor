@@ -1,7 +1,6 @@
 """Driver negative controls; no listeners, model, GPU or SDK HTTP calls."""
 import copy
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,6 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_chat_input.acceptance import LIMITS, requests, require_answer
 from tools.serve_protocol.check_contract import load_validators
 
@@ -38,7 +38,7 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(bodies["no_user"]["messages"][0]["role"], "developer")
 
     def test_frozen_requests_reach_native_plan(self):
-        probe = Path(os.environ["Q4T_CHAT_INPUT_PROBE"])
+        probe = driver_probe(self, __file__)
         bodies = list(requests().values())
         malformed = copy.deepcopy(bodies[0])
         malformed["messages"][1]["content"] = None

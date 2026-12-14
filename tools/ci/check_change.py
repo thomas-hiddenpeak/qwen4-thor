@@ -12,7 +12,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.ci.selected_unit import CHAT_JS_TEST, pinned_node_sdk
+from tools.ci.selected_unit import (
+    CHAT_JS_TEST, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
+from tools.serve_protocol.build_probe import PROBE_VARIABLES, temporary_probe
 from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
 
@@ -137,6 +139,8 @@ def affects_inventory(paths, root):
 
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if {'tools/serve_protocol/build_probe.py', 'tools/serve_protocol/contract_probe.cpp'}.intersection(paths):
+        jobs.update(unit_for(path) for path in PROBE_VARIABLES)
     if affects_inventory(set(paths), root):
         jobs.add(INVENTORY_CONTRACT)
     if (ITEM_FIXTURES | ITEM_SOURCES).intersection(paths):
@@ -316,17 +320,30 @@ def verify_receipt(root, name):
 
 
 def run_jobs(jobs):
-    # Reuse one pinned SDK across the selected Chat suites. Keep it out of
-    # unrelated checks, and avoid installing it on documentation-only diffs.
+    # Share setup only within this change. Each child gets just its own
+    # bindings, and explicitly configured binaries keep their identity.
     sdk_jobs = {unit_for(path) for path in (CHAT_JS_TEST, BRIDGE_TEST, CLIENT_RECEIPTS_TEST)}
+    probe_jobs = {unit_for(path): key for path, key in PROBE_VARIABLES.items()}
     with ExitStack() as resources:
-        sdk_env = None
+        sdk = probe = schema = None
         for command in jobs:
-            if command in sdk_jobs and sdk_env is None:
-                sdk = resources.enter_context(pinned_node_sdk(ROOT / '.q4t-work/serve-protocol-20261103/sdk'))
-                sdk_env = dict(os.environ, Q4T_NODE_SDK_DIR=str(sdk))
+            bindings = {}
+            if command in sdk_jobs:
+                if sdk is None:
+                    sdk = resources.enter_context(pinned_node_sdk(ROOT / '.q4t-work/serve-protocol-20261103/sdk'))
+                bindings['Q4T_NODE_SDK_DIR'] = str(sdk)
+            key = probe_jobs.get(command)
+            if key and key not in os.environ:
+                if probe is None:
+                    probe = resources.enter_context(temporary_probe())
+                bindings[key] = str(probe)
+            if (command == unit_for(command[-1]) and schema_suite(Path(command[-1]))
+                    and not schema_versions_match()):
+                if schema is None:
+                    schema = resources.enter_context(schema_python())
+                bindings['Q4T_SCHEMA_PYTHON'] = str(schema)
             subprocess.run(command, cwd=ROOT, check=True,
-                           env=sdk_env if command in sdk_jobs else None)
+                           env={**os.environ, **bindings} if bindings else None)
 
 
 def main():

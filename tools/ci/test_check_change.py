@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import patch
 from tools.ci import check_change as gate
 from tools.ci import check_phase
 from tools.ci import selected_unit
+from tools.serve_protocol import build_probe
 
 
 class ImpactTests(unittest.TestCase):
@@ -152,6 +154,66 @@ class ImpactTests(unittest.TestCase):
                 else:
                     self.assertEqual(call.kwargs['env']['Q4T_NODE_SDK_DIR'], str(self.root))
 
+    def test_request_probe_selection_retains_scope_and_proof(self):
+        suites = gate.PROBE_VARIABLES
+        self.assertEqual(len(suites), len(set(suites.values())))
+        self.assertEqual(len(suites), 8)
+        for path in suites:
+            self.assertTrue((gate.ROOT / path).is_file())
+        self.assertNotIn('tools/serve_schema_v2/test_media.py', suites)
+        for source in ('tools/serve_protocol/build_probe.py', 'tools/serve_protocol/contract_probe.cpp'):
+            jobs, _, needs = gate.select([source], self.root)
+            self.assertEqual(set(jobs), set(map(gate.unit_for, suites)))
+            self.assertEqual(needs, {source: gate.level_for(source)})
+        suite = 'tools/serve_custom_tools/test_acceptance.py'
+        self.write(suite, '')
+        jobs, _, _ = gate.select(['tools/serve_custom_tools/acceptance.py'], self.root)
+        self.assertEqual(jobs, [gate.unit_for(suite)])
+
+    def test_request_drivers_share_one_build_and_scoped_schema_environment(self):
+        paths = list(gate.PROBE_VARIABLES)
+        schema = selected_unit.SCHEMA_DRIVERS
+        self.assertEqual({p for p in paths if selected_unit.schema_suite(Path(p))}, schema)
+        with patch.dict(os.environ, {}, clear=True), \
+                patch.object(gate, 'temporary_probe') as probe, \
+                patch.object(gate, 'schema_python') as python, \
+                patch.object(gate, 'schema_versions_match', return_value=False), \
+                patch.object(gate.subprocess, 'run') as run:
+            probe.return_value.__enter__.return_value = self.root / 'cpu'
+            python.return_value.__enter__.return_value = self.root / 'python'
+            gate.run_jobs([gate.POLICY_TEST, gate.unit_for('tools/serve_schema_v2/test_media.py')])
+            self.assertTrue(all(call.kwargs['env'] is None for call in run.call_args_list))
+            probe.assert_not_called()
+            python.assert_not_called()
+            run.reset_mock()
+            gate.run_jobs(list(map(gate.unit_for, paths)))
+            probe.assert_called_once()
+            python.assert_called_once()
+            probe.return_value.__exit__.assert_called_once()
+            python.return_value.__exit__.assert_called_once()
+            for path, call in zip(paths, run.call_args_list, strict=True):
+                expected = {gate.PROBE_VARIABLES[path]: str(self.root / 'cpu')}
+                if path in schema:
+                    expected['Q4T_SCHEMA_PYTHON'] = str(self.root / 'python')
+                self.assertEqual(call.kwargs['env'], expected)
+            self.assertEqual(dict(os.environ), {})
+
+    def test_explicit_probe_never_falls_back_and_failed_jobs_cleanup(self):
+        path = 'tools/serve_custom_tools/test_acceptance.py'
+        key = gate.PROBE_VARIABLES[path]
+        with patch.dict(os.environ, {key: '/missing'}, clear=True), \
+                patch.object(gate, 'temporary_probe') as probe, \
+                patch.object(gate.subprocess, 'run') as run:
+            self.assertEqual(build_probe.driver_probe(self, path), '/missing')
+            gate.run_jobs([gate.unit_for(path)])
+            probe.assert_not_called()
+            self.assertIsNone(run.call_args.kwargs['env'])
+            del os.environ[key]
+            run.side_effect = subprocess.CalledProcessError(1, 'driver')
+            with self.assertRaises(subprocess.CalledProcessError):
+                gate.run_jobs([gate.unit_for(path)])
+            probe.return_value.__exit__.assert_called_once()
+
     def test_rename_preserves_old_risk_and_new_link_must_exist(self):
         def git(*args):
             return subprocess.check_output(['git', *args], cwd=self.root).decode().strip()
@@ -276,6 +338,25 @@ class ImpactTests(unittest.TestCase):
         with patch.object(selected_unit.metadata, 'version',
                           side_effect=selected_unit.metadata.PackageNotFoundError):
             self.assertFalse(selected_unit.schema_versions_match())
+
+    def test_wheel_installation_targets_only_the_private_interpreter(self):
+        executable = self.root / 'bin/python'
+        for bundled in (True, False):
+            with self.subTest(bundled=bundled), \
+                    patch.object(selected_unit.util, 'find_spec', return_value=object() if bundled else None), \
+                    patch.object(selected_unit.subprocess, 'run') as run:
+                self.assertEqual(selected_unit.install_test_env(self.root, '-r', 'versions.txt'), executable)
+                create, install = run.call_args_list
+                self.assertTrue(create.kwargs['check'] and install.kwargs['check'])
+                self.assertEqual(create.args[0][-1], self.root)
+                self.assertEqual('--without-pip' in create.args[0], not bundled)
+                command = install.args[0]
+                self.assertIn('--only-binary=:all:', command)
+                self.assertEqual(command[-2:], ['-r', 'versions.txt'])
+                if bundled:
+                    self.assertEqual(command[0], executable)
+                else:
+                    self.assertEqual(command[command.index('--python')+1], executable)
 
     def test_selected_python_suite_requires_an_executed_test(self):
         test = 'test_selection.py'

@@ -1,11 +1,26 @@
 """Build a CPU-only production semantics probe; no test/model side effects."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+# All these drivers send the same JSONL envelope to contract_probe.cpp.
+# Media preflight has a separate tokenizer and command line.
+PROBE_VARIABLES = {
+    "tools/serve_chat_input/test_acceptance.py": "Q4T_CHAT_INPUT_PROBE",
+    "tools/serve_completions/test_acceptance.py": "Q4T_COMPLETION_PROBE",
+    "tools/serve_custom_tools/test_acceptance.py": "Q4T_CUSTOM_TOOLS_PROBE",
+    "tools/serve_legacy_tools/test_acceptance.py": "Q4T_LEGACY_TOOLS_PROBE",
+    "tools/serve_prediction/test_acceptance.py": "Q4T_PREDICTION_PROBE",
+    "tools/serve_sampling/test_acceptance.py": "Q4T_SAMPLING_PROBE",
+    "tools/serve_schema_v2/test_acceptance.py": "Q4T_SCHEMA_PROBE",
+    "tools/serve_tool_stream/test_acceptance.py": "Q4T_TOOL_STREAM_PROBE",
+}
 SERVER_SOURCES = (
     "chat_audio_inputs", "chat_audio_output", "chat_contract",
     "chat_plan", "chat_prompt", "chat_response_parser",
@@ -51,6 +66,22 @@ def build_probe(output, generated=None):
         binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
         scope="CPU-only shared production semantics; no tokenizer, model or CUDA"), indent=2)+"\n")
     return binary
+
+
+@contextmanager
+def temporary_probe():
+    build = ROOT / "build"
+    build.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=build, prefix="request-probe-") as work:
+        yield build_probe(work)
+
+
+def driver_probe(case, source):
+    """Use an explicit test binary, or own one until unittest cleanup."""
+    key = PROBE_VARIABLES[Path(source).resolve().relative_to(ROOT).as_posix()]
+    if key in os.environ:
+        return os.environ[key]
+    return case.enterContext(temporary_probe())
 
 
 if __name__ == "__main__":
