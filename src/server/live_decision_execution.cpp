@@ -48,7 +48,7 @@ ObjectReply ExecuteLiveDecision(
     return Error(413, "live_input_capacity",
                  "Decision exceeds client body limit");
   HttpBodyLease lease(input_budget);
-  if (!lease.Acquire(body.size()))
+  if (!lease.Acquire(body.size()) || !lease.ReserveJson("/v1/decisions", body))
     return Error(503, "body_capacity_exhausted",
                  "Aggregate body capacity exhausted");
   if (!control->ClaimInvocation())

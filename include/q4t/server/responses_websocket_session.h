@@ -43,22 +43,28 @@ class ResponsesWebSocketSession {
     ResponsesSteerInput value;
   };
   struct Target : std::enable_shared_from_this<Target> {
-    Target(HttpBodyBudget& global, HttpBodyBudget& local)
-        : required_global(global), required_bytes(local) {}
+    struct ToolRequirements {
+      ToolRequirements(HttpBodyBudget& inputs, HttpBodyBudget& local)
+          : global(inputs), bytes(local) {}
+      HttpBodyLease global, bytes;
+      io::Json items;
+    };
     enum class Phase { kStarting, kRunning, kAuto, kTools, kClosed };
     std::mutex mutex;
     std::string id, lane;
     int64_t sequence = 0;
     bool steerable = false;
     Phase phase = Phase::kStarting;
-    HttpBodyLease required_global, required_bytes;
-    io::Json required;
+    std::optional<ToolRequirements> required;
     std::vector<std::shared_ptr<Submission>> owned;
   };
   struct Pending {
     Pending(HttpBodyBudget& inputs, HttpBodyBudget& local)
         : bytes(inputs), local_bytes(local) {}
     HttpBodyLease bytes, local_bytes;
+    // Queue storage is charged by capacity. Only running work retains the
+    // separate parse reservation, including automatic successor creation.
+    std::optional<OptionalMemoryLease> workspace;
     std::string body, lane, previous;
     std::shared_ptr<Target> parent;
     std::vector<std::shared_ptr<Submission>> inherited;

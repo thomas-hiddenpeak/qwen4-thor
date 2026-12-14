@@ -1,0 +1,405 @@
+{
+  "status": "PASS",
+  "worker_sha256": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+    "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+  },
+  "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+  "engine": "43a2454027fd9910ced807ebaa92aaef5f1c65eaa26472cdbafe56bdba506976",
+  "registered_engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "starts": 1,
+  "registered_revision": 782,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 1135177,
+  "protocol": "8663b8750d5d091a42ae301c7f59fe5537e573e2a70b17dbc0d8e008c83b946d",
+  "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+  "business": {
+    "model_pid": 1135177,
+    "ingress_pid": 1136390,
+    "observations": [
+      {
+        "label": "ready",
+        "ready": 200,
+        "current": 819466240,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20655370240,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4294967296,
+        "body": 0,
+        "realtime": 0,
+        "started": 0,
+        "reaped": 0,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "open",
+        "ready": 200,
+        "current": 821035008,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20653801472,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 0,
+        "reaped": 0,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "lookup_created",
+        "ready": 200,
+        "current": 832294912,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20642541568,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 584,
+        "realtime": 243269632,
+        "started": 0,
+        "reaped": 0,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "after_lookup",
+        "ready": 200,
+        "current": 1113886720,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20360949760,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 6685720576,
+        "body": 584,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 0,
+        "active": 1,
+        "refused": 0
+      },
+      {
+        "label": "after_lookup",
+        "ready": 200,
+        "current": 1066061824,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20408774656,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 1,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "limited",
+        "ready": 200,
+        "current": 1066319872,
+        "hard": 25769803776,
+        "limit": 2324348928,
+        "headroom": 1258029056,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 1,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "after_refusal",
+        "ready": 200,
+        "current": 1066274816,
+        "hard": 25769803776,
+        "limit": 2324348928,
+        "headroom": 1258074112,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 1,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "restored",
+        "ready": 200,
+        "current": 1066532864,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20408303616,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 1,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "fork_created",
+        "ready": 200,
+        "current": 1066778624,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20408057856,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 670,
+        "realtime": 243269632,
+        "started": 1,
+        "reaped": 1,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "after_fork",
+        "ready": 200,
+        "current": 1089179648,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20385656832,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 6685720576,
+        "body": 670,
+        "realtime": 243269632,
+        "started": 2,
+        "reaped": 1,
+        "active": 1,
+        "refused": 0
+      },
+      {
+        "label": "after_fork",
+        "ready": 200,
+        "current": 1072406528,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20402429952,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 2,
+        "reaped": 2,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "retry_created",
+        "ready": 200,
+        "current": 1072979968,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20401856512,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4539574876,
+        "body": 70183,
+        "realtime": 243269632,
+        "started": 2,
+        "reaped": 2,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "after_retry",
+        "ready": 200,
+        "current": 1074356224,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20400480256,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4538236928,
+        "body": 0,
+        "realtime": 243269632,
+        "started": 2,
+        "reaped": 2,
+        "active": 0,
+        "refused": 0
+      },
+      {
+        "label": "drained",
+        "ready": 200,
+        "current": 1074262016,
+        "hard": 25769803776,
+        "limit": 21474836480,
+        "headroom": 20400574464,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "optional": 4294967296,
+        "body": 0,
+        "realtime": 0,
+        "started": 2,
+        "reaped": 2,
+        "active": 0,
+        "refused": 0
+      }
+    ],
+    "status": "PASS",
+    "client": "16.0",
+    "requests": [
+      {
+        "label": "lookup",
+        "size": 614,
+        "sha256": "44d32f490ca0de693b63369519e525c4805fe05b5d4e41d566bea8d1b360d37f"
+      },
+      {
+        "label": "refused",
+        "size": 70213,
+        "sha256": "37dedfbcef8d9b7318bb4bf0d6c83f5cd8f10ccc2da46b0a201752b96c4c209a"
+      },
+      {
+        "label": "fork",
+        "size": 700,
+        "sha256": "229dace667477a049c2ea8bb8498b9cd8ecdecde3efc4ccea63e7e864bd3ebfd"
+      },
+      {
+        "label": "retry",
+        "size": 70213,
+        "sha256": "37dedfbcef8d9b7318bb4bf0d6c83f5cd8f10ccc2da46b0a201752b96c4c209a"
+      }
+    ],
+    "tool_reads": 1,
+    "record_sha256": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "revision": 782,
+    "call_id": "call_resp_2d9ac788d4781897e68ca226e774bc8e_0",
+    "tool_response": "resp_2d9ac788d4781897e68ca226e774bc8e",
+    "rejection": {
+      "type": "error",
+      "status": 503,
+      "error": {
+        "type": "server_error",
+        "code": "body_capacity_exhausted",
+        "message": "Aggregate request body capacity exhausted"
+      }
+    },
+    "fork": "resp_20e71849cafc40fb32c385050ee0bc6c",
+    "answer": "782",
+    "retry": "resp_285d04916949079bc6ac8dbe7e168ad7",
+    "arithmetic": "42",
+    "no_kernel_pressure": true
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

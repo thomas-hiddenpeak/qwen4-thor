@@ -47,6 +47,27 @@ struct Evaluation {
 };
 }  // namespace
 
+Q4T_TEST(live_decision_json_admission_preserves_unclaimed_invocation) {
+  Evaluation f;
+  OptionalMemoryBudget memory([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + (1ULL << 20);
+  });
+  HttpBodyBudget budget(4ULL << 20, memory,
+                        HttpBodyBudget::Policy::kApplication);
+  auto message = Object({{"role", String("user")},
+                         {"content", String(std::string(100000, 'x'))}});
+  Set(&f.request, "input", Array({message}));
+  bool called = false;
+  const auto reply = ExecuteLiveDecision(
+      f.request, f.client, f.permit, f.control, budget,
+      [&](const std::string&) { called = true; });
+  Q4T_CHECK(reply.http_status == 503 &&
+            reply.code == "body_capacity_exhausted");
+  Q4T_CHECK(!called && f.control->ClaimInvocation() && !budget.Used() &&
+            !memory.Used());
+  return true;
+}
+
 Q4T_TEST(live_decision_snapshot_preserves_data_and_call_lineage) {
   Evaluation f;
   Json out;

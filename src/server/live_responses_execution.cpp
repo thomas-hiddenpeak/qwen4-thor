@@ -41,7 +41,7 @@ LiveResponsesResult ExecuteLiveResponses(
     return fail(413, "live_input_capacity",
                 "Delegated response exceeds client body limit");
   HttpBodyLease input(input_budget);
-  if (!input.Acquire(body.size()))
+  if (!input.Acquire(body.size()) || !input.ReserveJson("/v1/responses", body))
     return fail(503, "body_capacity_exhausted",
                 "Aggregate request body capacity exhausted");
   return ExecuteOwnedResponses(body, client, permit, control, std::move(sink),

@@ -608,6 +608,27 @@ Q4T_TEST(live_responses_execution_uses_online_admission_and_real_stream_once) {
             calls == 1);
   return true;
 }
+Q4T_TEST(live_responses_execution_json_refusal_precedes_invocation) {
+  Execution f;
+  OptionalMemoryBudget memory([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + (1ULL << 20);
+  });
+  HttpBodyBudget budget(4ULL << 20, memory,
+                        HttpBodyBudget::Policy::kApplication);
+  Set(&f.settings, "instructions", String(std::string(100000, 'x')));
+  bool called = false;
+  auto error = ExecuteLiveResponses(
+      f.settings,
+      Array({Object({{"role", String("user")}, {"content", String("ok")}})}),
+      f.client, f.permit, f.control, budget, Ok,
+      [&](const auto&) { called = true; });
+  Q4T_CHECK(error.reply.http_status == 503 &&
+            error.reply.code == "body_capacity_exhausted");
+  Q4T_CHECK(!called && f.control->ClaimInvocation() && !budget.Used() &&
+            !memory.Used());
+  return true;
+}
+
 Q4T_TEST(live_responses_execution_protects_owner_body_quota_and_known_errors) {
   Execution f;
   size_t calls = 0;
