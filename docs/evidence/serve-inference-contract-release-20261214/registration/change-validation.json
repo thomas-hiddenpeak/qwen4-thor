@@ -1,0 +1,48 @@
+{
+  "level": 2,
+  "scope": "Sealed project queries, WebM, actual package memberships, registered resource setup, phase CI, stopped publication and operator check",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-inference-contract-release-20261214/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-inference-contract-release-20261214/registration/verify.py",
+  "inputs": {
+    "docs/evidence/serve-task-pair-continuity-20261214/preflight.json": "6c313154f270a640fe041213b054de212cda7092da6b59ed3fd25934cd4f1c4a",
+    "docs/evidence/serve-task-pair-continuity-20261214/change-validation.json": "fb34a7bc8f43cd7a7792afaa0671b4996241f13c01f1b8b06cef76e3b80a1381",
+    "docs/evidence/serve-inference-contract-release-20261214/change-validation.json": "3479d9e96f54495001c25f032f5f043d1d8843d4cc376fd9e6669926d6f3a834",
+    "docs/evidence/serve-inference-contract-release-20261214/device.json": "bdc0d492ddfa06b51e01c4d3dc39360fae5a91989e5a753a837d5e965aaaa10a",
+    "docs/evidence/serve-inference-contract-release-20261214/managed_webm.py": "76f345fde50c4735458c5c5dc88b7627d4b97fea672c83fcd65b4666fc8f2cb9",
+    "docs/evidence/serve-observer-mov-release-20261213/issued.json": "0e1d11df7217296f2904529d8c6a977a0771cedfbd52339119c0201da0925b62",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/condition-baseline.json": "b07ddadd580c4d1eef00c41cb3a16163196a079e1fcbf054507cc8e1792db68a",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/conditions.json": "7691157236a334ee0b164a641d959e1636e4b8cb4a09b405030353e468d175f4",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/conditions.py": "260285db85c8ca6fde619f5c59e2bc228d19d698ae759356bbce0225fc4d292c",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/distribution-fallback.json": "443710259467f940fc37e903709e60cd0ef1106d1f02a5c819016ffa2baa7975",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/distribution-plan.json": "0718c026766af2a04a0c6352dcf7355fd850f75b372432875f49fd76695861f2",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/distribution-primary.json": "2c47dfa631e742f3115cd661d5496c4ff6adb48c1ef0a17923cc2750362dc201",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/installed-resource.json": "b5b772ba298754047ea31951f988726ca95a6fe175b77f19c62d55cc03c9d3fd",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/installed-task-transitions.json": "6c313154f270a640fe041213b054de212cda7092da6b59ed3fd25934cd4f1c4a",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/installed_resource_probe.py": "6b88f6cfccb5b308c2dcb27bceb32d96936d1911bb8f5c0b74520a23a6c0365d",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/lease.json": "e749fdb119426c8ee5d4fc47db7f6c67bfb47e05bc4c213c8bf506669421eaa1",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/managed-lease.json": "6e64d7c563f4ce0caee74c181e393f8eff55171680c9cf124096bfc9a8d577f2",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/managed.http.tar.gz": "951c529cebfd213f201ceedf450099bd78b4818e4eadc8e6f68bf0e37efb54be",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/managed.json": "0c69ff9527fa7e94c09c916c9fe129b1835b93c27e78d6c1d1d7e5fc6c88dd0c",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/migrations.json": "072ea4d604ff11877ff53c7a4699930b7136378615a5c25f1c5d8039d02bbfdd",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/operator-readback.json": "f2edb9d6dd5fdaf5245227e6713da1294c71f0614595b6cc503bcf4502c0ee41",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packaged-readers.json": "45a0630f5290979b2f8433d6c0cfac69c609625149ad0b3827f23f5286f74efa",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packaged_readers.py": "d1a6ff55d3356e6b4fb6f8722a18c09b0b390dad78b00583c6b03f8edfd637f4",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/parallel-source-work.json": "997aecc07033d8aa682efa27fb96d1d4546ec08430e952a3c64004a4dbf6908a",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/registration-samples.jsonl.gz": "6180dadc94ac330092d204923b680d3c6fea1c3d8dd2a66ae209056c80351ef0",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/source-reuse.json": "bb5ebb6b10c3bb17838feb8e3847ad1c5aa60df47710166402e53344d83a19b0",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/storage-headroom.json": "2913fe53d9451f258998253fe0569edd15f99ebb4bfc1ab12c1b8893bcb317a4",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/verify.py": "92287ea30173ede3913529b4c0c89f1e52a5560b527016d2b30eeff4527d0f71",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/webm-error-sdks.json": "59eed6cf51d303468e06c0c4199bbbd51ceb90c1bbb45809b10e872f2f539797",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/webm_error_matrix.py": "1c2d271c0f24d7934bf7fbbadba9c4a51589f95aa10d4ae62baa07edb16ab458",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/webm_error_sdk.mjs": "145772c0826d7a937b69a8e0c37a7929885235ebccdf0a155ea5bdf828148ccb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/webm_error_sdk.py": "5a01608c62caaca2ed977deccff8960a04adc8aa5a1cead826cf8e975a341182"
+  }
+}

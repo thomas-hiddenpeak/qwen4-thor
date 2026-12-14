@@ -1,8 +1,14 @@
 # 当前状态（2026-12-14）
 
+rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
+
+私有供应商、R07 的 NVML 不可用冷启动、R08 整个服务的物理内存硬上限、R09 宿主重启、缺少后端的 12 个方法、语音试听及用户执行的 24 小时长稳继续跟踪。
+
 只读项目任务现可在主包和回退包的协议之间显式迁移。两份 rev780 的老任务也都可升级到任一新角色。新补的五个方向已做 L2，工具结果保存后中断再续答，每个任务只读了一次真实资料。新增只读预检同时报告六个方向，实际任务仍须逐项审核计划。 [五次中断及续答](evidence/serve-task-pair-continuity-20261214/README.md)
 
-Q02 将 rev780 的七项预构建需求合为一次 L3。主包及独立回退包各完成两档 TLS 实机验证，四次启动、八次生成、20 个公开请求。旧版未声明别名与新版空列表可双向迁移，仍拒绝未核准的名称变化。登记前继续使用 rev780。 [四组容量及迁移证据](evidence/serve-inference-contract-release-20261214/README.md)
+## rev782 登记前的逐项验证记录
+
+以下版本限制对应当时的 rev780。rev782 的分发结论以上方登记材料为准。
 
 Responses 源码客户端在传入含 `stream: true` 的原请求时，已能拒绝流中显示文字与完成消息冲突的回答。六版 SDK 均保留 6 组合法结果、拒绝 24 组反例。两份实机原件共 72 个中断位置均可恢复。rev780 可配合新版源码客户端。[工具回填后的标题、语音文字与断点](evidence/serve-response-text-replay-20261214/README.md)
 
@@ -3065,13 +3071,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev780**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev780 发行回执](evidence/serve-observer-mov-release-20261213/issued.json)
+本机登记的发行版本为 **rev782**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev782 发行回执](evidence/serve-inference-contract-release-20261214/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d` |
-| 回退服务包清单 | `a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df` |
-| 默认引擎 | `2fd4d4f1d68842f3f42c79986db11af9923ff0e13961d85204f74e81dde92eb3` |
+| 主服务包清单 | `282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83` |
+| 回退服务包清单 | `5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47` |
+| 默认引擎 | `1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

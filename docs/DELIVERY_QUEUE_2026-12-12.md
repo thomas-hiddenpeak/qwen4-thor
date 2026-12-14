@@ -6,11 +6,47 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-本轮 L3 冻结七项预构建需求，复用 20 份有界记录。两包四档已通过，签封业务与完整 CI 分开推进，二者和受保护合入均通过后才执行停止态登记。预计 CI 约 40 至 65 分钟，登记、回读及交接约 55 至 80 分钟。rev780 继续可用。 [四组容量及迁移证据](evidence/serve-inference-contract-release-20261214/README.md)
+rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
 
-本阶段按现有模型收口。Qwen4-35B-A3B 适配依用户决定暂缓。
+原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。普通受控内网部署可用。Qwen4-35B-A3B 适配按用户决定暂缓。
 
-普通受控内网部署可使用 rev780。原生 TLS、项目工具回填、观测失能时继续服务和双包回退均已具备。 [当前设备](evidence/serve-observer-mov-release-20261213/issued.json) · [实包与回退](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [独立私有 MPS 选配](evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json)
+| 尚需推进 | 验收级别 | 真实依赖与预计时间 |
+|---|---|---|
+| 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
+| R07 · NVML 不可用时冷启动 | L2，验证不可用冷启动、设备故障保护与实际业务 | 需要维护窗口及独立 GPU 占用证据，窗口开放后首例约半天 |
+| R09 · 实际宿主重启与服务接管 | L2，验证宿主启动入口、持久意图和业务恢复；可选定时器撤下已通过 | 需要部署方选定启动入口和重启窗口，届时按接管方式估时。[已验定时器与服务连续性](evidence/serve-host-trigger-removal-20261213/README.md) |
+| R08 跨进程整服务物理内存硬上限 | L2，分配拒绝与健康域外业务要同时可观测 | 需要能约束主机、设备及驱动的接口。取得候选后半个工作日可筛查一种配置，完成时点取决于平台 |
+| 12 个媒体生成／来源方法及其下游 | L2，每个真实后端单独验证结果、SDK 及需要的恢复 | 后端、模型或账号到位后按组估时；保留现有失败、声明差异和依赖组合 |
+| 语音听感与额外场景 | 人工试听，新增模型场景按 L2 | 已留录音，等待试听；模型声音和语速差异分别保留 |
+| 24 小时长稳 | 用户运行已核验入口，保留第 1 小时检查点 | 用户选择连续设备窗口，实跑至少 24 小时，交接时 0 小时 |
+
+### 验收依赖与排期
+
+局部客户端和协议按 L1 做受影响用例。状态、恢复、推理、内存和调度按 L2 做针对性实机及组合测试。相同身份及依赖的证据直接复用。只有设备预构建需求合为 L3 后才运行完整 CI、签封、登记及交接，输入齐备后预计 2～4 小时。合入仍需通过受保护检查。双包共用设备租约，登记依赖阶段 CI、双包资格和设备状态核对。独立源码无需等待。
+
+并行视觉工具结果的断流续读已按 L1 完成。两版 Node SDK 在两份包的持久记录上完成 36 次原生 HTTP 读取，覆盖中段、最后一帧、空后缀及租户隔离。 [游标与回包复核](evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py)
+
+rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
+
+现有后端的聊天默认值与显式空值、工具输入输出、应用历史、错误和恢复组合仍列于 A01、A07、A08、A09、A11、A12。具备原始报文的客户端组合可独立排 L1，每组预计 1～2 小时。涉及运行状态的组合排 L2，按实际调用链预留设备窗口。音频与 shell 工具有 6 个事件已完成六版 SDK 的 L1 读回。普通用户消息的 37 个 Chat 顶层字段也已完成 L1，带工具和媒体的条件组合单列。 [原始事件与字段矩阵](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [Chat 省略与空值](evidence/serve-chat-null-contract-20261213/matrix.csv)
+
+rev778 从首组容量租约到登记结束用了 113.5 分钟。上一版 rev776 用了 2 小时 33 分钟，含首次 CI 失败、修复及再验证。下一次综合发行在已有修复确需预构建部署时排期，输入齐备后同类双包窗口预留 2～4 小时。局部协议或客户端变动通常预留 1～2 小时做 L1，独立源码与定向验证可直接从主线推进。若涉及推理优化，另按已定性能规范验收。 [rev778 发行计时](evidence/serve-tools-stream-release-20261213/issued.json) · [rev776 发行计时](evidence/serve-integrated-recovery-release-20261213/issued.json)
+
+## 冻结版本与验收结论
+
+### rev782 当前部署
+
+rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
+
+主包与回退包分别以 Python 2.8.1 和 2.33.0 完成真实资料查询，在回填时分别省略子调用 ID 和显式传 null。受管服务还各自识别了红转蓝的 VP9 WebM，预检和实际使用均为 983 个输入 token。随包管理器已在空的临时资源域中生成两份 v6 控制器配置，未启动模型，随后移除了临时域。 独立源码任务工具已逐项复核两包的六条主名迁移路径。实际切换仍需显式审核和应用迁移计划。
+
+阶段 CI 用时 43.0 分钟，通过 4,293 项原生合同。与受管业务重叠 6.7 分钟。停止态登记用时 55.3 分钟，从首次容量验证到登记完成共 106.2 分钟。 [阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49175295741)
+
+阶段 CI 期间，[#546](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/546) 完成了另外五条主名任务迁移路径的验证与合入。安装后再次逐项比对，六条已登记路径均匹配。切换时仍需[检查具体任务的来源和摘要](../tools/project_tasks/README.md#双包切换前检查)。 [合入时间](evidence/serve-inference-contract-release-20261214/registration/parallel-source-work.json) · [迁移核对](evidence/serve-inference-contract-release-20261214/registration/installed-task-transitions.json)
+
+### rev780 登记期间的源码分项与当时限制
+
+以下为原始验收边界。相关随包需求已在 rev782 合批交付。
 
 | 范围 | 级别及出件条件 | 依赖与预计时间 |
 |---|---|---|
@@ -34,35 +70,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 | Chat 工具结果分段、旧式函数空结果、错误参数反馈和已有回执读取 | L1 已通过，源码客户端可用 | Python、两版 Node SDK 和原生提示回放完成。需要预构建交付的部署随下一次综合发行取包。 [原件与使用方式](evidence/serve-chat-tool-history-20261214/README.md) |
 | 观测线程、资源域启动、旧式 MOV 与异步工具／历史读取器 | L1 客户端、L2 源码和同一次 L3 均已通过 | rev780 的独立两包均已可供部署。 [签封业务](evidence/serve-observer-mov-release-20261213/registration/managed.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json) |
 | 流式心跳、程序化工具与可选宿主清理 | L1/L2 已按影响范围完成，三项共用一次 L3 | 已登记 rev778，可接入后续开发。[实包与回退](evidence/serve-tools-stream-release-20261213/registration/packages.json) |
-| 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
-| R07 · NVML 不可用时冷启动 | L2，验证不可用冷启动、设备故障保护与实际业务 | 需要维护窗口及独立 GPU 占用证据，窗口开放后首例约半天 |
-| R09 · 实际宿主重启与服务接管 | L2，验证宿主启动入口、持久意图和业务恢复；可选定时器撤下已通过 | 需要部署方选定启动入口和重启窗口，届时按接管方式估时。[已验定时器与服务连续性](evidence/serve-host-trigger-removal-20261213/README.md) |
-| R08 跨进程整服务物理内存硬上限 | L2，分配拒绝与健康域外业务要同时可观测 | 需要能约束主机、设备及驱动的接口。取得候选后半个工作日可筛查一种配置，完成时点取决于平台 |
-| 12 个媒体生成／来源方法及其下游 | L2，每个真实后端单独验证结果、SDK 及需要的恢复 | 后端、模型或账号到位后按组估时；保留现有失败、声明差异和依赖组合 |
-| 语音听感与额外场景 | 人工试听，新增模型场景按 L2 | 已留录音，等待试听；模型声音和语速差异分别保留 |
-| 24 小时长稳 | 用户运行已核验入口，保留第 1 小时检查点 | 用户选择连续设备窗口，实跑至少 24 小时，交接时 0 小时 |
 
-并行视觉工具结果的断流续读已按 L1 完成。两版 Node SDK 在两份包的持久记录上完成 36 次原生 HTTP 读取，覆盖中段、最后一帧、空后缀及租户隔离。 [游标与回包复核](evidence/serve-integrated-recovery-release-20261213/registration/cursor_verify.py)
-
-rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,888 字节视频。严格 JSON、文件引用、两次下载和持久回放均与原件核对。其他租户请求已有及缺失文件均得到 404。成功短验用了 1 次模型启动、9 个 HTTPS 请求，取得 41 个流事件，设备租约 173.1 秒。 [业务回执](evidence/serve-program-video-artifact-20261213/README.md)
-
-现有后端的聊天默认值与显式空值、工具输入输出、应用历史、错误和恢复组合仍列于 A01、A07、A08、A09、A11、A12。具备原始报文的客户端组合可独立排 L1，每组预计 1～2 小时。涉及运行状态的组合排 L2，按实际调用链预留设备窗口。音频与 shell 工具有 6 个事件已完成六版 SDK 的 L1 读回。普通用户消息的 37 个 Chat 顶层字段也已完成 L1，带工具和媒体的条件组合单列。 [原始事件与字段矩阵](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [Chat 省略与空值](evidence/serve-chat-null-contract-20261213/matrix.csv)
-
-rev778 从首组容量租约到登记结束用了 113.5 分钟。上一版 rev776 用了 2 小时 33 分钟，含首次 CI 失败、修复及再验证。下一次综合发行在已有修复确需预构建部署时排期，输入齐备后同类双包窗口预留 2～4 小时。局部协议或客户端变动通常预留 1～2 小时做 L1，独立源码与定向验证可直接从主线推进。若涉及推理优化，另按已定性能规范验收。 [rev778 发行计时](evidence/serve-tools-stream-release-20261213/issued.json) · [rev776 发行计时](evidence/serve-integrated-recovery-release-20261213/issued.json)
-
-### 本组实际依赖与排期
-
-现有七组预构建条件涉及音频缓存断点、历史消息转换（空工具字段与语音引用）、预检身份与声明（含空输出格式）、名称发现与随包 Node v4 读取、没有总时长的 WebM、审核、语音、流式文字及工具调用回执校验，以及省略 ID 的函数结果回填。rev780 普通部署可沿用主名，Node 能力发现选用新版源码客户端。七组均有定向记录。若需正式取包，按同一组原生和客户端输入排一次综合发行。持久任务升级先比对完整来源与协议摘要，已验的有向迁移只覆盖对应版本对。[任务交接](../tools/project_tasks/README.md)
-
-发布登记依赖精确提交的阶段 CI、两包资格与受管业务均通过，并核对设备仍处于预期的停止态。容量检查和受管业务共享同一台 GPU，分别持有独占租约。两个角色的来源准备、SDK 报文复核、保留槽位规划和操作员入口预检可独立进行。已签封的程序与声明可在设备登记期间用于局部合同验证。
-
-有实际预构建部署需求时安排一次 L3，输入齐备后预留 2～4 小时；局部字段与客户端组合的 L1 预留 1～2 小时。私有账号、设备维护窗口和真实媒体后端分别决定相应项目的起点，见上表。
-
-rev776 的三项条件限制已逐项归档。rev778 已交付长工具流心跳、严格类型工具读取和可选宿主定时器清理；在 rev780 的主包与回退包上复核了适用文件和客户端行为。该次实包核实的两项预构建限制是部署需要原生音频缓存断点，或必须使用随包客户端来处理空工具字段。交接工具比较两份包的实际摘要；包有变化时仅将相应条件标为需要复核。私有供应商资料、平台限制和维护窗口仍按上表处理。 [四份包的核对](evidence/serve-queue-conditions-20261214/readback.json)
-
-## 冻结版本与验收结论
-
-### rev780 当前部署
+### rev780 历史交接
 
 已登记 rev780。主包和独立回退包都能从实际安装的管理器生成 v6 资源域启动配置。两包均通过真实项目工具回填与旧式 MOV 上传、流式识别及持久读回，错误视频返回 400，其他租户读取返回 404。四组容量与两次受管业务共 40 个公开请求、14 次生成。停止态切换启动模型 0 次，13 份客户与恢复状态逐项核对。 [设备回执](evidence/serve-observer-mov-release-20261213/issued.json) · [两份包](evidence/serve-observer-mov-release-20261213/registration/packages.json) · [已安装管理器](evidence/serve-observer-mov-release-20261213/registration/installed-resource.json)
 
@@ -208,23 +217,19 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-程序读取队列时使用 `execution_queue.current_soak_operator` 的发行号、回执路径和计划 SHA-256。当前与 Q03 指向同一份 rev780 计划。已领取的发行候选沿用自己的父版本，新建候选从已登记版本开始。[机器可读队列](serve-master-goals-v2.json)
+rev782 的计划和操作脚本已用登记主包只读检查，长稳尚未实跑。运行窗口由用户安排。操作脚本会再次检查可用空间。登记后预检剩余 13.04 GiB，长稳入口要求 12 GiB。此前无损归档净释放 1.52 GiB。 [预检](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json) · [恢复位置](evidence/serve-inference-contract-release-20261214/registration/storage-headroom.json)
 
-当前 rev780 的操作脚本、计划、交接文件和设备主包均已核对。请使用发行回执的 `day.operator` 和 `day.plan_sha256`。 [设备及长稳入口](evidence/serve-observer-mov-release-20261213/issued.json)
-
-登记后只读预检记录可用 16.39 GiB，入口要求 12 GiB。运行前可在 Thor 复查。 [本次预检](evidence/serve-observer-mov-release-20261213/registration/operator-readback.json)
+运行前可在 Thor 执行只读检查。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/inference-contract-operator-9877cbe4443c/source/.q4t-work/day-01/audio-day.sh check
 ```
 
-用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求；第一小时检查点为 304 个业务请求。本次交接时累计实跑 0 小时。
+用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求，第一小时检查点为 304 个业务请求。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-observer-mov-release-20261213/observer-mov-operator-76f4a1a4905c/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/inference-contract-operator-9877cbe4443c/source/.q4t-work/day-01/audio-day.sh run
 ```
-
-本次无损归档净释放 6.15 GiB。归档覆盖已关闭的调试记录、已签封构建的中间目标，以及旧构建的 CMake 预处理输出。操作员入口仍会在实际开始时检查可用空间。 [归档与恢复位置](evidence/serve-observer-mov-release-20261213/registration/storage-headroom.json)
 
 ## 执行规则
 

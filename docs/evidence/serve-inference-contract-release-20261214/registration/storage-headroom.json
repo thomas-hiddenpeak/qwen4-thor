@@ -1,0 +1,18 @@
+{
+  "through": "2026-12-14T06:00:00+08:00",
+  "archived_closed_files": 1992,
+  "freed_bytes": 1417973760,
+  "verified_restores": 3,
+  "archive_receipt_sha256": "fba9661a250549d3e18db007dff032b1ef5b8cc7a390467deae65d745f124fe2",
+  "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-14-closed-through-0600/RESTORE.txt",
+  "service_continuity": true,
+  "free_bytes_at_check": 14857015296,
+  "objects": {
+    "count": 1404,
+    "volumes": 2,
+    "saved_after_archive_metadata_bytes": 216801280,
+    "restore": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-inference-contract-release-20261214/retained-objects/RESTORE.txt",
+    "summary_sha256": "ac7ec98685e60f0ac000ea95babad30f7cc64c7382656472916a269978d49e36"
+  },
+  "total_net_freed_bytes": 1634775040
+}
