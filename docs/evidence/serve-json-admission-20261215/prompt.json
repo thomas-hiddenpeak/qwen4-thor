@@ -1,0 +1,1 @@
+{"model": "qwen3.8-flash-next", "messages": [{"role": "user", "content": "What is 17 + 25? Reply with just the number."}], "temperature": 0, "seed": 42, "max_tokens": 32, "chat_template_kwargs": {"enable_thinking": false}, "stream": false}

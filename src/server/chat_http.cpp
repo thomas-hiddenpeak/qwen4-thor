@@ -412,6 +412,7 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
   detail::HttpResponseContext context(fd, &metrics_.http_transport);
   bool dispatch_started = false;
   try {
+    HttpBodyLease lease(body_budget_);
     std::string method, path, body;
     const auto resolve_realtime = [&](std::string_view key) {
       const auto audience = (IsRealtimeTranslationTarget(path) || IsTranslationCall(path))
@@ -419,7 +420,6 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
                                 : RealtimeSecretAudience::kRealtime;
       return realtime_secrets_.Resolve(key, &grant, RealtimeSecretTime::Now(), audience);
     };
-    HttpBodyLease lease(body_budget_);
     HttpRequestHeaders headers;
     std::string websocket_accept;
     HttpBodyStream body_stream;

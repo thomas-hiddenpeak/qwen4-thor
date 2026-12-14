@@ -18,7 +18,10 @@
 #include <string_view>
 
 #include "q4t/server/client_identity.h"
+#include "q4t/server/completion_plan.h"
+#include "q4t/server/embeddings_plan.h"
 #include "q4t/server/http_framing.h"
+#include "q4t/server/request_json.h"
 
 namespace q4t::server {
 namespace {
@@ -27,6 +30,39 @@ using http::IsToken;
 using http::Trim;
 
 constexpr size_t kMaxHeader = 64 * 1024;
+
+// Estimate one live parse tree, including vector/string replacement on the
+// supported libstdc++ build. A short array of small token IDs can require
+// much more storage than a similarly sized string. Count one root, the
+// first child of each container, and each subsequent key/value separator.
+// Empty containers overcount. This scan never decides JSON validity.
+uint64_t JsonWorkspace(std::string_view body, size_t max_values) {
+  uint64_t values = 1, text = 0;
+  bool quoted = false, escaped = false;
+  for (char c : body) {
+    if (quoted) {
+      ++text;
+      if (escaped)
+        escaped = false;
+      else if (c == '\\')
+        escaped = true;
+      else if (c == '"')
+        quoted = false;
+    } else if (c == '"') {
+      quoted = true;
+      ++text;
+    } else if (c == '[' || c == '{' || c == ',' || c == ':') {
+      if (values < max_values) ++values;
+    } else if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+      ++text;
+    }
+  }
+  // Old and doubled storage, plus room for duplicate-key nodes and
+  // buckets. Charge encoded bytes for string growth and a second key copy.
+  // Parse limits cap values and the transport caps text at kChatBodyBytes.
+  using Member = std::pair<std::string, io::Json>;
+  return 4 * sizeof(Member) * values + 4 * text;
+}
 
 // Keep the existing header budget for ordinary requests. Only the encoded
 // query of a metadata-filtered collection can grow beyond its usual 8 KiB.
@@ -214,6 +250,20 @@ bool HttpBodyLease::PrepareBuffer(size_t bytes, size_t limit, bool chunked,
   bytes_ = bytes;
   charged_ = charge;
   return true;
+}
+
+bool HttpBodyLease::ReserveJson(std::string_view path, std::string_view body) {
+  if (budget_->policy_ != HttpBodyBudget::Policy::kApplication ||
+      body.size() <= HttpBodyBudget::kSmall)
+    return true;
+  if (json_ || body.size() != bytes_ || body.size() > kChatBodyBytes)
+    return false;
+  path = path.substr(0, path.find('?'));
+  const auto& limits = path == "/v1/completions" ? kCompletionJsonLimits
+                       : path == "/v1/embeddings" ? kEmbeddingInputJsonLimits
+                                                  : kApplicationJsonLimits;
+  return json_.emplace(*budget_->shared_).Acquire(
+      JsonWorkspace(body, limits.max_values));
 }
 
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,
@@ -635,27 +685,42 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     headers->error_code = "invalid_body_stream_capacity";
     return false;
   }
-  const size_t route_limit =
-      upload                         ? stream->max_bytes
-      : VideoCharacterMethodAllowed(*method, *path) && *method == "POST"
-          ? FileVideoLimits{}.max_source_bytes + 65536
-      : IsVoiceTarget(*path)         ? kVoiceFormBytes
-      : IsTranscriptionTarget(*path) ? kTranscriptionBodyBytes
-      : IsMcpTunnelResponse(*method, *path)
-          ? 4U << 20
-          : (IsStoredChatTarget(*path) || *path == "/v1/chat/preflight" ||
-                     *path == "/v1/completions" || *path == "/v1/moderations" ||
-                     *path == "/v1/decisions" ||
-                     *path == "/v1/embeddings" || *path == "/v1/audio/speech" ||
-                     IsResponsesTarget(*path) || IsConversationTarget(*path) ||
-                     IsChatKitClient(*method, *path) || IsChatKitTarget(*path) || IsEvalTarget(*path) || IsSafetyTarget(*path) || IsWebhookTarget(*path) || IsAssistantsV2Target(*path) || IsManagedAgentTarget(*path) || IsPromptTarget(*path) ||
-                     IsSkillTarget(*path) || IsContainerTarget(*path) || IsUploadTarget(*path)
-                 ? kChatBodyBytes
-                 : 4096);
+  size_t route_limit = 4096;
+  bool json_body = false;
+  if (upload) {
+    route_limit = stream->max_bytes;
+  } else if (VideoCharacterMethodAllowed(*method, *path) && *method == "POST") {
+    route_limit = FileVideoLimits{}.max_source_bytes + 65536;
+  } else if (IsVoiceTarget(*path)) {
+    route_limit = kVoiceFormBytes;
+  } else if (IsTranscriptionTarget(*path)) {
+    route_limit = kTranscriptionBodyBytes;
+  } else if (IsMcpTunnelResponse(*method, *path)) {
+    route_limit = 4U << 20;
+  } else if (IsStoredChatTarget(*path) || *path == "/v1/chat/preflight" ||
+             *path == "/v1/completions" || *path == "/v1/moderations" ||
+             *path == "/v1/decisions" || *path == "/v1/embeddings" ||
+             *path == "/v1/audio/speech" || IsResponsesTarget(*path) ||
+             IsConversationTarget(*path) || IsChatKitClient(*method, *path) ||
+             IsChatKitTarget(*path) || IsEvalTarget(*path) ||
+             IsSafetyTarget(*path) || IsWebhookTarget(*path) ||
+             IsAssistantsV2Target(*path) || IsManagedAgentTarget(*path) ||
+             IsPromptTarget(*path) || IsSkillTarget(*path) ||
+             IsContainerTarget(*path) || IsUploadTarget(*path)) {
+    route_limit = kChatBodyBytes;
+    json_body = true;
+  }
   const size_t body_limit = std::min(
       std::min(route_limit, headers->body_limit),
       streaming ? stream->max_bytes : route_limit);
   const size_t metadata_limit = upload ? stream->max_metadata_bytes : kMaxHeader;
+  const auto exhausted = [&] {
+    if (failure_status) *failure_status = 503;
+    headers->failure = HttpReceiveFailure::kBodyCapacity;
+    headers->error_code = "body_capacity_exhausted";
+    headers->error_param = "body";
+    return false;
+  };
   const auto reserve = [&](size_t bytes) {
     if (bytes > body_limit) {
       if (failure_status) *failure_status = 413;
@@ -666,13 +731,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     const auto reservation = upload ? stream->reservation_bytes : bytes;
     if (lease && !(streaming ? lease->GrowTo(reservation)
                              : lease->PrepareBuffer(bytes, body_limit,
-                                                    headers->chunked, body))) {
-      if (failure_status) *failure_status = 503;
-      headers->failure = HttpReceiveFailure::kBodyCapacity;
-      headers->error_code = "body_capacity_exhausted";
-      headers->error_param = "body";
-      return false;
-    }
+                                                    headers->chunked, body)))
+      return exhausted();
     return true;
   };
   if (!reserve(length)) return false;
@@ -800,6 +860,11 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     }
     headers->content_length = decoded;
   }
+  // The large application envelope is JSON. Multipart, binary uploads,
+  // reserved control lanes and the ingress relay have their own budgets.
+  if (lease && json_body && !streaming && *method == "POST" &&
+      !lease->ReserveJson(*path, *body))
+    return exhausted();
   if (state) state->pending = std::move(buf);
   headers->failure = HttpReceiveFailure::kNone;
   return true;

@@ -74,7 +74,8 @@ def current_surface(root):
     if 'HandleTranscription(fd, headers.content_type, body,' in dispatch:
         reader = (root / 'src/server/http_request.cpp').read_text()
         if 'IsTranscriptionTarget(path)' not in dispatch or \
-                'IsTranscriptionTarget(*path) ? kTranscriptionBodyBytes' not in reader or \
+                not re.search(r'else if \(IsTranscriptionTarget\(\*path\)\) \{\s*'
+                              r'route_limit = kTranscriptionBodyBytes;\s*\}', reader) or \
                 'headers.body_limit, kAsrFormBytes' not in dispatch:
             raise ValueError('review native transcription body/dispatch contract')
         if 'path == "/v1/audio/translations"' not in dispatch:
@@ -242,7 +243,8 @@ def current_surface(root):
             'server::VoiceMethodAllowed(method, path)' not in native or \
             'IsVoiceMetadata(method, path)' not in observation or \
             'std::min(headers.body_limit, server::kVoiceFormBytes)' not in native or \
-            not re.search(r'IsVoiceTarget\(\*path\)\s*\?\s*kVoiceFormBytes', reader) or \
+            not re.search(r'else if \(IsVoiceTarget\(\*path\)\) \{\s*'
+                          r'route_limit = kVoiceFormBytes;\s*\}', reader) or \
             'IsVoiceCreation(method, target)' not in application_routes or \
             'inline bool VoiceMethodAllowed' not in application_routes:
         raise ValueError("review native Voice/Consent dispatch, scope and quotas")
