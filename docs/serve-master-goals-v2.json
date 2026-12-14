@@ -15793,7 +15793,8 @@
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
-        "evidence/serve-observer-mov-release-20261213/issued.json"
+        "evidence/serve-observer-mov-release-20261213/issued.json",
+        "evidence/serve-cold-path-20261214/README.md"
       ],
       "release": null,
       "development_status": "Explicit root domain management has 20 targeted CPU passes; strict FD handoff and narrow retained-controller cold-awareness have 10 CPU passes and actual accepted v16-origin adaptation b5e14f73. The original host preflight observed busy device handles and left the policy, model and default unchanged. Real initial qualification, bounded cold business and release remain required. Continue all master tasks. Cold business/host drivers have 10 targeted CPU passes including actual subreaper entry. Frozen 1 start / 3 Chat / 1 probe / 600s; no host policy or GPU work yet. Candidate d53caf4d is prepared; plan-v2 fixes validation-only sealed import ordering (4 affected CPU plus actual package check passed), original refusal retained. Device cleanup completed on 2026-11-26. Both services were stopped and disabled and their handles released. The user-deferred NVML-unavailable cold run remains pending.",
@@ -15928,6 +15929,11 @@
         "model_starts": 0,
         "actual_cold_execution": false,
         "combined_preflight": "evidence/serve-cold-plan-inputs-20261209/day-and-cold.json"
+      },
+      "interrupted_device_disarm_20261214": {
+        "level": 2,
+        "scope": "standalone device disarm and retained resource leaf",
+        "receipt": "evidence/serve-cold-path-20261214/change-validation.json"
       }
     },
     {
@@ -15995,7 +16001,8 @@
         "evidence/serve-mps-server-custody-20261213/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-observer-thread-capacity-20261213/README.md",
-        "evidence/serve-observer-mov-release-20261213/issued.json"
+        "evidence/serve-observer-mov-release-20261213/issued.json",
+        "evidence/serve-cold-path-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16458,6 +16465,11 @@
         "scope": "Operator-selected single-profile package, distinct from directly configured ordinary pair.",
         "verification": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
         "unified_physical_limit": false
+      },
+      "interrupted_device_disarm_20261214": {
+        "level": 2,
+        "scope": "standalone device disarm and retained resource leaf",
+        "receipt": "evidence/serve-cold-path-20261214/change-validation.json"
       }
     },
     {
@@ -30464,6 +30476,18 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-chat-stream-identity-20261214/observations.json"
+      },
+      {
+        "condition": "A deployment relies exclusively on the packaged standalone device manager to resume removal after one directory has gone.",
+        "source_qualified": "evidence/serve-cold-path-20261214/change-validation.json",
+        "remaining": "Use the verified source management entry with the original state and lease. Group both packaged copies at the next integrated release when required.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-cold-path-20261214/cli.jsonl"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31077,6 +31101,19 @@
           "installed_revision": 782,
           "installed_pair_has_fix": false,
           "model_starts": 0
+        },
+        "interrupted_device_disarm_20261214": {
+          "level": 2,
+          "receipt": "evidence/serve-cold-path-20261214/change-validation.json",
+          "registered_revision": 782,
+          "installed": false,
+          "cli_recovered": 4,
+          "contended_lease_rejections": 4,
+          "host_tests": 25,
+          "kernel_device": "/dev/zero",
+          "model_starts": 0,
+          "host_root_filter": false,
+          "actual_nvml_unavailable_cold_start": false
         }
       }
     },

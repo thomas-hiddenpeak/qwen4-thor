@@ -2,6 +2,8 @@
 
 ## 当前设备与维护入口
 
+独立设备域的目录创建或删除被中断时，保留设备状态目录和原共享租约路径。使用[修复版撤销入口](evidence/serve-cold-path-20261214/README.md)重试。两份 rev782 管理器在单目录残留时均会失败。若仍有内核规则或服务进程，保留现场，不能手工清空。此次只检验私有 CPU 域的撤销与恢复。
+
 2026-11-26 21:52，设备管理员在确认相机和监控均无业务客户端后，停止了 `nvargus-daemon.service` 与 `jtop.service`，并取消两者的开机自启。11 月 30 日复核时，两项均为 `inactive/disabled`，主 PID 均为 0，风扇控制服务仍在运行。正常 NVML 采样和 q4t 文件媒体业务可继续使用。 [停用记录](evidence/serve-local-shell-20261126/delivery.json) · [现场复核](evidence/serve-client-ticket-continuity-20261130/delivery.json)
 
 Argus 随 Jetson 相机包安装，本次于 10 月 12 日 20:58 主机启动时由 systemd 拉起。11 月 4 日 20:22 的 sudo 日志记录了 “jtop --install-service”，同秒 systemd 启动监控服务。该安装入口会启用并启动单元。开机至停用的相机日志中，68 次连接来自 GStreamer 插件扫描器，1 次来自 gst-launch-1.0，69 次均在相机初始化失败后关闭。停用后 /dev/media0 无占用。 [启动及现场记录](evidence/serve-vault-name-bounds-20261130/delivery.json)

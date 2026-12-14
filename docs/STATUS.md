@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+独立设备域在创建或撤销中断后，可以用新版管理源码重试撤销。rev782 两份管理器在缺少其中一个目录时都会遗留现场。四次原路径恢复均已通过，正常运行的服务和授权预算保持原状。全机 GPU 冷启动仍待维护窗口。[实机中断与恢复](evidence/serve-cold-path-20261214/README.md)
+
 rev782 的 Node 客户端会接受 ID、类型或载荷为 `null` 的后续工具分片。新版 Node 源码客户端已与 Python 对齐，拒绝整个异常批次。两份已登记包保持原样。[单工具与并行工具回放](evidence/serve-chat-stream-identity-20261214/README.md)
 
 助手历史的两个推理字段中仅一个有文本时，源码版 Chat、审核和 Evals 现能读到相同内容。Python 与 Node 源码客户端会在下一轮的请求副本里去掉与字符串配对的空字段。如果助手历史同时含有 `reasoning` 和 `reasoning_content`，且其中一个为 `null`，rev782 两份包的审核或 Evals 可能漏掉另一个字段的文本。使用新版源码客户端，或只发送有值的字段。允许不受控调用方直接提交这类历史且依赖审核的部署，需要先升级服务端或在入口验证字段。 [验证记录](evidence/serve-history-alias-projection-20261214/README.md)

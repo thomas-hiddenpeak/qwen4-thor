@@ -364,6 +364,37 @@ def current(directory, config, binding, observer):
     return record
 
 
+def _finish_partial_disarm(group, pins, binding):
+    """Clean up after a standalone mkdir or rmdir pair was interrupted."""
+    # A resource installation owns its service leaf across device disarms.
+    # Only a standalone domain may lose that leaf during normal cleanup.
+    def present(path):
+        try:
+            path.lstat()
+            return True
+        except FileNotFoundError:
+            return False
+
+    have_group, have_pins = present(group), present(pins)
+    if have_group and have_pins:
+        return False
+    host_scope()
+    if have_group:
+        empty(group)
+    if have_pins:
+        secure_directory(pins, private=True)
+        ledger.require(not any(pins.iterdir()),
+                       'device pin remains without its original cgroup')
+    # Revoke through the same journal even on retry. Do not recreate the
+    # missing peer, detach by path alone, or reset prior admission charges.
+    device_store.disable(binding)
+    if have_group:
+        group.rmdir()
+    if have_pins:
+        pins.rmdir()
+    return True
+
+
 def disarm(directory, lease_fd, lease_path):
     with managed(directory) as (directory, config, binding, executable):
         lease(lease_fd, lease_path, config)
@@ -382,8 +413,7 @@ def disarm(directory, lease_fd, lease_path):
                 device_store.disable(binding); device_resource.change(directory, config, 'idle')
                 return dict(armed=False, model_actions=False, resource_installation_retained=True)
             device_resource.change(directory, config, 'disarming')
-        if not group.exists() and not pins.exists():
-            device_store.disable(binding)
+        elif _finish_partial_disarm(group, pins, binding):
             return dict(armed=False, model_actions=False)
         with scope(config, create=resource_bound) as (group, pin, target, allowed):
             device_store.disable(binding)

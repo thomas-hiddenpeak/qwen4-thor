@@ -5228,7 +5228,7 @@
     "tools/serve_recovery/deployment_policy.py": "c76ae19e59fdebf85cbeb83d9ef485828497e1431adb15a817e16902936c3f1d",
     "tools/serve_recovery/device_budget.py": "e98a4dc142eb246d009b9d65b814f43bced006ed8fab54bcc0e7a13da160ae02",
     "tools/serve_recovery/device_control.py": "aedf363009938adc0225722bda104af07987dad83e984697e2422272f900a57c",
-    "tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+    "tools/serve_recovery/device_domain.py": "0d149204914e845c64722c8d1308742790bc229ea4b776ba96d5706536e72ba6",
     "tools/serve_recovery/device_inventory.py": "e4599edb0110d486a368f08cd1f5d32460f90b8908bed3b3e0dfe570ed01e732",
     "tools/serve_recovery/device_platform.py": "325bbadd21fa41c56603c45d9bbb4f338fe549624d838cd3072827716221ac18",
     "tools/serve_recovery/device_resource.py": "8e7a121ccc4d4369dcca9d5ffd30c4d73fea8fd33fd3daf97445d4fa7fb25ec1",

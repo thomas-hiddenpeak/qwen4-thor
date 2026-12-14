@@ -188,7 +188,7 @@ class ImpactTests(unittest.TestCase):
         jobs, _, needs = gate.select([production, *gate.HOST_INSTALL_TESTS], self.root)
         self.assertEqual(jobs, [])
         self.assertEqual(needs, dict.fromkeys([production, *gate.HOST_INSTALL_TESTS], 2))
-        for module in ('host_install', 'host_systemd'):
+        for module in ('host_install', 'host_systemd', 'device_domain', 'device_resource'):
             source = f'tools/serve_recovery/{module}.py'
             with self.subTest(source=source):
                 jobs, _, needs = gate.select([source], self.root)
