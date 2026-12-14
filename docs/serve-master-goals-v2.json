@@ -16235,7 +16235,8 @@
         "evidence/serve-socket-history-budget-20261215/README.md",
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
-        "evidence/serve-object-write-budget-20261215/README.md"
+        "evidence/serve-object-write-budget-20261215/README.md",
+        "evidence/serve-mps-shared-admission-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17558,7 +17559,8 @@
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
         "evidence/serve-object-write-budget-20261215/README.md",
-        "evidence/serve-responses-hosted-answer-20261215/README.md"
+        "evidence/serve-responses-hosted-answer-20261215/README.md",
+        "evidence/serve-mps-shared-admission-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19795,7 +19797,8 @@
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
         "evidence/serve-object-write-budget-20261215/README.md",
-        "evidence/serve-responses-hosted-answer-20261215/README.md"
+        "evidence/serve-responses-hosted-answer-20261215/README.md",
+        "evidence/serve-mps-shared-admission-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31522,7 +31525,8 @@
         "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json",
         "docs/evidence/serve-native-relink-20261214/change-validation.json",
         "docs/evidence/serve-release-impact-20261215/change-validation.json",
-        "docs/evidence/serve-mps-import-admission-20261215/change-validation.json"
+        "docs/evidence/serve-mps-import-admission-20261215/change-validation.json",
+        "docs/evidence/serve-mps-shared-admission-20261215/change-validation.json"
       ]
     },
     "program_file_citation_acceptance": {
@@ -31666,7 +31670,8 @@
           "socket_history_budget": "evidence/serve-socket-history-budget-20261215/change-validation.json",
           "application_payload_restore": "evidence/serve-payload-read-budget-20261215/change-validation.json",
           "object_reply_budget": "evidence/serve-object-reply-budget-20261215/change-validation.json",
-          "object_write_budget": "evidence/serve-object-write-budget-20261215/change-validation.json"
+          "object_write_budget": "evidence/serve-object-write-budget-20261215/change-validation.json",
+          "shared_import_admission": "evidence/serve-mps-shared-admission-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32963,6 +32968,23 @@
           "controls_per_sdk": 12,
           "refusals_per_sdk": 11,
           "limit": "Requires the original structured text format. The application still validates business semantics and permissions."
+        },
+        "shared_import_admission": {
+          "level": 2,
+          "receipt": "evidence/serve-mps-shared-admission-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "unit_cases": 15,
+          "initial_failed_starts": 1,
+          "initial_failed_chats": 0,
+          "accepted_starts": 1,
+          "chats": 2,
+          "supervisors": 2,
+          "completed_pairs": 3,
+          "refused_before_launch": 3,
+          "charged_endpoint_bytes": 67108864,
+          "unrelated_imports_covered": false,
+          "physical_ram_limit": false
         }
       }
     },

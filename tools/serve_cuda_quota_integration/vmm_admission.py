@@ -12,7 +12,7 @@ from pathlib import Path
 import socket
 import subprocess
 import tempfile
-import threading
+import weakref
 
 from tools.serve_cuda_quota_integration import vmm_import as probe
 from tools.serve_cuda_quota_integration import vmm_service as service
@@ -28,39 +28,58 @@ class CapacityError(Exception):
 
 
 class MappingBudget:
-    """One supervising process holds both charges until both PIDs are reaped."""
+    """Create once before forking trusted supervisors in one lease.
+
+    Each kernel semaphore unit covers both endpoints. Exec'd GPU helpers
+    never inherit the counter. A dead controller strands its reservations
+    until the entire group is torn down, even if it dies before launch.
+    """
 
     def __init__(self, limit):
-        probe.require(type(limit) is int and limit > 0, 'invalid mapping limit')
-        self.limit = limit
-        self._lock = threading.Lock()
-        self._used = 0
+        probe.require(type(limit) is int and 0 < limit < CHARGE << 32,
+                      'invalid mapping limit')
+        self._limit = limit
+        self._fd = os.eventfd(limit // CHARGE, os.EFD_NONBLOCK |
+                              os.EFD_CLOEXEC | os.EFD_SEMAPHORE)
+        weakref.finalize(self, os.close, self._fd)
+
+    @property
+    def limit(self):
+        return self._limit
 
     @property
     def used(self):
-        with self._lock:
-            return self._used
+        # Diagnostic snapshot only. Admission never relies on a procfs read.
+        info = Path(f'/proc/self/fdinfo/{self._fd}').read_text()
+        for line in info.splitlines():
+            if line.startswith('eventfd-count:'):
+                available = int(line.split()[1], 16)
+                slots = self.limit // CHARGE
+                probe.require(0 <= available <= slots, 'invalid mapping count')
+                return (slots - available) * CHARGE
+        raise ValueError('missing mapping count')
 
     @contextmanager
     def pair(self):
+        owner = os.getpid()
         children = {}
-        with self._lock:
-            if self.limit - self._used < CHARGE:
-                raise CapacityError('insufficient mapping budget')
-            self._used += CHARGE
+        try:
+            os.eventfd_read(self._fd)
+        except BlockingIOError as error:
+            raise CapacityError('insufficient mapping budget') from error
         try:
             yield children
         finally:
-            # Never recycle credit after a failed reap. A partially launched
-            # pair or a broken transfer must not strand its other endpoint.
-            with ExitStack() as cleanup:
-                for child in children.values():
-                    cleanup.callback(child.wait, timeout=5)
-                for child in children.values():
-                    if child.poll() is None:
-                        cleanup.callback(child.kill)
-            with self._lock:
-                self._used -= CHARGE
+            # An inherited context cannot kill its parent's children or
+            # refund its slot. Never recycle credit after a failed reap.
+            if os.getpid() == owner:
+                with ExitStack() as cleanup:
+                    for child in children.values():
+                        cleanup.callback(child.wait, timeout=5)
+                    for child in children.values():
+                        if child.poll() is None:
+                            cleanup.callback(child.kill)
+                os.eventfd_write(self._fd, 1)
 
 
 @contextmanager

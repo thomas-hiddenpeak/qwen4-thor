@@ -1,6 +1,7 @@
 """Local supervisor tests without a CUDA context or an MPS server."""
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import multiprocessing
 import os
 from pathlib import Path
 import subprocess
@@ -14,7 +15,7 @@ from tools.serve_cuda_quota_integration import vmm_admission as admission
 
 class BudgetTests(unittest.TestCase):
     def test_pair_requires_both_ends_before_launch(self):
-        for limit in (-1, 0, True, 1.5, None):
+        for limit in (-1, 0, True, 1.5, None, admission.CHARGE << 32):
             with self.assertRaises(ValueError):
                 admission.MappingBudget(limit)
         budget = admission.MappingBudget(admission.CHARGE - 1)
@@ -45,6 +46,98 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(budget.used, 0)
         with budget.pair():
             self.assertEqual(budget.used, admission.CHARGE)
+
+    def run_peer(self, function, action):
+        ctx = multiprocessing.get_context('fork')
+        parent, child = ctx.Pipe()
+        proc = ctx.Process(target=function, args=(child,))
+        proc.start()
+        child.close()
+        try:
+            with parent:
+                action(parent)
+            proc.join(5)
+            self.assertEqual(proc.exitcode, 0)
+        finally:
+            if proc.is_alive():
+                proc.kill()
+                proc.join(5)
+            proc.close()
+
+    def test_two_supervisors_contend_and_reuse_after_peer_reaps(self):
+        unit = admission.CHARGE
+        budget = admission.MappingBudget(3 * unit - 1)
+
+        def peer(pipe):
+            self.assertTrue(pipe.poll(5))
+            self.assertEqual(pipe.recv(), 'start')
+            with budget.pair():
+                with self.assertRaises(admission.CapacityError), budget.pair():
+                    self.fail('forked controller double spent')
+                pipe.send(budget.used)
+                self.assertTrue(pipe.poll(5))
+                self.assertEqual(pipe.recv(), 'release')
+            pipe.send(budget.used)
+
+        def control(pipe):
+            with budget.pair():
+                pipe.send('start')
+                self.assertTrue(pipe.poll(5))
+                self.assertEqual(pipe.recv(), 2 * unit)
+                with self.assertRaises(admission.CapacityError), budget.pair():
+                    self.fail('parent double spent')
+                pipe.send('release')
+                self.assertTrue(pipe.poll(5))
+                self.assertEqual(pipe.recv(), unit)
+                with budget.pair():
+                    self.assertEqual(budget.used, 2 * unit)
+
+        self.run_peer(peer, control)
+        self.assertEqual(budget.used, 0)
+
+    def test_abrupt_supervisor_exit_does_not_refund(self):
+        budget = admission.MappingBudget(admission.CHARGE)
+
+        def exit_while_holding(_):
+            with budget.pair():
+                os._exit(0)
+
+        self.run_peer(exit_while_holding, lambda _: None)
+        self.assertEqual(budget.used, admission.CHARGE)
+        with self.assertRaises(admission.CapacityError), budget.pair():
+            self.fail('uncertain process death returned capacity')
+
+    def test_inherited_context_cannot_reap_or_refund_its_parent(self):
+        budget = admission.MappingBudget(admission.CHARGE)
+        holding = budget.pair()
+        child = Mock()
+        child.poll.return_value = None
+
+        def finish_copy(_):
+            holding.__exit__(None, None, None)
+            child.poll.assert_not_called()
+            child.wait.assert_not_called()
+
+        with holding as children:
+            children['owner'] = child
+            self.run_peer(finish_copy, lambda _: None)
+            self.assertEqual(budget.used, admission.CHARGE)
+        child.kill.assert_called_once()
+        self.assertEqual(budget.used, 0)
+
+    def test_exec_closes_counter_and_snapshot_does_not_grant_credit(self):
+        budget = admission.MappingBudget(17 * admission.CHARGE)
+        self.assertEqual(budget.used, 0)  # fdinfo uses hexadecimal.
+        self.assertFalse(os.get_inheritable(budget._fd))
+        with budget.pair(), patch.object(Path, 'read_text', return_value=''):
+            with self.assertRaisesRegex(ValueError, 'missing mapping count'):
+                _ = budget.used
+            with budget.pair():
+                code = 'import sys,os; assert not os.path.exists(sys.argv[1])'
+                subprocess.run([sys.executable, '-IB', '-c', code,
+                                f'/proc/self/fd/{budget._fd}'],
+                               close_fds=False, check=True, timeout=5)
+        self.assertEqual(budget.used, 0)
 
     def test_partial_launch_is_reaped_before_reuse(self):
         budget = admission.MappingBudget(admission.CHARGE)
