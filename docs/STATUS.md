@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Assistants 的源码客户端已核对流中的执行步骤与待调用函数。回填时可传入原请求 ID 及输出逐项核对。六版 SDK 共 370 次本机回放通过。rev782 两包需配合源码读取器使用这些校验。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
+
 已修复有升档意图时只等主档的停服路径。Thor 在只够轻量档的实际内存窗口内先后启动两代模型，三条 Chat 均正确，重启后原意图和切换历史未变。源码已通过，rev782 两包仍需等主档余量。[升档中断实机记录](evidence/serve-pending-promotion-20261214/README.md)
 
 Responses 源码读取器可在交付工具或正文前核对指定模型、上一响应和会话。70 组对照拒绝 52 组错配，另有九份真实程序工具记录全部保留，六版 SDK 一致。rev782 主备包仍须使用源码读取器进行这项核对。[模型与历史身份](evidence/serve-response-context-20261214/README.md)

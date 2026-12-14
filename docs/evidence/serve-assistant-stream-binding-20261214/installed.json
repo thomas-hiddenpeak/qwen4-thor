@@ -1,0 +1,137 @@
+{
+  "primary": {
+    "hashes": {
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235"
+    },
+    "python": {
+      "foreign_thread": 0,
+      "step_run": 0,
+      "step_assistant": 0,
+      "step_thread": 1,
+      "message_run": 1,
+      "message_assistant": 1,
+      "message_step": 1,
+      "call_id": 0,
+      "call_name": 0,
+      "call_argument": 0,
+      "duplicate_call": 0,
+      "missing_call": 0,
+      "output_id": 1,
+      "output_text": 1,
+      "expected_run": 1,
+      "expected_thread": 1,
+      "expected_assistant": 0
+    },
+    "node": {
+      "foreign_thread": 0,
+      "step_run": 0,
+      "step_assistant": 0,
+      "step_thread": 1,
+      "message_run": 1,
+      "message_assistant": 1,
+      "message_step": 1,
+      "call_id": 0,
+      "call_name": 0,
+      "call_argument": 0,
+      "duplicate_call": 0,
+      "missing_call": 0,
+      "output_id": 1,
+      "output_text": 1,
+      "expected_run": 1,
+      "expected_thread": 1,
+      "expected_assistant": 0
+    }
+  },
+  "fallback": {
+    "hashes": {
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235"
+    },
+    "python": {
+      "foreign_thread": 0,
+      "step_run": 0,
+      "step_assistant": 0,
+      "step_thread": 1,
+      "message_run": 1,
+      "message_assistant": 1,
+      "message_step": 1,
+      "call_id": 0,
+      "call_name": 0,
+      "call_argument": 0,
+      "duplicate_call": 0,
+      "missing_call": 0,
+      "output_id": 1,
+      "output_text": 1,
+      "expected_run": 1,
+      "expected_thread": 1,
+      "expected_assistant": 0
+    },
+    "node": {
+      "foreign_thread": 0,
+      "step_run": 0,
+      "step_assistant": 0,
+      "step_thread": 1,
+      "message_run": 1,
+      "message_assistant": 1,
+      "message_step": 1,
+      "call_id": 0,
+      "call_name": 0,
+      "call_argument": 0,
+      "duplicate_call": 0,
+      "missing_call": 0,
+      "output_id": 1,
+      "output_text": 1,
+      "expected_run": 1,
+      "expected_thread": 1,
+      "expected_assistant": 0
+    }
+  },
+  "source": {
+    "hashes": {
+      "tools/serve_responses/stream_client.mjs": "e676cdb7d5411c0c688718ea1546ba0776a8b1454354accb6bb133a67448549b",
+      "tools/serve_responses/stream_client.py": "b2fe7f7d782749bb688ae52f6fb423c99938b44a438b14f2b5479c7aabf2c3fc",
+      "tools/serve_responses/stream_client.d.mts": "4db0f57c9ad8d4b5148457d1d0140f911f058cdc9480c46c9682f88be9e65eb0"
+    },
+    "python": {
+      "foreign_thread": "rejected",
+      "step_run": "rejected",
+      "step_assistant": "rejected",
+      "step_thread": "rejected",
+      "message_run": "rejected",
+      "message_assistant": "rejected",
+      "message_step": "rejected",
+      "call_id": "rejected",
+      "call_name": "rejected",
+      "call_argument": "rejected",
+      "duplicate_call": "rejected",
+      "missing_call": "rejected",
+      "output_id": "rejected",
+      "output_text": "rejected",
+      "expected_run": "rejected",
+      "expected_thread": "rejected",
+      "expected_assistant": "rejected"
+    },
+    "node": {
+      "foreign_thread": "rejected",
+      "step_run": "rejected",
+      "step_assistant": "rejected",
+      "step_thread": "rejected",
+      "message_run": "rejected",
+      "message_assistant": "rejected",
+      "message_step": "rejected",
+      "call_id": "rejected",
+      "call_name": "rejected",
+      "call_argument": "rejected",
+      "duplicate_call": "rejected",
+      "missing_call": "rejected",
+      "output_id": "rejected",
+      "output_text": "rejected",
+      "expected_run": "rejected",
+      "expected_thread": "rejected",
+      "expected_assistant": "rejected"
+    }
+  }
+}

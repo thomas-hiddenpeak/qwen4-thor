@@ -173,7 +173,15 @@ export class AssistantStreamError extends Error {
   readonly data: AssistantErrorEvent['data'];
 }
 
+export interface AssistantReadOptions {
+  threadId?: string;
+  runId?: string;
+  assistantId?: string;
+  toolOutputs?: readonly {tool_call_id: string; output: string}[];
+}
+
 /** Preserve the installed Assistants SDK's message type and partial content. */
 export function readAssistantMessages<E extends { event: string; data: unknown }>(
   events: AsyncIterable<E> | Iterable<E>,
+  options?: AssistantReadOptions,
 ): Promise<Extract<E, { event: 'thread.message.completed' | 'thread.message.incomplete' }>['data'][]>;

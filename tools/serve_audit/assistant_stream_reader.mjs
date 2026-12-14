@@ -39,10 +39,10 @@ async function observe(input, init) {
   })());
   return res;
 }
-async function consume(stream) {
+async function consume(stream, expected) {
   const events = [];
   stream.on('event', event => events.push(event.event));
-  const messages = await readAssistantMessages(stream);
+  const messages = await readAssistantMessages(stream, expected);
   const run = await stream.finalRun();
   return {events, run, steps: (await stream.finalRunSteps()).map(s => s.id), messages};
 }
@@ -51,7 +51,7 @@ const owner = client(cfg.owner), other = client(cfg.other);
 const bot = await owner.beta.assistants.create(cfg.assistant);
 const threads = owner.beta.threads;
 const created = await consume(threads.createAndRunStream({
-  ...cfg.named, assistant_id: bot.id, thread: {messages: [cfg.question]}}));
+  ...cfg.named, assistant_id: bot.id, thread: {messages: [cfg.question]}}), {assistantId: bot.id});
 const {id, thread_id, required_action, status} = created.run;
 assert.equal(status, 'requires_action');
 const [call] = required_action.submit_tool_outputs.tool_calls;
@@ -64,8 +64,10 @@ await assert.rejects(other.beta.threads.runs.retrieve(id, {thread_id}), exc => {
   return exc instanceof OpenAI.NotFoundError && exc.status === 404;
 });
 const revision = JSON.parse(readFileSync(cfg.publication, 'utf8')).publication_revision;
-const submitted = await consume(threads.runs.submitToolOutputsStream(id, {thread_id,
-  tool_outputs: [{tool_call_id: call.id, output: String(revision)}]}));
-const continued = await consume(threads.runs.stream(thread_id, {...cfg.ordinary, assistant_id: bot.id}));
+const toolOutputs = [{tool_call_id: call.id, output: String(revision)}];
+const expected = {threadId: thread_id, assistantId: bot.id};
+const submitted = await consume(threads.runs.submitToolOutputsStream(id, {thread_id, tool_outputs: toolOutputs}),
+  {...expected, runId: id, toolOutputs});
+const continued = await consume(threads.runs.stream(thread_id, {...cfg.ordinary, assistant_id: bot.id}), expected);
 await Promise.all(captures);
 console.log(JSON.stringify({sdk: cfg.sdk, assistant: bot.id, revision, streams: [created, submitted, continued], error, requests}));

@@ -11504,7 +11504,8 @@
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
-        "evidence/serve-response-context-20261214/README.md"
+        "evidence/serve-response-context-20261214/README.md",
+        "evidence/serve-assistant-stream-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17406,7 +17407,8 @@
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
-        "evidence/serve-pending-promotion-20261214/README.md"
+        "evidence/serve-pending-promotion-20261214/README.md",
+        "evidence/serve-assistant-stream-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19600,7 +19602,8 @@
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-pid-pressure-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
-        "evidence/serve-pending-promotion-20261214/README.md"
+        "evidence/serve-pending-promotion-20261214/README.md",
+        "evidence/serve-assistant-stream-binding-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30831,6 +30834,11 @@
           "source_qualified": "evidence/serve-response-context-20261214/change-validation.json",
           "readback": "evidence/serve-response-context-20261214/readback.json",
           "remaining": "Include both Responses readers at the next grouped release when packaged model and conversation identity checks are required."
+        },
+        "assistant_actions": {
+          "source_qualified": "evidence/serve-assistant-stream-binding-20261214/change-validation.json",
+          "readback": "evidence/serve-assistant-stream-binding-20261214/installed.json",
+          "remaining": "Include the shared Python and Node stream readers with their declarations when a packaged deployment needs Assistants action identity and submission checks. Supply the original IDs and outputs to compare against the request."
         }
       },
       {
@@ -31919,6 +31927,20 @@
           "retained_switches": 2,
           "fixture": "A stopped private service with a real promotion commit from the test driver and real memory headroom for light only.",
           "confirmed_primary": false
+        },
+        "assistant_actions": {
+          "level": 1,
+          "receipt": "evidence/serve-assistant-stream-binding-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "stream_reads": 370,
+          "per_reader": {
+            "original": 18,
+            "historical_truncations": 2,
+            "conflicts": 17
+          }
         }
       }
     },

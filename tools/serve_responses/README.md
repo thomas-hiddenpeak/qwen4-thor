@@ -135,6 +135,33 @@ once the result has appeared. A result with status `incomplete` also ends
 the program. Check that status before using the result. If history is
 external, resolve the original program and permissions before acting.
 
+## Assistants Run streams
+
+Consume a complete stream leg before using the final Run to dispatch tools.
+The readers check parent IDs, message creation steps and streamed function
+IDs, names and argument bytes against the pending action. When submitting
+results, pass the same IDs and output strings to the reader. Include only
+IDs you already know from the request or a previously verified leg.
+
+```python
+outputs = [{"tool_call_id": call.id, "output": result_text}]
+with client.beta.threads.runs.submit_tool_outputs_stream(
+    thread_id=thread_id, run_id=run_id, tool_outputs=outputs
+) as events:
+    messages = read_assistant_messages(events, thread_id=thread_id, run_id=run_id,
+        assistant_id=assistant_id, tool_outputs=outputs)
+    run = events.get_final_run()
+```
+
+Python async accepts the same keyword arguments on
+`read_assistant_messages_async`. Node uses
+`await readAssistantMessages(stream, {threadId, runId, assistantId, toolOutputs})`
+and then `await stream.finalRun()`. A tool-only leg can return an empty list.
+The readers preserve incomplete SDK messages. No application tool executes
+inside these helpers. Without request arguments the checks are limited to
+consistency within the stream. Match the requested tool policy and validate
+arguments against your own function schema before dispatch.
+
 ## Spoken Responses
 
 A client can request a spoken copy of the final assistant message when

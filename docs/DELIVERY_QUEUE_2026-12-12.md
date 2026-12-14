@@ -16,7 +16,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **配置恢复与启动**　R05、R07、R09 的恢复标记准入已通过 Thor L2。rev782 遇到 `.recovery-required` 时应先由配置恢复方持原租约完成核实。依赖服务自动拦截新启动的部署需在下一次综合发行中一起升级控制器、外层监护、执行和设备管理入口。[启动、等待和停止记录](evidence/serve-lease-recovery-marker-20261214/README.md)。
 
-**Responses 工具调用与发现**　[模型与历史身份](evidence/serve-response-context-20261214/README.md)已覆盖 JSON、流式与存储续读。源码 L1 已通过，现可对接 rev782。在查询和续读时传入含 `input` 的原请求。读取器核对完成状态、调用数量、搜索回填、可见工具的生效顺序和程序执行结果。应用须补查不可见历史并核准执行。只允许使用随包读取器的部署在下次综合发行一起升级。两份包各自的摘要均已核对，未另行构建或登记。[调用次数与终态](evidence/serve-responses-call-limits-20261214/README.md) · [工具发现与断流](evidence/serve-response-tool-discovery-20261214/README.md) · [程序调用与回填](evidence/serve-response-program-binding-20261214/README.md)
+**Responses 工具调用与发现**　[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)已验证同一组客户端的 Assistants 执行步骤和原请求回填。[模型与历史身份](evidence/serve-response-context-20261214/README.md)已覆盖 JSON、流式与存储续读。源码 L1 已通过，现可对接 rev782。在查询和续读时传入含 `input` 的原请求。读取器核对完成状态、调用数量、搜索回填、可见工具的生效顺序和程序执行结果。应用须补查不可见历史并核准执行。只允许使用随包读取器的部署在下次综合发行一起升级。两份包各自的摘要均已核对，未另行构建或登记。[调用次数与终态](evidence/serve-responses-call-limits-20261214/README.md) · [工具发现与断流](evidence/serve-response-tool-discovery-20261214/README.md) · [程序调用与回填](evidence/serve-response-program-binding-20261214/README.md)
 
 **工具选择与记录恢复**　Python 和 Node 源码在返回计划前核对原请求，Python 恢复时按保存的请求复核。L1 回放、L2 状态升级已通过。rev782 若允许使用源码客户端，可直接使用新检查。要求随包交付时与其他条件共用下次综合发行。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
 

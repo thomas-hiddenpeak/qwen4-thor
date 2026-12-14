@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Assistants 流的动作与回填
+
+Python 同步、异步和 Node 读取器会比对函数分片与最终动作。创建时传已知助手 ID，续问传线程与助手 ID，回填传线程、Run、助手 ID 和原始工具输出。省略原请求信息时只能检查流内一致性。rev782 主备包均需使用源码客户端才能得到这些保护。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
+
 ## Responses 的原请求与续读
 
 向两端读取器传入未经修改的原请求。模型名或别名按原值核对。请求带 `input` 时省略上一响应和会话，表示新上下文。使用已有历史时须保留原始 `previous_response_id` 或 `conversation`。已知响应 ID 应一起传入。错配的终帧不会提交到游标。rev782 可直接配合源码读取器。[模型与历史身份](evidence/serve-response-context-20261214/README.md)

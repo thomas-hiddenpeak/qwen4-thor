@@ -1176,11 +1176,134 @@ class AssistantStreamError(RuntimeError):
         super().__init__(_field(self.data, 'message') or 'Assistants stream error')
 
 
+def _assistant_id(value, expected=None):
+    if not isinstance(value, str) or not value or (expected is not None and expected != value):
+        raise ValueError('Missing or conflicting Assistant stream identity')
+    return value
+
+
+def _assistant_outputs(outputs):
+    if outputs is None:
+        return None
+    if not isinstance(outputs, list) or not outputs:
+        raise ValueError('Expected nonempty Assistant tool outputs')
+    expected = {}
+    for item in outputs:
+        key = _assistant_id(_field(item, 'tool_call_id'))
+        output = _field(item, 'output')
+        if key in expected or not isinstance(output, str):
+            raise ValueError('Invalid or duplicate Assistant tool output')
+        expected[key] = output
+    return expected
+
+
+class _AssistantSteps:
+    """One native stream leg. Submitted steps may predate this stream."""
+
+    def __init__(self, outputs):
+        self.outputs = _assistant_outputs(outputs)
+        self.settled = set()
+        self.messages = {}
+        self.steps = {}
+        self.ended = set()
+        self.calls = {}
+
+    def accept(self, kind, data):
+        step = _assistant_id(_field(data, 'id'))
+        if step in self.ended:
+            raise ValueError('Event after the final Assistant step')
+        delta = kind == 'thread.run.step.delta'
+        detail = _field(_field(data, 'delta') if delta else data, 'step_details')
+        if delta and step not in self.steps:
+            raise ValueError('Missing Assistant step before delta')
+        if delta and detail is None:
+            return
+        category = _field(detail, 'type')
+        if (category not in ('message_creation', 'tool_calls')
+                or self.steps.setdefault(step, category) != category
+                or (not delta and _field(data, 'type') != category)):
+            raise ValueError('Conflicting Assistant step type')
+        if kind not in ('thread.run.step.created', 'thread.run.step.in_progress',
+                        'thread.run.step.delta'):
+            if kind != 'thread.run.step.' + str(_field(data, 'status')):
+                raise ValueError('Conflicting Assistant step status')
+            self.ended.add(step)
+        if category == 'message_creation':
+            mid = _assistant_id(_field(_field(detail, 'message_creation'), 'message_id'))
+            if self.messages.setdefault(step, mid) != mid:
+                raise ValueError('Conflicting Assistant step message')
+            return
+        calls = _field(detail, 'tool_calls')
+        if not isinstance(calls, list):
+            raise ValueError('Missing Assistant tool calls')
+        for call in calls:
+            if _field(call, 'type') != 'function':
+                continue
+            function = _field(call, 'function')
+            if delta:
+                self.fragment(step, call, function)
+            elif kind == 'thread.run.step.completed':
+                key = _assistant_id(_field(call, 'id'))
+                output = _field(function, 'output')
+                if (key in self.settled or not isinstance(output, str)
+                        or (self.outputs is not None and self.outputs.get(key) != output)):
+                    raise ValueError('Conflicting Assistant tool result')
+                self.settled.add(key)
+
+    def fragment(self, step, call, function):
+        # Native steps start with a call ID and name, then append argument text.
+        index = _field(call, 'index')
+        if not _valid_sequence(index):
+            raise ValueError('Invalid Assistant function index')
+        slot = (step, index)
+        key, name = _field(call, 'id'), _field(function, 'name')
+        if slot not in self.calls:
+            self.calls[slot] = (_assistant_id(key), _assistant_id(name), [])
+        original, tool, parts = self.calls[slot]
+        text = _field(function, 'arguments')
+        if ((key is not None and key != original) or (name is not None and name != tool)
+                or not isinstance(text, str)):
+            raise ValueError('Conflicting Assistant function delta')
+        parts.append(text)
+
+    def terminal(self, data):
+        if self.outputs is not None and self.outputs.keys() != self.settled:
+            raise ValueError('Missing Assistant tool result')
+        if _field(data, 'status') != 'requires_action':
+            if _field(data, 'status') == 'completed' and (self.calls or self.steps.keys() != self.ended):
+                raise ValueError('Unfinished Assistant step in completed run')
+            return
+        action = _field(data, 'required_action')
+        calls = _field(_field(action, 'submit_tool_outputs'), 'tool_calls')
+        if (_field(action, 'type') != 'submit_tool_outputs' or not isinstance(calls, list)
+                or not calls or len(calls) != len(self.calls)
+                or self.steps.keys() - self.ended != {step for step, _ in self.calls}):
+            raise ValueError('Incomplete Assistant tool action')
+        seen = set()
+        for call, (key, name, parts) in zip(calls, self.calls.values()):
+            function = _field(call, 'function')
+            if (key in seen or key in self.settled or _field(call, 'type') != 'function'
+                    or _field(call, 'id') != key or _field(function, 'name') != name
+                    or _field(function, 'arguments') != ''.join(parts)):
+                raise ValueError('Assistant action differs from streamed function')
+            seen.add(key)
+
+
 class _AssistantMessages:
-    def __init__(self):
+    def __init__(self, thread_id, run_id, assistant_id, outputs):
         self.by_id = {}
-        self.identity = None
+        self.thread = None if thread_id is None else _assistant_id(thread_id)
+        self.run = None if run_id is None else _assistant_id(run_id)
+        self.assistant = None if assistant_id is None else _assistant_id(assistant_id)
+        self.steps = _AssistantSteps(outputs)
         self.ended = False
+
+    def owner(self, data, *, run=False):
+        self.thread = _assistant_id(_field(data, 'thread_id'), self.thread)
+        self.run = _assistant_id(_field(data, 'id' if run else 'run_id'), self.run)
+        bot = _field(data, 'assistant_id')
+        if bot is not None or self.assistant is not None:
+            self.assistant = _assistant_id(bot, self.assistant)
 
     def accept(self, event):
         kind, data = _field(event, 'event'), _field(event, 'data')
@@ -1188,21 +1311,23 @@ class _AssistantMessages:
             raise AssistantStreamError(event)
         if self.ended and kind != 'done':
             raise ValueError('Event after the final Assistant run')
-        if kind in _RUN_SNAPSHOTS:
-            identity = (_field(data, 'id'), _field(data, 'thread_id'))
-            if not all(isinstance(part, str) and part for part in identity):
-                raise ValueError('Missing Assistant run or thread ID')
-            if self.identity is not None and self.identity != identity:
-                raise ValueError('Assistant run or thread changed in stream')
-            self.identity = identity
+        if kind == 'thread.created':
+            self.thread = _assistant_id(_field(data, 'id'), self.thread)
+        elif kind in _RUN_SNAPSHOTS:
+            self.owner(data, run=True)
             if kind in _ASSISTANT_RUN_END:
                 if _field(data, 'status') != kind.removeprefix('thread.run.'):
                     raise ValueError('Invalid final Assistant run')
+                self.steps.terminal(data)
                 self.ended = True
-        if kind in _MESSAGE_EVENTS:
-            message_id = _field(data, 'id')
-            if not isinstance(message_id, str) or not message_id:
-                raise ValueError('Missing Assistant message ID')
+        elif isinstance(kind, str) and kind.startswith('thread.run.step.'):
+            if kind != 'thread.run.step.delta':
+                self.owner(data)
+            self.steps.accept(kind, data)
+        elif kind in _MESSAGE_EVENTS:
+            if kind != 'thread.message.delta':
+                self.owner(data)
+            message_id = _assistant_id(_field(data, 'id'))
             if self.by_id.setdefault(message_id, None) is not None:
                 raise ValueError('Event after the final Assistant message')
             if kind in ('thread.message.completed', 'thread.message.incomplete'):
@@ -1213,25 +1338,30 @@ class _AssistantMessages:
     def finish(self):
         if not self.ended:
             raise ValueError('Stream ended before the final Assistant run')
-        for message in self.by_id.values():
+        for key, message in self.by_id.items():
             if message is None:
                 raise ValueError('Stream ended before the final Assistant message')
-            if (_field(message, 'run_id'), _field(message, 'thread_id')) != self.identity:
-                raise ValueError('Assistant message belongs to a different run or thread')
+            self.owner(message)
+            _assistant_id(_field(message, 'id'), key)
+        links = self.steps.messages
+        if links and (len(links) != len(self.by_id) or set(links.values()) != self.by_id.keys()):
+            raise ValueError('Assistant creation steps differ from messages')
         return list(self.by_id.values())
 
 
-def read_assistant_messages(events):
-    """Consume one Run stream and return its completed and incomplete SDK messages."""
-    messages = _AssistantMessages()
+def read_assistant_messages(events, *, thread_id=None, run_id=None, assistant_id=None,
+                            tool_outputs=None):
+    """Check one Run leg, optionally binding original IDs and submitted results."""
+    messages = _AssistantMessages(thread_id, run_id, assistant_id, tool_outputs)
     for event in events:
         messages.accept(event)
     return messages.finish()
 
 
-async def read_assistant_messages_async(events):
-    """Consume one asynchronous Run stream, including a tool-only leg with no messages."""
-    messages = _AssistantMessages()
+async def read_assistant_messages_async(events, *, thread_id=None, run_id=None, assistant_id=None,
+                                        tool_outputs=None):
+    """Asynchronous equivalent, including tool-only legs with no messages."""
+    messages = _AssistantMessages(thread_id, run_id, assistant_id, tool_outputs)
     async for event in events:
         messages.accept(event)
     return messages.finish()

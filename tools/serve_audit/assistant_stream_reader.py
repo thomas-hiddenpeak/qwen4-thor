@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.serve_responses.stream_client import read_assistant_messages
 
 
-def consume(manager):
+def consume(manager, **expected):
     with manager as stream:
         events = []
 
@@ -22,7 +22,7 @@ def consume(manager):
                 yield event
 
         messages = [m.model_dump(mode='json', exclude_unset=True)
-                    for m in read_assistant_messages(observed())]
+                    for m in read_assistant_messages(observed(), **expected)]
         run = stream.get_final_run()
         steps = ([s.id for s in stream.get_final_run_steps()]
                  if any(kind.startswith('thread.run.step.') for kind in events) else [])
@@ -76,7 +76,8 @@ def main(config):
         bot = owner.beta.assistants.create(**config['assistant'])
         threads = owner.beta.threads
         created = consume(threads.create_and_run_stream(
-            assistant_id=bot.id, thread={'messages': [config['question']]}, **config['named']))
+            assistant_id=bot.id, thread={'messages': [config['question']]}, **config['named']),
+            assistant_id=bot.id)
         run = created['run']
         assert run['status'] == 'requires_action'
         call, = run['required_action']['submit_tool_outputs']['tool_calls']
@@ -90,9 +91,12 @@ def main(config):
         else:
             raise AssertionError('Peer read the original run')
         revision = json.loads(Path(config['publication']).read_bytes())['publication_revision']
-        submitted = consume(threads.runs.submit_tool_outputs_stream(
-            run_id=rid, thread_id=tid, tool_outputs=[{'tool_call_id': call['id'], 'output': str(revision)}]))
-        continued = consume(threads.runs.stream(thread_id=tid, assistant_id=bot.id, **config['ordinary']))
+        submission = dict(run_id=rid, thread_id=tid,
+                          tool_outputs=[{'tool_call_id': call['id'], 'output': str(revision)}])
+        submitted = consume(threads.runs.submit_tool_outputs_stream(**submission),
+                            assistant_id=bot.id, **submission)
+        continued = consume(threads.runs.stream(thread_id=tid, assistant_id=bot.id, **config['ordinary']),
+                            thread_id=tid, assistant_id=bot.id)
     return dict(sdk=config['sdk'], strict=True, assistant=bot.id, revision=revision,
                 streams=[created, submitted, continued], error=error, requests=requests)
 
