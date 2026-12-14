@@ -1,0 +1,123 @@
+{
+  "model_pid": 1126375,
+  "ingress_pid": 1127459,
+  "samples": [
+    {
+      "body": 70222,
+      "shared": 4297652980,
+      "reserved": 117,
+      "settled": 0,
+      "online": 0,
+      "batch_online": 0
+    },
+    {
+      "body": 0,
+      "shared": 4294967296,
+      "reserved": 0,
+      "settled": 88,
+      "online": 0,
+      "batch_online": 0
+    }
+  ],
+  "calls": [
+    {
+      "tenant": "alpha",
+      "status": 200,
+      "label": "upload",
+      "bytes": 70454
+    },
+    {
+      "tenant": "alpha",
+      "status": 200,
+      "label": "create",
+      "bytes": 117
+    },
+    {
+      "tenant": "alpha",
+      "status": 200,
+      "label": "result",
+      "bytes": 0
+    },
+    {
+      "tenant": "alpha",
+      "status": 200,
+      "label": "output",
+      "bytes": 0
+    },
+    {
+      "tenant": "beta",
+      "status": 200,
+      "label": "online",
+      "bytes": 222
+    }
+  ],
+  "initial_jobs": {
+    "state": "ready",
+    "readiness_dependency": false,
+    "owned": 0,
+    "active": 0,
+    "reserved_result_bytes": 0,
+    "rate_waiting": 0,
+    "rate_deferrals": 0,
+    "turns": 0,
+    "errors": 0,
+    "recovered": 0,
+    "interrupted": 0,
+    "recovery_errors": 0,
+    "recovery_pending": 0,
+    "recovery_scanned": true
+  },
+  "initial": {
+    "body": 0,
+    "shared": 4294967296,
+    "reserved": 0,
+    "settled": 0,
+    "online": 0,
+    "batch_online": 0
+  },
+  "body_bytes": 70222,
+  "final_jobs": {
+    "state": "ready",
+    "readiness_dependency": false,
+    "owned": 0,
+    "active": 0,
+    "reserved_result_bytes": 0,
+    "rate_waiting": 0,
+    "rate_deferrals": 0,
+    "turns": 5,
+    "errors": 0,
+    "recovered": 0,
+    "interrupted": 0,
+    "recovery_errors": 0,
+    "recovery_pending": 0,
+    "recovery_scanned": true
+  },
+  "final": {
+    "body": 0,
+    "shared": 4294967296,
+    "reserved": 0,
+    "settled": 88,
+    "online": 88,
+    "batch_online": 0
+  },
+  "events": {
+    "before": {
+      "low": "0",
+      "high": "0",
+      "max": "0",
+      "oom": "0",
+      "oom_kill": "0",
+      "oom_group_kill": "0"
+    },
+    "after": {
+      "low": "0",
+      "high": "0",
+      "max": "0",
+      "oom": "0",
+      "oom_kill": "0",
+      "oom_group_kill": "0"
+    }
+  },
+  "ready": 200,
+  "status": "PASS"
+}

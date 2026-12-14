@@ -185,7 +185,7 @@ Q4T_TEST(batch_execution_shared_body_lease_covers_endpoint_and_response) {
         detail::SendSimple(-1, 200, "OK", kBody, "application/json");
         held = held && shared.Used() == 128;
       },
-      {}, "/v1/chat/completions", &shared, 64);
+      {}, "/v1/chat/completions", &shared, std::string(64, ' '));
   Q4T_CHECK(held && result.error.ok() && result.http_status == 200 &&
             result.response_body == kBody && shared.Used() == 64);
   HttpBodyLease following(shared);
@@ -205,7 +205,7 @@ Q4T_TEST(batch_execution_shared_body_exhaustion_never_invokes_or_charges) {
     bool invoked = false;
     const auto result = ExecuteBatchEndpoint(
         control->id(), fixture.alpha, permit, control, [&] { invoked = true; },
-        {}, "/v1/chat/completions", &shared, bytes);
+        {}, "/v1/chat/completions", &shared, std::string(bytes, ' '));
     Q4T_CHECK(!invoked && result.response_body.empty() && result.actual_usage &&
               result.actual_usage->input == 0 &&
               result.actual_usage->output == 0);
@@ -213,6 +213,42 @@ Q4T_TEST(batch_execution_shared_body_exhaustion_never_invokes_or_charges) {
               shared.Used() == 100);
     Q4T_CHECK(control->ClaimInvocation());  // No execution ticket was consumed.
   }
+  return true;
+}
+
+Q4T_TEST(batch_execution_json_limit_precedes_invocation_and_usage) {
+  Fixture fixture;
+  ClientLease permit;
+  Q4T_CHECK(permit.Acquire(fixture.clients, fixture.alpha, ClientLane::kData));
+  OptionalMemoryBudget memory([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + (4U << 20);
+  });
+  HttpBodyBudget budget(kChatBodyBytes, memory,
+                        HttpBodyBudget::Policy::kApplication);
+  std::string dense = R"({"input":[1)";
+  for (int i = 0; i < 40000; ++i) dense += ",1";
+  dense += "]}";
+  auto control = Control();
+  bool invoked = false;
+  const auto denied = ExecuteBatchEndpoint(
+      control->id(), fixture.alpha, permit, control, [&] { invoked = true; },
+      {}, "/v1/embeddings", &budget, dense);
+  Q4T_CHECK(!invoked && denied.error.http_status == 503 &&
+            denied.error.code == "body_capacity_exhausted" &&
+            denied.actual_usage && !denied.actual_usage->input &&
+            !denied.actual_usage->output && control->ClaimInvocation());
+  Q4T_CHECK(!budget.Used() && !memory.Used());
+  const std::string text = "\"" + std::string(dense.size() - 2, 'x') + "\"";
+  control = Control();
+  const auto result = ExecuteBatchEndpoint(
+      control->id(), fixture.alpha, permit, control,
+      [&] {
+        invoked = budget.Used() == text.size() && memory.Used() > (1U << 20);
+        detail::SendSimple(-1, 200, "OK", kBody, "application/json");
+      },
+      {}, "/v1/chat/completions", &budget, text);
+  Q4T_CHECK(invoked && result.http_status == 200 &&
+            !control->ClaimInvocation() && !budget.Used() && !memory.Used());
   return true;
 }
 
@@ -231,7 +267,7 @@ Q4T_TEST(batch_execution_shared_body_releases_after_exception_or_cancellation) {
           invoked = shared.Used() == 128;
           throw std::runtime_error("owned fixture failure");
         },
-        {}, "/v1/chat/completions", &shared, 128);
+        {}, "/v1/chat/completions", &shared, std::string(128, ' '));
     Q4T_CHECK(invoked == !kind && shared.Used() == 0);
     Q4T_CHECK(kind ? result.error.http_status == 499
                    : result.http_status == 500);

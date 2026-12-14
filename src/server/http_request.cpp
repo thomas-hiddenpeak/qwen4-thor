@@ -253,17 +253,22 @@ bool HttpBodyLease::PrepareBuffer(size_t bytes, size_t limit, bool chunked,
 }
 
 bool HttpBodyLease::ReserveJson(std::string_view path, std::string_view body) {
-  if (budget_->policy_ != HttpBodyBudget::Policy::kApplication ||
-      body.size() <= HttpBodyBudget::kSmall)
-    return true;
-  if (json_ || body.size() != bytes_ || body.size() > kChatBodyBytes)
-    return false;
   path = path.substr(0, path.find('?'));
   const auto& limits = path == "/v1/completions" ? kCompletionJsonLimits
                        : path == "/v1/embeddings" ? kEmbeddingInputJsonLimits
                                                   : kApplicationJsonLimits;
+  return ReserveJsonTree(body, limits.max_values);
+}
+
+bool HttpBodyLease::ReserveJsonTree(std::string_view body, size_t max_values) {
+  if (budget_->policy_ != HttpBodyBudget::Policy::kApplication ||
+      body.size() <= HttpBodyBudget::kSmall)
+    return true;
+  if (json_ || !max_values || body.size() != bytes_ ||
+      body.size() > kChatBodyBytes)
+    return false;
   return json_.emplace(*budget_->shared_).Acquire(
-      JsonWorkspace(body, limits.max_values));
+      JsonWorkspace(body, max_values));
 }
 
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,

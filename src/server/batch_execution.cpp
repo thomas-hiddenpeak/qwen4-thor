@@ -14,7 +14,7 @@ BatchRowResult ExecuteBatchEndpoint(
     ClientLease& permit, const std::shared_ptr<RequestControl>& control,
     const std::function<void()>& execute, std::shared_ptr<ClientRateLease> rate,
     std::string_view endpoint, HttpBodyBudget* input_budget,
-    size_t input_bytes) {
+    std::string_view input) {
   using namespace object_detail;
   BatchRowResult result;
   result.request_id = request_id;
@@ -25,7 +25,7 @@ BatchRowResult ExecuteBatchEndpoint(
   if (!ValidId(request_id) || !control || control->id() != request_id ||
       !client.Allowed() || !permit.Holds(client, ClientLane::kData) ||
       !execute || (rate && !rate->PrechargedFor(client)) ||
-      (input_bytes && !input_budget))
+      (!input.empty() && !input_budget))
     return failure(500, "batch_execution_owner_invalid",
                    "Native Batch execution ownership is invalid");
   const auto interrupted = [&]() -> BatchRowResult {
@@ -43,11 +43,12 @@ BatchRowResult ExecuteBatchEndpoint(
     // Detached Batch execution bypasses the socket reader, but its original
     // input and model-facing projections must share the online byte bound.
     result.actual_usage = ActualUsage{};
-    if (input_bytes > kChatBodyBytes)
+    if (input.size() > kChatBodyBytes)
       return failure(413, "batch_input_capacity",
                      "Batch row exceeds the request body limit");
     input_lease.emplace(*input_budget);
-    if (!input_lease->Acquire(input_bytes))
+    if (!input_lease->Acquire(input.size()) ||
+        !input_lease->ReserveJson(endpoint, input))
       return failure(503, "body_capacity_exhausted",
                      "Aggregate request body capacity exhausted");
   }

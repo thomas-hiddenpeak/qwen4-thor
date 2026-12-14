@@ -205,7 +205,7 @@ BatchRowResult ChatServer::RunBatchRequest(
             -1, body, api, control, &frozen_inputs,
             row.background_response ? &*row.background_response : nullptr);
       },
-      std::move(rate), endpoint, &body_budget_, body.size());
+      std::move(rate), endpoint, &body_budget_, body);
 }
 
 }  // namespace q4t::server

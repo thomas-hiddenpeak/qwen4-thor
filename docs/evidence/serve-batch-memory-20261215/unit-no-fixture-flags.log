@@ -1,0 +1,71 @@
+protocol 1e3c729ac9f6c7003a1f7418a5dd97215551e6094eab8c1cf1dc0b5b686e93e7 changed {'include/q4t/server/batch_execution.h': ['ee4a88d2f3382ee1c5089b5decdcb2c545ed25fbd7ae5d00355117ab0d81f688', '952449b5174aa56f6a0d050039a8a4f2a341c96e5eac3be19d39aecbc378cd20'], 'include/q4t/server/batch_input.h': ['29bcb53432d09089cae7970446307577ca7ab0d7c6c6152fb85d335a36fcb87c', '389c1db76ded317d26cad1f30c749cf2dcaf19b081ca030169454bf651f7093d'], 'include/q4t/server/http_request.h': ['58b365fd8c9a540bc7a2b0b2bb194d4bb3f0dfb2ef994fe28bd0445b55b7e742', '26bf88727805ad3488db1a2391d09ac9442d0fca5589defea1440f5884e56634'], 'src/server/batch_execution.cpp': ['d512f96f8aa1b6dcc8a204580ecba3a74f6dc0dc7cd949074bb7beb9107aa7b7', '744e13d3a0dc927127aee7855f1103e78db50960785658791518c6a6834478e5'], 'src/server/batch_input.cpp': ['1872bc3eee3dec576fbfab76e4889e0312134b735efa9cddda5b7f86ae111189', '864016daff9660b08618e580acdbf8dc0500685ed286047e0e9693d3e525c85f'], 'src/server/batch_results.cpp': ['33ad696b2adf830b18f4b1de981c1dfc44b8561e892c199bac0942728234c7b2', '7ac113fcf394916447371e339f4176b856acacdfd3d303569a055deffc90c1b7'], 'src/server/chat_metrics.cpp': ['904e4efdf1caecc2f8a60ac04561bfee7cdfa5cc0d207a556384deb06d9fd88b', '73d5e6eabe378eaff1040d4d8b284c485b3c395aadb7f9fa3582aec28d01218c'], 'src/server/chat_responses.cpp': ['1e0d42b60014d1a4bbb8bb7da70c8a9643890161c7b11171bed3615f4d83ca6a', 'ef69f15bf46535056e2c7841eda66875301ad2db31a492515dab7dbcb63ff51e'], 'src/server/http_request.cpp': ['94acb954fc77783b3e2e781b94b67c890548efd070e83eb08055d739b96a6f08', 'f4a094c6bd016f35146507aafc44fc27a34d457e6d46f067a36abf9421293292']}
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp: In lambda function:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp:660:24: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+  660 |   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp: In function ‘bool q4t_test_fn_batch_execution_precharge_unknown_background_start_does_not_hold_tokens()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp:661:3: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+  661 |   ObjectWorkerEntryForTesting("--q4t-object-worker-second-put-lost-ack");
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp: In lambda function:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp:688:24: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+  688 |   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp: In function ‘bool q4t_test_fn_batch_execution_precharge_unknown_background_begin_refunds_without_replay()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp:689:3: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+  689 |   ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-batch-memory-20261215/restore.cpp:3:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In constructor ‘{anonymous}::Injection::Injection(std::string)’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:70:43: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+   70 |   explicit Injection(std::string value) { ObjectWorkerEntryForTesting(value); }
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In destructor ‘{anonymous}::Injection::~Injection()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:71:18: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+   71 |   ~Injection() { ObjectWorkerEntryForTesting({}); }
+      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In destructor ‘q4t_test_fn_batch_results_new_store_waits_for_previous_worker_reap()::RestoreReaping::~RestoreReaping()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:472:33: error: ‘DeferGrammarReapingForTesting’ is not a member of ‘q4t::server::detail’
+  472 |     ~RestoreReaping() { detail::DeferGrammarReapingForTesting(false); }
+      |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In function ‘bool q4t_test_fn_batch_results_new_store_waits_for_previous_worker_reap()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:477:13: error: ‘DeferGrammarReapingForTesting’ is not a member of ‘q4t::server::detail’
+  477 |     detail::DeferGrammarReapingForTesting(true);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:492:11: error: ‘DeferGrammarReapingForTesting’ is not a member of ‘q4t::server::detail’
+  492 |   detail::DeferGrammarReapingForTesting(false);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In function ‘bool q4t_test_fn_batch_results_slow_confirmed_read_close_preserves_object_worker()’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:699:11: error: ‘DeferGrammarReapingForTesting’ is not a member of ‘q4t::server::detail’
+  699 |   detail::DeferGrammarReapingForTesting(true);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp: In lambda function:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_results_test.cpp:700:31: error: ‘DeferGrammarReapingForTesting’ is not a member of ‘q4t::server::detail’
+  700 |   ScopeExit reap([] { detail::DeferGrammarReapingForTesting(false); });
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-batch-memory-20261215/unit.py", line 117, in <module>
+    objects=list(pool.map(unit, ['driver','server_http_request_test','server_batch_input_test','server_batch_execution_test','restore']))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-batch-memory-20261215/unit.py", line 113, in unit
+    run([args[0],'-I'+str(gen),'-I'+str(root/'include'),*args[1:],'-Wall','-Wextra','-Werror',
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-batch-memory-20261215/unit.py", line 18, in run
+    def run(args):subprocess.run(args,cwd=native,check=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++-14', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-batch-memory-20261215/identity/generated', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/include', '-DQ4T_ENABLE_XGRAMMAR=1', '-DQ4T_HAVE_GSTREAMER_HEADERS=1', '-DQ4T_STARTUP_RESERVATION=1', '-DQ4T_SYSTEM_ARCHIVE_LIBRARY="/usr/lib/aarch64-linux-gnu/libarchive.so.13"', '-DQ4T_SYSTEM_CRYPTO_LIBRARY="/usr/lib/aarch64-linux-gnu/libcrypto.so.3"', '-DQ4T_SYSTEM_FETCH_SSL_LIBRARY="/usr/lib/aarch64-linux-gnu/libssl.so.3"', '-DQ4T_SYSTEM_GSTREAMER_DIRECTORY="/usr/lib/aarch64-linux-gnu"', '-DQ4T_SYSTEM_LIBREOFFICE_DIRECTORY="/usr/lib/libreoffice/program"', '-DQ4T_SYSTEM_LIBREOFFICE_LIBRARY="/usr/lib/libreoffice/program/libmergedlo.so"', '-DQ4T_SYSTEM_SKILL_YAML_LIBRARY="/usr/lib/aarch64-linux-gnu/libyaml-0.so.2"', '-DQ4T_SYSTEM_WEBP_LIBRARY="/usr/lib/aarch64-linux-gnu/libwebpdecoder.so.3"', '-DQ4T_SYSTEM_XML_LIBRARY="/usr/lib/aarch64-linux-gnu/libxml2.so.2"', '-DQ4T_SYSTEM_ZLIB_LIBRARY="/usr/lib/aarch64-linux-gnu/libz.so.1"', '-DXGRAMMAR_ENABLE_CPPTRACE=0', '-DXGRAMMAR_ENABLE_INTERNAL_CHECK=0', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/include', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/build/production/generated', '-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/include', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/third_party', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/cmake/../include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include/aarch64-linux-gnu', '-isystem', '/usr/include/gstreamer-1.0', '-isystem', '/usr/include/glib-2.0', '-isystem', '/usr/lib/aarch64-linux-gnu/glib-2.0/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/office-deps/root/usr/include', '-isystem', '/usr/include/libxml2', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/legacy-deps/root/usr/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/picojson', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/dlpack/include', '-isystem', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/cmake/../third_party/quickjs', '-isystem', '/usr/local/cuda-13.3/targets/sbsa-linux/include', '-isystem', '/usr/local/cuda-13.3/targets/sbsa-linux/include/cccl', '-O3', '-DNDEBUG', '-std=c++23', '-Wall', '-Wextra', '-x', 'c++', '-Wall', '-Wextra', '-Werror', '-UQ4T_ENABLE_XGRAMMAR', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests', '-c', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tests/server_batch_execution_test.cpp'), '-o', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-batch-memory-20261215/server_batch_execution_test.o')]' returned non-zero exit status 1.

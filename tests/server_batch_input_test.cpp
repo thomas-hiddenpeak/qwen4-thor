@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/test.h"
 
 namespace {
@@ -39,6 +40,89 @@ struct Capture {
   }
 };
 }  // namespace
+
+Q4T_TEST(batch_input_large_tree_uses_shared_capacity_until_row_release) {
+  auto shared = std::make_shared<OptionalMemoryBudget>([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + (2U << 20);
+  });
+  Capture capture;
+  BatchInput input(kEndpoint, Check, capture.Stage(), {.memory = shared});
+  auto row = Row();
+  Set(&Field(row, "body"), "input", String(std::string(100000, 'x')));
+  auto wire = OutputJson(row);
+  Q4T_CHECK(input.Feed(wire.substr(0, 65536)).ok() && !shared->Used());
+  Q4T_CHECK(input.Feed(wire.substr(65536)).ok() &&
+            shared->Used() == (1U << 20));
+  Q4T_CHECK(input.Feed("\r\n").ok() && input.BufferedBytes() == 0);
+  const auto held = shared->Used();
+  Q4T_CHECK(held > (1U << 20) && capture.rows.size() == 1);
+  // A second reader cannot consume the first row's held reservation.
+  BatchInput other(kEndpoint, Check, capture.Stage(), {.memory = shared});
+  auto denied = other.Feed(wire);
+  Q4T_CHECK(denied.http_status == 503 &&
+            denied.code == "batch_input_memory_exhausted" &&
+            denied.value.GetInt("line") == 1 && shared->Used() == held);
+  // The small second line is still usable even under pressure.
+  Q4T_CHECK(input.Feed(OutputJson(Row("other"))).ok() && input.Finish().ok());
+  Q4T_CHECK(capture.rows.size() == 2 && shared->Used() == held);
+  capture.rows.clear();
+  Q4T_CHECK(!shared->Used() && !other.Finish().ok());
+  BatchInput retry(kEndpoint, Check, capture.Stage(), {.memory = shared});
+  Q4T_CHECK(retry.Feed(wire).ok() && retry.Finish().ok());
+  capture.rows.clear();
+  Q4T_CHECK(!shared->Used());
+  return true;
+}
+
+Q4T_TEST(batch_input_memory_exhaustion_precedes_parse_and_staging) {
+  auto shared = std::make_shared<OptionalMemoryBudget>([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + (1U << 20);
+  });
+  for (bool newline : {false, true}) {
+    Capture capture;
+    BatchInput input(kEndpoint, Check, capture.Stage(), {.memory = shared});
+    Q4T_CHECK(input.Feed(OutputJson(Row()) + "\n").ok());
+    const std::string wire(70000, '[');
+    auto reply = input.Feed(wire);
+    Q4T_CHECK(reply.ok() && shared->Used() == (1U << 20));
+    reply = newline ? input.Feed("\n") : input.Finish();
+    Q4T_CHECK(reply.http_status == 503 &&
+              reply.code == "batch_input_memory_exhausted" &&
+              reply.value.GetInt("line") == 2 && !shared->Used());
+    Q4T_CHECK(input.Rows() == 1 && capture.rows.size() == 1);
+  }
+  return true;
+}
+
+Q4T_TEST(batch_input_cancel_and_failed_callback_return_shared_memory) {
+  auto shared = std::make_shared<OptionalMemoryBudget>(
+      [](uint64_t) { return true; });
+  auto row = Row();
+  Set(&Field(row, "body"), "input", String(std::string(100000, 'x')));
+  for (int mode = 0; mode < 3; ++mode) {
+    bool cancelled = false;
+    bool held = false;
+    {
+      BatchInput input(
+          kEndpoint, Check,
+          [&](BatchInputRow&&) {
+            held = shared->Used() > (1U << 20);
+            return Error(503, "staging_error", "Staging failed");
+          },
+          {.memory = shared}, [&] { return cancelled; });
+      Q4T_CHECK(input.Feed(OutputJson(row)).ok() && shared->Used());
+      cancelled = mode == 1;
+      if (mode != 2) {
+        const auto reply = input.Finish();
+        Q4T_CHECK(reply.code ==
+                  (cancelled ? "batch_cancelled" : "staging_error"));
+        Q4T_CHECK(held == !cancelled && !shared->Used());
+      }
+    }
+    Q4T_CHECK(!shared->Used());
+  }
+  return true;
+}
 
 Q4T_TEST(batch_create_all_endpoints_defaults_and_output_expiry) {
   for (const auto* endpoint :

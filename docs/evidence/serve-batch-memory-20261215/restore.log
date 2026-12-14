@@ -1,0 +1,5 @@
+headroom=0 status=503 code=batch_input_memory_exhausted held=0
+headroom=1048576 status=503 code=batch_input_memory_exhausted held=0
+restored=120107 held=1535612
+[PASS] batch_rehydration_memory_pressure_does_not_corrupt_storage
+1 tests, 1 passed, 0 failed, 0 skipped

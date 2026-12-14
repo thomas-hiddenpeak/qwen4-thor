@@ -294,8 +294,8 @@ void ChatServer::HandleMetrics(int fd) {
         realtime_host_budget_.Used());
   gauge("q4t_optional_memory_reserved_bytes",
         "Shared reservations for large application bodies, JSON parsing, "
-        "sessions, workers and optional models. Excludes the safety margin "
-        "and is not measured memory use.",
+        "Batch input, sessions, workers and optional models. Excludes the "
+        "safety margin and is not measured memory use.",
         optional_memory_->Used());
   gauge("q4t_live_sideband_connections", "Active Live observer sockets.", sideband_conns_.load());
   gauge("q4t_realtime_sessions", "Active realtime connections and retained Live media sessions.",

@@ -280,6 +280,10 @@ ObjectReply BatchState::ReadInputRow(const BinaryAccess& access,
   ScopeExit cleanup([&] { binary.CloseBestEffort(read); });
   const uint64_t start = position.GetInt("offset");
   const uint64_t finish = start + position.GetInt("wire_bytes");
+  const auto interrupted = [](const ObjectReply& result) {
+    return result.code == "batch_cancelled" ||
+           result.code == "batch_input_memory_exhausted";
+  };
   BatchInputRow restored;
   const auto& batch = *loaded.value.Find("data")->Find("batch");
   BatchInput input(
@@ -302,13 +306,12 @@ ObjectReply BatchState::ReadInputRow(const BinaryAccess& access,
       if (!reply.ok()) return reply;
       const auto lo = std::max(offset, start), hi = std::min(next, finish);
       reply = input.Feed(std::string_view(chunk).substr(lo - offset, hi - lo));
-      if (!reply.ok())
-        return reply.code == "batch_cancelled" ? reply : Corrupt();
+      if (!reply.ok()) return interrupted(reply) ? reply : Corrupt();
     }
     offset = next;
   }
   reply = input.Finish();
-  if (!reply.ok() && reply.code == "batch_cancelled") return reply;
+  if (!reply.ok() && interrupted(reply)) return reply;
   if (!reply.ok() || input.Rows() != 1 || input.Bytes() != finish - start ||
       Digest(restored.custom_id) != position.GetString("custom_id_sha256"))
     return Corrupt();

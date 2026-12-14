@@ -2,6 +2,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -11,6 +12,8 @@
 #include "q4t/server/request_limits.h"
 
 namespace q4t::server {
+class OptionalMemoryBudget;
+struct BatchRowMemory;
 inline constexpr uint64_t kBatchInputBytes = 200000000;
 inline constexpr size_t kBatchRequests = 50000;
 inline constexpr int64_t kBatchWindowSeconds = 24 * 3600;
@@ -27,6 +30,9 @@ ObjectReply ParseBatchCreate(const io::Json& request, BatchCreate* result);
 struct BatchInputRow {
   size_t line = 0;
   uint64_t offset = 0, wire_bytes = 0;
+  // A restored row outlives the JSONL reader. Release its reservation after
+  // the parsed body, including when the staging callback takes ownership.
+  std::shared_ptr<const BatchRowMemory> memory = {};
   std::string custom_id;
   io::Json body;
   // Set only by the native task owner after its durable StartRow receipt.
@@ -43,6 +49,9 @@ struct BatchInputLimits {
   uint64_t max_bytes = kBatchInputBytes;
   size_t max_requests = kBatchRequests;
   size_t max_line_bytes = kChatBodyBytes;
+  // A service always defaults to its process-wide budget. Standalone
+  // validators without a service retain the byte and parser limits.
+  std::shared_ptr<OptionalMemoryBudget> memory = {};
 };
 
 class BatchInput {
@@ -65,8 +74,10 @@ class BatchInput {
 
  private:
   ObjectReply Fail(ObjectReply reply);
+  void ReleaseBuffer();
   ObjectReply Line(bool newline);
   ObjectReply Interrupted();
+  std::shared_ptr<BatchRowMemory> memory_;
   std::string endpoint_, buffer_, model_;
   Check check_;
   Stage stage_;

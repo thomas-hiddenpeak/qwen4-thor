@@ -5,13 +5,29 @@
 
 #include "object_protocol.h"
 #include "q4t/server/chat_storage.h"
+#include "q4t/server/http_request.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/embeddings_plan.h"
 
 namespace q4t::server {
+struct BatchRowMemory {
+  explicit BatchRowMemory(std::shared_ptr<OptionalMemoryBudget> memory)
+      : owner(std::move(memory)) {}
+
+  std::shared_ptr<OptionalMemoryBudget> owner;
+  HttpBodyBudget budget{kChatBodyBytes, *owner,
+                        HttpBodyBudget::Policy::kApplication};
+  HttpBodyLease lease{budget};
+};
+
 namespace {
 using namespace object_detail;
+ObjectReply Capacity() {
+  return Error(503, "batch_input_memory_exhausted",
+               "Insufficient memory for Batch input");
+}
+
 ObjectReply Invalid(std::string message, std::string param) {
   auto reply = Error(400, "invalid_request", std::move(message));
   reply.value = Object({{"param", String(std::move(param))}});
@@ -81,10 +97,21 @@ BatchInput::BatchInput(std::string endpoint, Check check, Stage stage,
       !limits.max_requests || limits.max_requests > kBatchRequests ||
       !limits.max_line_bytes || limits.max_line_bytes > kChatBodyBytes)
     throw std::invalid_argument("Invalid batch input validation limits");
+  if (!limits_.memory) limits_.memory = OptionalMemoryBudget::Service();
+}
+
+void BatchInput::ReleaseBuffer() {
+  if (memory_) {
+    std::string().swap(buffer_);
+    memory_.reset();
+  } else {
+    buffer_.clear();
+  }
 }
 
 ObjectReply BatchInput::Fail(ObjectReply reply) {
   if (result_.ok()) {
+    ReleaseBuffer();
     if (!reply.value.IsObject()) reply.value = Object();
     Set(&reply.value, "line", Number(rows_ + 1));
     result_ = std::move(reply);
@@ -106,11 +133,15 @@ ObjectReply BatchInput::Line(bool newline) {
   row.line = rows_ + 1;
   row.offset = offset_;
   row.wire_bytes = buffer_.size() + (newline ? 1 : 0);
-  if (!buffer_.empty() && buffer_.back() == '\r') buffer_.pop_back();
+  row.memory = memory_;
   Json value;
   auto limits = endpoint_ == "/v1/embeddings" ? kEmbeddingInputJsonLimits
                                                : kApplicationJsonLimits;
   if (endpoint_ == "/v1/embeddings") limits.max_values += 32;
+  // Include a trailing CR in the byte reservation, as in Feed().
+  if (memory_ && !memory_->lease.ReserveJsonTree(buffer_, limits.max_values))
+    return Fail(Capacity());
+  if (!buffer_.empty() && buffer_.back() == '\r') buffer_.pop_back();
   auto status = io::ParseJson(buffer_, &value, true, limits);
   if (!status) return Fail(Invalid(status.message(), "input_file_id"));
   std::string param;
@@ -157,7 +188,7 @@ ObjectReply BatchInput::Line(bool newline) {
   embedding_inputs_ += checked.embedding_inputs;
   ++rows_;
   offset_ += wire_bytes;
-  buffer_.clear();
+  ReleaseBuffer();
   return {};
 }
 
@@ -176,6 +207,13 @@ ObjectReply BatchInput::Feed(std::string_view bytes) {
     const auto length = end == bytes.npos ? bytes.size() : end;
     if (length > limits_.max_line_bytes - buffer_.size())
       return Fail(Invalid("Batch request line byte limit exceeded", "body"));
+    if (limits_.memory && length) {
+      if (!memory_)
+        memory_ = std::make_shared<BatchRowMemory>(limits_.memory);
+      if (!memory_->lease.PrepareBuffer(buffer_.size() + length,
+                                        limits_.max_line_bytes, true, &buffer_))
+        return Fail(Capacity());
+    }
     buffer_.append(bytes.substr(0, length));
     bytes.remove_prefix(length);
     if (end == bytes.npos) break;
