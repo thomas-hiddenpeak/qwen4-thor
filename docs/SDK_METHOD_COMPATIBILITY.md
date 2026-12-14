@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 的原请求与续读
+
+向两端读取器传入未经修改的原请求。模型名或别名按原值核对。请求带 `input` 时省略上一响应和会话，表示新上下文。使用已有历史时须保留原始 `previous_response_id` 或 `conversation`。已知响应 ID 应一起传入。错配的终帧不会提交到游标。rev782 可直接配合源码读取器。[模型与历史身份](evidence/serve-response-context-20261214/README.md)
+
 ## Chat 的流式选择
 
 直接调用 Python `complete` 或 Node `chat` 时，省略 `stream`、显式 `null` 或 `false` 都读 JSON。只有 `true` 允许非空 `stream_options`，其中提供的开关必须是布尔值。普通 JSON 回包仍须提供用量。桥接端按发送时的选项验收多候选流。工具日志仍须显式保存布尔模式。rev782 主备包使用明确布尔值，普通请求省略流选项。[请求与回包对照](evidence/serve-chat-stream-projection-20261214/README.md)

@@ -80,6 +80,43 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('conversation stays pinned across asynchronous retrieval and a corrected replay', async () => {
+  const request = { model: 'org/alias', conversation: { id: 'original' } };
+  const response = { object: 'response', id: 'r', status: 'completed', model: 'org/alias',
+    output: [], conversation: { id: 'swapped' } };
+  const cursor = new ResponseStreamCursor();
+  async function* events() {
+    request.conversation.id = 'swapped';
+    yield { type: 'response.created', response: { id: 'r' }, sequence_number: 0 };
+  }
+  await assert.rejects(readResponseTerminal(events(), { request, cursor, retrieveStored(id) {
+    assert.equal(id, 'r');
+    return response;
+  } }), error => error instanceof ResponseStreamProtocolError && error.response_id === 'r');
+  assert.equal(cursor.sequence_number, 0);
+  request.conversation.id = response.conversation.id = 'original';
+  const final = { type: 'response.completed', response, sequence_number: 1 };
+  assert.equal(await readResponseTerminal([final], { request, cursor }), response);
+  assert.equal(cursor.sequence_number, 1);
+});
+
+test('terminal context mismatch cannot commit a cursor', async () => {
+  const request = { model: 'alias', input: 'q' };
+  const valid = { object: 'response', id: 'r', status: 'completed', model: 'alias', output: [] };
+  for (const patch of [{ model: null }, { model: 'other' }, { previous_response_id: 'other' },
+    { conversation: {} }, { conversation: { id: 'other' } }]) {
+    const cursor = new ResponseStreamCursor('r', 1);
+    const event = { type: 'response.completed', response: { ...valid, ...patch }, sequence_number: 2 };
+    await assert.rejects(readResponseTerminal([event], { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 1);
+  }
+  for (const patch of [{ model: null }, { conversation: {} }, { previous_response_id: '' },
+    { previous_response_id: 'prior', conversation: 'other' }]) {
+    assert.throws(() => readResponseResource(valid, { request: { ...request, ...patch } }),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('mismatched arguments or identity leave the complete call replayable', async () => {
   const { request, call, response, events } = callFixture();
   for (const [index, change] of [[2, { delta: '[]' }], [3, { name: 'other' }], [3, { output_index: 1 }],
@@ -184,6 +221,7 @@ test('program children neither consume nor satisfy the direct call limit', () =>
   response.output.pop();
   response.output.shift(); // Continue the prior program without starting another one.
   options.previous_response_id = 'resp_old';
+  response.previous_response_id = 'resp_old';
   options.tool_choice = request.tools[0];
   assert.throws(() => readResponseResource(response, { request: options }), /Required direct/);
 });
@@ -220,6 +258,8 @@ test('completed calls need a matching declaration and direct selector', () => {
 test('dynamic history can supply tools but cannot override none', async () => {
   const { response, events } = callFixture();
   const request = { previous_response_id: 'resp_old', tools: [] };
+  assert.throws(() => readResponseResource(response, { request }), /context/);
+  response.previous_response_id = 'resp_old';
   assert.equal(readResponseResource(response, { request }), response);
   request.tool_choice = 'none';
   await assert.rejects(readResponseTerminal(events.slice(0, 2), { request, retrieveStored: () => response }),
@@ -560,6 +600,7 @@ test('visible history allows only live program children', () => {
     assert.throws(() => readResponseResource({ ...response, output }, { request }), ResponseStreamProtocolError);
   }
   request.previous_response_id = 'prior';
+  response.previous_response_id = 'prior';
   request.input.push(result);
   assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
 });
@@ -594,7 +635,7 @@ test('program limits count UTF-8 bytes and preserve diagnostic outputs', () => {
   const { child } = programFixture();
   child.caller.caller_id = 'x'.repeat(257);
   for (const item of [{ type: 'program', call_id: 'p' }, child]) {
-    assert.throws(() => readResponseResource({ ...response, output: [item] },
+    assert.throws(() => readResponseResource({ ...response, output: [item], previous_response_id: 'prior' },
       { request: { previous_response_id: 'prior', input: 'go' } }), ResponseStreamProtocolError);
   }
 });
@@ -602,6 +643,7 @@ test('program limits count UTF-8 bytes and preserve diagnostic outputs', () => {
 test('opaque history cannot reorder or reopen local program parents', () => {
   const { program, result, child, request, response } = programFixture();
   request.previous_response_id = 'prior';
+  response.previous_response_id = 'prior';
   for (const output of [[child, program], [result, program], [result, child], [program, result, result]]) {
     assert.throws(() => readResponseResource({ ...response, output }, { request }), ResponseStreamProtocolError);
   }
@@ -688,9 +730,10 @@ test('ordinary input without tools cannot invent a direct call', () => {
   const { response, lookup } = discoveryFixture();
   response.output = [lookup];
   assert.throws(() => readResponseResource(response, { request: { input: 'Summarize' } }), ResponseStreamProtocolError);
-  for (const request of [undefined, { input: 'Continue', previous_response_id: 'resp_a' }]) {
-    assert.equal(readResponseResource(response, { request }), response);
-  }
+  assert.equal(readResponseResource(response), response);
+  response.previous_response_id = 'resp_a';
+  const request = { input: 'Continue', previous_response_id: 'resp_a' };
+  assert.equal(readResponseResource(response, { request }), response);
 });
 
 test('plain notifications can omit output but cannot project search items', async () => {
@@ -707,6 +750,7 @@ test('inherited client results cannot be reused or override a later reference', 
   response.output = [lookup];
   const item = { ...result, execution: 'client', call_id: 's' };
   const request = { previous_response_id: 'resp_old', input: [item, { ...item }] };
+  response.previous_response_id = 'resp_old';
   assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
   tool.async = true;
   request.input[1] = { type: 'item_reference', id: 'unknown' };

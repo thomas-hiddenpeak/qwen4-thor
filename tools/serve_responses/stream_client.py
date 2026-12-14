@@ -61,6 +61,43 @@ def _posted(request, response_id):
     return request
 
 
+def _request_context(request, response_id):
+    """Pin immutable identifiers before iterating or looking up the resource."""
+    expected = {}
+    if 'model' in request:
+        model = request['model']
+        if not isinstance(model, str) or not model:
+            raise ResponseStreamProtocolError('Invalid request model', response_id)
+        expected['model'] = model
+    if any(key in request for key in ('input', 'previous_response_id', 'conversation')):
+        previous = request.get('previous_response_id')
+        conversation = request.get('conversation')
+        if conversation is not None and not isinstance(conversation, str):
+            conversation = _field(conversation, 'id')
+            if conversation is None:
+                raise ResponseStreamProtocolError('Invalid conversation', response_id)
+        if ((previous is not None and conversation is not None)
+                or any(v is not None and (not isinstance(v, str) or not v)
+                       for v in (previous, conversation))):
+            raise ResponseStreamProtocolError('Invalid request context', response_id)
+        expected.update(previous_response_id=previous, conversation=conversation)
+    return expected
+
+
+def _check_context(resource, response_id, expected, *, snapshot=False):
+    for key, requested in expected.items():
+        # Progress notifications can be projections containing only the ID.
+        if snapshot and not _has_field(resource, key):
+            continue
+        observed = _field(resource, key)
+        if key == 'conversation' and observed is not None:
+            observed = _field(observed, 'id')
+            if observed is None:
+                raise ResponseStreamProtocolError('Invalid response conversation', response_id)
+        if observed != requested:
+            raise ResponseStreamProtocolError('Response context differs from request', response_id)
+
+
 def _review_policy(request, response_id):
     options = request.get('moderation')
     if options is None:
@@ -923,9 +960,10 @@ class _Calls:
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored):
+                     messages=None, *, stored, context):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
+    _check_context(resource, response_id, context)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')
     dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES for t in output)
@@ -955,6 +993,7 @@ def read_response_resource(resource, *, request=None, response_id=None):
     request = _posted(request, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
+                            context=_request_context(request, response_id),
                             speech=speech, calls=_calls_for(request, response_id=response_id), stored=True)
 
 
@@ -1014,6 +1053,7 @@ class _Terminal:
             cursor._bind(response_id)
         self.response_id = cursor.response_id if cursor is not None else response_id
         request = _posted(request, self.response_id)
+        self.context = _request_context(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
@@ -1058,6 +1098,8 @@ class _Terminal:
                 raise ResponseStreamProtocolError(
                     'Response ID changed in stream', self.response_id)
             self.response_id = identifier
+            if kind not in _TERMINALS:
+                _check_context(resource, identifier, self.context, snapshot=True)
             if kind in _TERMINALS:
                 if _field(resource, 'status') != _TERMINALS[kind]:
                     raise ResponseStreamProtocolError(
@@ -1075,7 +1117,8 @@ class _Terminal:
 
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
-                                self.speech, self.calls, self.messages, stored=stored)
+                                self.speech, self.calls, self.messages, stored=stored,
+                                context=self.context)
 
     def finish(self):
         if self.response is None:

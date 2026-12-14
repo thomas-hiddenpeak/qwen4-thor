@@ -2928,7 +2928,8 @@
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
-        "evidence/serve-matroska-input-20261214/README.md"
+        "evidence/serve-matroska-input-20261214/README.md",
+        "evidence/serve-response-context-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -9951,7 +9952,8 @@
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
-        "evidence/serve-matroska-input-20261214/README.md"
+        "evidence/serve-matroska-input-20261214/README.md",
+        "evidence/serve-response-context-20261214/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11501,7 +11503,8 @@
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
-        "evidence/serve-chat-stream-projection-20261214/README.md"
+        "evidence/serve-chat-stream-projection-20261214/README.md",
+        "evidence/serve-response-context-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17399,7 +17402,8 @@
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
-        "evidence/serve-chat-stream-projection-20261214/README.md"
+        "evidence/serve-chat-stream-projection-20261214/README.md",
+        "evidence/serve-response-context-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19591,7 +19595,8 @@
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
-        "evidence/serve-pid-pressure-20261214/README.md"
+        "evidence/serve-pid-pressure-20261214/README.md",
+        "evidence/serve-response-context-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30817,7 +30822,12 @@
         "discovery_qualification": "evidence/serve-response-tool-discovery-20261214/change-validation.json",
         "discovery_readback": "evidence/serve-response-tool-discovery-20261214/baseline.json",
         "program_qualification": "evidence/serve-response-program-binding-20261214/change-validation.json",
-        "program_readback": "evidence/serve-response-program-binding-20261214/baseline.json"
+        "program_readback": "evidence/serve-response-program-binding-20261214/baseline.json",
+        "context_identity": {
+          "source_qualified": "evidence/serve-response-context-20261214/change-validation.json",
+          "readback": "evidence/serve-response-context-20261214/readback.json",
+          "remaining": "Include both Responses readers at the next grouped release when packaged model and conversation identity checks are required."
+        }
       },
       {
         "condition": "A deployment depends on the packaged supervisor or device manager to hold new GPU work while configuration recovery is outstanding.",
@@ -31878,6 +31888,17 @@
           },
           "model_starts": 0,
           "actual_retirements": 0
+        },
+        "response_context_identity": {
+          "level": 1,
+          "receipt": "evidence/serve-response-context-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "context_cases": 70,
+          "wrong_context_rejected": 52,
+          "original_program_records": 9,
+          "sdk_versions": 6,
+          "model_starts": 0
         }
       }
     },
