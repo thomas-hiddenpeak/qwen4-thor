@@ -84,10 +84,21 @@ def _request_context(request, response_id):
     return expected
 
 
+def _progress_has(resource, key):
+    # SDK projections synthesize absent fields as None. Avoid invoking
+    # computed properties such as output_text on an ID-only notification.
+    if not isinstance(resource, Mapping):
+        supplied = getattr(resource, 'model_fields_set', None)
+        if supplied is None:
+            supplied = getattr(resource, '__fields_set__', None)
+        if isinstance(supplied, (set, frozenset)):
+            return key in supplied
+    return _has_field(resource, key)
+
+
 def _check_context(resource, response_id, expected, *, snapshot=False):
     for key, requested in expected.items():
-        # Progress notifications can be projections containing only the ID.
-        if snapshot and not _has_field(resource, key):
+        if snapshot and not _progress_has(resource, key):
             continue
         observed = _field(resource, key)
         if key == 'conversation' and observed is not None:
@@ -494,8 +505,207 @@ def _call_item(item, response_id):
 
 _SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
 _PROGRAM_TYPES = ('program', 'program_output')
-_SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES
+_HOSTED_SEARCH = ('file_search_call', 'web_search_call')
+_HOSTED_RUNNING = _HOSTED_SEARCH + ('mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output')
+_HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output')
+_SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
+
+
+_HOSTED_PHASES = {
+    'file_search_call': ('in_progress', 'searching', 'completed'),
+    'web_search_call': ('in_progress', 'searching', 'completed'),
+    'mcp_call': ('in_progress', 'completed', 'failed'),
+    'code_interpreter_call': ('in_progress', 'interpreting', 'completed'),
+}
+_HOSTED_EVENTS = {'response.' + tool + '.' + step: (tool, step)
+                  for tool, steps in _HOSTED_PHASES.items() for step in steps}
+_HOSTED_EVENTS.update({'response.' + tag + '.' + step: (tool, step)
+                       for tool, tag in (('mcp_call', 'mcp_call_arguments'),
+                                         ('code_interpreter_call', 'code_interpreter_call_code'),
+                                         ('shell_call', 'shell_call_command'))
+                       for step in ('delta', 'done')})
+_HOSTED_EVENTS['response.shell_call_command.added'] = ('shell_call', 'added')
+
+
+def _hosted_input(item, kind, rid):
+    if kind == 'shell_call':
+        commands = _field(_field(item, 'action'), 'commands')
+        if not isinstance(commands, list) or not all(isinstance(c, str) for c in commands):
+            raise ResponseStreamProtocolError('Invalid shell commands', rid)
+        return tuple(commands)
+    if kind in ('mcp_call', 'mcp_approval_request', 'multi_agent_call'):
+        text = _field(item, 'arguments')
+    elif kind == 'code_interpreter_call':
+        text = _field(item, 'code')
+        if text is None and _field(item, 'status') == 'in_progress':
+            return ''
+    elif kind == 'multi_agent_call_output':
+        parts = _field(item, 'output')
+        if not (isinstance(parts, list) and len(parts) == 1 and _field(parts[0], 'type') == 'output_text'
+                and isinstance(_field(parts[0], 'text'), str)):
+            raise ResponseStreamProtocolError('Invalid agent output', rid)
+        return _field(parts[0], 'text') == '{"error":"tool_call_budget_exhausted"}'
+    else:
+        return None
+    if not isinstance(text, str):
+        raise ResponseStreamProtocolError('Invalid hosted input', rid)
+    return text
+
+
+def _hosted_event(row, event, tool, step, rid):
+    identity = (tool, None if tool == 'shell_call' else _field(event, 'item_id'))
+    if (row.setdefault('hosted', identity) != identity
+            or (tool != 'shell_call' and not _short_text(identity[1], 1024))):
+        raise ResponseStreamProtocolError('Conflicting hosted event', rid)
+    row['snapshot'] = True
+    phases = row.setdefault('phases', [])
+    if tool == 'shell_call':
+        index = _field(event, 'command_index')
+        data = _field(event, 'delta' if step == 'delta' else 'command')
+        if not _valid_sequence(index) or not isinstance(data, str):
+            raise ResponseStreamProtocolError('Invalid command event', rid)
+        phases.append((index, step, data))
+        return data
+    if step != 'delta' or not phases or phases[-1] != step:
+        phases.append(step)
+    if len(phases) > 5:
+        raise ResponseStreamProtocolError('Excess hosted phases', rid)
+    if step not in ('delta', 'done'):
+        return ''
+    field = 'arguments' if tool == 'mcp_call' else 'code'
+    data = _field(event, 'delta' if step == 'delta' else field)
+    if not isinstance(data, str):
+        raise ResponseStreamProtocolError('Invalid hosted data', rid)
+    if step == 'delta':
+        row['parts'].append(data)
+    else:
+        row['end'] = data
+    return data
+
+
+def _verify_hosted(row, snapshot, rid):
+    kind, identifier, _, _, status, (_, data) = snapshot
+    identity = (kind, None if kind == 'shell_call' else identifier)
+    if row.get('hosted', identity) != identity:
+        raise ResponseStreamProtocolError('Wrong hosted event identity', rid)
+    seen = row.get('phases', [])
+    begins, ends = 'start' in row, 'done' in row
+    if kind == 'shell_call':
+        # Native shell emits each added/delta pair before the ordered done events.
+        expected = [(i, phase, cmd if phase == 'delta' else '')
+                    for i, cmd in enumerate(data) for phase in ('added', 'delta')]
+        expected.extend((i, 'done', cmd) for i, cmd in enumerate(data))
+    elif kind in _HOSTED_SEARCH:
+        expected = ['in_progress'] + (['searching', 'completed'] if status == 'completed' else [])
+    elif kind in ('mcp_call', 'code_interpreter_call'):
+        expected = ['in_progress'] + (['delta'] if 'delta' in seen else []) + ['done']
+        if kind == 'mcp_call':
+            expected.append(status)
+        else:
+            expected.append('interpreting')
+            if status == 'completed':
+                expected.append('completed')
+        initial = row['start'][5][1] if begins else ''
+        if (row.get('end', data) != data or not _matches_segment(
+                initial + ''.join(row['parts']), data, begins=begins, ends='end' in row)):
+            raise ResponseStreamProtocolError('Hosted input differs from terminal', rid)
+    else:
+        expected = []
+    # On resume only the suffix is visible. A saved lookup can end at any prefix.
+    offset = len(expected) - len(seen) if ends else 0
+    if not begins and not ends and seen:
+        offset = expected.index(seen[0]) if seen[0] in expected else -1
+    if offset < 0 or (begins and offset) or expected[offset:offset + len(seen)] != seen:
+        raise ResponseStreamProtocolError('Hosted phases differ from terminal', rid)
+
+
+def _hosted_identity(item, kind, rid):
+    # Freeze dispatch identities without retaining credentials, logs or result bodies.
+    if kind in ('mcp_call', 'mcp_approval_request'):
+        fields = (_field(item, 'server_label'), _field(item, 'name'))
+        approval = _field(item, 'approval_request_id')
+        if approval is not None:
+            fields += (approval,)
+    elif kind == 'code_interpreter_call':
+        fields = (_field(item, 'container_id'),)
+    elif kind in ('shell_call', 'shell_call_output'):
+        fields = (_field(item, 'call_id'),)
+        caller = _field(item, 'caller')
+        if _field(caller, 'type') == 'program':
+            fields += (_field(caller, 'caller_id'),)
+        if kind == 'shell_call':
+            env = _field(item, 'environment')
+            fields += (_field(env, 'type'),)
+            if fields[-1] == 'container_reference':
+                fields += (_field(env, 'container_id'),)
+            elif fields[-1] != 'local':
+                raise ResponseStreamProtocolError('Invalid shell environment', rid)
+    elif kind in ('multi_agent_call', 'multi_agent_call_output'):
+        fields = (_field(item, 'call_id'), _field(item, 'action'), _field(_field(item, 'agent'), 'agent_name'))
+    else:
+        fields = ()
+    if not all(_short_text(value, 1024) for value in fields):
+        raise ResponseStreamProtocolError('Invalid hosted tool identity', rid)
+    return fields
+
+
+def _check_native_budget(output, limit, rid):
+    """Count visible work charged by ResponsesExecution, across the whole turn."""
+    used = 0
+    programs, exhausted, children = set(), set(), set()
+    shells, agents = {}, {}
+    for item in output:
+        kind, status = _field(item, 'type'), _field(item, 'status')
+        call = _field(item, 'call_id')
+        caller = _field(item, 'caller')
+        if (_field(caller, 'type') == 'program' and kind in
+                (*_CALL_TYPES, 'shell_call', 'shell_call_output', 'apply_patch_call')):
+            parent = _field(caller, 'caller_id')
+            if not _short_text(parent, 256):
+                raise ResponseStreamProtocolError('Invalid program caller', rid)
+            children.add(parent)
+        if kind in _PROGRAM_TYPES:
+            # One VM invocation can emit many children and a final result.
+            # A resumed invocation may have no new program item.
+            programs.add(call)
+            if (kind == 'program_output' and status == 'incomplete'
+                    and _field(item, 'result') == '{"error":"program_call_budget_exhausted"}'):
+                exhausted.add(call)
+        elif kind in (*_HOSTED_SEARCH, 'tool_search_call'):
+            if status not in ('completed', 'incomplete'):
+                raise ResponseStreamProtocolError('Invalid search terminal', rid)
+            used += status == 'completed'  # Surplus proposals are skipped.
+        elif kind in ('code_interpreter_call', 'mcp_call'):
+            if status not in ('completed', 'failed'):
+                raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
+            used += 1  # The native counter advances before execution.
+        elif kind == 'mcp_approval_request':
+            used += 1
+        elif kind in ('shell_call', 'shell_call_output'):
+            owner = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else ''
+            if status != 'completed' or (call in shells and (kind == 'shell_call' or shells[call] != owner)):
+                raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+            if kind == 'shell_call':
+                shells[call] = None if _field(_field(item, 'environment'), 'type') == 'local' else owner
+            else:
+                # A recovered hosted dispatch can emit just its output.
+                shells[call] = None
+                used += 1
+        elif kind == 'multi_agent_call':
+            if call in agents:
+                raise ResponseStreamProtocolError('Duplicate agent call', rid)
+            agents[call] = _hosted_identity(item, kind, rid)
+        elif kind == 'multi_agent_call_output':
+            if agents.get(call) != _hosted_identity(item, kind, rid):
+                raise ResponseStreamProtocolError('Invalid agent result', rid)
+            agents[call] = None
+            if not _hosted_input(item, kind, rid):
+                used += 1
+    if any(owner is not None for owner in shells.values()) or any(agents.values()):
+        raise ResponseStreamProtocolError('Missing hosted result', rid)
+    if used + len((programs - exhausted) | children) > limit:
+        raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
 def _tool_rows(tools, response_id, *, discovered=False):
@@ -538,6 +748,11 @@ def _tool_rows(tools, response_id, *, discovered=False):
 def _snapshot_item(item, response_id):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
+    if kind in _HOSTED_TYPES:
+        if not _short_text(identifier, 1024) or (kind not in _HOSTED_RUNNING and status is not None):
+            raise ResponseStreamProtocolError('Invalid hosted snapshot', response_id)
+        payload = (_hosted_identity(item, kind, response_id), _hosted_input(item, kind, response_id))
+        return kind, identifier, None, None, status, payload
     if kind in _PROGRAM_TYPES:
         if not _short_text(identifier, 1024) or not _short_text(call, 256):
             raise ResponseStreamProtocolError('Invalid program identity', response_id)
@@ -606,8 +821,11 @@ class _Catalog:
             self.closed = False
         self.blocked = False
         self.pending = []
-        self.search_count = 0
-        self.max_calls = request.get('max_tool_calls')
+        limit = request.get('max_tool_calls')
+        if limit is not None and (type(limit) not in (int, float) or not 1 <= limit <= 2**31 - 1
+                                  or int(limit) != limit):
+            raise ResponseStreamProtocolError('Invalid native tool call limit', response_id)
+        self.max_calls = min(64, limit) if limit is not None else 64
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
 
@@ -694,9 +912,7 @@ class _Catalog:
         if kind == 'tool_search_call':
             if status == 'incomplete':
                 return
-            self.search_count += 1
-            if (status != 'completed' or self.search_count > 64 or
-                    (type(self.max_calls) is int and self.search_count > self.max_calls)):
+            if status != 'completed':
                 raise ResponseStreamProtocolError('Invalid completed search call', rid)
             if execution == 'server':
                 args = json.loads(payload)
@@ -722,7 +938,7 @@ def _calls_for(request, suffix=False, response_id=None):
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
-    plain = tools is None and choice is None and not single and not prewarm
+    plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
     if plain and request.get('input') is None:
         return None
     catalog = _Catalog(request, response_id)
@@ -812,7 +1028,8 @@ class _Calls:
     def accept(self, kind, event, response_id):
         item = _field(event, 'item')
         argument = _ARG_EVENTS.get(kind)
-        if not argument and (kind not in ('response.output_item.added', 'response.output_item.done')
+        hosted = _HOSTED_EVENTS.get(kind)
+        if not argument and not hosted and (kind not in ('response.output_item.added', 'response.output_item.done')
                              or _field(item, 'type') not in _DISPATCH_TYPES):
             return False
         index = _field(event, 'output_index')
@@ -821,7 +1038,11 @@ class _Calls:
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
-        if not argument and _field(item, 'type') in _SNAPSHOT_TYPES:
+        if hosted:
+            if len(row) > 1 and 'snapshot' not in row:
+                raise ResponseStreamProtocolError('Hosted event replaces tool', response_id)
+            data = _hosted_event(row, event, *hosted, response_id)
+        elif not argument and _field(item, 'type') in _SNAPSHOT_TYPES:
             key = 'start' if kind.endswith('.added') else 'done'
             if len(row) > 1 and ('snapshot' not in row or key == 'start'):
                 raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
@@ -867,8 +1088,8 @@ class _Calls:
         if _field(resource, 'status') != 'completed':
             return  # Incomplete or failed calls are diagnostic, not executable.
         output = _field(resource, 'output')
-        if not isinstance(output, list):
-            raise ResponseStreamProtocolError('Missing response output', response_id)
+        if not isinstance(output, list) or len(output) > 512:
+            raise ResponseStreamProtocolError('Invalid response output', response_id)
         if self.prewarm and output:
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched = set(), set()
@@ -895,11 +1116,26 @@ class _Calls:
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 ids.add(identifier)
                 if row is not None:
-                    start = snapshot[:4] + ('in_progress', '{}') if kind == 'tool_search_call' else snapshot
+                    start = snapshot
+                    if kind == 'tool_search_call':
+                        start = snapshot[:4] + ('in_progress', '{}')
+                    elif kind in _HOSTED_RUNNING:
+                        identity, data = snapshot[5]
+                        if kind == 'shell_call':
+                            data = ()
+                        elif kind == 'code_interpreter_call':
+                            data = ''
+                        elif kind == 'mcp_call' and 'start' in row and row['start'][0] == kind:
+                            data = row['start'][5][1]  # Resumed calls can start with complete arguments.
+                        start = snapshot[:4] + ('in_progress', (identity, data))
                     if (not row.get('snapshot') or row.get('start', start) != start
                             or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
                             or ('done' not in row and not stored)):
                         raise ResponseStreamProtocolError('Tool snapshot differs from terminal', response_id)
+                    if kind in _HOSTED_TYPES:
+                        _verify_hosted(row, snapshot, response_id)
+                    elif 'hosted' in row:
+                        raise ResponseStreamProtocolError('Hosted event replaces snapshot', response_id)
                     matched.add(index)
                 elif not stored and not self.suffix:
                     raise ResponseStreamProtocolError('Missing tool snapshot', response_id)
@@ -910,7 +1146,7 @@ class _Calls:
                 elif kind == 'program_output':
                     require_parent(call_id)
                     parents.remove(call_id)
-                else:
+                elif kind in _SEARCH_TYPES:
                     self.catalog.search(snapshot, response_id)
                 if call_id is not None:
                     call_ids.add(call_id)
@@ -953,6 +1189,7 @@ class _Calls:
                 raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
         if self.catalog.pending:
             raise ResponseStreamProtocolError('Missing server search output', response_id)
+        _check_native_budget(output, self.catalog.max_calls, response_id)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
@@ -1106,7 +1343,7 @@ class _Terminal:
                         'Terminal event and resource status differ', identifier)
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
-                  or _field(resource, 'output_text')):
+                  or (_progress_has(resource, 'output_text') and _field(resource, 'output_text'))):
                 self.saw_output = True
         if self.cursor is not None:
             sequence = _field(event, 'sequence_number')

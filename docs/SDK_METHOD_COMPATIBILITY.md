@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 托管工具读取
+
+调用创建、续接和查询方法时保留原请求，传给源码读取器。六版 SDK 已复核检索、MCP、解释器及容器命令共用额度，程序本身与其执行的托管工具分别计数。rev782 两包需配合新版读取器。[额度和参数复核](evidence/serve-hosted-call-budget-20261214/README.md)
+
 ## Assistants 流的动作与回填
 
 Python 同步、异步和 Node 读取器会比对函数分片与最终动作。创建时传已知助手 ID，续问传线程与助手 ID，回填传线程、Run、助手 ID 和原始工具输出。省略原请求信息时只能检查流内一致性。rev782 主备包均需使用源码客户端才能得到这些保护。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)

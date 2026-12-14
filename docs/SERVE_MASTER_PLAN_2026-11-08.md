@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A11、A12、Q01、Q02 完成混合工具额度与流式参数的客户端 L1。18 份真实回包和 416 个中断位置均通过，原包保留，沿用既有 Responses 交付组。[混合工具验收](evidence/serve-hosted-call-budget-20261214/README.md)
+
 R08、Q01、Q02 已核验加载任务归还预留后继续占用内存的情形。相同字节总数不可复用旧读数。源码 L2 通过，沿用原交付组，跨进程物理上限保持待验。[实机对照](evidence/serve-memory-observation-20261214/README.md)
 
 R08、Q01、Q02 已核实 CPU 子进程的默认设备可见性与原生严格 JSON 业务。整服务设备额度仍需覆盖其他进程、导入和驱动分配。[设备可见性实测](evidence/serve-worker-visibility-20261214/README.md)

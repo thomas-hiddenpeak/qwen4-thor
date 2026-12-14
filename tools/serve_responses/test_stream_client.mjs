@@ -824,3 +824,134 @@ test('disallowed or overlong search is rejected', () => {
     assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
   }
 });
+
+function hostedFixture() {
+  const file = { type: 'file_search_call', id: 'fs_a', status: 'completed' };
+  const web = { type: 'web_search_call', id: 'ws_a', status: 'completed' };
+  const request = { max_tool_calls: 1 };
+  const response = { object: 'response', id: 'r', status: 'completed', max_tool_calls: 64, output: [file, web] };
+  function read(...items) {
+    response.output = items;
+    return readResponseResource(response, { request });
+  }
+  return { file, web, request, response, read };
+}
+
+test('native limit is shared across hosted tools and discovery, excluding direct calls', () => {
+  const { file, web, response, read } = hostedFixture();
+  const search = { type: 'tool_search_call', id: 's', execution: 'client', call_id: 'client',
+    arguments: {}, status: 'completed' };
+  for (const other of [web, search]) {
+    assert.throws(() => read(file, other), /budget/);
+    assert.equal(read(file, { ...other, status: 'incomplete' }), response);
+  }
+  const direct = { type: 'function_call', id: 'f', name: 'read', arguments: '{}', call_id: 'direct' };
+  assert.equal(read(file, direct, { ...direct, id: 'f2', call_id: 'd2' }), response);
+});
+
+test('limits follow native JSON integer rules', () => {
+  const { file, request, response, read } = hostedFixture();
+  for (const bad of [0, -1, true, '1', 1.5, 2 ** 31, NaN]) {
+    request.max_tool_calls = bad;
+    assert.throws(() => read(file), /limit/);
+  }
+  for (const ok of [1.0, null, 2 ** 31 - 1]) {
+    request.max_tool_calls = ok;
+    assert.equal(read(file), response);
+  }
+});
+
+test('program parent counts once and only the exact exhaustion receipt is skipped', () => {
+  const { file, response, read } = hostedFixture();
+  const parent = { type: 'program', id: 'p', call_id: 'c', code: 'pass', fingerprint: 'fp' };
+  const result = { type: 'program_output', id: 'o', call_id: 'c', status: 'completed', result: '{}' };
+  assert.equal(read(parent, result), response);
+  const skipped = { ...result, status: 'incomplete', result: '{"error":"program_call_budget_exhausted"}' };
+  assert.equal(read(file, parent, skipped), response);
+  for (const other of [result, { ...skipped, status: 'completed' }, { ...skipped, result: '{}' }]) {
+    assert.throws(() => read(file, parent, other), /budget/);
+  }
+});
+
+test('agent receipts cannot be reassigned or recounted', () => {
+  const { file, response, read } = hostedFixture();
+  const ident = { call_id: 'c', agent: { agent_name: 'main' }, action: 'wait_agent' };
+  const call = { ...ident, type: 'multi_agent_call', id: 'a', arguments: '{}' };
+  const part = { type: 'output_text', text: '{}' };
+  const result = { ...ident, type: 'multi_agent_call_output', id: 'b', output: [part] };
+  assert.equal(read(call, result), response);
+  for (const items of [[call], [result], [call, { ...result, action: 'send_input' }],
+    [call, result, { ...result, id: 'd' }], [file, call, result]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  part.text = '{"error":"tool_call_budget_exhausted"}';
+  assert.equal(read(file, call, result), response);
+});
+
+test('local and hosted shell receipts', () => {
+  const { file, response, read, request } = hostedFixture();
+  const local = { type: 'shell_call', id: 's', call_id: 'c', status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'local' } };
+  const hosted = { ...local, environment: { type: 'container_reference', container_id: 'box' } };
+  const result = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed' };
+  assert.equal(read(file, local), response);
+  assert.equal(read(hosted, result), response);
+  for (const items of [[hosted], [local, result], [hosted, { ...result, call_id: 'b' }],
+    [result, { ...result, id: 'again' }], [file, hosted, result]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  request.max_tool_calls = 3;
+  assert.throws(() => read(hosted, { ...result, caller: { type: 'program', caller_id: 'other' } }), /pairing/);
+});
+
+test('limit is pinned before iteration and retrieval holds the public cursor', async () => {
+  const { file, request, response } = hostedFixture();
+  async function* events() {
+    request.max_tool_calls = 2;
+    yield { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
+    yield { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
+      item: { ...file, status: 'in_progress' } };
+  }
+  const cursor = new ResponseStreamCursor('r');
+  await assert.rejects(readResponseTerminal(events(), { cursor, request, retrieveStored: () => response }), /budget/);
+  assert.equal(cursor.sequence_number, 0);
+});
+
+test('hosted input is checked across fragments, results and retrieval', async () => {
+  const { request, response } = hostedFixture();
+  const call = { type: 'mcp_call', id: 'm', status: 'completed', server_label: 'docs', name: 'list', arguments: '{}' };
+  response.output = [call];
+  const events = [
+    { type: 'response.created', response: { id: 'r' } },
+    { type: 'response.output_item.added', item: { ...call, status: 'in_progress', arguments: '' } },
+    { type: 'response.mcp_call.in_progress', item_id: 'm' },
+    { type: 'response.mcp_call_arguments.delta', item_id: 'm', delta: '{}' },
+    { type: 'response.mcp_call_arguments.done', item_id: 'm', arguments: '{}' },
+    { type: 'response.mcp_call.completed', item_id: 'm' },
+    { type: 'response.output_item.done', item: { ...call } },
+    { type: 'response.completed', response },
+  ];
+  events.forEach((event, index) => {
+    event.sequence_number = index;
+    if (index > 0 && index < 7) event.output_index = 0;
+  });
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  events[3].delta = '[]';
+  for (const stream of [events, events.slice(0, 4)]) {
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(stream, { cursor, request, retrieveStored: () => response }), /input/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+});
+
+test('progress omissions differ from explicit null', async () => {
+  const request = { model: 'q', previous_response_id: 'parent' };
+  const result = { ...hostedFixture().response, ...request, output: [] };
+  const events = [{ type: 'response.created', response: { id: 'r' } },
+    { type: 'response.completed', response: result }];
+  assert.equal(await readResponseTerminal(events, { request }), result);
+  for (const key of Object.keys(request)) {
+    events[0].response = { id: 'r', [key]: null };
+    await assert.rejects(readResponseTerminal(events, { request }), /context/);
+  }
+});

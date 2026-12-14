@@ -1,0 +1,15 @@
+{
+  "context_cases": 70,
+  "original_program_cases": 78,
+  "retained_mismatches": [
+    "resume-function",
+    "resume-custom"
+  ],
+  "self_contained": {
+    "inline-function": true,
+    "inline-custom": true
+  },
+  "original_recordings": 9,
+  "program_cases": 80,
+  "accepted": 18
+}

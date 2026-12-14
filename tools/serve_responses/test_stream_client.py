@@ -448,6 +448,134 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
                 read_response_resource(self.response, request=self.request)
 
 
+class HostedCallTests(unittest.TestCase):
+    def setUp(self):
+        self.file = dict(type='file_search_call', id='fs_a', status='completed')
+        self.web = dict(type='web_search_call', id='ws_a', status='completed')
+        self.request = dict(max_tool_calls=1)
+        self.response = dict(object='response', id='r', status='completed', max_tool_calls=64,
+                             output=[self.file, self.web])
+
+    def read(self, *items):
+        self.response['output'] = list(items)
+        return read_response_resource(self.response, request=self.request)
+
+    def test_mixed_budget_uses_original_limit_and_skips_unexecuted_calls(self):
+        search = dict(type='tool_search_call', id='s', execution='client', call_id='client',
+                      arguments={}, status='completed')
+        for other in (self.web, search):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                self.read(self.file, other)
+            self.assertIs(self.read(self.file, dict(other, status='incomplete')), self.response)
+        direct = dict(type='function_call', id='f', name='read', arguments='{}', call_id='direct')
+        self.assertIs(self.read(self.file, direct, dict(direct, id='f2', call_id='d2')), self.response)
+
+    def test_limits_follow_native_json_integer_rules(self):
+        for bad in (0, -1, True, '1', 1.5, 2**31, float('nan')):
+            self.request['max_tool_calls'] = bad
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'limit'):
+                self.read(self.file)
+        for ok in (1.0, None, 2**31-1):
+            self.request['max_tool_calls'] = ok
+            self.assertIs(self.read(self.file), self.response)
+
+    def test_program_budget_counts_parent_once_and_skips_only_native_exhaustion(self):
+        parent = dict(type='program', id='p', call_id='c', code='pass', fingerprint='fp')
+        result = dict(type='program_output', id='o', call_id='c', status='completed', result='{}')
+        self.assertIs(self.read(parent, result), self.response)
+        skipped = dict(result, status='incomplete', result='{"error":"program_call_budget_exhausted"}')
+        self.assertIs(self.read(self.file, parent, skipped), self.response)
+        for other in (result, dict(skipped, status='completed'), dict(skipped, result='{}')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+                self.read(self.file, parent, other)
+
+    def test_agent_receipts_cannot_be_reassigned_or_recounted(self):
+        ident = dict(call_id='c', agent=dict(agent_name='main'), action='wait_agent')
+        call = dict(ident, type='multi_agent_call', id='a', arguments='{}')
+        part = dict(type='output_text', text='{}')
+        result = dict(ident, type='multi_agent_call_output', id='b', output=[part])
+        self.assertIs(self.read(call, result), self.response)
+        for items in ([call], [result], [call, dict(result, action='send_input')],
+                      [call, result, dict(result, id='d')], [self.web, call, result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        part['text'] = '{"error":"tool_call_budget_exhausted"}'
+        self.assertIs(self.read(self.file, call, result), self.response)
+
+    def test_local_and_hosted_shell_receipts(self):
+        local = dict(type='shell_call', id='s', call_id='c', status='completed',
+                     action=dict(commands=['pwd']), environment=dict(type='local'))
+        hosted = dict(local, environment=dict(type='container_reference', container_id='box'))
+        result = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        self.assertIs(self.read(self.file, local), self.response)
+        self.assertIs(self.read(hosted, result), self.response)
+        for items in ([hosted], [local, result], [hosted, dict(result, call_id='b')],
+                      [result, dict(result, id='again')], [self.file, hosted, result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        self.request['max_tool_calls'] = 3
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'pairing'):
+            self.read(hosted, dict(result, caller=dict(type='program', caller_id='other')))
+
+    def test_limit_frozen_on_stream_entry_and_retrieval_holds_cursor(self):
+        def events():
+            self.request['max_tool_calls'] = 2
+            yield dict(type='response.created', sequence_number=0, response=dict(id='r'))
+            yield dict(type='response.output_item.added', sequence_number=1, output_index=0,
+                       item=dict(self.file, status='in_progress'))
+
+        cursor = ResponseStreamCursor('r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            read_response_terminal(events(), cursor=cursor, request=self.request,
+                                   retrieve_stored=lambda _: self.response)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_hosted_input_is_checked_across_fragments_results_and_retrieval(self):
+        call = dict(type='mcp_call', id='m', status='completed', server_label='docs',
+                    name='list', arguments='{}')
+        self.response['output'] = [call]
+        events = [
+            dict(type='response.created', response=dict(id='r')),
+            dict(type='response.output_item.added', item=dict(call, status='in_progress', arguments='')),
+            dict(type='response.mcp_call.in_progress', item_id='m'),
+            dict(type='response.mcp_call_arguments.delta', item_id='m', delta='{}'),
+            dict(type='response.mcp_call_arguments.done', item_id='m', arguments='{}'),
+            dict(type='response.mcp_call.completed', item_id='m'),
+            dict(type='response.output_item.done', item=call.copy()),
+            dict(type='response.completed', response=self.response)]
+        for index, event in enumerate(events):
+            event['sequence_number'] = index
+            if 0 < index < 7:
+                event['output_index'] = 0
+        self.assertIs(read_response_terminal(events, request=self.request), self.response)
+        events[3]['delta'] = '[]'
+        for stream in (events, events[:4]):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'input'):
+                read_response_terminal(stream, cursor=cursor, request=self.request,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 0)
+
+    def test_sdk_progress_omissions_differ_from_explicit_null(self):
+        class Progress:
+            id, model, previous_response_id, output = 'r', None, None, None
+            model_fields_set = {'id'}
+
+            @property
+            def output_text(self):
+                raise AssertionError('No output supplied on this projection')
+
+        request = dict(model='q', previous_response_id='parent')
+        result = dict(self.response, **request, output=[])
+        events = [dict(type='response.created', response=Progress()),
+                  dict(type='response.completed', response=result)]
+        self.assertIs(read_response_terminal(events, request=request), result)
+        for key in request:
+            Progress.model_fields_set = {'id', key}
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'context'):
+                read_response_terminal(events, request=request)
+
+
 class ResponseSpeechTests(unittest.TestCase):
     def setUp(self):
         self.body = {'extra_body': {'q4t_audio': {'format': 'pcm16', 'voice': 'Ryan'}}}

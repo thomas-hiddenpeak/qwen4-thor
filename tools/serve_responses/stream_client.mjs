@@ -417,8 +417,198 @@ function callItem(item, id) {
 
 const searchTypes = ['tool_search_call', 'tool_search_output'];
 const programTypes = ['program', 'program_output'];
-const snapshotTypes = [...searchTypes, ...programTypes];
+const hostedSearch = ['file_search_call', 'web_search_call'];
+const hostedRunning = [...hostedSearch, 'mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output'];
+const hostedTypes = [...hostedRunning, 'mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output'];
+const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
+
+const hostedEvents = new Map();
+for (const [tool, steps] of [
+  ['file_search_call', ['in_progress', 'searching', 'completed']],
+  ['web_search_call', ['in_progress', 'searching', 'completed']],
+  ['mcp_call', ['in_progress', 'completed', 'failed']],
+  ['code_interpreter_call', ['in_progress', 'interpreting', 'completed']],
+]) {
+  for (const step of steps) hostedEvents.set('response.' + tool + '.' + step, [tool, step]);
+}
+for (const [tool, tag] of [['mcp_call', 'mcp_call_arguments'], ['code_interpreter_call', 'code_interpreter_call_code'],
+  ['shell_call', 'shell_call_command']]) {
+  for (const step of ['delta', 'done']) hostedEvents.set('response.' + tag + '.' + step, [tool, step]);
+}
+hostedEvents.set('response.shell_call_command.added', ['shell_call', 'added']);
+
+function hostedInput(item, id) {
+  if (item.type === 'shell_call') {
+    const commands = item.action?.commands;
+    if (!Array.isArray(commands) || !commands.every(c => typeof c === 'string')) {
+      throw new ResponseStreamProtocolError('Invalid shell commands', id);
+    }
+    return [...commands];
+  }
+  let text;
+  if (['mcp_call', 'mcp_approval_request', 'multi_agent_call'].includes(item.type)) {
+    text = item.arguments;
+  } else if (item.type === 'code_interpreter_call') {
+    text = item.code;
+    if (text == null && item.status === 'in_progress') return '';
+  } else if (item.type === 'multi_agent_call_output') {
+    const parts = item.output;
+    if (!Array.isArray(parts) || parts.length !== 1 || parts[0]?.type !== 'output_text' ||
+        typeof parts[0].text !== 'string') throw new ResponseStreamProtocolError('Invalid agent output', id);
+    return parts[0].text === '{"error":"tool_call_budget_exhausted"}';
+  } else return null;
+  if (typeof text !== 'string') throw new ResponseStreamProtocolError('Invalid hosted input', id);
+  return text;
+}
+
+function hostedEvent(row, event, tool, step, id) {
+  const identity = [tool, tool === 'shell_call' ? null : event.item_id];
+  if ((row.hosted && !sameFields(row.hosted, identity)) || (tool !== 'shell_call' && !shortText(identity[1], 1024))) {
+    throw new ResponseStreamProtocolError('Conflicting hosted event', id);
+  }
+  row.hosted = identity;
+  row.snapshot = true;
+  const phases = row.phases ??= [];
+  if (tool === 'shell_call') {
+    const index = event.command_index;
+    const data = step === 'delta' ? event.delta : event.command;
+    if (!validSequence(index) || typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid command event', id);
+    phases.push([index, step, data]);
+    return data;
+  }
+  if (step !== 'delta' || phases.at(-1) !== step) phases.push(step);
+  if (phases.length > 5) throw new ResponseStreamProtocolError('Excess hosted phases', id);
+  if (!['delta', 'done'].includes(step)) return '';
+  const field = tool === 'mcp_call' ? 'arguments' : 'code';
+  const data = step === 'delta' ? event.delta : event[field];
+  if (typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid hosted data', id);
+  if (step === 'delta') row.parts.push(data);
+  else row.end = data;
+  return data;
+}
+
+function verifyHosted(row, snapshot, id) {
+  const { type, status, payload: [, data] } = snapshot;
+  const identity = [type, type === 'shell_call' ? null : snapshot.id];
+  if (row.hosted && !sameFields(row.hosted, identity)) {
+    throw new ResponseStreamProtocolError('Wrong hosted event identity', id);
+  }
+  const seen = row.phases ?? [];
+  const begins = !!row.start, ends = !!row.done;
+  const expected = [];
+  if (type === 'shell_call') {
+    // Native shell emits each added/delta pair before the ordered done events.
+    data.forEach((cmd, i) => expected.push([i, 'added', ''], [i, 'delta', cmd]));
+    data.forEach((cmd, i) => expected.push([i, 'done', cmd]));
+  } else if (hostedSearch.includes(type)) {
+    expected.push('in_progress');
+    if (status === 'completed') expected.push('searching', 'completed');
+  } else if (type === 'mcp_call' || type === 'code_interpreter_call') {
+    expected.push('in_progress');
+    if (seen.includes('delta')) expected.push('delta');
+    expected.push('done');
+    if (type === 'mcp_call') expected.push(status);
+    else {
+      expected.push('interpreting');
+      if (status === 'completed') expected.push('completed');
+    }
+    const initial = begins ? row.start.payload[1] : '';
+    if ((row.end != null && row.end !== data) ||
+        !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null)) {
+      throw new ResponseStreamProtocolError('Hosted input differs from terminal', id);
+    }
+  }
+  // A suffix can also end early in a same-ID lookup.
+  let offset = ends ? expected.length - seen.length : 0;
+  if (!begins && !ends && seen.length) offset = expected.findIndex(p => isDeepStrictEqual(p, seen[0]));
+  if (offset < 0 || (begins && offset) || !isDeepStrictEqual(expected.slice(offset, offset + seen.length), seen)) {
+    throw new ResponseStreamProtocolError('Hosted phases differ from terminal', id);
+  }
+}
+
+// Freeze dispatch identities without retaining credentials, logs or result bodies.
+function hostedIdentity(item, id) {
+  let fields = [];
+  if (['mcp_call', 'mcp_approval_request'].includes(item.type)) {
+    fields = [item.server_label, item.name];
+    if (item.approval_request_id != null) fields.push(item.approval_request_id);
+  } else if (item.type === 'code_interpreter_call') {
+    fields = [item.container_id];
+  } else if (['shell_call', 'shell_call_output'].includes(item.type)) {
+    fields = [item.call_id];
+    if (item.caller?.type === 'program') fields.push(item.caller.caller_id);
+    if (item.type === 'shell_call') {
+      fields.push(item.environment?.type);
+      if (item.environment?.type === 'container_reference') fields.push(item.environment.container_id);
+      else if (item.environment?.type !== 'local') {
+        throw new ResponseStreamProtocolError('Invalid shell environment', id);
+      }
+    }
+  } else if (['multi_agent_call', 'multi_agent_call_output'].includes(item.type)) {
+    fields = [item.call_id, item.action, item.agent?.agent_name];
+  }
+  if (!fields.every(v => shortText(v, 1024))) {
+    throw new ResponseStreamProtocolError('Invalid hosted tool identity', id);
+  }
+  return fields;
+}
+
+// Count visible work charged by ResponsesExecution, across the whole turn.
+function checkNativeBudget(output, limit, id) {
+  let used = 0;
+  const programs = new Set(), exhausted = new Set(), children = new Set();
+  const shells = new Map(), agents = new Map();
+  for (const item of output) {
+    const { type, status, call_id: call, caller } = item ?? {};
+    if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
+      if (!shortText(caller.caller_id, 256)) throw new ResponseStreamProtocolError('Invalid program caller', id);
+      children.add(caller.caller_id);
+    }
+    if (programTypes.includes(type)) {
+      // One VM invocation can emit many children and a final result.
+      // A resumed invocation may have no new program item.
+      programs.add(call);
+      if (type === 'program_output' && status === 'incomplete' &&
+          item.result === '{"error":"program_call_budget_exhausted"}') exhausted.add(call);
+    } else if ([...hostedSearch, 'tool_search_call'].includes(type)) {
+      if (status === 'completed') used++;
+      else if (status !== 'incomplete') throw new ResponseStreamProtocolError('Invalid search terminal', id);
+    } else if (type === 'code_interpreter_call' || type === 'mcp_call') {
+      if (!['completed', 'failed'].includes(status)) throw new ResponseStreamProtocolError('Unfinished hosted tool', id);
+      used++; // The native counter advances before execution.
+    } else if (type === 'mcp_approval_request') {
+      used++;
+    } else if (type === 'shell_call' || type === 'shell_call_output') {
+      const owner = caller?.type === 'program' ? caller.caller_id : '';
+      if (status !== 'completed' || (shells.has(call) && (type === 'shell_call' || shells.get(call) !== owner))) {
+        throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
+      }
+      if (type === 'shell_call') {
+        shells.set(call, item.environment.type === 'local' ? null : owner);
+      } else {
+        // A recovered hosted dispatch can emit just its output.
+        shells.set(call, null);
+        used++;
+      }
+    } else if (type === 'multi_agent_call') {
+      if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
+      agents.set(call, hostedIdentity(item, id));
+    } else if (type === 'multi_agent_call_output') {
+      if (!isDeepStrictEqual(agents.get(call), hostedIdentity(item, id))) {
+        throw new ResponseStreamProtocolError('Invalid agent result', id);
+      }
+      agents.set(call, null);
+      if (!hostedInput(item, id)) used++;
+    }
+  }
+  if ([...shells.values()].some(owner => owner !== null) || [...agents.values()].some(Boolean)) {
+    throw new ResponseStreamProtocolError('Missing hosted result', id);
+  }
+  for (const call of exhausted) programs.delete(call);
+  for (const parent of children) programs.add(parent);
+  if (used + programs.size > limit) throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
+}
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
@@ -458,6 +648,13 @@ function toolRows(tools, id, discovered = false) {
 function snapshotItem(item, id) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
+  if (hostedTypes.includes(type)) {
+    if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
+      throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
+    }
+    const payload = [hostedIdentity(item, id), hostedInput(item, id)];
+    return { type, id: item.id, call: null, status: status ?? null, payload };
+  }
   if (programTypes.includes(type)) {
     if (!shortText(item.id, 1024) || !shortText(call, 256)) {
       throw new ResponseStreamProtocolError('Invalid program identity', id);
@@ -521,8 +718,11 @@ class Catalog {
     }
     this.blocked = false;
     this.pending = [];
-    this.searchCount = 0;
-    this.maxCalls = request.max_tool_calls;
+    const limit = request.max_tool_calls;
+    if (limit != null && (!Number.isInteger(limit) || limit < 1 || limit > 2147483647)) {
+      throw new ResponseStreamProtocolError('Invalid native tool call limit', id);
+    }
+    this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
   }
   options(tools) {
@@ -607,9 +807,7 @@ class Catalog {
     }
     if (type === 'tool_search_call') {
       if (status === 'incomplete') return;
-      this.searchCount++;
-      if (status !== 'completed' || this.searchCount > 64 ||
-          (Number.isInteger(this.maxCalls) && this.searchCount > this.maxCalls)) {
+      if (status !== 'completed') {
         throw new ResponseStreamProtocolError('Invalid completed search call', id);
       }
       if (execution === 'server') {
@@ -641,7 +839,7 @@ function callsFor(request, suffix = false, id) {
   const { tools, tool_choice: choice, input } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  const plain = tools == null && choice == null && !single && !prewarm;
+  const plain = tools == null && choice == null && !single && !prewarm && request?.max_tool_calls == null;
   if (plain && input == null) return null;
   const catalog = new Catalog(request, id);
   let selectors = null;
@@ -714,7 +912,8 @@ class Calls {
   }
   accept(kind, event, id) {
     const argument = argEvents.get(kind);
-    if (!argument && (!['response.output_item.added', 'response.output_item.done'].includes(kind) ||
+    const hosted = hostedEvents.get(kind);
+    if (!argument && !hosted && (!['response.output_item.added', 'response.output_item.done'].includes(kind) ||
         !dispatchTypes.includes(event.item?.type))) return false;
     const index = event.output_index;
     if (!validSequence(index) || index >= 512) {
@@ -725,7 +924,10 @@ class Calls {
     this.rows.set(index, row);
     if (row.done) throw new ResponseStreamProtocolError('Event after tool completion', id);
     let data;
-    if (!argument && snapshotTypes.includes(event.item?.type)) {
+    if (hosted) {
+      if (previous && !row.snapshot) throw new ResponseStreamProtocolError('Hosted event replaces tool', id);
+      data = hostedEvent(row, event, ...hosted, id);
+    } else if (!argument && snapshotTypes.includes(event.item?.type)) {
       const key = kind.endsWith('.added') ? 'start' : 'done';
       if (previous && (!row.snapshot || key === 'start')) {
         throw new ResponseStreamProtocolError('Conflicting tool snapshot', id);
@@ -765,7 +967,9 @@ class Calls {
   }
   verify(resource, id, stored) {
     if (resource.status !== 'completed') return;
-    if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', id);
+    if (!Array.isArray(resource.output) || resource.output.length > 512) {
+      throw new ResponseStreamProtocolError('Invalid response output', id);
+    }
     if (this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
     const ids = new Set(), parents = new Set(this.catalog.priorPrograms);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
@@ -792,13 +996,24 @@ class Calls {
         }
         ids.add(snapshot.id);
         if (row) {
-          const start = item.type === 'tool_search_call'
-            ? { ...snapshot, status: 'in_progress', payload: {} } : snapshot;
+          let start = snapshot;
+          if (item.type === 'tool_search_call') start = { ...snapshot, status: 'in_progress', payload: {} };
+          else if (hostedRunning.includes(item.type)) {
+            let [identity, data] = snapshot.payload;
+            if (item.type === 'shell_call') data = [];
+            else if (item.type === 'code_interpreter_call') data = '';
+            else if (item.type === 'mcp_call' && row.start?.type === item.type) {
+              data = row.start.payload[1]; // Resumed calls can start with complete arguments.
+            }
+            start = { ...snapshot, status: 'in_progress', payload: [identity, data] };
+          }
           if (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, start)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)) ||
               (!row.start && !this.suffix) || (!row.done && !stored)) {
             throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
           }
+          if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, id);
+          else if (row.hosted) throw new ResponseStreamProtocolError('Hosted event replaces snapshot', id);
           matched++;
         } else if (!stored && !this.suffix) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
@@ -811,7 +1026,7 @@ class Calls {
         } else if (item.type === 'program_output') {
           requireParent(snapshot.call);
           parents.delete(snapshot.call);
-        } else this.catalog.search(snapshot, id);
+        } else if (searchTypes.includes(item.type)) this.catalog.search(snapshot, id);
         if (snapshot.call != null) callIds.add(snapshot.call);
         continue;
       }
@@ -849,6 +1064,7 @@ class Calls {
       }
     }
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
+    checkNativeBudget(resource.output, this.catalog.maxCalls, id);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);

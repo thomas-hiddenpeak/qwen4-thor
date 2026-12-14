@@ -1,0 +1,22 @@
+[
+  {
+    "log": "sdk-errors.log",
+    "sha256": "8aa5a04930b7b4ed04aba8f4eb68c6d1b662f7963773f6e8076149b090a54903",
+    "error": "KeyError: 'starting_after'"
+  },
+  {
+    "log": "sdk-second.log",
+    "sha256": "461a2d4cc7aee483612c18d942ec00e06a09b0fcda653ff2fe8d43e488c4a016",
+    "error": "TypeError: '<' not supported between instances of 'NoneType' and 'int'"
+  },
+  {
+    "log": "diagnose.log",
+    "sha256": "af84f34915b74ddeb5f812a53d334161a9f9f5421da3952add71d402c8b5ef49",
+    "error": "AssertionError: ('approval-name', 'Response context differs from request')"
+  },
+  {
+    "log": "sdk-third.log",
+    "sha256": "2bed266a96f26af63ffb6b46a46a29edd3ae0797fc9d0167121b9109c01a637a",
+    "error": "TypeError: 'NoneType' object is not iterable"
+  }
+]

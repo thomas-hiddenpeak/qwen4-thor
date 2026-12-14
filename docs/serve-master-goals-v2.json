@@ -2929,7 +2929,8 @@
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
-        "evidence/serve-response-context-20261214/README.md"
+        "evidence/serve-response-context-20261214/README.md",
+        "evidence/serve-hosted-call-budget-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -9953,7 +9954,8 @@
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
-        "evidence/serve-response-context-20261214/README.md"
+        "evidence/serve-response-context-20261214/README.md",
+        "evidence/serve-hosted-call-budget-20261214/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11505,7 +11507,8 @@
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
-        "evidence/serve-assistant-stream-binding-20261214/README.md"
+        "evidence/serve-assistant-stream-binding-20261214/README.md",
+        "evidence/serve-hosted-call-budget-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17419,7 +17422,8 @@
         "evidence/serve-auxiliary-reservations-20261214/README.md",
         "evidence/serve-asset-transfer-20261214/README.md",
         "evidence/serve-worker-visibility-20261214/README.md",
-        "evidence/serve-memory-observation-20261214/README.md"
+        "evidence/serve-memory-observation-20261214/README.md",
+        "evidence/serve-hosted-call-budget-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19621,7 +19625,8 @@
         "evidence/serve-auxiliary-reservations-20261214/README.md",
         "evidence/serve-asset-transfer-20261214/README.md",
         "evidence/serve-worker-visibility-20261214/README.md",
-        "evidence/serve-memory-observation-20261214/README.md"
+        "evidence/serve-memory-observation-20261214/README.md",
+        "evidence/serve-hosted-call-budget-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30835,7 +30840,7 @@
         "readback": "evidence/serve-chat-selection-20261214/thor.json"
       },
       {
-        "condition": "Deployments need the bundled Responses readers to enforce direct call counts, terminal consistency, visible tool discovery or program lifecycle and event consistency.",
+        "condition": "Deployments need packaged Responses readers to enforce direct and shared tool limits, terminal consistency, visible discovery, hosted inputs or program lifecycle.",
         "source_qualified": "evidence/serve-responses-call-limits-20261214/change-validation.json",
         "remaining": "Use the source readers with the original request now or include them at the next combined release.",
         "observed_on_revision": 782,
@@ -30858,6 +30863,11 @@
           "source_qualified": "evidence/serve-assistant-stream-binding-20261214/change-validation.json",
           "readback": "evidence/serve-assistant-stream-binding-20261214/installed.json",
           "remaining": "Include the shared Python and Node stream readers with their declarations when a packaged deployment needs Assistants action identity and submission checks. Supply the original IDs and outputs to compare against the request."
+        },
+        "hosted_call_budget": {
+          "source_qualified": "evidence/serve-hosted-call-budget-20261214/change-validation.json",
+          "readback": "evidence/serve-hosted-call-budget-20261214/readback.json",
+          "remaining": "Include both readers in the next combined release for customers requiring bundled shared-budget and hosted input checks."
         }
       },
       {
@@ -32102,6 +32112,18 @@
           "first_harness_failure": "evidence/serve-memory-observation-20261214/first-result.json",
           "result": "evidence/serve-memory-observation-20261214/business.json",
           "aggregate_physical_bound": false
+        },
+        "response_hosted_call_budget": {
+          "level": 1,
+          "receipt": "evidence/serve-hosted-call-budget-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "cases": 106,
+          "original_recordings": 18,
+          "stream_cuts": 416,
+          "invalid_rejected": 76,
+          "sdk_versions": 6,
+          "model_starts": 0
         }
       }
     },
