@@ -1,0 +1,1 @@
+{"id":"batch_be9d4fb43bb07437ad4f6742d20a77e7","object":"batch","status":"validating","endpoint":"/v1/chat/completions","input_file_id":"file_662f215195f524489b15511d659ce931","completion_window":"24h","created_at":1797269784,"expires_at":1797356184,"metadata":null,"output_file_id":null,"error_file_id":null,"errors":null,"request_counts":{"total":0,"completed":0,"failed":0}}

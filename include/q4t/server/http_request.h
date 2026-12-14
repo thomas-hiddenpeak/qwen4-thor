@@ -191,6 +191,8 @@ class HttpBodyLease {
   // After the last byte and trailers, before dispatch to the JSON parser.
   // The wire quota continues to count only the decoded HTTP body.
   bool ReserveJson(std::string_view path, std::string_view body);
+  // JSONL validation parses an envelope with its own value limit.
+  bool ReserveJsonTree(std::string_view body, size_t max_values);
 
  private:
   HttpBodyBudget* budget_;

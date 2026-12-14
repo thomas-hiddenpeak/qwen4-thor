@@ -18,5 +18,5 @@ BatchRowResult ExecuteBatchEndpoint(
     ClientLease& permit, const std::shared_ptr<RequestControl>& control,
     const std::function<void()>& execute,
     std::shared_ptr<ClientRateLease> rate = {}, std::string_view endpoint = {},
-    HttpBodyBudget* input_budget = nullptr, size_t input_bytes = 0);
+    HttpBodyBudget* input_budget = nullptr, std::string_view input = {});
 }  // namespace q4t::server
