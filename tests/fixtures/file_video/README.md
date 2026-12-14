@@ -1,5 +1,28 @@
 # Original CPU video fixtures
 
+## Matroska inputs
+
+The five MP4 clips below supply the existing video streams. FFmpeg copies
+the compressed packets without encoding new frames. Run from this directory,
+with `out` pointing to a fresh directory under the repository's `build/`.
+
+```sh
+for stem in h264 hevc-hvc1 av1 transition wide-pixels; do
+  ffmpeg -nostdin -v error -i "$stem.mp4" -map 0:v:0 -c:v copy \
+    -fflags +bitexact -map_metadata -1 "$out/$stem.mkv"
+done
+gst-launch-1.0 -q audiotestsrc num-buffers=8 ! audioconvert ! audioresample \
+  ! opusenc ! matroskamux ! filesink location="$out/audio-only.mkv"
+```
+
+The audio control has generated IDs. Use the committed bytes for exact
+replay. The two `streamable-vp*.mkv` files match the VP8 and VP9 originals
+in [the packet timing evidence](../../../docs/evidence/serve-webm-timeline-20261214/README.md).
+The [MKV replay](../../../docs/evidence/serve-matroska-input-20261214/README.md)
+also checks the hash of each clip and constructs the malformed controls.
+
+## Six-colour sources
+
 Six 96 × 64 solid RGB frames, at 2 fps: red, green, blue, yellow, cyan,
 magenta. `generate.py --output .q4t-work/<new-directory>` creates the clips
 using fixed software GStreamer OpenH264/VP8/VP9 encoders. No GPU is used.

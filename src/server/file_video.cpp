@@ -264,9 +264,8 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
   return {};
 }
 
-// Only container lengths are inspected here. Codecs still own demuxing and
-// payload validation; this prevents a known incomplete header becoming a
-// stalled downstream sink with no video pad.
+// Bound container metadata before dispatch. The isolated worker still owns
+// demuxing and payload validation.
 bool Element(std::string_view bytes, size_t* offset, uint64_t* id,
              uint64_t* length, bool* unknown) {
   const auto vint = [&](bool identifier, uint64_t* value,
@@ -304,7 +303,23 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
            (unknown || length <= end - offset);
   };
   if (!read(bytes.size()) || id != 0x1a45dfa3 || unknown) return kInvalid;
-  offset += length;
+  // A foreign EBML type or an audio-only file can leave the video sink
+  // waiting for a pad until the worker deadline. Inspect only direct children
+  // of the header and Tracks. Never search compressed bytes for element IDs.
+  const size_t header_end = offset + length;
+  bool document = false;
+  while (offset < header_end) {
+    if (!read(header_end) || unknown) return kInvalid;
+    if (id == 0x4282) {  // DocType (EBML String allows zero padding).
+      if (document) return kInvalid;
+      const auto raw = bytes.substr(offset, length);
+      const auto type = raw.substr(0, raw.find('\0'));
+      if (type != "webm" && type != "matroska") return kInvalid;
+      document = true;
+    }
+    offset += length;
+  }
+  if (!document) return kInvalid;
   do {
     if (!read(bytes.size())) return kInvalid;
     if (id == 0x18538067) break;  // Segment
@@ -312,7 +327,7 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
     offset += length;
   } while (true);
   if (!unknown && length != bytes.size() - offset) return kInvalid;
-  bool info = false, duration = false;
+  bool info = false, duration = false, video = false;
   bool open_cluster = false, block = false;
   while (offset < bytes.size()) {
     if (!read(bytes.size())) return kInvalid;
@@ -335,6 +350,29 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
       if (length < 5) return kInvalid;
       block = true;
     }
+    if (id == 0x1654ae6b) {  // Tracks
+      const size_t tracks_end = offset + length;
+      while (offset < tracks_end) {
+        if (!read(tracks_end) || unknown) return kInvalid;
+        if (id != 0xae) {  // TrackEntry
+          offset += length;
+          continue;
+        }
+        const size_t entry_end = offset + length;
+        bool typed = false;
+        while (offset < entry_end) {
+          if (!read(entry_end) || unknown) return kInvalid;
+          if (id == 0x83) {  // TrackType
+            if (typed || !length || length > 8) return kInvalid;
+            typed = true;
+            video |= BigEndianValue(bytes.substr(offset, length)) == 1;
+          }
+          offset += length;
+        }
+        if (!typed) return kInvalid;
+      }
+      continue;
+    }
     if (id == 0x1549a966) {  // Info
       if (info) return kInvalid;
       info = true;
@@ -356,7 +394,7 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
     }
     offset += length;
   }
-  if (!info || (open_cluster && !block)) return kInvalid;
+  if (!info || !video || (open_cluster && !block)) return kInvalid;
   return duration ? kDeclared : kPacketEnd;
 }
 FileVideoWorkBudget FileVideoPixels::Work() const {

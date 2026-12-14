@@ -55,6 +55,8 @@ const char* Extension(std::string_view mime) {
        "pptx"},
       {"audio/ogg", "ogg"},
       {"audio/flac", "flac"},
+      {"video/matroska", "mkv"},
+      {"video/x-matroska", "mkv"},
       {"video/quicktime", "mov"},
       {"video/mp4", "mp4"},
       {"video/webm", "webm"}};

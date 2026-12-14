@@ -1,0 +1,143 @@
+{
+  "status": "PASS",
+  "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+  "engine": "f0fe7508bcfe30ed1080d83858e2b9c618d4daf44a7cef1394e226ad9b38388b",
+  "registered_engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "starts": 1,
+  "registered_revision": 782,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 883606,
+  "protocol": "cae9f870349475ff3ce5e27b76291a74d6070a652574677727d9b73a64616d90",
+  "business": {
+    "requests": {
+      "capabilities": {
+        "status": 200,
+        "method": "GET",
+        "path": "/capabilities",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "23555144376a9d701019b4faa22bfafd61db204a59551519d95644fa4d6c9979"
+      },
+      "upload": {
+        "status": 200,
+        "method": "POST",
+        "path": "/files",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "1d3526d5a492980dda25157055e5f202fead308e26af5acfaf3bd45aa5ceb9d6"
+      },
+      "foreign_type": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "a2c2591e3f644fd1aa9fc5f27482ba58a019fd04b74f64cf9402a614e9d9d721"
+      },
+      "audio_only": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "a2c2591e3f644fd1aa9fc5f27482ba58a019fd04b74f64cf9402a614e9d9d721"
+      },
+      "h264_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "88c122714c29011e41f57d0f9d275daf4f330ef6e98ee566893a983cf7ac533d"
+      },
+      "vp9_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "3c66118dafd0d640f2eca749db69c8b270035b59888f5dca0817b1ed3fa51c6f"
+      },
+      "h264_response": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "e8de26a871c573b2e36a71be500014a32baf0c6b465d0586677532e85218ed45"
+      },
+      "vp9_stream": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "text/event-stream",
+        "wire_sha256": "abe51ca821157982bf358f5e45cba2fd45c520e4d8992ca83c98f621e2aabaf8"
+      },
+      "delete": {
+        "status": 200,
+        "method": "DELETE",
+        "path": "/files/file_65b2fdcbd07d806ef7dd1dcae8a0c097",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "f2eae06db50cc245acfe2f05ab9b580235039b529221cc273f753957f97f2f2a"
+      },
+      "deleted_file": {
+        "status": 404,
+        "method": "GET",
+        "path": "/files/file_65b2fdcbd07d806ef7dd1dcae8a0c097",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "foreign": {
+        "status": 404,
+        "method": "GET",
+        "path": "/responses/resp_6faba9facbf77f80702d602ebfcded23",
+        "tenant": "beta",
+        "content_type": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "stored": {
+        "status": 200,
+        "method": "GET",
+        "path": "/responses/resp_6faba9facbf77f80702d602ebfcded23",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "1d0a3d0eea57825dde95a0321106d5d91a386cc5b1123ce7a5ab07ab67083c90"
+      }
+    },
+    "public_requests": 12,
+    "generations": 2,
+    "events": 20,
+    "answer": {
+      "start": "red",
+      "end": "blue"
+    },
+    "counts": {
+      "h264": 988,
+      "vp9": 985
+    },
+    "file_id": "file_65b2fdcbd07d806ef7dd1dcae8a0c097",
+    "stored_id": "resp_6faba9facbf77f80702d602ebfcded23",
+    "h264_sha256": "9c5e9dd1dcd7333117a29f27722e5bf8fa4b10391a197eaa2ac14b7af922b513",
+    "vp9_sha256": "1e3290068e3866f570d979dff74171ae059ceb40aed42609fffb4c510e27a5db"
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

@@ -6,15 +6,17 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**MKV 输入**　源码 L2 已通过。rev782 两份包遇到纯音频 Matroska 和未知 EBML 类型时可能等到 408。必须从已发行包发现 MKV 或可靠地在解码前拒绝这两类文件的部署需升级服务端。与下方九个条件共用下一次 L3，冻结且输入齐备后合计预计 2～4 小时。无此需求的现网及独立客户端工作继续推进。七项外部依赖不变。[对照与回放](evidence/serve-matroska-input-20261214/README.md)
+
 **独立签发与验收入口**　配置恢复标记的检查现覆盖具有原租约的独立签发进程，读取失败也会阻止本次验收启动。外层驱动已能按原用户身份核验主包。L2 完成，随包独立签发归入下方同一项升级。实际冷启动仍依赖维护窗口。[原故障和主机检查](evidence/serve-cold-lease-checks-20261214/README.md)
 
 **配置恢复与启动**　R05、R07、R09 的恢复标记准入已通过 Thor L2。rev782 遇到 `.recovery-required` 时应先由配置恢复方持原租约完成核实。依赖服务自动拦截新启动的部署需在下一次综合发行中一起升级控制器、外层监护、执行和设备管理入口。[启动、等待和停止记录](evidence/serve-lease-recovery-marker-20261214/README.md)。
 
 **Responses 工具调用与发现**　源码 L1 已通过，现可对接 rev782。在查询和续读时传入含 `input` 的原请求。读取器核对完成状态、调用数量、搜索回填、可见工具的生效顺序和程序执行结果。应用须补查不可见历史并核准执行。只允许使用随包读取器的部署在下次综合发行一起升级。两份包各自的摘要均已核对，未另行构建或登记。[调用次数与终态](evidence/serve-responses-call-limits-20261214/README.md) · [工具发现与断流](evidence/serve-response-tool-discovery-20261214/README.md) · [程序调用与回填](evidence/serve-response-program-binding-20261214/README.md)
 
-**工具选择与记录恢复**　Python 和 Node 源码在返回计划前核对原请求，Python 恢复时按保存的请求复核。L1 回放、L2 状态升级已通过。rev782 若允许使用源码客户端，可直接使用新检查。要求随包交付时与其余六项共用下次综合发行。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
+**工具选择与记录恢复**　Python 和 Node 源码在返回计划前核对原请求，Python 恢复时按保存的请求复核。L1 回放、L2 状态升级已通过。rev782 若允许使用源码客户端，可直接使用新检查。要求随包交付时与其他条件共用下次综合发行。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
 
-**旧式严格函数**　源码 L2 通过。rev782 的客户端可使用现代严格声明。若必须向预构建服务提交 `functions[].strict` 并读取旧回包，需把这一项并入下次综合发行，与其他六项条件性限制共用 L3 窗口。两种路径均可保留旧历史。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
+**旧式严格函数**　源码 L2 通过。rev782 的客户端可使用现代严格声明。若必须向预构建服务提交 `functions[].strict` 并读取旧回包，需把这一项并入下次综合发行，与其他条件性限制共用 L3 窗口。两种路径均可保留旧历史。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
 
 **客户端执行工具**　Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段，Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包。两份 rev782 随包客户端仍有旧行为。 独立客户端 L1 和持久任务显式源码升级 L2 已通过。若必须随包部署，复用下述 Node 更新的 L3 窗口。[回放与任务升级](evidence/serve-chat-http-contract-20261214/README.md)
 

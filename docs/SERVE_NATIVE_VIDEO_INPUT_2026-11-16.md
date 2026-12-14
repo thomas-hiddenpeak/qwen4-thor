@@ -1,5 +1,7 @@
 # 原生视频文件输入闭环
 
+2026-12-14 的源码已声明 MKV。文件名、MIME 和 EBML 标识用于选路，派发前还须在封装边界内找到已识别的文档类型和视频轨。已在 CPU 验证 H.264、HEVC Main、AV1 以及可从末帧推算时长的 VP8、VP9。原生 TLS 实测覆盖 H.264 内联和 VP9 上传。MCP 接受标准类型和旧别名，受控 Dropbox 下载缺少媒体类型时可按扩展名推断。rev782 尚未包含这批更改。[原件、边界与离线核验](evidence/serve-matroska-input-20261214/README.md)
+
 2026-12-14 的 L2 候选允许 WebM 省略总时长。已收齐的文件必须能从压缩包得到末帧结束时间，并由解码器复核。六色和红转蓝 VP8、VP9 已核对，尾块不完整或末帧缺少时长时仍拒绝输入。[时间轴、文件和流式读回](evidence/serve-webm-timeline-20261214/README.md)
 
 2026-12-13 的 L2 候选补齐可省略 `ftyp` 的 QuickTime 视频。无标记输入须有完整顶层电影元数据和媒体数据，复用既有帧数、像素、取消、期限和轨道呈现合同。受控 Dropbox 下载和实际 Files → Responses 已验证。该项旧式 MOV 后续已由 [rev780 两包交付](evidence/serve-observer-mov-release-20261213/issued.json)。 [对照、真实回包与使用边界](evidence/serve-quicktime-legacy-20261213/README.md) · [Apple QuickTime 规范](https://developer.apple.com/documentation/quicktime-file-format/file_type_compatibility_atom)

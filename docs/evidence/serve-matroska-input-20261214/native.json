@@ -1,0 +1,125 @@
+{
+  "protocol": "cae9f870349475ff3ce5e27b76291a74d6070a652574677727d9b73a64616d90",
+  "candidate": "f0fe7508bcfe30ed1080d83858e2b9c618d4daf44a7cef1394e226ad9b38388b",
+  "probe": "12e650bf01d43ccba75b74da02ad71945036e6a95d117ca14bb2e86db26d39d3",
+  "registered_782": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "prior": "17442977b0fc2c0658839d2f14d9805345cf962c85e0d228d327f364b26f1e76",
+  "prior_protocol": "70fc0ad0cf8c3a63b3d0447bcb503a1a0d60737ca3b55f195f6bbbde488a184c",
+  "changed": {
+    "src/server/chat_capabilities.cpp": [
+      "49e52f22d38f532d97e9c76abaae1cf98936db96b57e74729c5b8823da5ded8b",
+      "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee"
+    ],
+    "src/server/file_document.cpp": [
+      "2e7fc3740de5a927f86a9517a71337aaaeb1829bbdc1d178af269cc5a3b0ba9e",
+      "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7"
+    ],
+    "src/server/file_video.cpp": [
+      "8b7c7c0a50e2b7bc4127b3138c2d932de3670baab0204609619fdc55402abdd4",
+      "9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be"
+    ],
+    "src/server/mcp_projection.cpp": [
+      "eb2a2f46d9959013fa8dc8d42f5d2531fed4b664f0dbd805410e98abc1f24313",
+      "2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73"
+    ],
+    "src/server/mcp_provider_dropbox.cpp": [
+      "ea9c30f74bce94e7cfe3eafd261b8cad12dab67ae6c3297e13e7f6b54b4f7b4b",
+      "1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b"
+    ]
+  },
+  "native_inputs": 1152,
+  "recompiled": [
+    "chat_audio_inputs.cpp",
+    "chat_capabilities.cpp",
+    "chat_plan.cpp",
+    "file_document.cpp",
+    "file_video.cpp",
+    "mcp_projection.cpp",
+    "mcp_provider_dropbox.cpp",
+    "responses_compaction.cpp",
+    "responses_crypto.cpp",
+    "responses_mcp_state.cpp",
+    "responses_program.cpp"
+  ],
+  "lib": "c2d4d0d4dcaa1457b46bcf90e8226a33221cc1ecb8321aadfe563f4d8eb1c6ef",
+  "previous_archive": "b9ade1fb3b637cc347dc8d4c1e0e08b8a82ecf96809f40799d7446b4477751d4",
+  "retained": {
+    "CMakeFiles/q4t.dir/src/main.cpp.o": "278ab91651fd0563d26a75bb3ce627030b9ca428cdc1bd39c11451c8fbd17529",
+    "CMakeFiles/q4t.dir/src/runtime/cuda_allocation_quota.cpp.o": "27ad80e42ab5dcad47b87cc76fd86e480d69f4fb2df1000be8dc6bbc50154387",
+    "CMakeFiles/q4t.dir/src/runtime/startup_reservation.cpp.o": "1b6e9c62cf9664be3cc3ad862efb82fb3635533b291f5feb84b96ecc1771e881",
+    "CMakeFiles/q4t.dir/src/server/serve_diagnostics.cpp.o": "86830cea8ba5795a3450a6e523523960787b44d85224ea890b8f41bd0dff47a0",
+    "CMakeFiles/q4t.dir/src/service/live_worker_exec.cpp.o": "7ead2aa5e362b6b6e76c7a3232ffc2d62ffb63e9e5a0be1dacd714871fa5ce56",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_model.a": "93efab092dbeac40e53021d5fccabb10ef8c4b9423560a8d8a1c32eb70f26f99",
+    "libq4t_ple.a": "62d44b644f9f7540628cf7586e289ccb3bc2bfb82ba20c3632b3182d95dc2c1b",
+    "libq4t_program_javascript.a": "9a9f93c12deb935962b67bb3d6cc8da64e16de91de8d5a147c23f2d14e25f6a5",
+    "libq4t_quant.a": "810cf6d2a9bce8329730085c6c1b9f46fcd1fe655a58947e166e97b57fb5b802",
+    "libq4t_runtime.a": "00d387dd7016bca6220f5893eb54b7f5fc41bfecde2e5b073a74dc636489efc5",
+    "libq4t_service_cli.a": "230e757652a504e9984e94345acb8e685f0e257e2eaebb0f2c2ae67b00c1898a",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc"
+  },
+  "registered_protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+  "registered_sources_sha256": "eeedb457e3da60d9241dbadbc1c1460bed8b5a78713bef3c808541278185de0f",
+  "candidate_protocol": "cae9f870349475ff3ce5e27b76291a74d6070a652574677727d9b73a64616d90",
+  "candidate_sources_sha256": "c3486e44d0c694621b02224ed38059a431ce336cefa87032a837b8e57042e4b2",
+  "registered_engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "candidate_engine": "f0fe7508bcfe30ed1080d83858e2b9c618d4daf44a7cef1394e226ad9b38388b",
+  "candidate_path": "build/serve-matroska-input-20261214/q4t",
+  "changed_inputs": {
+    "include/q4t/server/reasoning_options.h": [
+      "19fbaf8e6e9f31767ac5dfd485d4cdaca160e5928069741868402ee7639bfe44",
+      "075826f6a141aeb78a3f4282cf5425ddd7c07bf76a5779e1d5bcbc099cd64bb3"
+    ],
+    "src/server/chat_capabilities.cpp": [
+      "5b19ff8c8f83ef9692f169c07ed9faa1133585a1769eef50777c8a8d3500bcc7",
+      "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee"
+    ],
+    "src/server/eval_runs.h": [
+      "ddec3dc0ed126c66aee0a43615bdb0f2a8c71015124326f18829012aa0ce39f5",
+      "3339be977fba054aa6289bb02db939e9f81cdcad1a6771e858caccb55756af24"
+    ],
+    "src/server/eval_sampling.cpp": [
+      "e55b7e42f0d846c97c74659d4d37a2c56e9f082857b9a6eed099ce288af92aa6",
+      "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6"
+    ],
+    "src/server/eval_stored_inputs.cpp": [
+      "747202919f60d14245fe3d447e93be6d2e4a39def14ced62ca8e36530a62dcf8",
+      "938e822ee11416337770400638a3447d553123fdab7e6f0ae50e7b2c6f740f49"
+    ],
+    "src/server/eval_trajectory.cpp": [
+      "f987057af07d67f07367c4e389d239e0612110f37b997f7c2eb0761d920b4f96",
+      "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c"
+    ],
+    "src/server/file_document.cpp": [
+      "2e7fc3740de5a927f86a9517a71337aaaeb1829bbdc1d178af269cc5a3b0ba9e",
+      "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7"
+    ],
+    "src/server/file_video.cpp": [
+      "8b7c7c0a50e2b7bc4127b3138c2d932de3670baab0204609619fdc55402abdd4",
+      "9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be"
+    ],
+    "src/server/legacy_tools.cpp": [
+      "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb",
+      "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c"
+    ],
+    "src/server/mcp_projection.cpp": [
+      "eb2a2f46d9959013fa8dc8d42f5d2531fed4b664f0dbd805410e98abc1f24313",
+      "2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73"
+    ],
+    "src/server/mcp_provider_dropbox.cpp": [
+      "ea9c30f74bce94e7cfe3eafd261b8cad12dab67ae6c3297e13e7f6b54b4f7b4b",
+      "1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b"
+    ],
+    "src/server/moderation.cpp": [
+      "6cbbf4046419304d592f91a04a128562a74fda85aceeeb7b654042862dd8eafb",
+      "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423"
+    ],
+    "src/server/reasoning_options.cpp": [
+      "7b6a8114cdc8fe50cb673c648a6be6c8bdbc92b2af48277cd476b907b3f609b2",
+      "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef"
+    ]
+  }
+}

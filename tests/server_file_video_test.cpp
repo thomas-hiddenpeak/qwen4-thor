@@ -277,6 +277,46 @@ Q4T_TEST(file_video_actual_vp8_webm_preserves_colors_order_and_pts) {
 Q4T_TEST(file_video_actual_vp9_webm_preserves_colors_order_and_pts) {
   return Actual("vp9.webm");
 }
+Q4T_TEST(file_video_matroska_preserves_codec_timing_and_display) {
+  return Actual("h264.mkv") && Actual("hevc-hvc1.mkv", "de265") &&
+         Actual("av1.mkv", "aom") && Actual("streamable-vp8.mkv") &&
+         Actual("streamable-vp9.mkv") &&
+         Display("wide-pixels.mkv", 256, 64, {0, 1, 2, 3});
+}
+Q4T_TEST(file_video_matroska_rejects_non_video_before_worker_dispatch) {
+  auto control = Control();
+  const auto reject = [&](const std::string& bytes) {
+    FileVideoPixels output;
+    const auto reply =
+        DecodeVideoContainer(bytes, {}, Access(), &output, control);
+    return reply.http_status == 400 && reply.code == "invalid_file_video" &&
+           output.frames.empty() && Clean(control, 0);
+  };
+  FileInputContent text;
+  text.filename = "not-a-recording.MKV";
+  text.bytes = "unrelated text";
+  Q4T_CHECK(ClassifyFileDocument(text) == FileDocumentFormat::kVideo &&
+            reject(text.bytes) && reject(Bytes("audio-only.mkv")));
+  const auto sample = Bytes("h264.mkv");
+  const auto doc = sample.find("\x42\x82\x88matroska");
+  const auto type = sample.find("\x83\x81\x01");
+  Q4T_CHECK(doc != sample.npos && type != sample.npos);
+  for (auto replacement : {"unknown!", "matroskA", "webmfile"})
+    Q4T_CHECK(reject(std::string(sample).replace(doc + 3, 8, replacement)));
+  auto changed = sample;
+  changed[doc + 2] = '\xff';  // Unknown length inside the header.
+  Q4T_CHECK(reject(changed));
+  changed = sample;
+  changed[doc + 1] = '\x83';  // No DocType.
+  Q4T_CHECK(reject(changed));
+  changed = sample;
+  changed[type + 2] = '\x02';  // Audio, even if the payload looks like video.
+  Q4T_CHECK(reject(changed));
+  changed = sample;
+  changed[type + 1] = '\xfe';  // Cross TrackEntry boundary.
+  Q4T_CHECK(reject(changed));
+  return true;
+}
 Q4T_TEST(file_video_streamable_webm_samples_by_presentation_time) {
   Q4T_CHECK(Actual("streamable-vp8.webm") && Actual("streamable-vp9.webm"));
   // Move only the final Cluster from 2.5 s to 5 s. Sampling by frame
