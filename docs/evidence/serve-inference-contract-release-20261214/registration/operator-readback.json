@@ -1,0 +1,16 @@
+{
+  "publication_revision": 782,
+  "operator_sha256": "79eb703cb58dbafa8cdb722df69cf2380b7f5dce8594884d64a34550cb98784e",
+  "available_bytes": 13997899776,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/paired/primary/bundle",
+      "manifest_sha256": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

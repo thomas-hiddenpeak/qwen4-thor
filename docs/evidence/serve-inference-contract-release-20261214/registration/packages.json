@@ -1,0 +1,122 @@
+{
+  "primary": {
+    "role": "primary",
+    "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/paired/primary/bundle",
+    "manifest_sha256": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "engine_manifest_sha256": "85fa2f0e7e3ff0d942cc7c55332628e8803bba7e093cfbd93890c1cbc9f0b591",
+    "parent": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+    "binary": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+    "protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+    "native_source": "2020c62a59a8a3c2c997facb3e9e77800fbf9daf",
+    "client_source": "c5e28eb061aa27a15b8a6ea8859ac16fb8b6ed9f",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+      "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+      "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+      "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "shell": {
+      "profile": "q4t-hosted-shell-package-v1",
+      "engine_sha256": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+      "source_manifest_sha256": "eeedb457e3da60d9241dbadbc1c1460bed8b5a78713bef3c808541278185de0f",
+      "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+      "files": {
+        "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+        "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+        "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+        "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+        "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+        "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+        "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+      }
+    },
+    "reader_count": 13,
+    "source_files": 170,
+    "native_source_count": 86,
+    "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "native_build_sha256": "864d033c84c63cb1ab610d3cc19810f19cb6d7e48498e4d6c6285283cce6f65b",
+    "service_sources": {
+      "tools/serve_recovery/profile_live_reuse.py": "3557e11cdcb83b667a5e016c60fd87d1945036256fb7a099fc84e5e09187529a",
+      "tools/serve_recovery/profile_migration.py": "d512f307e13ab7f6ba2d6cfb000352bd8a1b7a3496a2985c9b8143848139065f"
+    },
+    "profile_sha256": {
+      "primary": "b20ad6516caba7c6c5ddb5d4f2c063647c1c6cfab7bfd12efef4be47eadac400",
+      "light": "d3df49bee306d1dea468ca1166626dc666902c1560c1208031f2da7a8dcf96bc"
+    },
+    "openapi_sha256": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+    "capacity_qualification": "12762cf9622b2d7e233e627624864569935a2ef8da8c93e6196ffb783dfc69b6",
+    "model_assets": 223,
+    "source_http": "babd18cabad0a83bcee6c2f086ad2149f5b3712f358e45ab7b0b215402accd08",
+    "model_starts": 0,
+    "manager": "9877cbe4443c8876a8591684ba532e88b7b9b3e7"
+  },
+  "fallback": {
+    "role": "fallback",
+    "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/paired/fallback/bundle",
+    "manifest_sha256": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "engine_manifest_sha256": "e03c43e6c5e1062e91355a04ba058950199cf1c719f112c763a991960eb852b3",
+    "parent": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df",
+    "binary": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+    "protocol": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+    "native_source": "db3915a722f7b9526de7280e79ac4a03c0d76d65",
+    "client_source": "c5e28eb061aa27a15b8a6ea8859ac16fb8b6ed9f",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+      "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+      "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+      "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "shell": {
+      "profile": "q4t-hosted-shell-package-v1",
+      "engine_sha256": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+      "source_manifest_sha256": "e80bca1cff082ae1f3f66317d453f3542de15453eb0005408e8af49bfc0572fc",
+      "distribution_sha256": "bef3e0d9bb9ab97801eab49d47dbc09d22151567b8da473e0e657fe474965ecf",
+      "files": {
+        "licenses/NOTICE": "1eee16152704e7856727194c1b8703acfcff8b1b3d0f255b27d18b349547ff1c",
+        "licenses/just-bash": "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff",
+        "licenses/re2js": "b80a94f2c3c0b8bd6af849511cef624ad9feecbc0151d08bacad86ebab4cb46e",
+        "licenses/sprintf-js": "f8287e4dd9480be58c56aca4a55c23b782c43a86e69aabad78fff4df0d29edef",
+        "licenses/sprintf-js-CONTRIBUTORS.md": "63258da288e3a6e6a3698da014604a9559cdaf1526e8033aa14287881abe4ff0",
+        "manifest.json": "97a262ae49a7fe1286c8c1844daeec9993d701a734c5621a66a7f210bcbd3977",
+        "shell.js": "53e40c38a310868881dfac5abbd179e6977a30732c333e7154d6dade0371c389"
+      }
+    },
+    "reader_count": 13,
+    "source_files": 170,
+    "native_source_count": 86,
+    "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "native_build_sha256": "ec080a86b1dafb3880293ac69fed58a96f5d763c00a954b5135446e6b4a7160b",
+    "service_sources": {
+      "tools/serve_recovery/profile_live_reuse.py": "3557e11cdcb83b667a5e016c60fd87d1945036256fb7a099fc84e5e09187529a",
+      "tools/serve_recovery/profile_migration.py": "d512f307e13ab7f6ba2d6cfb000352bd8a1b7a3496a2985c9b8143848139065f"
+    },
+    "profile_sha256": {
+      "primary": "2e3a49cffa8187ce9d032f0aec19e97df4e84b5c88e6c7f370d8cd628c42f345",
+      "light": "a88d8302f6fdd5ea7a0910d246aade668dc34fa3bd3176faf2d71fdb29e47639"
+    },
+    "openapi_sha256": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+    "capacity_qualification": "f192d1db238cd84ff38bba4fc35979cc96ab09cbe34d2f17150e04342f241f4a",
+    "model_assets": 223,
+    "source_http": "babd18cabad0a83bcee6c2f086ad2149f5b3712f358e45ab7b0b215402accd08",
+    "model_starts": 0,
+    "manager": "9877cbe4443c8876a8591684ba532e88b7b9b3e7"
+  }
+}

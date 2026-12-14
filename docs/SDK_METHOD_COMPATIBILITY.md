@@ -1,8 +1,16 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## rev782 的随包读取器
+
+原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。
+
+实际分发的 13 份客户端文件在两包间一致。逐包核对 SHA-256 后使用隔离副本，通过 86 项 Python 合同，Node 6.34.0 和 7.47.0 各通过 114 项。四版 Python 的同步和异步入口及两版 Node 用签封服务的原件回放 60 次 HTTP 请求，校验截断 WebM 的错误字段、同租户读回和跨租户拒绝。 [两包身份与用例](evidence/serve-inference-contract-release-20261214/registration/packaged-readers.json) · [错误原件与 SDK](evidence/serve-inference-contract-release-20261214/registration/webm-error-sdks.json)
+
+原始流式请求及相关工具和审核选项应传给读取器。默认部署的别名列表为空，按需配置。下文标有 rev780 的限制适用于该旧版本。
+
 ## Responses 的审核回执
 
-从源码加载 `tools/serve_responses/stream_client` 中的读取器。传入原请求，只有成功读回并完成审核后才能分发工具调用。示例中的 `body` 是已经提交的非流式请求。后台任务须等到终态后再校验，查询时也传原创建请求。
+从 rev782 随包客户端或源码加载 `tools/serve_responses/stream_client` 中的读取器。传入原请求，只有成功读回并完成审核后才能分发工具调用。示例中的 `body` 是已经提交的非流式请求。后台任务须等到终态后再校验，查询时也传原创建请求。
 
 ```python
 from tools.serve_responses.stream_client import read_response_resource
@@ -30,7 +38,7 @@ const stored = readResponseResource(await client.responses.retrieve(response.id)
 
 ## Chat 名称与能力发现
 
-使用主名时，源码版 Python 和 Node 都能读取已登记 rev780 的能力文档。rev780 两份包内的 Node 读取器只接受旧模板。源码版还识别 `qwen3.8-openai-v4`，同时核对其 JSON 和流式拒答声明。
+使用主名时，源码版 Python 和 Node 都能读取 rev780 的能力文档。rev780 两份包内的 Node 读取器只接受旧模板。rev782 随包及源码读取器还识别 `qwen3.8-openai-v4`，同时核对其 JSON 和流式拒答声明。
 
 在声明别名的服务上，Python 调用 `client.capabilities(model="项目/voice", protocol_sha256=pin, template_sha256=reference)`。Node 可用 `new ChatClient(OpenAI, {baseURL, model: '项目/voice', protocolSha256: pin, templateSha256: reference})`，再调用 `await client.capabilities()`。两个摘要分别对应受信发行记录的协议和模板参考文件。
 

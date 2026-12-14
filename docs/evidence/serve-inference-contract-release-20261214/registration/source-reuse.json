@@ -1,0 +1,41 @@
+{
+  "client_sources": {
+    "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+    "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+    "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+    "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+    "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939"
+  },
+  "service_sources": {
+    "tools/serve_recovery/profile_live_reuse.py": "3557e11cdcb83b667a5e016c60fd87d1945036256fb7a099fc84e5e09187529a",
+    "tools/serve_recovery/profile_migration.py": "d512f307e13ab7f6ba2d6cfb000352bd8a1b7a3496a2985c9b8143848139065f"
+  },
+  "source_receipts": {
+    "docs/evidence/serve-audio-history-client-20261214/change-validation.json": "1f6e601a607b3d123f02d784727daef47b5974cebc8af1d118bbc98406f54430",
+    "docs/evidence/serve-batch-audio-boundary-20261214/change-validation.json": "fc97564de7f9774ae48e1c03af0f87ff15ad94ffd97217d22e941a4a4b27c96c",
+    "docs/evidence/serve-chat-audio-cache-20261214/change-validation.json": "bc758d25db0d9a90e071aa53910eedb58ba5e2bdf9bd36bdd44d107a892f6724",
+    "docs/evidence/serve-chat-envelope-20261214/change-validation.json": "0b75bda77ae2f48d653bcdecdf8975d12c9550a75079b4bd38cf098b13329b24",
+    "docs/evidence/serve-chat-history-shapes-20261214/change-validation.json": "9eefbb23aa5cf84360d84322b828dd6e6a25bc332a5a08b83fccbb20c5cd9a47",
+    "docs/evidence/serve-chat-journal-numbers-20261214/change-validation.json": "ef7b47587371a91c3895432d732529d190a1483a826a3afe1296e29b21a04cb3",
+    "docs/evidence/serve-chat-tool-history-20261214/change-validation.json": "b2b4a698969d4407e21de297017598b33107f04d9167af83402f868656b37ea0",
+    "docs/evidence/serve-model-discovery-20261214/change-validation.json": "153cf6e9fa19177be80514ce4bf5619d6df41a699991ed0aa9786a768907ced1",
+    "docs/evidence/serve-preflight-plans-20261214/change-validation.json": "35b66087e6b878ed1c1a7de1f36bd931f063ec9d76f38db51ce2fc4b18258f9d",
+    "docs/evidence/serve-queue-conditions-20261214/change-validation.json": "9aad986389ce645a58f63ac1cc66a81350d60b979688c52a7473712cbeaa9929",
+    "docs/evidence/serve-response-audio-reader-20261214/change-validation.json": "28871e8da60f9813d9250bae2d043ffacdeee2968e3bdb79422fe7ee0a76b8d7",
+    "docs/evidence/serve-response-call-identity-20261214/change-validation.json": "e29c3602df763535831caee3c024a9ebd87123b61d8d8711c0aa43a4bae6b3f4",
+    "docs/evidence/serve-response-result-binding-20261214/change-validation.json": "6605861b1038ceb54b86515b045cd0024612e07e8068fd38a6586479038e85b0",
+    "docs/evidence/serve-response-review-20261214/change-validation.json": "3f69ed1b92e7ed92c8494b282d12a91f13b6581419aa3f9f6a4da3b006cae521",
+    "docs/evidence/serve-response-text-replay-20261214/change-validation.json": "516673e197371cef87ad8774a36a38f172b00c79ae7dfafb57d2fb036b38ebc0",
+    "docs/evidence/serve-response-tool-policy-20261214/change-validation.json": "543a9d13a33b90f422a3b83a7f27a5a7781d1a2512b1760157c10459d761f365",
+    "docs/evidence/serve-review-terminal-20261214/change-validation.json": "5052b05bb65ea8d4708f60a1e038aea3a08457ce76a11f2647437bf77307dd9c",
+    "docs/evidence/serve-task-media-upgrade-20261214/change-validation.json": "de3fe7f07b65d2caaefc8d62759aaf0972c871c45ef7fe59cf72e98a757e23ac",
+    "docs/evidence/serve-task-source-upgrade-20261214/change-validation.json": "91efaf28fb61a9b7c90021378928a29625f1d675a71d4a0941be0e1003224e64",
+    "docs/evidence/serve-webm-timeline-20261214/change-validation.json": "e556375a5b84906bb05cdd8f33860f70dcfae2b151a68f76fd1de017ef6af380"
+  },
+  "changed_schema_files": [
+    "schemas/application.json",
+    "schemas/openapi.json",
+    "schemas/preflight.json",
+    "schemas/response.json"
+  ]
+}

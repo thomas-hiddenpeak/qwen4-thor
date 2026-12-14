@@ -295,7 +295,7 @@ zlib许可（本机`/usr/share/doc/libwebpdecoder3/copyright`和
 
 HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入，AV1 已验证 WebM 和 MP4。通过 Responses 的 `input_file` 提交文件或文件 ID。能力端点 `/v1/capabilities` 的 `file_inputs.native_video` 列出编译支持，每个请求另行检查本机 GStreamer 软件插件。HEVC 使用 `h265parse` 与 `libde265dec`，AV1 使用 `av1parse` 与 `av1dec`。Thor 上缺失对应插件或 Main Intra 配置无法协商时，该请求返回 503 `file_video_dependency_unavailable`。 [容器与解码对照](docs/evidence/serve-video-software-codecs-20261211/cpu.json) · [原生业务](docs/evidence/serve-video-software-codecs-20261211/device.json)
 
-上传已录完且没有封装总时长的 VP8、VP9 WebM 时，源码版可从末帧实际区间核对时长。rev780 预构建包仍需带总时长的 WebM。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](docs/evidence/serve-webm-timeline-20261214/README.md)
+rev782 两份包可从末帧的可靠时间区间确定已录完的 VP8、VP9 WebM 时长。继续使用 rev780 时，文件需要带封装总时长。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](docs/evidence/serve-webm-timeline-20261214/README.md)
 
 原生视频容器准备已交付：独立worker通过
 GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、
@@ -834,7 +834,7 @@ print(response.output_text)
 
 Assistants 客户端可以从工具步骤增量读取检索 ID，从消息增量读取
 `file_citation`。按 Unicode 字符截取消息的 `[start_index, end_index)`
-即为引用正文。这项修复已进入源码，设备预构建包待阶段发行更新。
+即为引用正文。rev772 的主包和独立回退包已通过[受管业务验证](docs/evidence/serve-citations-provider-release-20261213/registration/managed.json)。
 在四个已核验的 Python SDK 中，`on_tool_call_done` 会对同一 ID
 重复回调。需要一次性处理结果时，可在 `on_run_step_done` 内取
 `status == "completed"` 且 `step_details.type == "tool_calls"`
@@ -1093,8 +1093,8 @@ URL路径参数编码。只读基础模型的删除返回403，未知模型返�
 
 通过 `GET /v1/capabilities` 的 `model` 和 `model_aliases` 确认 Chat 可用名称。
 旧回包只有主名时，使用该主名。模型列表还可以包含独立的语音和嵌入模型。
-rev780 的 Node 用户可用源码客户端读取 v4 模板。别名发现及持续任务恢复
-已通过候选实机短验。[版本适用范围与调用示例](docs/SDK_METHOD_COMPATIBILITY.md#chat-名称与能力发现)
+rev782 随包的 Node 客户端可读取 v4 模板，默认服务没有额外别名。旧版 rev780 需搭配新版源码客户端读取 v4。
+持久项目任务切换主包或回退包时，先核对[主名协议的迁移方向](tools/project_tasks/README.md#双包切换前检查)。[版本适用范围与调用示例](docs/SDK_METHOD_COMPATIBILITY.md#chat-名称与能力发现)
 
 ## 原生音频
 
@@ -1145,7 +1145,7 @@ print(reply.choices[0].message.content)
 RPM/TPM和取消；`usage.q4t_audio_preparation`报告真实准备量，
 多choice只计一次。此输入路径识别语音内容，非语言声学理解仍待补齐。
 续聊时，助手消息的 `audio` 字段只传 `{"id":"audio_…"}`。
-源码客户端的 `make_request` 和 `makeRequest` 可从已完成的助手消息
+rev782 随包及源码客户端的 `make_request` 和 `makeRequest` 可从已完成的助手消息
 提取引用。rev780 随包客户端直接使用已保存历史时，请先转换为 ID。
 [语音续聊与工具回填](docs/SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)
 

@@ -1,8 +1,14 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
+
+私有供应商、R07 的 NVML 不可用冷启动、R08 整个服务的物理内存硬上限、R09 宿主重启、缺少后端的 12 个方法、语音试听及用户执行的 24 小时长稳继续跟踪。
+
 A08、A12、Q01、Q02 · 只读项目任务现可在主包和回退包的协议之间显式迁移。两份 rev780 的老任务也都可升级到任一新角色。新补的五个方向已做 L2，工具结果保存后中断再续答，每个任务只读了一次真实资料。新增只读预检同时报告六个方向，实际任务仍须逐项审核计划。 [五次中断及续答](evidence/serve-task-pair-continuity-20261214/README.md)
 
-Q02 将 rev780 的七项预构建需求合为一次 L3。主包及独立回退包各完成两档 TLS 实机验证，四次启动、八次生成、20 个公开请求。旧版未声明别名与新版空列表可双向迁移，仍拒绝未核准的名称变化。登记前继续使用 rev780。 [四组容量及迁移证据](evidence/serve-inference-contract-release-20261214/README.md)
+## rev782 登记前的逐项验证记录
+
+以下版本限制对应当时的 rev780。rev782 的分发结论以上方登记材料为准。
 
 A07、A12、Q01 和 Q02 已按 L1 验证 Responses 文字和拒答在流式展示、历史补查及终态之间的一致性。采用源读取器时传入原始流式选项，随包限定仍沿用现有综合发行条件。[两份原件与六版 SDK](evidence/serve-response-text-replay-20261214/README.md)
 

@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-inference-contract-release-20261214/managed.py",
+    "worker"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 771909,
+      "request_id": "7070509eaf08f2817d17533060120e4d",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0016280151903629303
+    },
+    "worker_pid": 771909,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 435,
+    "completed_queries": 435
+  },
+  "finished": {
+    "utc": "2026-12-13T23:00:40.333561+00:00",
+    "monotonic": 5392922.850438723,
+    "pid": 771907
+  }
+}
