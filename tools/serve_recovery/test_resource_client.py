@@ -56,6 +56,31 @@ class RecoveryTests(unittest.TestCase):
         self.assertIsNone(self.proposal(repeated))
         self.assertIsNone(self.proposal(repeated, 'primary'))
 
+    def test_task_ceiling_without_denials_blocks_only_promotion(self):
+        def tasks(count):
+            def change(second, host, sample):
+                sample['memcg']['pids.current'] = count
+            return change
+
+        self.assertEqual(self.proposal(tasks(15)), 31)
+        for count in (0, 16, 17):
+            with self.subTest(count=count):
+                self.assertIsNone(self.proposal(tasks(count)))
+                self.assertIsNone(self.proposal(tasks(count), 'primary'))
+
+    def test_task_saturation_does_not_mask_primary_memory_pressure(self):
+        profiles, actor, runtime = fixtures.PressureTests().coordinator('primary')
+        for second in range(3):
+            runtime.nanos.return_value = second * ledger.SECOND
+            actor.watchdog.snapshot.return_value = dict(
+                state='OPEN', sampled_monotonic=second,
+                total_bytes=128 << 30, available_bytes=120 << 30)
+            sample = fixtures.observed(second)
+            sample['memcg']['pids.current'] = 16
+            actor.resource_memory.snapshot.return_value = sample
+            self.assertFalse(profiles.switch_ready(actor))
+        runtime.prepare.assert_called_once_with('light', 'sustained_memory_pressure', 1)
+
     def test_neither_clock_can_substitute_for_the_other(self):
         for cached in ('host', 'domain'):
             def change(second, host, sample):

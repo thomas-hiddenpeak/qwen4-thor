@@ -38,7 +38,8 @@ def worker():
         if operation == 'join': time.sleep(10)
 
 
-class InstallationTests(unittest.TestCase):
+class InstallationFixture(unittest.TestCase):
+    """Private CPU domain helpers, independent of the initial install state."""
     def setUp(self):
         self.assertEqual(os.geteuid(), 0, 'explicit root CPU validation required')
         self.uid, self.gid = int(os.environ['SUDO_UID']), int(os.environ['SUDO_GID'])
@@ -98,6 +99,8 @@ class InstallationTests(unittest.TestCase):
         finally:
             if fd is not None: os.close(fd)
 
+
+class InstallationTests(InstallationFixture):
     def test_cli_init_status_and_repeat_preserve_original_kernel_identity(self):
         arguments = ['resource-domain', 'init', '--directory', str(self.directory),
                      '--service-id', self.sid, '--runtime-uid', str(self.uid),

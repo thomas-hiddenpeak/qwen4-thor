@@ -1,0 +1,14 @@
+test_current_and_retained_readers_require_their_own_hooks (test_resource_client.CompatibilityTests.test_current_and_retained_readers_require_their_own_hooks) ... ok
+test_counters_do_not_need_to_start_at_zero (test_resource_client.RecoveryTests.test_counters_do_not_need_to_start_at_zero) ... ok
+test_hard_events_restart_only_the_recovery_interval (test_resource_client.RecoveryTests.test_hard_events_restart_only_the_recovery_interval) ... ok
+test_missing_or_stale_sample_erases_local_recovery_time (test_resource_client.RecoveryTests.test_missing_or_stale_sample_erases_local_recovery_time) ... ok
+test_neither_clock_can_substitute_for_the_other (test_resource_client.RecoveryTests.test_neither_clock_can_substitute_for_the_other) ... ok
+test_reset_or_disappearing_counter_cannot_earn_clear_time (test_resource_client.RecoveryTests.test_reset_or_disappearing_counter_cannot_earn_clear_time) ... ok
+test_task_ceiling_without_denials_blocks_only_promotion (test_resource_client.RecoveryTests.test_task_ceiling_without_denials_blocks_only_promotion) ... ok
+test_task_denials_only_interrupt_promotion (test_resource_client.RecoveryTests.test_task_denials_only_interrupt_promotion) ... ok
+test_task_saturation_does_not_mask_primary_memory_pressure (test_resource_client.RecoveryTests.test_task_saturation_does_not_mask_primary_memory_pressure) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.293s
+
+OK

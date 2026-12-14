@@ -27,6 +27,7 @@ class HandoffTests(unittest.TestCase):
                             request_id='first')
         self.events = {}
         self.task_denials = 0
+        self.tasks = 1
         end = 31 if resource else 30
         for t in range(end + 1):
             self.assertFalse(self.poll(t))
@@ -52,6 +53,7 @@ class HandoffTests(unittest.TestCase):
             sample = fixtures.observed(t, current=10**9 if full else 1, high=10**9)
             sample['memory_events'].update(self.events)
             sample['pids_events']['max'] = self.task_denials
+            sample['memcg']['pids.current'] = self.tasks
             self.actor.resource_memory.snapshot.return_value = None if domain is None else sample
         return self.profiles.switch_ready(self.actor)
 
@@ -103,6 +105,40 @@ class HandoffTests(unittest.TestCase):
             self.assertFalse(self.poll(t))
         self.assertTrue(self.poll(94))
         self.check_intent()
+
+    def test_last_task_slot_during_prepare_or_after_receipt(self):
+        for during_write in (True, False):
+            with self.subTest(during_write=during_write):
+                self.start()
+                if not during_write:
+                    self.receipt()
+                self.tasks = 16
+                self.assertFalse(self.poll(32))
+                if during_write:
+                    self.receipt()
+                self.assertFalse(self.poll(33))
+                self.assertFalse(self.poll(34))
+                self.tasks = 15
+                # The first usable sample sets the baseline, the next starts
+                # a new interval on both clocks.
+                for t in range(35, 66):
+                    self.assertFalse(self.poll(t))
+                self.assertTrue(self.poll(66))
+                self.check_intent()
+
+    def test_missing_or_invalid_bound_task_limit_keeps_serving(self):
+        for limit in (None, False, '32', 0, -1):
+            with self.subTest(limit=limit):
+                self.start()
+                self.receipt()
+                service = self.actor.resource_memory.binding['publication']['record']['policy']['service']
+                if limit is None:
+                    del service['pids_max']
+                else:
+                    service['pids_max'] = limit
+                for t in range(32, 65):
+                    self.assertFalse(self.poll(t))
+                self.check_intent()
 
     def test_unknown_pressure_or_readiness_loss_cannot_retire_light(self):
         for condition in (dict(host=None), dict(domain=None), dict(low=True),
