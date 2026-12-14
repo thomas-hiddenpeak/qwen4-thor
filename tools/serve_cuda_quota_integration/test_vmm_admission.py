@@ -1,0 +1,135 @@
+"""Local supervisor tests without a CUDA context or an MPS server."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import unittest
+from unittest.mock import Mock, patch
+
+from tools.serve_cuda_quota_integration import vmm_admission as admission
+
+
+class BudgetTests(unittest.TestCase):
+    def test_pair_requires_both_ends_before_launch(self):
+        for limit in (-1, 0, True, 1.5, None):
+            with self.assertRaises(ValueError):
+                admission.MappingBudget(limit)
+        budget = admission.MappingBudget(admission.CHARGE - 1)
+        with patch.object(admission.probe, 'check_lease'), patch.object(subprocess, 'Popen') as spawn:
+            with self.assertRaises(admission.CapacityError):
+                with admission.hold_pair(budget=budget, image=0, lease=0, scope=None,
+                                         enter=[], join=0, private={}, receipt={}, out=None):
+                    self.fail('unexpected launch')
+            spawn.assert_not_called()
+        self.assertEqual(budget.used, 0)
+
+    def test_racing_pairs_cannot_spend_the_same_credit(self):
+        budget = admission.MappingBudget(2 * admission.CHARGE)
+        barrier = threading.Barrier(8, timeout=8)
+
+        def borrow(_):
+            barrier.wait()
+            try:
+                with budget.pair():
+                    barrier.wait()
+                    return True
+            except admission.CapacityError:
+                barrier.wait()
+                return False
+
+        with ThreadPoolExecutor(max_workers=8) as group:
+            self.assertEqual(sum(group.map(borrow, range(8))), 2)
+        self.assertEqual(budget.used, 0)
+        with budget.pair():
+            self.assertEqual(budget.used, admission.CHARGE)
+
+    def test_partial_launch_is_reaped_before_reuse(self):
+        budget = admission.MappingBudget(admission.CHARGE)
+        with self.assertRaisesRegex(ValueError, 'second launch'):
+            with budget.pair() as children:
+                proc = subprocess.Popen([sys.executable, '-IB', '-c', 'import time; time.sleep(15)'])
+                children['owner'] = proc
+                raise ValueError('second launch')
+        self.assertIsNotNone(proc.returncode)
+        self.assertEqual(budget.used, 0)
+
+    def test_failed_reap_keeps_credit_and_still_checks_other_endpoint(self):
+        budget = admission.MappingBudget(admission.CHARGE)
+        stalled, other = Mock(), Mock()
+        stalled.poll.return_value = other.poll.return_value = None
+        stalled.wait.side_effect = subprocess.TimeoutExpired('consumer', 5)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            with budget.pair() as children:
+                children.update(owner=other, consumer=stalled)
+        other.kill.assert_called_once()
+        other.wait.assert_called_once_with(timeout=5)
+        self.assertEqual(budget.used, admission.CHARGE)
+        with self.assertRaises(admission.CapacityError):
+            with budget.pair():
+                self.fail('uncertain cleanup released credit')
+
+    def test_unrecognized_executable_never_runs(self):
+        with self.assertRaisesRegex(ValueError, 'unknown import helper'):
+            with admission.pinned_probe('/bin/true', '0' * 64):
+                self.fail('unverified image')
+        path = Path('/bin/true')
+        data = path.read_bytes()
+        with admission.pinned_probe(path, hashlib.sha256(data).hexdigest()) as fd:
+            self.assertEqual(os.pread(fd, len(data), 0), data)
+            with self.assertRaises(PermissionError):
+                os.pwrite(fd, b'X', 0)
+        with self.assertRaises(OSError):
+            os.fstat(fd)
+
+    def test_wrong_identity_size_and_missing_charge_are_rejected(self):
+        ready = 'ready 14 1 111862832'
+        sample = 'mapped 16777216 111862832 95085616'
+        admission.check_mapping('consumer', 14, ready, sample)
+        for wrong, report in ((ready.replace('14 ', '17 '), sample),
+                              (ready.replace(' 1 ', ' 0 '), sample),
+                              (ready, sample.replace('16777216', '8388608')),
+                              (ready, sample.replace('95085616', '111862832')),
+                              (ready, sample.replace('111862832', '111862831'))):
+            with self.assertRaises(ValueError):
+                admission.check_mapping('consumer', 14, wrong, report)
+
+    def test_both_joins_precede_membership_and_release(self):
+        events = []
+        pair = dict(owner=Mock(pid=17), consumer=Mock(pid=24))
+        rows = {name: {} for name in pair}
+
+        def ready(proc):
+            events.append(proc.pid)
+            return f'ready {proc.pid} {int(proc.pid == 24)} 111862832'
+
+        def grant(data):
+            events.append(data)
+            return len(data)
+
+        for proc in pair.values():
+            proc.stdin.write.side_effect = grant
+        with patch.object(admission.probe, 'line_from', ready), \
+                patch.object(os.path, 'samefile', return_value=True), \
+                patch.object(admission.service, 'require_members') as joined:
+            joined.side_effect = lambda _, pids: events.append(pids)
+            admission.start_transfer(None, 91, pair, rows)
+            self.assertEqual(events, [17, 24, [17, 24], b'G', b'G'])
+            events.clear()
+            joined.side_effect = ValueError('wrong group')
+            with self.assertRaisesRegex(ValueError, 'wrong group'):
+                admission.start_transfer(None, 91, pair, rows)
+            self.assertEqual(events, [17, 24])
+
+    def test_insufficient_credit_or_changed_image_blocks_both_clients(self):
+        pair = dict(owner=Mock(pid=17), consumer=Mock(pid=24))
+        for credit, same in [(100, True), (111862832, False)]:
+            with patch.object(admission.probe, 'line_from', side_effect=[
+                    'ready 17 0 111862832', f'ready 24 1 {credit}']), \
+                    patch.object(os.path, 'samefile', return_value=same), \
+                    self.assertRaises(ValueError):
+                admission.start_transfer(None, 91, pair, {k: {} for k in pair})
+            for child in pair.values():
+                child.stdin.write.assert_not_called()
