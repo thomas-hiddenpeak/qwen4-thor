@@ -60,6 +60,109 @@ Q4T_TEST(legacy_tools_plan_template_and_original_immutable) {
   return true;
 }
 
+Q4T_TEST(legacy_strict_schema_preserves_single_function_wire) {
+  const auto request = Parse(R"({
+    "messages":[{"role":"user","content":"read"}],
+    "enable_thinking":false,
+    "functions":[{"name":"read","strict":true,"parameters":{
+      "type":"object","additionalProperties":false,"required":["path"],
+      "properties":{"path":{"type":"string","enum":["docs/MODEL.md"]}}
+    }}],"function_call":{"name":"read"}})");
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(PlanChatRequest(request, Config(), &plan, &error));
+  Q4T_CHECK(plan.legacy_output && !plan.constraints.parallel);
+  Q4T_CHECK(plan.constraints.active &&
+            !plan.constraints.structural_tag.empty());
+  const auto* tools = plan.Request(request).GetArray("tools");
+  Q4T_CHECK(tools && tools->array.size() == 1);
+  Q4T_CHECK(tools->array[0].Find("function")->GetBool("strict"));
+  Q4T_CHECK(request.Has("functions") && !request.Has("tools"));
+
+  ChatResponseParser parser;
+  std::vector<ResponseDelta> deltas;
+  Q4T_CHECK(parser.Init(request, kPrefix, "strict", true));
+  Q4T_CHECK(parser.Append(Call(), &deltas));
+  Q4T_CHECK(parser.Finish(false, &deltas));
+  Q4T_CHECK(std::string_view(parser.ToolFinishReason()) == "function_call");
+  const auto message = Parse(parser.MessageJson());
+  Q4T_CHECK(message.Has("function_call") && !message.Has("tool_calls"));
+  const auto& function = *message.Find("function_call");
+  Q4T_CHECK(function.GetString("name") == "read");
+  const auto arguments = function.GetString("arguments");
+  Q4T_CHECK(Parse(arguments).GetString("path") == "docs/MODEL.md");
+  std::string received;
+  for (const auto& delta : deltas) {
+    const auto value = Parse(delta.ToJson());
+    Q4T_CHECK(!value.Has("tool_calls"));
+    if (const auto* part = value.Find("function_call"))
+      received += part->GetString("arguments");
+  }
+  Q4T_CHECK(received == arguments);
+
+  for (const auto& invalid : {Call("other"), Call() + Call()}) {
+    ChatResponseParser rejected;
+    deltas.clear();
+    Q4T_CHECK(rejected.Init(request, kPrefix, "strict", true));
+    Q4T_CHECK(!rejected.Append(invalid, &deltas) ||
+              !rejected.Finish(false, &deltas));
+  }
+  return true;
+}
+
+Q4T_TEST(legacy_strict_stop_and_json_require_complete_visible_output) {
+  const auto request = Parse(R"({
+    "messages":[{"role":"user","content":"read"}],
+    "enable_thinking":false,"stop":"END",
+    "response_format":{"type":"json_object"},
+    "functions":[{"name":"read","strict":true,"parameters":{
+      "type":"object","additionalProperties":false,"required":["path"],
+      "properties":{"path":{"type":"string","enum":["docs/MODEL.md"]}}
+    }}]})");
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(PlanChatRequest(request, Config(), &plan, &error));
+  Q4T_CHECK(plan.legacy_output && plan.constraints.json_output);
+  for (const bool collect : {false, true}) {
+    for (const auto& [visible, valid] :
+         std::vector<std::pair<std::string, bool>>{
+             {Call(), true}, {Call("other"), false},
+             {Call().substr(0, Call().size() - 2), false},
+             {R"({"a":1})", true}, {R"({"a":)", false}, {"plain", false}}) {
+      ChatResponseParser parser;
+      std::vector<ResponseDelta> deltas;
+      Q4T_CHECK(parser.Init(request, kPrefix, "stopped", collect));
+      const bool complete = parser.Append(visible, &deltas) &&
+                            parser.Finish(false, &deltas, true);
+      Q4T_CHECK(complete == valid);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(legacy_strict_uses_original_function_paths) {
+  const auto check = [](std::string_view definition, std::string_view path) {
+    const auto request = Parse(
+        R"({"messages":[{"role":"user","content":"q"}],"functions":[)" +
+        std::string(R"({"name":"other"},)") + std::string(definition) + "]}");
+    ChatRequestPlan plan;
+    ChatPlanError error;
+    return !PlanChatRequest(request, Config(), &plan, &error) &&
+           error.param == path;
+  };
+  Q4T_CHECK(check(R"({"name":"read","strict":"false"})",
+                  "functions[1].strict"));
+  Q4T_CHECK(check(R"({"name":"read","strict":true,
+    "parameters":{"type":"object","properties":{},"required":[],
+                  "additionalProperties":true}})",
+                  "functions[1].parameters.additionalProperties"));
+  Q4T_CHECK(check(R"({"name":"read","strict":true,
+    "parameters":{"type":"object","properties":{"n":{"type":"integer"}},
+                  "required":[],"additionalProperties":false}})",
+                  "functions[1].parameters.required"));
+  return true;
+}
+
 Q4T_TEST(legacy_tools_error_paths_and_ambiguous_controls) {
   for (const auto& [extra, path] :
        std::vector<std::pair<std::string, std::string>>{

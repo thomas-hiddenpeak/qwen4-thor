@@ -114,6 +114,13 @@ def cases():
     add("legacy-none-no-functions", dict(base(), function_call="none"), field="function_call")
     add("legacy-json-none", dict(base(), functions=[legacy_fn], function_call="none",
         response_format=dict(type="json_object")), field="functions")
+    for name, strict in (("on", True), ("off", False), ("null", None)):
+        add("legacy-strict-"+name, dict(base(), functions=[dict(legacy_fn, strict=strict)],
+            function_call=dict(name="read")), field="functions")
+    add("legacy-strict-open-schema", dict(base(), functions=[dict(legacy_fn, strict=True,
+        parameters=dict(EMPTY, additionalProperties=True))]), False, semantic=True, field="functions")
+    add("legacy-strict-bad-type", dict(base(), functions=[dict(legacy_fn, strict="true")]),
+        False, field="functions")
     for name, functions in (("empty", []), ("too-many", [legacy_fn]*129),
                             ("scalar", 3), ("bad-name", [dict(name="bad name")]),
                             ("bad-parameters", [dict(name="read", parameters=3)]),
@@ -124,10 +131,16 @@ def cases():
                         ("required", dict(function_call="required")),
                         ("bad-choice", dict(function_call=dict(name="read", extra=1))),
                         ("unparsed", dict(parse_response=False)),
-                        ("stop", dict(stop="END")),
-                        ("json", dict(response_format=dict(type="json_object"))),
                         ("prediction", dict(prediction=dict(type="content", content="x")))):
         add("legacy-conflict-"+name, dict(base(), functions=[legacy_fn], **extra), False, field="functions")
+    # Preserve the case IDs used for earlier comparisons. These controls now
+    # participate in final-frame validation, including on the legacy wire.
+    add("legacy-conflict-stop", dict(base(), functions=[legacy_fn], stop="END"), field="functions")
+    add("legacy-conflict-json", dict(base(), functions=[legacy_fn],
+        response_format=dict(type="json_object")), field="functions")
+    add("legacy-invalid-stop", dict(base(), functions=[legacy_fn], stop=12), False, field="functions")
+    add("legacy-invalid-format", dict(base(), functions=[legacy_fn],
+        response_format=dict(type="unknown")), False, field="functions")
     add("legacy-unknown-choice", dict(base(),functions=[legacy_fn],
         function_call=dict(name="missing")), False, semantic=True,field="function_call")
     legacy_history = dict(messages=[dict(role="assistant", function_call=dict(name="read",arguments="{}")),
@@ -138,10 +151,15 @@ def cases():
     add("legacy-history-modern-controls",dict(legacy_history,tools=[tool()]),field="messages")
     for label,modify in (("wrong-name",lambda r:r["messages"][1].update(name="wrong")),
         ("orphan",lambda r:r["messages"].pop(0)),
-        ("missing",lambda r:r["messages"].pop()),
-        ("bad-json",lambda r:r["messages"][0]["function_call"].update(arguments="[1]"))):
+        ("missing",lambda r:r["messages"].pop())):
         row=deepcopy(legacy_history);modify(row)
         add("legacy-history-"+label,row,False,semantic=True,field="messages")
+    # A rejected argument string can be quoted in history for correction.
+    # It is never a newly executable tool plan.
+    for name, args, accepted in (("bad-json", "[1]", True), ("array", [1], False)):
+        row = deepcopy(legacy_history)
+        row["messages"][0]["function_call"]["arguments"] = args
+        add("legacy-history-"+name, row, accepted, field="messages")
     both=deepcopy(legacy_history);both["messages"][0]["tool_calls"]=[]
     add("legacy-history-mixed-message",both,False,field="messages")
 

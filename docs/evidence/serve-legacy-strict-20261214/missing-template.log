@@ -1,0 +1,17 @@
+CMake Error at cmake/ChatProtocolIdentity.cmake:1180 (message):
+  Missing chat template fixtures or their metadata at
+  /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/overlay/tools/evalscope/fixtures/chat_template_cases
+Call Stack (most recent call first):
+  CMakeLists.txt:3 (include)
+
+
+-- Configuring incomplete, errors occurred!
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/build.py", line 33, in <module>
+    run(['cmake','-S',overlay,'-B',stage/'identity'])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/build.py", line 18, in run
+    def run(args):subprocess.run(args,cwd=native,check=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cmake', '-S', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/overlay'), '-B', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/identity')]' returned non-zero exit status 1.

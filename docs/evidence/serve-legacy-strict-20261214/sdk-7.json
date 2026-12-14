@@ -1,0 +1,17 @@
+{
+  "version": "7.47.0",
+  "summary": {
+    "json": [
+      "docs/MODEL.md"
+    ],
+    "stream": [
+      "docs/MODEL.md"
+    ],
+    "answer": "2560",
+    "migrate": [
+      "docs/MODEL.md",
+      "docs/ARCHITECTURE.md"
+    ],
+    "both": "docs/MODEL.md\ndocs/ARCHITECTURE.md"
+  }
+}

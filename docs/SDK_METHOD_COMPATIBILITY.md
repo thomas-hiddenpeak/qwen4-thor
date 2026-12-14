@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 旧式严格声明和并行回填
+
+源码可在 `functions[i]` 传入 `strict`。旧版仍返回单个 `function_call`，按原名称传回 `role=function`。rev782 使用 `tools[].function.strict`。需要并行时保留已有历史，下一轮显式改用 `tools` 和 `tool_choice`，按调用 ID 分别回填。旧声明配合显式并行仍有差异。Python 和两版 Node SDK 已复核 Thor 的五份成功回包。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
+
 ## Chat 工具计划的响应核对
 
 Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段，Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包。两份 rev782 随包客户端仍有旧行为。 Python 的响应捕获回调可在提交后重用字典。Node 发现模型与预检同样核对状态和媒体类型。[回放与任务升级](evidence/serve-chat-http-contract-20261214/README.md)
@@ -212,7 +216,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## Chat 的缺省与显式空值
 
-新版工具字段表覆盖四种上下文和 26 个顶层可空字段，104 个原生对照均与省略时一致。保留旧函数历史可用现代工具声明发起下一轮。旧声明与并行或严格开关的两项组合差异、嵌套 strict 字段对模板的影响见[工具字段与迁移矩阵](evidence/serve-chat-tool-presence-20261214/README.md)。
+新版工具字段表覆盖四种上下文和 26 个顶层可空字段，104 个原生对照均与省略时一致。保留旧函数历史可用现代工具声明发起下一轮。修复前的两项差异和嵌套 strict 字段对模板的影响见[工具字段与迁移矩阵](evidence/serve-chat-tool-presence-20261214/README.md)。
 
 对只有普通用户消息的请求，两份发行声明和原生规划器均接受官方合同允许为空的全部 26 个顶层字段。q4t 另接受 `function_call`、`functions`、`response_format`、`tools`、`top_logprobs`、`web_search_options` 取空值，也能在省略模型名时使用所服务的模型。此输入形状中的 `tool_choice: null` 以及两个嵌套流选项取空值会得到字段错误。应用可查每个字段的省略、空值、错误路径及生效对照。 [37 个字段](evidence/serve-chat-null-contract-20261213/matrix.csv) · [请求与适用条件](evidence/serve-chat-null-contract-20261213/README.md)
 

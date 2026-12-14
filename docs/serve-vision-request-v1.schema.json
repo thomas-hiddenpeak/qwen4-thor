@@ -374,6 +374,12 @@
               "description": {
                 "type": "string"
               },
+              "strict": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "parameters": {
                 "type": "object",
                 "properties": {

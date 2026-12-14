@@ -1,0 +1,59 @@
+[
+  {
+    "id": "legacy-history-array",
+    "field": "messages",
+    "expected": false,
+    "shape_accepted": false,
+    "shape_error": "{'messages': [{'role': 'assistant', 'function_call': {'name': 'read', 'arguments': [Decimal('1')]}}, {'role': 'function', 'name': 'read', 'content': 'record'}], 'enable_thinking': False} is not valid under any of the given schemas",
+    "native": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "expected JSON text",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "messages[0].function_call.arguments"
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "legacy-invalid-format",
+    "field": "functions",
+    "expected": false,
+    "shape_accepted": false,
+    "shape_error": "{'messages': [{'role': 'user', 'content': 'q'}], 'enable_thinking': False, 'functions': [{'name': 'read', 'parameters': {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False}}], 'response_format': {'type': 'unknown'}} is not valid under any of the given schemas",
+    "native": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "unsupported response_format.type",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "response_format.type"
+        }
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "legacy-invalid-stop",
+    "field": "functions",
+    "expected": false,
+    "shape_accepted": false,
+    "shape_error": "{'messages': [{'role': 'user', 'content': 'q'}], 'enable_thinking': False, 'functions': [{'name': 'read', 'parameters': {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': False}}], 'stop': Decimal('12')} is not valid under any of the given schemas",
+    "native": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "stop must be a string, string array or null",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "stop"
+        }
+      }
+    },
+    "passed": true
+  }
+]

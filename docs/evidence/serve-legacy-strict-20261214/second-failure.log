@@ -1,0 +1,15 @@
+schema 400
+type 400
+parallel 400
+json 200
+stream 200
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/device.py", line 171, in <module>
+    main(parser.parse_args())
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/device.py", line 136, in main
+    result['business']=run(front,tls['certificate'],keys,cfg['model'],args.issued,out)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/business.py", line 155, in run
+    assert result['correct'], result
+           ~~~~~~^^^^^^^^^^^
+KeyError: 'correct'
