@@ -1,0 +1,702 @@
+{
+  "source_commit": "b2fc34aa69e72047de24bef3c5087af6271b8036",
+  "groups": [
+    {
+      "condition": "A prebuilt ingress must accept both assistant reasoning aliases, one null, for Chat moderation or Evals replay without a client-side projection.",
+      "receipts": [
+        "docs/evidence/serve-history-alias-projection-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "Deployment must use the bundled Node reader to authorize tools from streamed Chat replies.",
+      "receipts": [
+        "docs/evidence/serve-chat-stream-identity-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "A deployment relies exclusively on the packaged standalone device manager to resume removal after one directory has gone.",
+      "receipts": [
+        "docs/evidence/serve-cold-path-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "The optional host ensure entry must distinguish a busy policy writer from an owner and retire stale requests before resource entry.",
+      "receipts": [
+        "docs/evidence/serve-host-policy-probe-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "A packaged Node Chat reader must reject conflicting HTTP or error metadata, or a Python capture callback may rebind the request while reading a reply.",
+      "receipts": [
+        "docs/evidence/serve-chat-choice-recovery-20261214/change-validation.json",
+        "docs/evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json",
+        "docs/evidence/serve-client-cancel-20261214/change-validation.json",
+        "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+        "docs/evidence/serve-preflight-binding-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "Clients require functions[].strict on the id-less legacy response dialect from a registered package.",
+      "receipts": [
+        "docs/evidence/serve-chat-nested-history-20261214/change-validation.json",
+        "docs/evidence/serve-legacy-parallel-20261214/change-validation.json",
+        "docs/evidence/serve-legacy-strict-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "Deployments must use packaged Chat clients to bind proposed tool calls to request controls.",
+      "receipts": [
+        "docs/evidence/serve-chat-selection-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "Deployments need the bundled Responses readers to enforce direct call counts, terminal consistency, visible tool discovery or program lifecycle and event consistency.",
+      "receipts": [
+        "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json",
+        "docs/evidence/serve-response-context-20261214/change-validation.json",
+        "docs/evidence/serve-response-program-binding-20261214/change-validation.json",
+        "docs/evidence/serve-response-tool-discovery-20261214/change-validation.json",
+        "docs/evidence/serve-responses-call-limits-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "A deployment depends on the packaged supervisor or device manager to hold new GPU work while configuration recovery is outstanding.",
+      "receipts": [
+        "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+        "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "A prebuilt service must advertise MKV, classify .mkv uploads and reject audio-only Matroska or foreign EBML before decoder dispatch.",
+      "receipts": [
+        "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+      ]
+    },
+    {
+      "condition": "A packaged adaptive deployment with a service memory domain requires a full new recovery interval after max or OOM events and independently timed evidence before proposing a promotion.",
+      "receipts": [
+        "docs/evidence/serve-pending-promotion-20261214/change-validation.json",
+        "docs/evidence/serve-pid-pressure-20261214/change-validation.json",
+        "docs/evidence/serve-pressure-recovery-20261214/change-validation.json",
+        "docs/evidence/serve-promotion-handoff-20261214/change-validation.json"
+      ]
+    }
+  ],
+  "supplements": [
+    "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+  ],
+  "receipts": {
+    "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json": {
+      "commit": "ca67824cce40ecdf6b105aed8a028fd776ae8499",
+      "sha256": "3d64f8fa33d74a0eabf108c54d01c0a26013e1328931b5d9667386c00c82f9c6",
+      "level": 1,
+      "inputs": 18,
+      "artifacts": 13,
+      "changed_inputs": [],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-choice-recovery-20261214/change-validation.json": {
+      "commit": "4f6b4973a7368b6181ac18b82959e1f30658c698",
+      "sha256": "2bf8f054bd96b8b8a57910b841a3f194c2a3fc812eeebf9962803db9bbcbb0dc",
+      "level": 2,
+      "inputs": 39,
+      "artifacts": 13,
+      "changed_inputs": [
+        "docs/serve-input-semantics-v1.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/test_tool_recovery.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/serve_protocol/build_contract.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-http-contract-20261214/change-validation.json": {
+      "commit": "4965e6296ee591b0ca5dda89466c188e0fdb197e",
+      "sha256": "951a0f9a9e68b499b4970faf735b9197a71267b19c679d94cc0204507935217e",
+      "level": 2,
+      "inputs": 32,
+      "artifacts": 7,
+      "changed_inputs": [
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/project_tasks/engine.py",
+        "tools/project_tasks/test_tasks.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-nested-history-20261214/change-validation.json": {
+      "commit": "3d0bb029d0fda63d8aab9f977ad052efd3aa8630",
+      "sha256": "1c3c652ee11ecef57baee2eb1e0b9fb24ad1725ded3f6d0e811e09ab7607dc25",
+      "level": 2,
+      "inputs": 52,
+      "artifacts": 18,
+      "changed_inputs": [
+        "docs/serve-chat-request-v1.schema.json",
+        "docs/serve-input-semantics-v1.json",
+        "docs/serve-openapi-bundle-v1.json",
+        "docs/serve-vision-request-v1.schema.json",
+        "src/server/legacy_tools.cpp",
+        "tests/server_legacy_tools_test.cpp",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/test_tool_recovery.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_protocol/build_contract.py",
+        "tools/serve_protocol/cases.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-selection-20261214/change-validation.json": {
+      "commit": "6be60f6581073f55b5f9707e428123dad17913dd",
+      "sha256": "d939eab49bed7fe3685f1a77f2e2cacdc22fdeacd0894a8c8d52ed2577e2cb93",
+      "level": 2,
+      "inputs": 24,
+      "artifacts": 18,
+      "changed_inputs": [
+        "docs/serve-input-semantics-v1.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/test_tool_recovery.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/serve_protocol/build_contract.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-stream-identity-20261214/change-validation.json": {
+      "commit": "6495cb5b43baa9568408bc4f2e9360953b8d9632",
+      "sha256": "bbe663c271acbfbee790a53bbee0cc96a8daba5033aee5e7c18d5f40666dc6e5",
+      "level": 1,
+      "inputs": 11,
+      "artifacts": 3,
+      "changed_inputs": [
+        "docs/serve-input-semantics-v1.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/serve_protocol/build_contract.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json": {
+      "commit": "809e44e051b294adc2621836cd625a976a66e684",
+      "sha256": "dce232f8b4fa90ab90dc386a8d73b8a00bd215fb01d5a288694ac9d18ad4ceed",
+      "level": 2,
+      "inputs": 39,
+      "artifacts": 19,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-client-cancel-20261214/change-validation.json": {
+      "commit": "c6f9e7a6b935fdeb3245f3a19151fcef7ac5f846",
+      "sha256": "68107b2297f625a2836e7f99470ae9d25ff91f57c654f1d36fed1b17b40dbf8b",
+      "level": 2,
+      "inputs": 38,
+      "artifacts": 15,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json": {
+      "commit": "44dd2643b0cd9c5333be27c53b8e88dd33857bd3",
+      "sha256": "969b165515abb6037e0b9d632d3155ad456744addac972330476c750b65ca629",
+      "level": 2,
+      "inputs": 38,
+      "artifacts": 13,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_audit/inventory.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-cold-path-20261214/change-validation.json": {
+      "commit": "aa45ceb45be789fd2686ace30cb17a88fcbef4cf",
+      "sha256": "fe0f4c81c1b6395ce5b7e59a3683bb6734e31dac429fb4d6557c7cc1b0cb8a15",
+      "level": 2,
+      "inputs": 24,
+      "artifacts": 11,
+      "changed_inputs": [
+        "tools/ci/check_change.py",
+        "tools/ci/test_check_change.py",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/child.py",
+        "tools/serve_recovery/device_domain.py",
+        "tools/serve_recovery/service.py",
+        "tools/serve_recovery/test_device_domain.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-history-alias-projection-20261214/change-validation.json": {
+      "commit": "6bdb67b342fa9e153a5688e447098411e0822a88",
+      "sha256": "8d075b69b4799686b82fe832a324aeb8a993be39f4f11b75cfe0786e317f9b87",
+      "level": 2,
+      "inputs": 30,
+      "artifacts": 14,
+      "changed_inputs": [
+        "docs/serve-input-semantics-v1.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_protocol/build_contract.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-host-policy-probe-20261214/change-validation.json": {
+      "commit": "40dde7ec387bc374671d093a613f3d9b578d293c",
+      "sha256": "0d8cf8c4b8a07ddb4701aa028ced882c93f099ec2031926f7335a43e1d5606f8",
+      "level": 2,
+      "inputs": 28,
+      "artifacts": 13,
+      "changed_inputs": [
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/outer_runtime.py",
+        "tools/serve_recovery/service.py",
+        "tools/serve_recovery/test_outer_runtime.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json": {
+      "commit": "32114faba0c3f0844e8ec162ede1963f38ba0200",
+      "sha256": "00f258a3d33c5d8bbf88d2ee727c26925340dc2674bb35ac462b9481ef3fda2a",
+      "level": 2,
+      "inputs": 47,
+      "artifacts": 14,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/evalscope/gpu_exclusive.py",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/cold_host_acceptance.py",
+        "tools/serve_recovery/outer_acceptance.py",
+        "tools/serve_recovery/test_cold_host_acceptance.py",
+        "tools/serve_recovery/test_outer_acceptance.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-legacy-parallel-20261214/change-validation.json": {
+      "commit": "6047e93f52893f72003790e0131adc72fd33e423",
+      "sha256": "546f216c552775803ee6bc9aa86a169f9893ee4304cccc19870632da160ac1e7",
+      "level": 2,
+      "inputs": 64,
+      "artifacts": 26,
+      "changed_inputs": [
+        "src/server/chat_capabilities.cpp",
+        "tools/evalscope/gpu_exclusive.py",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/examples/js/test_chat_client.mjs",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/test_tool_recovery.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_legacy_tools/test_acceptance.py",
+        "tools/serve_protocol/build_probe.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-legacy-strict-20261214/change-validation.json": {
+      "commit": "f8255f5c1d7ea04a4ec9d30b911ddae9af10b5b0",
+      "sha256": "f97b6f68bcbfa89c53b83df2e5ecfbeafabd1b1e544a7f625e5cb71e93fabdd5",
+      "level": 2,
+      "inputs": 32,
+      "artifacts": 31,
+      "changed_inputs": [
+        "docs/serve-chat-request-v1.schema.json",
+        "docs/serve-input-semantics-v1.json",
+        "docs/serve-openapi-bundle-v1.json",
+        "docs/serve-vision-request-v1.schema.json",
+        "src/server/legacy_tools.cpp",
+        "tests/server_legacy_tools_test.cpp",
+        "tools/evalscope/gpu_exclusive.py",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_protocol/build_contract.py",
+        "tools/serve_protocol/cases.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-matroska-input-20261214/change-validation.json": {
+      "commit": "8ad2db8cee27c3d888ea4441c8fd7e60f42e5aa2",
+      "sha256": "d4be93038e651b208b4aed84117dd15acb04c43a01a9fa00a60861a7b37cbd4c",
+      "level": 2,
+      "inputs": 49,
+      "artifacts": 28,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_audit/inventory.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json": {
+      "commit": "6208e635e40a2cc9e08dbc8dc58d0ccad1aeb653",
+      "sha256": "866435feaf9fe06522f192eac363f0f392085ea07db3fcc2e7a94daba477843a",
+      "level": 2,
+      "inputs": 34,
+      "artifacts": 4,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/js/chat_client.mjs"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-pending-promotion-20261214/change-validation.json": {
+      "commit": "d9c441b1b76666f371c060de74ca2298ada7c9b6",
+      "sha256": "f252b7ed8572c2f4878bb969d7d98c44805a055139c5e32df7bb30a9b9202f61",
+      "level": 2,
+      "inputs": 38,
+      "artifacts": 25,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-pid-pressure-20261214/change-validation.json": {
+      "commit": "1031216db99909f402d1854701977098d4274fbc",
+      "sha256": "b7a22738e460c8063a19af397e7ffd823a0ceeecf555be03773ea9724e2fe124",
+      "level": 2,
+      "inputs": 34,
+      "artifacts": 14,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/profile_controller.py",
+        "tools/serve_recovery/profile_memory.py",
+        "tools/serve_recovery/resource_compat.py",
+        "tools/serve_recovery/test_profile_controller.py",
+        "tools/serve_recovery/test_profile_integration.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-preflight-binding-20261214/change-validation.json": {
+      "commit": "c559599ed2ffc01c114c612b2e9b2a1672fa3ab2",
+      "sha256": "110b5471572df437eac5910d1f1022c4aa62712e091ebdbbc9f7994415aaff15",
+      "level": 2,
+      "inputs": 31,
+      "artifacts": 11,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/examples/chat_client.py",
+        "tools/examples/test_chat_client.py",
+        "tools/examples/tool_recovery.py",
+        "tools/project_tasks/compatible_runtimes.json"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-pressure-recovery-20261214/change-validation.json": {
+      "commit": "6c7f9013e83c00fa4b5f2cbeaae05ddc52eb73e4",
+      "sha256": "8c9f84565f23817d9d87479e383d0a8c43c3c674f8f23fb24fbe6586215c94f8",
+      "level": 2,
+      "inputs": 22,
+      "artifacts": 16,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/profile_controller.py",
+        "tools/serve_recovery/profile_memory.py",
+        "tools/serve_recovery/resource_client.py",
+        "tools/serve_recovery/resource_compat.py",
+        "tools/serve_recovery/test_profile_memory.py",
+        "tools/serve_recovery/test_resource_client.py",
+        "tools/serve_recovery/test_resource_compat.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-promotion-handoff-20261214/change-validation.json": {
+      "commit": "04acff48892d7056ab809065f24c9ed4b0bf00a8",
+      "sha256": "a3485de90050b62f4fd1fae145d6700ea0ccfdbc42f8f06ce3f5b1ee414b94ef",
+      "level": 2,
+      "inputs": 30,
+      "artifacts": 11,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_audit/inventory.json",
+        "tools/serve_recovery/profile_controller.py",
+        "tools/serve_recovery/profile_memory.py",
+        "tools/serve_recovery/resource_client.py",
+        "tools/serve_recovery/resource_compat.py",
+        "tools/serve_recovery/test_profile_controller.py",
+        "tools/serve_recovery/test_profile_integration.py",
+        "tools/serve_recovery/test_resource_client.py",
+        "tools/serve_recovery/test_resource_compat.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-response-context-20261214/change-validation.json": {
+      "commit": "ade76fbb3f25299c8f8fabe5424b2c0bf46762dd",
+      "sha256": "45f20b96a27fb8fc21044eebfb3dbc4036ed4e4a4d6f0db133fd78aafa7e11c2",
+      "level": 1,
+      "inputs": 45,
+      "artifacts": 10,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_responses/stream_client.d.mts",
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py",
+        "tools/serve_responses/test_stream_client.mjs",
+        "tools/serve_responses/test_stream_client.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-response-program-binding-20261214/change-validation.json": {
+      "commit": "395aee526d7a3183a7ee60d5224b5db21a5d8068",
+      "sha256": "7b9cdaff41f3f1629d395fdbd57b3ff94484734b478c139e1d391dd2b8abdb01",
+      "level": 1,
+      "inputs": 57,
+      "artifacts": 8,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_responses/stream_client.d.mts",
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py",
+        "tools/serve_responses/test_stream_client.mjs",
+        "tools/serve_responses/test_stream_client.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-response-tool-discovery-20261214/change-validation.json": {
+      "commit": "d452f2166ed749728b7ea1870c57eed4c8c0a440",
+      "sha256": "5f0e53ff845b734c090598b8206cd570dc085f3a637fed1e957a07f1ae0c3e9b",
+      "level": 1,
+      "inputs": 51,
+      "artifacts": 8,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_responses/stream_client.d.mts",
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py",
+        "tools/serve_responses/test_stream_client.mjs",
+        "tools/serve_responses/test_stream_client.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-responses-call-limits-20261214/change-validation.json": {
+      "commit": "667c0db8cce46c644f2c814925c7d8997968cd8e",
+      "sha256": "7a84425f7a6f7c4e2ef9316b44ac1c05312d110c2a5d18a964cd50bcbccda068",
+      "level": 1,
+      "inputs": 41,
+      "artifacts": 6,
+      "changed_inputs": [
+        "docs/serve-master-goals-v2.json",
+        "tools/serve_responses/stream_client.d.mts",
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py",
+        "tools/serve_responses/test_stream_client.mjs",
+        "tools/serve_responses/test_stream_client.py"
+      ],
+      "changed_artifacts": []
+    },
+    "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json": {
+      "commit": "a11d389c63bd19d472d9db8447e02024a1fec5e8",
+      "sha256": "84703593fafe4536a324a4c48d896f5f8824c5faecb8e5dd49d6cde6d9b34d63",
+      "level": 1,
+      "inputs": 61,
+      "artifacts": 5,
+      "changed_inputs": [
+        "tools/ci/check_change.py",
+        "tools/ci/test_check_change.py"
+      ],
+      "changed_artifacts": []
+    }
+  },
+  "current_input_references": {
+    "docs/serve-chat-request-v1.schema.json": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "docs/serve-input-semantics-v1.json": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "docs/serve-master-goals-v2.json": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "docs/serve-openapi-bundle-v1.json": [
+      "docs/evidence/serve-client-cancel-20261214/change-validation.json",
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "docs/serve-vision-request-v1.schema.json": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "src/server/chat_capabilities.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/legacy_tools.cpp": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "tests/server_legacy_tools_test.cpp": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "tools/ci/check_change.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/ci/test_check_change.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/evalscope/gpu_exclusive.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/examples/chat_client.py": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/examples/js/chat_client.mjs": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/examples/js/test_chat_client.mjs": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/examples/test_chat_client.py": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/examples/test_tool_recovery.py": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/examples/tool_recovery.py": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/project_tasks/compatible_runtimes.json": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/project_tasks/engine.py": [
+      "docs/evidence/serve-chat-choice-recovery-20261214/change-validation.json",
+      "docs/evidence/serve-chat-nested-history-20261214/change-validation.json",
+      "docs/evidence/serve-chat-selection-20261214/change-validation.json",
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json",
+      "docs/evidence/serve-client-cancel-20261214/change-validation.json",
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json",
+      "docs/evidence/serve-preflight-binding-20261214/change-validation.json"
+    ],
+    "tools/project_tasks/test_tasks.py": [
+      "docs/evidence/serve-chat-choice-recovery-20261214/change-validation.json",
+      "docs/evidence/serve-chat-nested-history-20261214/change-validation.json",
+      "docs/evidence/serve-chat-selection-20261214/change-validation.json",
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json",
+      "docs/evidence/serve-client-cancel-20261214/change-validation.json",
+      "docs/evidence/serve-preflight-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_audit/inventory.json": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_legacy_tools/test_acceptance.py": [
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "tools/serve_protocol/build_contract.py": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "tools/serve_protocol/build_probe.py": [
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "tools/serve_protocol/cases.py": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/child.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json",
+      "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/cold_host_acceptance.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/device_domain.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/outer_acceptance.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/outer_runtime.py": [
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/profile_controller.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/profile_memory.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/resource_client.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json",
+      "docs/evidence/serve-pid-pressure-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/resource_compat.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/service.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_cold_host_acceptance.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_device_domain.py": [
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_outer_acceptance.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_outer_runtime.py": [
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_profile_controller.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_profile_integration.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_profile_memory.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_resource_client.py": [
+      "docs/evidence/serve-pid-pressure-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/test_resource_compat.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json",
+      "docs/evidence/serve-pid-pressure-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.d.mts": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.mjs": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.py": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/test_stream_client.mjs": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/test_stream_client.py": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ]
+  }
+}

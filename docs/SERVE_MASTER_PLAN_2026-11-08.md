@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02、Q03 已冻结 11 个条件的[合批差异与证据索引](evidence/serve-recovery-distribution-20261214/README.md)。两包保持 rev782，按业务需要安排一次综合发行。源码追溯与实包验收分别记录。R07 继续等维护窗口。
+
 A12、Q01、Q02 在源码客户端补上 Assistants 工具步骤与回填检查，复用了原生流、工具查询和中断记录。依赖此能力的随包客户端沿用既有交付组。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
 
 R05、R08、Q01、Q02 已通过待升档重启的实机组合。主档无法容纳时可先恢复上次已确认的轻量档，继续等待恢复条件。登记仍为 rev782，沿用自适应控制器合批项。[升档中断实机记录](evidence/serve-pending-promotion-20261214/README.md)
