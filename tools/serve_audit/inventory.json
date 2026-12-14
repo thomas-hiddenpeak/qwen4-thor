@@ -3959,7 +3959,7 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "82500722c1d48a56b6d5696ebf51c6fa0e1d872687b6c995374a3ee66856ec58",
+    "CMakeLists.txt": "9631e3a4b0f9aa53347fb91f3a3af47ea3f6b4fcef70e702477a58fbee4bce64",
     "cmake/ChatProtocolIdentity.cmake": "bfc9c62d187203584542644b62ce0a52b1ccfdec31d80bb16e46b4b2e9023168",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
@@ -4592,7 +4592,7 @@
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
     "src/server/chat_generation.cpp": "16c79bc1bc4daecab6b18bbaf1fec2a65a952db4e6afe3a8ebf86bac7b5dae25",
     "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
-    "src/server/chat_http.cpp": "76af2dd5e95da158254b431f0928812ba7f0480f58bc5695c4e71510fe11696b",
+    "src/server/chat_http.cpp": "1ff076bf4070886b4be5a84b31157d735fd3c22f2d4a4c6aaa20c05e32b0ce9d",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_live.cpp": "b10d710cc00b07e7f9f19e67b1f254338e590b051b14584b0ef77c6a4cc1cc75",

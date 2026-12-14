@@ -1005,6 +1005,20 @@ if(NOT Q4T_STARTUP_RESOURCE_PLAN)
   q4t_link_cuda_cleanup(q4t_prepare_lock_probe)
 endif()
 
+# Real accept loop, unloaded model. Run as a non-root user under gpu_exclusive.
+add_executable(q4t_http_pressure_probe EXCLUDE_FROM_ALL
+  tools/serve_reliability/http_pressure_probe.cpp)
+target_link_libraries(q4t_http_pressure_probe PRIVATE q4t_server)
+target_compile_options(q4t_http_pressure_probe PRIVATE -Wall -Wextra -Werror)
+target_link_options(q4t_http_pressure_probe PRIVATE
+  "LINKER:--wrap=accept4" "LINKER:--wrap=poll")
+q4t_link_structured_output(q4t_http_pressure_probe)
+if(NOT Q4T_STARTUP_RESOURCE_PLAN)
+  target_sources(q4t_http_pressure_probe PRIVATE
+    src/runtime/startup_reservation.cpp src/runtime/cuda_allocation_quota.cpp)
+  q4t_link_cuda_cleanup(q4t_http_pressure_probe)
+endif()
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------

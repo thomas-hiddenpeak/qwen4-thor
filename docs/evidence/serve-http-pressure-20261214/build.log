@@ -1,0 +1,14 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-http-pressure-20261214/identity
+protocol 7f2f4b9f1021deb50e20269942c9dae5862a9d4a7ded3541d7165fe1833202b6 changed {'src/server/chat_http.cpp': ['76af2dd5e95da158254b431f0928812ba7f0480f58bc5695c4e71510fe11696b', '1ff076bf4070886b4be5a84b31157d735fd3c22f2d4a4c6aaa20c05e32b0ce9d']}
+rebuilding 8
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built dd2e9bfe1451527108418caace71f9edeea4babaa135f4b7b090c72b9452a92f

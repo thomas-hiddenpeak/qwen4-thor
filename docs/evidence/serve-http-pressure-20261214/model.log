@@ -1,0 +1,12 @@
+[q4t] serving on port 40551 (host 127.0.0.1, model qwen3.8-flash-next)
+[q4t] operations on port 38733 (host 127.0.0.1)
+[q4t][http] trace_id=req-24c628afd4034ef8e9270000ded7885d status=503 error=operations_capacity_exhausted
+[q4t][http-receive] trace_id=req-24c628afd4034ef8e9270000ded7885d reason=connection_capacity status=503 system_error=0
+[q4t][http] trace_id=req-8927eebc98e46f871a78c2fa57e241aa status=503 error=capacity_exhausted
+[q4t][http-receive] trace_id=req-8927eebc98e46f871a78c2fa57e241aa reason=connection_capacity status=503 system_error=0
+[q4t][request] instance=0 id=unregistered event=begin stage=validation seq=-1 elapsed_ms=0.000 trace_id=req-c289f7c64962d38ba601f94f1dbf5fcb
+[q4t][request] instance=0 id=chatcmpl-auto-b86b634ca3cbff02cfe4413bafb63939 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=499.566 slot_wait_ms=0.013 model_lock_ms=0.001 tokenizer_lock_ms=0.002 scheduler_completion_ms=101.197 stream_write_ms=0.000 input_wait_ms=0.000 scheduler_waits=1 trace_id=req-c289f7c64962d38ba601f94f1dbf5fcb safety_identifier_sha256=-
+[q4t][request] instance=1 id=unregistered event=begin stage=validation seq=-1 elapsed_ms=0.000 trace_id=req-c63a996a4f80dc71ff04d10eb3c0bcdf
+[q4t][request] instance=1 id=chatcmpl-auto-21e8668c2374749fb00bba1150969415 event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=350.913 slot_wait_ms=0.012 model_lock_ms=0.001 tokenizer_lock_ms=0.003 scheduler_completion_ms=83.455 stream_write_ms=0.107 input_wait_ms=0.000 scheduler_waits=1 trace_id=req-c63a996a4f80dc71ff04d10eb3c0bcdf safety_identifier_sha256=-
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)

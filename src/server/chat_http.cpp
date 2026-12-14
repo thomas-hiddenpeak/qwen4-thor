@@ -14,6 +14,7 @@
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>
+#include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -25,7 +26,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <optional>
 #include <string>
+#include <system_error>
 #include <thread>
 #include "q4t/server/http_request.h"
 #include "q4t/server/input_contract.h"
@@ -55,6 +58,25 @@
 namespace q4t::server {
 using detail::SendError;
 using detail::SendSimple;
+
+namespace {
+bool PollUnderPressure(int error, size_t count) {
+  if (error == ENOMEM || error == EAGAIN) return true;
+  // Linux rejects even existing descriptors if the soft limit is lowered
+  // below the number of poll entries. Do not mask any other invalid call.
+  rlimit limit{};
+  return error == EINVAL && !getrlimit(RLIMIT_NOFILE, &limit) &&
+         limit.rlim_cur < count;
+}
+
+bool PendingPeerError(int error) {
+  // Linux may return the pending peer's network error from accept4.
+  return error == EINTR || error == EAGAIN || error == EWOULDBLOCK ||
+         error == ECONNABORTED || error == EPROTO || error == ENETDOWN ||
+         error == ENOPROTOOPT || error == EHOSTDOWN || error == ENONET ||
+         error == EHOSTUNREACH || error == EOPNOTSUPP || error == ENETUNREACH;
+}
+}  // namespace
 
 namespace detail {
 bool RequestCancelled(RequestControl* control, int fd) {
@@ -130,27 +152,37 @@ void ChatServer::StartConnection(int fd, bool operations) {
                      : 0);
   auto& rejected = operations ? metrics_.operations_connection_rejections
                               : metrics_.connection_rejections;
-  if (!AcquireHttpConnection(handlers, limit)) {
+  const auto reject = [&](bool out_of_memory = false) {
     rejected[static_cast<size_t>(HttpConnectionClass::kUnclassified)].fetch_add(
         1);
-    detail::HttpResponseContext context(fd, &metrics_.http_transport);
-    context.RecordReceiveFailure(HttpReceiveFailure::kConnectionCapacity, 503);
-    SendError(
-        fd, 503, "connection capacity exhausted",
-        {std::chrono::steady_clock::now() + std::chrono::milliseconds(250)},
-        operations ? "operations_capacity_exhausted" : "capacity_exhausted");
-    // No handler ownership was acquired for the rejected connection.
+    // Even the trace ID can require an allocation. Preserve response state
+    // during the fallback so a partial write never gets a second terminal.
+    std::optional<detail::HttpResponseContext> context;
+    if (!out_of_memory) {
+      try {
+        context.emplace(fd, &metrics_.http_transport);
+        context->RecordReceiveFailure(HttpReceiveFailure::kConnectionCapacity,
+                                      503);
+        const auto deadline =
+            std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+        SendError(fd, 503, "connection capacity exhausted", {deadline},
+                  operations ? "operations_capacity_exhausted"
+                             : "capacity_exhausted");
+        return;
+      } catch (const std::bad_alloc&) {
+        // Use the fixed-storage path below.
+      }
+    }
+    detail::SendExceptionResponse(fd, detail::ResponseState::kUnsent,
+                                  detail::ExceptionKind::kHostMemory);
+  };
+  if (!AcquireHttpConnection(handlers, limit)) {
+    reject();
     return;
   }
   active_conns_.fetch_add(1, std::memory_order_relaxed);
   counted = true;
-  {
-    const std::lock_guard<std::mutex> lock(connections_mu_);
-    connections_.insert(fd);
-    registered = true;
-  }
-  detail::ServeFaultPoint("connection.before_thread");
-  std::thread handler([this, fd, operations]() {
+  const auto serve = [this, fd, operations] {
     ScopeExit connection_cleanup([&] { FinishConnection(fd, operations); });
     try {
       HandleClient(fd, operations);
@@ -164,7 +196,29 @@ void ChatServer::StartConnection(int fd, bool operations) {
       std::fprintf(stderr, "[q4t] unknown HTTP handler exception\n");
       detail::SendExceptionResponse(fd, detail::ResponseState::kUnsent);
     }
-  });
+  };
+  std::thread handler;
+  try {
+    {
+      const std::lock_guard<std::mutex> lock(connections_mu_);
+      connections_.insert(fd);
+      registered = true;
+    }
+    detail::ServeFaultPoint("connection.before_thread");
+    handler = std::thread(serve);
+  } catch (const std::bad_alloc&) {
+    reject(true);
+    return;
+  } catch (const std::system_error& error) {
+    // A full pids cgroup can deny just this thread. Ownership has not
+    // transferred. Other lifecycle failures must still reach the service loop.
+    if (!registered ||
+        (error.code() != std::errc::resource_unavailable_try_again &&
+         error.code() != std::errc::not_enough_memory))
+      throw;
+    reject(error.code() == std::errc::not_enough_memory);
+    return;
+  }
   rollback_connection.Release();  // The constructed thread now owns fd.
   try {
     handler.detach();
@@ -215,6 +269,7 @@ Status ChatServer::Run() {
     loop.Handle().Stage(ProgressStage::kControl);
     ProgressContext progress_context(loop.Handle());
     bool draining = false;
+    bool accept_pressure = false;
     auto drain_until = std::chrono::steady_clock::time_point::max();
     for (;;) {
       ProgressExecution loop_work(ProgressWork::kServiceLoop);
@@ -254,11 +309,19 @@ Status ChatServer::Run() {
         ProgressExecution::Completed();
         continue;
       }
+      bool backoff = false;
       if (ready < 0) {
-        serving_failed_.store(true);
-        break;
+        const int error = errno;
+        if (!PollUnderPressure(error, listeners.size())) {
+          serving_failed_.store(true);
+          break;
+        }
+        if (!accept_pressure)
+          std::fprintf(stderr, "[q4t] poll under pressure: %s\n",
+                       std::strerror(error));
+        backoff = true;
       }
-      for (size_t index = 0; index < listeners.size(); ++index) {
+      for (size_t index = 0; ready > 0 && index < listeners.size(); ++index) {
         const auto& listener = listeners[index];
         if (listener.revents & (POLLERR | POLLHUP | POLLNVAL)) {
           serving_failed_.store(true);
@@ -267,16 +330,28 @@ Status ChatServer::Run() {
         if (!(listener.revents & POLLIN)) continue;
         const int fd = ::accept4(listener.fd, nullptr, nullptr, SOCK_CLOEXEC);
         if (fd < 0) {
-          if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
+          const int error = errno;
+          if (PendingPeerError(error)) continue;
+          if (error == EMFILE || error == ENFILE || error == ENOBUFS ||
+              error == ENOMEM) {
+            if (!accept_pressure && !backoff)
+              std::fprintf(stderr, "[q4t] accept under pressure: %s\n",
+                           std::strerror(error));
+            backoff = true;
             continue;
+          }
           std::fprintf(stderr, "[q4t] accept failed: %s\n",
-                       std::strerror(errno));
+                       std::strerror(error));
           serving_failed_.store(true);
           break;
         }
         StartConnection(fd, index == 0);
       }
       if (serving_failed_.load()) break;
+      // Both queues can stay readable while accept cannot allocate an fd.
+      // Bound retries once per round and keep the control loop moving.
+      accept_pressure = backoff;
+      if (backoff) std::this_thread::sleep_for(std::chrono::milliseconds(25));
       ProgressExecution::Completed();
     }
   } catch (const std::exception& error) {

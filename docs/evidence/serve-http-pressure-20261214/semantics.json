@@ -1,0 +1,14 @@
+{
+  "src/server/chat_http.cpp": [
+    "76af2dd5e95da158254b431f0928812ba7f0480f58bc5695c4e71510fe11696b",
+    "1ff076bf4070886b4be5a84b31157d735fd3c22f2d4a4c6aaa20c05e32b0ce9d"
+  ],
+  "tools/examples/chat_client.py": [
+    "eeb751b33b26b053c9daafd8f50abfde1c795632256516ca07796642c357af4b",
+    "13c5e1bc13fef16027e220ba3c956a12e18dfe8b23ccdf05a9840f5e9d80dfc3"
+  ],
+  "tools/examples/js/chat_client.mjs": [
+    "6db720dcd75348de05d0835b4727d07475370ae3eac2872b2f4edbd277acb1f5",
+    "6559466ea7579407176e0d1a66b106fe3774c4f6e74d0ad91a15a1fd811c1667"
+  ]
+}

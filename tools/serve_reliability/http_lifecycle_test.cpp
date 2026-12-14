@@ -623,12 +623,17 @@ Q4T_TEST(http_thread_creation_failure_rolls_back) {
   ServeContractAccess::Configure(server);
   auto run = std::async(std::launch::async, [&] { return RunUnloaded(server); });
   ScopeExit stop([&] { server.RequestStop(); });
-  const int fd = Connect(server);
-  ScopeExit close_socket([&] { close(fd); });
+  const std::string request =
+      "GET /livez HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n";
+  const auto reply = Request(server, request);
+  Q4T_CHECK(reply.starts_with("HTTP/1.1 503 "));
+  Q4T_CHECK(reply.contains("host_memory_exhausted"));
+  Q4T_CHECK(ServeContractAccess::ConnectionRejected(
+                server, q4t::server::HttpConnectionClass::kUnclassified) == 1);
+  Q4T_CHECK(Request(server, request).starts_with("HTTP/1.1 200 "));
+  stop.Run();
   Q4T_CHECK(run.wait_for(3s) == std::future_status::ready);
-  Q4T_CHECK(!run.get().ok() && ServeContractAccess::Empty(server));
-  char data;
-  Q4T_CHECK(recv(fd, &data, 1, 0) == 0);
+  Q4T_CHECK(run.get().ok() && ServeContractAccess::Empty(server));
   return true;
 }
 
@@ -1110,7 +1115,7 @@ Q4T_TEST(http_operations_early_fault_and_shutdown_release_both_planes) {
     if (fault) {
       q4t::server::detail::serve_test_hook = +[](const char* name) {
         if (std::string_view(name) == "connection.before_thread")
-          throw std::bad_alloc();
+          throw std::runtime_error("unexpected lifecycle failure");
       };
     }
     ScopeExit environment(

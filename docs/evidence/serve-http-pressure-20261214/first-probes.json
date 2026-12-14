@@ -1,0 +1,14 @@
+{
+  "pressure-before": {
+    "sha256": "ee462fe6d711cb2f483001e743ccf28057aeac860d9e461c6771e33d893efd4a",
+    "returncode": 1
+  },
+  "pressure-after": {
+    "sha256": "98071f65179458460156df079595b4b9512cfe1b209f128241642db530761a12",
+    "returncode": 1
+  },
+  "lifecycle": {
+    "sha256": "6cbdb8e8deea109215dae075da254fd6a427cc6e0586fb5110cd75e5682f049d",
+    "returncode": 0
+  }
+}

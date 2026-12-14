@@ -1,0 +1,13 @@
+{
+  "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o": "947749efc4a047a4d69f51594ea40a9f8c19091360139e66ab8dc6e998e76fdb",
+  "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o": "184acf95e712beb374ab2fbb48017564492760526578709213bd1c88888f3b84",
+  "CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o": "601001b267665bd005edb572ad013c314d302ddaca90a3a8b87ee5343e4dca8e",
+  "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o": "4090cc02328e567db5e7367433536a1c085d2936afd1833c04562bb568b05ad8",
+  "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o": "abc8ef5acbded7defb6f49d265c29e6a8e7970c17f8db99c52cade6e661c0385",
+  "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o": "789802fc00a7bb737adbe25a20b1f6a212d6e7e4f8d00f187b6a638e2f9cbe90",
+  "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o": "15eebf0bc5645b7443d55e3c064265c6837c8384389c16e7161fc05d1d3d2ca2",
+  "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o": "5c446ef4a754553a477fb0429eb15a0b98443b901ba4a3372a1ba2d3b84290f3",
+  "libq4t_server.a": "0a9d7a00e9d4c9c02cd78503960475206556bb6e8e1c5452f476c47ed4b853d9",
+  "q4t": "dd2e9bfe1451527108418caace71f9edeea4babaa135f4b7b090c72b9452a92f",
+  "q4t-ingress": "a1ce89688566a2747d5437bfad5ebb6b7e1da08480632aadaf7d9fc1005f3282"
+}
