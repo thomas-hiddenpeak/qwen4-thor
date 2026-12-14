@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <charconv>
+#include <optional>
 #include <set>
 
 #include "object_protocol.h"
+#include "q4t/server/auxiliary_resources.h"
 
 namespace q4t::server {
 namespace {
@@ -170,8 +172,12 @@ ObjectReply Read(ObjectStore& objects, const BinaryAccess& access,
   if (ref.bytes > limits.max_string_bytes) return Capacity();
   InputSnapshotStore store(objects);
   InputSnapshot snapshot;
+  // A mismatched manifest must not expand a small claim to the global
+  // per-string limit before we can check the snapshot's content digest.
+  auto storage = Storage(limits);
+  storage.max_bytes = ref.bytes + storage.max_metadata_bytes;
   auto reply = store.Read(access, ref.snapshot, Binding(ref.sha256),
-                          Storage(limits), &snapshot);
+                          storage, &snapshot);
   if (!reply.ok()) return reply;
   const auto& metadata = snapshot.metadata;
   if (!Fields(metadata, {"format", "bytes", "sha256"}) ||
@@ -314,6 +320,25 @@ ObjectReply RestoreApplicationPayload(ObjectStore& objects,
   uint64_t bytes = 0;
   reply = Inspect(encoded, limits, &references, &bytes);
   if (!reply.ok()) return reply;
+  // Inspect charges the expanded record, including every destination of
+  // repeated strings. The loader also holds one copy per distinct snapshot
+  // until the entire result is ready. Both amounts are bounded by the
+  // validated record limit (at most 1 GiB each).
+  std::optional<OptionalMemoryLease> workspace;
+  if (!references.empty() && bytes > (64ULL << 10)) {
+    if (const auto budget = OptionalMemoryBudget::Service()) {
+      uint64_t claim = bytes + Storage(limits).max_metadata_bytes;
+      std::set<std::pair<std::string_view, std::string_view>> cached;
+      for (const auto& ref : references) {
+        if (At(&encoded, ref.path)->IsNull() &&
+            cached.emplace(ref.snapshot.id, ref.snapshot.sha256).second)
+          claim += ref.bytes;
+      }
+      if (!workspace.emplace(budget).Acquire(claim))
+        return Error(503, "application_payload_memory_exhausted",
+                     "Insufficient memory to restore application data");
+    }
+  }
   auto next = encoded;
   std::map<std::string, std::string> loaded;
   for (const auto& ref : references) {

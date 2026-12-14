@@ -285,6 +285,28 @@ Q4T_TEST(application_payload_reference_paths_are_exact_and_not_request_paths) {
   return true;
 }
 
+Q4T_TEST(application_payload_read_bounds_snapshot_by_declared_string_size) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ApplicationPayloads payloads(objects, Access());
+  const std::string bytes(384ULL << 10, 'R');
+  Json encoded;
+  Q4T_CHECK(Ok(payloads.Encode(Data(bytes), &encoded)));
+  auto smaller = encoded;
+  Set(&Ref(smaller), "bytes", Number(1024));
+  Json restored;
+  const auto rejected =
+      RestoreApplicationPayload(objects, Access(), smaller, {}, &restored);
+  // Reject the inconsistent snapshot at the manifest size check, before
+  // materializing its content for the final length and digest checks.
+  Q4T_CHECK(rejected.code == "input_snapshot_capacity" && restored.IsNull());
+  Q4T_CHECK(Ok(RestoreApplicationPayload(objects, Access(), encoded, {},
+                                         &restored)));
+  const auto* request = restored.Find("request");
+  Q4T_CHECK(request && request->GetString("file_data") == bytes);
+  return true;
+}
+
 Q4T_TEST(application_payload_all_targets_validate_before_any_read) {
   Fixture fixture;
   Json encoded;

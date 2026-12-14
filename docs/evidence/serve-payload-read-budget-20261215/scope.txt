@@ -1,0 +1,7 @@
+R08 A07 A08 Q01 Q02. L2. Restore application records containing large
+external strings only after checking shared headroom for the expanded data
+and simultaneous cached string copies. Preserve reference validation and
+retry the same owned record after pressure. Test cancellation, repeated
+references, lists and independent business. Use one private ordinary NVML
+lease for up to one model launch, 12 API calls and 10 minutes. No host
+change, NVML outage, public clients, new release or long run.

@@ -1,0 +1,8 @@
+{"case":"low","http":503,"code":"application_payload_memory_exhausted","empty":true,"observed":538067042,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"get","http":503,"code":"application_payload_memory_exhausted","empty":true,"observed":538067042,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"list","http":503,"code":"application_payload_memory_exhausted","empty":true,"observed":538067042,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"admit","http":200,"code":"","empty":false,"observed":538067042,"held":1196130,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"overlap","http":503,"code":"application_payload_memory_exhausted","empty":true,"observed":538460258,"held":393216,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"cancel","http":499,"code":"request_cancelled","empty":true,"observed":538067042,"held":1196130,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"bad","http":503,"code":"application_payload_invalid","empty":true,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"retry","http":200,"code":"","empty":false,"observed":538067042,"held":1196130,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}

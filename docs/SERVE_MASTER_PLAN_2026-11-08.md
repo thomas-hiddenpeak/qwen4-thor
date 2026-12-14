@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、R08、Q01、Q02 的[大字段恢复准入](evidence/serve-payload-read-budget-20261215/README.md)完成源码 L2。共用快照只计一次临时源，各目标分别计入展开量。保留驱动、其他读写工作区和总量硬限制的后续工作。
+
 A07、A12、Q01、Q02 的[客户端补丁与本地命令提案](evidence/serve-responses-action-reader-20261215/README.md)完成源码 L1。复用带摘要的三次业务捕获，覆盖直接调用、程序子调用、按 ID 补查和断点恢复。预构建交付并入已有 Responses 发行条件。
 
 A07、A08、R08、Q01、Q02 的[连接内历史展开与同通道重试](evidence/serve-socket-history-budget-20261215/README.md)完成源码 L2。每次展开在移除缓存前检查余量，原连接存储额度不变。双包资格和整服务物理内存上限分别保留。

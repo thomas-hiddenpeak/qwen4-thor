@@ -1,0 +1,14 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-payload-read-budget-20261215/identity
+protocol 7a8949889cf33ac8f63b04edc4f416182a9b107c27471d3cb29df3d7cd477cb8 changed {'src/server/application_payload.cpp': ['66510d21d2dc26f9c4daf99873cc0513b4138402de235af16a206be909f04d73', '52e34622e9c014147e3718b02f9a91e28a484d0a254ea804e1dc931cf6ad1d09']}
+rebuilding 8
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/application_payload.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built 62ac271120f909c32749c59e9e5a81580ec1454b2c578b7c254f1762c8d6d3c3

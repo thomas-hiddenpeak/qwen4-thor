@@ -1,0 +1,3 @@
+setup NameError: name 'server_prefix' is not defined
+macro tests/server_application_payload_test.cpp:89:5: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
+unit tests/server_conversation_state_test.cpp:86:3: error: ‘ObjectWorkerEntryForTesting’ was not declared in this scope
