@@ -82,7 +82,7 @@ void Read(CUdeviceptr address, size_t bytes, unsigned char expected) {
 }
 
 void Exchange(int socket, bool owner, CUdevice device, size_t bytes,
-              bool discard) {
+              bool discard, bool hold = false) {
   if (discard && !owner) {
     // Same descriptor transfer, deliberately no import or CUDA mapping.
     const auto before = Available();
@@ -148,6 +148,17 @@ void Exchange(int socket, bool owner, CUdevice device, size_t bytes,
       outcome = 'Y';
     }
     Send(socket, outcome);
+  }
+  if (hold) {
+    // Both mappings must remain live until the supervisor explicitly lets
+    // this pair drain. Re-read the modified storage after the overlap.
+    Require(outcome == 'Y', "held exchange");
+    std::printf("mapped %zu %zu %zu\n", bytes, before, held);
+    std::fflush(stdout);
+    Require(std::getchar() == 'R', "supervisor release");
+    Read(address, bytes, 0x52);
+  }
+  if (!owner) {
     Require(Receive(socket) == 'R', "owner release");
     if (outcome == 'Y') Read(address, bytes, 0x52);
   }
@@ -195,8 +206,13 @@ int main(int argc, char** argv) {
       std::printf("free %zu\n", Available());
       std::fflush(stdout);
     };
-    observe();
-    if (argc == 4) {
+    if (argc == 4 && std::string(argv[3]) == "hold") {
+      Require(std::getchar() == 'G', "supervisor admission");
+      constexpr size_t kBytes = 16ULL << 20;
+      Require(Available() >= kBytes, "insufficient device quota");
+      Exchange(socket, owner, device, kBytes, false, true);
+    } else if (argc == 4) {
+      observe();
       // One transaction per disposable consumer. Both endpoints derive the
       // allocation size from this fixed test plan, never from an untrusted fd.
       const std::string plan = argv[3];
@@ -209,6 +225,7 @@ int main(int argc, char** argv) {
       observe();
       observe();  // Consumer exited. The private server is still serving.
     } else {
+      observe();
       int step = 0;
       for (int mib : {128, 128, 128, 128, 16}) {
         Require(std::getchar() == 'G', "supervisor admission");

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08、Q01、Q02 已完成[固定来源并发导入及业务连续性 L2](evidence/serve-mps-import-admission-20261215/README.md)。只对同一监督进程管理的映射提前计费，保留任意导入路径与驱动的实际物理总量缺口。没有修改模型对外接口。
+
 A01、A07、A10、R08、Q01、Q02 的[长连接与 Live 解析检查](evidence/serve-responses-parse-memory-20261215/README.md)通过 L2。已核对拒绝后原工具回填、同连接重发和资源归还。大帧在解析前拒绝时不采信通道身份。维持既有综合发行和物理内存待办。
 
 A01、A09、R08、Q01、Q02 的 [Batch 大行读取和原生执行](evidence/serve-batch-memory-20261215/README.md)已通过 Thor L2。文件仍受原有字节与解析限制。原行恢复、拒绝后的执行票据和在线客户独立结算均已检查。两包仍需在综合发行时同步更新。
