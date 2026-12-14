@@ -23,6 +23,24 @@ class OptionalMemoryBudget {
 
   explicit OptionalMemoryBudget(Observe observe) : observe_(observe) {}
 
+  // Isolated child slots are process-wide. Bind their budget when the first
+  // service is constructed, before even cache or object I/O can start. A
+  // detached controller can outlive the server. Keep only the observation
+  // function and counters, never a server or request callback. Standalone
+  // tools which have no service retain their individual process limits.
+  static std::shared_ptr<OptionalMemoryBudget> Service(
+      Observe observe = nullptr) {
+    struct Registry {
+      std::mutex mutex;
+      std::shared_ptr<OptionalMemoryBudget> budget;
+    };
+    static auto* registry = new Registry;
+    const std::lock_guard lock(registry->mutex);
+    if (!registry->budget && observe)
+      registry->budget = std::make_shared<OptionalMemoryBudget>(observe);
+    return registry->budget;
+  }
+
   uint64_t Used() const {
     const std::lock_guard lock(mu_);
     return pending_;

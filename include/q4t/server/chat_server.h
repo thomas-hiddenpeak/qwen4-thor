@@ -553,7 +553,7 @@ class ChatServer {
   };
   // Outlive media threads, retained SIP sidebands and background workers.
   const std::shared_ptr<OptionalMemoryBudget> optional_memory_ =
-      std::make_shared<OptionalMemoryBudget>(runtime::CanAllocateOptionalMemory);
+      OptionalMemoryBudget::Service(runtime::CanAllocateOptionalMemory);
   HttpBodyBudget realtime_host_budget_{4 * kRealtimeConversationHostBytes,
                                        *optional_memory_};
   std::mutex live_media_mu_;

@@ -22,6 +22,7 @@
 #include <thread>
 #include <utility>
 
+#include "q4t/server/auxiliary_resources.h"
 #include "worker_io_broker.h"
 
 namespace q4t::server::detail {
@@ -38,6 +39,7 @@ struct PendingWorker {
 struct WorkerOwner {
   std::mutex mutex;
   bool reserved = false;
+  std::shared_ptr<const OptionalMemoryLease> memory;
   std::optional<PendingWorker> pending;
   ~WorkerOwner() {
     // Process exit is not proof that a kernel-stalled child was reaped. The
@@ -123,6 +125,7 @@ void PollLocked(WorkerOwner& owner) {
   CountReaped(pending.counters, report);
   if (pending.pid_fd >= 0) close(pending.pid_fd);
   owner.pending.reset();
+  owner.memory.reset();
   owner.reserved = false;
 }
 
@@ -138,7 +141,36 @@ bool ReserveWorker(IsolatedWorkerDomain domain) {
 void ReleaseWorker(IsolatedWorkerDomain domain) {
   auto& owner = Owner(domain);
   const std::lock_guard lock(owner.mutex);
+  owner.memory.reset();
   owner.reserved = false;
+}
+
+bool AdmitWorker(const GrammarControl& control) {
+  const auto budget = OptionalMemoryBudget::Service();
+  if (!budget) return true;
+  // The caller owns the slot. Never hold the domain lock across procfs I/O.
+  auto memory =
+      OptionalMemoryLease::ReserveWorkers(budget, control.address_space_bytes);
+  if (!memory) return false;
+  auto& owner = Owner(control.domain);
+  const std::lock_guard lock(owner.mutex);
+  owner.memory = std::move(memory);
+  return true;
+}
+
+GrammarFailure AdmissionFailure(IsolatedWorkerDomain domain) {
+  // File and codec callers use kResource for oversized input/output (413).
+  // They must report unavailable worker capacity instead. Model loaders
+  // retry a busy slot, so memory pressure must remain distinguishable.
+  switch (domain) {
+    case IsolatedWorkerDomain::kGrammar:
+    case IsolatedWorkerDomain::kModelAssets:
+    case IsolatedWorkerDomain::kToolResults:
+    case IsolatedWorkerDomain::kPrograms:
+      return GrammarFailure::kResource;
+    default:
+      return GrammarFailure::kUnavailable;
+  }
 }
 
 bool Number(const char* text, uint64_t* number) {
@@ -227,6 +259,10 @@ Status GrammarProcess::Start(const char* entry, const GrammarControl& control,
         "grammar worker capacity retained until confirmed reap");
   }
   process->slot_owned_ = true;
+  if (!AdmitWorker(control)) {
+    if (failure) *failure = AdmissionFailure(control.domain);
+    return Status::Fail("insufficient memory for isolated worker");
+  }
   int pair[2];
   if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair))
     return Status::Fail("grammar worker socket creation failed");
