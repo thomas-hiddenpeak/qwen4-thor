@@ -1292,6 +1292,39 @@ class ClientContracts(unittest.TestCase):
         with self.assertRaisesRegex(client.ProtocolError, "missing required tool call"):
             client.validate_tool_selection(controls, batch)
 
+    def test_structured_receipt_does_not_trust_a_reused_schema_or_partial_json(self):
+        body = client.make_request([{"role": "user", "content": "q"}], [])
+        schema = dict(type="object", properties={"answer": {"type": "number"}},
+                      required=["answer"], additionalProperties=False)
+        body["response_format"] = dict(type="json_schema", json_schema=dict(
+            name="test", schema={"$defs": {"a/b~": schema}, "$ref": "#/%24defs/a~1b~0"}))
+        api = client.ChatClient("http://localhost")
+        api.opener = MagicMock()
+        api.opener.open.return_value = Response(stream(
+            [{"content": "{}"}], finish="stop", identifier=body["request_id"]))
+        with self.assertRaisesRegex(client.ProtocolError, "fields do not match"):
+            api.complete(body, sink=lambda _: schema["required"].clear())
+        api.opener.open.assert_called_once()
+        self.assertEqual(schema["required"], [])
+
+    def test_structured_receipt_preserves_non_answers_and_exact_json(self):
+        request = dict(response_format=dict(type="json_object"))
+        def check(content, finish="stop", **other):
+            value = whole(dict(role="assistant", content=content, **other), finish)
+            result = client.read_json(io.BytesIO(json.dumps(value).encode()))
+            client.validate_structured_receipt(request, result)
+            self.assertEqual(result.message["content"], content)
+        check('{"a":1e400,"n":9007199254740993}')
+        check('{"a":', "length")
+        check(None, refusal="no")
+        check(None, tool_calls=[CALL], finish="tool_calls")
+        for invalid in (None, '[]', '1e400', '{}{}', '{"a":true,"\\u0061":2}',
+                        '{"a":"\\ud800"}', '{"a":' + '[' * 64 + ']' * 64 + '}'):
+            with self.subTest(content=invalid), self.assertRaises(client.ProtocolError):
+                check(invalid)
+        with self.assertRaises(client.ProtocolError):
+            check("not JSON", refusal="no")
+
     def test_capture_can_reuse_the_original_request_dict(self):
         body = client.make_request([{"role": "user", "content": "q"}], LOOKUP_TOOLS)
         api = client.ChatClient("http://localhost")
