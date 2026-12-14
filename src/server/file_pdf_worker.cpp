@@ -24,8 +24,7 @@ bool Reply(Ready ready) {
 }
 int Run(int argc, char** argv) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{120, 120};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 120)) return 2;
   Request request;
   if (!detail::WorkerTransfer(&request, sizeof(request), false) ||
       request.magic != kMagic || !request.bytes ||
@@ -99,8 +98,7 @@ int Run(int argc, char** argv) {
   // Preserve the CPU-only policy across the converter's second exec.
   char devices[] = "CUDA_VISIBLE_DEVICES=";
   char* environment[] = {locale, arenas, fonts, devices, nullptr};
-  const rlimit file_size{0, 0};
-  if (chdir("/") || setrlimit(RLIMIT_FSIZE, &file_size) ||
+  if (chdir("/") || !detail::TightenWorkerLimit(RLIMIT_FSIZE, 0) ||
       !detail::EnterPdfSandbox(executable))
     return Reply(Ready::kSandbox) ? 0 : 3;
   if (!Reply(Ready::kReady) || dup2(3, STDOUT_FILENO) != STDOUT_FILENO)

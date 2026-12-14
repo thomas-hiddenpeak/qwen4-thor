@@ -1,0 +1,26 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-worker-inheritance-20261214/identity
+protocol 203ac13f45bf7b0ee021b8c0dfaf725106ad70f2fac81f707672698f8371bd8e changed {'include/q4t/server/grammar_process.h': ['5e3f0498408085cf750f070ae7adb242af273ae2ab01bc15982deb5a45a6b886', 'f698504f68473627e0ea2a0c388f567581939e1e961511ab93667a407372d9d5'], 'src/server/asr_statistics.cpp': ['6c0f810beeb2c290f41e5df389448ec55f3539df84e3a722889c2ffffdd9d327', 'b4514d5a772e5f9fbb7c6f83947896217f5d175bece592fa0cb942e16a25a057'], 'src/server/file_audio_worker.cpp': ['326c228bed7589002d2e5d765262bb058f2cef422335b891cb0ee20782546650', 'bf70b645e3ffb147e36e4cb813956ca637ab4450b4dab536b98a0bcd31d1e448'], 'src/server/file_document_worker.cpp': ['0d3bd998e76f2b14b0d15e46179dacaa1f1fdcaf221a83d95b6cff150c3dea86', 'b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619'], 'src/server/file_fetch.cpp': ['e4463ccf9595f93e25837b0641089a41d4f4c739eb3efa74ddf82a3c0d1e13e4', 'b4b48ded9d758fba9698fbb87bea10459bf5c4a086db758714bf6345c58d8fa7'], 'src/server/file_legacy_worker.cpp': ['be77dc971df99aa04e90b0150ae4085221f53a7a48ba8001a3374a0c5f7c1e05', 'ce028fced412127a64db81e7c44ada3e545dd5d6318e978d5b226841f48bdba5'], 'src/server/file_pdf_worker.cpp': ['aabc5c0d16bbf14c8d04e6f2842caa74f28d78bb0a5c2d73987c708ae3b068ae', 'd2292f840b18fd97afa7de38a906c2e4c8b9d9f0b154952f999faa0c5d0831a6'], 'src/server/file_video_worker.cpp': ['3d1f149078202a30fd7a3f98d90e4b2e9607dcb5d706262af0a2bf74e006b924', '79f4c6715f10eff5ccd3779600ba49a1af8a76f3a2194ce5c7bec5f42d1228b5'], 'src/server/file_webp_worker.cpp': ['26c603c13879cdd503480c5607f39c44074d1fad2fa15ae0c9ce636c5f1bb948', 'cad0f243744eb0c844c9f6abb54f9c9eaade1a5e72f1cc1f131ecf163012ae1d'], 'src/server/grammar_process.cpp': ['d00ee1cdd0bc79d625aa120d951458827d29a6bc860192c27ac530d33b7488fc', 'f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471'], 'src/server/mcp_transport.cpp': ['de516c6171ee567afc7c78ebdc775ebab0bd27d51cedd0ddbc5f51091a01d9f9', 'a49d75e7aab935c69e90f338f8322762256c2fa7e7eb85d76f9b82fe1878ae9b'], 'src/server/speech_codec_stream_worker.cpp': ['7780c887375426abb294eb04192acf210ec71d09471b4889973a506f48c14946', '020d51394c53c29b320d493f6a5df445eb124d5f65c48ea7a0ac151a057d1a99'], 'src/server/speech_encode_worker.cpp': ['7a3a40056ef1fd9bec6be44bfd3f055c11533c641df7d7885afdb3403ff7099a', 'fbca79e80de2dc4b207e34b278086867cc24cc33d3ce793b2a0f118bfb838494'], 'src/server/web_page_worker.cpp': ['881d99acc4d40094d64b62523c401c0f720da685e32453fc7fac28d6b8360a80', '04b9f6b2fbcc9ee1730b0a7f32ab5e76abd387306feace3cb7890c4e77cb0cee']}
+rebuilding 20
+compiled CMakeFiles/q4t_server.dir/src/server/asr_statistics.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_legacy_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_pdf_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_fetch.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_document_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_webp_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/grammar_process.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/mcp_transport.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/web_page_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built 2947510850644daf9bdc13e9b56e9d4b627f206896da603583acd9d6e43d3cc4

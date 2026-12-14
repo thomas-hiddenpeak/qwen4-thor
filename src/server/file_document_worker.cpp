@@ -313,8 +313,7 @@ ObjectReply ParseNativeFileDocument(const FileInputContent& input,
 int MaybeRunFileDocumentWorker(int argc, char** argv) {
   if (argc < 2 || std::strcmp(argv[1], "--file-document-worker")) return -1;
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{120, 120};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 120)) return 2;
   try {
     Frame frame;
     if (!detail::WorkerTransfer(&frame, sizeof(frame), false) ||

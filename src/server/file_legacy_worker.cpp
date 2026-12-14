@@ -199,8 +199,7 @@ Failure Convert(const Workspace& workspace, Result* result) {
 }
 int Run(int argc, char** argv) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{120, 120};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 120)) return 2;
   Request request;
   if (!detail::WorkerTransfer(&request, sizeof(request), false) ||
       request.magic != kMagic || !request.root_bytes ||
@@ -221,9 +220,9 @@ int Run(int argc, char** argv) {
   if (!request.source_bytes || !request.output_bytes ||
       !workspace.Create(std::string(request.token, sizeof(request.token))))
     return ReadyReply(Ready::kStorage) ? 0 : 3;
-  const rlimit file_size{std::max(request.source_bytes, request.output_bytes),
-                         std::max(request.source_bytes, request.output_bytes)};
-  if (setrlimit(RLIMIT_FSIZE, &file_size) || chdir(workspace.Path().c_str()))
+  const auto file_size = std::max(request.source_bytes, request.output_bytes);
+  if (!detail::TightenWorkerLimit(RLIMIT_FSIZE, file_size) ||
+      chdir(workspace.Path().c_str()))
     return ReadyReply(Ready::kStorage) ? 0 : 3;
   const int listener =
       detail::EnterLegacyDocumentSandbox(workspace.Directory());
