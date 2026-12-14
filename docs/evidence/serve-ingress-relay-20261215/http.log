@@ -1,0 +1,11 @@
+test_authentication_precedes_body_reads_and_recovery_error (__main__.NativeTests.test_authentication_precedes_body_reads_and_recovery_error) ... ok
+test_header_body_limit_rejects_without_consuming_large_body (__main__.NativeTests.test_header_body_limit_rejects_without_consuming_large_body) ... ok
+test_synchronous_upload_receives_the_body_limit_error (__main__.NativeTests.test_synchronous_upload_receives_the_body_limit_error) ... ok
+test_buffered_upload_relays_only_a_final_upstream_error (__main__.NativeTests.test_buffered_upload_relays_only_a_final_upstream_error) ... ok
+test_large_inline_request_and_response_preserve_exact_bytes (__main__.NativeTests.test_large_inline_request_and_response_preserve_exact_bytes) ... ok
+test_downstream_disconnect_closes_upstream_without_replay (__main__.NativeTests.test_downstream_disconnect_closes_upstream_without_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.847s
+
+OK

@@ -28,6 +28,13 @@ bool AdmitClientRequest(std::string_view method, std::string_view path,
   *identity =
       admission.Authenticate(headers->client_id, headers->gateway_token);
   if (!identity->Allowed()) return fail(401, "client_authentication_failed");
+  if (headers->gateway_body_seconds) {
+    if (!identity->Scoped() || headers->client_id.empty() ||
+        headers->gateway_token.empty() || method == "GET" ||
+        (!headers->chunked && headers->content_length <= 65536))
+      return fail(400, "invalid_client_header");
+    headers->gateway_body_authorized = true;
+  }
   if (identity->Scoped()) {
     const auto& limits = *identity->Limits();
     headers->body_limit =

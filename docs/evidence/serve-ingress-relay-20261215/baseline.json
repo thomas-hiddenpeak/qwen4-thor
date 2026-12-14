@@ -1,0 +1,28 @@
+{
+  "ingress": "25d22c544a520fca6787d066be375a2552705376fd61ca922b4baadf681014ba",
+  "calls": [
+    {
+      "length": 16777216,
+      "chunked": false,
+      "received": 16777216,
+      "committed": true,
+      "body_seconds": null,
+      "scoped": true,
+      "sha256": "1ea665aa8f261619223194238e91748b7805e969aae3bd543939b0b1fc2ea183"
+    }
+  ],
+  "before": {
+    "VmHWM": 9256960,
+    "VmRSS": 9256960
+  },
+  "streaming": false,
+  "paused": {
+    "VmHWM": 27090944,
+    "VmRSS": 26296320
+  },
+  "paused_bytes": 0,
+  "after": {
+    "VmHWM": 27090944,
+    "VmRSS": 9523200
+  }
+}

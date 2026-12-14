@@ -184,8 +184,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   headers->failure = HttpReceiveFailure::kMalformed;
   if (failure_status) *failure_status = 400;
   if (timeout_ms <= 0) return false;
-  const auto deadline =
-      std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+  const auto start = std::chrono::steady_clock::now();
+  auto deadline = start + std::chrono::milliseconds(timeout_ms);
   bool body_phase = false;
   const auto read_deadline = [&] {
     if (failure_status) *failure_status = 408;
@@ -433,6 +433,17 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       }
       seen_gateway = true;
       headers->gateway_token = value;
+    } else if (name == "x-q4t-body-seconds") {
+      int seconds = 0;
+      const auto end = value.data() + value.size();
+      const auto parsed = std::from_chars(value.data(), end, seconds);
+      if (headers->gateway_body_seconds || value.empty() || value.front() == '0' ||
+          parsed.ec != std::errc{} || parsed.ptr != end || seconds <= 30 ||
+          seconds > 120) {
+        headers->error_code = "invalid_client_header";
+        return false;
+      }
+      headers->gateway_body_seconds = seconds;
     } else if (name == "origin" || name == "access-control-request-method" ||
                name == "access-control-request-headers") {
       bool& seen = name == "origin" ? seen_origin
@@ -557,6 +568,15 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   // Admission may canonicalize a configured public path prefix. Use the owned
   // admitted path, never a view into buf across append/reallocation.
   const bool streaming = stream && stream->consume;
+  const bool upload = streaming && !stream->application_relay;
+  if (headers->gateway_body_seconds) {
+    if (!headers->gateway_body_authorized) {
+      headers->error_code = "invalid_client_header";
+      return false;
+    }
+    deadline = std::max(
+        deadline, start + std::chrono::seconds(headers->gateway_body_seconds));
+  }
   if (streaming &&
       (!stream->max_bytes || stream->max_bytes > (8ULL << 30) + 65536 ||
        stream->reservation_bytes < 65536 ||
@@ -569,7 +589,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     return false;
   }
   const size_t route_limit =
-      streaming                      ? stream->max_bytes
+      upload                         ? stream->max_bytes
       : VideoCharacterMethodAllowed(*method, *path) && *method == "POST"
           ? FileVideoLimits{}.max_source_bytes + 65536
       : IsVoiceTarget(*path)         ? kVoiceFormBytes
@@ -585,9 +605,10 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                      IsSkillTarget(*path) || IsContainerTarget(*path) || IsUploadTarget(*path)
                  ? kChatBodyBytes
                  : 4096);
-  const size_t body_limit = std::min(route_limit, headers->body_limit);
-  const size_t metadata_limit = streaming ? stream->max_metadata_bytes
-                                           : kMaxHeader;
+  const size_t body_limit = std::min(
+      std::min(route_limit, headers->body_limit),
+      streaming ? stream->max_bytes : route_limit);
+  const size_t metadata_limit = upload ? stream->max_metadata_bytes : kMaxHeader;
   const auto reserve = [&](size_t bytes) {
     if (bytes > body_limit) {
       if (failure_status) *failure_status = 413;
@@ -595,7 +616,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       headers->error_code = "body_limit_exceeded";
       return false;
     }
-    const auto reservation = streaming ? stream->reservation_bytes : bytes;
+    const auto reservation = upload ? stream->reservation_bytes : bytes;
     if (lease && !lease->GrowTo(reservation)) {
       if (failure_status) *failure_status = 503;
       headers->failure = HttpReceiveFailure::kBodyCapacity;
