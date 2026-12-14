@@ -1861,6 +1861,10 @@
         "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
         "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
         "native_candidate_grants": 0
+      },
+      "node_chat_stream_identity_20261214": {
+        "level": 1,
+        "receipt": "evidence/serve-chat-stream-identity-20261214/change-validation.json"
       }
     },
     {
@@ -14132,6 +14136,10 @@
       "saved_chat_audio_20261214": {
         "evidence": "evidence/serve-audio-history-client-20261214/README.md",
         "result": "Four Python and two Node versions replayed 72 offline requests with audio reference and missing audio checks."
+      },
+      "node_chat_stream_identity_20261214": {
+        "level": 1,
+        "receipt": "evidence/serve-chat-stream-identity-20261214/change-validation.json"
       }
     },
     {
@@ -30444,6 +30452,18 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-history-alias-projection-20261214/host.json"
+      },
+      {
+        "condition": "Deployment must use the bundled Node reader to authorize tools from streamed Chat replies.",
+        "source_qualified": "evidence/serve-chat-stream-identity-20261214/change-validation.json",
+        "remaining": "Use the corrected source Node reader or the existing Python reader. Include the Node reader in the next grouped release when a packaged copy is required.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-chat-stream-identity-20261214/observations.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31042,6 +31062,21 @@
           "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
           "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
           "native_candidate_grants": 0
+        },
+        "node_chat_stream_identity": {
+          "level": 1,
+          "reader": "tools/examples/js/chat_client.mjs",
+          "receipt": "evidence/serve-chat-stream-identity-20261214/change-validation.json",
+          "original_events": 54,
+          "accepted": 5,
+          "rejected": 18,
+          "node_sdks": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "installed_revision": 782,
+          "installed_pair_has_fix": false,
+          "model_starts": 0
         }
       }
     },

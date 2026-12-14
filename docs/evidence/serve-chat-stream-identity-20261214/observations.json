@@ -1,0 +1,144 @@
+{
+  "readers": {
+    "pr548": "bf2ae4ca15303e25c1f1d9e904b8e3c125148ccff2984d1a174e5da5bdac9e5b",
+    "rev782": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+    "candidate": "c054b40ff6e468e5bfb6738d314509f5f550788ca2b0d24a07d588c1db8fabd6"
+  },
+  "plans": {
+    "tool": [
+      {
+        "call_id": "call_chatcmpl-auto-08f69c5f622a00bd4b4a014f0c5d5500_0",
+        "name": "read_project_record",
+        "arguments": {
+          "path": "docs/MODEL.md",
+          "start_line": 1,
+          "line_count": 16
+        }
+      }
+    ],
+    "parallel": [
+      {
+        "call_id": "call_chatcmpl-auto-2852d2115f999f2d55d48248a4f975bb_0",
+        "name": "read_project_record",
+        "arguments": {
+          "path": "docs/MODEL.md",
+          "start_line": 1,
+          "line_count": 8
+        }
+      },
+      {
+        "call_id": "call_chatcmpl-auto-2852d2115f999f2d55d48248a4f975bb_1",
+        "name": "read_project_record",
+        "arguments": {
+          "path": "docs/ARCHITECTURE.md",
+          "start_line": 1,
+          "line_count": 8
+        }
+      }
+    ]
+  },
+  "before": {
+    "pr548": {
+      "tool": "tool",
+      "tool-0-repeat": "tool",
+      "tool-0-clear-id": "tool",
+      "tool-0-clear-type": "tool",
+      "tool-0-clear-payload": "tool",
+      "tool-0-null-item": "TypeError",
+      "tool-0-change-id": "ProtocolError",
+      "tool-0-change-type": "ProtocolError",
+      "parallel": "parallel",
+      "parallel-0-repeat": "parallel",
+      "parallel-0-clear-id": "parallel",
+      "parallel-0-clear-type": "parallel",
+      "parallel-0-clear-payload": "parallel",
+      "parallel-0-null-item": "TypeError",
+      "parallel-0-change-id": "ProtocolError",
+      "parallel-0-change-type": "ProtocolError",
+      "parallel-1-repeat": "parallel",
+      "parallel-1-clear-id": "parallel",
+      "parallel-1-clear-type": "parallel",
+      "parallel-1-clear-payload": "parallel",
+      "parallel-1-null-item": "TypeError",
+      "parallel-1-change-id": "ProtocolError",
+      "parallel-1-change-type": "ProtocolError"
+    },
+    "rev782": {
+      "tool": "tool",
+      "tool-0-repeat": "tool",
+      "tool-0-clear-id": "tool",
+      "tool-0-clear-type": "tool",
+      "tool-0-clear-payload": "tool",
+      "tool-0-null-item": "TypeError",
+      "tool-0-change-id": "ProtocolError",
+      "tool-0-change-type": "ProtocolError",
+      "parallel": "parallel",
+      "parallel-0-repeat": "parallel",
+      "parallel-0-clear-id": "parallel",
+      "parallel-0-clear-type": "parallel",
+      "parallel-0-clear-payload": "parallel",
+      "parallel-0-null-item": "TypeError",
+      "parallel-0-change-id": "ProtocolError",
+      "parallel-0-change-type": "ProtocolError",
+      "parallel-1-repeat": "parallel",
+      "parallel-1-clear-id": "parallel",
+      "parallel-1-clear-type": "parallel",
+      "parallel-1-clear-payload": "parallel",
+      "parallel-1-null-item": "TypeError",
+      "parallel-1-change-id": "ProtocolError",
+      "parallel-1-change-type": "ProtocolError"
+    }
+  },
+  "sdk": {
+    "6.34.0": {
+      "tool": "tool",
+      "tool-0-repeat": "tool",
+      "tool-0-clear-id": "ProtocolError",
+      "tool-0-clear-type": "ProtocolError",
+      "tool-0-clear-payload": "ProtocolError",
+      "tool-0-null-item": "ProtocolError",
+      "tool-0-change-id": "ProtocolError",
+      "tool-0-change-type": "ProtocolError",
+      "parallel": "parallel",
+      "parallel-0-repeat": "parallel",
+      "parallel-0-clear-id": "ProtocolError",
+      "parallel-0-clear-type": "ProtocolError",
+      "parallel-0-clear-payload": "ProtocolError",
+      "parallel-0-null-item": "ProtocolError",
+      "parallel-0-change-id": "ProtocolError",
+      "parallel-0-change-type": "ProtocolError",
+      "parallel-1-repeat": "parallel",
+      "parallel-1-clear-id": "ProtocolError",
+      "parallel-1-clear-type": "ProtocolError",
+      "parallel-1-clear-payload": "ProtocolError",
+      "parallel-1-null-item": "ProtocolError",
+      "parallel-1-change-id": "ProtocolError",
+      "parallel-1-change-type": "ProtocolError"
+    },
+    "7.47.0": {
+      "tool": "tool",
+      "tool-0-repeat": "tool",
+      "tool-0-clear-id": "ProtocolError",
+      "tool-0-clear-type": "ProtocolError",
+      "tool-0-clear-payload": "ProtocolError",
+      "tool-0-null-item": "ProtocolError",
+      "tool-0-change-id": "ProtocolError",
+      "tool-0-change-type": "ProtocolError",
+      "parallel": "parallel",
+      "parallel-0-repeat": "parallel",
+      "parallel-0-clear-id": "ProtocolError",
+      "parallel-0-clear-type": "ProtocolError",
+      "parallel-0-clear-payload": "ProtocolError",
+      "parallel-0-null-item": "ProtocolError",
+      "parallel-0-change-id": "ProtocolError",
+      "parallel-0-change-type": "ProtocolError",
+      "parallel-1-repeat": "parallel",
+      "parallel-1-clear-id": "ProtocolError",
+      "parallel-1-clear-type": "ProtocolError",
+      "parallel-1-clear-payload": "ProtocolError",
+      "parallel-1-null-item": "ProtocolError",
+      "parallel-1-change-id": "ProtocolError",
+      "parallel-1-change-type": "ProtocolError"
+    }
+  }
+}

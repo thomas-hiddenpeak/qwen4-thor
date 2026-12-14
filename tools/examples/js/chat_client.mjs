@@ -443,6 +443,7 @@ function choiceResults(id, model, values, counts, metadata, { requireUsage = tru
     extra.metadata = clone(labels);
   }
   requireValue(values.length >= 1 && values.length <= 128, 'invalid choice count');
+  requireValue(values.every(value => object(value) && integer(value.index)), 'invalid choice index');
   values.sort((a, b) => a.index - b.index);
   for (const [index, value] of values.entries()) requireValue(value.index === index, 'missing or duplicate choice index');
   const checked = counts === null && !requireUsage ? null : usage(counts, values.length);
@@ -535,7 +536,8 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       'choice after usage or mixed usage');
     const indices = new Set();
     for (const choice of event.choices) {
-    requireValue(integer(choice.index) && choice.index < 128 && !indices.has(choice.index), 'invalid choice index');
+    requireValue(object(choice) && integer(choice.index) && choice.index < 128 &&
+      !indices.has(choice.index), 'invalid choice index');
     indices.add(choice.index);
     if (!states.has(choice.index)) states.set(choice.index,
       { role: false, finish: null, content: '', refusal: null, reasoning: '', reasoningField: undefined, calls: [], functionCall: null, logprobs: null, annotations: null });
@@ -575,7 +577,7 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
     requireValue(delta.tool_calls === undefined || Array.isArray(delta.tool_calls), 'invalid tool delta list');
     for (const tool of delta.tool_calls ?? []) {
       requireValue(state.functionCall === null, 'mixed call dialects');
-      requireValue(integer(tool.index) && tool.index <= calls.length, 'noncontiguous tool index');
+      requireValue(object(tool) && integer(tool.index) && tool.index <= calls.length, 'invalid tool index');
       if (tool.index === calls.length) {
         requireValue(calls.length < MAX_TOOL_CALLS && ['function', 'custom'].includes(tool.type), 'invalid tool type/count');
         const id = text(tool.id, 'missing tool ID', true), kind = tool.type;
@@ -585,8 +587,12 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       }
       const call = calls[tool.index], kind = call.type, key = kind === 'custom' ? 'input' : 'arguments';
       fields(tool, ['index', 'id', 'type', kind]);
-      requireValue((tool.id ?? call.id) === call.id && (tool.type ?? kind) === kind, 'tool identity changed');
-      const part = tool[kind] ?? {}; fields(part, ['name', key]);
+      // A continuation may omit its identity, but cannot clear it.
+      requireValue((!Object.hasOwn(tool, 'id') || tool.id === call.id) &&
+        (!Object.hasOwn(tool, 'type') || tool.type === kind), 'tool identity changed');
+      if (!Object.hasOwn(tool, kind)) continue;
+      const part = tool[kind];
+      fields(part, ['name', key]);
       for (const field of ['name', key]) if (Object.hasOwn(part, field)) call[kind][field] += text(part[field], 'invalid tool delta');
     }
     if (delta.function_call != null) {
