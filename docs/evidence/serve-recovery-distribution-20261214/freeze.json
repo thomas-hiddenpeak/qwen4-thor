@@ -1,0 +1,295 @@
+{
+  "revision": 782,
+  "source_commit": "b2fc34aa69e72047de24bef3c5087af6271b8036",
+  "frozen_goals": "3a12a62f068149f70203b33288442567f151ec51e1eb0b978fb0249dc4805803",
+  "wrong_manager_control": [
+    "source/tools/serve_recovery/profile_live_reuse.py",
+    "source/tools/serve_recovery/profile_migration.py"
+  ],
+  "previous_distribution_source": "9877cbe4443c8876a8591684ba532e88b7b9b3e7",
+  "native_baseline": "c5e28eb061aa27a15b8a6ea8859ac16fb8b6ed9f",
+  "retained_role_differences": [
+    "src/server/eval_model_grading.cpp",
+    "src/server/eval_model_grading.h",
+    "src/server/eval_runs.cpp"
+  ],
+  "native_changes": {
+    "include/q4t/server/reasoning_options.h": "075826f6a141aeb78a3f4282cf5425ddd7c07bf76a5779e1d5bcbc099cd64bb3",
+    "src/server/chat_capabilities.cpp": "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee",
+    "src/server/eval_runs.h": "3339be977fba054aa6289bb02db939e9f81cdcad1a6771e858caccb55756af24",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "938e822ee11416337770400638a3447d553123fdab7e6f0ae50e7b2c6f740f49",
+    "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
+    "src/server/file_document.cpp": "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7",
+    "src/server/file_video.cpp": "9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "src/server/mcp_projection.cpp": "2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73",
+    "src/server/mcp_provider_dropbox.cpp": "1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b",
+    "src/server/moderation.cpp": "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423",
+    "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef"
+  },
+  "roles": {
+    "primary": {
+      "previous_readback": {
+        "role": "primary",
+        "predecessor": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+        "source_commit": "9877cbe4443c8876a8591684ba532e88b7b9b3e7",
+        "members": 203
+      },
+      "schemas": {
+        "schemas/application.json": {
+          "registered": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "candidate": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "changed": false
+        },
+        "schemas/completion_request.json": {
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false
+        },
+        "schemas/completion_response.json": {
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false
+        },
+        "schemas/config.json": {
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": false
+        },
+        "schemas/message.json": {
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+          "changed": true
+        },
+        "schemas/openapi.json": {
+          "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+          "candidate": "efcef701cc5d88615bae70308e7baa810cdaa9fbc814f87530df1815fe175d3d",
+          "changed": true
+        },
+        "schemas/preflight.json": {
+          "registered": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "candidate": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "changed": false
+        },
+        "schemas/reasoning.json": {
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false
+        },
+        "schemas/response.json": {
+          "registered": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "candidate": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "changed": false
+        },
+        "schemas/stop.json": {
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false
+        },
+        "schemas/thinking.json": {
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false
+        }
+      },
+      "projected_protocol": "cae9f870349475ff3ce5e27b76291a74d6070a652574677727d9b73a64616d90",
+      "registered_protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    "fallback": {
+      "previous_readback": {
+        "role": "fallback",
+        "predecessor": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+        "source_commit": "9877cbe4443c8876a8591684ba532e88b7b9b3e7",
+        "members": 203
+      },
+      "schemas": {
+        "schemas/application.json": {
+          "registered": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "candidate": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "changed": false
+        },
+        "schemas/completion_request.json": {
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false
+        },
+        "schemas/completion_response.json": {
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false
+        },
+        "schemas/config.json": {
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "candidate": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+          "changed": false
+        },
+        "schemas/message.json": {
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+          "changed": true
+        },
+        "schemas/openapi.json": {
+          "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+          "candidate": "efcef701cc5d88615bae70308e7baa810cdaa9fbc814f87530df1815fe175d3d",
+          "changed": true
+        },
+        "schemas/preflight.json": {
+          "registered": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "candidate": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "changed": false
+        },
+        "schemas/reasoning.json": {
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false
+        },
+        "schemas/response.json": {
+          "registered": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "candidate": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "changed": false
+        },
+        "schemas/stop.json": {
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false
+        },
+        "schemas/thinking.json": {
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false
+        }
+      },
+      "projected_protocol": "41dada62a67e1cb59e588603959b2c137cb5edb29e79ef4523eda9d75c41fca8",
+      "registered_protocol": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+    }
+  },
+  "model_starts": 0,
+  "issued": false,
+  "current_input_references": {
+    "include/q4t/server/reasoning_options.h": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/chat_capabilities.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/eval_runs.h": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/eval_sampling.cpp": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/eval_stored_inputs.cpp": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/eval_trajectory.cpp": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/file_document.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/file_video.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/legacy_tools.cpp": [
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "src/server/mcp_projection.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/mcp_provider_dropbox.cpp": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "src/server/moderation.cpp": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "src/server/reasoning_options.cpp": [
+      "docs/evidence/serve-history-alias-projection-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json"
+    ],
+    "docs/serve-message-profile-v3.schema.json": [
+      "docs/evidence/serve-chat-nested-history-20261214/change-validation.json"
+    ],
+    "docs/serve-openapi-bundle-v1.json": [
+      "docs/evidence/serve-client-cancel-20261214/change-validation.json",
+      "docs/evidence/serve-legacy-parallel-20261214/change-validation.json"
+    ],
+    "tools/examples/chat_client.py": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/examples/js/chat_client.mjs": [
+      "docs/evidence/serve-chat-stream-projection-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.d.mts": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.mjs": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/serve_responses/stream_client.py": [
+      "docs/evidence/serve-assistant-stream-binding-20261214/change-validation.json"
+    ],
+    "tools/evalscope/gpu_exclusive.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json",
+      "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/child.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json",
+      "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/cold_authority.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/controller.py": [
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json",
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json",
+      "docs/evidence/serve-pid-pressure-20261214/change-validation.json",
+      "docs/evidence/serve-promotion-handoff-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/device_domain.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/host_entry.py": [
+      "docs/evidence/serve-host-policy-probe-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/outer_runtime.py": [
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/profile_controller.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/profile_memory.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/profile_migration.py": [
+      "docs/evidence/serve-matroska-input-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/resource_client.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json",
+      "docs/evidence/serve-pid-pressure-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/resource_compat.py": [
+      "docs/evidence/serve-pending-promotion-20261214/change-validation.json"
+    ],
+    "tools/serve_recovery/service.py": [
+      "docs/evidence/serve-cold-lease-checks-20261214/change-validation.json",
+      "docs/evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+    ]
+  }
+}

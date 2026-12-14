@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+已冻结 rev782 后 11 组预构建需求的比对基准。两包各有 19 个分发位置、2 份声明和 13 项原生输入会改变。已核验原始回执与对应源码，实包组合仍待下次综合发行。R07 冷启动按用户要求继续暂缓。[输入与复用边界](evidence/serve-recovery-distribution-20261214/README.md)
+
 Assistants 的源码客户端已核对流中的执行步骤与待调用函数。回填时可传入原请求 ID 及输出逐项核对。六版 SDK 共 370 次本机回放通过。rev782 两包需配合源码读取器使用这些校验。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
 
 已修复有升档意图时只等主档的停服路径。Thor 在只够轻量档的实际内存窗口内先后启动两代模型，三条 Chat 均正确，重启后原意图和切换历史未变。源码已通过，rev782 两包仍需等主档余量。[升档中断实机记录](evidence/serve-pending-promotion-20261214/README.md)

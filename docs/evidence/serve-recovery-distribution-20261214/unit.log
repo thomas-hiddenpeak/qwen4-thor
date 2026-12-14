@@ -1,0 +1,13 @@
+test_missing_inputs_revived_paths_and_replaced_results_are_reported (tools.ci.test_release_evidence.EvidenceTests.test_missing_inputs_revived_paths_and_replaced_results_are_reported) ... ok
+test_nested_duplicates_and_working_copy_are_independent (tools.ci.test_release_evidence.EvidenceTests.test_nested_duplicates_and_working_copy_are_independent) ... ok
+test_nonregular_inputs_and_mutable_references_are_refused (tools.ci.test_release_evidence.EvidenceTests.test_nonregular_inputs_and_mutable_references_are_refused) ... ok
+test_original_digest_mismatch_fails_even_if_current_bytes_agree (tools.ci.test_release_evidence.EvidenceTests.test_original_digest_mismatch_fails_even_if_current_bytes_agree) ... ok
+test_shallow_clone_with_matching_bytes_cannot_attribute_issuance (tools.ci.test_release_evidence.EvidenceTests.test_shallow_clone_with_matching_bytes_cannot_attribute_issuance) ... ok
+test_supplement_does_not_replace_the_original_qualification (tools.ci.test_release_evidence.EvidenceTests.test_supplement_does_not_replace_the_original_qualification) ... ok
+test_unsafe_path_and_unqualified_group_are_not_ignored (tools.ci.test_release_evidence.EvidenceTests.test_unsafe_path_and_unqualified_group_are_not_ignored) ... ok
+test_verifier_without_recorded_result_is_not_a_receipt (tools.ci.test_release_evidence.EvidenceTests.test_verifier_without_recorded_result_is_not_a_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.316s
+
+OK
