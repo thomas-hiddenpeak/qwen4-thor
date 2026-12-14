@@ -1,0 +1,39 @@
+{
+  "ingress": "426ec58eb5771ac07421a18b7b96d027e98593193d4d80f876c86a4f3805ebc9",
+  "backend": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "lane": "data",
+      "scoped": true,
+      "token_matches": true,
+      "authorization_removed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models",
+      "lane": "control",
+      "scoped": true,
+      "token_matches": true,
+      "authorization_removed": true
+    }
+  ],
+  "pid": 1072103,
+  "stream_status": 200,
+  "first_event": "data: {\"open\":true}",
+  "listener_yields": 11,
+  "stream_tail": "data: [DONE]",
+  "survived_zero": true,
+  "queued": [
+    200,
+    {
+      "object": "list",
+      "data": []
+    }
+  ],
+  "unauthorized": 401,
+  "same_process": true,
+  "alive_before_stop": true,
+  "exit": 0,
+  "port_released": true
+}

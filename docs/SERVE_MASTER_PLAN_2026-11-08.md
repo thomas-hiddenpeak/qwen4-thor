@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+N01、R08、Q02 的描述符压力验证已覆盖原生 TLS 入口，保留模型与网关组合的实包验证。[受限进程、鉴权与停止](evidence/serve-ingress-pressure-20261214/README.md)
+
 R08、A01、N01、Q01、Q02 已在独立资源域证明新连接线程被拒时已有运维连接可用，解除限制后同一模型经 TLS 返回 JSON 与 SSE。文件描述符耗尽和永久故障用独立进程对照。保留实包迁移、驱动与设备总量等待验项。[接入压力 L2](evidence/serve-http-pressure-20261214/README.md)
 
 A01、A12、Q01、Q02 已把请求凭据的校验延伸至 Chat 发送前和中断工具日志。客户端按 L1、显式旧任务迁移按 L2 验收，保留当前两包的差异。[验收与迁移](evidence/serve-chat-request-credentials-20261214/README.md)

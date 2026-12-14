@@ -3,6 +3,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -12,6 +13,7 @@
 #include <cerrno>
 #include <charconv>
 #include <cstdio>
+#include <iterator>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -987,15 +989,41 @@ int Run(const Config& config) {
     pollfd events[2] = {{listeners.Public(), POLLIN, 0},
                         {parent.Get(), POLLIN, 0}};
     const int ready = ::poll(events, 2, 100);
-    if (ready < 0 && errno == EINTR) continue;
-    if (ready < 0 || events[1].revents) break;
+    if (ready < 0) {
+      const int error = errno;
+      if (error == EINTR) continue;
+      // A lowered descriptor limit can temporarily make even the two
+      // existing poll entries invalid. Keep enforcing parent ownership when
+      // the pidfd is not pollable. PR_SET_PDEATHSIG remains armed as well.
+      rlimit limit{};
+      const bool limited = error == EINVAL &&
+                           !::getrlimit(RLIMIT_NOFILE, &limit) &&
+                           limit.rlim_cur < std::size(events);
+      if ((!limited && error != ENOMEM && error != EAGAIN) ||
+          ::getppid() != config.parent.pid)
+        break;
+      std::this_thread::sleep_for(25ms);
+      continue;
+    }
+    if (events[1].revents ||
+        (events[0].revents & (POLLERR | POLLHUP | POLLNVAL)))
+      break;
     if (!(events[0].revents & POLLIN)) continue;
     sockaddr_storage peer{};
     socklen_t peer_size = sizeof(peer);
     OwnedFd accepted(::accept4(listeners.Public(),
                                reinterpret_cast<sockaddr*>(&peer), &peer_size,
                                SOCK_NONBLOCK | SOCK_CLOEXEC));
-    if (accepted.Get() < 0) continue;
+    if (accepted.Get() < 0) {
+      const int error = errno;
+      if (error == EBADF || error == EINVAL || error == ENOTSOCK) break;
+      // A pending handshake keeps the listener readable during exhaustion.
+      // Allow admin work and stop checks between bounded retries.
+      if (error == EMFILE || error == ENFILE || error == ENOMEM ||
+          error == ENOBUFS)
+        std::this_thread::sleep_for(25ms);
+      continue;
+    }
     const auto source = Address::Peer(peer, peer_size);
     if (source.family == AF_UNSPEC) continue;
     auto slot = std::find_if(slots.begin(), slots.end(),

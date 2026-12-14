@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**原生 TLS 网关**　[描述符耗尽后恢复](evidence/serve-ingress-pressure-20261214/README.md)使用独立 CPU 后端通过 L2。和下项共用原资源组的发行条件。最新入口身份取自[网关记录](evidence/serve-ingress-pressure-20261214/ingress.json)。不改变已验模型程序、协议摘要和轻量分发清单。
+
 **连接资源不足**　[接入压力和原进程恢复](evidence/serve-http-pressure-20261214/README.md)通过源码 L2。要求任务数或文件描述符耗尽时保留模型的部署，需在既有资源组 L3 更新两包。沿用原有 12 组条件。[最新协议预演](evidence/serve-http-pressure-20261214/preview.json)保留 6 个双包迁移方向。此项不依赖维护窗口、外部模型资源或长稳运行。
 
 **Chat 凭据**　[请求和取消令牌的成对验证](evidence/serve-chat-request-credentials-20261214/README.md)已完成客户端 L1 与历史任务迁移 L2。需要随包客户端在提交前拦截错误凭据的部署，随原客户端组更新。源码任务升级独立执行，不依赖新设备包。
