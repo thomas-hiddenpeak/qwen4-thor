@@ -6,8 +6,10 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include <chrono>
+#include <atomic>
 #include <barrier>
+#include <chrono>
+#include <limits>
 #include <string>
 #include <thread>
 #include <tuple>
@@ -664,6 +666,64 @@ Q4T_TEST(http_preflight_body_uses_shared_chat_reservation) {
   close(fd[0]);
   close(fd[1]);
   Q4T_CHECK(!ok && status == 503 && budget.Used() == 8);
+  return true;
+}
+
+Q4T_TEST(http_body_dynamic_aggregate_growth_and_release) {
+  using namespace q4t::server;
+  static std::atomic<size_t> available;
+  available = 10;
+  HttpBodyBudget budget(12, [](size_t total) { return total <= available; });
+  HttpBodyBudget ordinary(12);
+  HttpBodyLease first(budget), independent(ordinary);
+  Q4T_CHECK(first.Acquire(4));
+  {
+    HttpBodyLease second(budget);
+    Q4T_CHECK(!second.Acquire(7) && budget.Used() == 4);
+    Q4T_CHECK(second.Acquire(6) && budget.Used() == 10);
+    available = 0;
+    Q4T_CHECK(first.GrowTo(4) && !first.GrowTo(5));
+    Q4T_CHECK(budget.Used() == 10 && independent.Acquire(12));
+  }
+  Q4T_CHECK(budget.Used() == 4 && !first.GrowTo(5));
+  available = std::numeric_limits<size_t>::max();
+  Q4T_CHECK(!first.GrowTo(13) && first.GrowTo(12));
+  Q4T_CHECK(!budget.Acquire(available) && budget.Used() == 12);
+  return true;
+}
+
+Q4T_TEST(http_body_concurrent_observation_rechecks_new_total) {
+  using namespace q4t::server;
+  // Both contenders first sample the same empty budget. Keep the winner
+  // alive until the losing compare-exchange has checked the new total.
+  static std::barrier observed(2);
+  static std::atomic<bool> retried;
+  retried = false;
+  HttpBodyBudget budget(16, [](size_t total) {
+    thread_local bool first = true;
+    if (first) {
+      first = false;
+      observed.arrive_and_wait();
+    }
+    if (total == 12) retried = true;
+    return total <= 8;
+  });
+  std::barrier held(3), release(3);
+  std::atomic<int> admitted{0};
+  const auto connect = [&] {
+    HttpBodyLease lease(budget);
+    if (lease.Acquire(6)) ++admitted;
+    held.arrive_and_wait();
+    release.arrive_and_wait();
+  };
+  std::thread a(connect), b(connect);
+  held.arrive_and_wait();
+  const auto in_use = budget.Used();
+  release.arrive_and_wait();
+  a.join();
+  b.join();
+  Q4T_CHECK(retried && admitted == 1 && in_use == 6);
+  Q4T_CHECK(budget.Used() == 0);
   return true;
 }
 

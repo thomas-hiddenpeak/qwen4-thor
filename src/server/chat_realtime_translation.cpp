@@ -2,7 +2,6 @@
 
 #include "object_protocol.h"
 #include "q4t/io/base64.h"
-#include "q4t/runtime/system_memory.h"
 #include "q4t/server/realtime_chat_plan.h"
 #include "q4t/server/realtime_conversation_session.h"
 #include "q4t/server/realtime_translation_session.h"
@@ -153,8 +152,7 @@ void ChatServer::HandleRealtimeTranslation(int fd, std::string_view path,
     return;
   const auto bytes = kRealtimeConversationHostBytes + kRealtimeSessionHostBytes;
   HttpBodyLease memory(realtime_host_budget_);
-  if (!memory.Acquire(bytes) ||
-      !runtime::CanAllocateOptionalMemory(bytes + (512ULL << 20))) {
+  if (!memory.Acquire(bytes)) {
     detail::SendError(fd, 503, "Translation session memory unavailable", {},
                       "memory_pressure");
     return;

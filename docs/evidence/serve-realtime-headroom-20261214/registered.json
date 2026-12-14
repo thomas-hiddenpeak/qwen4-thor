@@ -1,0 +1,32 @@
+{
+  "primary": {
+    "protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+    "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "inputs": {
+      "include/q4t/server/chat_server.h": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
+      "include/q4t/server/http_request.h": "6c346c83edcf5702e755898a78ef92358f6b19bfa635cf8f56a784bb8799c882",
+      "src/server/chat_live.cpp": "dadb8f04eac5f5b0df4ed3ed958ebbd2d93dea25cfe5887deff83725284c0ce8",
+      "src/server/chat_live_media.cpp": "af6cebfc82ae18158af3daeb213d335e32b76c904d806a54ae01be1b4138dc68",
+      "src/server/chat_live_sideband.cpp": "b017735a802cd8f03b135f5ef6f8cf4f1fd209c19efc93c47b997ef7ce3d5aed",
+      "src/server/chat_realtime.cpp": "e40aaf9d3b9dc2dffeda52f091241cac26462e283d6ef2ae25f7f5820110b2bc",
+      "src/server/chat_realtime_conversation.cpp": "07a49d207cc66261dc86aec237de6a326797e6346cc2108be679c1dd37f71dda",
+      "src/server/chat_realtime_translation.cpp": "67ba4ad8e2cefec05738b4b32c46513a92795cb0d0a797e3d8c0225fee3bf613",
+      "src/server/chat_responses_websocket.cpp": "0d1cbc980d451df06d68a05de9e0b50d5bb5d6292eb32fd5d0b99257a29181e0"
+    }
+  },
+  "fallback": {
+    "protocol": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+    "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "inputs": {
+      "include/q4t/server/chat_server.h": "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
+      "include/q4t/server/http_request.h": "6c346c83edcf5702e755898a78ef92358f6b19bfa635cf8f56a784bb8799c882",
+      "src/server/chat_live.cpp": "dadb8f04eac5f5b0df4ed3ed958ebbd2d93dea25cfe5887deff83725284c0ce8",
+      "src/server/chat_live_media.cpp": "af6cebfc82ae18158af3daeb213d335e32b76c904d806a54ae01be1b4138dc68",
+      "src/server/chat_live_sideband.cpp": "b017735a802cd8f03b135f5ef6f8cf4f1fd209c19efc93c47b997ef7ce3d5aed",
+      "src/server/chat_realtime.cpp": "e40aaf9d3b9dc2dffeda52f091241cac26462e283d6ef2ae25f7f5820110b2bc",
+      "src/server/chat_realtime_conversation.cpp": "07a49d207cc66261dc86aec237de6a326797e6346cc2108be679c1dd37f71dda",
+      "src/server/chat_realtime_translation.cpp": "67ba4ad8e2cefec05738b4b32c46513a92795cb0d0a797e3d8c0225fee3bf613",
+      "src/server/chat_responses_websocket.cpp": "0d1cbc980d451df06d68a05de9e0b50d5bb5d6292eb32fd5d0b99257a29181e0"
+    }
+  }
+}

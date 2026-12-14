@@ -1,0 +1,155 @@
+{
+  "observations": [
+    {
+      "label": "ready",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24954892288,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "below_one",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1465028608,
+      "headroom": 650137600,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "initial_uncharged",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1465028608,
+      "headroom": 649678848,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "one_only",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1706635264,
+      "headroom": 891293696,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "held",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1706635264,
+      "headroom": 891609088,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "retained",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1706635264,
+      "headroom": 890830848,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "first_released",
+      "pid": 946064,
+      "ready": 200,
+      "limit": 1706635264,
+      "headroom": 668778496,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "label": "initial_refusal",
+      "tenant": "alpha",
+      "status": 503,
+      "error": "memory_pressure"
+    },
+    {
+      "label": "first",
+      "tenant": "alpha",
+      "status": 101,
+      "upgrade_verified": true
+    },
+    {
+      "label": "second_refusal",
+      "tenant": "beta",
+      "status": 503,
+      "error": "memory_pressure"
+    }
+  ],
+  "pongs": [
+    "retained",
+    "after-chat"
+  ],
+  "charge": 235929600,
+  "chat": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "beta"
+  },
+  "restored": true,
+  "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

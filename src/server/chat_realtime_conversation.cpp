@@ -5,7 +5,6 @@
 
 #include "chat_model_step.h"
 #include "object_protocol.h"
-#include "q4t/runtime/system_memory.h"
 #include "q4t/server/media_admission.h"
 #include "q4t/server/realtime_chat_execution.h"
 #include "q4t/server/realtime_chat_plan.h"
@@ -220,8 +219,7 @@ void ChatServer::HandleRealtimeConversation(int fd, std::string_view path,
       kRealtimeConversationHostBytes +
       (native_input ? kRealtimeConversationInputHostBytes : 0);
   HttpBodyLease memory(realtime_host_budget_);
-  if (!memory.Acquire(host_bytes) ||
-      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
+  if (!memory.Acquire(host_bytes)) {
     detail::SendError(fd, 503, "Realtime host memory unavailable", {},
                       "memory_pressure");
     return;

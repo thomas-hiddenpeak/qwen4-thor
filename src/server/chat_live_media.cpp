@@ -14,7 +14,6 @@
 #include "translation_media_call.h"
 #include "realtime_webrtc_request.h"
 #include "q4t/server/realtime_chat_plan.h"
-#include "q4t/runtime/system_memory.h"
 #include "q4t/server/live_media_call.h"
 #include "q4t/server/native_crypto.h"
 #include "q4t/server/live_media_process.h"
@@ -415,8 +414,7 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
       (transcription ? kRealtimeSessionHostBytes :
        kRealtimeConversationHostBytes + kRealtimeConversationInputHostBytes) +
       (16ULL << 20) + (source.empty() ? 0 : 3 * kLiveForkStateBytes);
-  if (!owner->memory.Acquire(host_bytes) ||
-      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
+  if (!owner->memory.Acquire(host_bytes)) {
     detail::SendError(fd, 503, "Live host memory unavailable", {},
                       "memory_pressure");
     return;

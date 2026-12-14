@@ -16124,7 +16124,8 @@
         "evidence/serve-mps-import-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-pid-pressure-20261214/README.md",
-        "evidence/serve-pending-promotion-20261214/README.md"
+        "evidence/serve-pending-promotion-20261214/README.md",
+        "evidence/serve-realtime-headroom-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17408,7 +17409,8 @@
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-pending-promotion-20261214/README.md",
-        "evidence/serve-assistant-stream-binding-20261214/README.md"
+        "evidence/serve-assistant-stream-binding-20261214/README.md",
+        "evidence/serve-realtime-headroom-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19604,7 +19606,8 @@
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-pending-promotion-20261214/README.md",
         "evidence/serve-assistant-stream-binding-20261214/README.md",
-        "evidence/serve-recovery-distribution-20261214/README.md"
+        "evidence/serve-recovery-distribution-20261214/README.md",
+        "evidence/serve-realtime-headroom-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30895,6 +30898,19 @@
           "readback": "evidence/serve-pending-promotion-20261214/compare.json",
           "remaining": "Update cold profile selection with the controller in the same grouped release. Either registered package waits for primary memory while a promotion is pending, including host-only deployments."
         }
+      },
+      {
+        "condition": "Packaged realtime connections must account for all live reservations against host and visible cgroup headroom, including Responses WebSocket, Live observers and replay buffers.",
+        "source_qualified": "evidence/serve-realtime-headroom-20261214/change-validation.json",
+        "remaining": "Carry this post-freeze native delta into the next applicable integrated pair and recheck both roles and protocol transitions.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-realtime-headroom-20261214/registered.json",
+        "comparison": "Both original source manifests were read back. The real network exercise used the source candidate only."
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31128,7 +31144,7 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 782,
-      "gate": "Use the reviewed 11-condition baseline when packaged deployment requires it. Recheck any source delta, preserve role differences and qualify the actual pair together.",
+      "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md"
     },
     "program_file_citation_acceptance": {
@@ -31248,7 +31264,8 @@
           "source_qualified": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
           "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing.",
           "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json",
-          "single_import_continuity": "evidence/serve-mps-client-lifetime-20261214/change-validation.json"
+          "single_import_continuity": "evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+          "realtime_connections": "evidence/serve-realtime-headroom-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -31963,6 +31980,19 @@
           "unchanged_complete_input_sets": 1,
           "model_starts": 0,
           "qualification": "input comparison only"
+        },
+        "realtime_reservations": {
+          "level": 2,
+          "receipt": "evidence/serve-realtime-headroom-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "protocol": "8c17e1e5caec8cdd14f39f38d3e85fc0737606ead6bcf9388e88421409629275",
+          "cpu": 195,
+          "model_starts": 2,
+          "chat": 2,
+          "original_result": "evidence/serve-realtime-headroom-20261214/initial-business.json",
+          "result": "evidence/serve-realtime-headroom-20261214/business.json",
+          "aggregate_physical_bound": false
         }
       }
     },

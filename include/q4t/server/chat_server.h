@@ -726,7 +726,12 @@ class ChatServer {
   HttpBodyBudget body_budget_{kAggregateChatBodyBytes};
   HttpBodyBudget cancel_body_budget_{kCancelBodyBudgetBytes};
   HttpBodyBudget tunnel_body_budget_{17U << 20};
-  HttpBodyBudget realtime_host_budget_{4 * kRealtimeConversationHostBytes};
+  // Keep the safety margin once across the entire realtime partition.
+  // Count each live lease in full, even if it is already partially backed.
+  HttpBodyBudget realtime_host_budget_{
+      4 * kRealtimeConversationHostBytes, [](size_t reserved) {
+        return runtime::CanAllocateOptionalMemory(reserved + (512ULL << 20));
+      }};
   std::atomic<int> active_chats_{0};
   std::atomic<int> active_conns_{0};
   std::atomic<int> public_conns_{0};

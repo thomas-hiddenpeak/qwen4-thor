@@ -5,7 +5,6 @@
 
 #include "object_protocol.h"
 #include "q4t/server/object_diagnostics.h"
-#include "q4t/runtime/system_memory.h"
 #include "q4t/server/realtime_pcm.h"
 #include "q4t/server/realtime_asr_policy.h"
 #include "q4t/server/realtime_transcription_pump.h"
@@ -67,9 +66,7 @@ void ChatServer::HandleRealtime(int fd, std::string_view path,
       !CheckMemoryAdmission(fd, MemoryCheckpoint::kPrepare))
     return;
   HttpBodyLease memory(realtime_host_budget_);
-  if (!memory.Acquire(kRealtimeSessionHostBytes) ||
-      !runtime::CanAllocateOptionalMemory(kRealtimeSessionHostBytes +
-                                               (512ULL << 20))) {
+  if (!memory.Acquire(kRealtimeSessionHostBytes)) {
     detail::SendError(fd, 503, "Realtime host memory unavailable", {},
                       "memory_pressure");
     return;

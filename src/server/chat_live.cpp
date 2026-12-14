@@ -4,7 +4,6 @@
 #include <algorithm>
 
 #include "object_protocol.h"
-#include "q4t/runtime/system_memory.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/live_native_backend.h"
 #include "q4t/server/live_responses_settings.h"
@@ -317,9 +316,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
     if (configuration.GetBool("store")) {
       auto recording_memory =
           std::make_unique<HttpBodyLease>(realtime_host_budget_);
-      if (!recording_memory->Acquire(kLiveRecordingHostBytes) ||
-          !runtime::CanAllocateOptionalMemory(kLiveRecordingHostBytes +
-                                                   (512ULL << 20)))
+      if (!recording_memory->Acquire(kLiveRecordingHostBytes))
         return Error(503, "memory_pressure",
                      "Live recording memory unavailable");
       const auto scope = "client:" + std::string(identity.Id());
@@ -368,8 +365,7 @@ void ChatServer::HandleLive(int fd, std::string_view path,
                             kRealtimeConversationInputHostBytes +
                             (source.empty() ? 0 : 3 * kLiveForkStateBytes);
   HttpBodyLease memory(realtime_host_budget_);
-  if (!memory.Acquire(host_bytes) ||
-      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
+  if (!memory.Acquire(host_bytes)) {
     detail::SendError(fd, 503, "Live host memory unavailable", {},
                       "memory_pressure");
     return;
