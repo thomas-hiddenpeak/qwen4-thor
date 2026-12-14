@@ -30,7 +30,8 @@ Status InputFields(const io::Json& object,
                    std::string_view path = "body");
 Status ValidateToolDefinitions(const io::Json& request,
                                std::string* error_param = nullptr);
-Status ValidateRequestCredentials(const io::Json& request);
+Status ValidateRequestCredentials(const io::Json& request,
+                                  std::string* error_param = nullptr);
 Status ValidateCancelContract(const io::Json& request);
 
 }  // namespace q4t::server

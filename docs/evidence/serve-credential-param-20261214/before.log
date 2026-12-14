@@ -1,0 +1,4 @@
+  CHECK failed: matches(result, error.param) (line 62)
+  CHECK failed: check(id, "cancel_token") (line 82)
+[FAIL] responses_credentials_report_the_same_invalid_field_as_text_apis
+1 tests, 0 passed, 1 failed, 0 skipped

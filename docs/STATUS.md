@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Responses 现在能把取消令牌缺失或无效指向 `cancel_token`。与 Chat、Completions 共用字段判断，显式取消要求保持不变。旧版错误已复现，Thor 七项受影响合同通过。当前 rev782 未更换。[字段对照和业务边界](evidence/serve-credential-param-20261214/README.md)
+
 引擎的大请求体现在和可选模型、会话、工作进程共用内存准入。Thor 收紧临时组余量时，65,537 字节请求返回 503，另一客户的 65,536 字节请求仍答出 42。恢复后原请求答出 42，中断上传也归还了额度。保留 rev782，整服务物理内存硬上限仍待验证。[准入与回收](evidence/serve-body-headroom-20261214/README.md)
 
 Chat 源码客户端已按原生上限接受最长 3 小时的请求预算，默认等待时间不变。Python 和两版 Node 各通过 12 个合法与 20 个非法回放。五份非法工具日志不再暴露待执行调用，四种任务显式升级后状态保持不变。rev782 两包未改。[边界与验证](evidence/serve-chat-deadline-20261214/README.md)

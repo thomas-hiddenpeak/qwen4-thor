@@ -1,6 +1,9 @@
 #include "q4t/server/responses_plan.h"
+#include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_response_parser.h"
+#include "q4t/server/completion_plan.h"
+#include "q4t/server/input_contract.h"
 
 #include <cmath>
 #include <filesystem>
@@ -39,6 +42,59 @@ bool Envelope(const std::string& text, ResponsesEnvelope* result,
   return ParseResponsesEnvelope(Read(text), Config(), result, error).ok();
 }
 }  // namespace
+
+Q4T_TEST(responses_credentials_report_the_same_invalid_field_as_text_apis) {
+  const std::string token = R"("cancel_token":")" + std::string(64, 'a') + '"';
+  const std::string id = R"("request_id":"trace_1")";
+  const auto config = Config();
+  const auto check = [&](const std::string& fields, std::string_view field) {
+    const auto suffix = fields.empty() ? "}" : "," + fields + "}";
+    const auto matches = [&](const q4t::Status& status,
+                             const std::string& param) {
+      return status.ok() == field.empty() && param == field &&
+             status.message().find(std::string(64, 'a')) == std::string::npos;
+    };
+    ChatPlanError error;
+    ResponsesEnvelope response;
+    const auto result = ParseResponsesEnvelope(
+        Read(R"({"model":"base","input":"hi")" + suffix), config, &response,
+        &error);
+    Q4T_CHECK(matches(result, error.param));
+    if (!result) Q4T_CHECK(error.http_status == 400);
+    CompletionRequestPlan completion;
+    const auto text = PlanCompletionRequest(
+        Read(R"({"model":"base","prompt":"hi")" + suffix), config,
+        &completion, &error);
+    Q4T_CHECK(matches(text, error.param));
+    if (!text) Q4T_CHECK(error.http_status == 400);
+    std::string param;
+    const auto chat = ValidateChatContract(
+        Read(R"({"model":"base","messages":[{"role":"user","content":"hi"}])" +
+             suffix),
+        config.model, false, &param);
+    Q4T_CHECK(matches(chat, param));
+    // Explicit cancellation requires both fields even when generation can
+    // omit them. The public cancellation error does not expose the token.
+    Q4T_CHECK(ValidateCancelContract(Read("{" + fields + "}")).ok() ==
+              (field.empty() && !fields.empty()));
+    return true;
+  };
+  Q4T_CHECK(check(id, "cancel_token"));
+  for (const std::string value : {"null", "false", "0", "{}", "[]",
+                                  R"("short")"})
+    Q4T_CHECK(check(id + R"(,"cancel_token":)" + value, "cancel_token"));
+  for (const auto& invalid : {std::string(63, 'a'), std::string(65, 'a'),
+                              std::string(64, 'A'), std::string(64, 'g')})
+    Q4T_CHECK(check(id + R"(,"cancel_token":")" + invalid + '"',
+                    "cancel_token"));
+  Q4T_CHECK(check(token, "request_id"));
+  Q4T_CHECK(check(R"("request_id":null,"cancel_token":null)", "request_id"));
+  Q4T_CHECK(check(R"("request_id":"chatcmpl-auto-1",)" + token, "request_id"));
+  Q4T_CHECK(check(R"("request_id":"bad id",)" + token, "request_id"));
+  Q4T_CHECK(check("", ""));
+  Q4T_CHECK(check(id + "," + token, ""));
+  return true;
+}
 
 Q4T_TEST(responses_audio_explicit_selection_budget_and_errors) {
   auto config = Config();

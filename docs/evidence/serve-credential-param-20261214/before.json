@@ -1,0 +1,8 @@
+{
+  "sources": {
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_responses_plan_test.cpp": "8beaf321d38355885c44b5621a51f92a09f72c3ed771f624e09bdff36d3b553e"
+  },
+  "linked": "90708430e3a3eaa2db299e6285487793d353137fcf61c3e62c6fe2f5376a1ed9",
+  "binary": "c6fe2fdbe34933a41ebc9710766f3d511ef0f261103e95fbd3dd244b33e61b75"
+}

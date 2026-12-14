@@ -175,14 +175,16 @@ Status ValidateToolDefinitions(const io::Json& request,
   return Status();
 }
 
-Status ValidateRequestCredentials(const io::Json& request) {
+Status ValidateRequestCredentials(const io::Json& request,
+                                  std::string* error_param) {
   const auto* id = request.Find("request_id");
   const auto* token = request.Find("cancel_token");
-  if ((id && (!id->IsString() || !ValidRequestId(id->str) || !token ||
-              !token->IsString() || !ValidCancelToken(token->str))) ||
-      (!id && token))
-    return Status::Fail("request_id requires a fresh 64-hex cancel_token");
-  return Status();
+  if (!id && !token) return {};
+  const bool valid_id = id && id->IsString() && ValidRequestId(id->str);
+  if (valid_id && token && token->IsString() && ValidCancelToken(token->str))
+    return {};
+  if (error_param) *error_param = valid_id ? "cancel_token" : "request_id";
+  return Status::Fail("request_id requires a fresh 64-hex cancel_token");
 }
 
 Status ValidateCancelContract(const io::Json& request) {

@@ -575,11 +575,7 @@ Status ParseResponsesEnvelope(const io::Json& request,
         return Invalid(error, key, "expected options object");
       Set(&result.options, key, *value);
     }
-  status = ValidateRequestCredentials(request);
-  if (!status) {
-    error->param = "request_id";
-    return status;
-  }
+  status = ValidateRequestCredentials(request, &error->param);
   if (status)
     status = IntegerOption(request, "request_timeout_ms", 1, 10800000,
                            &result.options, error);

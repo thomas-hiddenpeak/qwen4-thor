@@ -170,14 +170,8 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
   if (cache.requested && !req.GetString("prefix_cache_scope").empty())
     return invalid("prefix_cache_scope",
                    "Choose standard cache controls or a native prefix scope");
-  status = ValidateRequestCredentials(req);
-  if (!status) {
-    const auto* id = req.Find("request_id");
-    *error_param = !id || !id->IsString() || !ValidRequestId(id->str)
-                       ? "request_id"
-                       : "cancel_token";
-    return status;
-  }
+  status = ValidateRequestCredentials(req, error_param);
+  if (!status) return status;
   if (const auto* value = req.Find("request_timeout_ms");
       value && (!IsInputInteger(*value) || value->number < 1 ||
                 value->number > 10800000))
