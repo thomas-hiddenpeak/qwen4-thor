@@ -63,6 +63,86 @@ test('interrupted generation can retain partial text', async () => {
   assert.equal(await readResponseTerminal(prefix, { request }), response);
 });
 
+function probabilityFixture() {
+  const fixture = messageFixture();
+  const { request, response, events } = fixture;
+  request.include = ['message.output_text.logprobs'];
+  const rows = [{ token: '�', logprob: -0.25, top_logprobs: [] },
+    { token: '�\n', logprob: -1, top_logprobs: [] }];
+  events[2].part.logprobs = [];
+  for (const i of [3, 4]) events[i].logprobs = structuredClone(rows);
+  const full = [{ ...rows[0], bytes: [240, 159] }, { ...rows[1], bytes: [140, 177] }];
+  events[5].part.logprobs = structuredClone(full);
+  response.output[1].content[0].logprobs = full;
+  events[10].item = structuredClone(response.output[1]);
+  return fixture;
+}
+
+test('a bad probability snapshot cannot advance the replay cursor', async () => {
+  const { request, response, events } = probabilityFixture();
+  for (const index of [3, 4, 5, 10, 11]) {
+    const broken = structuredClone(events);
+    const event = broken[index];
+    if (index < 5) event.logprobs[1].logprob = -2;
+    else if (index === 5) event.part.logprobs[1].bytes = [141, 177];
+    else (event.item ?? event.response.output[1]).content[0].logprobs.reverse();
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(broken, { cursor, request }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(await readResponseTerminal(events.slice(1), { cursor, request }), response);
+    assert.equal(cursor.sequence_number, 11);
+  }
+});
+
+test('probability projections preserve split UTF-8 and reject malformed rows', () => {
+  const { request, response } = probabilityFixture();
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const changes of [{ logprob: true }, { logprob: -Infinity }, { logprob: NaN }, { logprob: 0.5 },
+    { token: '\ud800' }, { bytes: [true] }, { bytes: [256] }, { bytes: null },
+    { top_logprobs: [{ token: 'x', logprob: -1, bytes: [120] }] }]) {
+    const broken = structuredClone(response);
+    Object.assign(broken.output[1].content[0].logprobs[0], changes);
+    assert.throws(() => readResponseResource(broken, { request }), ResponseStreamProtocolError);
+  }
+  const opts = { request, retrievalInclude: [] };
+  assert.throws(() => readResponseResource(response, opts), ResponseStreamProtocolError);
+  response.output[1].content[0].logprobs = [];
+  assert.equal(readResponseResource(response, opts), response);
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('async lookup uses the initial score options and original delta', async () => {
+  const { request, response, events } = probabilityFixture();
+  events[3].logprobs[0].logprob = -4;
+  async function* prefix() {
+    request.include.length = 0;
+    yield* events.slice(0, 4);
+    events[3].logprobs[0].logprob = -0.25;
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(prefix(), { cursor, request,
+    retrieveStored: async () => response }), /terminal logprobs/);
+  assert.equal(cursor.sequence_number, 0);
+});
+
+test('invalid score controls and non-text output do not impersonate probability data', async () => {
+  const { response, events } = messageFixture();
+  for (const top_logprobs of [true, -1, 21, 0.5, '2']) {
+    assert.throws(() => readResponseResource(response, { request: { top_logprobs } }), ResponseStreamProtocolError);
+  }
+  assert.throws(() => readResponseResource(response, { retrievalInclude: [] }), ResponseStreamProtocolError);
+  const request = { stream: true, top_logprobs: 2 };
+  events[0].response.top_logprobs = 1;
+  await assert.rejects(readResponseTerminal(events.slice(0, 1), {
+    request, retrieveStored: () => assert.fail('late rejection') }), ResponseStreamProtocolError);
+  const result = { ...response, top_logprobs: 2, output: [{ type: 'message', role: 'assistant',
+    content: [{ type: 'refusal', refusal: 'no' }] }] };
+  assert.equal(readResponseResource(result, { request }), result);
+  result.output[0].content[0].logprobs = [{}];
+  assert.throws(() => readResponseResource(result, { request }), ResponseStreamProtocolError);
+  readResponseResource({ ...response, status: 'incomplete' }, { request });
+});
+
 function actions() {
   const patch = { type: 'apply_patch_call', id: 'a', call_id: 'pa', status: 'completed',
     operation: { type: 'update_file', path: '说明', diff: '+x' } };

@@ -282,9 +282,145 @@ function verifyAudio(resource, id, speech, stored) {
 const textEvents = new Map(['output_text', 'refusal'].flatMap(family =>
   ['delta', 'done'].map(action => ['response.' + family + '.' + action, [action, family]])));
 
+// Full content carries token bytes. Delta and done events carry only the
+// ordered scores, including each sampled token's alternatives.
+class Probabilities {
+  static forRequest(request, retrievalInclude, id) {
+    if (request == null && retrievalInclude != null) {
+      throw new ResponseStreamProtocolError('GET projection requires the original request', id);
+    }
+    return request == null ? null : new Probabilities(request, retrievalInclude, id);
+  }
+
+  constructor(request, retrievalInclude, id) {
+    this.top = request.top_logprobs ?? 0;
+    if (!Number.isInteger(this.top) || this.top < 0 || this.top > 20) {
+      throw new ResponseStreamProtocolError('Invalid top_logprobs', id);
+    }
+    function selected(options) {
+      if (options == null) return false;
+      if (!Array.isArray(options) || options.some(k => typeof k !== 'string')) {
+        throw new ResponseStreamProtocolError('Invalid include selectors', id);
+      }
+      return options.includes('message.output_text.logprobs');
+    }
+    const scored = selected(request.include) || this.top > 0;
+    this.visible = retrievalInclude == null ? scored : selected(retrievalInclude) && scored;
+    this.rows = new Map();
+    this.remaining = 32 * 1024 * 1024;
+  }
+
+  snapshot(source, id, full) {
+    const values = source?.logprobs;
+    if (values == null && !this.visible) return ['', []];
+    if (!Array.isArray(values) || (values.length && !this.visible)) {
+      throw new ResponseStreamProtocolError('Missing or unexpected logprobs', id);
+    }
+    const pieces = [], octets = [];
+    const token = row => {
+      const text = row?.token, score = row?.logprob, raw = row?.bytes;
+      if (typeof text !== 'string' || text.length > this.remaining ||
+          /[\uD800-\uDFFF]/u.test(text) || !Number.isFinite(score) || score > 0) {
+        throw new ResponseStreamProtocolError('Invalid token or logprob', id);
+      }
+      if (full) {
+        if (!Array.isArray(raw) || raw.length > this.remaining ||
+            raw.some(v => !Number.isInteger(v) || v < 0 || v > 255)) {
+          throw new ResponseStreamProtocolError('Invalid probability token bytes', id);
+        }
+        octets.push(Buffer.from(raw));
+        this.remaining -= raw.length;
+      } else if (raw != null) {
+        throw new ResponseStreamProtocolError('Unexpected event token bytes', id);
+      }
+      return [text, score];
+    };
+    for (const row of values) {
+      const top = row?.top_logprobs;
+      if (!Array.isArray(top) || top.length > this.top) {
+        throw new ResponseStreamProtocolError('Invalid top_logprobs candidates', id);
+      }
+      // Escaping token-internal newlines keeps segment boundaries unambiguous.
+      const line = JSON.stringify([token(row), top.map(token)]) + '\n';
+      this.remaining -= 64 + Buffer.byteLength(line);
+      if (this.remaining < 0) throw new ResponseStreamProtocolError('Probability receipt capacity exceeded', id);
+      pieces.push(line);
+    }
+    return [pieces.join(''), octets];
+  }
+
+  accept(index, [action, n, family], source, id) {
+    if (action === 'open') return;
+    if (action === 'close') {
+      source.content.forEach((part, i) => this.accept(index, ['end', i, part.type], part, id));
+      return;
+    }
+    if (family !== 'output_text') {
+      if (source.logprobs != null && !isDeepStrictEqual(source.logprobs, [])) {
+        throw new ResponseStreamProtocolError('Unexpected refusal logprobs', id);
+      }
+      return;
+    }
+    const key = index + ':' + n;
+    if (!this.rows.has(key)) this.rows.set(key, {});
+    const state = this.rows.get(key);
+    const rows = this.snapshot(source, id, action === 'start' || action === 'end');
+    if (action === 'delta') {
+      (state.delta ??= []).push(rows[0]);
+    } else if (action === 'start') {
+      if (rows[0]) throw new ResponseStreamProtocolError('Nonempty initial logprobs', id);
+      state.start = true;
+    } else if (state[action] && !isDeepStrictEqual(state[action], rows)) {
+      throw new ResponseStreamProtocolError('Conflicting probability snapshots', id);
+    } else state[action] = rows;
+  }
+
+  checkTop(resource, id) {
+    if ((resource.top_logprobs != null || this.top) && resource.top_logprobs !== this.top) {
+      throw new ResponseStreamProtocolError('Response top_logprobs differs from request', id);
+    }
+  }
+
+  verify(resource, id) {
+    if (resource.status !== 'completed') return;
+    this.checkTop(resource, id);
+    if (!Array.isArray(resource.output)) {
+      if (this.visible) throw new ResponseStreamProtocolError('Missing probability output', id);
+      return;
+    }
+    for (const [index, item] of resource.output.entries()) {
+      if (item?.type !== 'message') continue;
+      if (!Array.isArray(item.content)) {
+        if (this.visible) throw new ResponseStreamProtocolError('Invalid probability message', id);
+        continue;
+      }
+      for (const [n, part] of item.content.entries()) {
+        if (part?.type !== 'output_text') {
+          if (part?.logprobs != null && !isDeepStrictEqual(part.logprobs, [])) {
+            throw new ResponseStreamProtocolError('Unexpected non-text logprobs', id);
+          }
+          continue;
+        }
+        const rows = this.snapshot(part, id, true);
+        if (this.visible && (typeof part.text !== 'string' || Boolean(part.text) !== Boolean(rows[0]))) {
+          throw new ResponseStreamProtocolError('Logprobs do not match visible content', id);
+        }
+        const state = this.rows.get(index + ':' + n);
+        if ((state?.end && !isDeepStrictEqual(state.end, rows)) ||
+            (state?.done && state.done[0] !== rows[0]) ||
+            (state?.delta && !matchesSegment('\n' + state.delta.join(''), '\n' + rows[0],
+                                             Boolean(state.start), Boolean(state.done)))) {
+          throw new ResponseStreamProtocolError('Stream differs from terminal logprobs', id);
+        }
+      }
+    }
+  }
+}
+
 // Compare each visible message's received interval with its terminal parts.
 class Messages {
-  constructor(suffix) {
+  constructor(suffix, probabilities) {
+    this.probabilities = probabilities;
     this.suffix = suffix;
     this.rows = new Map();
     this.size = 0;
@@ -315,14 +451,15 @@ class Messages {
 
   accept(kind, event, id) {
     const { item, part, output_index: index, content_index: position } = event;
-    let identifier, key, value;
+    let identifier, key, value, source;
     if (kind === 'response.output_item.added' || kind === 'response.output_item.done') {
       if (item?.type !== 'message') return false;
       identifier = item.id;
       key = [kind.endsWith('.added') ? 'open' : 'close'];
+      source = item;
       value = this.content(item, id).flat();
     } else {
-      let action, family, source;
+      let action, family;
       if (textEvents.has(kind)) {
         [action, family] = textEvents.get(kind);
         source = event;
@@ -345,6 +482,7 @@ class Messages {
     if (!this.rows.has(index)) this.rows.set(index, { identifier, events: [] });
     const row = this.rows.get(index);
     if (row.identifier !== identifier) throw new ResponseStreamProtocolError('Message ID changed in stream', id);
+    this.probabilities?.accept(index, key, source, id);
     if (key[0] === 'delta') {
       if (!row.events.length || !sameFields(row.events.at(-1)[0], key)) row.events.push([key, []]);
       row.events.at(-1)[1].push(value);
@@ -1284,7 +1422,7 @@ function verifyAnswer(resource, id, format, calls) {
   }
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context, format }) {
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context, format, probabilities }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
@@ -1304,13 +1442,15 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   review(resource, policy, id, sawOutput);
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
+  probabilities?.verify(resource, id);
   verifyAnswer(resource, id, format, calls);
   return verifyAudio(resource, id, speech, stored);
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
-export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
-  return verifyTerminal(resource, responseId, { policy: reviewPolicy(request, responseId),
+export function readResponseResource(resource, { request, responseId = resource?.id, retrievalInclude } = {}) {
+  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  return verifyTerminal(resource, responseId, { probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format: answerFormat(request, responseId),
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
 }
@@ -1374,7 +1514,7 @@ export class ResponseStreamCursor {
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
-export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request } = {}) {
+export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request, retrievalInclude } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
@@ -1382,7 +1522,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
-  const messages = request?.stream === true ? new Messages(suffix) : null;
+  const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  const messages = request?.stream === true ? new Messages(suffix, probabilities) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId);
   let sawOutput = cursor?.saw_output ?? false;
@@ -1418,7 +1559,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
       }
       responseId = resource.id;
-      if (snapshots.has(kind)) checkContext(resource, responseId, context, true);
+      if (snapshots.has(kind)) {
+        checkContext(resource, responseId, context, true);
+        if (Object.hasOwn(resource, 'top_logprobs')) probabilities?.checkTop(resource, responseId);
+      }
       if (terminals.has(kind)) {
         if (resource.status !== terminals.get(kind)) {
           throw new ResponseStreamProtocolError('Terminal event and resource status differ', responseId);
@@ -1431,7 +1575,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
   }
-  const checks = { policy, sawOutput, speech, calls, messages, context, format };
+  const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);

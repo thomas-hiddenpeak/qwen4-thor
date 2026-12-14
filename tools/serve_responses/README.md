@@ -56,6 +56,37 @@ position inside a message checks only the received interval. To verify all
 the fragments start at the beginning. Treat displayed deltas as provisional
 and use the verified terminal before acting on the answer.
 
+### Token probabilities
+
+Pass the original creation body to bind the requested top count and the
+`message.output_text.logprobs` selector. A positive `top_logprobs` also
+enables scores on creation. The server hides the scores on a stored GET
+unless its query selects them. Tell the reader which projection you
+retrieved. This Python example reads a stored result with scores.
+
+```python
+selectors = ["message.output_text.logprobs"]
+item = client.responses.retrieve(response_id, include=selectors)
+checked = read_response_resource(
+    item, response_id=response_id, request=body, retrieval_include=selectors
+)
+```
+
+Use `retrievalInclude: selectors` in Node options. Pass an empty list for
+a GET without the selector. Omitting the option expects the original
+creation projection. Use the same projection on a partial stream and its
+same-ID lookup. For a stored SSE replay set `stream` to true on a copy
+of the original body, even if the original creation returned JSON.
+
+The readers compare the ordered scores and alternatives for the visible
+portion of a message. Only full content snapshots carry original token
+bytes. Individual tokens can split UTF-8 characters or cross parser
+boundaries. The readers preserve those bytes and check them across
+snapshots. They do not re-tokenize displayed text or recompute model
+probabilities. The score comparison has its own 32 MiB working limit.
+If a receipt is rejected, request a fresh replay from the saved cursor
+with matching selectors.
+
 ## Function and custom tool results
 
 Pass the original create body, including `model`, `previous_response_id`

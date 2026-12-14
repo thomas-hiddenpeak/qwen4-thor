@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import re
+import sys
 import urllib.parse
 from collections.abc import Mapping
 
@@ -356,10 +357,149 @@ _TEXT_EVENTS = {'response.' + kind + '.' + action: (action, kind)
                 for kind in ('output_text', 'refusal') for action in ('delta', 'done')}
 
 
+_SCORE_INCLUDE = 'message.output_text.logprobs'
+
+
+class _Probabilities:
+    """Compare visible score rows without deriving token bytes from displayed text."""
+
+    @classmethod
+    def for_request(cls, request, retrieval_include, rid):
+        if request is None and retrieval_include is not None:
+            raise ResponseStreamProtocolError('GET projection requires the original request', rid)
+        body = _posted(request, rid)
+        return body, cls(body, retrieval_include, rid) if request is not None else None
+
+    def __init__(self, request, retrieval_include, rid):
+        top = request.get('top_logprobs')
+        if top is None:
+            top = 0
+        if type(top) not in (int, float) or not 0 <= top <= 20 or int(top) != top:
+            raise ResponseStreamProtocolError('Invalid top_logprobs', rid)
+
+        def selected(options):
+            if options is None:
+                return False
+            if not isinstance(options, (list, tuple)) or not all(isinstance(k, str) for k in options):
+                raise ResponseStreamProtocolError('Invalid include selectors', rid)
+            return _SCORE_INCLUDE in options
+
+        self.top = int(top)
+        scored = selected(request.get('include')) or self.top > 0
+        self.visible = scored if retrieval_include is None else selected(retrieval_include) and scored
+        self.rows = {}
+        self.remaining = 32 * 1024 * 1024
+
+    def _snapshot(self, source, rid, *, full):
+        values = _field(source, 'logprobs')
+        if values is None and not self.visible:
+            return '', ()
+        if not isinstance(values, list) or (values and not self.visible):
+            raise ResponseStreamProtocolError('Missing or unexpected logprobs', rid)
+        pieces, octets = [], []
+
+        def token(row):
+            text, score = _field(row, 'token'), _field(row, 'logprob')
+            if (not isinstance(text, str) or len(text) > self.remaining or type(score) not in (int, float)
+                    or not -sys.float_info.max <= score <= 0):
+                raise ResponseStreamProtocolError('Invalid token or logprob', rid)
+            raw = _field(row, 'bytes')
+            if full:
+                if (not isinstance(raw, list) or len(raw) > self.remaining
+                        or any(type(v) is not int or not 0 <= v <= 255 for v in raw)):
+                    raise ResponseStreamProtocolError('Invalid probability token bytes', rid)
+                octets.append(bytes(raw))
+                self.remaining -= len(raw)
+            elif raw is not None:
+                raise ResponseStreamProtocolError('Unexpected event token bytes', rid)
+            return text, float(score) if score else 0
+
+        for row in values:
+            top = _field(row, 'top_logprobs')
+            if not isinstance(top, list) or len(top) > self.top:
+                raise ResponseStreamProtocolError('Invalid top_logprobs candidates', rid)
+            # One canonical line per sampled token. Newlines inside tokens are
+            # escaped, so a suffix comparison never starts inside a candidate.
+            data = token(row), [token(t) for t in top]
+            line = json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n'
+            try:
+                self.remaining -= 64 + len(line.encode())
+            except UnicodeError:
+                raise ResponseStreamProtocolError('Invalid probability token encoding', rid) from None
+            if self.remaining < 0:
+                raise ResponseStreamProtocolError('Probability receipt capacity exceeded', rid)
+            pieces.append(line)
+        return ''.join(pieces), tuple(octets)
+
+    def accept(self, index, key, source, rid):
+        action = key[0]
+        if action == 'open':
+            return
+        if action == 'close':
+            for n, part in enumerate(_field(source, 'content')):
+                self.accept(index, ('end', n, _field(part, 'type')), part, rid)
+            return
+        if key[2] != 'output_text':
+            if _field(source, 'logprobs') not in (None, []):
+                raise ResponseStreamProtocolError('Unexpected refusal logprobs', rid)
+            return
+        state = self.rows.setdefault((index, key[1]), {})
+        rows = self._snapshot(source, rid, full=action in ('start', 'end'))
+        if action == 'delta':
+            state.setdefault('delta', []).append(rows[0])
+        elif action == 'start':
+            if rows[0]:
+                raise ResponseStreamProtocolError('Nonempty initial logprobs', rid)
+            state['start'] = True
+        elif state.setdefault(action, rows) != rows:
+            raise ResponseStreamProtocolError('Conflicting probability snapshots', rid)
+
+    def check_top(self, resource, rid):
+        top = _field(resource, 'top_logprobs')
+        if ((top is not None or self.top) and
+                (type(top) not in (int, float) or top != self.top)):
+            raise ResponseStreamProtocolError('Response top_logprobs differs from request', rid)
+
+    def verify(self, resource, rid):
+        if _field(resource, 'status') != 'completed':
+            return
+        self.check_top(resource, rid)
+        output = _field(resource, 'output')
+        if not isinstance(output, list):
+            if self.visible:
+                raise ResponseStreamProtocolError('Missing probability output', rid)
+            return
+        for index, item in enumerate(output):
+            if _field(item, 'type') != 'message':
+                continue
+            parts = _field(item, 'content')
+            if not isinstance(parts, list):
+                if self.visible:
+                    raise ResponseStreamProtocolError('Invalid probability message', rid)
+                continue
+            for n, part in enumerate(parts):
+                if _field(part, 'type') != 'output_text':
+                    if _field(part, 'logprobs') not in (None, []):
+                        raise ResponseStreamProtocolError('Unexpected non-text logprobs', rid)
+                    continue
+                rows = self._snapshot(part, rid, full=True)
+                text = _field(part, 'text')
+                if self.visible and (not isinstance(text, str) or bool(text) != bool(rows[0])):
+                    raise ResponseStreamProtocolError('Logprobs do not match visible content', rid)
+                state = self.rows.get((index, n), {})
+                if (('end' in state and state['end'] != rows)
+                        or ('done' in state and state['done'][0] != rows[0])
+                        or ('delta' in state and not _matches_segment(
+                            '\n' + ''.join(state['delta']), '\n' + rows[0],
+                            begins='start' in state, ends='done' in state))):
+                    raise ResponseStreamProtocolError('Stream differs from terminal logprobs', rid)
+
+
 class _Messages:
     """Compare each visible message's received interval with its terminal parts."""
 
-    def __init__(self, suffix):
+    def __init__(self, suffix, probabilities=None):
+        self.probabilities = probabilities
         self.suffix = suffix
         self.rows = {}
         self.size = 0
@@ -395,6 +535,7 @@ class _Messages:
                 return False
             identifier = _field(item, 'id')
             key = ('open' if kind.endswith('.added') else 'close',)
+            source = item
             value = self._content(item, rid)
         else:
             if kind in _TEXT_EVENTS:
@@ -420,6 +561,8 @@ class _Messages:
         owner, events = self.rows.setdefault(index, (identifier, []))
         if owner != identifier:
             raise ResponseStreamProtocolError('Message ID changed in stream', rid)
+        if self.probabilities is not None:
+            self.probabilities.accept(index, key, source, rid)
         if key[0] == 'delta':
             if not events or events[-1][0] != key:
                 events.append((key, []))
@@ -1443,7 +1586,7 @@ def _verify_answer(resource, rid, fmt, calls):
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored, context, answer_format):
+                     messages=None, *, stored, context, answer_format, probabilities):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context)
@@ -1466,19 +1609,21 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         messages.verify(resource, response_id, stored=stored)
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
+    if probabilities is not None:
+        probabilities.verify(resource, response_id)
     _verify_answer(resource, response_id, answer_format, calls)
     return _audio(resource, response_id, speech, stored=stored)
 
 
-def read_response_resource(resource, *, request=None, response_id=None):
-    """Check a terminal JSON or retrieved SDK resource and preserve its type."""
+def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None):
+    """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
     if response_id is None:
         response_id = _field(resource, 'id')
-    request = _posted(request, response_id)
+    request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=_request_context(request, response_id),
-                            answer_format=_answer_format(request, response_id),
+                            answer_format=_answer_format(request, response_id), probabilities=scores,
                             speech=speech, calls=_calls_for(request, response_id=response_id), stored=True)
 
 
@@ -1531,19 +1676,21 @@ class ResponseStreamCursor:
 
 
 class _Terminal:
-    def __init__(self, response_id, cursor, can_retrieve, request):
+    def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include):
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
             cursor._bind(response_id)
         self.response_id = cursor.response_id if cursor is not None else response_id
-        request = _posted(request, self.response_id)
+        request, self.probabilities = _Probabilities.for_request(
+            request, retrieval_include, self.response_id)
         self.context = _request_context(request, self.response_id)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
-        self.messages = _Messages(suffix) if request.get('stream') is True else None
+        self.messages = (_Messages(suffix, self.probabilities)
+                         if request.get('stream') is True else None)
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id)
         self.saw_output = cursor.saw_output if cursor is not None else False
@@ -1586,6 +1733,8 @@ class _Terminal:
             self.response_id = identifier
             if kind not in _TERMINALS:
                 _check_context(resource, identifier, self.context, snapshot=True)
+                if self.probabilities is not None and _progress_has(resource, 'top_logprobs'):
+                    self.probabilities.check_top(resource, identifier)
             if kind in _TERMINALS:
                 if _field(resource, 'status') != _TERMINALS[kind]:
                     raise ResponseStreamProtocolError(
@@ -1604,7 +1753,8 @@ class _Terminal:
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
-                                context=self.context, answer_format=self.answer_format)
+                                context=self.context, answer_format=self.answer_format,
+                                probabilities=self.probabilities)
 
     def finish(self):
         if self.response is None:
@@ -1623,9 +1773,10 @@ class _Terminal:
         return self.response
 
 
-def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None, request=None):
+def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None,
+                           request=None, retrieval_include=None):
     """Pass the original request with stream=True to also check visible message text."""
-    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request)
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include)
     for event in events:
         terminal.accept(event)
     resource = terminal.finish()
@@ -1634,9 +1785,10 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
     return resource
 
 
-async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None, request=None):
+async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None,
+                                       request=None, retrieval_include=None):
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
-    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request)
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include)
     async for event in events:
         terminal.accept(event)
     resource = terminal.finish()
