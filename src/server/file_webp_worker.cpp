@@ -209,8 +209,7 @@ Failure Convert(const Runtime& api, const Request& request,
 }
 int Run(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{30, 30};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 30)) return 2;
   Result result;
   std::string png;
   bool ready_sent = false;

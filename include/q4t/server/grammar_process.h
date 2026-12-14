@@ -153,6 +153,11 @@ class GrammarProcess {
   std::unique_ptr<WorkerIoBroker> io_broker_;
 };
 
+// Tighten both inherited limits independently. Never raise a deployment's
+// soft limit or attempt to override a smaller hard limit.
+bool TightenWorkerLimit(int resource, uint64_t ceiling,
+                        uint64_t* effective = nullptr);
+
 // Shared child entry validation: exact inherited UNIX socket, parent death,
 // fixed-or-tighter rlimits, no core dumps. False means exit without compiling.
 bool EnterGrammarWorker(int argc, char** argv);

@@ -467,8 +467,8 @@ int MaybeRunMcpWorker(int argc, char** argv) {
   struct sigaction ignored {};
   ignored.sa_handler = SIG_IGN;
   sigemptyset(&ignored.sa_mask);
-  const rlimit cpu{35, 35};
-  if (sigaction(SIGPIPE, &ignored, nullptr) || setrlimit(RLIMIT_CPU, &cpu))
+  if (sigaction(SIGPIPE, &ignored, nullptr) ||
+      !detail::TightenWorkerLimit(RLIMIT_CPU, 35))
     return 2;
   try {
     mcp_detail::Sessions sessions;

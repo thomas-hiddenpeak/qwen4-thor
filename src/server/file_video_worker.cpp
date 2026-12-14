@@ -1057,8 +1057,7 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
 #endif
 int Run(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{30, 30};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 30)) return 2;
   Request request;
   if (!detail::WorkerTransfer(&request, sizeof(request), false) ||
       request.magic != kMagic || !ValidFileVideoLimits(request.limits) ||

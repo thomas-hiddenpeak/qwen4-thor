@@ -1,0 +1,7 @@
+test_shared_slots_refuse_before_spawn_and_recover (test_isolated_worker_memory.IsolatedWorkerMemoryTest.test_shared_slots_refuse_before_spawn_and_recover) ... ok
+test_worker_limits_never_relax_stricter_inherited_settings (test_isolated_worker_memory.IsolatedWorkerMemoryTest.test_worker_limits_never_relax_stricter_inherited_settings) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.634s
+
+OK

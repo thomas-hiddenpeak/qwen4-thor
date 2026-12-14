@@ -57,8 +57,7 @@ bool Load(bool missing, Reply* reply, void** library) {
 
 int Worker(int argc, char** argv, bool missing) {
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{2, 2};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 2)) return 2;
   Reply reply;
   try {
     Request request;

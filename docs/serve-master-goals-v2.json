@@ -2625,7 +2625,8 @@
         "docs/evidence/serve-schema-v2-20261108/index.json",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-isolated-worker-memory-20261214/README.md"
+        "evidence/serve-isolated-worker-memory-20261214/README.md",
+        "evidence/serve-worker-inheritance-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "46d7bf70b59c811466d1e34e3d51acf5fa9eaee0d6dcae57e67f399afeba699e",
@@ -6971,7 +6972,8 @@
         "evidence/serve-sip-recovery-20261214/README.md",
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
-        "evidence/serve-isolated-worker-memory-20261214/README.md"
+        "evidence/serve-isolated-worker-memory-20261214/README.md",
+        "evidence/serve-worker-inheritance-20261214/README.md"
       ],
       "release": null,
       "findings": [
@@ -16143,7 +16145,8 @@
         "evidence/serve-sip-recovery-20261214/README.md",
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
-        "evidence/serve-isolated-worker-memory-20261214/README.md"
+        "evidence/serve-isolated-worker-memory-20261214/README.md",
+        "evidence/serve-worker-inheritance-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -19652,7 +19655,8 @@
         "evidence/serve-sip-recovery-20261214/README.md",
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
-        "evidence/serve-isolated-worker-memory-20261214/README.md"
+        "evidence/serve-isolated-worker-memory-20261214/README.md",
+        "evidence/serve-worker-inheritance-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30990,6 +30994,11 @@
           "condition": "Share admission across 12 isolated CPU worker domains, live processes and optional models.",
           "source_qualified": "evidence/serve-isolated-worker-memory-20261214/change-validation.json",
           "remaining": "Qualify prebuilt roles with the same shared accounting. The physical limit remains open."
+        },
+        "inherited_limits": {
+          "condition": "Retain stricter inherited worker limits and reject mappings exceeding the effective soft limit.",
+          "source_qualified": "evidence/serve-worker-inheritance-20261214/change-validation.json",
+          "remaining": "Verify inherited limits on both packaged roles at the integrated release."
         }
       }
     ],
@@ -31227,8 +31236,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-isolated-worker-memory-20261214/preview.json",
-        "reviewed_input_sha256": "5f7aad3db8f6cb53d28a89448346152d8e0b661a497f6c2b71e3323cd596db2f",
+        "report": "evidence/serve-worker-inheritance-20261214/preview.json",
+        "reviewed_input_sha256": "22c14f574eb7b2bb47a512bec893acb162355231881d2f80aa3b0a04c32fb0a5",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31370,7 +31379,8 @@
           "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json",
           "live_worker_limits": "evidence/serve-live-address-space-20261214/change-validation.json",
           "live_worker_memory": "evidence/serve-live-worker-memory-20261214/change-validation.json",
-          "isolated_worker_memory": "evidence/serve-isolated-worker-memory-20261214/change-validation.json"
+          "isolated_worker_memory": "evidence/serve-isolated-worker-memory-20261214/change-validation.json",
+          "worker_inheritance": "evidence/serve-worker-inheritance-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32273,6 +32283,15 @@
           "embeddings": 3,
           "first_lease": "COMMAND_FAILED",
           "recovery_lease": "COMPLETED",
+          "physical_limit": false
+        },
+        "worker_inheritance": {
+          "level": 2,
+          "receipt": "evidence/serve-worker-inheritance-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "worker_entries": 12,
+          "model_starts": 0,
           "physical_limit": false
         }
       }

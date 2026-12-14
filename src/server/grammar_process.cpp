@@ -178,11 +178,17 @@ bool Number(const char* text, uint64_t* number) {
   auto result = std::from_chars(text, end, *number);
   return result.ec == std::errc{} && result.ptr == end;
 }
-bool Limit(int resource, uint64_t bytes) {
-  const rlimit limit{bytes, bytes};
-  return setrlimit(resource, &limit) == 0;
-}
 }  // namespace
+
+bool TightenWorkerLimit(int resource, uint64_t ceiling, uint64_t* effective) {
+  rlimit limit{};
+  if (getrlimit(resource, &limit)) return false;
+  limit.rlim_cur = std::min<uint64_t>(limit.rlim_cur, ceiling);
+  limit.rlim_max = std::min<uint64_t>(limit.rlim_max, ceiling);
+  if (setrlimit(resource, &limit)) return false;
+  if (effective) *effective = limit.rlim_cur;
+  return true;
+}
 
 void PollGrammarWorkers() {
   PollIsolatedWorkers(IsolatedWorkerDomain::kGrammar);
@@ -598,8 +604,11 @@ bool EnterGrammarWorker(int argc, char** argv) {
       static_cast<uint64_t>(credentials.pid) != parent ||
       credentials.uid != getuid())
     return false;
-  if (!Limit(RLIMIT_CORE, 0) || !Limit(RLIMIT_AS, address_space) ||
-      !Limit(RLIMIT_STACK, 8 * 1024 * 1024) || !Limit(RLIMIT_NOFILE, 32))
+  uint64_t effective = 0;
+  if (!TightenWorkerLimit(RLIMIT_CORE, 0) ||
+      !TightenWorkerLimit(RLIMIT_AS, address_space, &effective) ||
+      !TightenWorkerLimit(RLIMIT_STACK, 8 * 1024 * 1024) ||
+      !TightenWorkerLimit(RLIMIT_NOFILE, 32))
     return false;
   // setrlimit alone does not shrink mappings inherited from the ELF loader.
   // Refuse an already-oversized baseline before any input/compiler allocation.
@@ -608,8 +617,8 @@ bool EnterGrammarWorker(int argc, char** argv) {
   const bool read = memory && std::fscanf(memory, "%lu", &pages) == 1;
   if (memory) std::fclose(memory);
   const auto page_size = sysconf(_SC_PAGESIZE);
-  return read && page_size > 0 &&
-         pages <= address_space / static_cast<uint64_t>(page_size);
+  return read && pages > 0 && page_size > 0 &&
+         pages <= effective / static_cast<uint64_t>(page_size);
 }
 
 bool WorkerTransfer(void* data, size_t bytes, bool write) {

@@ -141,8 +141,7 @@ ObjectReply ParseWebPage(const FileInputContent& input,
 int MaybeRunWebPageWorker(int argc, char** argv) {
   if (argc < 2 || std::strcmp(argv[1], "--web-page-worker")) return -1;
   if (!detail::EnterGrammarWorker(argc, argv)) return 2;
-  const rlimit cpu{35, 35};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 35)) return 2;
   try {
     Frame frame;
     if (!detail::WorkerTransfer(&frame, sizeof(frame), false) ||

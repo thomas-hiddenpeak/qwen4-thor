@@ -163,8 +163,7 @@ int MaybeRunFileFetchWorker(int argc, char** argv) {
   ignored.sa_handler = SIG_IGN;
   sigemptyset(&ignored.sa_mask);
   if (sigaction(SIGPIPE, &ignored, nullptr)) return 2;
-  const rlimit cpu{35, 35};
-  if (setrlimit(RLIMIT_CPU, &cpu)) return 2;
+  if (!detail::TightenWorkerLimit(RLIMIT_CPU, 35)) return 2;
   try {
     Frame frame;
     if (!detail::WorkerTransfer(&frame, sizeof(frame), false) ||
