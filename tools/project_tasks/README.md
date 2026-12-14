@@ -1,5 +1,7 @@
 # 持久项目查询任务
 
+每轮只授权一个现代工具调用。单次返回多个调用、收到旧式无 ID 调用或禁用工具后仍要求读取时，执行器在读取前记录 `response_or_business_contract`。迁移前已保存的超额计划不能继续读取。若其结果未知，保留 `TOOL_UNKNOWN`，只允许放弃，不能用 `repeat-read` 重试。既有任务按下文的源码升级流程显式迁移。[旧函数迁移和任务恢复](../../docs/evidence/serve-legacy-migration-20261214/README.md)
+
 这是受控本地应用入口，使用 TLS 网关和一个客户端的独立 API Key。
 工具仅查询本项目允许范围内的真实文档、发布和验收记录。
 [合同](../../docs/SERVE_PROJECT_TASKS_2026-11-04.md) ·

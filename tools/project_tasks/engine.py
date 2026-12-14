@@ -66,6 +66,18 @@ def request_contract(value, spec, history):
         "request contract/identity changed")
 
 
+def permits_tool_turn(state):
+    """Project tasks request exactly one modern call at a time."""
+    request = state["request"]
+    answer = state["response"]
+    calls = answer["message"].get("tool_calls")
+    return (request.get("tool_choice") in ("auto", "required") and
+            request.get("parallel_tool_calls") is False and
+            answer["finish_reason"] == "tool_calls" and
+            isinstance(calls, list) and len(calls) == 1 and
+            calls[0]["type"] == "function")
+
+
 def check_wire(ledger, number):
     store.require(type(number) is int and 1 <= number <= budget.MAX_CHECKS, "preflight identity")
     return ledger.path / f"check-{number:03d}.bin"
@@ -248,9 +260,10 @@ def public(ledger, state):
     actions = [] if phase in ("COMPLETED", "FAILED", "ABANDONED") else ["abandon"]
     if phase == "REQUEST_UNKNOWN" and state["requests"] < spec["max_requests"]:
         actions.append("discard-request")
-    elif phase == "TOOL_UNKNOWN" and (state["tool_attempts"] + len(state["planned"]) -
-                                      len(state["results"]) <= spec["max_tools"]):
-        actions.append("repeat-read")
+    elif phase == "TOOL_UNKNOWN":
+        remaining = len(state["planned"]) - len(state["results"])
+        if permits_tool_turn(state) and state["tool_attempts"] + remaining <= spec["max_tools"]:
+            actions.append("repeat-read")
     elif phase not in ("REQUEST_UNKNOWN", "TOOL_UNKNOWN", "COMPLETED", "FAILED", "ABANDONED"):
         actions.append("resume")
     value = dict(task_id=ledger.meta["task_id"], state=state["phase"],
@@ -322,6 +335,11 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
         checkpoint(kind, seq, ledger)
 
     state = replay(ledger)
+    # Old ledgers may already contain a batch that exceeded the request.
+    # Preserve its history, but never resume it or dispatch a remaining read.
+    if state["phase"] == "TOOLS_PENDING" and not permits_tool_turn(state):
+        commit("failed", dict(code="response_or_business_contract"))
+        return public(ledger, replay(ledger))
     if state["phase"] in ("PREFLIGHT_PENDING", "PREFLIGHT_APPROVED", "PREFLIGHT_REJECTED"):
         # A read-only preflight reserves nothing. A new explicit run must not
         # reuse an approval from a previous process or repeat a model attempt.
@@ -408,6 +426,8 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
                     chat.append_final(state["history"], answer)
                     kind, value = "final", final
                 else:
+                    store.require(permits_tool_turn(state),
+                                  "tool reply exceeds this request's controls")
                     planned = chat.prepare_tool_calls(answer, VALIDATORS)
                     store.require(state["requests"] < spec["max_requests"] and
                         state["tool_attempts"] + len(planned) <= spec["max_tools"] and

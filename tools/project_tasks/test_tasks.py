@@ -238,6 +238,34 @@ class Tasks(unittest.TestCase):
         self.assertEqual((result["state"], self.count()), ("FAILED", 0))
         self.assertEqual(result["outcome"], "response_or_business_contract")
 
+    def test_serial_request_rejects_two_valid_calls_before_a_read(self):
+        client = FakeClient(batch=True)
+        result = self.execute(client)
+        self.assertIs(client.calls[0]["parallel_tool_calls"], False)
+        self.assertEqual((result["state"], result["requests"], self.count()), ("FAILED", 1, 0))
+        self.assertEqual(result["outcome"], "response_or_business_contract")
+        self.assertEqual(self.execute(client), result)
+        self.assertEqual((len(client.calls), self.count()), (1, 0))
+
+    def test_serial_request_rejects_legacy_name_in_place_of_call_id(self):
+        class LegacyReply(FakeClient):
+            def complete(self, request, *, sink):
+                answer = super().complete(request, sink=lambda data: None)
+                fn = answer.message["tool_calls"][0]["function"]
+                message = dict(role="assistant", content=None, function_call=fn)
+                raw = json.dumps(whole(message, "function_call", request["request_id"])).encode()
+                sink(raw)
+                return e.chat.read_json(io.BytesIO(raw))
+        result = self.execute(LegacyReply())
+        self.assertEqual((result["state"], result["tool_attempts"], self.count()), ("FAILED", 0, 0))
+
+    def test_task_read_authority_depends_on_this_turn(self):
+        call = dict(type="function", id="read", function=dict(name="read_project_record"))
+        state = dict(response=dict(finish_reason="tool_calls", message=dict(tool_calls=[call])))
+        for mode in ("auto", "required", "none", None):
+            state["request"] = dict(parallel_tool_calls=False, tool_choice=mode)
+            self.assertEqual(e.permits_tool_turn(state), mode in ("auto", "required"))
+
     def test_length_and_bad_citation_never_succeed(self):
         result = self.execute(FakeClient(finish="length"))
         self.assertEqual((result["state"], self.count()), ("FAILED", 0))

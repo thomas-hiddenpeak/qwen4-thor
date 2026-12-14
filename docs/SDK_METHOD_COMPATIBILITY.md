@@ -2,6 +2,8 @@
 
 ## 旧式严格声明和并行回填
 
+需要改用现代回包时，Python 使用 `migrate_legacy_functions`，Node 使用 `migrateLegacyFunctions`。缺省保持串行。两者均保留旧消息与精确数字，新的工具结果按 ID 回填。旧式声明直接要求并行仍被拒绝。[旧函数迁移和任务恢复](evidence/serve-legacy-migration-20261214/README.md)
+
 源码可在 `functions[i]` 传入 `strict`。旧版仍返回单个 `function_call`，按原名称传回 `role=function`。rev782 使用 `tools[].function.strict`。需要并行时保留已有历史，下一轮显式改用 `tools` 和 `tool_choice`，按调用 ID 分别回填。旧声明配合显式并行仍有差异。Python 和两版 Node SDK 已复核 Thor 的五份成功回包。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
 
 ## Chat 工具计划的响应核对
