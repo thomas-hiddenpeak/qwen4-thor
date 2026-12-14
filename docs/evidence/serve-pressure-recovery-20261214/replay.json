@@ -1,0 +1,37 @@
+[
+  {
+    "role": "primary",
+    "readers": {
+      "tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2"
+    },
+    "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "first_proposal": 31,
+    "monotonic_ns": 5419066663809287,
+    "clear": true
+  },
+  {
+    "role": "fallback",
+    "readers": {
+      "tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2"
+    },
+    "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "first_proposal": 31,
+    "monotonic_ns": 5419066663809287,
+    "clear": true
+  },
+  {
+    "role": "candidate",
+    "readers": {
+      "tools/serve_recovery/profile_controller.py": "24a39a75cec4042636155031adb54b1a61e676330656496a57e3392bc27e01be",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/resource_client.py": "700131299bb4956195a3dfdf7aaef6ad37a3b07e91e00c380ccac8ffb5c4af66"
+    },
+    "first_proposal": 63,
+    "monotonic_ns": 5419098101928606,
+    "clear": true
+  }
+]

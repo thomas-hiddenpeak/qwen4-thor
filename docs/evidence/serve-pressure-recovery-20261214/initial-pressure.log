@@ -1,0 +1,36 @@
+test_actual_pressure_requires_fresh_continuous_samples_not_event_history (tools.serve_recovery.test_resource_memory.PressureTests.test_actual_pressure_requires_fresh_continuous_samples_not_event_history) ... ok
+test_memcg_high_proposes_qualified_light_even_with_abundant_host_ram (tools.serve_recovery.test_resource_memory.PressureTests.test_memcg_high_proposes_qualified_light_even_with_abundant_host_ram) ... ok
+test_missing_corrupt_or_future_observation_cannot_trigger_or_promote (tools.serve_recovery.test_resource_memory.PressureTests.test_missing_corrupt_or_future_observation_cannot_trigger_or_promote) ... ok
+test_promotion_requires_both_domains_and_resets_after_missing_sample (tools.serve_recovery.test_resource_memory.PressureTests.test_promotion_requires_both_domains_and_resets_after_missing_sample) ... ok
+test_reclaim_between_samples_degrades_and_blocks_promotion (tools.serve_recovery.test_resource_memory.PressureTests.test_reclaim_between_samples_degrades_and_blocks_promotion) ... ok
+test_reclaim_streak_needs_distinct_fresh_samples_from_one_counter (tools.serve_recovery.test_resource_memory.PressureTests.test_reclaim_streak_needs_distinct_fresh_samples_from_one_counter) ... ok
+test_unknown_memcg_does_not_disable_confirmed_global_pressure (tools.serve_recovery.test_resource_memory.PressureTests.test_unknown_memcg_does_not_disable_confirmed_global_pressure) ... ok
+test_cached_unknown_and_stale_observations_never_accumulate_pressure (tools.serve_recovery.test_profile_memory.MemoryTests.test_cached_unknown_and_stale_observations_never_accumulate_pressure) ... ok
+test_cold_selection_requires_actual_qualified_capacity (tools.serve_recovery.test_profile_memory.MemoryTests.test_cold_selection_requires_actual_qualified_capacity) ... ok
+test_invalid_future_and_interrupted_samples_reset_evidence (tools.serve_recovery.test_profile_memory.MemoryTests.test_invalid_future_and_interrupted_samples_reset_evidence) ... ok
+test_promotion_requires_extra_allocation_headroom_and_continuous_high_water (tools.serve_recovery.test_profile_memory.MemoryTests.test_promotion_requires_extra_allocation_headroom_and_continuous_high_water) ... ok
+test_changed_hook_cannot_silently_receive_partial_backport (tools.serve_recovery.test_resource_compat.AdapterTests.test_changed_hook_cannot_silently_receive_partial_backport) ... ERROR
+test_exact_backport_preserves_unrelated_methods_original_and_inventory (tools.serve_recovery.test_resource_compat.AdapterTests.test_exact_backport_preserves_unrelated_methods_original_and_inventory) ... ok
+test_mixed_reclaim_hooks_and_original_client_cannot_be_selected (tools.serve_recovery.test_resource_compat.AdapterTests.test_mixed_reclaim_hooks_and_original_client_cannot_be_selected) ... ok
+test_public_cli_selects_resource_adapter_without_runtime_or_model_action (tools.serve_recovery.test_resource_compat.AdapterTests.test_public_cli_selects_resource_adapter_without_runtime_or_model_action) ... ok
+test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply (tools.serve_recovery.test_resource_compat.AdapterTests.test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply) ... ok
+test_actual_worker_executes_verified_bytes_in_fresh_interpreter (tools.serve_recovery.test_resource_compat.WorkerTests.test_actual_worker_executes_verified_bytes_in_fresh_interpreter) ... ok
+test_hash_writeability_and_symlink_fail_before_collector_exec (tools.serve_recovery.test_resource_compat.WorkerTests.test_hash_writeability_and_symlink_fail_before_collector_exec) ... ok
+
+======================================================================
+ERROR: test_changed_hook_cannot_silently_receive_partial_backport (tools.serve_recovery.test_resource_compat.AdapterTests.test_changed_hook_cannot_silently_receive_partial_backport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 95, in test_changed_hook_cannot_silently_receive_partial_backport
+    raw=origin_sources()['controller.py'];raw=cold_compat.adapted(raw)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/cold_compat.py", line 35, in adapted
+    ledger.require(len(uses) == 3 and sum(isinstance(n.ctx, ast.Load) for n in uses) == 1 and
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/ledger.py", line 40, in require
+    raise LedgerError(message)
+tools.serve_recovery.ledger.LedgerError: retained controller requires a reviewed cold adapter
+
+----------------------------------------------------------------------
+Ran 18 tests in 2.108s
+
+FAILED (errors=1)

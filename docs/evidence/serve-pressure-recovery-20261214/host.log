@@ -1,0 +1,10 @@
+test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook) ... ok
+test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector) ... ok
+test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation) ... ok
+test_real_reclaim_pulses_survive_sampling_below_threshold (tools.serve_recovery.test_resource_memory.KernelTests.test_real_reclaim_pulses_survive_sampling_below_threshold) ... ok
+test_live_cpu_collector_is_reaped_before_slot_is_reused (tools.serve_recovery.test_resource_memory.KernelTests.test_live_cpu_collector_is_reaped_before_slot_is_reused) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 8.979s
+
+OK

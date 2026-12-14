@@ -128,6 +128,9 @@ class Profiles:
                 ready=controller.phase == 'READY' and (self.launch != 'light' or recover))
             if self.launch == 'primary' and pressure:
                 result = dict(target='light', reason='sustained_memory_pressure')
+            if (result is not None and self.launch == 'light' and resources is not None
+                    and not self.resource_pressure.recovered(state['configuration']['recovery_seconds'])):
+                result = None
             if result is not None:
                 runtime.prepare(result['target'], result['reason'], controller.grant['generation'])
             if controller.phase == 'READY' and self.launch == 'light':
