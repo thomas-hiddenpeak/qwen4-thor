@@ -13,7 +13,6 @@ namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 }  // namespace
 
 std::string ChatServer::NativeVoiceHealthJson() const {
@@ -64,11 +63,11 @@ ObjectReply ChatServer::EnsureNativeVoice(const BinaryAccess& access,
     return Error(503, TtsFailureCode(kind), message);
   };
   try {
-    const uint64_t estimate = kHostMargin + kNativeTtsBaseFileBytes +
+    const uint64_t estimate = kNativeTtsBaseFileBytes +
                               kNativeTtsCodecFileBytes +
-                              kNativeTtsVoiceWeightBytes +
-                              (6ULL << 20);
-    if (!runtime::CanAllocateOptionalMemory(estimate))
+                              kNativeTtsVoiceWeightBytes + (6ULL << 20);
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.Acquire(estimate))
       return fail(AsrFailure::kResource,
                   "Voice host memory admission unavailable");
     TtsHostAssets assets;
@@ -102,8 +101,7 @@ ObjectReply ChatServer::EnsureNativeVoice(const BinaryAccess& access,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::CanAllocateOptionalMemory(
-              kNativeTtsVoiceWeightBytes + kHostMargin))
+      if (!loading_memory.CheckRemaining(kNativeTtsVoiceWeightBytes))
         return fail(AsrFailure::kResource,
                     "Voice device memory admission unavailable");
       RequestDiagnostics::ExecutionScope execution(diagnostic,

@@ -1,0 +1,315 @@
+[PASS] aligner_resources_include_class_logits_and_unified_load_peak
+[PASS] aligner_resources_reject_untrained_duration_and_invalid_limits
+[PASS] aligner_health_failure_and_retry_leave_transcription_ready
+[PASS] aligner_health_cancellation_and_shared_device_protection
+[PASS] aligner_prompt_preserves_literal_words_and_actual_slot_positions
+[PASS] aligner_prompt_budget_marker_and_cancel_fail_atomically
+[PASS] aligner_classes_choose_first_bf16_maximum_with_true_row_stride
+[PASS] aligner_classes_nonfinite_shape_and_cancel_preserve_prior_owner
+[PASS] aligner_options_bind_optional_assets_and_preserve_atomic_limits
+[PASS] aligner_capability_separates_configuration_and_unfinished_segments
+[PASS] asr_capability_binds_fixed_backend_when_configured_or_disabled
+[PASS] asr_health_configured_metadata_and_device_publication
+[PASS] asr_health_failed_assets_cooldown_and_retry_have_exact_boundaries
+[PASS] asr_health_cancellation_preserves_metadata_without_failure_charge
+[PASS] asr_health_compute_fault_recovers_with_valid_weights_after_cooldown
+[PASS] asr_health_device_failure_is_sticky_across_success_and_retry
+[PASS] asr_health_auxiliary_reasons_do_not_claim_core_dependency
+[PASS] asr_health_release_clears_device_residency_without_erasing_history
+[PASS] asr_resources_account_unified_peak_and_reject_small_workspace
+[PASS] asr_resources_reject_invalid_capacity_without_trimming_audio
+[PASS] asr_options_bind_distinct_model_and_validate_atomic_updates
+[PASS] embeddings_native_selection_preserves_chat_and_primary_contract
+[PASS] embeddings_native_dimensions_vocab_and_limits_use_selected_model
+[PASS] embeddings_native_preparation_keeps_eos_and_bypasses_primary_kv
+[PASS] embeddings_native_discovery_distinguishes_configuration_and_health
+[PASS] embeddings_input_families_defaults_and_served_alias
+[PASS] embeddings_reject_invalid_ids_types_and_unserved_models
+[PASS] embeddings_tokenization_is_raw_ordered_and_atomic
+[PASS] embeddings_input_capacity_300000_ids_and_batch_identity
+[PASS] embeddings_actual_bf16_normalization_and_finite_failures
+[PASS] embeddings_fp32_wire_roundtrip_and_base64_byte_order
+[PASS] embeddings_max_vectors_metadata_and_finite_capture
+[PASS] embeddings_projection_checks_discarded_syntax_and_wrapper_usage
+[PASS] embeddings_execution_one_rpm_actual_usage_and_batch_precharge
+[PASS] embeddings_execution_cancel_failure_and_exception_count_committed_only
+[PASS] embeddings_quota_and_preexecution_cancel_do_not_run_model
+[PASS] embeddings_batch_usage_rejects_missing_or_inconsistent_tokens
+[PASS] application_metadata_query_matches_the_full_utf8_filter_contract
+[PASS] http_metadata_query_budget_is_specific_to_collection_reads
+[PASS] http_transcription_large_fixed_and_chunked_binary_bodies
+[PASS] http_responses_presentation_matches_published_sdk_ranges
+[PASS] http_javascript_responses_version_selects_declared_wire_types
+[PASS] http_beta_header_matches_complete_case_sensitive_selection
+[PASS] http_transcription_limits_reject_before_body_read
+[PASS] http_conversation_routes_are_scoped_business_operations
+[PASS] agent_registration_metadata_and_writes_use_separate_lanes
+[PASS] http_conversation_body_uses_shared_budget_before_reading
+[PASS] http_stored_chat_routes_and_body_budget
+[PASS] http_connection_classification_exact_route_and_method
+[PASS] http_connection_atomic_limit_and_reuse
+[PASS] http_valid_length_and_header_names
+[PASS] http_rejects_duplicate_or_empty_authorization
+[PASS] http_rejects_ambiguous_framing
+[PASS] http_request_line_and_header_budget
+[PASS] http_body_capacity_and_trailing_bytes
+[PASS] http_application_inline_50m_preserves_original_decoded_bytes
+[PASS] http_application_ceiling_and_aggregate_keep_control_independent
+[PASS] http_preflight_body_uses_shared_chat_reservation
+[PASS] http_body_dynamic_aggregate_growth_and_release
+[PASS] http_body_concurrent_observation_rechecks_new_total
+[PASS] http_realtime_and_loader_cannot_spend_the_same_headroom
+[PASS] http_optional_growth_rollback_and_upload_recheck
+[PASS] http_small_optional_claim_respects_existing_guard_only
+[PASS] http_optional_observer_failure_and_overflow_leave_control_available
+[PASS] http_absolute_deadline_and_body_budget
+[PASS] http_header_identity_and_pre_body_admission
+[PASS] http_moderations_uses_business_lane_and_normal_json_body_capacity
+[PASS] http_embeddings_uses_business_lane_and_normal_json_body_capacity
+[PASS] http_voice_uploads_preserve_binary_fixed_and_chunked_bodies
+[PASS] http_voice_body_limits_and_shared_admission_precede_upload
+[PASS] live_outbound_recording_persists_both_tracks_and_two_hour_wave_extent
+[PASS] live_recording_interleaves_overlaps_and_silence_on_the_sample_clock
+[PASS] live_recording_decodes_g711_exactly_and_allows_empty_or_silent_sessions
+[PASS] live_recording_streams_large_spans_and_reads_each_chunk_once
+[PASS] live_recording_rejects_partial_overlapping_or_unconfirmed_writes
+[PASS] live_recording_corrupt_chunk_map_or_stream_fails_before_false_completion
+[q4t][http] trace_id=req-fc6d2821a44e30d619a52592ca6badd1 status=404 error=object_not_found
+[q4t][http] trace_id=req-98039364280ef24e180e14fb869fe313 status=503 error=capacity_exhausted
+[q4t][http] trace_id=req-5614596b8291a54332c59f4cf2cec533 status=404 error=object_not_found
+[q4t][http] trace_id=req-33dd9c6eb5dc1890b112bd7540825ca4 status=503 error=binary_state_invalid
+[PASS] live_recording_store_publishes_atomically_and_scopes_download_after_restart
+[PASS] live_outbound_recording_stage_survives_ringing_and_finalization
+[q4t][http] trace_id=req-46535e827faa5f19a845bd7e3cf2cc81 status=503 error=object_controller_backoff
+[PASS] live_recording_download_hints_during_object_controller_backoff
+[PASS] live_fork_state_is_atomic_scoped_durable_and_independent_of_wav
+[PASS] live_fork_checkpoint_failure_preserves_downloadable_legacy_wave
+[PASS] live_fork_quota_refuses_only_history_and_retires_staging
+[q4t][http] trace_id=req-e5551e30bbaa2eb1b6970a006bbbc12d status=404 error=object_not_found
+[q4t][http] trace_id=req-713aad5439b8e3b552bec332eb70a129 status=404 error=object_not_found
+[q4t][http] trace_id=req-ee813e6bf5f3e0b230e1a244290f04b5 status=404 error=object_not_found
+[PASS] live_recording_abort_revocation_and_backpressure_preserve_privacy
+[PASS] live_recording_download_exact_route_and_opt_in_cli
+[PASS] live_session_start_order_and_stable_native_identity
+[PASS] live_session_failed_partial_start_cleans_before_known_retry
+[PASS] live_session_updates_publish_only_after_atomic_backend_acceptance
+[PASS] live_session_commands_reach_owner_and_bad_events_do_not
+[PASS] live_session_usage_is_monotonic_active_duration_not_sample_sum
+[PASS] live_session_close_waits_for_actual_drain_and_final_usage
+[PASS] live_session_disconnect_joins_without_inventing_closed
+[PASS] live_session_expiry_and_drain_timeout_keep_distinct_outcomes
+[PASS] live_session_backend_cannot_forge_lifecycle_or_ignore_bad_output
+[PASS] live_session_output_backpressure_is_bounded_and_no_backend_is_not_success
+[PASS] live_responses_validation_ack_error_and_corrected_same_session
+[PASS] live_responses_old_validation_cannot_authorize_new_configuration
+[PASS] live_responses_backpressure_before_commit_and_close_drains_checker
+[PASS] live_outbound_hangup_allows_backend_drain_after_carrier_ack
+[PASS] live_outbound_drains_late_carrier_packets_until_the_bye_receipt
+[PASS] live_outbound_sip_keeps_two_connected_hours_after_ringing
+[PASS] live_outbound_sip_uses_the_create_session_configuration
+[PASS] live_sip_accept_uses_dedicated_startup_contract_before_owner_creation
+[PASS] live_media_http_start_returns_errors_and_one_owned_backend
+[PASS] live_media_frontend_authority_and_bidirectional_audio_after_close
+[PASS] live_sideband_three_second_replay_and_independent_readers
+[PASS] outbound_sip_terminal_progress_remains_readable_by_a_late_attachment
+[PASS] live_sideband_pressure_never_publishes_an_incomplete_replay
+[PASS] live_sideband_commands_share_the_owner_and_reflect_raw_muted_input
+[PASS] live_sip_dtmf_waits_for_media_and_preserves_client_ids
+[PASS] live_sip_dtmf_timeout_and_queue_pressure_preserve_conversation
+[PASS] realtime_beta_audio_response_uses_selected_format_voice_and_limits
+Fixture received {"error":{"type":"invalid_request_error","code":"fixture_setting_rejected","message":"Rejected setting"},"type":"error","event_id":"event_061f60edbf43d926eb00fca6c5cfb4b8"}
+[PASS] realtime_beta_session_updates_sampling_after_validation_and_snapshots_each_response
+[PASS] realtime_session_item_order_retrieve_delete_and_sdk_events
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request","message":"Value is outside the item enum","param":"event.session.type"},"type":"error","event_id":"event_6e950b417b952e07fc67f398bc1a7007"}
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request","message":"Unknown item field","param":"event.session.object"},"type":"error","event_id":"event_0ecc8338bcfaa513e0471995265268c4"}
+[PASS] realtime_session_public_identity_is_stable_and_not_client_settings
+[PASS] realtime_wire_session_identity_rejects_malformed_or_duplicated_fields
+[PASS] realtime_session_function_result_returns_to_actual_history_snapshot
+Fixture received {"error":{"type":"invalid_request_error","code":"fixture_setting_rejected","message":"Rejected setting"},"type":"error","event_id":"event_dccb4eb31850ea809b517407261524bc"}
+[PASS] realtime_session_settings_atomic_merge_and_response_override_snapshot
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_response_capacity_exhausted","message":"Active response capacity exhausted"},"type":"error","event_id":"event_4eae9dfe590b8e6f51e1b6fb2c9be13a"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_response_capacity_exhausted","message":"Active response capacity exhausted"},"type":"error","event_id":"event_51ea47e51996e8e9018e0cdc19488794"}
+[PASS] realtime_session_default_single_writer_and_bounded_out_of_band
+[PASS] realtime_session_cancel_is_scoped_and_does_not_restart_other_work
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_item_not_found","message":"Realtime conversation: item not found","param":"item_id"},"type":"error","event_id":"event_a1117d41adb9f1d4184a3865546241a3"}
+[PASS] realtime_session_deleted_output_is_not_resurrected_by_late_deltas
+[PASS] realtime_session_worker_failure_and_mismatch_keep_honest_terminal
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_json","message":"Invalid Realtime JSON event"},"type":"error","event_id":"event_d4e115d370c3011b0da3fa403bc5b0ee"}
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request","message":"Value is outside the item enum","param":"event.response.max_output_tokens"},"type":"error","event_id":"event_1fc7e0500cd52a917ba73876b067b146"}
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request","message":"Unknown item field","param":"event.session.unknown"},"type":"error","event_id":"event_1264a1708b800e76fb82aef69dd90925"}
+[PASS] realtime_session_invalid_commands_do_not_mutate_or_start_model
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_metadata","message":"Invalid response metadata","event_id":"bad_metadata","param":"response.metadata"},"type":"error","event_id":"event_99c10d0b84c71652a7dbd3a472e0dd9c"}
+[PASS] realtime_session_bad_metadata_is_error_before_publication_or_owner
+[PASS] realtime_session_successful_context_cut_is_used_by_next_response
+[PASS] realtime_session_out_of_band_context_cut_does_not_change_default
+[PASS] realtime_session_cancel_wakes_a_backpressured_worker_and_releases_owner
+[PASS] realtime_session_snapshot_is_independent_of_subsequent_deletion
+Fixture received {"error":{"type":"server_error","code":"realtime_request_owner_invalid","message":"Response identity changed"},"type":"error","event_id":"event_1623dd6e81f003d494c747f3c020507a"}
+[PASS] realtime_session_wrong_owner_is_neither_cancelled_nor_released
+[PASS] realtime_conversation_atomic_growth_respects_actual_global_capacity
+[PASS] realtime_wire_documented_null_clears_preserve_exact_sdk_discrepancy
+[PASS] realtime_wire_null_projection_never_hides_duplicates_or_other_errors
+[PASS] realtime_session_prompt_pins_actual_registry_version_and_private_input
+[PASS] realtime_session_prompt_per_response_selection_and_null_do_not_leak
+Fixture received {"error":{"type":"invalid_request_error","code":"object_not_found","message":"Object not found","event_id":"event_prompt"},"type":"error","event_id":"event_ae64b3f2a55a8ee9c7bc5eead55b2191"}
+Fixture received {"error":{"type":"invalid_request_error","code":"client_authentication_failed","message":"Fixture identity revoked"},"type":"error","event_id":"event_4fa914978e9cc8535dc20600506c6150"}
+[PASS] realtime_session_prompt_tenant_failure_and_revocation_keep_old_state
+[PASS] realtime_session_prompt_inflight_snapshots_survive_update_and_delete
+[PASS] realtime_session_audio_events_retrieve_delete_and_text_followup
+[PASS] realtime_session_g711_retrieves_actual_bytes_and_playback_clock
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_audio_item_not_found","message":"No owned audio content at this position","param":"item_id"},"type":"error","event_id":"event_e466ca2160b72457e5129f7f15cb0c0d"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_audio_truncate_invalid","message":"Realtime audio history: played duration exceeds available audio","param":"audio_end_ms"},"type":"error","event_id":"event_417b253060f3192925e3aacb714cd7d0"}
+[PASS] realtime_session_active_audio_truncate_cancels_without_late_revival
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_item_not_found","message":"Realtime conversation: item not found","param":"item_id"},"type":"error","event_id":"event_50ff22159d2d7be5261c3594f763564f"}
+[PASS] realtime_session_audio_delete_cancels_owner_and_releases_waveform
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_speed_locked","message":"Speed changes require an idle turn","param":"audio.output.speed"},"type":"error","event_id":"event_0e03028ab73b53baf8a5cc4189678e7b"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_voice_locked","message":"Voice is locked after audio output","param":"audio.output.voice"},"type":"error","event_id":"event_40003ad1467d49d4f8434027201e4e48"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_voice_locked","message":"Voice is locked after audio output","param":"audio.output.voice"},"type":"error","event_id":"event_b039e6e4462316327d6a73a5d6ea50cb"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_voice_locked","message":"Voice is locked after audio output","param":"audio.output.voice"},"type":"error","event_id":"event_68b8226df50610266c0eb2f6c2f30300"}
+[PASS] realtime_session_audio_voice_and_speed_changes_respect_active_owner
+[PASS] realtime_session_audio_missing_or_invalid_eof_never_claims_success
+[PASS] realtime_session_audio_cancel_after_native_finish_keeps_public_owner
+[PASS] realtime_session_native_input_wait_freezes_manual_request
+[PASS] realtime_session_native_input_wait_cancel_does_not_execute
+[PASS] realtime_session_native_input_wait_uses_original_deadline
+[PASS] realtime_session_native_input_delete_retains_worker_borrow
+Fixture received {"type":"error","event_id":"event_33c975d1d1f1fb8f6a003cd4e6701531","error":{"type":"server_error","code":"fixture_asr_failed","message":"ASR failed","param":null}}
+[PASS] realtime_session_native_input_failure_never_uses_stale_turn
+[PASS] realtime_session_native_input_admission_handoff_precedes_next_asr
+[PASS] realtime_session_native_vad_auto_context_and_settings_are_frozen
+[PASS] realtime_session_native_vad_interrupt_preserves_out_of_band
+[PASS] realtime_session_native_vad_controls_do_not_invent_response
+Fixture received {"error":{"type":"invalid_request_error","code":"fixture_input_rejected","message":"Native input rejected"},"type":"error","event_id":"event_d355d13835b36ca3dc53b6fb5d5f1e43"}
+[PASS] realtime_session_native_input_settings_rejection_is_atomic
+Fixture received {"type":"error","event_id":"event_0cd91f2ad211fa5733201b1dc6143b36","error":{"type":"server_error","code":"realtime_input_failed","message":"Native audio input stopped; text remains usable"}}
+[PASS] realtime_session_native_input_fatal_vad_keeps_text_and_updates
+Fixture received {"type":"error","event_id":"event_45d08d8a7bc6315a38d0cb0e59022a35","error":{"type":"server_error","code":"realtime_input_failed","message":"Native audio input stopped; text remains usable"}}
+[PASS] realtime_session_native_input_fault_reaps_active_borrow_for_text
+Fixture received {"error":{"type":"server_error","code":"realtime_input_unavailable","message":"Native input is not connected"},"type":"error","event_id":"event_7ab0b1d2e3a46b409cc978d676dd49be"}
+[PASS] realtime_session_missing_input_backend_keeps_text_contract
+[PASS] realtime_session_native_input_resolved_unknown_prepare_never_executes
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_response_capacity_exhausted","message":"Active response capacity exhausted"},"type":"error","event_id":"event_34fd79342d93d9f6cd729e82ecd631ad"}
+[PASS] realtime_session_native_waiting_responses_remain_capacity_bounded
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_input_invalid","message":"Realtime conversation: item reference is not in this session","param":"response.input"},"type":"error","event_id":"event_b3e49b13d42c479afb684fc3ac209ea5"}
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request","message":"Value is outside the item enum","param":"event.item.type"},"type":"error","event_id":"event_0972310bf2c276968fcbfb416c3e8321"}
+[PASS] realtime_wire_response_references_use_exact_separate_sdk_shape
+[PASS] realtime_wire_reference_projection_preserves_full_strict_envelope
+[PASS] realtime_session_native_input_reaches_actual_chat_planner
+Fixture received {"type":"error","event_id":"event_bf7cc9eee032818fae4834e3d8535c6b","error":{"type":"server_error","code":"realtime_input_failed","message":"Native audio input stopped; text remains usable"}}
+[PASS] realtime_session_recovers_new_audio_after_borrowed_fault_without_replay
+[PASS] realtime_session_idle_empty_turn_reaches_actual_chat_planner
+[PASS] realtime_session_idle_uses_actual_output_playback_duration
+[PASS] realtime_session_idle_ignores_oob_failed_and_cancelled_output
+[PASS] realtime_direct_session_mixed_item_reaches_actual_chat_planner
+[PASS] realtime_direct_session_empty_reference_keeps_actual_text_only
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_item_not_found","message":"Realtime conversation: item not found","param":"item_id"},"type":"error","event_id":"event_d25985265cfef10c9e0121bc7f2ba17c"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_item_not_found","message":"Realtime conversation: item not found","param":"item_id"},"type":"error","event_id":"event_30c97f03bcf6c1db65c6fdcaf6784eef"}
+[PASS] realtime_direct_session_inline_cleanup_preserves_default_context
+Fixture received {"error":{"type":"invalid_request_error","code":"fixture_reject","message":"No"},"type":"error","event_id":"event_a8bdba6ef978e371d98fd052188eca40"}
+Fixture received {"error":{"type":"server_error","code":"realtime_callback_invalid","message":"Native callback did not confirm success"},"type":"error","event_id":"event_42936dbb0ffeda5f83ce61bc2dacf496"}
+[PASS] realtime_direct_session_prepare_failure_releases_unpublished_input
+[PASS] realtime_direct_session_inline_cancel_reaps_borrow_without_response
+Fixture received {"type":"error","event_id":"event_d8f968f785aa044d0ac3724c1cf6b9c2","error":{"type":"server_error","code":"fixture_asr_failed","message":"ASR failed","param":null}}
+[PASS] realtime_direct_session_inline_failed_asr_cleans_without_stale_answer
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_request_error","message":"Audio must be canonical base64","param":"audio"},"type":"error","event_id":"event_aea0d486cbb0afb4f008815112622d96"}
+[PASS] realtime_direct_session_inline_bad_later_item_is_atomic
+[PASS] realtime_direct_session_delete_pending_then_reuse_cannot_replace_turn
+Fixture received {"error":{"type":"server_error","code":"realtime_input_unavailable","message":"Native input is not connected"},"type":"error","event_id":"event_d111641c1236789e1d3e671820b7977d"}
+Fixture received {"error":{"type":"server_error","code":"realtime_input_unavailable","message":"Native input is not connected"},"type":"error","event_id":"event_cad4978fd1eb7379185f720db4480643"}
+[PASS] realtime_direct_session_absent_backend_rejects_before_history
+[PASS] realtime_session_mcp_public_events_and_tool_result_next_turn
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_mcp_call_owner_invalid","message":"MCP approval is not pending"},"type":"error","event_id":"event_26221f22066ac6ecd804970c1a1ded18"}
+[PASS] realtime_session_mcp_approval_after_generation_single_dispatch
+[PASS] realtime_session_mcp_response_only_import_waits_for_actual_catalog
+[PASS] realtime_session_mcp_import_failure_does_not_stop_text
+Fixture received {"error":{"type":"invalid_request_error","code":"invalid_mcp_binding","message":"Selected MCP tool is not in the active catalog"},"type":"error","event_id":"event_919f4d01e622814d86b93043b05feba4"}
+[PASS] realtime_session_mcp_pending_import_auto_text_and_forced_error
+[PASS] realtime_session_mcp_cancel_after_response_done_reaches_tool_owner
+Fixture received {"error":{"type":"invalid_request_error","code":"fixture_setting_rejected","message":"Rejected setting"},"type":"error","event_id":"event_8b36d3ee10bba5a2f60758b9f8d6861b"}
+Fixture received {"error":{"type":"invalid_request_error","code":"realtime_mcp_definition_missing","message":"MCP label has no definition in this session"},"type":"error","event_id":"event_8f700d271b60d73dba2509191942152f"}
+[PASS] realtime_session_mcp_failed_update_cannot_seed_label_reference
+[PASS] realtime_session_mcp_running_snapshot_survives_target_replacement
+[PASS] realtime_session_mcp_forged_result_rejected_before_next_execution
+[PASS] realtime_session_trace_observes_function_generation_without_payloads
+[PASS] realtime_session_trace_storage_failure_preserves_response_terminal
+[PASS] realtime_session_trace_delete_does_not_cancel_later_generation
+[PASS] realtime_session_trace_owner_exception_does_not_escape_protocol
+[PASS] realtime_call_start_resolves_prompt_before_first_unframed_event
+[PASS] realtime_call_rejected_configuration_precedes_any_session_event
+[PASS] realtime_call_codec_streams_preserve_phase_duration_and_pcm_bytes
+[PASS] realtime_call_scoped_observer_joins_current_session_and_hears_dtmf
+[PASS] realtime_call_playout_receipts_follow_delivery_and_clear
+[PASS] realtime_webrtc_offer_accepts_sdk_and_browser_encodings_atomically
+[PASS] realtime_webrtc_verified_sctp_and_sideband_share_one_conversation
+[PASS] realtime_transcription_call_owns_input_and_excludes_chat_output
+[PASS] responses_websocket_steer_preserves_user_input_and_rejections
+[PASS] responses_websocket_steer_requires_real_client_results
+[PASS] responses_websocket_steer_commits_automatic_successor
+[PASS] responses_websocket_steer_waits_for_explicit_tool_results
+[PASS] responses_websocket_steer_refused_successor_returns_original_input
+[PASS] responses_websocket_steer_returns_waiting_input_before_expiry
+[PASS] responses_websocket_steer_keeps_slow_socket_drainable
+[PASS] responses_websocket_create_preserves_native_contract_and_warmup
+[PASS] responses_websocket_orders_lanes_and_scopes_recoverable_errors
+[PASS] responses_websocket_bounds_names_and_reports_expiry_after_cancellation
+[PASS] separator_resources_cover_full_duration_tracks_and_unified_load_peak
+[PASS] separator_resources_invalid_duration_and_budget_are_atomic
+[PASS] separator_health_assets_and_compute_failures_leave_asr_ready
+[PASS] separator_health_cancel_and_sticky_device_protection_are_distinct
+[PASS] speaker_resources_cover_full_known_reference_and_unified_load_peak
+[PASS] speaker_resources_invalid_counts_intervals_and_budget_are_atomic
+[PASS] speaker_health_assets_and_compute_failures_leave_asr_ready
+[PASS] speaker_health_cancel_and_sticky_device_protection_are_distinct
+[PASS] tts_icl_usage_charges_all_groups_independently_of_workspace_rows
+[PASS] tts_icl_rate_rejects_text_only_undercount_for_tpm_and_prompt_limits
+[PASS] tts_icl_cancel_settles_only_started_reference_and_partial_output
+[PASS] tts_icl_chat_extension_admits_full_input_without_charging_cancelled_step
+[PASS] tts_icl_actual_usage_agrees_across_speech_chat_and_settlement
+[PASS] tts_resources_cover_real_fp32_expansion_and_request_dimensions
+[PASS] tts_resources_reject_capacity_and_overflow_without_trimming
+[PASS] tts_health_auxiliary_failures_do_not_change_ready_asr
+[PASS] tts_health_cancellation_release_and_device_fault_boundaries
+[PASS] auxiliary_resources_keep_residents_pending_and_one_transient
+[PASS] auxiliary_budget_single_slot_excludes_primary_request_overlap
+[PASS] auxiliary_budget_multiple_slots_keep_primary_overlap
+[PASS] auxiliary_budget_plain_decode_still_charges_optional_loads
+[PASS] auxiliary_weight_groups_retain_metadata_workers_and_pending_bodies
+[PASS] tts_base_synthesis_resources_include_real_source_and_owned_condition
+[PASS] tts_design_uses_its_complete_weights_without_a_reference_condition
+[PASS] tts_voice_registration_resources_bound_features_without_talker
+[PASS] tts_voice_icl_resource_peak_covers_both_sources_and_graphs
+[PASS] tts_voice_icl_workspace_is_sequential_max_for_actual_pcm
+[PASS] tts_voice_icl_budget_and_sample_failures_leave_plan_unchanged
+[PASS] websocket_output_boundaries_are_atomic_and_charge_capacity
+[PASS] websocket_output_explicit_large_message_keeps_byte_and_frame_bounds
+[PASS] websocket_output_explicit_limits_reject_without_allocating_queue
+[PASS] websocket_output_producer_waits_for_ack_and_observes_cancel
+[PASS] websocket_output_close_keeps_only_borrowed_front_and_wakes_producer
+[PASS] websocket_session_initial_fragment_ping_and_close_are_ordered
+[PASS] websocket_session_eof_is_abnormal_and_never_delivers_truncated_data
+[PASS] websocket_session_protocol_failures_emit_one_close_without_dispatch
+[PASS] websocket_session_reads_cancel_while_output_and_producer_are_blocked
+[PASS] websocket_session_reverse_traffic_cannot_renew_write_deadline
+[PASS] websocket_session_idle_absolute_and_invalid_limits_are_distinct
+[PASS] websocket_session_revocation_and_shutdown_cancel_before_next_message
+[PASS] websocket_session_partial_writes_keep_exact_bytes_and_close_boundary
+[PASS] websocket_session_callback_exception_cancels_and_drops_pending_output
+[PASS] websocket_session_receiver_backpressure_keeps_message_and_output_live
+[PASS] websocket_session_receiver_wait_has_deadline_and_rechecks_authority
+[PASS] websocket_session_receiver_wait_observes_peer_eof_without_delivery
+[PASS] websocket_session_client_lane_is_separate_and_exactly_classified
+[PASS] live_sip_reject_preserves_control_admission
+[PASS] live_sip_accept_holds_realtime_lane_while_hangup_uses_control
+[PASS] websocket_session_each_turn_keeps_online_rate_and_data_admission
+[PASS] websocket_http_handoff_permanently_seals_http_and_exception_writes
+[PASS] websocket_http_handoff_rejects_invalid_protocol_accept_and_http10
+[PASS] websocket_http_active_heartbeat_cannot_be_promoted_to_upgrade
+[PASS] websocket_session_final_peak_includes_producer_racing_cancellation
+[PASS] websocket_session_ticks_without_peer_input_and_closes_on_tick_failure
+[PASS] websocket_session_completion_drains_all_frames_before_normal_close
+[PASS] websocket_session_drains_error_before_1011
+[PASS] websocket_session_completion_in_message_stops_same_batch_dispatch
+[PASS] websocket_session_completion_does_not_override_failure_or_revocation
+[PASS] websocket_session_completion_slow_reader_and_eof_are_not_success
+[PASS] realtime_call_accept_reserves_the_call_and_attach_uses_a_distinct_lane
+264 tests, 264 passed, 0 failed, 0 skipped

@@ -1,0 +1,240 @@
+{
+  "candidate_protocol": "be294e8c784c617ab99c883e6027dc8a776080354b10d02a1f815a221f4d635b",
+  "candidate_engine": "9c96f6e5be1adf7d144e322028a5966ae0e8a112a9765410a867a13b16a73e2b",
+  "candidate_path": "build/serve-auxiliary-reservations-20261214/q4t",
+  "ingress": "f058fd0a1500715ea229de9b68e137927e9ca32629832f6480f4851d6296f373",
+  "registered_782": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "prior": "5f4ccc8dabbd21ec5110b3fc8e3653fd62f1b96149ea3ab7fc2130a3610e55ae",
+  "prior_protocol": "8c17e1e5caec8cdd14f39f38d3e85fc0737606ead6bcf9388e88421409629275",
+  "changed": {
+    "include/q4t/server/auxiliary_resources.h": [
+      "ec943f992f3279a656a1668d3d4e718e64e146c19284ce4a538b5e926f28e446",
+      "f106a8dd26f45c42dbb9736267025865995d55f2c45b7d3865dfd2e2cead5ef7"
+    ],
+    "include/q4t/server/chat_server.h": [
+      "07be2654890ac8e398a5a13c18c3b9d42ccc71b5991295f6fe0296cc68844de1",
+      "62d49f503691be9115dd98d5efb2f1864309faf900adeff8acf859666f262d62"
+    ],
+    "include/q4t/server/http_request.h": [
+      "82217fa5aacecee74a118c4784c19b958817728f39a71ad6cbc5a0791a62a77a",
+      "4f5e92d1a2dbddd5f2923c1249024d5fe7bd1f23c34c8b04d122bcb4039a0b72"
+    ],
+    "include/q4t/server/speech_weight_upload.h": [
+      "48a17bdb55a016fa995d2dd8998b98b456a98fc2f366d8d853e94dcce4bca6c3",
+      "b0d1c5140eaa60e6b84223a7c236970f9112efe48a7c15597b096dbc89f7ffee"
+    ],
+    "src/server/chat_aligner_backend.cpp": [
+      "7ac5e16e9b2a869fad30829c31f0a4237ce0df861d6f294af3f2e357a865c254",
+      "8663ee6b05bcd40c43e6b01950bf10c651aa54ce7ec5c6f3196b1939c530077d"
+    ],
+    "src/server/chat_aligner_execution.cpp": [
+      "2afda4b875f2024ea1d13acb8748dab0c23abc4f733423d98fbe196811998d37",
+      "e4f6d1b864fee762b4760e491a068f3ee9f078a1e246395f9b3261e6b522629d"
+    ],
+    "src/server/chat_asr_backend.cpp": [
+      "b29d5c5696dc74bcce1ee48662c019d45ac519f5aacbc8a53823a4781f5ad2af",
+      "23a0b19a1724d4de667e1017947a08b23329c5933d1d67209bd12593b2331985"
+    ],
+    "src/server/chat_asr_execution.cpp": [
+      "7319d345d44f4e92c0fd7fa09ca4d1e027c55d37383a5d79fe2ea4998976acbf",
+      "9e5c5c1baae88a1dc188373b8efbf161e4bbd8b1d94ce21b9fcb6b368185a328"
+    ],
+    "src/server/chat_embedding_backend.cpp": [
+      "19f034ce9b68cfa4bd562db40bf05249346d73a12dffefeb9616e869f702f1a5",
+      "72e477f46808115b00b5dbad22402a40ed02347236122f26391b7bf52feca330"
+    ],
+    "src/server/chat_separator_backend.cpp": [
+      "53d44994bac562fdf8924ca2e7f786145232acb71e76dff022870036db8f92ed",
+      "79e0c949c17f3f6832f2e7510819fa0c67ed3e7020c19a432f61f6d872d30b55"
+    ],
+    "src/server/chat_separator_execution.cpp": [
+      "ae27710222ef494744ef0bbbd2cd007eef7b8a45b6ea5b3a34578d2a01023532",
+      "5566ff5d625b7452178bc5c3f02efb0b7477d3ca5c60cdc93fb303d828cdb3fb"
+    ],
+    "src/server/chat_server.cpp": [
+      "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6",
+      "7fe872939a86ac60c04df82495d64dcac72a4b3dc7bb70377eb5148448235e11"
+    ],
+    "src/server/chat_speaker_backend.cpp": [
+      "4f281acdcce3b1c4d3e9eb0d5f1a2d375ad9eb1d92207b817148d2f32bc16abe",
+      "3e91e056b80af6cf081cc29686d2e5eb0b36c39b01e84c8cedd532b8d279de7c"
+    ],
+    "src/server/chat_speaker_execution.cpp": [
+      "32bc9f4c76d49cc9640b86d32b370dd5f4008bf6d450edc38951186e95003e77",
+      "71aa7355f63b854e60af6e0c165e20c61f56d6fcec3a6e90a0b13fceca952344"
+    ],
+    "src/server/chat_speaker_turns.cpp": [
+      "78188a7dacc30f882ed59d4e806fbea3639a65e8693ca7ab7d109fbf93f75c50",
+      "65e2649c4be27fc4f0a5a1f34e6ac4ab20649019e389bcdec456016ffb2f96a4"
+    ],
+    "src/server/chat_tts_backend.cpp": [
+      "feca9873ab4802c2987ecb86c375f0f3397d96dc9509b7f78b45e5aabf260dfd",
+      "3f66d0582af9f23fdb195c44730eda69e681d82ef4b4b76b3dff4ab6927b71a6"
+    ],
+    "src/server/chat_tts_execution.cpp": [
+      "c89f9fae047cd9948eaa9c0ea8e69f8401bea9d51c6bb938a16fcb5a4d5cdbb4",
+      "1420b79e99fdc2c4d0245a8c892b4d8ddc156296ded38ca1be53e1fee661da57"
+    ],
+    "src/server/chat_vad_backend.cpp": [
+      "3a3d56b4f1ca3a84d13932496f5d028b21efae066bfd3773f5db8ca8e4c48195",
+      "e716c09cb3b52eba9d4d1b7b81d188d4e3ed52132addb7f7bfb45310344b27a4"
+    ],
+    "src/server/chat_voice_backend.cpp": [
+      "5147454c86af5722d6bcc8658150cca5f82e3721ffea2f33731878366b73b4cf",
+      "9161e011e3d8e6503845c85dc9b5526e0446e5b305a4b7f871408442a6d7b74b"
+    ],
+    "src/server/chat_voice_evidence.cpp": [
+      "7bd140fb50b5b4a514b817273d6e4963f666ba3171285f70a32dbe647e87ce1c",
+      "7fa922b38e8d201bc09b10493b699a387eb62a72322b2b1c614909b8175835c7"
+    ],
+    "src/server/chat_voice_execution.cpp": [
+      "f9a65d162ba293495802cf5823be5e2f563c15fbd251040a5c94a2b9f6627fb5",
+      "357ec99692ae466689734507fbe862853ebcf0b3e22a190aaec27d5f9de09460"
+    ]
+  },
+  "native_inputs": 1152,
+  "recompiled": [
+    "CMakeFiles/q4t.dir/src/main.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/server/http_request.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_proxy.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_transport.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_websocket.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/agent_artifact_http.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/batch_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_admission.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_alignment.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_synthesis.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_translation.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_decisions.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_device_memory.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_embedding_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_embeddings.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_generation.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_health.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_input.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_input_tokens.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_media.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_sideband.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_memory.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_metrics.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_moderations.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_preflight.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_conversation.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_secrets.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_stream.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_translation.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses_websocket.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_scheduler.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_server.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_turns.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech_prompt.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vad_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_ingestion.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_search.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_design.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_evidence.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voices.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/client_request.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/eval_report.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/eval_sampling.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/eval_stored_inputs.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/eval_trajectory.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/file_document.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/files_http.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/http_request.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/http_response.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/legacy_tools.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_input.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_client_context.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_delegate.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend_work.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_media_call.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_native_backend.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_recording_store.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_delegate.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/live_sideband.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_projection.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_dropbox.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/moderation.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_audio_history.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_chat_execution.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_input.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_pump.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_session.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_media_call.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_session.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_pump.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_session.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/reasoning_options.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_state.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket_session.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/sip_outbound_call.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/translation_media_call.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/tts_upload.cpp.o"
+  ],
+  "lib": "95cb089f6365447f1073789187668d82ce851ff0b3dd021282154d7733b313c7",
+  "previous_archive": "18f360444e492b6b9c66979f7a5deab6f66acb8b2d4e0b52ad7f44b2a1d606c3",
+  "candidate_sources_sha256": "3506aa409c1dc0e58db9f410eaf38215385c8c941b81d91fde5f364daa2c68c8",
+  "retained": {
+    "CMakeFiles/q4t.dir/src/runtime/cuda_allocation_quota.cpp.o": "27ad80e42ab5dcad47b87cc76fd86e480d69f4fb2df1000be8dc6bbc50154387",
+    "CMakeFiles/q4t.dir/src/runtime/startup_reservation.cpp.o": "1b6e9c62cf9664be3cc3ad862efb82fb3635533b291f5feb84b96ecc1771e881",
+    "CMakeFiles/q4t.dir/src/server/serve_diagnostics.cpp.o": "86830cea8ba5795a3450a6e523523960787b44d85224ea890b8f41bd0dff47a0",
+    "CMakeFiles/q4t.dir/src/service/live_worker_exec.cpp.o": "7ead2aa5e362b6b6e76c7a3232ffc2d62ffb63e9e5a0be1dacd714871fa5ce56",
+    "CMakeFiles/q4t_ingress.dir/src/server/managed_chatkit_key.cpp.o": "e497839ed9d52146820bb090c77044938b8397b32c7bbe1aabc6873bf4fb5a6e",
+    "CMakeFiles/q4t_ingress.dir/src/server/native_crypto.cpp.o": "a87dcfcd24f1f0791113061e5946b4b4729935bac3640b74232b59493d5a772a",
+    "CMakeFiles/q4t_ingress.dir/src/server/realtime_client_ticket.cpp.o": "02e3a989e80be346e8bf8f9742f1fcb970fa6ed33997e09921030d6676c32b00",
+    "CMakeFiles/q4t_ingress.dir/src/server/websocket.cpp.o": "21dbddec1cf967880ffb5f46a6db0f1b481185b94bac10a5fdedc445cd386fc7",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_access_admin.cpp.o": "c9347d1404aa9f783438af44cddb5a3c95c69a46951a33de8f412b298eef6428",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_admin.cpp.o": "e216b965d1311e984807166f559698577e223e3ff32131e58f5a6ae7850e5586",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_cors.cpp.o": "a2cc40594c08e40544367c3926de1489b304a9ec3078dd80beda8ab013a44f7d",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_credentials.cpp.o": "78c05cb1add552b98ce4b2d31cca7d2130c35085bd08139838a2c927f648661b",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_duplex.cpp.o": "2a4cb32c952fe8f5df87e1674e13f287ffcf56f29cc669daf545d14e9eff4458",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_realtime.cpp.o": "85406d12d93a075a60abe2ec26cc20d09ee83b8292e2dc12dd2c11a844957bd8",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_tls.cpp.o": "dcf6f3dfc2ef5ae16addb52f4aadf15fe5afad191eef4afcc83ff015fce85cab",
+    "libq4t_guardian_journal.a": "54f316445c63c17b448588ca4976c2867c7bddaa9c68fbc9815fd8cf11fc1982",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_ingress_access.a": "eb61467177db148ccfea2c5d2606f8500cf23c913b3d580d30b3d1452a3cea8f",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_model.a": "93efab092dbeac40e53021d5fccabb10ef8c4b9423560a8d8a1c32eb70f26f99",
+    "libq4t_ple.a": "62d44b644f9f7540628cf7586e289ccb3bc2bfb82ba20c3632b3182d95dc2c1b",
+    "libq4t_program_javascript.a": "9a9f93c12deb935962b67bb3d6cc8da64e16de91de8d5a147c23f2d14e25f6a5",
+    "libq4t_quant.a": "810cf6d2a9bce8329730085c6c1b9f46fcd1fe655a58947e166e97b57fb5b802",
+    "libq4t_runtime.a": "00d387dd7016bca6220f5893eb54b7f5fc41bfecde2e5b073a74dc636489efc5",
+    "libq4t_service_cli.a": "230e757652a504e9984e94345acb8e685f0e257e2eaebb0f2c2ae67b00c1898a",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc"
+  }
+}

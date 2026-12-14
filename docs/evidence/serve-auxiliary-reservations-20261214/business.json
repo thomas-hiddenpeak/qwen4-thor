@@ -1,0 +1,312 @@
+{
+  "observations": [
+    {
+      "label": "ready",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24949035008,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "warm",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24726818816,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "held",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 3089666048,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "retained",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 3009888256,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "chat_isolated",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 3010420736,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "released",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 3010461696,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "retry",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 3010809856,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "uploading",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 2954387456,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "refusal_uncharged",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 2940243968,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "finished",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 2980306944,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "readmitted",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 2979536896,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "drained",
+      "pid": 961983,
+      "ready": 200,
+      "limit": 4133412864,
+      "headroom": 2979590144,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "label": "first",
+      "tenant": "alpha",
+      "status": 101,
+      "upgrade_verified": true
+    },
+    {
+      "label": "during_load",
+      "tenant": "alpha",
+      "status": 503,
+      "error": "memory_pressure"
+    },
+    {
+      "label": "after_load",
+      "tenant": "alpha",
+      "status": 101,
+      "upgrade_verified": true
+    }
+  ],
+  "pongs": [
+    "after-refusal",
+    "after-chat",
+    "after-load"
+  ],
+  "embedding_health": {
+    "initial": {
+      "state": "configured",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "isolated": {
+      "state": "degraded",
+      "reason": "embedding_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 1,
+      "load_failures": 1,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "inflight": {
+      "state": "loading",
+      "reason": "embedding_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 2,
+      "load_failures": 1,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "still_loading": {
+      "state": "loading",
+      "reason": "embedding_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 2,
+      "load_failures": 1,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "recovered": {
+      "state": "ready",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 1191553024,
+      "load_attempts": 2,
+      "load_failures": 1,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    }
+  },
+  "warmup": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "load_required": 2920043744,
+  "charge": 235929600,
+  "blocked_embedding": {
+    "status": 503,
+    "error": "embedding_resource_exhausted"
+  },
+  "chat": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "recovered_embedding": 200,
+  "quality": {
+    "cosine": 0.9998784373617189,
+    "maximum": 0.0031896962056888606,
+    "norm2": 0.9999999998865339,
+    "dimensions": 1024,
+    "reference_sha256": "674fb389dd9a50243e8ba1b216ff7eb66c2a82f077e311bb50702a1e0376982e"
+  },
+  "status": "PASS",
+  "restored": true,
+  "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

@@ -1,0 +1,1 @@
+{"error":{"message":"Embedding host memory admission unavailable","type":"service_unavailable_error","code":"embedding_resource_exhausted","param":null}}

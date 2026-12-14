@@ -28,8 +28,8 @@ ObjectReply ChatServer::PrepareSpeakerTracks(
                  "Speaker reference shape invalid");
   SpeakerResourcePlan resources;
   auto status = PlanSpeakerServiceResources(speaker_limits_, &resources);
-  if (!status || !runtime::CanAllocateOptionalMemory(
-                     resources.request_host_bytes + (512ULL << 20)))
+  OptionalMemoryLease host_memory(optional_memory_);
+  if (!status || !host_memory.Acquire(resources.request_host_bytes))
     return Error(503, "speaker_resource_exhausted",
                  "Speaker host memory unavailable");
   struct TrackWindow {

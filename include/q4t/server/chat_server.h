@@ -551,6 +551,10 @@ class ChatServer {
     std::atomic<bool> attachable{false}, finished{true};
     std::jthread worker;
   };
+  // Outlive media threads, retained SIP sidebands and background workers.
+  OptionalMemoryBudget optional_memory_{runtime::CanAllocateOptionalMemory};
+  HttpBodyBudget realtime_host_budget_{4 * kRealtimeConversationHostBytes,
+                                       optional_memory_};
   std::mutex live_media_mu_;
   std::array<LiveMediaThread, 4> live_media_threads_;
   struct EndedSipCall {
@@ -726,12 +730,6 @@ class ChatServer {
   HttpBodyBudget body_budget_{kAggregateChatBodyBytes};
   HttpBodyBudget cancel_body_budget_{kCancelBodyBudgetBytes};
   HttpBodyBudget tunnel_body_budget_{17U << 20};
-  // Keep the safety margin once across the entire realtime partition.
-  // Count each live lease in full, even if it is already partially backed.
-  HttpBodyBudget realtime_host_budget_{
-      4 * kRealtimeConversationHostBytes, [](size_t reserved) {
-        return runtime::CanAllocateOptionalMemory(reserved + (512ULL << 20));
-      }};
   std::atomic<int> active_chats_{0};
   std::atomic<int> active_conns_{0};
   std::atomic<int> public_conns_{0};

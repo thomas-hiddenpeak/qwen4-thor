@@ -12,7 +12,6 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using C = audio::AlignerConfig;
 using object_detail::Error;
-constexpr uint64_t kMargin = 512ULL << 20;
 }  // namespace
 
 ObjectReply ChatServer::RunNativeAligner(
@@ -91,6 +90,7 @@ ObjectReply ChatServer::RunNativeAligner(
                  "alignment workspace budget exceeded");
   uint8_t* encoder_memory = nullptr;
   uint8_t* decoder_memory = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     const std::lock_guard lock(model_mu_);
@@ -147,8 +147,7 @@ ObjectReply ChatServer::RunNativeAligner(
     const auto shared = ObserveHealth();
     if (!shared.Healthy())
       return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-    if (!runtime::CanAllocateOptionalMemory(
-            encoder_layout.bytes + decoder_layout.bytes + kMargin))
+    if (!workspace_memory.Acquire(encoder_layout.bytes + decoder_layout.bytes))
       return failed(AsrFailure::kResource,
                     "alignment workspace memory unavailable");
     RequestDiagnostics::ExecutionScope work(diagnostic, ProgressStage::kCache);
