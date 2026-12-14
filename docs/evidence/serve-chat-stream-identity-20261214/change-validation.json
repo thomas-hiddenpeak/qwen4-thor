@@ -1,0 +1,23 @@
+{
+  "level": 1,
+  "scope": "Compare two original Chat tool streams with explicit continuation fields, entire-batch rejection and Node SDK readback.",
+  "verify": "docs/evidence/serve-chat-stream-identity-20261214/verify.py",
+  "inputs": {
+    "docs/evidence/serve-history-alias-projection-20261214/host.json": "9ffd8a13b55c65d0fd26f800f35ea7a97d82433d499c5a49b9728fae0a060602",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packaged-readers.json": "45a0630f5290979b2f8433d6c0cfac69c609625149ad0b3827f23f5286f74efa",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.wire": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446",
+    "docs/evidence/serve-tool-stream-20261108/business-01/tool.wire": "e85b78e56808a7f8de639a6c4ba7b3d880d09c5f2fea262c82a222620677ce43",
+    "docs/serve-input-semantics-v1.json": "a1221c6f19aa9592813d0b47188c1dd5c0f2d121701128dfe0d9f033521910e3",
+    "tools/examples/chat_client.py": "d55aed8f2777b36ecb91659d4e0295f41e5f5897bb44d6e74b5f561aba44f39e",
+    "tools/examples/js/chat_client.mjs": "c054b40ff6e468e5bfb6738d314509f5f550788ca2b0d24a07d588c1db8fabd6",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/test_chat_client.mjs": "381d9ad4f53a939a0acffa1c9ea3e80a83b54c15dbf29040ad1f962224a42b03",
+    "tools/serve_protocol/build_contract.py": "b00f57a8202bb0d7d6816d794ddb97959802206e898b01e694ea8be968906148",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-stream-identity-20261214/observations.json": "e7972d78d9cdbf9643282033a37a31d6ffdda00502525f7cf4cbbe626c398888",
+    "docs/evidence/serve-chat-stream-identity-20261214/replay.mjs": "da673615c47337e3b7cb6ddc45abd4c1225f4a3d7a8aff0fdd4cdc546dc2e395",
+    "docs/evidence/serve-chat-stream-identity-20261214/verify.py": "0f02e743db7448c66a1daefa2714d0f0c90ebf3f3724130299fb2d16f576548f"
+  }
+}

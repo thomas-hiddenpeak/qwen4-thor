@@ -693,6 +693,46 @@ test('split tool deltas produce one complete validated batch', async () => {
   assert.throws(() => appendFinal([], result), ProtocolError);
 });
 
+test('tool continuations distinguish omitted identity and payload from explicit nulls', async () => {
+  for (const type of ['function', 'custom']) {
+    const key = type === 'function' ? 'arguments' : 'input';
+    const first = { index: 0, id: 'a', type, [type]: { name: 'read', [key]: '{' } };
+    const last = { index: 0, [type]: { [key]: '}' } };
+    const frame = tool => event({ tool_calls: [tool] });
+    const wire = tool => encode([event({ role: 'assistant' }), frame(first), frame(last),
+      frame(tool), event({}, 'tool_calls'), streamEvents().at(-1)]);
+    for (const continuation of [{ index: 0 }, { index: 0, id: 'a', type, [type]: {} }]) {
+      const reply = await client(wire(continuation), { stream: true }).api.chat(request(true));
+      assert.deepEqual(reply.message.tool_calls, [{ id: 'a', type, [type]: { name: 'read', [key]: '{}' } }]);
+    }
+    for (const bad of [null, { index: 0, id: null }, { index: 0, type: null }, { index: 0, [type]: null },
+      { index: 0, id: 'b' }, { index: 0, type: type === 'function' ? 'custom' : 'function' }]) {
+      const raw = wire(bad);
+      for (const preserveToolArguments of [false, true])
+        assert.throws(() => parseSseWire(raw, { preserveToolArguments }), ProtocolError);
+      const run = client(raw, { stream: true });
+      await assert.rejects(run.api.chat(request(true)), error => {
+        assert.ok(error instanceof ProtocolError);
+        assert.deepEqual(error.capture[0].raw, raw);
+        assert.equal(error.capture[0].automatic_retry, false);
+        return true;
+      });
+      assert.equal(run.requests.length, 1);
+    }
+  }
+});
+
+test('invalid choices fail as protocol errors before indexing a tool batch', () => {
+  for (const invalid of [null, { index: null }, { index: {} }]) {
+    const reply = jsonResponse(toolMessage(), 'tool_calls');
+    reply.choices.push(invalid);
+    assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify(reply))), ProtocolError);
+    const events = streamEvents();
+    events[1].choices.push(invalid);
+    assert.throws(() => parseSseWire(encode(events)), ProtocolError);
+  }
+});
+
 test('whole batch validation rejects a later unknown tool before execution', () => {
   const msg = toolMessage(); msg.tool_calls[1].function.name = 'unregistered';
   const result = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))).result;
