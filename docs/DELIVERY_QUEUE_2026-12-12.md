@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**通话与向量模型共存**　[子进程共享准入](evidence/serve-live-worker-memory-20261214/README.md)已通过源码 L2。需要该保护的部署与以下两项实时服务改动共用同一次 L3，仍为 12 组交付条件。下一次分发预演须使用[新的三程序记录](evidence/serve-live-worker-memory-20261214/workers.json)，取代下文旧预演的输入。仅 SIP 音频程序摘要改变。rev782 未提供这项保护，普通文本部署可沿用。
+
 **可选实时通话**　[媒体退出回收](evidence/serve-media-retirement-20261214/README.md)已通过源码 L2。若部署要求在无新请求时回收延迟退出的媒体进程，rev782 两包需要随已有实时服务组升级。沿用同一 L3 窗口，普通 Chat 部署无新增依赖。
 
 **可选电话接入**　[入站中继独立恢复](evidence/serve-sip-recovery-20261214/README.md)已通过源码 L2。rev782 在读取线程创建失败后可能仍报告就绪，信令进程丢失后不能自动接管。需要电话接入持续可用的部署，应随下述第 12 组升级主备服务，不单独发行。更新后的[迁移预演](evidence/serve-sip-recovery-20261214/preview.json)仍有六个方向待签封实包核验。两包各 11 份 schema 中，配置、消息与打包版 OpenAPI 需[同步更新](evidence/serve-sip-recovery-20261214/declarations.json)。

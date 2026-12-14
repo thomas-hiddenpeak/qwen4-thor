@@ -1,0 +1,6 @@
+PASS signaling allocation refusal and recovery
+PASS media allocation refusal and recovery
+PASS preserve smaller soft and hard limits
+PASS preserve smaller soft limit and cap hard limit
+PASS reject existing oversized mapping before input
+PASS reject unknown baseline when no descriptors remain

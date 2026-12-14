@@ -1,0 +1,11 @@
+test_empty_system_search_disables_default_discovery (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_empty_system_search_disables_default_discovery) ... ok
+test_media_policy_reaches_both_workers (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_media_policy_reaches_both_workers) ... ok
+test_parent_gpu_selection_does_not_reach_cpu_media (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_parent_gpu_selection_does_not_reach_cpu_media) ... ok
+test_retirement_preserves_capacity_and_other_children (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_retirement_preserves_capacity_and_other_children) ... ok
+test_unconfigured_workers_keep_default_discovery (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_unconfigured_workers_keep_default_discovery) ... ok
+test_delayed_wait_holds_slots_without_extra_threads (tools.serve_live.test_sip_owner.SipChildLifetimeTest.test_delayed_wait_holds_slots_without_extra_threads) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.177s
+
+OK

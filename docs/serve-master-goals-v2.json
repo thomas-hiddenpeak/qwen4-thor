@@ -6968,7 +6968,8 @@
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-sip-recovery-20261214/README.md",
-        "evidence/serve-media-retirement-20261214/README.md"
+        "evidence/serve-media-retirement-20261214/README.md",
+        "evidence/serve-live-worker-memory-20261214/README.md"
       ],
       "release": null,
       "findings": [
@@ -16138,7 +16139,8 @@
         "evidence/serve-live-address-space-20261214/README.md",
         "evidence/serve-live-distribution-20261214/README.md",
         "evidence/serve-sip-recovery-20261214/README.md",
-        "evidence/serve-media-retirement-20261214/README.md"
+        "evidence/serve-media-retirement-20261214/README.md",
+        "evidence/serve-live-worker-memory-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16751,7 +16753,8 @@
         "evidence/serve-lease-recovery-marker-20261214/README.md",
         "evidence/serve-cold-lease-checks-20261214/README.md",
         "evidence/serve-sip-recovery-20261214/README.md",
-        "evidence/serve-media-retirement-20261214/README.md"
+        "evidence/serve-media-retirement-20261214/README.md",
+        "evidence/serve-live-worker-memory-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -17435,7 +17438,8 @@
         "evidence/serve-live-address-space-20261214/README.md",
         "evidence/serve-live-distribution-20261214/README.md",
         "evidence/serve-sip-recovery-20261214/README.md",
-        "evidence/serve-media-retirement-20261214/README.md"
+        "evidence/serve-media-retirement-20261214/README.md",
+        "evidence/serve-live-worker-memory-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19642,7 +19646,8 @@
         "evidence/serve-live-address-space-20261214/README.md",
         "evidence/serve-live-distribution-20261214/README.md",
         "evidence/serve-sip-recovery-20261214/README.md",
-        "evidence/serve-media-retirement-20261214/README.md"
+        "evidence/serve-media-retirement-20261214/README.md",
+        "evidence/serve-live-worker-memory-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30970,6 +30975,11 @@
           "condition": "An idle service must reap retired WebRTC and SIP media processes even with vacant lower slots.",
           "source_qualified": "evidence/serve-media-retirement-20261214/change-validation.json",
           "remaining": "Ship and qualify in the same Live group on both roles."
+        },
+        "worker_memory": {
+          "condition": "Account for SIP listeners, publishers, outbound signaling and media together before admitting Live or optional model work.",
+          "source_qualified": "evidence/serve-live-worker-memory-20261214/change-validation.json",
+          "remaining": "Verify both prebuilt roles against the updated three-worker plan. Keep the service-wide physical limit open."
         }
       }
     ],
@@ -31207,21 +31217,22 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-media-retirement-20261214/preview.json",
-        "reviewed_input_sha256": "cef9350f8ac75b481db029f40f62232407ac03609c26a73cdd69fc4ab8d09309",
+        "report": "evidence/serve-live-worker-memory-20261214/preview.json",
+        "reviewed_input_sha256": "663a6dfb7fb0ea39b1a7cf2f7cc7add18869b248e9eecf3325f571a15fb5d127",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "32be76beea21015734df5ab572ddd312b21297c5",
-        "plan": "evidence/serve-live-distribution-20261214/plan.json",
-        "plan_sha256": "33a80f844e294bb79c47b751aa046209aacdc9206c4eee9c6ae27eea2955ae8e",
-        "record": "docs/evidence/serve-live-address-space-20261214/candidate.json",
+        "source_commit": "92247467873bf68c67851ae77beab9049a02f5ed",
+        "plan": "evidence/serve-live-worker-memory-20261214/plan.json",
+        "plan_sha256": "fe13ddd8b792c3e489b0e6ff65a4ca89c53f57f374082b54b9f48128f9ac5b5d",
+        "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
-        "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json"
+        "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
+        "previous_plan": "evidence/serve-live-distribution-20261214/plan.json"
       }
     },
     "program_file_citation_acceptance": {
@@ -31347,7 +31358,8 @@
           "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json",
           "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json",
           "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json",
-          "live_worker_limits": "evidence/serve-live-address-space-20261214/change-validation.json"
+          "live_worker_limits": "evidence/serve-live-address-space-20261214/change-validation.json",
+          "live_worker_memory": "evidence/serve-live-worker-memory-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32226,6 +32238,17 @@
           "model_starts": 1,
           "webrtc_setup_hangup": 5,
           "chats": 1,
+          "physical_limit": false
+        },
+        "live_worker_memory": {
+          "level": 2,
+          "receipt": "evidence/serve-live-worker-memory-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 2,
+          "chats": 2,
+          "embeddings": 3,
+          "webrtc_attempts": 5,
           "physical_limit": false
         }
       }
