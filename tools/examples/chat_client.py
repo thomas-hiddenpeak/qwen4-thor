@@ -1465,9 +1465,11 @@ class ChatClient:
                 "this client requires parsed messages")
         stream = body.get("stream", False)
         require(type(stream) is bool, "invalid stream flag")
-        # A capture callback must not change the policy after submission.
+        # The caller may reuse the request dict from its capture callback.
+        # Pin the identity and choice count alongside the moderation policy.
+        body = dict(body)
         if body.get("moderation") is not None:
-            body = dict(body, moderation=deepcopy(body["moderation"]))
+            body["moderation"] = deepcopy(body["moderation"])
         require_usage = stream and stream_requires_usage(body)
         timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,

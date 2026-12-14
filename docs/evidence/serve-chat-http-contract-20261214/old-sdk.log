@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: only the requested HTTP success contract can return a tool turn or model list
+ok 1 - only the requested HTTP success contract can return a tool turn or model list
+  ---
+  duration_ms: 244.480387
+  type: 'test'
+  ...
+# Subtest: a falsy error field cannot be mixed with a successful JSON or stream event
+ok 2 - a falsy error field cannot be mixed with a successful JSON or stream event
+  ---
+  duration_ms: 2.412224
+  type: 'test'
+  ...
+# Subtest: read-only preflight distinguishes exact, pre-ASR and unbound historical plans
+ok 3 - read-only preflight distinguishes exact, pre-ASR and unbound historical plans
+  ---
+  duration_ms: 252.309117
+  type: 'test'
+  ...
+# Subtest: preflight preserves signed 64-bit seeds and large requested token previews
+ok 4 - preflight preserves signed 64-bit seeds and large requested token previews
+  ---
+  duration_ms: 197.159252
+  type: 'test'
+  ...
+# Subtest: capability validation binds protocol and template identities
+ok 5 - capability validation binds protocol and template identities
+  ---
+  duration_ms: 162.273553
+  type: 'test'
+  ...
+# Subtest: SDK HTTP 400 error retains code/param with zero retries
+ok 6 - SDK HTTP 400 error retains code/param with zero retries
+  ---
+  duration_ms: 15.216011
+  type: 'test'
+  ...
+# Subtest: SDK HTTP 503 error retains code/param with zero retries
+ok 7 - SDK HTTP 503 error retains code/param with zero retries
+  ---
+  duration_ms: 2.934062
+  type: 'test'
+  ...
+# Subtest: a cancelled SDK action cannot return success after reading the complete response
+ok 8 - a cancelled SDK action cannot return success after reading the complete response
+  ---
+  duration_ms: 5.401832
+  type: 'test'
+  ...
+# Subtest: tool stream later error invalidates all earlier complete fragments
+ok 9 - tool stream later error invalidates all earlier complete fragments
+  ---
+  duration_ms: 1077.347799
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2099.366037

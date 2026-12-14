@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "L1 Chat HTTP and request snapshot contracts. L2 exact historical task writer, snapshot, explicit migration and no tool replay on Thor.",
+  "verify": "docs/evidence/serve-chat-http-contract-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-http-contract-20261214/thor.json"
+  },
+  "inputs": {
+    "docs/MODEL.md": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+    "docs/evidence/serve-chat-stream-identity-20261214/change-validation.json": "bbe663c271acbfbee790a53bbee0cc96a8daba5033aee5e7c18d5f40666dc6e5",
+    "docs/evidence/serve-history-alias-projection-20261214/upgrade.json": "5f45487e06e44916d8952d2010eb2160c512abccae1c7fa6b2c0b9a61cf0a81b",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packaged-readers.json": "45a0630f5290979b2f8433d6c0cfac69c609625149ad0b3827f23f5286f74efa",
+    "docs/evidence/serve-task-source-upgrade-20261214/verify.py": "58fc0cbf2245a99e332002f79b457b13d9d7fec213ded2a086f0677baefb8487",
+    "docs/evidence/serve-tool-stream-20261108/business-01/auto-json.wire": "63ffa184dcf134216c5da2ce3b978399f5c11837efdff711c2dc65e918d7f83f",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.wire": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446",
+    "tools/examples/agent_tools_demo.py": "f7f9d42f03367151b2495be973fcbd21136defe456dd6a5e303732fb397d7bfd",
+    "tools/examples/chat_client.py": "415cbb579cfbedf6b22b54bb30c174455d83309fa0d03f00058fb72b8d099112",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "41ad10fb831856bb2e9544ebe4b123e1c809983b56ca7df19f39fb6f45c93b6c",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/test_chat_client.mjs": "4b82aa25666d4c2ce8f3134c177b1f15a0f91bc3d00796fd8d2b6d1ff8d9c3ec",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/test_chat_client.py": "daddc5d8e6537f15b14cc1047226b21d5380809b79fc56264c8143f1ddb3081f",
+    "tools/examples/tool_recovery.py": "53365581af533350f0cba2498deb4b7ad7e256f2dc0a04027cb9748773f52b47",
+    "tools/project_tasks/backup.py": "fe06d9a995396d9393b24dd13f31e25910634eceedc5309b6227818c34b0aae0",
+    "tools/project_tasks/budget.py": "3710ae6532887f0210f7fa4a3c82526071043cacdee35716be368d2696d97864",
+    "tools/project_tasks/compatible_protocols.json": "041aca2d9c7d2b5af3b7ba044c93822fb355e792c208652846eaaa6ebe50764d",
+    "tools/project_tasks/compatible_runtimes.json": "3c40ab301ff20651f3cc09766fb2f33f1f38e59379823004875c8219bb3c65b9",
+    "tools/project_tasks/engine.py": "51d3ca1ad275eca4959f335819bdd7c19a3fb67fad1dcd44bc93772cd65400b4",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/migration.py": "57d123d3b61dbb01cc6eabc8c7d4a099987f8f5dc9c340d26236655af3a65be3",
+    "tools/project_tasks/migration_fixtures.py": "30476a932dc156ecc8739b99d870a3e2ce4f7c7c317d3279b97d481f387acdd6",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/retention.py": "71fe34a4405d4399fc397b6416f638c0668ccdd4f3730c29199caeca6f1b6593",
+    "tools/project_tasks/runner.py": "ee07b7466310f242866ce2f6e1cea6e8aa6e4b0f570bf055694ede483950e51e",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/project_tasks/test_tasks.py": "f20c865c3264fcac07d51cd8514009db3ed86a786dd2f4f6985a7f0ffa7bf76f",
+    "tools/project_tasks/transport.py": "38aa852f0eb19a69b75947f67ee4d20b2c07c6eb606f8da40e737c215a9e8aa4",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-http-contract-20261214/capture.py": "954b28a7ae6248a0d5b78c608d894144c604efb784a5d672c392561e20e92205",
+    "docs/evidence/serve-chat-http-contract-20261214/old-sdk.log": "5186e91480234e34f77432b53d3483a2621bbe743cf8af339da3eb4547eef346",
+    "docs/evidence/serve-chat-http-contract-20261214/replay.mjs": "29a147142ce799dccbd3b719c92f3f2f5428c32ba1a9961153da8f3a92f2c668",
+    "docs/evidence/serve-chat-http-contract-20261214/source-history.tar.gz": "aa18816966dd892d9e42883c5f831125174749b67daf8cf1b87fecac8919dc7e",
+    "docs/evidence/serve-chat-http-contract-20261214/thor.json": "2652456da23acfb75a96487cebfafc1fc2be4bfa21117b82833de1beeb0f18fe",
+    "docs/evidence/serve-chat-http-contract-20261214/upgrade.json": "78f37d4f13ad86df0a616b13df748053116bd0398f434ab77e0da2120c1fea22",
+    "docs/evidence/serve-chat-http-contract-20261214/verify.py": "76ba2bc03f0316f6b81b2ed2ccac9ae610dfdb13861dec7746f4bd1991e2a946"
+  }
+}

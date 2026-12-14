@@ -110,6 +110,8 @@ python3 -B tools/project_tasks/runner.py resolve \
 `abandon`明确终止任务。处置本身不发请求，之后再显式resume。
 未经显式迁移的客户端绑定或执行源码变化会拒绝继续，不能编辑数据库绕过检查。
 
+[#548 至 #551 共用的任务源码](../../docs/evidence/serve-chat-http-contract-20261214/README.md)可按下列流程升级到保存发送时请求身份的 Python 客户端。已保存的工具结果沿用原结果，未知状态不重试。
+
 代码升级或同客户端API Key轮换，先生成私有计划并查看计划中的旧/新
 源码、Key指纹、任务revision和剩余预算，再用返回的plan_sha256应用：
 

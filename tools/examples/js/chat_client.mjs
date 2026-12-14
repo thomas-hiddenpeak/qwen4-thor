@@ -478,7 +478,7 @@ function completion(id, model, msg, finish, checkedUsage, preserveToolArguments)
 
 function envelope(value, kind) {
   requireValue(object(value), 'response must be an object');
-  if (value.error) {
+  if (Object.hasOwn(value, 'error')) {
     fields(value, ['error']);
     fields(value.error, ['message', 'type', 'code', 'param']);
     text(value.error.message, 'missing error message'); text(value.error.type, 'missing error type', true);
@@ -991,7 +991,7 @@ export class ChatClient {
     this.fetchImpl = fetchImpl ?? nodeFetch(this.baseURL, { caFile, connectHost });
   }
 
-  async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES) {
+  async transaction(action, { signal, sink } = {}, maxResponseBytes = MAX_RESPONSE_BYTES, expectedType) {
     requireValue(integer(maxResponseBytes) && maxResponseBytes > 0 && maxResponseBytes <= MAX_RESPONSE_BYTES,
       'invalid response byte limit');
     const controller = new AbortController(), records = [];
@@ -1053,6 +1053,13 @@ export class ChatClient {
       controller.signal.throwIfAborted();
       const record = records[0];
       requireValue(record.complete, 'incomplete response');
+      // SDK success includes other 2xx statuses. Only a complete response of
+      // the requested kind may authorize a tool plan or a discovery result.
+      if (expectedType !== undefined) {
+        requireValue(record.status === 200, 'unexpected HTTP success status');
+        const type = record.headers['content-type']?.split(';')[0].trim().toLowerCase();
+        requireValue(type === expectedType, 'unexpected response content type');
+      }
       return { value, raw: Buffer.concat(record.chunks), status: record.status, headers: record.headers };
     } catch (caught) {
       const reason = controller.signal.aborted ? controller.signal.reason : caught;
@@ -1068,7 +1075,8 @@ export class ChatClient {
   }
 
   async models(options) {
-    const response = await this.transaction((sdk, signal) => sdk.models.list({ signal, maxRetries: 0 }), options);
+    const response = await this.transaction((sdk, signal) => sdk.models.list({ signal, maxRetries: 0 }),
+      options, MAX_RESPONSE_BYTES, 'application/json');
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
     requireValue(raw.object === 'list' && Array.isArray(raw.data) && raw.data.some(m => m.id === this.model), 'served model missing');
     requireValue(isDeepStrictEqual(response.value.data, raw.data), 'SDK model interpretation differs');
@@ -1076,10 +1084,8 @@ export class ChatClient {
   }
 
   async capabilities(options) {
-    const response = await this.transaction((sdk, signal) => sdk.get('/capabilities', { signal, maxRetries: 0 }), options);
-    requireValue(response.status === 200 &&
-      response.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/json',
-      'unexpected capability response');
+    const response = await this.transaction((sdk, signal) => sdk.get('/capabilities', { signal, maxRetries: 0 }),
+      options, MAX_RESPONSE_BYTES, 'application/json');
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
     const interpreted = { ...response.value };
     delete interpreted._request_id;
@@ -1094,10 +1100,7 @@ export class ChatClient {
     const request = clone(input);
     const body = { request, include_prompt: includePrompt, include_token_ids: includeTokenIds };
     const response = await this.transaction((sdk, abort) => sdk.post('/chat/preflight',
-      { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024);
-    requireValue(response.status === 200 &&
-      response.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/json',
-      'unexpected preflight response');
+      { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024, 'application/json');
     const interpreted = { ...response.value };
     delete interpreted._request_id;
     // Charge each requested token ID separately from the normal envelope limit.
@@ -1132,7 +1135,7 @@ export class ChatClient {
       const events = [];
       for await (const event of result) events.push(event);
       return events;
-    }, options);
+    }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
     try {
       const parsed = request.stream
         ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true, preserveToolArguments })

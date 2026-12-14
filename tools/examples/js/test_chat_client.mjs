@@ -246,7 +246,8 @@ test('preparation and thinking usage in JSON and SSE', () => {
   }
 });
 
-function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey } = {}) {
+function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
+  contentType = stream ? 'text/event-stream' : 'application/json' } = {}) {
   const requests = [];
   return { requests, api: new ChatClient(OpenAI, { timeoutMs, apiKey,
     fetchImpl: async (url, init) => {
@@ -255,9 +256,45 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey 
       return new Response(new ReadableStream({ start(controller) {
         for (let i = 0; i < bytes.length; i++) controller.enqueue(bytes.subarray(i, i + 1));
         controller.close();
-      } }), { status, headers: { 'content-type': stream ? 'text/event-stream' : 'application/json', 'x-request-id': 'trace-unit' } });
+      } }), { status, headers: { 'content-type': contentType, 'x-request-id': 'trace-unit' } });
     } }) };
 }
+
+test('only the requested HTTP success contract can return a tool turn or model list', async () => {
+  const tool = toolMessage();
+  for (const [raw, stream, call] of [
+    [Buffer.from(JSON.stringify(jsonResponse(tool, 'tool_calls'))), false, api => api.chat(request(false))],
+    [encode([event({ role: 'assistant', tool_calls: tool.tool_calls.map((call, index) => ({ ...call, index })) }),
+      event({}, 'tool_calls'), streamEvents().at(-1)]), true, api => api.chat(request(true))],
+    [Buffer.from(JSON.stringify({ object: 'list', data: [{ id: MODEL }] })), false, api => api.models()],
+  ]) {
+    const type = stream ? 'text/event-stream' : 'application/json';
+    const valid = client(raw, { contentType: type + '; charset=utf-8' });
+    await call(valid.api);
+    assert.equal(valid.requests.length, 1);
+    for (const [status, contentType] of [[201, type], [202, type], [206, type],
+      [200, stream ? 'text/plain' : 'application/problem+json']]) {
+      const run = client(raw, { status, contentType });
+      await assert.rejects(call(run.api), error => {
+        const capture = error.capture?.[0];
+        return error instanceof ProtocolError && capture?.status === status && capture.raw.equals(raw) &&
+          capture.transport_eof && capture.automatic_retry === false;
+      });
+      assert.equal(run.requests.length, 1);
+    }
+  }
+});
+
+test('a falsy error field cannot be mixed with a successful JSON or stream event', () => {
+  for (const error of [null, false, 0, '']) {
+    const response = { ...jsonResponse(toolMessage(), 'tool_calls'), error };
+    assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify(response))), ProtocolError);
+    const events = streamEvents();
+    events.at(-1).error = error;
+    assert.throws(() => parseSseWire(encode(events)), ProtocolError);
+  }
+});
+
 test('read-only preflight distinguishes exact, pre-ASR and unbound historical plans', async () => {
   const path = new URL('../../../docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire', import.meta.url);
   const old = JSON.parse(readFileSync(path));
