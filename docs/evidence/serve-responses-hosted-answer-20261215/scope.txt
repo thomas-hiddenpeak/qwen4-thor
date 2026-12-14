@@ -1,0 +1,5 @@
+A07 A12 Q01 Q02. L1 client only. A completed structured turn containing
+only finished hosted work must not silently lose the answer. Preserve
+client handoffs, approval waits, prewarming, diagnostics and retry. Replay
+local JSON, same-ID lookups, SSE and suffixes on six pinned SDKs. No model
+launch, tool execution, external service, package change or registration.
