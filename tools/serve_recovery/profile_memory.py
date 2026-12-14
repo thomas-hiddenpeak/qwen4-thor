@@ -15,7 +15,16 @@ def available(value):
     return free
 
 
-def cold(registry, state, observation):
+def required(registry, name, observation, floors):
+    """A measured floor can raise, never lower, the qualified requirement."""
+    needed = registry['qualifications'][name]['startup_required_bytes']
+    observed = floors.get(name) if floors is not None else None
+    if observed is not None and observed[0] == observation['total_bytes']:
+        needed = max(needed, observed[1])
+    return needed
+
+
+def cold(registry, state, observation, *, floors=None, memory_fault=False):
     """Propose only; neither this nor a profile receipt permits allocation."""
     profile_contract.validate(registry)
     profile_policy.validate(state)
@@ -26,12 +35,16 @@ def cold(registry, state, observation):
         free = available(observation)
     except (ValueError, KeyError, TypeError):
         return dict(ready=False, target=None, reason='memory_unknown')
-    needed = {name: q['startup_required_bytes']
-              for name, q in registry['qualifications'].items()}
-    if free >= needed[selected]:
+    promoting = selected == 'primary' and state['pending'] is not None
+    needed = {name: required(registry, name, observation, floors if promoting else None)
+              for name in registry['qualifications']}
+    if free >= needed[selected] and not (promoting and memory_fault):
         return dict(ready=True, target=selected, reason='qualified_capacity')
-    if (selected == 'primary' and state['pending'] is None and
-            free >= needed['light']):
+    if selected == 'primary' and free >= needed['light']:
+        # The durable source is still light until a live primary confirms.
+        # Resuming that source neither finishes nor spends another intention.
+        if promoting:
+            return dict(ready=True, target='light', reason='resume_light')
         return dict(ready=False, target='light', reason='cold_memory_capacity')
     return dict(ready=False, target=None, reason='memory_headroom')
 

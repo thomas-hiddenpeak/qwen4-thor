@@ -1,0 +1,136 @@
+{
+  "primary": [
+    {
+      "available": null,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_unknown"
+      },
+      "source": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_unknown"
+      }
+    },
+    {
+      "available": 114234016051,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      }
+    },
+    {
+      "available": 114234016052,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": true,
+        "target": "light",
+        "reason": "resume_light"
+      }
+    },
+    {
+      "available": 120783008683,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": true,
+        "target": "light",
+        "reason": "resume_light"
+      }
+    },
+    {
+      "available": 120783008684,
+      "registered": {
+        "ready": true,
+        "target": "primary",
+        "reason": "qualified_capacity"
+      },
+      "source": {
+        "ready": true,
+        "target": "primary",
+        "reason": "qualified_capacity"
+      }
+    }
+  ],
+  "fallback": [
+    {
+      "available": null,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_unknown"
+      },
+      "source": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_unknown"
+      }
+    },
+    {
+      "available": 114234016051,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      }
+    },
+    {
+      "available": 114234016052,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": true,
+        "target": "light",
+        "reason": "resume_light"
+      }
+    },
+    {
+      "available": 120783008683,
+      "registered": {
+        "ready": false,
+        "target": null,
+        "reason": "memory_headroom"
+      },
+      "source": {
+        "ready": true,
+        "target": "light",
+        "reason": "resume_light"
+      }
+    },
+    {
+      "available": 120783008684,
+      "registered": {
+        "ready": true,
+        "target": "primary",
+        "reason": "qualified_capacity"
+      },
+      "source": {
+        "ready": true,
+        "target": "primary",
+        "reason": "qualified_capacity"
+      }
+    }
+  ]
+}

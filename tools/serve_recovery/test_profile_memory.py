@@ -49,6 +49,46 @@ class MemoryTests(unittest.TestCase):
         self.assertIsNone(d.since)
         self.assertIsNone(d.assess('primary', self.sample(100), 100*ledger.SECOND))
 
+    def promotion(self):
+        def stamp(seconds):
+            return ledger.Stamp(self.state['clock']['boot_id'], seconds*ledger.SECOND)
+
+        down = p.prepare(self.state, 'light', 'cold_memory_capacity',
+                         str(uuid.uuid4()), 1, stamp(0))
+        light = p.finish(down, 2, down['profiles']['light'], stamp(1))
+        return p.prepare(light, 'primary', 'sustained_memory_recovery',
+                         str(uuid.uuid4()), 2, stamp(301))
+
+    def test_pending_promotion_cold_window_keeps_confirmed_source(self):
+        state = self.promotion()
+        original = p.digest(state)
+        light = self.registry['qualifications']['light']['startup_required_bytes']
+        main = self.registry['qualifications']['primary']['startup_required_bytes']
+        for free, name in ((light-1, None), (light, 'light'), (main, 'primary')):
+            result = m.cold(self.registry, state, self.sample(0, free))
+            self.assertEqual((result['ready'], result['target']), (name is not None, name))
+        self.assertEqual(m.cold(self.registry, state, None)['reason'], 'memory_unknown')
+        self.assertEqual(p.digest(state), original)
+        with self.assertRaises(ValueError):
+            p.finish(state, 3, state['profiles']['light'],
+                     ledger.Stamp(state['clock']['boot_id'], 302*ledger.SECOND))
+
+    def test_promotion_respects_observed_floor_for_each_capacity_and_board(self):
+        state = self.promotion()
+        main = self.registry['qualifications']['primary']['startup_required_bytes']
+        reading = self.sample(0, main)
+        floors = {'primary': (reading['total_bytes'], main+1)}
+        def pick():
+            return m.cold(self.registry, state, reading, floors=floors)['target']
+        self.assertEqual(pick(), 'light')
+        floors['light'] = (reading['total_bytes'], main+2)
+        self.assertIsNone(pick())
+        reading['total_bytes'] += 1
+        self.assertEqual(pick(), 'primary')
+        floors['primary'] = (reading['total_bytes'], 1)
+        reading['available_bytes'] -= 1
+        self.assertEqual(pick(), 'light')
+
     def test_promotion_requires_extra_allocation_headroom_and_continuous_high_water(self):
         d = self.detector
         for second in range(130):

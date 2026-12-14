@@ -1,0 +1,55 @@
+test_changed_hook_cannot_silently_receive_partial_backport (tools.serve_recovery.test_resource_compat.AdapterTests.test_changed_hook_cannot_silently_receive_partial_backport) ... ok
+test_exact_backport_preserves_unrelated_methods_original_and_inventory (tools.serve_recovery.test_resource_compat.AdapterTests.test_exact_backport_preserves_unrelated_methods_original_and_inventory) ... ok
+test_mixed_reclaim_hooks_and_original_client_cannot_be_selected (tools.serve_recovery.test_resource_compat.AdapterTests.test_mixed_reclaim_hooks_and_original_client_cannot_be_selected) ... ok
+test_public_cli_selects_resource_adapter_without_runtime_or_model_action (tools.serve_recovery.test_resource_compat.AdapterTests.test_public_cli_selects_resource_adapter_without_runtime_or_model_action) ... ok
+test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply (tools.serve_recovery.test_resource_compat.AdapterTests.test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply) ... ok
+test_pinned_fixture_must_be_intact_and_explicit_path_takes_priority (tools.serve_recovery.test_resource_compat.FixtureTests.test_pinned_fixture_must_be_intact_and_explicit_path_takes_priority) ... ok
+test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook) ... FAIL
+test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector) ... FAIL
+test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation) ... FAIL
+test_actual_worker_executes_verified_bytes_in_fresh_interpreter (tools.serve_recovery.test_resource_compat.WorkerTests.test_actual_worker_executes_verified_bytes_in_fresh_interpreter) ... ok
+test_hash_writeability_and_symlink_fail_before_collector_exec (tools.serve_recovery.test_resource_compat.WorkerTests.test_hash_writeability_and_symlink_fail_before_collector_exec) ... ok
+
+======================================================================
+FAIL: test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 165, in setUp
+    host.setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_memory.py", line 155, in setUp
+    super().setUp();self.selected=kernel.policy(64,256,64);self.initialize()
+    ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 43, in setUp
+    self.assertEqual(os.geteuid(), 0, 'explicit root CPU validation required')
+AssertionError: 2002 != 0 : explicit root CPU validation required
+
+======================================================================
+FAIL: test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 165, in setUp
+    host.setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_memory.py", line 155, in setUp
+    super().setUp();self.selected=kernel.policy(64,256,64);self.initialize()
+    ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 43, in setUp
+    self.assertEqual(os.geteuid(), 0, 'explicit root CPU validation required')
+AssertionError: 2002 != 0 : explicit root CPU validation required
+
+======================================================================
+FAIL: test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 165, in setUp
+    host.setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_memory.py", line 155, in setUp
+    super().setUp();self.selected=kernel.policy(64,256,64);self.initialize()
+    ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 43, in setUp
+    self.assertEqual(os.geteuid(), 0, 'explicit root CPU validation required')
+AssertionError: 2002 != 0 : explicit root CPU validation required
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.947s
+
+FAILED (failures=3)

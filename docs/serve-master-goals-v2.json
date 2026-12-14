@@ -15350,7 +15350,8 @@
         "evidence/serve-lease-recovery-marker-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
-        "evidence/serve-pid-pressure-20261214/README.md"
+        "evidence/serve-pid-pressure-20261214/README.md",
+        "evidence/serve-pending-promotion-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -16121,7 +16122,8 @@
         "evidence/serve-promotion-handoff-20261214/README.md",
         "evidence/serve-mps-import-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
-        "evidence/serve-pid-pressure-20261214/README.md"
+        "evidence/serve-pid-pressure-20261214/README.md",
+        "evidence/serve-pending-promotion-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17403,7 +17405,8 @@
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
-        "evidence/serve-response-context-20261214/README.md"
+        "evidence/serve-response-context-20261214/README.md",
+        "evidence/serve-pending-promotion-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19596,7 +19599,8 @@
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-pid-pressure-20261214/README.md",
-        "evidence/serve-response-context-20261214/README.md"
+        "evidence/serve-response-context-20261214/README.md",
+        "evidence/serve-pending-promotion-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30875,6 +30879,11 @@
           "source_qualified": "evidence/serve-pid-pressure-20261214/change-validation.json",
           "readback": "evidence/serve-pid-pressure-20261214/replay.json",
           "remaining": "Include the PID event check with the resource controller update when deployments require a full recovery interval after task denial."
+        },
+        "restart_during_promotion": {
+          "source_qualified": "evidence/serve-pending-promotion-20261214/change-validation.json",
+          "readback": "evidence/serve-pending-promotion-20261214/compare.json",
+          "remaining": "Update cold profile selection with the controller in the same grouped release. Either registered package waits for primary memory while a promotion is pending, including host-only deployments."
         }
       }
     ],
@@ -31899,6 +31908,17 @@
           "original_program_records": 9,
           "sdk_versions": 6,
           "model_starts": 0
+        },
+        "restart_during_promotion": {
+          "level": 2,
+          "receipt": "evidence/serve-pending-promotion-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 2,
+          "public_chats": 3,
+          "retained_switches": 2,
+          "fixture": "A stopped private service with a real promotion commit from the test driver and real memory headroom for light only.",
+          "confirmed_primary": false
         }
       }
     },

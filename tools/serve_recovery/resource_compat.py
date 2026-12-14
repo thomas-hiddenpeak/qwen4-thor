@@ -331,7 +331,7 @@ def promotion_hook(parts):
     body = native.partition(b'    def switch_ready(self, controller):\n')[2]
     after = body.partition(b'        try:\n')[2].partition(b'        except Exception:\n')[0]
     ledger.require(hashlib.sha256(after).hexdigest() ==
-                   'b1714df4b3a95157404f83711ddb2238e028f78f90f5627ffee86079433c3ae6',
+                   'b83735846afe8deac3487ff40526f0c6793592fd00913d7f3ddefc807d939028',
                    'resource promotion hook requires review')
     return before, after.decode('utf-8')
 

@@ -155,3 +155,26 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(self.poll(33))
         self.runtime.confirm.assert_called_once_with(3, 'primary')
         self.runtime.prepare.assert_called_once()
+
+    def test_relaunched_light_gets_its_own_residency_and_cooldown(self):
+        for key in ('cooldown_seconds', 'minimum_light_seconds'):
+            with self.subTest(key=key):
+                self.start()
+                self.receipt()
+                self.runtime.state['configuration'][key] = 320
+                self.profiles.started(2)
+                self.actor.grant['generation'] = 2
+                for t in range(32, 352):
+                    self.assertFalse(self.poll(t))
+                self.assertTrue(self.poll(352))
+                self.check_intent()
+
+    def test_relaunched_light_needs_both_residency_and_recent_recovery(self):
+        self.start()
+        self.receipt()
+        self.profiles.started(2)
+        self.actor.grant['generation'] = 2
+        for t in range(32, 362):
+            self.assertFalse(self.poll(t, low=t == 331))
+        self.assertTrue(self.poll(362))
+        self.check_intent()

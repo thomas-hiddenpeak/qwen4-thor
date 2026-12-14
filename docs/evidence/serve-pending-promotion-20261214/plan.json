@@ -1,0 +1,37 @@
+{
+  "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-pending-promotion-20261214/fixture",
+  "original": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+  "fixture": "0eb042b4c7462707ab747b9353d50c617d4e4d04b9f6b286f4a788fb8e7ce4db",
+  "engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "source": {
+    "tools/serve_recovery/profile_memory.py": "4a687d82eefd64e0f9a359760f83eda5a71b78dc68664eb999cf3c92330b7277",
+    "tools/serve_recovery/profile_controller.py": "a6dbf5a4d2b7d57f35fff28ae7a445ce38a9378c4797cd6c043153a372acf18e",
+    "tools/serve_recovery/resource_compat.py": "5cf51062634226de17206d2027f15fd38b0d9efd72d974cbc9ffbfe6f251951e",
+    "tools/serve_recovery/resource_client.py": "b4bbbf4d3f7753b5478d9b3e235873694a560422eca657cfb7329d24579cb560"
+  },
+  "required": {
+    "primary": 120783008684,
+    "light": 114234016052
+  },
+  "policy": {
+    "version": 1,
+    "degrade_below_mib": 8192,
+    "recover_above_mib": 16384,
+    "pressure_seconds": 30,
+    "recovery_seconds": 30,
+    "minimum_light_seconds": 60,
+    "cooldown_seconds": 60,
+    "switches_per_hour": 2,
+    "switches_per_day": 4
+  },
+  "limits": {
+    "starts": 2,
+    "public_chats": 3,
+    "seconds": 440,
+    "max_hold_mib": 7168,
+    "target_mib": 113664,
+    "floor_mib": 111616,
+    "chunk_mib": 64
+  },
+  "lease": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-pending-promotion-20261214/lease"
+}
