@@ -210,19 +210,75 @@ ObjectReply ResponsesExecution::BindAssistantRun(
   return {};
 }
 
-size_t ResponsesExecution::RetainedInputBytes() const {
+responses_detail::InputJsonSize responses_detail::MeasureInputJson(
+    const io::Json& value) {
+  const auto quoted = [](std::string_view text) {
+    size_t bytes = text.size() + 2;
+    for (unsigned char c : text) {
+      if (c == '"' || c == '\\' || c == '\b' || c == '\f' || c == '\n' ||
+          c == '\r' || c == '\t')
+        ++bytes;
+      else if (c < 0x20)
+        bytes += 5;  // Six bytes for a Unicode escape.
+    }
+    return bytes;
+  };
+  // Child headers are already part of their parent's vector allocation.
+  // Count even the inline string capacity as a conservative allowance.
+  InputJsonSize result{
+      0, sizeof(value) + value.str.capacity() + 1 +
+             value.array.capacity() * sizeof(io::Json) +
+             value.object.capacity() * sizeof(decltype(value.object)::value_type)};
+  if (value.IsString()) {
+    result.encoded = quoted(value.str);
+  } else if (value.IsNumber() && !value.str.empty()) {
+    result.encoded = value.str.size();
+  } else if (!value.IsObject() && !value.IsArray()) {
+    // Only generated numbers, null and booleans. Preserve OutputJson's
+    // exact number formatting without materializing any container or text.
+    result.encoded = OutputJson(value).size();
+  } else {
+    result.encoded = 2;
+    const auto child = [&](const io::Json& item) {
+      const auto size = MeasureInputJson(item);
+      result.encoded += size.encoded;
+      result.capacity += size.capacity - sizeof(item);
+    };
+    if (value.IsArray()) {
+      if (!value.array.empty()) result.encoded += value.array.size() - 1;
+      for (const auto& item : value.array) child(item);
+    } else {
+      if (!value.object.empty()) result.encoded += value.object.size() - 1;
+      for (const auto& [key, item] : value.object) {
+        result.encoded += quoted(key) + 1;
+        result.capacity += key.capacity() + 1;
+        child(item);
+      }
+    }
+  }
+  return result;
+}
+
+size_t ResponsesExecution::RetainedInputBytes(size_t* reservation) const {
+  size_t extra = sizeof(*this);
+  const auto json_bytes = [&](const io::Json& input) {
+    const auto size = responses_detail::MeasureInputJson(input);
+    if (size.capacity > size.encoded)
+      extra += size.capacity - size.encoded;
+    return size.encoded;
+  };
   size_t bytes = plan_.agent_session_write
-                     ? OutputJson(plan_.agent_session_write->data).size()
+                     ? json_bytes(plan_.agent_session_write->data)
                      : 0;
   if (plan_.chatkit_thread_write)
-    bytes += OutputJson(plan_.chatkit_thread_write->data).size();
-  if (!plan_.agent_tree.IsNull()) bytes += OutputJson(plan_.agent_tree).size();
+    bytes += json_bytes(plan_.chatkit_thread_write->data);
+  if (!plan_.agent_tree.IsNull()) bytes += json_bytes(plan_.agent_tree);
   if (plan_.automation_delivery_write)
-    bytes += OutputJson(plan_.automation_delivery_write->data).size();
+    bytes += json_bytes(plan_.automation_delivery_write->data);
   for (const auto& write : plan_.assistant_writes)
-    bytes += OutputJson(write.data).size();
+    bytes += json_bytes(write.data);
   if (plan_.agent_environment_write)
-    bytes += OutputJson(plan_.agent_environment_write->data).size();
+    bytes += json_bytes(plan_.agent_environment_write->data);
   for (const auto* value : {&plan_.request,
                             &plan_.history,
                             &plan_.own_input,
@@ -252,17 +308,17 @@ size_t ResponsesExecution::RetainedInputBytes() const {
                             &compaction_.request,
                             &compaction_window_,
                             &output_.Snapshot()})
-    bytes += OutputJson(*value).size();
+    bytes += json_bytes(*value);
   if (generation_.chat.normalized_request)
-    bytes += OutputJson(*generation_.chat.normalized_request).size();
+    bytes += json_bytes(*generation_.chat.normalized_request);
   if (generation_.chat.header_tools)
-    bytes += OutputJson(*generation_.chat.header_tools).size();
+    bytes += json_bytes(*generation_.chat.header_tools);
   for (const auto& format : generation_.chat.tool_call_formats)
     bytes += sizeof(format) + format.call_id.size();
   for (const auto& format : generation_.input.tool_call_formats)
     bytes += sizeof(format) + format.call_id.size();
   if (compaction_.chat.normalized_request)
-    bytes += OutputJson(*compaction_.chat.normalized_request).size();
+    bytes += json_bytes(*compaction_.chat.normalized_request);
   for (const auto& path : generation_.input.message_paths) bytes += path.size();
   bytes += generation_.input.cache_boundaries.size() *
            sizeof(PromptCacheInputBoundary);
@@ -270,17 +326,17 @@ size_t ResponsesExecution::RetainedInputBytes() const {
   bytes += generation_.chat.constraints.structural_tag.size();
   if (files_) bytes += files_->RetainedBytes();
   if (mcp_media_) bytes += mcp_media_->Budget().retained;
-  if (!file_history_.IsNull()) bytes += OutputJson(file_history_).size();
+  if (!file_history_.IsNull()) bytes += json_bytes(file_history_);
   bytes += file_search_argument_bytes_;
-  bytes += web_argument_bytes_ + OutputJson(plan_.web_content).size() +
-           OutputJson(envelope_.web_content).size();
+  bytes += web_argument_bytes_ + json_bytes(plan_.web_content) +
+           json_bytes(envelope_.web_content);
   for (const auto& page : web_sources_) {
     bytes += page.url.size() + page.title.size() + page.text.size() + page.source_sha256.size();
     for (const auto& link : page.links) bytes += link.size();
     for (const auto& image : page.images) bytes += image.url.size() + image.caption.size();
   }
   for (const auto& binding : web_bindings_) {
-    bytes += binding.model_name.size() + OutputJson(binding.options.location).size();
+    bytes += binding.model_name.size() + json_bytes(binding.options.location);
     for (const auto& value : binding.options.allowed_domains) bytes += value.size();
     for (const auto& value : binding.options.blocked_domains) bytes += value.size();
   }
@@ -292,22 +348,22 @@ size_t ResponsesExecution::RetainedInputBytes() const {
   for (const auto& program : programs_) {
     for (const auto* value : {&program.program, &program.tools,
                               &program.worker_input, &program.terminal})
-      bytes += OutputJson(*value).size();
-    for (const auto& call : program.calls) bytes += OutputJson(call).size();
+      bytes += json_bytes(*value);
+    for (const auto& call : program.calls) bytes += json_bytes(call);
   }
   for (const auto& binding : file_search_bindings_) {
     bytes += binding.model_name.size() +
-             OutputJson(binding.tool.search.filters).size();
+             json_bytes(binding.tool.search.filters);
     for (const auto& id : binding.tool.store_ids) bytes += id.size();
   }
   bytes += plan_.chatkit_mcp_session_id.size() +
            mcp_credential_source_sha256_.size() + agent_session_id_.size() +
            agent_http_sealed_.size();
   if (!agent_mcp_tools_.IsNull())
-    bytes += OutputJson(agent_mcp_tools_).size() + OutputJson(agent_vaults_).size();
+    bytes += json_bytes(agent_mcp_tools_) + json_bytes(agent_vaults_);
   for (const auto* definitions : {&mcp_credentials_, &mcp_definitions_})
     for (const auto& definition : *definitions) {
-      bytes += OutputJson(definition.declaration).size() +
+      bytes += json_bytes(definition.declaration) +
                definition.target_kind.size() + definition.target_id.size() +
                definition.credentials.url.size() +
                definition.credentials.authorization.size();
@@ -316,7 +372,8 @@ size_t ResponsesExecution::RetainedInputBytes() const {
     }
   for (const auto& binding : mcp_bindings_)
     bytes +=
-        OutputJson(binding.function).size() + OutputJson(binding.tool).size();
+        json_bytes(binding.function) + json_bytes(binding.tool);
+  if (reservation) *reservation = bytes + extra;
   return bytes;
 }
 

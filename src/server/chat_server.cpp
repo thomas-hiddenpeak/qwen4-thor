@@ -1141,6 +1141,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
       });
   background_options_.max_input_bytes =
       static_cast<size_t>(opts.background_max_input_mib) << 20;
+  background_options_.input_memory = optional_memory_;
   background_options_.max_jobs =
       std::clamp<size_t>(admission_limits_.inflight, 1, 256);
   background_options_.max_client_jobs = background_options_.max_jobs;

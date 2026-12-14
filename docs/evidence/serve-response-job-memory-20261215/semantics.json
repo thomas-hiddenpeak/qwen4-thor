@@ -1,0 +1,22 @@
+{
+  "src/server/chat_metrics.cpp": [
+    "73d5e6eabe378eaff1040d4d8b284c485b3c395aadb7f9fa3582aec28d01218c",
+    "4430e73cb281ffc43c6ee81de2d49fc56f92fe97eac517dc5909ee1107a8557b"
+  ],
+  "src/server/chat_preflight.cpp": [
+    "665de61edd96a6cac36af662424a425db9391aba63873b5f17ed3128478a9836",
+    "65bb78fa0344a5ed769ff797214b78d5845a61423e79141ec1e13c82594e3165"
+  ],
+  "src/server/chat_server.cpp": [
+    "7fe872939a86ac60c04df82495d64dcac72a4b3dc7bb70377eb5148448235e11",
+    "ba6d55888fa3eb8f2e5b710c38628fe7d39a5034bf8cb0849cab8b644c6b8060"
+  ],
+  "src/server/responses_execution.cpp": [
+    "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb",
+    "b320a5962927b9a166b107638f0c559e81df322bd79cbaffdd463a543e72d7eb"
+  ],
+  "src/server/responses_jobs.cpp": [
+    "93c5f29eae80146a804c556c999fe0d09b0f46b388b79bd485f5cc2939890d79",
+    "7ef086c476dd754b1d3dcfe8634416459eef5cef88d75d792745d730dd9cce1d"
+  ]
+}
