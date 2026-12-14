@@ -31631,7 +31631,7 @@
           ],
           "estimate": "Half a day after the maintenance window opens.",
           "blocks": "Deployments requiring this cold-start guarantee.",
-          "user_window": "Deferred again on 2026-12-14. Keep the prepared operator handoff. No machine-wide GPU maintenance."
+          "user_window": "Still deferred on 2026-12-15 by operator choice. Keep the rev782 handoff. No machine-wide GPU maintenance."
         },
         {
           "task": "R08 aggregate physical memory hard limit and pressure",
@@ -31639,9 +31639,9 @@
           "depends_on": [
             "coverage of server/driver device allocations outside proven client and host accounting",
             "bounded admitted processes and aggregate pressure recovery",
-            "Enforceable aggregate reservation before concurrent or untrusted imports, or equivalent isolated cleanup tied to a service-wide physical budget."
+            "Enforce aggregate reservations before concurrent or untrusted imports, including unrelated controllers, or equivalent isolated cleanup tied to the service-wide physical budget. The shared trusted fork tree only bounds fixed mappings."
           ],
-          "estimate": "Half an engineering day for one further allocation-channel test. The complete hard limit depends on enforceable coverage.",
+          "estimate": "Allow half an engineering day to screen a new enforceable allocation channel on the target platform. No finish date for a hard limit without full coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
           "source_qualified": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
           "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing.",
@@ -31708,7 +31708,8 @@
             "user-selected continuous device window",
             "source-verified day handoff for the registered primary in execution_queue.current_soak_operator"
           ],
-          "estimate": "24 hours of actual execution."
+          "estimate": "24 hours of actual execution.",
+          "blocks": "A claim of 24-hour stability, including the preserved one-hour checkpoint."
         }
       ],
       "independent_work": "L1 client or protocol changes use affected tests and identity-matched evidence. CI or device registration does not gate source work.",
