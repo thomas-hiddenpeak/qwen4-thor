@@ -125,6 +125,7 @@ class HttpBodyBudget {
 
  private:
   friend class HttpBodyLease;
+  static constexpr size_t kSmall = 64U << 10;
 
   // Small application requests retain their original byte limit even when
   // optional memory observation is unavailable. Once a lease crosses 64 KiB,
@@ -132,7 +133,7 @@ class HttpBodyBudget {
   // chunk. The local aggregate always counts the exact reservation.
   size_t Charge(size_t bytes) const {
     if (!shared_ || policy_ == Policy::kExact) return bytes;
-    if (bytes <= (64U << 10)) return 0;
+    if (bytes <= kSmall) return 0;
     constexpr size_t block = 1U << 20;
     const size_t extra = (block - bytes % block) % block;
     return bytes + std::min(extra, limit_ - bytes);
@@ -164,7 +165,7 @@ class HttpBodyBudget {
 class HttpBodyLease {
  public:
   explicit HttpBodyLease(HttpBodyBudget& budget) : budget_(&budget) {}
-  ~HttpBodyLease() { budget_->Return(bytes_, budget_->Charge(bytes_)); }
+  ~HttpBodyLease() { budget_->Return(bytes_, charged_); }
   HttpBodyLease(const HttpBodyLease&) = delete;
   HttpBodyLease& operator=(const HttpBodyLease&) = delete;
   // Trusted route admission selects a reserved partition before any body work.
@@ -176,16 +177,21 @@ class HttpBodyLease {
   bool Acquire(size_t bytes) { return !bytes_ && GrowTo(bytes); }
   bool GrowTo(size_t bytes) {
     if (bytes < bytes_ || bytes > budget_->limit_) return false;
-    if (!budget_->Reserve(bytes - bytes_,
-                          budget_->Charge(bytes) - budget_->Charge(bytes_)))
-      return false;
+    const size_t charge = std::max(charged_, budget_->Charge(bytes));
+    if (!budget_->Reserve(bytes - bytes_, charge - charged_)) return false;
     bytes_ = bytes;
+    charged_ = charge;
     return true;
   }
+  // For buffered application requests, reserve the decoded length locally
+  // and cover both allocations during a buffer replacement in shared memory.
+  bool PrepareBuffer(size_t bytes, size_t limit, bool chunked,
+                     std::string* body);
 
  private:
   HttpBodyBudget* budget_;
   size_t bytes_ = 0;
+  size_t charged_ = 0;
 };
 
 struct HttpRequestState {

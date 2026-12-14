@@ -1,0 +1,47 @@
+{
+  "format": "q4t-resource-kernel-v2",
+  "service_id": "7616c982-4c71-448d-9646-4f1a05371775",
+  "domain_id": "ee7ceefd-0d2d-40ee-9445-5c01c99e2935",
+  "runtime_uid": 2002,
+  "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8",
+  "root": "/sys/fs/cgroup/q4t-resource-ee7ceefd-0d2d-40ee-9445-5c01c99e2935",
+  "root_identity": [
+    29,
+    667637
+  ],
+  "children": {
+    "outer": [
+      29,
+      667716
+    ],
+    "service": [
+      29,
+      667751
+    ]
+  },
+  "namespaces": {
+    "user": [
+      4,
+      4026531837
+    ],
+    "cgroup": [
+      4,
+      4026531835
+    ]
+  },
+  "policy": {
+    "service": {
+      "memory_high_bytes": 21474836480,
+      "memory_max_bytes": 25769803776,
+      "pids_max": 512
+    },
+    "outer": {
+      "memory_high_bytes": 402653184,
+      "memory_max_bytes": 536870912,
+      "pids_max": 64
+    },
+    "swap_max_bytes": 0,
+    "oom_group": true,
+    "physical_ram_limit": false
+  }
+}

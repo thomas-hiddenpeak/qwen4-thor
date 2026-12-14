@@ -1,0 +1,3 @@
+{"chunked":false,"available":3145728,"status":200,"size":2097153,"capacity":4194304,"local":2097153,"shared":3145728,"observed_peak":3145728,"exact":true,"last_byte_read":true}
+{"chunked":true,"available":3145728,"status":200,"size":2097153,"capacity":4194304,"local":2097153,"shared":3145728,"observed_peak":3145728,"exact":true,"last_byte_read":true}
+{"chunked":true,"available":6291456,"status":200,"size":2097153,"capacity":4194304,"local":2097153,"shared":3145728,"observed_peak":3145728,"exact":true,"last_byte_read":true}
