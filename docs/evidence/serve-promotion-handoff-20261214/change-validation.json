@@ -1,0 +1,57 @@
+{
+  "level": 2,
+  "host_unittest": {
+    "tools/serve_recovery/test_resource_compat.py": "docs/evidence/serve-promotion-handoff-20261214/host.log"
+  },
+  "scope": "Before a planned light-to-primary drain, require recovery through intent persistence and fresh observations after the receipt. Real Thor CPU journal and supervisor loop with recorded kernel samples, controlled time and intercepted retirement.",
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-pressure-recovery-20261214/bindings.json": "172922e115c0ce4778ac995239b1965f9e9a2530d8b522dc4ed861f17862548b",
+    "docs/evidence/serve-pressure-recovery-20261214/fallback-manifest.json.gz": "3c0f3ad240ccccd09d28eb4b0be9d81757e4292f0289e3cbc0d865683c8c581e",
+    "docs/evidence/serve-pressure-recovery-20261214/kernel.json": "7422da7c4b6e7de1900ffd75da324b4a1568e7fcba31ddbf3eeb908bd889077c",
+    "docs/evidence/serve-pressure-recovery-20261214/primary-manifest.json.gz": "f3235522f7ba94a7e18055475cc4dafac2ccc9b4156892088aec694d6d4e8d20",
+    "docs/serve-master-goals-v2.json": "5c9ff9e96b4ca8f4d44c1133beabb380ab7120626ac6a4f155a936260675b9ec",
+    "tools/serve_audit/inventory.json": "387f4d0953cd890733ac88cfd24a1af5fe1621f47ca3a7f254fc0588ada1d7b0",
+    "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/controller.py": "03d819860c0889b27f6e7d5f40b7e7945360026d7809a125c227f35d89d60c34",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_controller.py": "5dbc70fe459b2a40763de483e079a853444d92bb7601883dc13d3b505af99690",
+    "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
+    "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+    "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+    "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
+    "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+    "tools/serve_recovery/resource_client.py": "700131299bb4956195a3dfdf7aaef6ad37a3b07e91e00c380ccac8ffb5c4af66",
+    "tools/serve_recovery/resource_compat.py": "b9c5795bfc88ba1925aedc026788794514e0eb703805f441afc2bce3b1546259",
+    "tools/serve_recovery/resource_memory.py": "dbecfdcaa361d1abbe10757c0b91f8e467447e124f48573c94fca7a08ef7e967",
+    "tools/serve_recovery/test_native_bundle.py": "7aaf9914cf244dd35e46ed5a4fbcab75c0f32e25097a601e027210921c07b0d6",
+    "tools/serve_recovery/test_profile_contract.py": "b885e008fbe8fbc273893debbeb6201ec7acaa17ca945bff02a6db85788f9b59",
+    "tools/serve_recovery/test_profile_controller.py": "961ed153160211d98c3b94dd9db4826337ba075c25ce539572c099b7a7580c54",
+    "tools/serve_recovery/test_profile_integration.py": "f489ec0e325d2e8c8fc38888be87342f0104d5cfdc5bbf38ca7cca7648244839",
+    "tools/serve_recovery/test_profile_policy.py": "2ccd9c5b437d9f9784bf1ca3c61c391b957c87871e86a379092887226bd92af9",
+    "tools/serve_recovery/test_resource_client.py": "c683743ca63e44aa01adc4b499aa2427d2202a7fbcff6c8215aa78eb339093b8",
+    "tools/serve_recovery/test_resource_compat.py": "d930642fe42268ce3b995954306ea31f711691170f19c2047d7bcaf88192a663",
+    "tools/serve_recovery/test_resource_memory.py": "6191c2da629eb587e685d5df0e2ddeeef38a943b1feb1e3a0c8523d54b8cd860"
+  },
+  "artifacts": {
+    "docs/evidence/serve-promotion-handoff-20261214/after.json": "06a4b7e6e3f42e8c9eec48dcec0b0199018f82a03ea5450b56b274c45cf12ecb",
+    "docs/evidence/serve-promotion-handoff-20261214/before.json": "dfb370a0706da8f93798a17f85f8f90ac41fa8277e349120f920f592e883dd9c",
+    "docs/evidence/serve-promotion-handoff-20261214/decision.py": "b0b8052ddb2b5f805f3690fc40d9a36e3c9e2d2ff22bfbd41ee3d16285b93c91",
+    "docs/evidence/serve-promotion-handoff-20261214/handoff.log": "d89bb755680c86697468dc3b6863ad9cbc14f1cc95973673668a3651ac6fef09",
+    "docs/evidence/serve-promotion-handoff-20261214/handoff.py": "32b863337d434edf4d1b25ae3f4b54e66f3b14cfaa91650575c2081c47ac63bb",
+    "docs/evidence/serve-promotion-handoff-20261214/host.log": "b733393159579783078d4f36a42baac017802fb425f2a74f5f04901395e98c6b",
+    "docs/evidence/serve-promotion-handoff-20261214/initial-unit.log": "f804a46a01de9b6540ddc80f8fdbaad78d435a5cd64dc744cadcf737d64f8906",
+    "docs/evidence/serve-promotion-handoff-20261214/regression.log": "8491e2373a08c4214fba3c7499c09900414219b40b61c1ac02c6da8c1aba2874",
+    "docs/evidence/serve-promotion-handoff-20261214/replay.json": "5dc324413d5574558a1a55d0eb70b033eb5155e5deee340ce9a8b5a2da8f43d2",
+    "docs/evidence/serve-promotion-handoff-20261214/thor.json": "b2688bb29eb81a94892aa940070e4e57ea31f22cb72db4e0eed226705c41caec",
+    "docs/evidence/serve-promotion-handoff-20261214/verify.py": "ff86b7cba262521b2dd1417d73ac75780eaf982df9af538f7eda930a9ee15f55"
+  },
+  "verify": "docs/evidence/serve-promotion-handoff-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-promotion-handoff-20261214/thor.json"
+  }
+}
