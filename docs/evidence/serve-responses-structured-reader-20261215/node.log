@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: a conflicting visible answer keeps the whole message replayable
+ok 1 - a conflicting visible answer keeps the whole message replayable
+  ---
+  duration_ms: 4.45539
+  type: 'test'
+  ...
+# Subtest: partial refusal lookup and legacy cursor
+ok 2 - partial refusal lookup and legacy cursor
+  ---
+  duration_ms: 0.468886
+  type: 'test'
+  ...
+# Subtest: interrupted generation can retain partial text
+ok 3 - interrupted generation can retain partial text
+  ---
+  duration_ms: 0.265803
+  type: 'test'
+  ...
+# Subtest: structured Responses require a complete object with the requested root keys
+ok 4 - structured Responses require a complete object with the requested root keys
+  ---
+  duration_ms: 13.171809
+  type: 'test'
+  ...
+# Subtest: non-answer turns, diagnostic text and plain responses keep their own contracts
+ok 5 - non-answer turns, diagnostic text and plain responses keep their own contracts
+  ---
+  duration_ms: 1.667393
+  type: 'test'
+  ...
+# Subtest: structured request is frozen before reading and a rejected terminal stays replayable
+ok 6 - structured request is frozen before reading and a rejected terminal stays replayable
+  ---
+  duration_ms: 0.476552
+  type: 'test'
+  ...
+# Subtest: conversation stays pinned across asynchronous retrieval and a corrected replay
+ok 7 - conversation stays pinned across asynchronous retrieval and a corrected replay
+  ---
+  duration_ms: 0.375451
+  type: 'test'
+  ...
+# Subtest: terminal context mismatch cannot commit a cursor
+ok 8 - terminal context mismatch cannot commit a cursor
+  ---
+  duration_ms: 0.583032
+  type: 'test'
+  ...
+# Subtest: mismatched arguments or identity leave the complete call replayable
+ok 9 - mismatched arguments or identity leave the complete call replayable
+  ---
+  duration_ms: 1.051279
+  type: 'test'
+  ...
+# Subtest: JSON and lookup reject duplicate tool call IDs
+ok 10 - JSON and lookup reject duplicate tool call IDs
+  ---
+  duration_ms: 0.426274
+  type: 'test'
+  ...
+# Subtest: a conflicting completion never commits or returns a call
+ok 11 - a conflicting completion never commits or returns a call
+  ---
+  duration_ms: 1.30097
+  type: 'test'
+  ...
+# Subtest: a saved suffix observes the parallel limit captured before iteration
+ok 12 - a saved suffix observes the parallel limit captured before iteration
+  ---
+  duration_ms: 0.4262
+  type: 'test'
+  ...
+# Subtest: a named tool is single-use while a required subset allows multiple calls
+ok 13 - a named tool is single-use while a required subset allows multiple calls
+  ---
+  duration_ms: 0.536163
+  type: 'test'
+  ...
+# Subtest: required preserves refusals, prewarm and unsuccessful results
+ok 14 - required preserves refusals, prewarm and unsuccessful results
+  ---
+  duration_ms: 0.454061
+  type: 'test'
+  ...
+# Subtest: program children neither consume nor satisfy the direct call limit
+ok 15 - program children neither consume nor satisfy the direct call limit
+  ---
+  duration_ms: 0.456209
+  type: 'test'
+  ...
+# Subtest: a caller mutating its selector cannot change the policy of an active stream
+ok 16 - a caller mutating its selector cannot change the policy of an active stream
+  ---
+  duration_ms: 0.416255
+  type: 'test'
+  ...
+# Subtest: completed calls need a matching declaration and direct selector
+ok 17 - completed calls need a matching declaration and direct selector
+  ---
+  duration_ms: 0.453293
+  type: 'test'
+  ...
+# Subtest: dynamic history can supply tools but cannot override none
+ok 18 - dynamic history can supply tools but cannot override none
+  ---
+  duration_ms: 0.283868
+  type: 'test'
+  ...
+# Subtest: truncated arguments remain available for diagnostics
+ok 19 - truncated arguments remain available for diagnostics
+  ---
+  duration_ms: 0.131119
+  type: 'test'
+  ...
+# Subtest: a speech receipt must bind PCM16 samples to the final assistant text
+ok 20 - a speech receipt must bind PCM16 samples to the final assistant text
+  ---
+  duration_ms: 0.983121
+  type: 'test'
+  ...
+# Subtest: audio can be replayed after interruption or rejection
+ok 21 - audio can be replayed after interruption or rejection
+  ---
+  duration_ms: 0.605189
+  type: 'test'
+  ...
+# Subtest: a matching speech receipt cannot replace a requested moderation decision
+ok 22 - a matching speech receipt cannot replace a requested moderation decision
+  ---
+  duration_ms: 0.251692
+  type: 'test'
+  ...
+# Subtest: score preserves explicit classifier errors and block requires a decision
+ok 23 - score preserves explicit classifier errors and block requires a decision
+  ---
+  duration_ms: 0.531912
+  type: 'test'
+  ...
+# Subtest: stored lookup requires the same receipt but allows early cancellation
+ok 24 - stored lookup requires the same receipt but allows early cancellation
+  ---
+  duration_ms: 0.659227
+  type: 'test'
+  ...
+# Subtest: Assistants return zero or more original messages in first-seen order
+ok 25 - Assistants return zero or more original messages in first-seen order
+  ---
+  duration_ms: 0.42632
+  type: 'test'
+  ...
+# Subtest: truncated streams, duplicate terminals and cross-run or cross-thread messages fail
+ok 26 - truncated streams, duplicate terminals and cross-run or cross-thread messages fail
+  ---
+  duration_ms: 0.337201
+  type: 'test'
+  ...
+# Subtest: interleaved Assistant function arguments bind to their original step
+ok 27 - interleaved Assistant function arguments bind to their original step
+  ---
+  duration_ms: 0.804485
+  type: 'test'
+  ...
+# Subtest: Assistant output text is frozen and must settle once per submitted ID
+ok 28 - Assistant output text is frozen and must settle once per submitted ID
+  ---
+  duration_ms: 0.561765
+  type: 'test'
+  ...
+# Subtest: an Assistants error retains the original SDK event and payload
+ok 29 - an Assistants error retains the original SDK event and payload
+  ---
+  duration_ms: 0.198609
+  type: 'test'
+  ...
+# Subtest: a late Assistants transport error propagates with its identity
+ok 30 - a late Assistants transport error propagates with its identity
+  ---
+  duration_ms: 0.164832
+  type: 'test'
+  ...
+# Subtest: the default reader rejects an untagged event before success
+ok 31 - the default reader rejects an untagged event before success
+  ---
+  duration_ms: 0.136887
+  type: 'test'
+  ...
+# Subtest: completed, failed and incomplete keep the original resource
+ok 32 - completed, failed and incomplete keep the original resource
+  ---
+  duration_ms: 0.126406
+  type: 'test'
+  ...
+# Subtest: in-band errors preserve lookup details and transport errors propagate
+ok 33 - in-band errors preserve lookup details and transport errors propagate
+  ---
+  duration_ms: 0.294934
+  type: 'test'
+  ...
+# Subtest: a missing, duplicated or contradictory terminal cannot be committed
+ok 34 - a missing, duplicated or contradictory terminal cannot be committed
+  ---
+  duration_ms: 0.266692
+  type: 'test'
+  ...
+# Subtest: a late socket failure leaves the terminal eligible for explicit retrieval
+ok 35 - a late socket failure leaves the terminal eligible for explicit retrieval
+  ---
+  duration_ms: 0.310896
+  type: 'test'
+  ...
+# Subtest: gaps, duplicate events, invalid fields and foreign resources cannot advance a cursor
+ok 36 - gaps, duplicate events, invalid fields and foreign resources cannot advance a cursor
+  ---
+  duration_ms: 0.521458
+  type: 'test'
+  ...
+# Subtest: invalid persisted positions and an explicit conflicting ID are rejected
+ok 37 - invalid persisted positions and an explicit conflicting ID are rejected
+  ---
+  duration_ms: 0.260127
+  type: 'test'
+  ...
+# Subtest: an in-band error after the terminal retains the event and the preceding checkpoint
+ok 38 - an in-band error after the terminal retains the event and the preceding checkpoint
+  ---
+  duration_ms: 0.155342
+  type: 'test'
+  ...
+# Subtest: a fresh checkpoint can replay a terminal-only resource after transport loss
+ok 39 - a fresh checkpoint can replay a terminal-only resource after transport loss
+  ---
+  duration_ms: 0.353109
+  type: 'test'
+  ...
+# Subtest: a clean tail can resolve its final stored resource exactly once
+ok 40 - a clean tail can resolve its final stored resource exactly once
+  ---
+  duration_ms: 0.207267
+  type: 'test'
+  ...
+# Subtest: only a matching stored Response with a terminal status can finish the stream
+ok 41 - only a matching stored Response with a terminal status can finish the stream
+  ---
+  duration_ms: 0.290525
+  type: 'test'
+  ...
+# Subtest: lookup preserves transport, protocol, in-band and HTTP errors
+ok 42 - lookup preserves transport, protocol, in-band and HTTP errors
+  ---
+  duration_ms: 0.405228
+  type: 'test'
+  ...
+# Subtest: program snapshots hold the cursor until a successful retry
+ok 43 - program snapshots hold the cursor until a successful retry
+  ---
+  duration_ms: 0.514199
+  type: 'test'
+  ...
+# Subtest: visible history allows only live program children
+ok 44 - visible history allows only live program children
+  ---
+  duration_ms: 0.620088
+  type: 'test'
+  ...
+# Subtest: invalid program history fails before advancing or retrieving
+ok 45 - invalid program history fails before advancing or retrieving
+  ---
+  duration_ms: 0.43007
+  type: 'test'
+  ...
+# Subtest: program limits count UTF-8 bytes and preserve diagnostic outputs
+ok 46 - program limits count UTF-8 bytes and preserve diagnostic outputs
+  ---
+  duration_ms: 1.632357
+  type: 'test'
+  ...
+# Subtest: opaque history cannot reorder or reopen local program parents
+ok 47 - opaque history cannot reorder or reopen local program parents
+  ---
+  duration_ms: 0.332766
+  type: 'test'
+  ...
+# Subtest: deferred activation follows search order and request budget
+ok 48 - deferred activation follows search order and request budget
+  ---
+  duration_ms: 0.888094
+  type: 'test'
+  ...
+# Subtest: eager namespace members survive incremental loading
+ok 49 - eager namespace members survive incremental loading
+  ---
+  duration_ms: 0.336738
+  type: 'test'
+  ...
+# Subtest: unpaired search input never advances the stream or retrieves a resource
+ok 50 - unpaired search input never advances the stream or retrieves a resource
+  ---
+  duration_ms: 0.294081
+  type: 'test'
+  ...
+# Subtest: search checkpoint and request snapshot protect lookup
+ok 51 - search checkpoint and request snapshot protect lookup
+  ---
+  duration_ms: 0.461505
+  type: 'test'
+  ...
+# Subtest: ordinary input without tools cannot invent a direct call
+ok 52 - ordinary input without tools cannot invent a direct call
+  ---
+  duration_ms: 0.241369
+  type: 'test'
+  ...
+# Subtest: plain notifications can omit output but cannot project search items
+ok 53 - plain notifications can omit output but cannot project search items
+  ---
+  duration_ms: 0.16273
+  type: 'test'
+  ...
+# Subtest: inherited client results cannot be reused or override a later reference
+ok 54 - inherited client results cannot be reused or override a later reference
+  ---
+  duration_ms: 0.269554
+  type: 'test'
+  ...
+# Subtest: disallowed or overlong search is rejected
+ok 55 - disallowed or overlong search is rejected
+  ---
+  duration_ms: 0.523875
+  type: 'test'
+  ...
+# Subtest: native limit is shared across hosted tools and discovery, excluding direct calls
+ok 56 - native limit is shared across hosted tools and discovery, excluding direct calls
+  ---
+  duration_ms: 0.54132
+  type: 'test'
+  ...
+# Subtest: limits follow native JSON integer rules
+ok 57 - limits follow native JSON integer rules
+  ---
+  duration_ms: 0.274831
+  type: 'test'
+  ...
+# Subtest: program parent counts once and only the exact exhaustion receipt is skipped
+ok 58 - program parent counts once and only the exact exhaustion receipt is skipped
+  ---
+  duration_ms: 0.333192
+  type: 'test'
+  ...
+# Subtest: agent receipts cannot be reassigned or recounted
+ok 59 - agent receipts cannot be reassigned or recounted
+  ---
+  duration_ms: 0.526727
+  type: 'test'
+  ...
+# Subtest: local and hosted shell receipts
+ok 60 - local and hosted shell receipts
+  ---
+  duration_ms: 0.528792
+  type: 'test'
+  ...
+# Subtest: limit is pinned before iteration and retrieval holds the public cursor
+ok 61 - limit is pinned before iteration and retrieval holds the public cursor
+  ---
+  duration_ms: 0.446894
+  type: 'test'
+  ...
+# Subtest: hosted input is checked across fragments, results and retrieval
+ok 62 - hosted input is checked across fragments, results and retrieval
+  ---
+  duration_ms: 0.664679
+  type: 'test'
+  ...
+# Subtest: progress omissions differ from explicit null
+ok 63 - progress omissions differ from explicit null
+  ---
+  duration_ms: 0.269137
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.933183

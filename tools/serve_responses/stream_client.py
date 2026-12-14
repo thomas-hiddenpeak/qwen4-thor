@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import json
+import re
+import urllib.parse
 from collections.abc import Mapping
 
 
@@ -1196,8 +1198,132 @@ class _Calls:
             raise ResponseStreamProtocolError('Required direct tool call missing', response_id)
 
 
+def _answer_format(request, rid):
+    """Snapshot root constraints before the first SDK event or stored lookup."""
+    fmt = _field(request.get('text'), 'format')
+    kind = _field(fmt, 'type')
+    if fmt is None or kind == 'text':
+        return None
+    if kind == 'json_object':
+        return kind, set(), None
+    if kind != 'json_schema':
+        raise ResponseStreamProtocolError('Invalid response text format', rid)
+    root = node = _field(fmt, 'schema')
+    seen, required, allowed = set(), set(), None
+    while True:
+        if not isinstance(node, Mapping) or id(node) in seen:
+            raise ResponseStreamProtocolError('Invalid response schema root', rid)
+        keys = node.get('required', [])
+        if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
+            raise ResponseStreamProtocolError('Invalid required properties', rid)
+        required.update(keys)
+        if node.get('additionalProperties') is False:
+            props = node.get('properties', {})
+            if not isinstance(props, Mapping):
+                raise ResponseStreamProtocolError('Invalid response schema properties', rid)
+            allowed = set(props) if allowed is None else allowed.intersection(props)
+        if '$ref' not in node:
+            return kind, required, allowed
+        seen.add(id(node))
+        ref = node['$ref']
+        try:
+            if (len(seen) > 64 or not isinstance(ref, str) or not ref.startswith('#')
+                    or re.search(r'%(?![0-9a-fA-F]{2})', ref)):
+                raise ValueError
+            pointer = urllib.parse.unquote(ref[1:], errors='strict')
+            if not pointer.startswith('/') or re.search(r'~(?![01])', pointer):
+                raise ValueError
+            node = root
+            for token in pointer[1:].split('/'):
+                key = token.replace('~1', '/').replace('~0', '~')
+                if isinstance(node, Mapping):
+                    node = node[key]
+                elif isinstance(node, list) and re.fullmatch('[0-9]{1,20}', key):
+                    node = node[int(key)]
+                else:
+                    raise ValueError
+        except (KeyError, IndexError, ValueError):
+            raise ResponseStreamProtocolError('Invalid local response schema reference', rid) from None
+
+
+def _answer_keys(text, rid):
+    """Inspect the JSON envelope without rounding or reserializing its numbers."""
+    def pairs(items):
+        result = dict(items)
+        if len(result) != len(items):
+            raise ValueError
+        return result
+
+    def number(token):
+        if len(token) > 16384:
+            raise ValueError
+
+    def invalid(_):
+        raise ValueError
+
+    remaining = 65536
+
+    def visit(value, depth):
+        nonlocal remaining
+        remaining -= 1 + (len(value) if isinstance(value, dict) else 0)
+        if remaining < 0:
+            raise ValueError
+        if isinstance(value, str):
+            value.encode()
+        if isinstance(value, (list, dict)):
+            if depth >= 64:
+                raise ValueError
+            if isinstance(value, dict):
+                for key in value:
+                    key.encode()
+                value = value.values()
+            for child in value:
+                visit(child, depth + 1)
+
+    try:
+        data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
+                          parse_int=number, parse_float=number)
+        if not isinstance(data, dict):
+            raise ValueError
+        visit(data, 0)
+        return set(data)
+    except (ValueError, RecursionError):
+        raise ResponseStreamProtocolError('Invalid structured response JSON', rid) from None
+
+
+def _verify_answer(resource, rid, fmt, calls):
+    if fmt is None or _field(resource, 'status') != 'completed':
+        return
+    kind, required, allowed = fmt
+    output = _field(resource, 'output')
+    if not isinstance(output, list):
+        raise ResponseStreamProtocolError('Missing structured response output', rid)
+    messages = [item for item in output if _field(item, 'type') == 'message']
+    projected = _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
+    non_answer = not messages and ((calls is not None and calls.prewarm) or
+                                   any(_field(item, 'type') in _DISPATCH_TYPES for item in output))
+    if non_answer or _refused(output):
+        if projected not in (None, ''):
+            raise ResponseStreamProtocolError('Unexpected text on a non-answer turn', rid)
+        return
+    if len(messages) != 1 or _field(messages[0], 'status') not in (None, 'completed'):
+        raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
+    echo = _field(_field(resource, 'text'), 'format')
+    if echo is not None and _field(echo, 'type') != kind:
+        raise ResponseStreamProtocolError('Response format differs from request', rid)
+    parts = _Messages(False)._content(messages[0], rid)
+    if any(tag != 'output_text' for tag, _ in parts):
+        raise ResponseStreamProtocolError('Structured answer mixed with refusal', rid)
+    text = ''.join(value for _, value in parts)
+    if not _short_text(text, 1024 * 1024) or (projected is not None and projected != text):
+        raise ResponseStreamProtocolError('Invalid structured response text', rid)
+    keys = _answer_keys(text, rid)
+    if not required <= keys or (allowed is not None and not keys <= allowed):
+        raise ResponseStreamProtocolError('Structured response fields differ from request', rid)
+
+
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored, context):
+                     messages=None, *, stored, context, answer_format):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context)
@@ -1220,6 +1346,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         messages.verify(resource, response_id, stored=stored)
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
+    _verify_answer(resource, response_id, answer_format, calls)
     return _audio(resource, response_id, speech, stored=stored)
 
 
@@ -1231,6 +1358,7 @@ def read_response_resource(resource, *, request=None, response_id=None):
     speech = _Speech() if request.get('q4t_audio') is not None else None
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=_request_context(request, response_id),
+                            answer_format=_answer_format(request, response_id),
                             speech=speech, calls=_calls_for(request, response_id=response_id), stored=True)
 
 
@@ -1291,6 +1419,7 @@ class _Terminal:
         self.response_id = cursor.response_id if cursor is not None else response_id
         request = _posted(request, self.response_id)
         self.context = _request_context(request, self.response_id)
+        self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
@@ -1355,7 +1484,7 @@ class _Terminal:
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
-                                context=self.context)
+                                context=self.context, answer_format=self.answer_format)
 
     def finish(self):
         if self.response is None:

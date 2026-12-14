@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A12、Q01、Q02 的[Responses 结构化答案与续读](evidence/serve-responses-structured-reader-20261215/README.md)完成客户端 L1。复用 #613 的真实 JSON、SSE 和删除源文件后的读回记录，未重启模型。既有预构建读取器组保留至综合发行。
+
 A07、A08、A10、A11、A12、Q01、Q02 的[多视频轨输入和读取](evidence/serve-matroska-selection-20261215/README.md)完成源码 L2。A11 复用文件解析，私有供应商实读仍待资源。登记包、其他格式和轨道组合、整机恢复与长稳各自保留原验收边界。
 
 A01、A04、A05、A12、Q01、Q02 完成[结构化终态与候选选择](evidence/serve-chat-structured-receipt-20261215/README.md)的客户端 L1 和恢复 L2。复用了原始 JSON、SSE 与工具回填，未重启模型。根键核对只解决客户端的报文问题，值约束继续由原生服务执行。

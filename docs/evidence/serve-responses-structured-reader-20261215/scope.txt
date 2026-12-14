@@ -1,0 +1,7 @@
+A07 A12 Q01 Q02. L1. Bind completed Responses text to an explicit
+json_object / json_schema request in the standalone Python and Node
+readers. Cover direct JSON, complete SSE, same response ID lookup,
+suffix replay, SDK types, error and refusal controls. Inspect cursor
+integrity before and after rejection on Thor. No server, persistent task,
+model, definition of the schema dialect, device or package replacement.
+Reuse existing request/response bytes. Check both distribution plans.

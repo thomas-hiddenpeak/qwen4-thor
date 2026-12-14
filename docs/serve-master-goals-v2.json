@@ -2956,7 +2956,8 @@
         "evidence/serve-credential-param-20261214/README.md",
         "evidence/serve-responses-parse-memory-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
-        "evidence/serve-matroska-selection-20261215/README.md"
+        "evidence/serve-matroska-selection-20261215/README.md",
+        "evidence/serve-responses-structured-reader-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11567,7 +11568,8 @@
         "evidence/serve-chat-audio-binding-20261215/README.md",
         "evidence/serve-chat-logprobs-binding-20261215/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
-        "evidence/serve-matroska-selection-20261215/README.md"
+        "evidence/serve-matroska-selection-20261215/README.md",
+        "evidence/serve-responses-structured-reader-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17533,7 +17535,8 @@
         "evidence/serve-mps-import-admission-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
-        "evidence/serve-matroska-selection-20261215/README.md"
+        "evidence/serve-matroska-selection-20261215/README.md",
+        "evidence/serve-responses-structured-reader-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19763,7 +19766,8 @@
         "evidence/serve-mps-import-admission-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
-        "evidence/serve-matroska-selection-20261215/README.md"
+        "evidence/serve-matroska-selection-20261215/README.md",
+        "evidence/serve-responses-structured-reader-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31036,6 +31040,11 @@
           "source_qualified": "evidence/serve-hosted-call-budget-20261214/change-validation.json",
           "readback": "evidence/serve-hosted-call-budget-20261214/readback.json",
           "remaining": "Include both readers in the next combined release for customers requiring bundled shared-budget and hosted input checks."
+        },
+        "structured_answer": {
+          "source_qualified": "evidence/serve-responses-structured-reader-20261215/change-validation.json",
+          "readback": "evidence/serve-responses-structured-reader-20261215/registered.json",
+          "remaining": "Bundle these readers at the next integrated release when packaged structured Responses checks are required."
         }
       },
       {
@@ -31442,14 +31451,14 @@
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "9e72fd03d8581b6aaff66277bd9a5c681661c901",
-        "plan": "evidence/serve-chat-structured-receipt-20261215/plan.json",
-        "plan_sha256": "d4837ed7579a7849110a36de4b469ca6c19640143e3a2dc4ed7ace7166f4410e",
+        "source_commit": "94431d69fa6546cb942dc6c85cd288f44dd1361b",
+        "plan": "evidence/serve-responses-structured-reader-20261215/plan.json",
+        "plan_sha256": "47b63a274ebb5b731bb6911aa21031e5620a25268f39efb53c42c5c16cd14afd",
         "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
         "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
-        "previous_plan": "evidence/serve-chat-logprobs-binding-20261215/plan.json"
+        "previous_plan": "evidence/serve-chat-structured-receipt-20261215/plan.json"
       },
       "evidence_supplements": [
         "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json",
@@ -32793,6 +32802,19 @@
           "sdk_versions": 6,
           "sdk_replays": 42,
           "limit": "One enabled video per recorded Matroska or WebM file, selected by default flag then file order. No hardware decoding, concurrent video or track composition claims."
+        },
+        "structured_responses_reader": {
+          "level": 1,
+          "receipt": "evidence/serve-responses-structured-reader-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "python_tests": 67,
+          "node_tests": 63,
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "controls_per_sdk": 23,
+          "refusals_per_sdk": 28,
+          "limit": "Original text.format required. Checks object syntax, native limits and root keys. Full schema validation remains on the server."
         }
       }
     },

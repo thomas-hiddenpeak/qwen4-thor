@@ -80,6 +80,67 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+function structuredFixture(...texts) {
+  const schema = { type: 'object', required: ['n'], properties: { n: { type: 'number' } },
+    additionalProperties: false };
+  const request = { text: { format: { type: 'json_schema', name: 'amount',
+    schema: { $defs: { 'a/b~': schema }, $ref: '#/%24defs/a~1b~0' } } } };
+  const content = texts.map(text => ({ type: 'output_text', text }));
+  const message = { type: 'message', role: 'assistant', status: 'completed', content };
+  const response = { object: 'response', id: 'resp_x', status: 'completed', output: [message] };
+  return { request, schema, response };
+}
+
+test('structured Responses require a complete object with the requested root keys', () => {
+  const { response, request } = structuredFixture('{"n":', '9007199254740993}');
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const text of ['[]', 'null', '{}', '{"n":1, "extra":2}', '{"n":', '{"n":1} true',
+    '{"n":{"x":1,"\\u0078":2}}', '{"n":"\\uD800"}', '{"n":NaN}',
+    '{"n":' + '9'.repeat(16385) + '}', '{"n":[' + '0,'.repeat(65533) + '0]}',
+    '{"n":' + '['.repeat(64) + '0' + ']'.repeat(64) + '}', '{"n":1}' + ' '.repeat(1024 * 1024)]) {
+    assert.throws(() => readResponseResource(structuredFixture(text).response, { request }),
+      { name: 'ResponseStreamProtocolError', response_id: 'resp_x' });
+  }
+  readResponseResource(structuredFixture('{"n":1e400}').response, { request });
+  for (const change of [{ output_text: '{}' }, { text: { format: { type: 'text' } } },
+    { output: [] }, { output: response.output.concat(response.output) }]) {
+    assert.throws(() => readResponseResource({ ...response, ...change }, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('non-answer turns, diagnostic text and plain responses keep their own contracts', async () => {
+  const { response, request } = structuredFixture('partial');
+  for (const status of ['failed', 'incomplete', 'cancelled']) readResponseResource({ ...response, status }, { request });
+  readResponseResource(response, { request: { text: { format: { type: 'text' } } } });
+  response.output[0].content = [{ type: 'refusal', refusal: 'Declined' }];
+  readResponseResource(response, { request });
+  response.output[0].content.push({ type: 'output_text', text: '{}' });
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  readResponseResource({ ...response, output: [] }, { request: { ...request, prompt_cache_options: { prewarm: true } } });
+  const tool = callFixture();
+  tool.request.text = { format: { type: 'json_object' } };
+  assert.equal(await readResponseTerminal(tool.events, { request: tool.request }), tool.response);
+  assert.throws(() => readResponseResource({ ...tool.response, output_text: '{}' }, { request: tool.request }),
+    ResponseStreamProtocolError);
+});
+
+test('structured request is frozen before reading and a rejected terminal stays replayable', async () => {
+  const { request, schema, response } = structuredFixture('{}');
+  const cursor = new ResponseStreamCursor('resp_x', 5);
+  await assert.rejects(readResponseTerminal([], { cursor, request, retrieveStored: async () => response }),
+    ResponseStreamProtocolError);
+  async function* events() {
+    schema.required.length = 0;
+    yield { type: 'response.completed', response, sequence_number: 6 };
+  }
+  await assert.rejects(readResponseTerminal(events(), { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 5);
+  schema.required.push('n');
+  response.output[0].content[0].text = '{"n":1}';
+  assert.equal(await readResponseTerminal(events(), { cursor, request }), response);
+  assert.equal(cursor.sequence_number, 6);
+});
+
 test('conversation stays pinned across asynchronous retrieval and a corrected replay', async () => {
   const request = { model: 'org/alias', conversation: { id: 'original' } };
   const response = { object: 'response', id: 'r', status: 'completed', model: 'org/alias',

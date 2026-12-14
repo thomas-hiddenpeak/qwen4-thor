@@ -1072,7 +1072,126 @@ class Calls {
   }
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context }) {
+// Capture immutable root constraints before the caller can advance the SDK iterator.
+function answerFormat(request, id) {
+  const fmt = request?.text?.format;
+  if (fmt == null || fmt.type === 'text') return null;
+  const required = new Set(), visited = new Set();
+  let allowed = null;
+  if (fmt.type === 'json_object') return { kind: fmt.type, required, allowed };
+  if (fmt.type !== 'json_schema') throw new ResponseStreamProtocolError('Invalid response text format', id);
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid response schema root', id); };
+  const root = fmt.schema;
+  let node = root;
+  for (;;) {
+    if (!object(node) || visited.has(node)) invalid();
+    if (Object.hasOwn(node, 'required')) {
+      if (!Array.isArray(node.required)) invalid();
+      for (const key of node.required) {
+        if (typeof key !== 'string') invalid();
+        required.add(key);
+      }
+    }
+    if (node.additionalProperties === false) {
+      const props = Object.hasOwn(node, 'properties') ? node.properties : {};
+      if (!object(props)) invalid();
+      allowed = new Set(Object.keys(props).filter(key => !allowed || allowed.has(key)));
+    }
+    if (!Object.hasOwn(node, '$ref')) return { kind: fmt.type, required, allowed };
+    visited.add(node);
+    if (visited.size > 64 || typeof node.$ref !== 'string' || !node.$ref.startsWith('#')) invalid();
+    let pointer;
+    try { pointer = decodeURIComponent(node.$ref.slice(1)); }
+    catch { invalid(); }
+    if (!pointer.startsWith('/') || /~(?![01])/.test(pointer)) invalid();
+    node = root;
+    for (const token of pointer.slice(1).split('/')) {
+      const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
+      if (Array.isArray(node)) {
+        if (!/^[0-9]{1,20}$/.test(key) || Number(key) >= node.length) invalid();
+        node = node[Number(key)];
+      } else {
+        if (!object(node) || !Object.hasOwn(node, key)) invalid();
+        node = node[key];
+      }
+    }
+  }
+}
+
+function answerKeys(text, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid structured response JSON', id); };
+  // Use the built-in parser for syntax only. It drops duplicate keys and
+  // rounds numeric values, so check the original lexemes and return only keys.
+  let root;
+  try { root = JSON.parse(text); }
+  catch { invalid(); }
+  if (!object(root)) invalid();
+  const stack = [];
+  let nodes = 0, pos = 0;
+  while (pos < text.length) {
+    const start = pos, c = text[pos++];
+    if (c === '}' || c === ']') { stack.pop(); continue; }
+    if (/[ \t\r\n,:]/.test(c)) continue;
+    if (++nodes > 65536) invalid();
+    if (c === '{' || c === '[') {
+      if (stack.length >= 64) invalid();
+      stack.push(c === '{' ? new Set() : null);
+    } else if (c === '"') {
+      while (text[pos] !== '"') {
+        if (text[pos] === '\\') pos++;
+        pos++;
+      }
+      const value = JSON.parse(text.slice(start, ++pos));
+      if (/[\uD800-\uDFFF]/u.test(value)) invalid();
+      while (/[ \t\r\n]/.test(text[pos])) pos++;
+      if (text[pos] === ':') {
+        const names = stack.at(-1);
+        if (names.has(value)) invalid();
+        names.add(value);
+      }
+    } else {
+      while (pos < text.length && /[0-9a-z.+E-]/.test(text[pos])) pos++;
+      if (pos - start > 16384) invalid();
+    }
+  }
+  return Object.keys(root);
+}
+
+function verifyAnswer(resource, id, format, calls) {
+  if (!format || resource.status !== 'completed') return;
+  const { output, output_text: projected } = resource;
+  if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
+  const messages = output.filter(item => item?.type === 'message');
+  const nonAnswer = !messages.length && (calls?.prewarm || output.some(item => dispatchTypes.includes(item?.type)));
+  if (nonAnswer || refused(output)) {
+    if (projected != null && projected !== '') {
+      throw new ResponseStreamProtocolError('Unexpected text on a non-answer turn', id);
+    }
+    return;
+  }
+  if (messages.length !== 1 || (messages[0].status != null && messages[0].status !== 'completed')) {
+    throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
+  }
+  const echo = resource.text?.format;
+  if (echo != null && echo.type !== format.kind) {
+    throw new ResponseStreamProtocolError('Response format differs from request', id);
+  }
+  const parts = new Messages(false).content(messages[0], id);
+  if (parts.some(([type]) => type !== 'output_text')) {
+    throw new ResponseStreamProtocolError('Structured answer mixed with refusal', id);
+  }
+  const text = parts.map(([, value]) => value).join('');
+  if (!shortText(text, 1024 * 1024) || (projected != null && projected !== text)) {
+    throw new ResponseStreamProtocolError('Invalid structured response text', id);
+  }
+  const keys = new Set(answerKeys(text, id));
+  if ([...format.required].some(k => !keys.has(k)) ||
+      (format.allowed && [...keys].some(k => !format.allowed.has(k)))) {
+    throw new ResponseStreamProtocolError('Structured response fields differ from request', id);
+  }
+}
+
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context, format }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
@@ -1092,13 +1211,14 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   review(resource, policy, id, sawOutput);
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
+  verifyAnswer(resource, id, format, calls);
   return verifyAudio(resource, id, speech, stored);
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
   return verifyTerminal(resource, responseId, { policy: reviewPolicy(request, responseId),
-    context: requestContext(request, responseId),
+    context: requestContext(request, responseId), format: answerFormat(request, responseId),
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
 }
 
@@ -1166,6 +1286,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
   const context = requestContext(request, responseId);
+  const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
   const messages = request?.stream === true ? new Messages(suffix) : null;
@@ -1217,7 +1338,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
   }
-  const checks = { policy, sawOutput, speech, calls, messages, context };
+  const checks = { policy, sawOutput, speech, calls, messages, context, format };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);

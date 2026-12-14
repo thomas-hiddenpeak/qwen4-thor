@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+已核对主备分发清单，仅三份 Responses 客户端输入变动。Responses 源码客户端会用原请求的 `text.format` 检查完整对象、重复键及根字段。六版 SDK 各保留 23 项正常读取、拒绝 28 项异常回包，损坏终态可按原游标重读。rev782 两包仍使用旧读取器。服务端负责完整 Schema 值检查。[原始流、派生反例与范围](evidence/serve-responses-structured-reader-20261215/README.md)
+
 MKV 和 WebM 多视频轨已通过源码 L2。七个原先被拒绝的样本现能选中启用的默认轨，时长与画面都来自该轨。24 项原生检查、一次 Thor 启动中的 12 条 TLS 请求和六版 SDK 离线回放通过。两次真实回答分别为红到蓝和蓝到红。rev782 未替换，依赖该能力的预构建部署随 MKV 组发行。[轨道对照与清理](evidence/serve-matroska-selection-20261215/README.md)
 
 已复核结构化终态改动的双角色清单。相对上次计划，每个角色只更新两份客户端输入。后续需要随包能力时再执行综合发行。[清单差异](evidence/serve-chat-structured-receipt-20261215/plan.json)

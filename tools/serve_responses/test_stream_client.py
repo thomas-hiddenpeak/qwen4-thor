@@ -69,6 +69,71 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(events, request=self.request), self.response)
 
 
+class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.schema = dict(type='object', properties={'n': {'type': 'number'}},
+                           required=['n'], additionalProperties=False)
+        self.request = dict(text=dict(format=dict(type='json_schema', name='amount',
+                            schema={'$defs': {'a/b~': self.schema}, '$ref': '#/%24defs/a~1b~0'})))
+
+    def response(self, *texts):
+        content = [dict(type='output_text', text=text) for text in texts]
+        item = dict(type='message', role='assistant', status='completed', content=content)
+        return dict(object='response', id='resp_x', status='completed', output=[item])
+
+    def test_complete_object_and_key_limits(self):
+        item = self.response('{"n":', '9007199254740993}')
+        self.assertIs(read_response_resource(item, request=self.request), item)
+        for text in ['[]', 'null', '{}', '{"n":1, "extra":2}', '{"n":', '{"n":1} true',
+                     r'{"n":{"x":1,"\u0078":2}}', r'{"n":"\uD800"}', '{"n":NaN}',
+                     '{"n":' + '9' * 16385 + '}', '{"n":[' + '0,' * 65533 + '0]}',
+                     '{"n":' + '[' * 64 + '0' + ']' * 64 + '}',
+                     '{"n":1}' + ' ' * (1024 * 1024)]:
+            item = self.response(text)
+            with self.assertRaises(ResponseStreamProtocolError) as exc:
+                read_response_resource(item, request=self.request)
+            self.assertEqual(exc.exception.response_id, 'resp_x')
+        item = self.response('{"n":1e400}')
+        read_response_resource(item, request=self.request)
+        for patch in [dict(output_text='{}'), dict(text=dict(format=dict(type='text'))),
+                      dict(output=[]), dict(output=item['output'] * 2)]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(item, **patch), request=self.request)
+
+    def test_non_answer_and_plain_text(self):
+        item = self.response('partial')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            read_response_resource(dict(item, status=status), request=self.request)
+        read_response_resource(item, request=dict(text=dict(format=dict(type='text'))))
+        refusal = dict(type='refusal', refusal='Declined')
+        item['output'][0]['content'] = [refusal]
+        read_response_resource(item, request=self.request)
+        item['output'][0]['content'].append(dict(type='output_text', text='{}'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+        warm = dict(self.request, prompt_cache_options=dict(prewarm=True))
+        read_response_resource(dict(item, output=[]), request=warm)
+
+    async def test_pinned_request_and_replay(self):
+        cursor = ResponseStreamCursor('resp_x', 5)
+        item = self.response('{}')
+        wrapped = dict(extra_body=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([], request=wrapped, cursor=cursor, retrieve_stored=lambda _: item)
+
+        async def stream():
+            self.schema['required'].clear()
+            yield dict(type='response.completed', response=item, sequence_number=6)
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(stream(), cursor=cursor, request=wrapped)
+        self.assertEqual(cursor.sequence_number, 5)
+        self.schema['required'].append('n')
+        item = self.response('{"n":1}')
+        self.assertIs(await read_response_terminal_async(stream(), cursor=cursor, request=wrapped), item)
+        self.assertEqual(cursor.sequence_number, 6)
+
+
 class ResponseCallTests(unittest.TestCase):
     def setUp(self):
         self.request = dict(tools=[dict(type='function', name='lookup')])
@@ -87,6 +152,12 @@ class ResponseCallTests(unittest.TestCase):
             dict(type='response.completed', response=self.response)]
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
+
+    def test_tool_only_turn_with_structured_final_format(self):
+        request = dict(self.request, text=dict(format=dict(type='json_object')))
+        self.assertIs(read_response_terminal(self.events, request=request), self.response)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(self.response, output_text='{}'), request=request)
 
     def test_call_payload_must_match_before_committing_cursor(self):
         for index, change in [(2, dict(delta='[]')), (3, dict(name='other')),

@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Responses 结构化答案**　[客户端读取 L1](evidence/serve-responses-structured-reader-20261215/README.md)通过。使用源码 Python 或 Node 读取器时，需传入包含 `text.format` 的原请求。随包使用该检查的部署与已有 Responses 客户端组同时交付，原生服务与设备登记均未变。
+
 **MKV 与 WebM 的备用视频轨**　[选轨、计时、快照和两次真实回答 L2](evidence/serve-matroska-selection-20261215/README.md)通过。依赖此能力的预构建部署与 MKV 接入共用同一次综合发行。主包累计 106 个原生输入变化，回退仍保留三项独有输入，六个方向需结合实际包复核。rev782 继续保持停止。R07 冷启动按用户决定继续暂缓，保留交接计划。
 
 **Chat 结构化终态**　[客户端 L1 与持久任务升级 L2](evidence/serve-chat-structured-receipt-20261215/README.md)已通过。需要在终态检查 JSON 对象或根键的用户可使用源码客户端。rev782 两套随包读取器仍沿用旧行为。下一次综合发行同时更新两角色的 Python 和 Node 客户端，不依赖 R07 或外部模型。
