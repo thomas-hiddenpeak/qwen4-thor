@@ -1,0 +1,8 @@
+{"case":"low","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"get","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"list","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"admit","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"overlap","http":200,"code":"","empty":false,"observed":537264128,"held":393216,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"cancel","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"bad","http":503,"code":"application_payload_invalid","empty":true,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}
+{"case":"retry","http":200,"code":"","empty":false,"observed":0,"held":0,"remaining":0,"workers":1,"wire_bytes":572,"expanded_strings":786432}

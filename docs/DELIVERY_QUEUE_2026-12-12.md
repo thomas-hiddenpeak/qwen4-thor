@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**大字段恢复**　[单条、列表、双客户 TLS 与原记录重读 L2](evidence/serve-payload-read-budget-20261215/README.md)通过。依赖恢复前预留的预构建部署，与既有资源保护组一同验收。普通部署无需等待整服务物理硬上限的后续工作。
+
 **客户端动作核对**　[Python 和 Node 读取器 L1](evidence/serve-responses-action-reader-20261215/README.md)通过。补丁与本地命令在交付给调用方之前核对原始请求、输出项和终态。需要随包版本的客户与现有 Responses 读取器更新合并验收，共用一次综合发行。
 
 **WebSocket 历史解析**　[原生与工具回填 L2](evidence/serve-socket-history-budget-20261215/README.md)通过。依赖大历史展开准入和低余量原通道重试的预构建部署，与现有资源保护组共用综合发行。累计 108 个原生输入变化，回退三项独有输入保持，六个迁移方向待实际包复核。
