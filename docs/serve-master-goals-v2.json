@@ -233,7 +233,8 @@
         "evidence/serve-credential-param-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
-        "evidence/serve-body-growth-20261215/README.md"
+        "evidence/serve-body-growth-20261215/README.md",
+        "evidence/serve-json-admission-20261215/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -14298,7 +14299,8 @@
         "evidence/serve-ingress-pressure-20261214/README.md",
         "evidence/serve-body-headroom-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
-        "evidence/serve-body-growth-20261215/README.md"
+        "evidence/serve-body-growth-20261215/README.md",
+        "evidence/serve-json-admission-20261215/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -16174,7 +16176,8 @@
         "evidence/serve-ingress-pressure-20261214/README.md",
         "evidence/serve-body-headroom-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
-        "evidence/serve-body-growth-20261215/README.md"
+        "evidence/serve-body-growth-20261215/README.md",
+        "evidence/serve-json-admission-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17482,7 +17485,8 @@
         "evidence/serve-body-headroom-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
-        "evidence/serve-body-growth-20261215/README.md"
+        "evidence/serve-body-growth-20261215/README.md",
+        "evidence/serve-json-admission-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19703,7 +19707,8 @@
         "evidence/serve-credential-param-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
-        "evidence/serve-body-growth-20261215/README.md"
+        "evidence/serve-body-growth-20261215/README.md",
+        "evidence/serve-json-admission-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31101,6 +31106,11 @@
           "condition": "Cover native application body buffer capacity and overlapping chunk replacements in shared reservations.",
           "source_qualified": "evidence/serve-body-growth-20261215/change-validation.json",
           "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+        },
+        "json_workspace": {
+          "condition": "Reserve headroom for the first JSON tree of a large buffered application request after receiving its last byte.",
+          "source_qualified": "evidence/serve-json-admission-20261215/change-validation.json",
+          "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
         }
       }
     ],
@@ -31338,8 +31348,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-body-growth-20261215/preview.json",
-        "reviewed_input_sha256": "ae2f2e347c8b3864d59cf5efb1a4fffcc77241bd60ef06b73d317d3d4d842e64",
+        "report": "evidence/serve-json-admission-20261215/preview.json",
+        "reviewed_input_sha256": "2ef3f19504065d47dc8e6c4d5de2b9d91a8ed394cbc19172a6630d33d476d3eb",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31488,7 +31498,8 @@
           "ingress_pressure": "evidence/serve-ingress-pressure-20261214/change-validation.json",
           "application_body_memory": "evidence/serve-body-headroom-20261214/change-validation.json",
           "ingress_body_relay": "evidence/serve-ingress-relay-20261215/change-validation.json",
-          "body_buffer_growth": "evidence/serve-body-growth-20261215/change-validation.json"
+          "body_buffer_growth": "evidence/serve-body-growth-20261215/change-validation.json",
+          "json_workspace": "evidence/serve-json-admission-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32561,6 +32572,18 @@
           "body_rejections": 1,
           "held_chunked_delta": 4194304,
           "held_fixed_delta": 3145728,
+          "physical_limit": false
+        },
+        "json_workspace": {
+          "level": 2,
+          "receipt": "evidence/serve-json-admission-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 1,
+          "completed_answers": 3,
+          "concurrent_small_client": true,
+          "body_rejections": 1,
+          "parsed_dense_array_lower_bound": 12584704,
           "physical_limit": false
         }
       }

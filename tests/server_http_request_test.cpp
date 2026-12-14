@@ -807,6 +807,157 @@ Q4T_TEST(http_application_body_and_worker_share_capacity_in_both_orders) {
   return true;
 }
 
+Q4T_TEST(http_large_json_refusal_after_framing_preserves_wire_reservation) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  for (bool chunked : {false, true}) {
+    for (bool unavailable : {false, true}) {
+      static bool fail_observation;
+      fail_observation = unavailable;
+      OptionalMemoryBudget shared([](uint64_t total) {
+        if (total <= OptionalMemoryBudget::kMargin + block) return true;
+        if (fail_observation) throw std::bad_alloc();
+        return false;
+      });
+      HttpBodyBudget budget(block, shared, HttpBodyBudget::Policy::kApplication);
+      std::string payload(65537, ' ');
+      payload.replace(0, 2, "{}");
+      std::string wire = "POST /v1/responses HTTP/1.1\r\nHost: test\r\n";
+      wire += chunked ? "Transfer-Encoding: chunked\r\n\r\n10001\r\n"
+                      : "Content-Length: 65537\r\n\r\n";
+      wire += payload;
+      if (chunked) wire += "\r\n0\r\nX-End: done\r\n\r\n";
+      std::string_view unread(wire);
+      auto receive = [&](void* buf, size_t len, auto) -> ssize_t {
+        const auto n = unread.copy(static_cast<char*>(buf), len);
+        unread.remove_prefix(n);
+        return n;
+      };
+      {
+        HttpBodyLease lease(budget);
+        std::string method, path, body;
+        HttpRequestHeaders headers;
+        int status = 0;
+        Q4T_CHECK(!ReadHttpRequest(-1, &method, &path, &body, 1000, &lease,
+                                   &status, &headers, {}, receive));
+        Q4T_CHECK(unread.empty() && body == payload);
+        Q4T_CHECK(headers.trailers.size() == (chunked ? 1U : 0U));
+        Q4T_CHECK(status == 503 && headers.error_param == "body");
+        Q4T_CHECK(headers.error_code == "body_capacity_exhausted");
+        Q4T_CHECK(headers.failure == HttpReceiveFailure::kBodyCapacity);
+        Q4T_CHECK(budget.Used() == body.size() && shared.Used() == block);
+      }
+      Q4T_CHECK(!budget.Used() && !shared.Used());
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(http_json_counts_tokens_without_counting_escaped_string_syntax) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  OptionalMemoryBudget shared([](uint64_t total) {
+    return total <= OptionalMemoryBudget::kMargin + 2 * block;
+  });
+  HttpBodyBudget budget(block, shared, HttpBodyBudget::Policy::kApplication);
+  std::string text = "\"";
+  while (text.size() <= 65536) text += R"(\":,{}[\\])";
+  text += '"';
+  q4t::io::Json json;
+  Q4T_CHECK(ParseJson(text, &json, true, kApplicationJsonLimits).ok());
+  {
+    HttpBodyLease lease(budget);
+    Q4T_CHECK(lease.Acquire(text.size()));
+    Q4T_CHECK(lease.ReserveJson("/v1/chat/preflight", text));
+    const auto charged = shared.Used();
+    Q4T_CHECK(charged > block + text.size() && charged < 2 * block);
+    Q4T_CHECK(!lease.ReserveJson("/v1/chat/preflight", text));
+    Q4T_CHECK(shared.Used() == charged && budget.Used() == text.size());
+    OptionalMemoryLease loader(shared);
+    Q4T_CHECK(!loader.Acquire(block));
+  }
+  std::string tokens = "[0";
+  while (tokens.size() < text.size()) tokens += ",0";
+  tokens += ']';
+  {
+    HttpBodyLease lease(budget);
+    Q4T_CHECK(lease.Acquire(tokens.size()));
+    Q4T_CHECK(!lease.ReserveJson("/v1/embeddings", tokens));
+    Q4T_CHECK(shared.Used() == block && budget.Used() == tokens.size());
+  }
+  Q4T_CHECK(!shared.Used() && !budget.Used());
+  return true;
+}
+
+Q4T_TEST(http_json_workspace_obeys_route_value_caps_and_control_lanes) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  OptionalMemoryBudget shared([](uint64_t) { return true; });
+  HttpBodyBudget budget(2 * block, shared, HttpBodyBudget::Policy::kApplication);
+  std::string tokens = "[1";
+  for (int i = 1; i < 400001; ++i) tokens += ",1";
+  tokens += ']';
+  const auto reserved = [&](std::string_view path) -> uint64_t {
+    HttpBodyLease lease(budget);
+    if (!lease.Acquire(tokens.size()) || !lease.ReserveJson(path, tokens))
+      return 0;
+    return shared.Used();
+  };
+  const auto chat = reserved("/v1/chat/completions");
+  const auto embedding = reserved("/v1/embeddings");
+  const auto completion = reserved("/v1/completions");
+  Q4T_CHECK(chat > block && chat < embedding && embedding < completion);
+  Q4T_CHECK(completion > block + 400001 * sizeof(q4t::io::Json));
+  Q4T_CHECK(!shared.Used() && !budget.Used());
+  OptionalMemoryBudget unknown([](uint64_t) -> bool { std::abort(); });
+  HttpBodyBudget app(block, unknown, HttpBodyBudget::Policy::kApplication);
+  HttpBodyBudget control(block);
+  HttpBodyLease small(app), cancel(app);
+  Q4T_CHECK(small.Acquire(65536));
+  Q4T_CHECK(small.ReserveJson("/v1/completions", std::string(65536, '0')));
+  Q4T_CHECK(cancel.SelectBudget(control) && cancel.Acquire(tokens.size()));
+  Q4T_CHECK(cancel.ReserveJson("/v1/requests/cancel", tokens));
+  Q4T_CHECK(control.Used() == tokens.size() && !unknown.Used());
+  return true;
+}
+
+Q4T_TEST(http_concurrent_json_parsers_share_one_live_reservation_limit) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  static std::barrier sampled(2);
+  OptionalMemoryBudget shared([](uint64_t total) {
+    thread_local bool first = true;
+    const auto extra = total - OptionalMemoryBudget::kMargin;
+    if (extra > 2 * block && first) {
+      first = false;
+      sampled.arrive_and_wait();
+    }
+    return extra <= 2 * block + 400000;
+  });
+  HttpBodyBudget budget(block, shared, HttpBodyBudget::Policy::kApplication);
+  const std::string body = '"' + std::string(80000, 'a') + '"';
+  std::barrier received(2), held(3), release(3);
+  std::atomic<int> accepted{0};
+  const auto parse = [&] {
+    HttpBodyLease lease(budget);
+    const auto ok = lease.Acquire(body.size());
+    received.arrive_and_wait();
+    if (ok && lease.ReserveJson("/v1/chat/completions", body)) ++accepted;
+    held.arrive_and_wait();
+    release.arrive_and_wait();
+  };
+  std::thread a(parse), b(parse);
+  held.arrive_and_wait();
+  const auto wire = budget.Used(), live = shared.Used();
+  release.arrive_and_wait();
+  a.join();
+  b.join();
+  Q4T_CHECK(accepted == 1 && wire == body.size() * 2);
+  Q4T_CHECK(live > 2 * block && live <= 2 * block + 400000);
+  Q4T_CHECK(!shared.Used() && !budget.Used());
+  return true;
+}
+
 Q4T_TEST(http_application_body_denial_precedes_payload_and_continue) {
   using namespace q4t::server;
   OptionalMemoryBudget shared([](uint64_t) -> bool { throw std::bad_alloc(); });

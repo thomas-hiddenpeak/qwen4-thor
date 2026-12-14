@@ -1,0 +1,209 @@
+{
+  "model_pid": 1109298,
+  "ingress_pid": 1110124,
+  "observations": [
+    {
+      "label": "ready",
+      "ready": 200,
+      "current": 818778112,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20656058368,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "fixed-hold",
+      "ready": 200,
+      "current": 821137408,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20653699072,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4298113024,
+      "body": 2097153,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "limited",
+      "ready": 200,
+      "current": 821334016,
+      "hard": 25769803776,
+      "limit": 2079363072,
+      "headroom": 1258029056,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4298113024,
+      "body": 2097153,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "survived",
+      "ready": 200,
+      "current": 1042386944,
+      "hard": 25769803776,
+      "limit": 2079363072,
+      "headroom": 1036976128,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4298113024,
+      "body": 2097153,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "rejected",
+      "ready": 200,
+      "current": 1042903040,
+      "hard": 25769803776,
+      "limit": 2079363072,
+      "headroom": 1036460032,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "restored",
+      "ready": 200,
+      "current": 1042890752,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20431945728,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "fixed",
+      "ready": 200,
+      "current": 1042358272,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20432478208,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "complete",
+      "ready": 200,
+      "current": 1047908352,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20426928128,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    }
+  ],
+  "small": {
+    "status": 200,
+    "tenant": "beta",
+    "bytes": 65536,
+    "chunked": false
+  },
+  "denied": {
+    "status": 503,
+    "tenant": "alpha",
+    "bytes": 2097153,
+    "sent_before_low": 2097152,
+    "chunked": false
+  },
+  "retry": {
+    "status": 200,
+    "tenant": "alpha",
+    "bytes": 2097153,
+    "chunked": false
+  },
+  "segmented": {
+    "status": 200,
+    "tenant": "beta",
+    "bytes": 2097153,
+    "chunked": true
+  },
+  "status": "PASS",
+  "no_kernel_pressure": true
+}

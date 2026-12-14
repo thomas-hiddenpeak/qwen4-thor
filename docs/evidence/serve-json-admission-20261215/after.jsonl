@@ -1,0 +1,4 @@
+{"endpoint":"/v1/chat/completions","available":4194304,"receive":503,"local":2097195,"shared":3145728,"observed_peak":11538576,"parsed":false,"dom_min_bytes":0,"code":"body_capacity_exhausted"}
+{"endpoint":"/v1/chat/completions","available":100663296,"receive":200,"local":2097195,"shared":11538576,"observed_peak":11538576,"parsed":true,"dom_min_bytes":2097632,"code":""}
+{"endpoint":"/v1/embeddings","available":4194304,"receive":503,"local":256061,"shared":1048576,"observed_peak":67107492,"parsed":false,"dom_min_bytes":0,"code":"body_capacity_exhausted"}
+{"endpoint":"/v1/embeddings","available":100663296,"receive":200,"local":256061,"shared":67107492,"observed_peak":67107492,"parsed":true,"dom_min_bytes":12584704,"code":""}

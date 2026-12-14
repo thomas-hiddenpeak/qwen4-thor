@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstddef>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -187,11 +188,15 @@ class HttpBodyLease {
   // and cover both allocations during a buffer replacement in shared memory.
   bool PrepareBuffer(size_t bytes, size_t limit, bool chunked,
                      std::string* body);
+  // After the last byte and trailers, before dispatch to the JSON parser.
+  // The wire quota continues to count only the decoded HTTP body.
+  bool ReserveJson(std::string_view path, std::string_view body);
 
  private:
   HttpBodyBudget* budget_;
   size_t bytes_ = 0;
   size_t charged_ = 0;
+  std::optional<OptionalMemoryLease> json_;
 };
 
 struct HttpRequestState {
