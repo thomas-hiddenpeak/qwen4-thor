@@ -1,5 +1,7 @@
 # A04 legacy functions/function_call闭环
 
+2026-12-14 更新。源码支持旧式严格函数参数，复用现代约束并保留原始错误字段。显式并行需使用现代输出。rev782 两份包仍不支持旧式严格开关。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
+
 选择/增量子组已交付945a05ea，继续补标准旧函数接口。统一输入适配
 将functions/function_call和历史assistant.function_call/role=function
 映射为已有函数合同，保留原始错误字段路径和单调用语义。新/旧工具

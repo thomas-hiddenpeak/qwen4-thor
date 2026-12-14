@@ -215,7 +215,8 @@
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
-        "evidence/serve-chat-tool-presence-20261214/README.md"
+        "evidence/serve-chat-tool-presence-20261214/README.md",
+        "evidence/serve-legacy-strict-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1875,6 +1876,10 @@
         "level": 1,
         "receipt": "evidence/serve-chat-tool-presence-20261214/change-validation.json",
         "matrix": "evidence/serve-chat-tool-presence-20261214/matrix.csv"
+      },
+      "legacy_strict_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
       }
     },
     {
@@ -2490,7 +2495,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
         "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
-        "evidence/serve-chat-tool-presence-20261214/README.md"
+        "evidence/serve-chat-tool-presence-20261214/README.md",
+        "evidence/serve-legacy-strict-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -2584,6 +2590,10 @@
         "level": 1,
         "receipt": "evidence/serve-chat-tool-presence-20261214/change-validation.json",
         "matrix": "evidence/serve-chat-tool-presence-20261214/matrix.csv"
+      },
+      "legacy_strict_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
       }
     },
     {
@@ -11431,7 +11441,8 @@
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
-        "evidence/serve-chat-tool-presence-20261214/README.md"
+        "evidence/serve-chat-tool-presence-20261214/README.md",
+        "evidence/serve-legacy-strict-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14170,6 +14181,10 @@
         "level": 1,
         "receipt": "evidence/serve-chat-tool-presence-20261214/change-validation.json",
         "matrix": "evidence/serve-chat-tool-presence-20261214/matrix.csv"
+      },
+      "legacy_strict_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
       }
     },
     {
@@ -17226,7 +17241,8 @@
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
-        "evidence/serve-history-alias-projection-20261214/README.md"
+        "evidence/serve-history-alias-projection-20261214/README.md",
+        "evidence/serve-legacy-strict-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19221,6 +19237,10 @@
       "chat_http_contract_20261214": {
         "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
         "level": 2
+      },
+      "legacy_strict_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
       }
     },
     {
@@ -30552,6 +30572,18 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-chat-http-contract-20261214/thor.json"
+      },
+      {
+        "condition": "Clients require functions[].strict on the id-less legacy response dialect from a registered package.",
+        "source_qualified": "evidence/serve-legacy-strict-20261214/change-validation.json",
+        "remaining": "Use tools[].function.strict on rev782, or include the native fix in the next grouped release for legacy clients.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "published_schema_and_matching_adapter_source",
+        "readback": "evidence/serve-history-alias-projection-20261214/protocols.json.gz"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31219,7 +31251,30 @@
           "retained_legacy_differences": [
             "parallel_tool_calls=true with legacy functions",
             "functions[0].strict"
-          ]
+          ],
+          "strict_followup": "evidence/serve-legacy-strict-20261214/change-validation.json"
+        },
+        "legacy_strict_functions": {
+          "level": 2,
+          "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json",
+          "native_tests": 14,
+          "legacy_contracts": 42,
+          "previously_rejected": 50,
+          "now_accepted": 44,
+          "field_errors": 6,
+          "driver_interruptions": 2,
+          "qualified_tls_requests": 5,
+          "qualified_starts": 1,
+          "all_starts": 3,
+          "all_business_requests": 15,
+          "node_replay": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "current_source": true,
+          "registered_revision": 782,
+          "direct_parallel_legacy": "open",
+          "modern_parallel_after_legacy": "two reads and final answer"
         }
       }
     },

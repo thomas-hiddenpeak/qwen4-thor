@@ -1,0 +1,14 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-legacy-strict-20261214/identity
+protocol 1ea554d75d5d741989ae59ee326448fe7d183cbf02a2640852d5d71fdb54c723 changed {'src/server/legacy_tools.cpp': ['ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb', '24a92c97cb1cd8714c0f7af574573ff27a3537c868087c24cf061beb514ff00a']}
+compiled chat_audio_inputs.cpp
+compiled chat_capabilities.cpp
+compiled chat_plan.cpp
+compiled legacy_tools.cpp
+compiled responses_crypto.cpp
+compiled responses_compaction.cpp
+compiled contract_probe.cpp
+compiled responses_mcp_state.cpp
+compiled responses_program.cpp
+built f052147a5699a59e10d07beddaf53ee12efc102d85081a692767c1f239fea439

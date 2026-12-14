@@ -93,8 +93,11 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
     for (size_t i = 0; i < functions->array.size(); ++i) {
       const auto& function = functions->array[i];
       const auto path = "functions[" + std::to_string(i) + ']';
-      const auto status = InputFields(
-          function, {"name", "description", "parameters"}, error_param, path);
+      // Forward strict to the same schema planner and final validator as
+      // tools[].function. Only the response dialect and call count differ.
+      const auto status =
+          InputFields(function, {"name", "description", "parameters", "strict"},
+                      error_param, path);
       if (!status) return status;
       if (!FunctionName(function.GetString("name")))
         return invalid(path + ".name", "invalid function name");

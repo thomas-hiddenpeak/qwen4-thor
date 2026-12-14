@@ -1,0 +1,6 @@
+json 200
+stream 200
+answer 200
+migrate 200
+both 200
+PASS offline transport only. No GPU. All five outgoing requests differ from previous attempts.

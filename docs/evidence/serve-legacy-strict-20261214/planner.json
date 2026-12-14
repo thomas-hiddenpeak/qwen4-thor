@@ -1,0 +1,24 @@
+{
+  "libraries": {
+    "libq4t_server.a": "8e8013a1af17cb9d70b37d1f1f643b2d19e918c84566336b907823188527eb0d",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "253f5c0d5dfd1566c6e3a0433c54a64dd355b5ddadc4a96832c0adccc622cad4",
+    "q4t-regex/libq4t_regex.a": "8d36c24f982a982e5ba0c8082afa5c115aaef2e6ec7bd29390b0e6bc57a9561f",
+    "libq4t_program_javascript.a": "9a9f93c12deb935962b67bb3d6cc8da64e16de91de8d5a147c23f2d14e25f6a5",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "93efab092dbeac40e53021d5fccabb10ef8c4b9423560a8d8a1c32eb70f26f99",
+    "libq4t_quant.a": "810cf6d2a9bce8329730085c6c1b9f46fcd1fe655a58947e166e97b57fb5b802",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "62d44b644f9f7540628cf7586e289ccb3bc2bfb82ba20c3632b3182d95dc2c1b",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "00d387dd7016bca6220f5893eb54b7f5fc41bfecde2e5b073a74dc636489efc5"
+  },
+  "program": "c8d7f78bed61d2fca72b89c9fc7bb495da0a887ec2cb61fa27d06ff0ade415e5",
+  "driver": "fef6111edd71553af1b61b34330d3d263f93ed6a2540dd0206861fb45e253679",
+  "sources": "f6a411e39685a06aac1d129b80fe6aa2ea6549602b1e3d2aca8014a32c453112",
+  "inputs": 1152,
+  "protocol": "1ea554d75d5d741989ae59ee326448fe7d183cbf02a2640852d5d71fdb54c723",
+  "production": "f052147a5699a59e10d07beddaf53ee12efc102d85081a692767c1f239fea439"
+}
