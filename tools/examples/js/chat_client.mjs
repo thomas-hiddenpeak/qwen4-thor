@@ -847,6 +847,18 @@ export function withJsonSchema(body, schema, { name = 'answer' } = {}) {
   return result;
 }
 
+function requestCredentials(input, required = false) {
+  requireValue(object(input), 'invalid cancellation credentials');
+  const id = Object.hasOwn(input, 'request_id'), token = Object.hasOwn(input, 'cancel_token');
+  if (!required && !id && !token) return null;
+  const { request_id, cancel_token } = input;
+  requireValue(id && token && typeof request_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(request_id) &&
+    !/^(?:chatcmpl|cmpl)-auto-/.test(request_id) &&
+    typeof cancel_token === 'string' && /^[0-9a-f]{64}$/.test(cancel_token),
+  'invalid cancellation credentials');
+  return { request_id, cancel_token };
+}
+
 function checkStreamOptions({ stream, stream_options: options }) {
   requireValue(stream == null || typeof stream === 'boolean', 'invalid stream flag');
   if (options == null) return;
@@ -1164,13 +1176,7 @@ export class ChatClient {
   // Explicit cancellation is independent of aborting a local Fetch. A receipt
   // says the server accepted the request, not that the original work drained.
   async cancel(input, { signal, sink } = {}) {
-    requireValue(object(input), 'invalid cancellation credentials');
-    const { request_id, cancel_token } = input;
-    requireValue(typeof request_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(request_id) &&
-      !/^(?:chatcmpl|cmpl)-auto-/.test(request_id) &&
-      typeof cancel_token === 'string' && /^[0-9a-f]{64}$/.test(cancel_token),
-    'invalid cancellation credentials');
-    const body = { request_id, cancel_token };
+    const body = requestCredentials(input, true);
     const response = await this.transaction((sdk, abort) => sdk.post('/requests/cancel',
       { body, signal: abort, maxRetries: 0 }), { signal, sink }, 65536, 'application/json', 202);
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
@@ -1210,6 +1216,7 @@ export class ChatClient {
     const { preserveToolArguments = false } = options;
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
+    const credentials = requestCredentials(request);
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
@@ -1236,7 +1243,7 @@ export class ChatClient {
         requireValue(isDeepStrictEqual([interpreted], parsed.events), 'SDK/wire interpretation differs');
       }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
-      requireValue(parsed.result.model === request.model && (!request.request_id || parsed.result.id === request.request_id), 'request/response identity mismatch');
+      requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
       validateModerationReceipt(request, parsed.result);
       validateToolSelection(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };

@@ -1,0 +1,9 @@
+test_runtime_and_profile_cannot_change_after_plan (tools.project_tasks.test_migration.Migrations.test_runtime_and_profile_cannot_change_after_plan) ... ok
+test_no_change_plan_and_unknown_runtime_refused (tools.project_tasks.test_migration.Migrations.test_no_change_plan_and_unknown_runtime_refused) ... ok
+test_unknown_model_or_tool_never_replayed_by_migration (tools.project_tasks.test_migration.Migrations.test_unknown_model_or_tool_never_replayed_by_migration) ... ok
+test_pending_approval_is_rechecked_after_migration (tools.project_tasks.test_migration.Migrations.test_pending_approval_is_rechecked_after_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.142s
+
+OK

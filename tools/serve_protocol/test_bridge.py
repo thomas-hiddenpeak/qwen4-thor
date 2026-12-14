@@ -142,12 +142,21 @@ class Bridge(unittest.TestCase):
         self.assertEqual(self.client.models()["data"][0]["id"], CAPS["model"])
         self.assertTrue(self.submitted()[0]["url"].endswith("/v1/models"))
 
+    def test_credential_errors_are_local_before_node_launch(self):
+        for fields in (dict(request_id="missing"), dict(cancel_token="0" * 64),
+                       dict(request_id="cmpl-auto-test", cancel_token="1" * 64)):
+            with patch.object(self.client, "call") as call:
+                with self.assertRaisesRegex(ProtocolError, "cancellation credentials"):
+                    self.client.complete(dict(model=CAPS["model"], **fields))
+                call.assert_not_called()
+
     def test_exact_schema_crosses_python_node_and_sdk_without_rounding(self):
         schema = dict(type="object", properties=dict(value=dict(type="number",
             enum=[9007199254740993, Decimal("1e400"), Decimal("1e-400"),
                   Decimal("0.30000000000000001")])), required=["value"],
             additionalProperties=False)
-        body = dict(model=CAPS["model"], request_id="bridge-exact", stream=False, tools=TOOLS,
+        body = dict(model=CAPS["model"], request_id="bridge-exact", cancel_token="a" * 64,
+            stream=False, tools=TOOLS,
             messages=[dict(role="user", content="Read docs/MODEL.md")],
             response_format=dict(type="json_schema", json_schema=dict(
                 name="exact", strict=True, schema=schema)))
@@ -160,7 +169,7 @@ class Bridge(unittest.TestCase):
         self.assertNotIn('"1E+400"', raw)
 
     def test_undeclared_tool_result_rejected_without_retry(self):
-        body = dict(model=CAPS["model"], request_id="bridge-undeclared", stream=False,
+        body = dict(model=CAPS["model"], request_id="bridge-undeclared", cancel_token="b" * 64, stream=False,
                     messages=[dict(role="user", content="Read docs/MODEL.md")])
         capture = io.BytesIO()
         with self.assertRaisesRegex(JsSdkError, "tool outside request selection"):

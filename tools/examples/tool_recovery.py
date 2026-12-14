@@ -21,7 +21,7 @@ from chat_client import (
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities, validate_choice_count, validate_moderation_receipt,
-    validate_tool_selection,
+    request_credentials, validate_tool_selection,
 )
 
 
@@ -164,11 +164,9 @@ def _inspect(directory):
         # Journal writers persist an explicit mode. A plausible JSON response
         # cannot authorize a tool for a request with incompatible SSE options.
         require_usage = stream_requires_usage(request)
-        identifier, token = request.get("request_id"), request.get("cancel_token")
-        require(isinstance(identifier, str) and identifier and
-                identifier not in request_ids and isinstance(token, str) and
-                len(token) == 64 and all(c in "0123456789abcdef" for c in token)
-                and token not in cancel_tokens, "invalid/reused request credentials")
+        identifier, token = request_credentials(request, required=True)
+        require(identifier not in request_ids and token not in cancel_tokens,
+                "invalid/reused request credentials")
         request_ids.add(identifier)
         cancel_tokens.add(token)
         submitted = read(label + "-submitted.json")

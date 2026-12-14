@@ -142,6 +142,14 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-choice.json", dict(index=0))
         self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
 
+    def test_consistent_reserved_request_id_cannot_authorize_a_saved_tool(self):
+        self.request["request_id"] = "chatcmpl-auto-client"
+        self.response()
+        row = self.inspect()
+        self.assertEqual(row["state"], "RECORDS_INVALID")
+        self.assertFalse(row.get("pending_tool_calls"))
+        self.assertNotIn(self.request["cancel_token"], str(row))
+
     def test_saved_plan_cannot_exceed_original_serial_request(self):
         self.request["parallel_tool_calls"] = False
         self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))

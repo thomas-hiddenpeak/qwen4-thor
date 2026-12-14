@@ -408,6 +408,28 @@ test('a falsy error field cannot be mixed with a successful JSON or stream event
   }
 });
 
+test('Chat checks both credentials before Fetch and permits an omitted pair', async () => {
+  for (const stream of [false, true]) {
+    const bytes = stream ? encode(streamEvents()) : Buffer.from(JSON.stringify(jsonResponse()));
+    const base = request(stream);
+    delete base.request_id;
+    delete base.cancel_token;
+    const ok = client(bytes, { stream });
+    assert.equal((await ok.api.chat(base)).id, ID);
+    assert.deepEqual(JSON.parse(ok.requests[0].body), base);
+    for (const patch of [{ request_id: ID }, { cancel_token: HEX },
+      { request_id: null, cancel_token: null },
+      ...['', 'x'.repeat(129), 'a\n', 'chatcmpl-auto-x', 'cmpl-auto-y', 1]
+        .map(request_id => ({ request_id, cancel_token: HEX })),
+      ...[null, true, '0'.repeat(63), 'A'.repeat(64)]
+        .map(cancel_token => ({ request_id: ID, cancel_token }))]) {
+      const run = client(bytes, { stream });
+      await assert.rejects(run.api.chat({ ...base, ...patch }), /cancellation credentials/);
+      assert.equal(run.requests.length, 0);
+    }
+  }
+});
+
 test('explicit cancel projects only the original credentials and accepts the native 202', async () => {
   const bytes = Buffer.from('{"cancel_requested":true}');
   const { api, requests } = client(bytes, { status: 202, contentType: 'application/json; charset=utf-8' });
