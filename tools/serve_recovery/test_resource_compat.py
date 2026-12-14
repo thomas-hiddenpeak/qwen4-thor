@@ -1,6 +1,7 @@
 """Narrow retained-source backport; CPU artifacts never qualify model business."""
 import ast
 from copy import deepcopy
+import gzip
 import hashlib
 import io
 import json
@@ -22,8 +23,32 @@ from tools.serve_recovery import test_resource_memory as resource_tests
 
 
 def origin_sources():
-    path=Path(os.environ['Q4T_RETAINED_SOURCE_PATH'])
-    return {name:(path/name).read_bytes() for name in ('controller.py','profile_controller.py','profile_memory.py')}
+    names = ('controller.py', 'profile_controller.py', 'profile_memory.py')
+    if 'Q4T_RETAINED_SOURCE_PATH' in os.environ:
+        path = Path(os.environ['Q4T_RETAINED_SOURCE_PATH'])
+        return {name: (path / name).read_bytes() for name in names}
+    # Freeze the three original files from ee1d517a9. A shallow checkout
+    # should not need a previous deployment or access to its Git objects.
+    raw = (ROOT / 'docs/evidence/serve-pid-pressure-20261214/retained.json.gz').read_bytes()
+    if hashlib.sha256(raw).hexdigest() != (
+            '20b913a3878f47a74028b7ce75185289433b470602b0187f59b80162bb4cac64'):
+        raise ValueError('retained controller fixture differs')
+    sources = json.loads(gzip.decompress(raw))
+    return {name: sources[name].encode() for name in names}
+
+
+class FixtureTests(unittest.TestCase):
+    def test_pinned_fixture_must_be_intact_and_explicit_path_takes_priority(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop('Q4T_RETAINED_SOURCE_PATH', None)
+            with mock.patch.object(Path, 'read_bytes', return_value=b'incomplete'):
+                with self.assertRaisesRegex(ValueError, 'fixture differs'):
+                    origin_sources()
+            (ROOT / 'build').mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=ROOT / 'build') as empty:
+                os.environ['Q4T_RETAINED_SOURCE_PATH'] = empty
+                with self.assertRaises(FileNotFoundError):
+                    origin_sources()
 
 
 def replace_sources(package):

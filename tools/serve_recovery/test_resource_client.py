@@ -38,7 +38,23 @@ class RecoveryTests(unittest.TestCase):
     def test_counters_do_not_need_to_start_at_zero(self):
         def history(second, host, sample):
             sample['memory_events'].update(max=32, oom=7, oom_kill=4)
+            sample['pids_events']['max'] = 9
         self.assertEqual(self.proposal(history), 31)
+
+    def test_task_denials_only_interrupt_promotion(self):
+        def denial(second, host, sample):
+            sample['pids_events']['max'] = 4 + int(second >= 31)
+
+        def repeated(second, host, sample):
+            sample['pids_events']['max'] = second
+
+        def reset(second, host, sample):
+            sample['pids_events']['max'] = int(second < 31)
+
+        self.assertEqual(self.proposal(denial), 62)
+        self.assertEqual(self.proposal(reset), 62)
+        self.assertIsNone(self.proposal(repeated))
+        self.assertIsNone(self.proposal(repeated, 'primary'))
 
     def test_neither_clock_can_substitute_for_the_other(self):
         for cached in ('host', 'domain'):

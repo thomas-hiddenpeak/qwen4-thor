@@ -1,0 +1,56 @@
+test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook) ... ERROR
+test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector) ... ERROR
+test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation) ... ERROR
+
+======================================================================
+ERROR: test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 144, in setUp
+    old=self.register.base.old;digest=replace_sources(old)
+                                      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 31, in replace_sources
+    for name,raw in origin_sources().items():
+                    ^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 25, in origin_sources
+    path=Path(os.environ['Q4T_RETAINED_SOURCE_PATH'])
+              ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_RETAINED_SOURCE_PATH'
+
+======================================================================
+ERROR: test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 144, in setUp
+    old=self.register.base.old;digest=replace_sources(old)
+                                      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 31, in replace_sources
+    for name,raw in origin_sources().items():
+                    ^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 25, in origin_sources
+    path=Path(os.environ['Q4T_RETAINED_SOURCE_PATH'])
+              ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_RETAINED_SOURCE_PATH'
+
+======================================================================
+ERROR: test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 144, in setUp
+    old=self.register.base.old;digest=replace_sources(old)
+                                      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 31, in replace_sources
+    for name,raw in origin_sources().items():
+                    ^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_compat.py", line 25, in origin_sources
+    path=Path(os.environ['Q4T_RETAINED_SOURCE_PATH'])
+              ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 685, in __getitem__
+KeyError: 'Q4T_RETAINED_SOURCE_PATH'
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.186s
+
+FAILED (errors=3)

@@ -5338,7 +5338,7 @@
     "tools/serve_recovery/quota_policy.py": "65aa19785e2c952e251b1f893f5ec89894dfec6449020d9892d7fdf10d407134",
     "tools/serve_recovery/quota_runtime.py": "ded3f58001ae462c9a3da8c4427415a1c9399800ed5e4a73214d315f4f465f5a",
     "tools/serve_recovery/quota_store.py": "e31fa84315cf662f83dc1111a52d31c3fd6195b5bc2ba2c6044e4bbf4f011887",
-    "tools/serve_recovery/resource_client.py": "700131299bb4956195a3dfdf7aaef6ad37a3b07e91e00c380ccac8ffb5c4af66",
+    "tools/serve_recovery/resource_client.py": "b4bbbf4d3f7753b5478d9b3e235873694a560422eca657cfb7329d24579cb560",
     "tools/serve_recovery/resource_compat.py": "b9c5795bfc88ba1925aedc026788794514e0eb703805f441afc2bce3b1546259",
     "tools/serve_recovery/resource_install.py": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
     "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",

@@ -26,6 +26,7 @@ class HandoffTests(unittest.TestCase):
         self.pending = dict(target='primary', source='light', source_generation=1,
                             request_id='first')
         self.events = {}
+        self.task_denials = 0
         end = 31 if resource else 30
         for t in range(end + 1):
             self.assertFalse(self.poll(t))
@@ -50,6 +51,7 @@ class HandoffTests(unittest.TestCase):
         if self.actor.resource_memory is not None and domain is not False:
             sample = fixtures.observed(t, current=10**9 if full else 1, high=10**9)
             sample['memory_events'].update(self.events)
+            sample['pids_events']['max'] = self.task_denials
             self.actor.resource_memory.snapshot.return_value = None if domain is None else sample
         return self.profiles.switch_ready(self.actor)
 
@@ -87,6 +89,20 @@ class HandoffTests(unittest.TestCase):
                         self.assertFalse(self.poll(t))
                     self.assertTrue(self.poll(63))
                     self.check_intent()
+
+    def test_task_denials_during_write_and_while_waiting_reuse_one_intent(self):
+        self.start()
+        self.task_denials = 1
+        self.assertFalse(self.poll(32))
+        self.receipt()
+        for t in range(33, 63):
+            self.assertFalse(self.poll(t))
+        # Even the last tick before requesting retirement can fail a fork.
+        self.task_denials += 1
+        for t in range(63, 94):
+            self.assertFalse(self.poll(t))
+        self.assertTrue(self.poll(94))
+        self.check_intent()
 
     def test_unknown_pressure_or_readiness_loss_cannot_retire_light(self):
         for condition in (dict(host=None), dict(domain=None), dict(low=True),

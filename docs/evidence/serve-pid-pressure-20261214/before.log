@@ -1,0 +1,23 @@
+test_task_denials_only_interrupt_promotion (tools.serve_recovery.test_resource_client.RecoveryTests.test_task_denials_only_interrupt_promotion) ... FAIL
+test_task_denials_during_write_and_while_waiting_reuse_one_intent (tools.serve_recovery.test_profile_controller.HandoffTests.test_task_denials_during_write_and_while_waiting_reuse_one_intent) ... FAIL
+
+======================================================================
+FAIL: test_task_denials_only_interrupt_promotion (tools.serve_recovery.test_resource_client.RecoveryTests.test_task_denials_only_interrupt_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_client.py", line 54, in test_task_denials_only_interrupt_promotion
+    self.assertEqual(self.proposal(denial), 62)
+AssertionError: 31 != 62
+
+======================================================================
+FAIL: test_task_denials_during_write_and_while_waiting_reuse_one_intent (tools.serve_recovery.test_profile_controller.HandoffTests.test_task_denials_during_write_and_while_waiting_reuse_one_intent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_profile_controller.py", line 99, in test_task_denials_during_write_and_while_waiting_reuse_one_intent
+    self.assertFalse(self.poll(t))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.023s
+
+FAILED (failures=2)

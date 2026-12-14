@@ -135,8 +135,10 @@ class ReclaimPressure:
         # A short allocation failure may be over by the next usage sample.
         # A changed counter interrupts recovery, never orders a downgrade.
         events = value['memory_events']
-        failures = tuple(events.get(key) for key in
-                         ('max', 'oom', 'oom_kill', 'oom_group_kill'))
+        # A denied fork or thread creation leaves no live task to count.
+        # Require a quiet interval before retiring the serving light model.
+        failures = (events['max'], events['oom'], events['oom_kill'],
+                    events.get('oom_group_kill'), value['pids_events']['max'])
         self.clear = self.clear and self.failures == failures
         self.failures = failures
         if not self.clear:
