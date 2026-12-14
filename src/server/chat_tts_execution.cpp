@@ -95,6 +95,7 @@ ObjectReply ChatServer::RunNativeTts(
     return Error(400, "tts_workspace_limit", "TTS workspace budget exceeded");
   uint8_t* generation = nullptr;
   uint8_t* codec = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     synthesis.Cancel();
@@ -158,8 +159,8 @@ ObjectReply ChatServer::RunNativeTts(
     const auto shared = ObserveHealth();
     if (!shared.Healthy())
       return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-    if (!runtime::CanAllocateOptionalMemory(
-            resources.request_device_bytes + resources.request_host_bytes))
+    if (!workspace_memory.AcquireExact(resources.request_device_bytes +
+                                       resources.request_host_bytes))
       return failed(AsrFailure::kResource, "TTS request memory unavailable");
     RequestDiagnostics::ExecutionScope work(diagnostic, ProgressStage::kCache);
     for (const auto& [pointer, bytes] :

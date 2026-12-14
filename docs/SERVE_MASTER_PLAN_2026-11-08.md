@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08、Q01、Q02 已验证实时连接与辅助模型双向准入、隔离和请求触发的恢复。保留跨进程及驱动内存硬约束，主备包按同一冻结后增量验收。[双向实机验证](evidence/serve-auxiliary-reservations-20261214/README.md)
+
 Q01、Q02 的任务迁移准备已可独立于新包构建执行。签封后必须核对包与预演身份并重新检查许可。当前候选保留六个方向的真实续答验收。[输入与组合](evidence/serve-transition-preparation-20261214/README.md)
 
 R08、Q01、Q02 补齐同进程实时连接的预留总量检查。已用两个实际 TLS 客户端核对超额拒绝、归还、原连接连续性和普通请求。跨进程及驱动硬上限保留。[实机记录](evidence/serve-realtime-headroom-20261214/README.md)

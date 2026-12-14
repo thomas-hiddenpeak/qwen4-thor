@@ -16125,7 +16125,8 @@
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-pid-pressure-20261214/README.md",
         "evidence/serve-pending-promotion-20261214/README.md",
-        "evidence/serve-realtime-headroom-20261214/README.md"
+        "evidence/serve-realtime-headroom-20261214/README.md",
+        "evidence/serve-auxiliary-reservations-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17411,7 +17412,8 @@
         "evidence/serve-pending-promotion-20261214/README.md",
         "evidence/serve-assistant-stream-binding-20261214/README.md",
         "evidence/serve-realtime-headroom-20261214/README.md",
-        "evidence/serve-transition-preparation-20261214/README.md"
+        "evidence/serve-transition-preparation-20261214/README.md",
+        "evidence/serve-auxiliary-reservations-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19609,7 +19611,8 @@
         "evidence/serve-assistant-stream-binding-20261214/README.md",
         "evidence/serve-recovery-distribution-20261214/README.md",
         "evidence/serve-realtime-headroom-20261214/README.md",
-        "evidence/serve-transition-preparation-20261214/README.md"
+        "evidence/serve-transition-preparation-20261214/README.md",
+        "evidence/serve-auxiliary-reservations-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30912,7 +30915,12 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-realtime-headroom-20261214/registered.json",
-        "comparison": "Both original source manifests were read back. The real network exercise used the source candidate only."
+        "comparison": "Both original source manifests were read back. The real network exercise used the source candidate only.",
+        "auxiliary_pending": {
+          "source_qualified": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
+          "readback": "evidence/serve-auxiliary-reservations-20261214/registered.json",
+          "scope": "Account for concurrent auxiliary model loads and workspaces in both directions under the same host and visible cgroup headroom."
+        }
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31149,8 +31157,8 @@
       "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-transition-preparation-20261214/current.json",
-        "reviewed_input_sha256": "1700aa06bc13c55c90b127e764f857abbbe26dfc209285a872fbf9204fb0af8f",
+        "report": "evidence/serve-auxiliary-reservations-20261214/preview.json",
+        "reviewed_input_sha256": "e5c641b010fb943712f23af272a02cb9baf380e7295f888ba86a8f6b3fe612b4",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31274,7 +31282,8 @@
           "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing.",
           "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json",
           "single_import_continuity": "evidence/serve-mps-client-lifetime-20261214/change-validation.json",
-          "realtime_connections": "evidence/serve-realtime-headroom-20261214/change-validation.json"
+          "realtime_connections": "evidence/serve-realtime-headroom-20261214/change-validation.json",
+          "auxiliary_pending": "evidence/serve-auxiliary-reservations-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32015,6 +32024,24 @@
           "unreviewed_directions": 6,
           "preliminary_only": true,
           "no_automatic_migration": true
+        },
+        "auxiliary_pending": {
+          "level": 2,
+          "receipt": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "protocol": "be294e8c784c617ab99c883e6027dc8a776080354b10d02a1f815a221f4d635b",
+          "cpu": 277,
+          "model_starts": 1,
+          "chat": 2,
+          "embeddings": 2,
+          "websocket_upgrades": [
+            101,
+            503,
+            101
+          ],
+          "result": "evidence/serve-auxiliary-reservations-20261214/business.json",
+          "aggregate_physical_bound": false
         }
       }
     },

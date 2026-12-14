@@ -32,8 +32,8 @@ ObjectReply ChatServer::RunNativeSeparator(
   if (cancelled()) return interrupted();
   SeparatorResourcePlan resources;
   auto status = PlanSeparatorServiceResources(separator_limits_, &resources);
-  if (!status || !runtime::CanAllocateOptionalMemory(
-                     resources.request_host_bytes + (512ULL << 20)))
+  OptionalMemoryLease host_memory(optional_memory_);
+  if (!status || !host_memory.Acquire(resources.request_host_bytes))
     return Error(503, "separator_resource_exhausted",
                  "Separator host memory unavailable");
   diagnostic.Stage("separator_resample");
@@ -91,6 +91,7 @@ ObjectReply ChatServer::RunNativeSeparator(
       uint64_t(separator_limits_.workspace_mib) << 20, &layout);
   if (!status) return Error(400, "separator_workspace_limit", status.message());
   uint8_t* memory = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     const std::lock_guard lock(model_mu_);
@@ -120,8 +121,7 @@ ObjectReply ChatServer::RunNativeSeparator(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::CanAllocateOptionalMemory(layout.bytes +
-                                                   (512ULL << 20)))
+      if (!workspace_memory.Acquire(layout.bytes))
         return failed(AsrFailure::kResource, "Separator memory unavailable");
       RequestDiagnostics::ExecutionScope work(diagnostic,
                                               ProgressStage::kCache);

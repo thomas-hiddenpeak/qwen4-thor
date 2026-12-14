@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/http_connection.h"
 #include "q4t/server/http_observation.h"
 #include "q4t/server/request_limits.h"
@@ -108,26 +109,30 @@ struct HttpRequestHeaders {
 // Reservation spans reading, parsing, queueing and response completion.
 class HttpBodyBudget {
  public:
-  // A policy observes the proposed aggregate, including bytes reserved by
-  // other connections but not yet backed by memory. It may run more than once.
-  using Admission = bool (*)(size_t);
-  explicit HttpBodyBudget(size_t limit, Admission admit = nullptr)
-      : limit_(limit), admit_(admit) {}
+  explicit HttpBodyBudget(size_t limit) : limit_(limit) {}
+  HttpBodyBudget(size_t limit, OptionalMemoryBudget& shared)
+      : limit_(limit), shared_(&shared) {}
   bool Acquire(size_t bytes) {
     if (bytes == 0) return true;
     size_t old = used_.load();
     do {
       if (bytes > limit_ || old > limit_ - bytes) return false;
-      if (admit_ && !admit_(old + bytes)) return false;
     } while (!used_.compare_exchange_weak(old, old + bytes));
+    if (shared_ && !shared_->Admit(bytes, true)) {
+      used_.fetch_sub(bytes);
+      return false;
+    }
     return true;
   }
-  void Release(size_t bytes) { used_.fetch_sub(bytes); }
+  void Release(size_t bytes) {
+    if (shared_ && bytes) shared_->Release(bytes, true);
+    used_.fetch_sub(bytes);
+  }
   size_t Used() const { return used_.load(); }
 
  private:
   const size_t limit_;
-  const Admission admit_;
+  OptionalMemoryBudget* const shared_ = nullptr;
   std::atomic<size_t> used_{0};
 };
 

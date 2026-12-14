@@ -80,8 +80,8 @@ ObjectReply ChatServer::EnsureNativeVad(
     return Error(503, FailureCode(kind), why);
   };
   try {
-    if (!runtime::CanAllocateOptionalMemory(3 * audio::kVadFileBytes +
-                                                 (8ULL << 20)))
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.AcquireExact(3 * audio::kVadFileBytes + (8ULL << 20)))
       return fail(AsrFailure::kResource,
                   "VAD host memory admission unavailable");
     auto next = std::make_shared<audio::SileroVad>();

@@ -13,7 +13,6 @@ namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 }  // namespace
 
 std::string ChatServer::NativeAlignerHealthJson() const {
@@ -66,9 +65,9 @@ ObjectReply ChatServer::EnsureNativeAligner(bool weights,
     return Error(503, AlignerFailureCode(kind), message);
   };
   try {
-    const uint64_t estimate =
-        kHostMargin + (weights ? 2 * kNativeAlignerFileBytes : 0);
-    if (!runtime::CanAllocateOptionalMemory(estimate))
+    const uint64_t estimate = weights ? 2 * kNativeAlignerFileBytes : 0;
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.Acquire(estimate))
       return fail(AsrFailure::kResource,
                   "Alignment host memory admission unavailable");
     AlignerHostAssets assets;
@@ -102,8 +101,7 @@ ObjectReply ChatServer::EnsureNativeAligner(bool weights,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::CanAllocateOptionalMemory(assets.WeightBytes().size() +
-                                                   kHostMargin))
+      if (!loading_memory.CheckRemaining(assets.WeightBytes().size()))
         return fail(AsrFailure::kResource,
                     "Alignment device memory admission unavailable");
       std::unique_ptr<RequestDiagnostics::ExecutionScope> execution;

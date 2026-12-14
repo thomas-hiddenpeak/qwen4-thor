@@ -71,6 +71,7 @@ ObjectReply ChatServer::RunNativeVoiceCondition(
   }
 
   uint8_t* memory = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     const std::lock_guard lock(model_mu_);
@@ -100,9 +101,8 @@ ObjectReply ChatServer::RunNativeVoiceCondition(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::CanAllocateOptionalMemory(
-              resources.device_workspace_bytes + (512ULL << 20) +
-              resources.host_feature_bytes))
+      if (!workspace_memory.Acquire(resources.device_workspace_bytes +
+                                    resources.host_feature_bytes))
         return failed(AsrFailure::kResource, "Voice memory unavailable");
       RequestDiagnostics::ExecutionScope work(diagnostic,
                                               ProgressStage::kCache);

@@ -161,3 +161,20 @@ Q4T_TEST(speech_weight_upload_checks_before_copying_across_a_window) {
   Q4T_CHECK(observations == 2);
   return true;
 }
+
+Q4T_TEST(speech_upload_preserves_other_claims_without_recharging_its_own) {
+  using namespace q4t::server;
+  constexpr auto chunk = SpeechWeightUploadBudget::kChunkBytes;
+  constexpr auto margin = SpeechWeightUploadBudget::kHostMargin;
+  OptionalMemoryBudget shared(q4t::runtime::CanAllocateOptionalMemory);
+  OptionalMemoryLease loading(shared), other(shared);
+  available = margin + 4 * chunk;
+  Q4T_CHECK(loading.Acquire(3 * chunk) && other.Acquire(chunk));
+  SpeechWeightUploadBudget upload(loading);
+  available = margin + chunk;
+  Q4T_CHECK(upload.Admit(chunk));
+  --available;
+  Q4T_CHECK(!upload.Admit(1) && upload.declined());
+  Q4T_CHECK(shared.Used() == 4 * chunk);
+  return true;
+}

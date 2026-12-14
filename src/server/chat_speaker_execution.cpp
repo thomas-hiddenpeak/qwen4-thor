@@ -82,6 +82,7 @@ ObjectReply ChatServer::RunNativeSpeaker(
       uint64_t(speaker_limits_.workspace_mib) << 20, &layout);
   if (!status) return Error(400, "speaker_workspace_limit", status.message());
   uint8_t* memory = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     const std::lock_guard lock(model_mu_);
@@ -111,8 +112,7 @@ ObjectReply ChatServer::RunNativeSpeaker(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::CanAllocateOptionalMemory(layout.bytes +
-                                                   (512ULL << 20)))
+      if (!workspace_memory.Acquire(layout.bytes))
         return failed(AsrFailure::kResource, "Speaker memory unavailable");
       RequestDiagnostics::ExecutionScope work(diagnostic,
                                               ProgressStage::kCache);

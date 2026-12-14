@@ -673,7 +673,10 @@ Q4T_TEST(http_body_dynamic_aggregate_growth_and_release) {
   using namespace q4t::server;
   static std::atomic<size_t> available;
   available = 10;
-  HttpBodyBudget budget(12, [](size_t total) { return total <= available; });
+  OptionalMemoryBudget shared([](uint64_t total) {
+    return total - OptionalMemoryBudget::kMargin <= available;
+  });
+  HttpBodyBudget budget(12, shared);
   HttpBodyBudget ordinary(12);
   HttpBodyLease first(budget), independent(ordinary);
   Q4T_CHECK(first.Acquire(4));
@@ -695,19 +698,20 @@ Q4T_TEST(http_body_dynamic_aggregate_growth_and_release) {
 Q4T_TEST(http_body_concurrent_observation_rechecks_new_total) {
   using namespace q4t::server;
   // Both contenders first sample the same empty budget. Keep the winner
-  // alive until the losing compare-exchange has checked the new total.
+  // alive until the losing observer has checked the new total.
   static std::barrier observed(2);
   static std::atomic<bool> retried;
   retried = false;
-  HttpBodyBudget budget(16, [](size_t total) {
+  OptionalMemoryBudget shared([](uint64_t total) {
     thread_local bool first = true;
     if (first) {
       first = false;
       observed.arrive_and_wait();
     }
-    if (total == 12) retried = true;
-    return total <= 8;
+    if (total == OptionalMemoryBudget::kMargin + 12) retried = true;
+    return total <= OptionalMemoryBudget::kMargin + 8;
   });
+  HttpBodyBudget budget(16, shared);
   std::barrier held(3), release(3);
   std::atomic<int> admitted{0};
   const auto connect = [&] {
@@ -723,7 +727,95 @@ Q4T_TEST(http_body_concurrent_observation_rechecks_new_total) {
   a.join();
   b.join();
   Q4T_CHECK(retried && admitted == 1 && in_use == 6);
-  Q4T_CHECK(budget.Used() == 0);
+  Q4T_CHECK(budget.Used() == 0 && shared.Used() == 0);
+  return true;
+}
+
+Q4T_TEST(http_realtime_and_loader_cannot_spend_the_same_headroom) {
+  using namespace q4t::server;
+  static std::barrier sampled(2);
+  static std::atomic<int> observations;
+  observations = 0;
+  OptionalMemoryBudget shared([](uint64_t total) {
+    if (++observations <= 2) sampled.arrive_and_wait();
+    return total <= OptionalMemoryBudget::kMargin + 9;
+  });
+  HttpBodyBudget realtime(20, shared);
+  HttpBodyLease socket(realtime);
+  OptionalMemoryLease loading(shared);
+  bool connected = false, started = false;
+  std::thread a([&] { connected = socket.Acquire(4); });
+  std::thread b([&] { started = loading.Acquire(6); });
+  a.join();
+  b.join();
+  Q4T_CHECK(connected != started && observations == 3);
+  Q4T_CHECK(realtime.Used() == (connected ? 4u : 0u));
+  Q4T_CHECK(shared.Used() == (connected ? 4u : 6u));
+  return true;
+}
+
+Q4T_TEST(http_optional_growth_rollback_and_upload_recheck) {
+  using namespace q4t::server;
+  constexpr auto margin = OptionalMemoryBudget::kMargin;
+  static uint64_t free;
+  free = margin + 20;
+  OptionalMemoryBudget shared([](uint64_t total) { return total <= free; });
+  HttpBodyBudget realtime(20, shared);
+  {
+    HttpBodyLease socket(realtime);
+    Q4T_CHECK(socket.Acquire(4) && socket.GrowTo(6));
+    OptionalMemoryLease loading(shared);
+    Q4T_CHECK(!loading.Acquire(15) && loading.Acquire(14));
+    Q4T_CHECK(!loading.Acquire(0) && !socket.GrowTo(7));
+    Q4T_CHECK(shared.Used() == 20 && realtime.Used() == 6);
+    free = margin + 10;
+    Q4T_CHECK(loading.CheckRemaining(4) && !loading.CheckRemaining(5));
+    free = margin + 100;
+    Q4T_CHECK(!loading.CheckRemaining(15) && shared.Used() == 20);
+  }
+  Q4T_CHECK(shared.Used() == 0 && realtime.Used() == 0);
+  OptionalMemoryLease retry(shared);
+  Q4T_CHECK(retry.Acquire(100));
+  return true;
+}
+
+Q4T_TEST(http_small_optional_claim_respects_existing_guard_only) {
+  using namespace q4t::server;
+  constexpr auto margin = OptionalMemoryBudget::kMargin;
+  static uint64_t free;
+  free = 12;
+  OptionalMemoryBudget shared([](uint64_t total) { return total <= free; });
+  OptionalMemoryLease vad(shared), small(shared);
+  Q4T_CHECK(vad.AcquireExact(8) && !vad.CheckRemaining(0));
+  {
+    OptionalMemoryLease metadata(shared);
+    Q4T_CHECK(!metadata.Acquire(0));
+    free = margin + 8;
+    Q4T_CHECK(metadata.Acquire(0) && !small.AcquireExact(1));
+  }
+  free = 12;
+  Q4T_CHECK(small.AcquireExact(4) && shared.Used() == 12);
+  return true;
+}
+
+Q4T_TEST(http_optional_observer_failure_and_overflow_leave_control_available) {
+  using namespace q4t::server;
+  constexpr auto maximum = std::numeric_limits<uint64_t>::max();
+  static bool unavailable;
+  unavailable = true;
+  OptionalMemoryBudget shared([](uint64_t) {
+    if (unavailable) throw std::bad_alloc();
+    return true;
+  });
+  HttpBodyBudget realtime(20, shared), control(20);
+  HttpBodyLease socket(realtime), cancel(control);
+  OptionalMemoryLease loading(shared), extra(shared);
+  Q4T_CHECK(!socket.Acquire(4) && !loading.Acquire(4) && cancel.Acquire(20));
+  Q4T_CHECK(realtime.Used() == 0 && shared.Used() == 0);
+  unavailable = false;
+  Q4T_CHECK(!loading.Acquire(maximum) && loading.AcquireExact(maximum - 1));
+  Q4T_CHECK(!extra.AcquireExact(2) && !socket.Acquire(1));
+  Q4T_CHECK(realtime.Used() == 0 && shared.Used() == maximum - 1);
   return true;
 }
 

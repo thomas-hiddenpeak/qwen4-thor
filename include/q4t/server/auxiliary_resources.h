@@ -2,12 +2,114 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <mutex>
+#include <optional>
 
 #include "q4t/status.h"
 
 namespace q4t::server {
+// Live sessions and optional backends can pass their own limits concurrently
+// before any of their storage shows up in system/cgroup counters. Account for
+// pending claims across both paths, retaining one shared safety margin.
+class OptionalMemoryBudget {
+ public:
+  using Observe = bool (*)(uint64_t);
+  static constexpr uint64_t kMargin = 512ULL << 20;
+
+  explicit OptionalMemoryBudget(Observe observe) : observe_(observe) {}
+
+  uint64_t Used() const {
+    const std::lock_guard lock(mu_);
+    return pending_;
+  }
+
+ private:
+  friend class OptionalMemoryLease;
+  friend class HttpBodyBudget;
+
+  // The owner rechecking an upload substitutes only the still-unbacked
+  // portion of its own claim. Other callers continue to see the full claim.
+  bool Admit(uint64_t bytes, bool guarded,
+             std::optional<uint64_t> recheck = std::nullopt) {
+    const uint64_t own = recheck.value_or(0);
+    std::unique_lock lock(mu_);
+    for (;;) {
+      const uint64_t others = pending_ - own;
+      const bool margin = guarded || guarded_bytes_ || metadata_;
+      const uint64_t floor = margin ? kMargin : 0;
+      constexpr auto maximum = std::numeric_limits<uint64_t>::max();
+      if (bytes > maximum - others || others + bytes > maximum - floor)
+        return false;
+      // Do not hold the ledger across procfs reads or block lease release.
+      lock.unlock();
+      try {
+        if (!observe_(others + bytes + floor)) return false;
+      } catch (...) {
+        return false;
+      }
+      lock.lock();
+      if (pending_ - own > others || (!margin && (guarded_bytes_ || metadata_)))
+        continue;
+      if (!recheck) {
+        pending_ += bytes;
+        if (guarded) {
+          guarded_bytes_ += bytes;
+          if (!bytes) ++metadata_;
+        }
+      }
+      return true;
+    }
+  }
+
+  void Release(uint64_t bytes, bool guarded) {
+    const std::lock_guard lock(mu_);
+    pending_ -= bytes;
+    if (guarded) {
+      guarded_bytes_ -= bytes;
+      if (!bytes) --metadata_;
+    }
+  }
+
+  const Observe observe_;
+  mutable std::mutex mu_;
+  uint64_t pending_ = 0, guarded_bytes_ = 0, metadata_ = 0;
+};
+
+class OptionalMemoryLease {
+ public:
+  explicit OptionalMemoryLease(OptionalMemoryBudget& budget)
+      : budget_(budget) {}
+  OptionalMemoryLease(const OptionalMemoryLease&) = delete;
+  OptionalMemoryLease& operator=(const OptionalMemoryLease&) = delete;
+  ~OptionalMemoryLease() {
+    if (held_) budget_.Release(bytes_, guarded_);
+  }
+
+  bool Acquire(uint64_t bytes) { return Reserve(bytes, true); }
+  // Small allocations and plans with their own margins do not independently
+  // require 512 MiB. They must still respect a concurrent owner's margin.
+  bool AcquireExact(uint64_t bytes) { return Reserve(bytes, false); }
+  bool CheckRemaining(uint64_t bytes) const {
+    return held_ && guarded_ && bytes <= bytes_ &&
+           budget_.Admit(bytes, true, bytes_);
+  }
+
+ private:
+  bool Reserve(uint64_t bytes, bool guarded) {
+    if (held_ || !budget_.Admit(bytes, guarded)) return false;
+    held_ = true;
+    bytes_ = bytes;
+    guarded_ = guarded;
+    return true;
+  }
+  OptionalMemoryBudget& budget_;
+  uint64_t bytes_ = 0;
+  bool held_ = false, guarded_ = false;
+};
+
 struct AuxiliaryResourceBudget {
   uint64_t resident_bytes = 0;
   uint64_t pending_host_bytes = 0;

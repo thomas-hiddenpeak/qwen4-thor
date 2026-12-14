@@ -15,7 +15,6 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using C = model::EmbeddingConfig;
 using object_detail::Error;
-constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
 constexpr auto kRetryDelay = std::chrono::seconds(5);
 }  // namespace
 
@@ -90,10 +89,10 @@ ObjectReply ChatServer::EnsureNativeEmbedding(bool weights,
   };
   try {
     // Unified RAM: staging, device payload and possibly retained file pages.
-    // These are estimates, not a reservation or a guarantee against host OOM.
-    const uint64_t estimate =
-        kHostMargin + (weights ? 2 * kNativeEmbeddingFileBytes : 0);
-    if (!runtime::CanAllocateOptionalMemory(estimate))
+    // The shared estimate cannot guarantee physical headroom against host OOM.
+    const uint64_t estimate = weights ? 2 * kNativeEmbeddingFileBytes : 0;
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.Acquire(estimate))
       return fail(EmbeddingFailure::kResource, "embedding_resource_exhausted",
                   "Embedding host memory admission unavailable");
     embedding_load_attempts_.fetch_add(1);
@@ -129,8 +128,7 @@ ObjectReply ChatServer::EnsureNativeEmbedding(bool weights,
       if (!healthy)
         return fail(EmbeddingFailure::kDevice, "gpu_unhealthy",
                     "Shared GPU is unavailable");
-      if (!runtime::CanAllocateOptionalMemory(assets.WeightBytes().size() +
-                                                   kHostMargin))
+      if (!loading_memory.CheckRemaining(assets.WeightBytes().size()))
         return fail(EmbeddingFailure::kResource, "embedding_resource_exhausted",
                     "Embedding device memory admission unavailable");
       std::unique_ptr<RequestDiagnostics::ExecutionScope> execution;
@@ -252,6 +250,7 @@ ObjectReply ChatServer::RunNativeEmbeddingInput(
   if (!planned)
     return Error(500, "embedding_state_invalid", "Invalid embedding workspace");
   uint8_t* workspace = nullptr;
+  OptionalMemoryLease workspace_memory(optional_memory_);
   bool cleaned = true;
   ScopeExit release([&] {
     const std::lock_guard lock(model_mu_);
@@ -297,7 +296,7 @@ ObjectReply ChatServer::RunNativeEmbeddingInput(
     });
     model::EmbeddingComputeResult step;
     if (phase == -1) {
-      if (!runtime::CanAllocateOptionalMemory(layout.bytes + kHostMargin))
+      if (!workspace_memory.Acquire(layout.bytes))
         return Error(503, "embedding_resource_exhausted",
                      "Embedding workspace memory admission unavailable");
       const auto memory = detail::AllocateCudaMemory(

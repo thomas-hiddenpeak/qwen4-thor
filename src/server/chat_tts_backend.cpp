@@ -14,7 +14,6 @@ namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr auto kHostMargin = SpeechWeightUploadBudget::kHostMargin;
 }  // namespace
 
 AsrHealth& ChatServer::TtsHealth(audio::TtsVariant variant) {
@@ -179,13 +178,13 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
   };
   try {
     const uint64_t estimate =
-        kHostMargin +
         (weights ? ((base ? kNativeTtsBaseFileBytes : kNativeTtsFileBytes) +
                     kNativeTtsCodecFileBytes) +
                        kNativeTtsWeightBytes +
                        audio::TtsConfig::kCodecDecoderBytes + (6ULL << 20)
                  : 0);
-    if (!runtime::CanAllocateOptionalMemory(estimate))
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.Acquire(estimate))
       return fail(AsrFailure::kResource, "TTS unified memory unavailable");
     TtsHostAssets assets;
     GrammarFailure cause;
@@ -216,9 +215,9 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::CanAllocateOptionalMemory(
-              kNativeTtsWeightBytes + audio::TtsConfig::kCodecDecoderBytes +
-              kHostMargin + (6ULL << 20)))
+      if (!loading_memory.CheckRemaining(kNativeTtsWeightBytes +
+                                         audio::TtsConfig::kCodecDecoderBytes +
+                                         (6ULL << 20)))
         return fail(AsrFailure::kResource, "TTS device memory unavailable");
       std::unique_ptr<RequestDiagnostics::ExecutionScope> execution;
       if (diagnostic)
@@ -252,7 +251,7 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
         }
       }
       TtsBoundWeights bound;
-      SpeechWeightUploadBudget budget;
+      SpeechWeightUploadBudget budget(loading_memory);
       const auto upload = UploadTtsWeights(
           assets, {talker, kNativeTtsWeightBytes},
           {codec, audio::TtsConfig::kCodecDecoderBytes}, &bound, cancelled,

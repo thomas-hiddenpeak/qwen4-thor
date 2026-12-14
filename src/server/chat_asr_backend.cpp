@@ -14,7 +14,6 @@ namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr auto kHostMargin = SpeechWeightUploadBudget::kHostMargin;
 }  // namespace
 
 std::string ChatServer::NativeAsrHealthJson() const {
@@ -63,9 +62,9 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
     return Error(503, AsrFailureCode(kind), message);
   };
   try {
-    const uint64_t estimate =
-        kHostMargin + (weights ? 2 * kNativeAsrFileBytes : 0);
-    if (!runtime::CanAllocateOptionalMemory(estimate))
+    const uint64_t estimate = weights ? 2 * kNativeAsrFileBytes : 0;
+    OptionalMemoryLease loading_memory(optional_memory_);
+    if (!loading_memory.Acquire(estimate))
       return fail(AsrFailure::kResource,
                   "ASR host memory admission unavailable");
     AsrHostAssets assets;
@@ -98,8 +97,7 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::CanAllocateOptionalMemory(assets.WeightBytes().size() +
-                                                   kHostMargin))
+      if (!loading_memory.CheckRemaining(assets.WeightBytes().size()))
         return fail(AsrFailure::kResource,
                     "ASR device memory admission unavailable");
       std::unique_ptr<RequestDiagnostics::ExecutionScope> execution;
@@ -127,7 +125,7 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
             memory.exhausted() ? AsrFailure::kResource : AsrFailure::kDevice,
             "ASR weight allocation unavailable");
       }
-      SpeechWeightUploadBudget budget;
+      SpeechWeightUploadBudget budget(loading_memory);
       const auto source = assets.WeightBytes();
       for (size_t offset = 0; offset < source.size();) {
         if (cancelled()) return interrupted();
