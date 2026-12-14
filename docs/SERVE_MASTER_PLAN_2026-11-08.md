@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q01、Q02、R08 已按 12 组交付条件复核可选媒体的分发差异。增量发行工具增加选定三份媒体程序的身份验证，保留旧包与六向迁移验收边界。[预演与校验](evidence/serve-live-distribution-20261214/README.md)
+
 R08、Q01、Q02 已完成 SIP 信令、音频及 WebRTC 单进程地址空间的 L2。保留服务总量和预构建交付要求，未更换 rev782。[限额、拒绝和通话](evidence/serve-live-address-space-20261214/README.md)
 
 A07、A11、A12、Q01、Q02 完成混合工具额度与流式参数的客户端 L1。18 份真实回包和 416 个中断位置均通过，原包保留，沿用既有 Responses 交付组。[混合工具验收](evidence/serve-hosted-call-budget-20261214/README.md)

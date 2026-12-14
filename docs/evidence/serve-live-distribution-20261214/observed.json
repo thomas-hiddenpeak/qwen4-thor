@@ -1,0 +1,88 @@
+{
+  "commit": "32be76beea21015734df5ab572ddd312b21297c5",
+  "revision": 782,
+  "workers": {
+    "record": "docs/evidence/serve-live-address-space-20261214/candidate.json",
+    "sha256": "3e479d52096f7041877dc87d8f84df122c378d63975df677dd245d73780f420d",
+    "files": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "15ad9263bc70fd0e078c7c9173625d8d44408367bb1916c9ebc1cfc778ff47e9",
+      "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+    }
+  },
+  "roles": {
+    "primary": {
+      "prior": {
+        "engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+        "files": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "record_sha256": "dfab31afe23fe8f31b02ebc87e3a8d5d6468e98520cc57d8cb35019aa007455d"
+      },
+      "rejection": "Live worker executables differ from frozen review",
+      "members": 203,
+      "changes": [
+        "engine/clients/tools/examples/chat_client.py",
+        "engine/clients/tools/examples/js/chat_client.mjs",
+        "engine/clients/tools/serve_responses/stream_client.d.mts",
+        "engine/clients/tools/serve_responses/stream_client.mjs",
+        "engine/clients/tools/serve_responses/stream_client.py",
+        "engine/source/tools/evalscope/gpu_exclusive.py",
+        "source/tools/evalscope/gpu_exclusive.py",
+        "source/tools/serve_recovery/child.py",
+        "source/tools/serve_recovery/cold_authority.py",
+        "source/tools/serve_recovery/controller.py",
+        "source/tools/serve_recovery/device_domain.py",
+        "source/tools/serve_recovery/host_entry.py",
+        "source/tools/serve_recovery/outer_runtime.py",
+        "source/tools/serve_recovery/profile_controller.py",
+        "source/tools/serve_recovery/profile_memory.py",
+        "source/tools/serve_recovery/profile_migration.py",
+        "source/tools/serve_recovery/resource_client.py",
+        "source/tools/serve_recovery/resource_compat.py",
+        "source/tools/serve_recovery/service.py"
+      ]
+    },
+    "fallback": {
+      "prior": {
+        "engine": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+        "files": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "record_sha256": "dfab31afe23fe8f31b02ebc87e3a8d5d6468e98520cc57d8cb35019aa007455d"
+      },
+      "rejection": "Live worker executables differ from frozen review",
+      "members": 203,
+      "changes": [
+        "engine/clients/tools/examples/chat_client.py",
+        "engine/clients/tools/examples/js/chat_client.mjs",
+        "engine/clients/tools/serve_responses/stream_client.d.mts",
+        "engine/clients/tools/serve_responses/stream_client.mjs",
+        "engine/clients/tools/serve_responses/stream_client.py",
+        "engine/source/tools/evalscope/gpu_exclusive.py",
+        "source/tools/evalscope/gpu_exclusive.py",
+        "source/tools/serve_recovery/child.py",
+        "source/tools/serve_recovery/cold_authority.py",
+        "source/tools/serve_recovery/controller.py",
+        "source/tools/serve_recovery/device_domain.py",
+        "source/tools/serve_recovery/host_entry.py",
+        "source/tools/serve_recovery/outer_runtime.py",
+        "source/tools/serve_recovery/profile_controller.py",
+        "source/tools/serve_recovery/profile_memory.py",
+        "source/tools/serve_recovery/profile_migration.py",
+        "source/tools/serve_recovery/resource_client.py",
+        "source/tools/serve_recovery/resource_compat.py",
+        "source/tools/serve_recovery/service.py"
+      ]
+    }
+  },
+  "protocol_inputs": 1152,
+  "preview_sha256": "d3b8ed1306009f6437509e5f89c65195a667b5e78c7ddbde793ab98c80570ef1",
+  "needs_review": 6,
+  "packages_verified": false,
+  "plan_sha256": "33a80f844e294bb79c47b751aa046209aacdc9206c4eee9c6ae27eea2955ae8e"
+}

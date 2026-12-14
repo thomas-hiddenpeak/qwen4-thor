@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**十二组交付条件的分发预演**　[冻结输入及命令](evidence/serve-live-distribution-20261214/README.md)已按 L1 核对。每包的 203 个位置仍有 19 处需更新，另行核对可选媒体的三个程序。部署依赖新版媒体保护时，使用该组 v2 计划复核两个角色。复用原生协议及六个迁移方向的预演，实包与受管业务留在同一 L3 窗口。
+
 **冻结后的增量**　[实时连接预留总量](evidence/serve-realtime-headroom-20261214/README.md)已通过 L2。[实时连接与辅助模型的双向准入](evidence/serve-auxiliary-reservations-20261214/README.md)和[加载中途的复核](evidence/serve-asset-transfer-20261214/README.md)也已通过 L2。rev782 对多连接或与按需加载同时发生的内存申请缺少合计复核。[采样期间加载完成的复核](evidence/serve-memory-observation-20261214/README.md)已通过 L2，归入同一项。[CPU 辅助进程默认隐藏 CUDA](evidence/serve-worker-visibility-20261214/README.md)已完成 L2。[三个实时工作进程的地址空间保护](evidence/serve-live-address-space-20261214/README.md)已完成 L2，同组核对两包的可选媒体程序与受管通话。部署依赖这些保护时需先更新随包服务。此项单列在原 11 组之后，纳入下次相关综合发行比对，不追加独立发行。
 
 **一次综合发行的输入基准**　[已核对 11 组条件与 27 份回执](evidence/serve-recovery-distribution-20261214/README.md)。b2fc34aa6 为差异基准，未安排设备发行。独立 L1 小改预计每组 1～2 小时，仅复核受影响合同。涉及内存、调度或恢复的 L2 组合按每组约半个工作日预留。需要随包交付时，先核对后续变化，实际双包、迁移、受管业务与停机登记共用一次 L3 窗口，输入齐备后约 2～4 小时。下表七项按各自资源推进，R07 按用户决定继续暂缓。
@@ -298,7 +300,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 
 阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](../tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
 
-签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+签封后、受管服务启动前，以 `verify-seal` 分别核验两份包的 schema。增量发行可在编译和设备验收前用 `plan-distribution` 从已登记双包及审定提交固定随包客户端、内外层模块。对该组候选，将 `--distribution-plan`、`--plan-sha256` 和 `--role` 一并传给同一签封入口。需要本轮媒体保护的候选，在制订分发计划时加上 [`--live-worker-record`](evidence/serve-live-distribution-20261214/README.md)，再把对应计划和摘要交给签封检查。旧 schema 回执仍按原输入复核。 [当前双包命令及读回](evidence/serve-distribution-preflight-20261213/README.md) · [早期 schema 实测](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
 
 阶段发行时使用 `python3 -IB tools/ci/check_phase.py <完整候选提交>` 核验
 该提交的最新完整运行及实际执行的构建、合同步骤，并将输出绑定到本次封包记录。
