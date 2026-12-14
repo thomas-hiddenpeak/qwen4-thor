@@ -51,3 +51,12 @@ python3 -B tools/evalscope/gpu_exclusive.py --output .q4t-work/quota-pool-replay
 ```
 
 输出中的 `sized_pool` 给出 CUDA 池使用与保留的字节数、一次后端拒绝和一次 q4t 配额拒绝。六条 `quota` 记录给出每次操作对应的已计费和待释放字节。池外分配、驱动内存以及宿主进程都要计入整机资源评估。[Thor 联合验证](../../docs/evidence/serve-resource-pool-quota-20261202/device.json)
+
+## 固定存储导入诊断
+
+仅在隔离诊断中使用 `vmm_admission.MappingBudget`。单线程监督器应在
+派生可信子控制器前创建一次实例，所有配对共用它。每个配对预留
+32 MiB，内核信号量的描述符在 exec 时关闭。进程退出或回收状态不明时
+保持已借出的额度，必须先确认整个监督树退出才可重新建账。独立创建
+的实例没有共享上限。该工具不进入发行服务，未向模型开放外部存储句柄。
+[实机检查](../../docs/evidence/serve-mps-shared-admission-20261215/README.md)

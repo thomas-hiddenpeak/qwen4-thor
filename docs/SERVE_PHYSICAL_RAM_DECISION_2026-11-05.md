@@ -5,6 +5,12 @@
 交付关卡；不是对未来硬件/驱动或所有可能机制的不可能性证明，也不
 阻塞明确容量配置下的受控服务。没有新增GPU探针、压力或OOM测试。
 
+## 2026-12-15 同一监督树的映射预留和存储副本
+
+两个可信控制进程共享一个内核计数器，固定配对总量 64 MiB，故障退出不会自动退还未确认的预留。跨监督树的独立导入和驱动开销仍未覆盖。[实机及失败记录](evidence/serve-mps-shared-admission-20261215/README.md)
+
+服务源码另已对[连接历史](evidence/serve-socket-history-budget-20261215/README.md)、[外置字段恢复](evidence/serve-payload-read-budget-20261215/README.md)、[大读取回包](evidence/serve-object-reply-budget-20261215/README.md)和[写入回执](evidence/serve-object-write-budget-20261215/README.md)执行共享余量检查。写操作在入队前完成预留，丢失回执仍按提交状态未知处理。各项都只能约束对应工作区，rev782 仍为原登记程序。
+
 ## 2026-12-15 后台任务输入
 
 后台接管时按输入 JSON 的容量和原队列计数预留共享额度。受限时拒绝新任务，已持久化的排队任务保留原期限。真实任务在队列释放后归还 46,029 字节。执行后的数据增长与跨进程物理计费仍待独立处理。[计量与恢复](evidence/serve-response-job-memory-20261215/README.md)

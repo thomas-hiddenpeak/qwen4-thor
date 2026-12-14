@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08、Q01、Q02 已验证[同一租约内多控制进程的映射额度](evidence/serve-mps-shared-admission-20261215/README.md)。预留跨派生进程生效，三个超额申请均在启动前拒绝。独立预算、外部导入及驱动开销仍待覆盖。R07 继续按用户决定暂缓，保留原交接计划。
+
 A07、A12、Q01、Q02 的[托管工具完成后结构化答案](evidence/serve-responses-hosted-answer-20261215/README.md)已完成 L1。读取器在已完成检索或 MCP 执行仅剩工具事件时拒绝缺答，保留审批等待。按已有 Responses 条件合批发行。
 
 A07、A08、R08、Q01、Q02 的[写入回执预留](evidence/serve-object-write-budget-20261215/README.md)完成源码 L2。大写入在排队前检查共享余量，已启动写入丢失回执仍要求按原 ID 复核。整服务硬上限与合并发行继续保留。
