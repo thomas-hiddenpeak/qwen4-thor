@@ -3,18 +3,41 @@ import base64
 import contextlib
 import json
 import os
+from pathlib import Path
 import secrets
 import select
+import signal
+import shutil
 import socket
 import subprocess
+import tempfile
 import time
 import unittest
 
-from tools.serve_live.test_sip_trunk import PEER, SCOPE, TrunkFixture
+from tools.serve_live.test_sip_trunk import PEER, ROOT, SCOPE, TrunkFixture
 from tools.serve_live.test_sip_webhook import SDK, SubscriberFixture
+from tools.serve_recovery.outer_tree import direct_candidate
 from tools.serve_service.package import save
 
 OWNER = os.environ.get('Q4T_SIP_OWNER_FIXTURE')
+
+
+class SipChildLifetimeTest(unittest.TestCase):
+    def test_delayed_wait_holds_slots_without_extra_threads(self):
+        build = ROOT / 'build'
+        build.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=build) as directory:
+            fixture = Path(directory) / 'sip-lifetime'
+            compiler = os.environ.get('CXX') or shutil.which('g++-14') or 'c++'
+            subprocess.run([
+                compiler, '-std=c++23', '-pthread', '-Wall', '-Wextra', '-Werror',
+                '-O1', '-Iinclude', '-Isrc/server', 'tests/sip_child_lifetime_fixture.cpp',
+                'src/server/sip_child.cpp', '-Wl,--wrap=waitpid', '-o', fixture,
+            ], cwd=ROOT, check=True, timeout=120)
+            result = subprocess.run([fixture], check=True, capture_output=True,
+                                    text=True, timeout=15)
+            self.assertEqual(result.stdout.strip(),
+                             'bounded wait, independent listener, recovered, no children')
 
 
 @unittest.skipUnless(OWNER and SDK, 'set Q4T_SIP_OWNER_FIXTURE and Q4T_OPENAI_SDK_ROOT')
@@ -28,7 +51,7 @@ class OwnerTest(SubscriberFixture, TrunkFixture, unittest.TestCase):
                 ['live.transport.incoming','realtime.call.incoming'],
             'test_realtime_only_subscription': ['realtime.call.incoming'],
         }.get(self._testMethodName)
-        port = self.start_subscriber([204]*(len(events) if events else 1))
+        port = self.start_subscriber([204]*(len(events) if events else 3))
         with socket.socket() as unused:
             unused.bind(('127.0.0.1',0))
             self.port = unused.getsockname()[1]
@@ -107,6 +130,116 @@ class OwnerTest(SubscriberFixture, TrunkFixture, unittest.TestCase):
             self.assertEqual(status, 409)
             time.sleep(.01)
         self.fail('acknowledged call was not retired')
+
+    def wait_health(self, timeout=3, **expected):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            self.command('health')
+            value = self.read_owner()
+            if all(value.get(k) == v for k, v in expected.items()):
+                return value
+            time.sleep(.025)
+        self.fail((expected, value))
+
+    def children(self):
+        # Thor does not expose /proc/PID/task/TID/children.
+        found = {}
+        for child in Path('/proc').glob('[0-9]*'):
+            try:
+                start = direct_candidate((child/'stat').read_bytes(), self.owner.pid)
+                if start is None:
+                    continue
+                argv = (child/'cmdline').read_bytes().split(b'\0')
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            if b'--sip-webhook-worker' in argv:
+                found['publisher'] = int(child.name), start
+            elif argv[0].endswith(b'/q4t-live-sip'):
+                found['listener'] = int(child.name), start
+        return found
+
+    def lose(self, worker):
+        # Signal only the fixture's own verified direct child.
+        pid, start = self.children()[worker]
+        handle = os.pidfd_open(pid)
+        try:
+            self.assertIsNone(self.owner.poll())
+            self.assertEqual(self.children().get(worker), (pid, start))
+            signal.pidfd_send_signal(handle, signal.SIGKILL)
+        finally:
+            os.close(handle)
+
+    def dispose(self, peer, token, tag, live):
+        self.command(f'reject {SCOPE} {live} 486 2000')
+        peer.response(486, 'INVITE', token)
+        peer.send('ACK', token, to_tag=tag)
+        self.assertEqual(self.read_owner(), 200)
+
+    def test_listener_recovery_retires_old_call_and_never_replays(self):
+        old = self.children()
+        peer, token, _, live = self.incoming()
+        self.wait_health(webhooks_delivered=1)
+        self.command(f'reject {SCOPE} {live} 486 2000')
+        peer.response(486, 'INVITE', token)
+        self.lose('listener')
+        self.assertEqual(self.read_owner(), 504)
+        self.wait_health(ready=0, worker_losses=1)
+        self.wait_health(ready=1, recovery_attempts=1, webhooks_delivered=1)
+        new = self.children()
+        self.assertEqual(set(new), {'listener', 'publisher'})
+        self.assertTrue(set(old.values()).isdisjoint(new.values()))
+        self.command(f'reject {SCOPE} {live} 486 1000')
+        self.assertEqual(self.read_owner(), 404)
+        self.assertFalse(select.select([self.peer_server.stdout], [], [], .1)[0])
+        call = self.incoming()
+        self.assertNotEqual(call[3], live)
+        self.dispose(*call)
+        self.wait_health(ready=1, webhooks_delivered=2)
+
+    def test_publisher_loss_drains_existing_call_before_replacing_pair(self):
+        old = self.children()
+        call = self.incoming()
+        self.wait_health(webhooks_delivered=1)
+        self.lose('publisher')
+        self.wait_health(ready=0, recovery_attempts=0)
+        self.assertEqual(self.children(), {'listener': old['listener']})
+        self.dispose(*call)
+        self.wait_health(ready=1, worker_losses=1, recovery_attempts=1)
+        self.dispose(*self.incoming())
+        self.wait_health(ready=1, webhooks_delivered=2)
+
+    def test_recovery_rejects_replaced_private_configuration(self):
+        path = self.root / 'fixture.json'
+        data = json.loads(path.read_bytes())
+        data['trunks'][0]['peer_subject'] = 'someone-else.test'
+        save(path, data)
+        self.lose('listener')
+        self.wait_health(ready=0, activation_failures=1, recovery_attempts=0)
+        self.assertFalse(self.children())
+
+    def test_recovery_requires_an_authorized_client(self):
+        self.command('revoke')
+        self.assertEqual(self.read_owner(), 200)
+        self.lose('listener')
+        self.wait_health(ready=0, activation_failures=1, recovery_attempts=0)
+        self.assertFalse(self.children())
+
+    def test_repeated_loss_exhausts_only_listener_budget(self):
+        for count, timeout in enumerate((3, 6), start=1):
+            self.lose('listener')
+            self.wait_health(ready=0, worker_losses=count)
+            self.wait_health(timeout=timeout, ready=1, recovery_attempts=count)
+        self.lose('listener')
+        self.wait_health(ready=0, worker_losses=3)
+        time.sleep(1.3)
+        self.wait_health(ready=0, recovery_attempts=2)
+        self.assertFalse(self.children())
+
+    def test_stop_during_backoff_does_not_wait_for_activation(self):
+        self.lose('listener')
+        self.wait_health(ready=0, worker_losses=1)
+        self.command('stop')
+        self.assertEqual(self.owner.wait(.9), 0)
 
     def offer(self, ip='127.0.0.1'):
         udp = self.stack.enter_context(socket.socket(socket.AF_INET,socket.SOCK_DGRAM))

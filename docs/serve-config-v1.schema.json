@@ -4786,6 +4786,14 @@
           "minimum": 0,
           "maximum": 8
         },
+        "worker_losses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recovery_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
         "activation_failures": {
           "type": "integer",
           "minimum": 0

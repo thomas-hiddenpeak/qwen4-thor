@@ -1,0 +1,11 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+[New Thread 0xffffcb2158c0 (LWP 1005521)]
+serve start failed: Invalid web search deployment policy
+
+Thread 1 "q4t" received signal SIGSEGV, Segmentation fault.
+0x0000aaaaaae85aac in q4t::server::McpTunnelBroker::Stop() ()
+#0  0x0000aaaaaae85aac in q4t::server::McpTunnelBroker::Stop() ()
+#1  0x0000aaaaaac04050 in q4t::server::ChatServer::~ChatServer() ()
+#2  0x0000aaaaaab3a338 in (anonymous namespace)::RunServe(int, char**) ()
+#3  0x0000aaaaaab2cd8c in main ()

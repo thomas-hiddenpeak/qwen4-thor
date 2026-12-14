@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-sip-recovery-20261214/device.py", line 175, in <module>
+    main(argparse.Namespace(repo=root,host=Path('/home/rm01/models/dev/qwen4-thor'),
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-sip-recovery-20261214/device.py", line 120, in main
+    assert proc.poll() is None,'Registered program exited before readiness'
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: Registered program exited before readiness

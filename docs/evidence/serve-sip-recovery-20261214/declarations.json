@@ -1,0 +1,52 @@
+{
+  "primary": {
+    "profile": "q4t-release-declarations-v3",
+    "engine_manifest": "85fa2f0e7e3ff0d942cc7c55332628e8803bba7e093cfbd93890c1cbc9f0b591",
+    "count": 11,
+    "changes": {
+      "schemas/config.json": {
+        "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+        "candidate": "6a6a75327fb68f8762a1da4de76679fb193a7dc3dbfe7ebe89e7863b2bf48a62",
+        "changed": true,
+        "path": "docs/serve-config-v1.schema.json"
+      },
+      "schemas/message.json": {
+        "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+        "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+        "changed": true,
+        "path": "docs/serve-message-profile-v3.schema.json"
+      },
+      "schemas/openapi.json": {
+        "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+        "candidate": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+        "changed": true,
+        "path": "docs/serve-openapi-bundle-v1.json"
+      }
+    }
+  },
+  "fallback": {
+    "profile": "q4t-release-declarations-v3",
+    "engine_manifest": "e03c43e6c5e1062e91355a04ba058950199cf1c719f112c763a991960eb852b3",
+    "count": 11,
+    "changes": {
+      "schemas/config.json": {
+        "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b",
+        "candidate": "6a6a75327fb68f8762a1da4de76679fb193a7dc3dbfe7ebe89e7863b2bf48a62",
+        "changed": true,
+        "path": "docs/serve-config-v1.schema.json"
+      },
+      "schemas/message.json": {
+        "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+        "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+        "changed": true,
+        "path": "docs/serve-message-profile-v3.schema.json"
+      },
+      "schemas/openapi.json": {
+        "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+        "candidate": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+        "changed": true,
+        "path": "docs/serve-openapi-bundle-v1.json"
+      }
+    }
+  }
+}

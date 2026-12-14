@@ -1,5 +1,6 @@
 // Existing ChatServer responsibilities; shared state stays in ChatServer.
 #include "chat_server_internal.h"
+#include "sip_child.h"
 #include "object_protocol.h"
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/realtime_client_ticket.h"
@@ -217,6 +218,7 @@ Status ChatServer::Run() {
     for (;;) {
       ProgressExecution loop_work(ProgressWork::kServiceLoop);
       detail::PollRequestWorkers();
+      SipChild::ReapRetired();
       PollMcpSessions();
       RecoverApplicationJobs();
       if (stop_requested_.load() && !draining) {

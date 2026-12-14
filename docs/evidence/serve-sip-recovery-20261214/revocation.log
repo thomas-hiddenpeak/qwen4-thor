@@ -1,0 +1,6 @@
+test_recovery_requires_an_authorized_client (tools.serve_live.test_sip_owner.OwnerTest.test_recovery_requires_an_authorized_client) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.397s
+
+OK

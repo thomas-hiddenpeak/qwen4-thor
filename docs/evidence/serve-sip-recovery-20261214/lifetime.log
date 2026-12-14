@@ -1,0 +1,6 @@
+test_delayed_wait_holds_slots_without_extra_threads (tools.serve_live.test_sip_owner.SipChildLifetimeTest.test_delayed_wait_holds_slots_without_extra_threads) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.026s
+
+OK

@@ -1,0 +1,34 @@
+{
+  "include/q4t/server/chat_server.h": [
+    "cafc707422f0c266b4eb666cb51bfaf7d6b06e845cec0f950e9141dd1fd94c58",
+    "62d49f503691be9115dd98d5efb2f1864309faf900adeff8acf859666f262d62"
+  ],
+  "include/q4t/server/http_request.h": [
+    "6c346c83edcf5702e755898a78ef92358f6b19bfa635cf8f56a784bb8799c882",
+    "4f5e92d1a2dbddd5f2923c1249024d5fe7bd1f23c34c8b04d122bcb4039a0b72"
+  ],
+  "src/server/chat_capabilities.cpp": [
+    "49e52f22d38f532d97e9c76abaae1cf98936db96b57e74729c5b8823da5ded8b",
+    "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee"
+  ],
+  "src/server/chat_http.cpp": [
+    "012e58d81ae3c22b16b80d158892af1b745c80ef112438fc0d43ba8572bc9d0f",
+    "7c8bfa247a54aebca67831aefcca33b9f07a5a1ec850facdc2221921ea51fd52"
+  ],
+  "src/server/chat_server.cpp": [
+    "a3870f671fcdf79145ad7d6331f4c1a759334af576e5a38cd7d4f166796d2da6",
+    "7fe872939a86ac60c04df82495d64dcac72a4b3dc7bb70377eb5148448235e11"
+  ],
+  "src/server/grammar_process.cpp": [
+    "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+    "4c78ced5a721c524b8a73309d4727c614e13903861db467fb78e45a76e46261d"
+  ],
+  "tools/examples/chat_client.py": [
+    "fcb184ef59501898003d0fdf13babbf4d5e25bc9315f45dc2cd976b2d31788e3",
+    "eeb751b33b26b053c9daafd8f50abfde1c795632256516ca07796642c357af4b"
+  ],
+  "tools/examples/js/chat_client.mjs": [
+    "f6fa1b67952f8c459b67a7368ca48e17e1cd2fc4c71a28d8bc4525379450e89d",
+    "6db720dcd75348de05d0835b4727d07475370ae3eac2872b2f4edbd277acb1f5"
+  ]
+}

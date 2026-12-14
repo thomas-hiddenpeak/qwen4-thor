@@ -2,21 +2,29 @@
 
 #include "q4t/server/live_media_process.h"
 
+#include <atomic>
 #include <iostream>
 #include <string_view>
 
 int SipOwnerFixture(int argc, char** argv) {
   if (argc < 2 || std::string_view(argv[1]) != "--sip-owner-fixture") return -1;
   if (argc != 4) return 2;
+  std::atomic<bool> authorized{true};
   q4t::server::SipService service;
-  service.Start(argv[2], [scope = std::string(argv[3])](std::string_view id) {
-    return id == scope;
+  service.Start(argv[2], [scope = std::string(argv[3]), &authorized](
+                             std::string_view id) {
+    return authorized.load() && id == scope;
   });
   std::unique_ptr<q4t::server::SipInvitation> call;
   std::unique_ptr<q4t::server::LiveMediaProcess> media;
   std::string command;
   while (std::cin >> command) {
     if (command == "stop") break;
+    if (command == "revoke") {
+      authorized.store(false);
+      std::cout << 200 << std::endl;
+      continue;
+    }
     if (command == "health") {
       std::cout << service.HealthJson() << std::endl;
       continue;

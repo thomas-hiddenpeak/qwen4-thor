@@ -1,0 +1,147 @@
+{
+  "steps": [
+    {
+      "label": "initial",
+      "model_pid": 1006036,
+      "ingress_pid": 1006851,
+      "http_ready": 200,
+      "sip": {
+        "configured": 2,
+        "ready": 2,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      }
+    },
+    {
+      "label": "degraded",
+      "model_pid": 1006036,
+      "ingress_pid": 1006851,
+      "http_ready": 200,
+      "sip": {
+        "configured": 2,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 1,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      }
+    },
+    {
+      "label": "restored",
+      "model_pid": 1006036,
+      "ingress_pid": 1006851,
+      "http_ready": 200,
+      "sip": {
+        "configured": 2,
+        "ready": 2,
+        "activation_failures": 0,
+        "worker_losses": 1,
+        "recovery_attempts": 1,
+        "webhooks_delivered": 1,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      }
+    },
+    {
+      "label": "complete",
+      "model_pid": 1006036,
+      "ingress_pid": 1006851,
+      "http_ready": 200,
+      "sip": {
+        "configured": 2,
+        "ready": 2,
+        "activation_failures": 0,
+        "worker_losses": 1,
+        "recovery_attempts": 1,
+        "webhooks_delivered": 2,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      }
+    }
+  ],
+  "calls": [
+    {
+      "port": 48717,
+      "event": "evt_31530cf6989295a68bd66521d026d4cb",
+      "type": "live.transport.incoming",
+      "body_sha256": "c34976c940d7fcebadc6862cf2e3271c32d20d74222e3ec9e34ed7884be57394",
+      "verified_call_id": true,
+      "disposition": [
+        180,
+        486,
+        "ACK"
+      ],
+      "control": {
+        "foreign": 404,
+        "invalid": 400,
+        "owner": 200,
+        "empty": true,
+        "retired": 404
+      }
+    },
+    {
+      "port": 54529,
+      "event": "evt_ea004e2e013a2811423b71b8ccbbbc4e",
+      "type": "live.transport.incoming",
+      "body_sha256": "752f10281676ebf89ffb8b50a35cf9e15991f84f976b93127aa8bc03cffc51c5",
+      "verified_call_id": true,
+      "disposition": [
+        180,
+        486,
+        "ACK"
+      ],
+      "control": {
+        "foreign": 404,
+        "invalid": 400,
+        "owner": 200,
+        "empty": true,
+        "retired": 404
+      }
+    }
+  ],
+  "sdk": "7.47.0",
+  "before": {
+    "54529": {
+      "pid": 1006844,
+      "start": 544053922
+    },
+    "48717": {
+      "pid": 1006847,
+      "start": 544053934
+    }
+  },
+  "chat1": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "after": {
+    "48717": {
+      "pid": 1006847,
+      "start": 544053934
+    },
+    "54529": {
+      "pid": 1006896,
+      "start": 544054064
+    }
+  },
+  "chat2": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  }
+}

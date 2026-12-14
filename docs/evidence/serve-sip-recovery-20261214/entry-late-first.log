@@ -1,0 +1,10 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+[New Thread 0xffffcb2158c0 (LWP 1005651)]
+
+Thread 1 "q4t" received signal SIGBUS, Bus error.
+0x0000aaaaaab3b9b4 in std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() ()
+#0  0x0000aaaaaab3b9b4 in std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() ()
+#1  0x0000aaaaaac06ff0 in q4t::server::ChatServer::Start(q4t::server::ServerOptions const&) ()
+#2  0x0000aaaaaab3a2ac in (anonymous namespace)::RunServe(int, char**) ()
+#3  0x0000aaaaaab2cd8c in main ()
