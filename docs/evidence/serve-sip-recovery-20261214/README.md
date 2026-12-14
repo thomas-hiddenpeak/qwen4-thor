@@ -31,3 +31,7 @@
 [首版增量脚本](first-build.py)更新服务静态库时误用了更早的主程序和接入层目标文件。使用不存在的策略文件，在加载模型前重现了[启动 SIGBUS](entry-late-first.log)和[清理 SIGSEGV](entry-first.log)。[修正脚本](build.py)同时补编主入口与接入层的 5 个对象，并核对其余链接输入。前后两次的服务库与协议身份相同，修正后接入程序字节与先前已验版本一致，两条错误路径均正常退出。[迁移预演](preview.json)按 1,152 项输入核对，两份旧包仍需按现有实时服务交付组统一升级。主包有 63 份输入差异，保留回退包既有的 3 份区别，六个迁移方向仍待真实签封包验证。
 
 在此提交运行 `python3 -IB docs/evidence/serve-sip-recovery-20261214/verify.py` 可离线复核。实机复现需保留本工作区中已核验的对象、SDK、工作进程及本机原登记。将构建驱动放在 `build/serve-sip-recovery-20261214`，由该目录的 `build.py` 生成候选与来源清单。CPU 信令驱动使用 `owner.sh`、`env.sh` 和 `pressure.py`，原版取先前已验静态库。独占驱动使用 `device.py` 和 `business.py`，命令、监控模式和截止时间见[租约](lease.json)。复现须使用新的输出目录，经 gpu_exclusive.py 的 NVML 会话和租约传递运行。
+
+## 随包声明
+
+首次[合并前检查](first-schema.log)指出配置的两个计数已出现在独立 schema，打包版 OpenAPI 仍是旧内容。重新生成后两者一致。生成器还发现[输入语义清单的 8 项来源摘要](semantics-delta.json)滞后，复核后已更新，其他规则保持不变。对两包分别核验声明清单与[11 份实际 schema](declarations.json)，当前源码与包内的配置、消息和打包版 OpenAPI 三份有差异。下一次阶段发行需要复核这三项。运行 `python3 -IB tools/serve_protocol/build_contract.py --check` 可检查生成结果。

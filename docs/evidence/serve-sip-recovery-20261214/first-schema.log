@@ -1,0 +1,12 @@
+FAIL: test_shipped_contract_pair_and_option_are_current (test_voice_contract.VoiceContract.test_shipped_contract_pair_and_option_are_current)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_protocol/test_voice_contract.py", line 248, in test_shipped_contract_pair_and_option_are_current
+    self.assertEqual(bundled,standalone_openapi(self.spec))
+AssertionError: {'ope[2017202 chars]8}, 'activation_failures': {'type': 'integer',[12011 chars]}}}}} != {'ope[2017202 chars]8}, 'worker_losses': {'type': 'integer', 'mini[12119 chars]}}}}}
+Diff is 7685811 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.491s
+
+FAILED (failures=1)

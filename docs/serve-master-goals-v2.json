@@ -31210,7 +31210,8 @@
         "plan_sha256": "33a80f844e294bb79c47b751aa046209aacdc9206c4eee9c6ae27eea2955ae8e",
         "record": "docs/evidence/serve-live-address-space-20261214/candidate.json",
         "device_registered": false,
-        "actual_packages_verified": false
+        "actual_packages_verified": false,
+        "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json"
       }
     },
     "program_file_citation_acceptance": {

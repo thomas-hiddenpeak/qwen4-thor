@@ -162,4 +162,22 @@ for index,c in enumerate(calls):
     assert request['temperature']==0 and request['seed']==42 and request['model']==reply['model']
     assert business[label]==dict(status=200,answer='42',tenant='alpha')
     assert reply['choices'][0]['finish_reason']=='stop' and reply['choices'][0]['message']['content']=='42'
+assert 'FAIL: test_shipped_contract_pair_and_option_are_current' in (D/'first-schema.log').read_text()
+semantics = read(ROOT/'docs/serve-input-semantics-v1.json')['sources_sha256']
+delta = read('semantics-delta.json')
+assert len(delta) == 8
+for key, (old, current) in delta.items():
+    assert old != current == semantics[key] == sha256((ROOT/key).read_bytes()).hexdigest()
+packages = read(ISSUED/'registration/packages.json')
+declared = read('declarations.json')
+assert set(declared) == {'primary', 'fallback'}
+for role, entry in declared.items():
+    assert entry['engine_manifest'] == packages[role]['engine_manifest_sha256']
+    assert entry['count'] == 11
+    assert set(entry['changes']) == {'schemas/config.json','schemas/message.json','schemas/openapi.json'}
+    for change in entry['changes'].values():
+        assert change['registered'] != change['candidate'] == sha256((ROOT/change['path']).read_bytes()).hexdigest()
+bundle = read(ROOT/'docs/serve-openapi-bundle-v1.json')
+config = read(ROOT/'docs/serve-config-v1.schema.json')
+assert config['properties']['sip'] == bundle['components']['schemas']['serve-config-v1.schema.json']['properties']['sip']
 print('SIP recovery evidence verified. rev782 unchanged.')
