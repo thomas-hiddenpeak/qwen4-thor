@@ -108,11 +108,17 @@ struct HttpRequestHeaders {
 // Reservation spans reading, parsing, queueing and response completion.
 class HttpBodyBudget {
  public:
-  explicit HttpBodyBudget(size_t limit) : limit_(limit) {}
+  // A policy observes the proposed aggregate, including bytes reserved by
+  // other connections but not yet backed by memory. It may run more than once.
+  using Admission = bool (*)(size_t);
+  explicit HttpBodyBudget(size_t limit, Admission admit = nullptr)
+      : limit_(limit), admit_(admit) {}
   bool Acquire(size_t bytes) {
+    if (bytes == 0) return true;
     size_t old = used_.load();
     do {
       if (bytes > limit_ || old > limit_ - bytes) return false;
+      if (admit_ && !admit_(old + bytes)) return false;
     } while (!used_.compare_exchange_weak(old, old + bytes));
     return true;
   }
@@ -121,6 +127,7 @@ class HttpBodyBudget {
 
  private:
   const size_t limit_;
+  const Admission admit_;
   std::atomic<size_t> used_{0};
 };
 

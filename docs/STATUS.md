@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+实时连接已按合计预留检查整机与可见资源组余量。Thor 上两把 Key 验证了拒绝第二笔超额申请、释放后接手、Chat 保持可用及恢复后的双连接，195 项合同通过。rev782 保持原样，计入 11 组冻结基准后的第 1 项增量。整服务物理上限仍待解决。[实机与首轮失败](evidence/serve-realtime-headroom-20261214/README.md)
+
 已冻结 rev782 后 11 组预构建需求的比对基准。两包各有 19 个分发位置、2 份声明和 13 项原生输入会改变。已核验原始回执与对应源码，实包组合仍待下次综合发行。R07 冷启动按用户要求继续暂缓。[输入与复用边界](evidence/serve-recovery-distribution-20261214/README.md)
 
 Assistants 的源码客户端已核对流中的执行步骤与待调用函数。回填时可传入原请求 ID 及输出逐项核对。六版 SDK 共 370 次本机回放通过。rev782 两包需配合源码读取器使用这些校验。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
