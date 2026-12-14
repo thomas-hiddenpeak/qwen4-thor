@@ -1,0 +1,12 @@
+✔ named strict declaration and historical text are independent (2.580225ms)
+✔ only an explicit true enables parallel calls, selection never expands (1.913602ms)
+✔ exact numbers in nested schemas and the definition count limit (3.258007ms)
+✔ ambiguous or invalid controls fail without mutating the request (1.646706ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.117104

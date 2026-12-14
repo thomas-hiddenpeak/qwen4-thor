@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -17564,7 +17564,8 @@
         "evidence/serve-object-write-budget-20261215/README.md",
         "evidence/serve-responses-hosted-answer-20261215/README.md",
         "evidence/serve-mps-shared-admission-20261215/README.md",
-        "evidence/serve-responses-probability-reader-20261215/README.md"
+        "evidence/serve-responses-probability-reader-20261215/README.md",
+        "evidence/serve-release-coverage-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19803,7 +19804,8 @@
         "evidence/serve-object-write-budget-20261215/README.md",
         "evidence/serve-responses-hosted-answer-20261215/README.md",
         "evidence/serve-mps-shared-admission-20261215/README.md",
-        "evidence/serve-responses-probability-reader-20261215/README.md"
+        "evidence/serve-responses-probability-reader-20261215/README.md",
+        "evidence/serve-release-coverage-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22667,7 +22669,8 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-program-python-owner-20261212/day-entry.json",
         "evidence/serve-recovery-distribution-20261214/README.md",
-        "evidence/serve-release-impact-20261215/README.md"
+        "evidence/serve-release-impact-20261215/README.md",
+        "evidence/serve-release-coverage-20261215/README.md"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -31536,7 +31539,9 @@
         "docs/evidence/serve-native-relink-20261214/change-validation.json",
         "docs/evidence/serve-release-impact-20261215/change-validation.json",
         "docs/evidence/serve-mps-import-admission-20261215/change-validation.json",
-        "docs/evidence/serve-mps-shared-admission-20261215/change-validation.json"
+        "docs/evidence/serve-mps-shared-admission-20261215/change-validation.json",
+        "docs/evidence/serve-legacy-migration-20261214/change-validation.json",
+        "docs/evidence/serve-release-coverage-20261215/change-validation.json"
       ]
     },
     "program_file_citation_acceptance": {
@@ -33009,6 +33014,22 @@
           "controls_per_sdk": 12,
           "refusals_per_sdk": 23,
           "limit": "Requires the original request and the effective GET projection. Does not recompute model probabilities."
+        },
+        "release_coverage": {
+          "level": 1,
+          "receipt": "evidence/serve-release-coverage-20261215/change-validation.json",
+          "registered_revision": 782,
+          "reviewed_source": "8d0c23713f45d3d60db5fec559ca67679935cc65",
+          "groups": 12,
+          "receipts_with_migration_supplement": 71,
+          "delta_inputs": 262,
+          "missing_before_migration_supplement": 4,
+          "missing_after_migration_supplement": 0,
+          "paired_source_or_declaration_changes": 138,
+          "candidate_packages_verified": false,
+          "unreviewed_directions": 6,
+          "automatic_acceptance": false,
+          "model_starts": 0
         }
       }
     },

@@ -69,6 +69,75 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'full Git history'):
             evidence.review(clone, tip)
 
+    def test_tree_delta_discovers_unrecorded_additions_and_schema_changes(self):
+        worker = 'src/service/new_worker.h'
+        schema = 'docs/new.schema.json'
+        wanted = self.write(worker, b'new')
+        self.write(schema, {})
+        self.write('docs/log/history.md', b'log')
+        self.write('README.md', b'notes')
+        self.write(self.other, dict(self.row, inputs={worker: wanted}, level=1))
+        tip = self.commit()
+        self.write(worker, b'uncommitted')
+        old = evidence.review(self.repo, tip)
+        self.assertNotIn('source_delta', old)
+        self.assertEqual(old['current_input_references'], {})
+        report = evidence.review(self.repo, tip, [self.other], since_commit=self.base)
+        delta = report['source_delta']
+        self.assertEqual(delta['base_commit'], self.base)
+        self.assertEqual(delta['documentation'], ['README.md'])
+        self.assertEqual(set(delta['inputs']), {schema, worker})
+        self.assertEqual(delta['inputs'][worker], dict(
+            before=None, after=dict(mode='100644', sha256=wanted), level=2,
+            references_at_level=[], unchanged_at_level=[]))
+        self.assertEqual(delta['inputs'][schema]['references_at_level'], [])
+        self.write(worker, b'new')
+        self.write(self.other, dict(self.row, inputs={worker: wanted}))
+        report = evidence.review(self.repo, self.commit(), [self.other], since_commit=self.base)
+        self.assertEqual(report['source_delta']['inputs'][worker]['unchanged_at_level'], [self.other])
+
+    def test_move_covers_both_names_and_requires_a_deletion_record(self):
+        target = 'tools/new [path].py'
+        (self.repo / self.name).rename(self.repo / target)
+        self.write(self.other, dict(self.row, inputs={target: self.pin}))
+        first = evidence.review(self.repo, self.commit(), [self.other], since_commit=self.base)
+        files = first['source_delta']['inputs']
+        self.assertEqual(set(files), {self.name, target})
+        self.assertEqual(files[self.name]['before'], files[target]['after'])
+        self.assertIsNone(files[self.name]['after'])
+        self.assertEqual(files[self.name]['references_at_level'], [])
+        self.assertEqual(files[target]['unchanged_at_level'], [self.other])
+        self.write(self.other, dict(self.row, inputs={target: self.pin, self.name: 'deleted'}))
+        next_report = evidence.review(self.repo, self.commit(), [self.other], since_commit=self.base)
+        self.assertEqual(next_report['source_delta']['inputs'][self.name]['unchanged_at_level'],
+                         [self.other])
+
+    def test_new_input_with_changed_dependency_or_replaced_result(self):
+        new = 'tests/fixtures/new.json'
+        pins = {new: self.write(new, {}), self.name: self.pin}
+        self.write(self.other, dict(self.row, inputs=pins))
+        self.commit()
+        self.write(self.name, b'changed')
+        first = evidence.review(self.repo, self.commit(), [self.other], since_commit=self.base)
+        entry = first['source_delta']['inputs'][new]
+        self.assertEqual(entry['references_at_level'], [self.other])
+        self.assertEqual(entry['unchanged_at_level'], [])
+        self.write(self.proof, b'replaced proof')
+        last = evidence.review(self.repo, self.commit(), [self.other], since_commit=self.base)
+        self.assertEqual(last['source_delta']['inputs'][new]['references_at_level'], [])
+
+    def test_delta_requires_exact_ancestor_and_regular_files(self):
+        self.write('tools/next', b'new')
+        future = self.commit()
+        for base in ('HEAD', future):
+            with self.subTest(base=base), self.assertRaises(ValueError):
+                evidence.review(self.repo, self.base, since_commit=base)
+        same = evidence.review(self.repo, future, since_commit=future)
+        self.assertEqual(same['source_delta']['inputs'], {})
+        (self.repo / 'tools/link').symlink_to('next')
+        with self.assertRaisesRegex(ValueError, 'regular file'):
+            evidence.review(self.repo, self.commit(), since_commit=self.base)
+
     def test_verifier_without_recorded_result_is_not_a_receipt(self):
         self.write(self.first, dict(self.row, artifacts={self.proof: self.result}))
         with self.assertRaisesRegex(ValueError, 'Malformed evidence'):
@@ -101,7 +170,11 @@ class EvidenceTests(unittest.TestCase):
         for name in (self.name, self.proof):
             self.assertEqual(self.git('rev-parse', self.base+':'+name),
                              self.git('rev-parse', tip+':'+name))
-        result = evidence.review(self.repo, tip)
+        result = evidence.review(self.repo, tip, since_commit=self.base)
+        change = result['source_delta']['inputs'][self.name]
+        self.assertEqual(change['before'], dict(mode='100644', sha256=self.pin))
+        self.assertEqual(change['after'], dict(mode='100755', sha256=self.pin))
+        self.assertEqual(change['references_at_level'], [])
         self.assertEqual(result['current_input_references'], {self.name: []})
         impact = evidence.impact(result)
         self.assertEqual(impact['unchanged_receipts'], [])

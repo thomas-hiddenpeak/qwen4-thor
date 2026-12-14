@@ -98,15 +98,44 @@ class Snapshot:
         return json.loads(self.git('cat-file', 'blob', oid.decode()))
 
 
-def review(repository, commit, supplements=()):
-    repo = Snapshot(repository)
+def require_commit(repo, commit):
     if (not re.fullmatch('[0-9a-f]{40}', commit) or
             repo.git('rev-parse', '--verify', commit+'^{commit}').decode().strip() != commit):
         raise ValueError('Expected an exact source commit')
+
+
+def source_delta(repo, base, commit):
+    """Discover inputs independently of what older receipts happened to name."""
+    require_commit(repo, base)
+    if repo.git('rev-list', '--max-count=1', base, '--not', commit, '--'):
+        raise ValueError('The comparison base must be an ancestor of the source commit')
+    raw = repo.git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z',
+                   base, commit, '--')
+    # Keep both sides of moves, fixtures and declarations. Historical results
+    # are checked by receipt below. Keep prose separate as in check_change.
+    names = sorted(safe_path(p.decode()) for p in raw.split(b'\0')
+                   if p and not p.startswith((b'docs/evidence/', b'docs/log/')))
+    docs = [p for p in names if p.endswith('.md') or p == 'LICENSE']
+    inputs = sorted(set(names).difference(docs))
+
+    def identities(revision):
+        modes = {}
+        pins = repo.hashes(revision, inputs, modes=modes)
+        return {p: dict(sha256=pin, mode=modes[p]) for p, pin in pins.items()}
+
+    old, new = identities(base), identities(commit)
+    return dict(base_commit=base, documentation=docs,
+                inputs={p: dict(before=old.get(p), after=new.get(p)) for p in inputs})
+
+
+def review(repository, commit, supplements=(), *, since_commit=None):
+    repo = Snapshot(repository)
+    require_commit(repo, commit)
     # A shallow boundary looks like the introduction of every unchanged
     # receipt. Its tree may even have matching pins but the issuer is wrong.
     if repo.git('rev-parse', '--is-shallow-repository').strip() != b'false':
         raise ValueError('Receipt attribution requires full Git history')
+    delta = source_delta(repo, since_commit, commit) if since_commit is not None else None
     queue = repo.read(commit, GOALS)['execution_queue']
     groups = []
     for condition in queue['conditional_deployment_blockers']:
@@ -166,8 +195,21 @@ def review(repository, commit, supplements=()):
                 if matches_pin(name, pin):
                     matches.setdefault(name, []).append(path)
     changed = {name for record in observed.values() for name in record['changed_inputs']}
-    return dict(source_commit=commit, groups=groups, supplements=extra, receipts=observed,
-                current_input_references={name: matches.get(name, []) for name in sorted(changed)})
+    result = dict(source_commit=commit, groups=groups, supplements=extra, receipts=observed,
+                  current_input_references={name: matches.get(name, []) for name in sorted(changed)})
+    if delta is not None:
+        for name, row in delta['inputs'].items():
+            row.update(input_references(observed, name, matches.get(name, [])))
+        result['source_delta'] = delta
+    return result
+
+
+def input_references(records, name, refs):
+    level = level_for(name)
+    eligible = [p for p in refs if records[p]['level'] >= level]
+    intact = [p for p in eligible if not records[p]['changed_inputs']
+              and not records[p]['changed_artifacts']]
+    return dict(level=level, references_at_level=eligible, unchanged_at_level=sorted(intact))
 
 
 def impact(report):
@@ -180,12 +222,8 @@ def impact(report):
     records = report['receipts']
     intact = {path for path, row in records.items()
               if not row['changed_inputs'] and not row['changed_artifacts']}
-    inputs = {}
-    for name, refs in report['current_input_references'].items():
-        level = level_for(name)
-        eligible = [p for p in refs if records[p]['level'] >= level]
-        inputs[name] = dict(level=level, references_at_level=eligible,
-                            unchanged_at_level=sorted(intact.intersection(eligible)))
+    inputs = {name: input_references(records, name, refs)
+              for name, refs in report['current_input_references'].items()}
     groups = []
     for group in report['groups']:
         own = set(group['receipts'])
@@ -207,12 +245,14 @@ def impact(report):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-commit', required=True, help='Full Git commit with the deployment queue')
+    parser.add_argument('--since-commit', help='Compare the full source tree with this exact ancestor, '
+                        'including inputs missing from older receipts, except evidence and logs')
     parser.add_argument('--supplement', action='append', default=[],
                         help='Repository-relative receipt from a shared dependency')
     parser.add_argument('--impact', action='store_true',
                         help='List changed inputs by deployment condition and path level for review')
     args = parser.parse_args()
-    report = review(ROOT, args.source_commit, args.supplement)
+    report = review(ROOT, args.source_commit, args.supplement, since_commit=args.since_commit)
     if args.impact:
         report['impact'] = impact(report)
     print(json.dumps(report, indent=2, ensure_ascii=False))
