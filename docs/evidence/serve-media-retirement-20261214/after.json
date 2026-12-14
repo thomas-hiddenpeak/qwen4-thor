@@ -1,0 +1,17 @@
+{
+  "idle": {
+    "code": 0,
+    "extra": 0,
+    "stdout": "retired, unrelated status intact, four slots usable"
+  },
+  "reuse": {
+    "code": 0,
+    "extra": 0,
+    "stdout": "retired, unrelated status intact, four slots usable"
+  },
+  "echild": {
+    "code": 0,
+    "extra": 0,
+    "stdout": "retired, unrelated status intact, four slots usable"
+  }
+}

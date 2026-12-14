@@ -1,0 +1,9 @@
+test_empty_system_search_disables_default_discovery (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_empty_system_search_disables_default_discovery) ... ok
+test_media_policy_reaches_both_workers (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_media_policy_reaches_both_workers) ... ok
+test_parent_gpu_selection_does_not_reach_cpu_media (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_parent_gpu_selection_does_not_reach_cpu_media) ... ok
+test_unconfigured_workers_keep_default_discovery (tools.serve_live.test_media_worker_environment.MediaWorkerEnvironmentTest.test_unconfigured_workers_keep_default_discovery) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.043s
+
+OK

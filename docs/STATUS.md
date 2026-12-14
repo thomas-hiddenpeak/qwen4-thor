@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+已修复媒体进程延迟退出后在空闲或较后槽位滞留的问题。Thor 两组加密 SIP 音频回环、五次连续 WebRTC 协商和挂断、随后一条 TLS Chat 均通过。已发布的 rev782 保持不变。[故障、实机和交付边界](evidence/serve-media-retirement-20261214/README.md)
+
 增量链接已能在申请 GPU 前核对主入口及接入层独立对象。旧缓存 6 件中有 3 件与父版本不同，替换后重链接的两个程序均与已验版本逐字节一致。35 项针对性合同通过，rev782 保持不变。[用法与复核](evidence/serve-native-relink-20261214/README.md)
 
 已同步 SIP 恢复计数的独立与打包声明，更新输入语义清单 8 份源码摘要。对照 rev782 两包，各有 3 份 schema 待下次综合发行同步。[实际声明](evidence/serve-sip-recovery-20261214/declarations.json)

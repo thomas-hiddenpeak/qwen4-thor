@@ -1,0 +1,17 @@
+{
+  "idle": {
+    "code": 14,
+    "extra": 2,
+    "stdout": ""
+  },
+  "reuse": {
+    "code": 17,
+    "extra": 1,
+    "stdout": ""
+  },
+  "echild": {
+    "code": 19,
+    "extra": 0,
+    "stdout": ""
+  }
+}

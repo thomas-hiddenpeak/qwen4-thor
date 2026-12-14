@@ -1,0 +1,3 @@
+loopback call, two active workers, DTMF delivered, deferred=1
+loopback call, two active workers, DTMF delivered, deferred=0
+all media workers reaped

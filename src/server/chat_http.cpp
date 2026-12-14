@@ -3,6 +3,7 @@
 #include "sip_child.h"
 #include "object_protocol.h"
 #include "q4t/server/chat_storage.h"
+#include "q4t/server/live_media_process.h"
 #include "q4t/server/realtime_client_ticket.h"
 #include "q4t/server/realtime_trace_api.h"
 #include "q4t/server/mcp_transport.h"
@@ -219,6 +220,7 @@ Status ChatServer::Run() {
       ProgressExecution loop_work(ProgressWork::kServiceLoop);
       detail::PollRequestWorkers();
       SipChild::ReapRetired();
+      LiveMediaProcess::ReapRetired();
       PollMcpSessions();
       RecoverApplicationJobs();
       if (stop_requested_.load() && !draining) {
