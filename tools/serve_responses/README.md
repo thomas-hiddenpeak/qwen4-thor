@@ -45,8 +45,9 @@ and use the verified terminal before acting on the answer.
 
 ## Function and custom tool results
 
-Pass the original create body, including `tools` and `tool_choice`, to the
-source readers. Keep a reusable copy of the submitted arrays across retries.
+Pass the original create body, including `tools`, `tool_choice` and
+`parallel_tool_calls`, to the source readers. Keep a reusable copy of
+the submitted arrays across retries.
 Use Python `read_response_terminal(events, request=body, cursor=cursor)`
 or Node `await readResponseTerminal(events, { request: body, cursor })`.
 For a JSON result or a lookup use `read_response_resource(item, request=body)`
@@ -64,6 +65,20 @@ caller. They check program children against a preceding active program.
 Explicit direct selectors and `allowed_tools` resolve global names first,
 then qualified names, then a unique bare name. An explicit empty list and
 `tool_choice: "none"` both prevent direct calls in a static request.
+
+The readers count direct function and custom calls together across the
+whole terminal response, including calls before a saved cursor. Setting
+`parallel_tool_calls: false` permits at most one. Naming a function or custom
+tool requires a single call. A required subset containing only such tools
+requires at least one call, even when it contains just one name. The same
+minimum applies to `"required"` with a complete direct-only catalog.
+Program children do not count toward this limit. A hosted action
+may fulfill a general requirement when the catalog includes hosted tools.
+Refusals, cache prewarming and unsuccessful responses can omit the call.
+
+A completed resource carrying an error or incomplete details is rejected.
+An SSE terminal containing calls must identify itself as a response. On
+validation failure, the saved cursor stays before the unverified output.
 
 Stored history, item references, prompts and discovery can add declarations
 outside the submitted array. In that case the readers still check event

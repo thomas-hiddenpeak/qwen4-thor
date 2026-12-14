@@ -377,14 +377,16 @@ function callItem(item, id) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }
   return { identity: [type, item.id, call_id, name, namespace ?? null, item.async ?? false, owner, parent],
-    data, status };
+    data, status, owner };
 }
 
 // Freeze the posted tool policy before consuming events. Discovery, inherited
 // history and references may activate declarations outside the create body.
-function callPolicy(request) {
+function callsFor(request, suffix = false) {
   const { tools, tool_choice: choice, input } = request ?? {};
-  if (tools == null && choice == null) return null;
+  const single = request?.parallel_tool_calls === false;
+  const prewarm = request?.prompt_cache_options?.prewarm === true;
+  if (tools == null && choice == null && !single && !prewarm) return null;
   let closed = Array.isArray(tools) &&
     ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
   if (Array.isArray(input)) {
@@ -394,6 +396,7 @@ function callPolicy(request) {
   } else if (input != null && typeof input !== 'string') closed = false;
   const entries = [];
   let program = false;
+  let directOnly = true;
   for (const group of Array.isArray(tools) ? tools : []) {
     program ||= group?.type === 'programmatic_tool_calling' && group.enabled !== false;
     if (group?.type === 'tool_search' || group?.defer_loading) closed = false;
@@ -405,7 +408,10 @@ function callPolicy(request) {
     }
     for (const tool of children) {
       if (tool?.defer_loading) closed = false;
-      if (!['function', 'custom'].includes(tool?.type) || !nonempty(tool.name)) continue;
+      if (!['function', 'custom'].includes(tool?.type) || !nonempty(tool.name)) {
+        directOnly = false;
+        continue;
+      }
       const callers = tool.allowed_callers ?? ['direct'];
       entries.push({ type: tool.type, name: tool.name, namespace, async: tool.async === true,
         direct: Array.isArray(callers) && callers.includes('direct'),
@@ -413,9 +419,15 @@ function callPolicy(request) {
     }
   }
   let selectors = null;
+  const named = ['function', 'custom'].includes(choice?.type);
+  // A hosted action or program can satisfy required without a direct call.
+  let required = named || (choice === 'required' && closed && directOnly);
   if (choice === 'none') selectors = [];
-  else if (['function', 'custom'].includes(choice?.type)) selectors = [choice];
-  else if (choice?.type === 'allowed_tools') selectors = Array.isArray(choice.tools) ? choice.tools : [];
+  else if (named) selectors = [choice];
+  else if (choice?.type === 'allowed_tools') {
+    selectors = Array.isArray(choice.tools) ? choice.tools : [];
+    required = choice.mode === 'required' && selectors.every(t => ['function', 'custom'].includes(t?.type));
+  }
   selectors = selectors?.map(item => [item?.type, item?.name]);
   if (selectors) program &&= selectors.some(([type]) => type === 'programmatic_tool_calling');
   function resolve([type, target]) {
@@ -429,7 +441,7 @@ function callPolicy(request) {
     return null;
   }
   const selected = closed && selectors ? new Set(selectors.map(resolve)) : null;
-  return ([kind, , , name, namespace, asynchronous, owner, parent], parents) => {
+  function permits([kind, , , name, namespace, asynchronous, owner, parent], parents) {
     const family = kind === 'function_call' ? 'function' : 'custom';
     if (closed) {
       const found = entries.filter(t => t.type === family && t.name === name && t.namespace === namespace);
@@ -440,14 +452,28 @@ function callPolicy(request) {
     return owner === 'program' || selectors == null || selectors.some(
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
-  };
+  }
+  return new Calls(permits, suffix, { single: single || named, required, prewarm });
+}
+
+function refused(output) {
+  const visible = output.filter(item => item?.type !== 'reasoning');
+  const [item] = visible;
+  const parts = item?.content;
+  return visible.length === 1 && item?.type === 'message' && item.role === 'assistant' &&
+    (item.status == null || item.status === 'completed') &&
+    Array.isArray(parts) && parts.length === 1 && parts[0]?.type === 'refusal' &&
+    nonempty(parts[0].refusal) && parts[0].refusal.trim() !== '';
 }
 
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(permits, suffix = false) {
+  constructor(permits, suffix, { single, required, prewarm }) {
     this.permits = permits;
     this.suffix = suffix;
+    this.single = single;
+    this.required = required;
+    this.prewarm = prewarm;
     this.rows = new Map();
     this.size = 0;
   }
@@ -495,15 +521,21 @@ class Calls {
   verify(resource, id, stored) {
     if (resource.status !== 'completed') return;
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', id);
+    if (this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
     const ids = new Set(), callIds = new Set(), parents = new Set();
+    let direct = 0;
     let matched = 0;
     for (const [index, item] of resource.output.entries()) {
       if (item?.type === 'program') parents.add(item.call_id);
       if (item?.type === 'program_output') parents.delete(item.call_id);
       if (!callTypes.includes(item?.type)) continue;
-      const { identity, data, status } = callItem(item, id);
+      const { identity, data, status, owner } = callItem(item, id);
       if (!this.permits(identity, parents)) {
         throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
+      }
+      // Count the full terminal, including items before a saved cursor.
+      if (owner === 'direct' && ++direct > 1 && this.single) {
+        throw new ResponseStreamProtocolError('Multiple direct tool calls forbidden', id);
       }
       if (ids.has(item.id) || callIds.has(item.call_id) || (status != null && status !== 'completed')) {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
@@ -529,27 +561,37 @@ class Calls {
       }
     }
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
+    if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
+      throw new ResponseStreamProtocolError('Required direct tool call missing', id);
+    }
   }
 }
 
-function storedTerminal(resource, id, policy, sawOutput, speech, calls, messages) {
-  if (typeof id !== 'string' || !id || resource?.object !== 'response' || resource.id !== id) {
-    throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', id);
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored }) {
+  if (!nonempty(id) || resource?.id !== id) {
+    throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
+  }
+  // Preserve projected stream notifications with no object tag or dispatchable tools.
+  if (resource.object !== 'response' && (stored || calls || Object.hasOwn(resource, 'object') ||
+      (Array.isArray(resource.output) && resource.output.some(t => callTypes.includes(t?.type))))) {
+    throw new ResponseStreamProtocolError('Invalid terminal response object', id);
   }
   if (!storedTerminals.has(resource.status)) {
-    throw new ResponseStreamProtocolError('Stored response has no terminal status', id);
+    throw new ResponseStreamProtocolError('Response has no terminal status', id);
+  }
+  if (resource.status === 'completed' && (resource.error != null || resource.incomplete_details != null)) {
+    throw new ResponseStreamProtocolError('Completed response contains failure details', id);
   }
   review(resource, policy, id, sawOutput);
-  messages?.verify(resource, id, true);
-  calls?.verify(resource, id, true);
-  return verifyAudio(resource, id, speech, true);
+  messages?.verify(resource, id, stored);
+  calls?.verify(resource, id, stored);
+  return verifyAudio(resource, id, speech, stored);
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
-  const permits = callPolicy(request);
-  return storedTerminal(resource, responseId, reviewPolicy(request, responseId), false,
-    request?.q4t_audio == null ? null : new Speech(), permits ? new Calls(permits) : null);
+  return verifyTerminal(resource, responseId, { policy: reviewPolicy(request, responseId),
+    speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request), stored: true });
 }
 
 function validSequence(value) {
@@ -619,8 +661,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const suffix = cursor?.sequence_number != null;
   const messages = request?.stream === true ? new Messages(suffix) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const permits = callPolicy(request);
-  const calls = permits ? new Calls(permits, suffix) : null;
+  const calls = callsFor(request, suffix);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
@@ -666,17 +707,15 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
   }
+  const checks = { policy, sawOutput, speech, calls, messages };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    return storedTerminal(await retrieveStored(responseId), responseId, policy, sawOutput, speech, calls, messages);
+    return verifyTerminal(await retrieveStored(responseId), responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
-  review(terminal, policy, responseId, sawOutput);
-  messages?.verify(terminal, responseId, false);
-  calls?.verify(terminal, responseId, false);
-  verifyAudio(terminal, responseId, speech, false);
+  verifyTerminal(terminal, responseId, { ...checks, stored: false });
   if (cursor) cursor._record(responseId, terminalSequence, true);
   if (cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;

@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 工具数量与终态
+
+Python 同步、异步和 Node 在读取时传入原始创建请求，保留 `parallel_tool_calls`、`tools` 和 `tool_choice`。禁用并行限制整份结果中的直接函数和自定义工具合计最多一次。点名工具时只能调用一次。仅含直接工具的必选子集可以允许并行。拒答、预热和未成功结束的情况单独处理。JSON、流末、断点续读和查询都会拒绝含错误或未完成详情的成功回包。rev782 随包客户端未包含这些检查，当前可使用源码版。[六版 SDK 回放及动态目录边界](evidence/serve-responses-call-limits-20261214/README.md)。
+
 ## 旧式严格声明和并行回填
 
 q4t 源码中，非空旧式控制配合显式 `parallel_tool_calls=true` 时，工具回复统一使用 `tool_calls`，同名工具按各自的 `tool_call_id` 回填 `role=tool`。命名选择即使只返回一个调用也有 ID。省略或关闭并行继续使用单个 `function_call`。这是 q4t 的组合约定。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)

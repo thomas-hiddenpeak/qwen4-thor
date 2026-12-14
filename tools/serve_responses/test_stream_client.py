@@ -111,6 +111,86 @@ class ResponseCallTests(unittest.TestCase):
             read_response_terminal(self.events[:2], request=self.request,
                                    retrieve_stored=lambda _: self.response)
 
+    def test_conflicting_completion_never_commits_or_returns_a_call(self):
+        for change in (dict(error={}), dict(incomplete_details=dict(reason='max_output_tokens')),
+                       dict(object='conversation'), dict(object=None)):
+            item = dict(self.response, **change)
+            events = self.events[:-1] + [dict(self.events[-1], response=item)]
+            cursor = ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError) as raised:
+                read_response_terminal(events, cursor=cursor, request=self.request)
+            self.assertEqual((raised.exception.response_id, cursor.sequence_number), ('resp_a', 0))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(item)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events[:2], request=self.request, retrieve_stored=lambda _: item)
+            self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=self.request),
+                          self.response)
+        del self.response['object']
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'terminal response object'):
+            read_response_terminal(self.events)
+
+    def test_saved_suffix_obeys_the_posted_limit_even_when_request_changes(self):
+        self.response['output'].append(dict(self.call, id='fc_b', call_id='call_b'))
+        body = dict(parallel_tool_calls=False)
+        request = dict(parallel_tool_calls=True, extra_body=body)
+        cursor = ResponseStreamCursor('resp_a', 4)
+
+        def suffix():
+            body['parallel_tool_calls'] = True
+            yield self.events[-1]
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Multiple direct'):
+            read_response_terminal(suffix(), cursor=cursor, request=request)
+        self.assertEqual(cursor.sequence_number, 4)
+        self.assertIs(read_response_terminal(suffix(), cursor=cursor, request=request), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_named_choice_and_required_subset_have_different_limits(self):
+        self.response['output'].append(dict(self.call, id='fc_b', call_id='call_b'))
+        named = dict(self.request, tool_choice=self.request['tools'][0], parallel_tool_calls=True)
+        subset = dict(self.request, tool_choice=dict(type='allowed_tools', mode='required',
+                                                     tools=self.request['tools']))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Multiple direct'):
+            read_response_resource(self.response, request=named)
+        self.assertIs(read_response_resource(self.response, request=subset), self.response)
+        self.response['output'] = []
+        for request in (named, subset):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
+                read_response_resource(self.response, request=request)
+
+    def test_required_preserves_refusals_prewarm_and_unsuccessful_results(self):
+        request = dict(self.request, tool_choice='required')
+        part = dict(type='refusal', refusal='Cannot complete this request.')
+        message = dict(type='message', role='assistant', content=[part])
+        response = dict(self.response, output=[dict(type='reasoning'), message])
+        self.assertIs(read_response_resource(response, request=request), response)
+        for change in (dict(role='user'), dict(status='incomplete'),
+                       dict(content=[dict(part, refusal=' ')]),
+                       dict(content=[part, dict(type='output_text', text='answer')])):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
+                read_response_resource(dict(response, output=[dict(message, **change)]), request=request)
+        for status in ('incomplete', 'failed', 'cancelled'):
+            diagnostic = dict(response, status=status, output=[])
+            self.assertIs(read_response_resource(diagnostic, request=request), diagnostic)
+        warm = dict(request, prompt_cache_options=dict(prewarm=True))
+        empty = dict(response, output=[])
+        self.assertIs(read_response_resource(empty, request=warm), empty)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prewarm'):
+            read_response_resource(self.response, request=warm)
+
+    def test_program_children_neither_consume_nor_satisfy_direct_limit(self):
+        child = dict(self.call, id='fc_child', call_id='child', caller=dict(type='program', caller_id='p'))
+        response = dict(self.response, output=[dict(type='program', call_id='p'), child, self.call])
+        tools = [dict(type='programmatic_tool_calling'),
+                 dict(self.request['tools'][0], allowed_callers=['programmatic', 'direct'])]
+        request = dict(tools=tools, parallel_tool_calls=False, tool_choice='required')
+        self.assertIs(read_response_resource(response, request=request), response)
+        response['output'].pop()
+        request.update(previous_response_id='resp_old', tool_choice=self.request['tools'][0])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
+            read_response_resource(response, request=request)
+
     def test_tool_choice_is_snapshotted_before_advancing_the_stream(self):
         selector = dict(type='function', name='other')
         allowed = dict(type='allowed_tools', mode='auto', tools=[selector])
