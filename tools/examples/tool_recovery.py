@@ -21,7 +21,7 @@ from chat_client import (
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities, validate_choice_count, validate_moderation_receipt,
-    request_credentials, validate_tool_selection,
+    request_credentials, request_timeout_ms, validate_tool_selection,
 )
 
 
@@ -164,6 +164,8 @@ def _inspect(directory):
         # Journal writers persist an explicit mode. A plausible JSON response
         # cannot authorize a tool for a request with incompatible SSE options.
         require_usage = stream_requires_usage(request)
+        if "request_timeout_ms" in request:
+            request_timeout_ms(request["request_timeout_ms"])
         identifier, token = request_credentials(request, required=True)
         require(identifier not in request_ids and token not in cancel_tokens,
                 "invalid/reused request credentials")

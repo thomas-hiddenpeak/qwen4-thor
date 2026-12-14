@@ -425,9 +425,34 @@ test('Chat checks both credentials before Fetch and permits an omitted pair', as
         .map(cancel_token => ({ request_id: ID, cancel_token }))]) {
       const run = client(bytes, { stream });
       await assert.rejects(run.api.chat({ ...base, ...patch }), /cancellation credentials/);
+      await assert.rejects(run.api.preflight({ ...base, ...patch }), /cancellation credentials/);
       assert.equal(run.requests.length, 0);
     }
   }
+});
+
+test('request deadline follows the native integer range independently of the transaction timer', async () => {
+  const base = request(false);
+  const bytes = Buffer.from(JSON.stringify(jsonResponse()));
+  assert.equal(makeRequest(base.messages).request_timeout_ms, 120000);
+  for (const value of [1, 1200001, 10800000, 1n, new ExactJsonNumber('108e5')]) {
+    const run = client(bytes, { timeoutMs: 5000 });
+    const body = makeRequest(base.messages, { ...base, request_timeout_ms: value });
+    await run.api.chat(body);
+    assert.equal(run.api.timeoutMs, 5000);
+    assert.equal(JSON.parse(run.requests[0].body).request_timeout_ms, Number(value));
+  }
+  const run = client(bytes, { timeoutMs: 10810000 });
+  for (const value of [null, false, true, -1, 0, 1.5, '1', [], {}, 10800001,
+    new ExactJsonNumber('1.0000000000000001'), new ExactJsonNumber('10800000.0000000001')]) {
+    const body = { ...base, request_timeout_ms: value };
+    assert.throws(() => makeRequest(base.messages, body), /invalid request deadline/);
+    await assert.rejects(run.api.chat(body), /invalid request deadline/);
+    await assert.rejects(run.api.preflight(body), /invalid request deadline/);
+  }
+  await assert.rejects(run.api.preflight({ ...base, stream: false, stream_options: {} }), /stream_options/);
+  assert.equal(run.requests.length, 0);
+  assert.throws(() => client(bytes, { timeoutMs: 10810001 }), /invalid total deadline/);
 });
 
 test('explicit cancel projects only the original credentials and accepts the native 202', async () => {

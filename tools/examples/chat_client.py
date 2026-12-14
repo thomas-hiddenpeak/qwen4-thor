@@ -28,6 +28,9 @@ except ImportError:
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 MAX_EVENT_BYTES = 8 * 1024 * 1024
 MAX_TOOL_CALLS = 128
+MAX_REQUEST_TIMEOUT_MS = 10_800_000
+DEFAULT_REQUEST_TIMEOUT_MS = 120_000
+NETWORK_GRACE_SECONDS = 10
 # The public catalog adds at most 32 escaped 256-byte identifiers to discovery.
 MAX_CAPABILITY_BYTES = 65536 + 32 * (2 * 256 + 3) + 32
 
@@ -1004,6 +1007,15 @@ def request_credentials(request, *, required=False):
     return identifier, token
 
 
+def request_timeout_ms(value):
+    """Validate the native integer contract without rounding a decimal first."""
+    require((type(value) in (int, float) or
+             isinstance(value, Decimal) and value.is_finite()) and
+            1 <= value <= MAX_REQUEST_TIMEOUT_MS and int(value) == value,
+            "invalid request deadline")
+    return int(value)
+
+
 def stream_requires_usage(request):
     """Validate the response mode. Omission and JSON null both select JSON."""
     stream = request.get("stream")
@@ -1217,7 +1229,7 @@ def _project_saved_history(history):
 
 
 def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
-                 thinking=False, max_tokens=512, timeout_ms=120000,
+                 thinking=False, max_tokens=512, timeout_ms=DEFAULT_REQUEST_TIMEOUT_MS,
                  session_id=None, reasoning_field=None, include_reasoning=None,
                  thinking_token_budget=None, stop=None, json_schema=None,
                  schema_name="answer", moderation=None, include_usage=True):
@@ -1227,8 +1239,7 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
             type(include_usage) is bool, "invalid mode")
     require(type(max_tokens) is int and 1 <= max_tokens <= 2147483647,
             "invalid output budget")
-    require(type(timeout_ms) is int and 1 <= timeout_ms <= 1200000,
-            "invalid request deadline")
+    timeout_ms = request_timeout_ms(timeout_ms)
     history = _project_saved_history(deepcopy(messages))
     body = dict(model=model, messages=history, tools=deepcopy(tools),
                 parse_response=True, temperature=0, top_p=1, n=1,
@@ -1398,7 +1409,7 @@ class ChatClient:
         require(api_key is None or isinstance(api_key, str) and 1 <= len(api_key) <= 4096 and
                 all(33 <= ord(c) <= 126 for c in api_key), "invalid API key")
         require(timeout is None or type(timeout) in (int, float) and
-                math.isfinite(timeout) and 0 < timeout <= 1210,
+                0 < timeout <= MAX_REQUEST_TIMEOUT_MS / 1000 + NETWORK_GRACE_SECONDS,
                 "invalid client network deadline")
         require(ca_file is None or url.scheme == "https", "CA requires HTTPS")
         if connect_host is not None:
@@ -1488,6 +1499,10 @@ class ChatClient:
         """Read-only planning; never executes, reserves, or automatically retries."""
         require(isinstance(body, dict) and type(include_prompt) is bool and
                 type(include_token_ids) is bool, "invalid preflight arguments")
+        request_credentials(body)
+        stream_requires_usage(body)
+        if "request_timeout_ms" in body:
+            request_timeout_ms(body["request_timeout_ms"])
         # An in-flight caller can reuse even the nested message dictionaries.
         # Pin only what the reply must match, without copying media payloads.
         has_model, sent_model = "model" in body, body.get("model")
@@ -1568,10 +1583,8 @@ class ChatClient:
                 body[key] = deepcopy(body[key])
         require_usage = stream_requires_usage(body)
         stream = body.get("stream") is True
-        timeout = body.get("request_timeout_ms", 120000)
-        require(type(timeout) is int and 1 <= timeout <= 1200000,
-                "invalid request deadline")
-        with self._post("/chat/completions", body, timeout / 1000 + 10) as response:
+        timeout = request_timeout_ms(body.get("request_timeout_ms", DEFAULT_REQUEST_TIMEOUT_MS))
+        with self._post("/chat/completions", body, timeout / 1000 + NETWORK_GRACE_SECONDS) as response:
             require(response.status == 200, "unexpected HTTP success status")
             expected = "text/event-stream" if stream else "application/json"
             require(response.headers.get_content_type() == expected,

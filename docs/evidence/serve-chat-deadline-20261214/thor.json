@@ -1,0 +1,42 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registered_revision": 782,
+  "model_starts": 0,
+  "actual_tool_retries": 0,
+  "live_cancellations": 0,
+  "registered_clients": {
+    "primary": {
+      "package": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "clients": {
+        "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121"
+      }
+    },
+    "fallback": {
+      "package": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "clients": {
+        "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121"
+      }
+    }
+  },
+  "before": {
+    "tools/examples/chat_client.py": "13c5e1bc13fef16027e220ba3c956a12e18dfe8b23ccdf05a9840f5e9d80dfc3",
+    "tools/examples/tool_recovery.py": "49b03916d3bb9857f61b283d97e7e1db4e9488d5f6b07c22cb5c259fc69c4b97",
+    "tools/examples/js/chat_client.mjs": "6559466ea7579407176e0d1a66b106fe3774c4f6e74d0ad91a15a1fd811c1667",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121"
+  },
+  "after": {
+    "tools/examples/chat_client.py": "f0b989345b00a6657df5e84dbb22addd1bdc4f4b346f934e3258ccf20a37efdf",
+    "tools/examples/tool_recovery.py": "aa95e1d78a173e4927f0f14df63b0294edab1063c563f6e72143314080dcbea2",
+    "tools/examples/js/chat_client.mjs": "bdd550524eaa600bdf09075d16d8faf965333b44e6adbb334e3b4ff58a0b3017",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121"
+  }
+}

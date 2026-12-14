@@ -1,0 +1,525 @@
+{
+  "version": "7.47.0",
+  "results": {
+    "original": {
+      "json_omit": [
+        "42",
+        1
+      ],
+      "json_min": [
+        "42",
+        1
+      ],
+      "json_integral": [
+        "42",
+        1
+      ],
+      "json_old_max": [
+        "42",
+        1
+      ],
+      "json_over_old": [
+        "42",
+        1
+      ],
+      "json_max": [
+        "42",
+        1
+      ],
+      "json_null": [
+        "42",
+        1
+      ],
+      "json_bool": [
+        "42",
+        1
+      ],
+      "json_false": [
+        "42",
+        1
+      ],
+      "json_zero": [
+        "42",
+        1
+      ],
+      "json_negative": [
+        "42",
+        1
+      ],
+      "json_over": [
+        "42",
+        1
+      ],
+      "json_fraction": [
+        "42",
+        1
+      ],
+      "json_text": [
+        "42",
+        1
+      ],
+      "json_list": [
+        "42",
+        1
+      ],
+      "json_object": [
+        "42",
+        1
+      ],
+      "stream_omit": [
+        "42",
+        1
+      ],
+      "stream_min": [
+        "42",
+        1
+      ],
+      "stream_integral": [
+        "42",
+        1
+      ],
+      "stream_old_max": [
+        "42",
+        1
+      ],
+      "stream_over_old": [
+        "42",
+        1
+      ],
+      "stream_max": [
+        "42",
+        1
+      ],
+      "stream_null": [
+        "42",
+        1
+      ],
+      "stream_bool": [
+        "42",
+        1
+      ],
+      "stream_false": [
+        "42",
+        1
+      ],
+      "stream_zero": [
+        "42",
+        1
+      ],
+      "stream_negative": [
+        "42",
+        1
+      ],
+      "stream_over": [
+        "42",
+        1
+      ],
+      "stream_fraction": [
+        "42",
+        1
+      ],
+      "stream_text": [
+        "42",
+        1
+      ],
+      "stream_list": [
+        "42",
+        1
+      ],
+      "stream_object": [
+        "42",
+        1
+      ]
+    },
+    "primary": {
+      "json_omit": [
+        "42",
+        1
+      ],
+      "json_min": [
+        "42",
+        1
+      ],
+      "json_integral": [
+        "42",
+        1
+      ],
+      "json_old_max": [
+        "42",
+        1
+      ],
+      "json_over_old": [
+        "42",
+        1
+      ],
+      "json_max": [
+        "42",
+        1
+      ],
+      "json_null": [
+        "42",
+        1
+      ],
+      "json_bool": [
+        "42",
+        1
+      ],
+      "json_false": [
+        "42",
+        1
+      ],
+      "json_zero": [
+        "42",
+        1
+      ],
+      "json_negative": [
+        "42",
+        1
+      ],
+      "json_over": [
+        "42",
+        1
+      ],
+      "json_fraction": [
+        "42",
+        1
+      ],
+      "json_text": [
+        "42",
+        1
+      ],
+      "json_list": [
+        "42",
+        1
+      ],
+      "json_object": [
+        "42",
+        1
+      ],
+      "stream_omit": [
+        "42",
+        1
+      ],
+      "stream_min": [
+        "42",
+        1
+      ],
+      "stream_integral": [
+        "42",
+        1
+      ],
+      "stream_old_max": [
+        "42",
+        1
+      ],
+      "stream_over_old": [
+        "42",
+        1
+      ],
+      "stream_max": [
+        "42",
+        1
+      ],
+      "stream_null": [
+        "42",
+        1
+      ],
+      "stream_bool": [
+        "42",
+        1
+      ],
+      "stream_false": [
+        "42",
+        1
+      ],
+      "stream_zero": [
+        "42",
+        1
+      ],
+      "stream_negative": [
+        "42",
+        1
+      ],
+      "stream_over": [
+        "42",
+        1
+      ],
+      "stream_fraction": [
+        "42",
+        1
+      ],
+      "stream_text": [
+        "42",
+        1
+      ],
+      "stream_list": [
+        "42",
+        1
+      ],
+      "stream_object": [
+        "42",
+        1
+      ]
+    },
+    "fallback": {
+      "json_omit": [
+        "42",
+        1
+      ],
+      "json_min": [
+        "42",
+        1
+      ],
+      "json_integral": [
+        "42",
+        1
+      ],
+      "json_old_max": [
+        "42",
+        1
+      ],
+      "json_over_old": [
+        "42",
+        1
+      ],
+      "json_max": [
+        "42",
+        1
+      ],
+      "json_null": [
+        "42",
+        1
+      ],
+      "json_bool": [
+        "42",
+        1
+      ],
+      "json_false": [
+        "42",
+        1
+      ],
+      "json_zero": [
+        "42",
+        1
+      ],
+      "json_negative": [
+        "42",
+        1
+      ],
+      "json_over": [
+        "42",
+        1
+      ],
+      "json_fraction": [
+        "42",
+        1
+      ],
+      "json_text": [
+        "42",
+        1
+      ],
+      "json_list": [
+        "42",
+        1
+      ],
+      "json_object": [
+        "42",
+        1
+      ],
+      "stream_omit": [
+        "42",
+        1
+      ],
+      "stream_min": [
+        "42",
+        1
+      ],
+      "stream_integral": [
+        "42",
+        1
+      ],
+      "stream_old_max": [
+        "42",
+        1
+      ],
+      "stream_over_old": [
+        "42",
+        1
+      ],
+      "stream_max": [
+        "42",
+        1
+      ],
+      "stream_null": [
+        "42",
+        1
+      ],
+      "stream_bool": [
+        "42",
+        1
+      ],
+      "stream_false": [
+        "42",
+        1
+      ],
+      "stream_zero": [
+        "42",
+        1
+      ],
+      "stream_negative": [
+        "42",
+        1
+      ],
+      "stream_over": [
+        "42",
+        1
+      ],
+      "stream_fraction": [
+        "42",
+        1
+      ],
+      "stream_text": [
+        "42",
+        1
+      ],
+      "stream_list": [
+        "42",
+        1
+      ],
+      "stream_object": [
+        "42",
+        1
+      ]
+    },
+    "candidate": {
+      "json_omit": [
+        "42",
+        1
+      ],
+      "json_min": [
+        "42",
+        1
+      ],
+      "json_integral": [
+        "42",
+        1
+      ],
+      "json_old_max": [
+        "42",
+        1
+      ],
+      "json_over_old": [
+        "42",
+        1
+      ],
+      "json_max": [
+        "42",
+        1
+      ],
+      "json_null": [
+        "invalid",
+        0
+      ],
+      "json_bool": [
+        "invalid",
+        0
+      ],
+      "json_false": [
+        "invalid",
+        0
+      ],
+      "json_zero": [
+        "invalid",
+        0
+      ],
+      "json_negative": [
+        "invalid",
+        0
+      ],
+      "json_over": [
+        "invalid",
+        0
+      ],
+      "json_fraction": [
+        "invalid",
+        0
+      ],
+      "json_text": [
+        "invalid",
+        0
+      ],
+      "json_list": [
+        "invalid",
+        0
+      ],
+      "json_object": [
+        "invalid",
+        0
+      ],
+      "stream_omit": [
+        "42",
+        1
+      ],
+      "stream_min": [
+        "42",
+        1
+      ],
+      "stream_integral": [
+        "42",
+        1
+      ],
+      "stream_old_max": [
+        "42",
+        1
+      ],
+      "stream_over_old": [
+        "42",
+        1
+      ],
+      "stream_max": [
+        "42",
+        1
+      ],
+      "stream_null": [
+        "invalid",
+        0
+      ],
+      "stream_bool": [
+        "invalid",
+        0
+      ],
+      "stream_false": [
+        "invalid",
+        0
+      ],
+      "stream_zero": [
+        "invalid",
+        0
+      ],
+      "stream_negative": [
+        "invalid",
+        0
+      ],
+      "stream_over": [
+        "invalid",
+        0
+      ],
+      "stream_fraction": [
+        "invalid",
+        0
+      ],
+      "stream_text": [
+        "invalid",
+        0
+      ],
+      "stream_list": [
+        "invalid",
+        0
+      ],
+      "stream_object": [
+        "invalid",
+        0
+      ]
+    }
+  }
+}

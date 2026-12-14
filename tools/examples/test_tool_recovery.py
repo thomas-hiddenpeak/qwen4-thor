@@ -150,6 +150,16 @@ class RecoveryContracts(unittest.TestCase):
         self.assertFalse(row.get("pending_tool_calls"))
         self.assertNotIn(self.request["cancel_token"], str(row))
 
+    def test_invalid_deadline_cannot_authorize_saved_tools(self):
+        self.response()
+        for value in (None, False, 0, 10800001, Decimal("1.0000000000000000000001")):
+            with self.subTest(value=value):
+                (self.directory / "round-00-request.json").unlink()
+                self.save("round-00-request.json", dict(self.request, request_timeout_ms=value))
+                row = self.inspect()
+                self.assertEqual(row["state"], "RECORDS_INVALID")
+                self.assertNotIn("pending_tool_calls", row)
+
     def test_saved_plan_cannot_exceed_original_serial_request(self):
         self.request["parallel_tool_calls"] = False
         self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))

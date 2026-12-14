@@ -150,6 +150,13 @@ class Bridge(unittest.TestCase):
                     self.client.complete(dict(model=CAPS["model"], **fields))
                 call.assert_not_called()
 
+    def test_invalid_request_deadline_never_starts_the_node_bridge(self):
+        for value in (None, False, -1, 0, 10800001, "1", Decimal("1.0000000000000001")):
+            with self.subTest(value=value), patch.object(self.client, "call") as call:
+                with self.assertRaisesRegex(ProtocolError, "invalid request deadline"):
+                    self.client.complete(dict(model=CAPS["model"], request_timeout_ms=value))
+                call.assert_not_called()
+
     def test_exact_schema_crosses_python_node_and_sdk_without_rounding(self):
         schema = dict(type="object", properties=dict(value=dict(type="number",
             enum=[9007199254740993, Decimal("1e400"), Decimal("1e-400"),
