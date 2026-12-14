@@ -66,23 +66,28 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
   };
   out->request = original;
   auto& result = out->request;
-  out->legacy_output =
+  const bool legacy_controls =
       Nonnull(original, "functions") || Nonnull(original, "function_call");
-  if (out->legacy_output &&
+  if (legacy_controls &&
       (Nonnull(original, "tools") || Nonnull(original, "tool_choice")))
     return invalid(Nonnull(original, "tools") ? "tools" : "tool_choice",
                    "legacy and current tool controls cannot be mixed");
-  if (out->legacy_output) {
+  if (legacy_controls) {
     if (const auto* choice = result.Find("tool_choice");
         choice && choice->IsNull())
       Erase(&result, "tool_choice");
-    if (const auto* parallel = original.Find("parallel_tool_calls");
-        parallel && (!parallel->IsBool() || parallel->boolean))
-      return invalid("parallel_tool_calls", "legacy functions allow one call");
-    io::Json single;
-    single.type = io::Json::Type::kBool;
-    single.boolean = false;
-    Set(&result, "parallel_tool_calls", single);
+    // Select the wire format before streaming the first delta. Even one
+    // call needs an ID if the client opted into parallel results.
+    const auto* parallel = original.Find("parallel_tool_calls");
+    if (parallel && !parallel->IsBool())
+      return invalid("parallel_tool_calls", "expected boolean");
+    out->legacy_output = !parallel || !parallel->boolean;
+    if (!parallel) {
+      io::Json single;
+      single.type = io::Json::Type::kBool;
+      single.boolean = false;
+      Set(&result, "parallel_tool_calls", single);
+    }
   }
   if (const auto* functions = original.Find("functions");
       functions && !functions->IsNull()) {

@@ -2,11 +2,13 @@
 
 ## 旧式严格声明和并行回填
 
+q4t 源码中，非空旧式控制配合显式 `parallel_tool_calls=true` 时，工具回复统一使用 `tool_calls`，同名工具按各自的 `tool_call_id` 回填 `role=tool`。命名选择即使只返回一个调用也有 ID。省略或关闭并行继续使用单个 `function_call`。这是 q4t 的组合约定。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)
+
 历史中已含一个 `function_call` 时，新版原生入口接受同条消息的空 `tool_calls` 数组。Python 和 Node 源码客户端在构造消息副本时省略该数组，可与 rev782 配合。非空混用、错误类型和回填错名仍会被拒绝。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
 
-需要改用现代回包时，Python 使用 `migrate_legacy_functions`，Node 使用 `migrateLegacyFunctions`。缺省保持串行。两者均保留旧消息与精确数字，新的工具结果按 ID 回填。旧式声明直接要求并行仍被拒绝。[旧函数迁移和任务恢复](evidence/serve-legacy-migration-20261214/README.md)
+需要改用现代回包时，Python 使用 `migrate_legacy_functions`，Node 使用 `migrateLegacyFunctions`。缺省保持串行。两者均保留旧消息与精确数字，新的工具结果按 ID 回填。rev782 仍拒绝旧式声明直接开启并行。[旧函数迁移和任务恢复](evidence/serve-legacy-migration-20261214/README.md)
 
-源码可在 `functions[i]` 传入 `strict`。旧版仍返回单个 `function_call`，按原名称传回 `role=function`。rev782 使用 `tools[].function.strict`。需要并行时保留已有历史，下一轮显式改用 `tools` 和 `tool_choice`，按调用 ID 分别回填。旧声明配合显式并行仍有差异。Python 和两版 Node SDK 已复核 Thor 的五份成功回包。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
+源码可在 `functions[i]` 传入 `strict`。默认返回单个 `function_call`，按原名称传回 `role=function`。rev782 使用 `tools[].function.strict`。使用 rev782 需要并行时保留已有历史，下一轮显式改用 `tools` 和 `tool_choice`，按调用 ID 分别回填。Python 和两版 Node SDK 已复核 Thor 的五份成功回包。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
 
 ## Chat 工具计划的响应核对
 

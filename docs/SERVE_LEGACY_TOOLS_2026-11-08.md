@@ -1,6 +1,10 @@
 # A04 legacy functions/function_call闭环
 
+2026-12-14 并行更新。原生源码仅在显式 `parallel_tool_calls=true` 时为旧声明返回带 ID 的 `tool_calls`。默认和显式关闭延续旧式单调用。rev782 需要先迁移为现代声明。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)
+
 2026-12-14 更新。源码支持旧式严格函数参数，复用现代约束并保留原始错误字段。显式并行需使用现代输出。rev782 两份包仍不支持旧式严格开关。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)
+
+## 初版合同及验证记录
 
 选择/增量子组已交付945a05ea，继续补标准旧函数接口。统一输入适配
 将functions/function_call和历史assistant.function_call/role=function

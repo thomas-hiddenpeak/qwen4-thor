@@ -26175,7 +26175,7 @@
           },
           "parallel_tool_calls": {
             "type": "boolean",
-            "default": true
+            "description": "Defaults to false for non-null functions or function_call and true otherwise. Explicit true uses tool_calls with IDs, including for a single function."
           }
         },
         "required": [],
@@ -28054,11 +28054,18 @@
                       "type": "null"
                     },
                     "parallel_tool_calls": {
-                      "const": false
+                      "default": false
                     }
                   }
                 }
               ]
+            },
+            "else": {
+              "properties": {
+                "parallel_tool_calls": {
+                  "default": true
+                }
+              }
             }
           },
           {
@@ -29884,7 +29891,7 @@
           },
           "parallel_tool_calls": {
             "type": "boolean",
-            "default": true
+            "description": "Defaults to false for non-null functions or function_call and true otherwise. Explicit true uses tool_calls with IDs, including for a single function."
           }
         },
         "required": [],
@@ -31981,11 +31988,18 @@
                       "type": "null"
                     },
                     "parallel_tool_calls": {
-                      "const": false
+                      "default": false
                     }
                   }
                 }
               ]
+            },
+            "else": {
+              "properties": {
+                "parallel_tool_calls": {
+                  "default": true
+                }
+              }
             }
           },
           {

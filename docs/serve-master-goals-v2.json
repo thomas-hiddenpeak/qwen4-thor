@@ -218,7 +218,8 @@
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2502,7 +2503,8 @@
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -11453,7 +11455,8 @@
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
         "evidence/serve-chat-nested-history-20261214/README.md",
-        "evidence/serve-client-receipt-binding-20261214/README.md"
+        "evidence/serve-client-receipt-binding-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17032,7 +17035,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "cd640cccdef903fb519385761f65984d310bec20ff4fadea84728a8de0788360",
@@ -17261,7 +17265,8 @@
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
         "evidence/serve-chat-nested-history-20261214/README.md",
-        "evidence/serve-client-receipt-binding-20261214/README.md"
+        "evidence/serve-client-receipt-binding-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19438,7 +19443,8 @@
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-legacy-parallel-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30614,6 +30620,12 @@
           "remaining": "Use new source history builders on rev782 or include the native handler with legacy strict at the grouped release.",
           "readback": "evidence/serve-chat-nested-history-20261214/observed.json.gz",
           "source_qualified": "evidence/serve-chat-nested-history-20261214/change-validation.json"
+        },
+        "explicit_parallel": {
+          "condition": "Clients must send functions and explicit parallel_tool_calls=true unchanged.",
+          "remaining": "Use tools or migrate declarations before sending to rev782. Include native support with legacy strict in the grouped release.",
+          "readback": "evidence/serve-legacy-parallel-20261214/device.json",
+          "source_qualified": "evidence/serve-legacy-parallel-20261214/change-validation.json"
         }
       },
       {
@@ -31295,7 +31307,8 @@
             "parallel_tool_calls=true with legacy functions",
             "functions[0].strict"
           ],
-          "strict_followup": "evidence/serve-legacy-strict-20261214/change-validation.json"
+          "strict_followup": "evidence/serve-legacy-strict-20261214/change-validation.json",
+          "parallel_followup": "evidence/serve-legacy-parallel-20261214/change-validation.json"
         },
         "legacy_strict_functions": {
           "level": 2,
@@ -31316,7 +31329,7 @@
           ],
           "current_source": true,
           "registered_revision": 782,
-          "direct_parallel_legacy": "open",
+          "direct_parallel_legacy": "evidence/serve-legacy-parallel-20261214/change-validation.json",
           "modern_parallel_after_legacy": "two reads and final answer"
         },
         "legacy_conversion_and_serial_dispatch": {
@@ -31331,7 +31344,7 @@
           "normal_upgrades": 4,
           "over_limit_histories": 6,
           "new_gpu_starts": 0,
-          "raw_legacy_parallel": "open"
+          "raw_legacy_parallel": "evidence/serve-legacy-parallel-20261214/change-validation.json"
         },
         "chat_selection": {
           "receipt": "evidence/serve-chat-selection-20261214/change-validation.json",
@@ -31399,6 +31412,24 @@
           ],
           "shared_chat_sdk": true,
           "gpu_starts": 0
+        },
+        "explicit_parallel_functions": {
+          "receipt": "evidence/serve-legacy-parallel-20261214/change-validation.json",
+          "input_level": 1,
+          "thor_native_and_recovery_level": 2,
+          "cpp": 17,
+          "protocol_cases": 59,
+          "ordered_pairs": 13,
+          "sorted_prompt_differences": 11,
+          "registered_revision": 782,
+          "raw_prebuilt_unmodified": true,
+          "upgrades": 4,
+          "repeated_tool_reads": 0,
+          "private_starts": 1,
+          "private_chat": 4,
+          "document_reads": 2,
+          "named_and_auto_wire": "tool_calls",
+          "serial_and_default_wire": "function_call"
         }
       }
     },

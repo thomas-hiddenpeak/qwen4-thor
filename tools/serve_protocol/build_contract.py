@@ -295,7 +295,9 @@ def chat_schema():
             tool_reference,
             obj(dict(type=dict(const="allowed_tools"), allowed_tools=obj(dict(
                 mode=dict(enum=["auto", "required"]), tools=dict(type="array", items=tool_reference)), ("mode", "tools"))), ("type", "allowed_tools"))])),
-        parallel_tool_calls=dict(type="boolean", default=True))
+        parallel_tool_calls=dict(type="boolean", description=(
+            "Defaults to false for non-null functions or function_call and true otherwise. "
+            "Explicit true uses tool_calls with IDs, including for a single function.")))
     properties['stop']['default'] = None
     properties['logit_bias']['default'] = None
     result = obj(properties)
@@ -318,9 +320,10 @@ def chat_schema():
             when(present("store", dict(const=True)),
                  dict(properties=dict(messages=dict(maxItems=4096)))),
             when(present("tool_choice", dict(type="null")), legacy_active),
-            when(legacy_active, dict(allOf=[parsed, dict(properties=dict(
+            {"if": legacy_active, "then": dict(allOf=[parsed, dict(properties=dict(
                 tools=dict(type="null"), tool_choice=dict(type="null"),
-                parallel_tool_calls=dict(const=False)))])),
+                parallel_tool_calls=dict(default=False)))]),
+             "else": dict(properties=dict(parallel_tool_calls=dict(default=True)))},
             when(present("function_call", dict(type="object")),
                 present("functions", nonempty_tools)),
             when(present("prediction", dict(type="object")), dict(properties=dict(
@@ -551,7 +554,7 @@ def semantics():
          "Custom tools retain type=custom and custom.name/input, with raw text payloads. Omitted format is text; grammar format accepts regex/Lark with definition 1..16384 UTF-8 bytes. Named and allowed references match declared type and name; names are unique across function/custom. Each custom request uses the existing bounded grammar worker. Model-only definitions and histories use native function tags with one input parameter containing a JSON string literal; declared names determine the outward custom/function type. Rust regex syntax and Lark lexer expressions are mapped to the JSON-string model payload without weakening Unicode, escapes, anchors or word boundaries. Expansion512KiB, assertion graph4096 nodes; existing worker time/memory limits remain. Incremental UTF-8/escape decoding is independently compared to the final parse. Success terminal and EOF gate client execution; custom validators are registered separately. Identified custom/function history may share one batch with exactly one result per ID."),
         ("legacy-functions", ["src/server/legacy_tools.cpp", "src/server/chat_plan.cpp",
              "src/server/chat_response_parser.cpp"],
-         "Non-null functions/function_call select one function_call with matching finish_reason and incremental name/arguments deltas without tool IDs. The optional functions[].strict extension uses the same grammar and final schema checks as tools[].function.strict. False, null and omission disable strict mode. Non-null modern controls and parallel=true conflict with legacy output. Legacy assistant.function_call requires a contiguous role=function result with a matching name. A null result means empty text. Internal association IDs never appear on the legacy wire. Errors refer to original legacy input paths. Null controls are omission."),
+         "With non-null functions/function_call, omitted or false parallel_tool_calls selects a single ID-free function_call with matching finish_reason and incremental name/arguments deltas. Explicit true selects tool_calls with IDs and matching finish_reason for every tool turn, including a single named call. Return role=tool by tool_call_id. A named choice still selects exactly one call. Non-null tools/tool_choice conflict with legacy controls. The optional functions[].strict extension uses the same grammar and final schema checks as tools[].function.strict. False, null and omission disable strict mode. Legacy assistant.function_call requires a contiguous role=function result with a matching name. A null result means empty text. Internal association IDs never appear on the legacy wire. Errors refer to original legacy input paths. Null functions/function_call are omission."),
         ("prediction", ["src/server/prediction.cpp", "src/server/chat_plan.cpp", "src/server/chat_generation.cpp"],
          "Static string/text parts become target-verified tokens. Prediction never forces the target distribution. Accepted tokens are consumed once; remaining provided tokens count as rejected completion tokens. Effective output/context and client quota include them. n>1/logprobs/positive penalties/tools/max_completion_tokens are incompatible only with a non-null prediction."),
         ("json-lexical", ["src/io/json.cpp", "include/q4t/server/request_json.h", "include/q4t/server/request_limits.h"],

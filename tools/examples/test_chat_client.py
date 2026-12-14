@@ -1003,6 +1003,47 @@ class ClientContracts(unittest.TestCase):
                     self.assertEqual(json.loads(api.opener.open.call_args.args[0].data)[key],
                                      mismatch)
 
+    def test_explicit_parallel_functions_use_ids_for_every_call(self):
+        api = client.ChatClient("http://localhost")
+        for streaming in (False, True):
+            base = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                        functions=[dict(name="lookup")], stream=streaming)
+            enabled = dict(base, parallel_tool_calls=True)
+            named = dict(enabled, function_call=dict(name="lookup"))
+
+            def read(body, calls):
+                if calls:
+                    finish = "tool_calls"
+                    message = dict(tool_calls=calls)
+                    delta = dict(tool_calls=[dict(call, index=i) for i, call in enumerate(calls)])
+                else:
+                    finish = "function_call"
+                    message = delta = dict(function_call=CALL["function"])
+                if streaming:
+                    wire = Response(stream([delta], finish=finish), "text/event-stream")
+                else:
+                    whole_message = dict(role="assistant", content=None, **message)
+                    wire = Response(json.dumps(whole(whole_message, finish)).encode(), "application/json")
+                with patch.object(api, "_post", return_value=wire):
+                    return api.complete(body)
+
+            calls = [CALL, dict(CALL, id="second")]
+            result = read(enabled, calls)
+            history = client.append_tool_results([], result, {"second": "B", "call-0": "A"})
+            self.assertEqual(history[-2:], [dict(role="tool", tool_call_id="call-0", content="A"),
+                                           dict(role="tool", tool_call_id="second", content="B")])
+            self.assertEqual(read(named, [CALL]).finish_reason, "tool_calls")
+            for controls in (base, dict(base, parallel_tool_calls=False)):
+                self.assertEqual(read(controls, []).finish_reason, "function_call")
+                with self.assertRaises(client.ProtocolError):
+                    read(controls, [CALL])
+            for controls in (named, dict(enabled, function_call="none"),
+                             dict(enabled, parallel_tool_calls=None), dict(enabled, tools=[])):
+                with self.assertRaises(client.ProtocolError):
+                    read(controls, calls)
+            with self.assertRaises(client.ProtocolError):
+                read(enabled, [])
+
     def test_selection_snapshot_cannot_be_widened_by_capture(self):
         api = client.ChatClient("http://localhost")
         blocked = dict(type="function", function=dict(name="other"))

@@ -173,7 +173,14 @@ Q4T_TEST(legacy_tools_error_paths_and_ambiguous_controls) {
             "function_call.extra"},
            {R"(,"tools":[])", "tools"},
            {R"(,"tool_choice":"auto")", "tool_choice"},
-           {R"(,"parallel_tool_calls":true)", "parallel_tool_calls"}}) {
+           {R"(,"parallel_tool_calls":null)", "parallel_tool_calls"},
+           {R"(,"parallel_tool_calls":"true")", "parallel_tool_calls"},
+           {R"(,"parallel_tool_calls":1)", "parallel_tool_calls"},
+           {R"(,"parallel_tool_calls":true,"tools":[])", "tools"},
+           {R"(,"parallel_tool_calls":true,"tool_choice":"auto")",
+            "tool_choice"},
+           {R"(,"parallel_tool_calls":true,"function_call":{"name":"bad"})",
+            "function_call.name"}}) {
     ChatRequestPlan plan;
     ChatPlanError error;
     Q4T_CHECK(!PlanChatRequest(Request(extra), Config(), &plan, &error));
@@ -185,6 +192,99 @@ Q4T_TEST(legacy_tools_error_paths_and_ambiguous_controls) {
   ChatPlanError error;
   Q4T_CHECK(!PlanChatRequest(request, Config(), &plan, &error));
   Q4T_CHECK(error.param == "functions[0].parameters");
+  return true;
+}
+
+Q4T_TEST(legacy_parallel_selects_ids_before_the_first_delta) {
+  const auto request = Parse(R"({
+    "messages":[{"role":"user","content":"read"}],
+    "enable_thinking":false, "function_call":"auto",
+    "tools":null, "tool_choice":null, "parallel_tool_calls":true,
+    "functions":[{"name":"read","strict":true,"parameters":{
+      "type":"object","additionalProperties":false,"required":["path"],
+      "properties":{"path":{"type":"string","enum":["first","second"]}}
+    }}]})");
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(PlanChatRequest(request, Config(), &plan, &error));
+  Q4T_CHECK(!plan.legacy_output && plan.constraints.parallel);
+  Q4T_CHECK(plan.constraints.active &&
+            !plan.constraints.structural_tag.empty());
+  const auto& normalized = plan.Request(request);
+  Q4T_CHECK(!normalized.Has("functions") && !normalized.Has("function_call"));
+  Q4T_CHECK(normalized.GetBool("parallel_tool_calls"));
+  Q4T_CHECK(normalized.GetString("tool_choice") == "auto");
+  const std::string text = Call("first") + Call("second");
+  for (const auto* input : {&request, &normalized}) {
+    ChatResponseParser parser;
+    std::vector<ResponseDelta> deltas;
+    Q4T_CHECK(
+        parser.Init(*input, kPrefix, "parallel", true, plan.legacy_output));
+    for (const char c : text)
+      Q4T_CHECK(parser.Append(std::string(1, c), &deltas));
+    Q4T_CHECK(parser.Finish(false, &deltas));
+    Q4T_CHECK(std::string_view(parser.ToolFinishReason()) == "tool_calls");
+    const auto message = Parse(parser.MessageJson());
+    const auto* calls = message.GetArray("tool_calls");
+    Q4T_CHECK(!message.Has("function_call") && calls &&
+              calls->array.size() == 2);
+    std::string ids[2], arguments[2];
+    for (const auto& delta : deltas) {
+      const auto value = Parse(delta.ToJson());
+      Q4T_CHECK(!value.Has("function_call"));
+      const auto* parts = value.GetArray("tool_calls");
+      if (!parts) continue;
+      for (const auto& part : parts->array) {
+        const auto i = part.GetInt("index", -1);
+        Q4T_CHECK(i == 0 || i == 1);
+        if (part.Has("id")) {
+          Q4T_CHECK(ids[i].empty());
+          ids[i] = part.GetString("id");
+        }
+        Q4T_CHECK(!ids[i].empty() && part.Has("function"));
+        arguments[i] += part.Find("function")->GetString("arguments");
+      }
+    }
+    Q4T_CHECK(ids[0] != ids[1]);
+    for (int i = 0; i < 2; ++i) {
+      const auto& call = calls->array[i];
+      Q4T_CHECK(call.GetString("id") == ids[i] && call.Has("function"));
+      Q4T_CHECK(call.Find("function")->GetString("arguments") == arguments[i]);
+      Q4T_CHECK(Parse(arguments[i]).GetString("path") ==
+                (i ? "second" : "first"));
+    }
+  }
+  ChatResponseParser invalid;
+  std::vector<ResponseDelta> deltas;
+  Q4T_CHECK(invalid.Init(request, kPrefix, "invalid", true));
+  Q4T_CHECK(!invalid.Append(Call("first") + Call("bad"), &deltas) ||
+            !invalid.Finish(false, &deltas));
+  return true;
+}
+
+Q4T_TEST(legacy_parallel_named_and_none_remain_restricted) {
+  const auto named =
+      Request(R"(,"parallel_tool_calls":true,"function_call":{"name":"read"})");
+  ChatResponseParser parser;
+  std::vector<ResponseDelta> deltas;
+  Q4T_CHECK(parser.Init(named, kPrefix, "single", true));
+  Q4T_CHECK(parser.Append(Call(), &deltas));
+  Q4T_CHECK(parser.Finish(false, &deltas));
+  Q4T_CHECK(std::string_view(parser.ToolFinishReason()) == "tool_calls");
+  const auto message = Parse(parser.MessageJson());
+  const auto* calls = message.GetArray("tool_calls");
+  Q4T_CHECK(calls && calls->array.size() == 1);
+  Q4T_CHECK(!calls->array.front().GetString("id").empty());
+  const auto serial = Request(R"(,"parallel_tool_calls":false)");
+  const auto none =
+      Request(R"(,"parallel_tool_calls":true,"function_call":"none")");
+  for (const auto* request : {&named, &serial, &none}) {
+    ChatResponseParser denied;
+    deltas.clear();
+    Q4T_CHECK(denied.Init(*request, kPrefix, "deny", true));
+    Q4T_CHECK(
+        !denied.Append(request == &none ? Call() : Call() + Call(), &deltas));
+  }
   return true;
 }
 

@@ -282,6 +282,37 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+test('explicit parallel functions use IDs even for one named call', async () => {
+  for (const streaming of [false, true]) {
+    const base = readRequest(streaming, true);
+    const enabled = {...base, parallel_tool_calls:true};
+    const named = {...enabled, function_call:{name:'read'}};
+    const calls = toolMessage().tool_calls;
+    function read(body, items) {
+      const finish = items.length ? 'tool_calls' : 'function_call';
+      const message = items.length ? {tool_calls:items} : {function_call:calls[0].function};
+      const delta = items.length ? {tool_calls:items.map((item, index) => ({index, ...item}))} : message;
+      const bytes = streaming ? encode([event({role:'assistant', ...delta}),
+        event({}, finish), streamEvents().at(-1)]) :
+        Buffer.from(JSON.stringify(jsonResponse({role:'assistant', content:null, ...message}, finish)));
+      return client(bytes, {contentType:streaming ? 'text/event-stream' : 'application/json'}).api.chat(body);
+    }
+    const result = await read(enabled, calls);
+    assert.deepEqual(appendToolResults([], result, {b:'B', a:'A'}).slice(-2), [
+      {role:'tool', tool_call_id:'a', content:'A'}, {role:'tool', tool_call_id:'b', content:'B'}]);
+    assert.equal((await read(named, [calls[0]])).finish_reason, 'tool_calls');
+    for (const controls of [base, {...base, parallel_tool_calls:false}]) {
+      assert.equal((await read(controls, [])).finish_reason, 'function_call');
+      await assert.rejects(read(controls, [calls[0]]), ProtocolError);
+    }
+    for (const controls of [named, {...enabled, function_call:'none'},
+      {...enabled, parallel_tool_calls:null}, {...enabled, tools:[]}]) {
+      await assert.rejects(read(controls, calls), ProtocolError);
+    }
+    await assert.rejects(read(enabled, []), ProtocolError);
+  }
+});
+
 test('selection binds the original request to the whole batch before dispatch', async () => {
   const raw = Buffer.from(JSON.stringify(jsonResponse(toolMessage(), 'tool_calls')));
   const other = {type:'function', function:{name:'other'}};
