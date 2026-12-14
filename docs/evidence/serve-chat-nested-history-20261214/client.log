@@ -1,0 +1,7 @@
+test_empty_modern_list_on_legacy_call_is_only_omitted_in_history (test_chat_client.ClientContracts.test_empty_modern_list_on_legacy_call_is_only_omitted_in_history) ... ok
+test_old_empty_call_list_history_keeps_wire_and_result_identity (test_tool_recovery.RecoveryContracts.test_old_empty_call_list_history_keeps_wire_and_result_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.014s
+
+OK

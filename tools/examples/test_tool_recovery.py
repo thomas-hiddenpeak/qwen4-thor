@@ -213,6 +213,32 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-tool-000-result.json",dict(tool_call_id="lookup",content="actual"))
         self.assertEqual(self.inspect()["messages"][-1],dict(role="function",name="lookup",content="actual"))
 
+    def test_old_empty_call_list_history_keeps_wire_and_result_identity(self):
+        self.legacy_request()
+        message = dict(role="assistant", content=None, tool_calls=[],
+                       function_call=dict(name="lookup", arguments='{"key":"x"}'))
+        turn = self.response(message, finish="function_call")
+        plan = [asdict(p) for p in client.prepare_tool_calls(turn, {"lookup": lambda args: None})]
+        self.save("round-00-plan.json", plan)
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.save("round-00-tool-000-result.json", dict(tool_call_id="lookup", content="known"))
+        history = self.history + [message, dict(role="function", name="lookup", content="known")]
+        self.save("round-00-history.json", history)
+        next_request = client.make_request(history, [], stream=False)
+        next_request["messages"] = history
+        self.save("round-01-request.json", next_request)
+        result = self.inspect()
+        self.assertEqual(result["state"], "REQUEST_NOT_SUBMITTED")
+        self.assertEqual(result["completed_tool_calls"], 1)
+        self.assertEqual(result["messages"][-1], history[-1])
+        self.assertNotIn("tool_calls", result["messages"][-2])
+        # Receipt validation still compares the original response with the wire.
+        receipt = asdict(turn)
+        del receipt["message"]["tool_calls"]
+        (self.directory / "round-00-response.json").unlink()
+        self.save("round-00-response.json", receipt)
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
     def test_persisted_text_parts_survive_a_partial_batch(self):
         second = dict(deepcopy(CALL), id="call-1")
         _, plan = self.planned(dict(MESSAGE, tool_calls=[CALL, second]))

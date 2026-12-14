@@ -1652,7 +1652,15 @@
           "then": {
             "properties": {
               "tool_calls": {
-                "type": "null"
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           }

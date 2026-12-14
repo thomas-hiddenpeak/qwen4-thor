@@ -763,7 +763,7 @@
     "src/server/http_request.cpp": "1a6f79bd907b6e0bc0dee7fec9be014365a19bdab121a3d4848c54004839c2e6",
     "src/server/http_response.cpp": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
     "src/server/input_contract.cpp": "23234835afe065049c19d68863f338f90b122f6d7682630b640a41e29626ac80",
-    "src/server/legacy_tools.cpp": "24a92c97cb1cd8714c0f7af574573ff27a3537c868087c24cf061beb514ff00a",
+    "src/server/legacy_tools.cpp": "439c9c1f58039e6aa35a13958dd0665db685c261ce81440eaa23842d998dac7d",
     "src/server/media_admission.cpp": "cb8791e4a45118a830b5a094d518886e0cf0f33d88c8683cb4c0ebeea2a18902",
     "src/server/media_cache.cpp": "ad3e2fae8415b04cd2cc233b7aaa61626704433c440675d478e7f69c14253a28",
     "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
@@ -809,8 +809,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "51521e9c4c992cd927f6a67510151cf802a316fea9d44b832c9639ace560368a",
-    "tools/examples/js/chat_client.mjs": "4ea18fe29479009db4242e80bfaaef0c8a3a344bbedd52d5826b1deb67db6993",
+    "tools/examples/chat_client.py": "710dcf858438c1b69e3ae999957658b841ced3bc15c5da75c62da30f6bfe4aee",
+    "tools/examples/js/chat_client.mjs": "f1fbf045156649e5e3c822f1e4e5d4f3678b076c3f41b7a9686675dd4e50771e",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

@@ -100,6 +100,24 @@ test('saved audio cannot hide invalid fields behind a valid id', () => {
     assert.throws(() => makeRequest([{ role: 'assistant', content: null, audio }]), ProtocolError);
 });
 
+test('empty modern list on a legacy call is only omitted in history', () => {
+  const legacy = { role: 'assistant', content: null, function_call: { name: 'read', arguments: '{}' } };
+  const saved = [{ ...legacy, tool_calls: [] }, { role: 'function', name: 'read', content: 'ok' }];
+  const parse = msg => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'function_call')))).result;
+  const turn = parse(saved[0]);
+  assert.deepEqual(appendToolResults([], turn, {read: 'ok'}), [legacy, saved[1]]);
+  assert.deepEqual(makeRequest(saved).messages, [legacy, saved[1]]);
+  assert.deepEqual(turn.message.tool_calls, []);
+  assert.deepEqual(saved[0].tool_calls, []);
+  const normal = [{ role: 'assistant', content: 'done', tool_calls: [] }];
+  assert.deepEqual(makeRequest(normal).messages, normal);
+  for (const invalid of [[{id: 'a', type: 'function', function: legacy.function_call}], {}, false, '']) {
+    const both = [{ ...legacy, tool_calls: invalid }, saved[1]];
+    assert.deepEqual(makeRequest(both).messages, both);
+    assert.throws(() => parse(both[0]), ProtocolError);
+  }
+});
+
 test('nullable response tool calls project to request history', () => {
   const parse = (msg, finish) => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, finish)))).result;
   for (const extra of [{ content: '交易' }, { refusal: 'denied' },
