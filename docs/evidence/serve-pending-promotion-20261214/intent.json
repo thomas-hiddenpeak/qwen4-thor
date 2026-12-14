@@ -1,0 +1,773 @@
+{
+  "samples": [
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121903960064,
+      "sampled_monotonic": 5427523.890071458,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121912655872,
+      "sampled_monotonic": 5427524.390216867,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121938722816,
+      "sampled_monotonic": 5427524.890328018,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121940033536,
+      "sampled_monotonic": 5427525.390423872,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121965531136,
+      "sampled_monotonic": 5427525.890513355,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121966571520,
+      "sampled_monotonic": 5427526.390602078,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121990139904,
+      "sampled_monotonic": 5427526.890689962,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 121990139904,
+      "sampled_monotonic": 5427527.390776105,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122014027776,
+      "sampled_monotonic": 5427527.890862606,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122014158848,
+      "sampled_monotonic": 5427528.390948951,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122036097024,
+      "sampled_monotonic": 5427528.891036803,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122035859456,
+      "sampled_monotonic": 5427529.391124296,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122067222528,
+      "sampled_monotonic": 5427529.891215443,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122067484672,
+      "sampled_monotonic": 5427530.391302767,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122094071808,
+      "sampled_monotonic": 5427530.891570099,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122094071808,
+      "sampled_monotonic": 5427531.391741109,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122138718208,
+      "sampled_monotonic": 5427531.891935819,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122139578368,
+      "sampled_monotonic": 5427532.392070661,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122157494272,
+      "sampled_monotonic": 5427532.892168311,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122177953792,
+      "sampled_monotonic": 5427533.392257096,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122208514048,
+      "sampled_monotonic": 5427533.892344046,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122216902656,
+      "sampled_monotonic": 5427534.392430465,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122252234752,
+      "sampled_monotonic": 5427534.892517488,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122260234240,
+      "sampled_monotonic": 5427535.392606639,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122289459200,
+      "sampled_monotonic": 5427535.892694289,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122306105344,
+      "sampled_monotonic": 5427536.392779634,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122341068800,
+      "sampled_monotonic": 5427536.892929821,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122357583872,
+      "sampled_monotonic": 5427537.393047906,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122382471168,
+      "sampled_monotonic": 5427537.893201613,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122391355392,
+      "sampled_monotonic": 5427538.393319183,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122424516608,
+      "sampled_monotonic": 5427538.893472929,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122441293824,
+      "sampled_monotonic": 5427539.393595313,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122489872384,
+      "sampled_monotonic": 5427539.893776711,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122492084224,
+      "sampled_monotonic": 5427540.393935816,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122515095552,
+      "sampled_monotonic": 5427540.894097205,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122537676800,
+      "sampled_monotonic": 5427541.394225643,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122568609792,
+      "sampled_monotonic": 5427541.894379447,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122568421376,
+      "sampled_monotonic": 5427542.394530462,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122591379456,
+      "sampled_monotonic": 5427542.894688882,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122608918528,
+      "sampled_monotonic": 5427543.394804281,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122646290432,
+      "sampled_monotonic": 5427543.894948681,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122701000704,
+      "sampled_monotonic": 5427544.395258301,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122742804480,
+      "sampled_monotonic": 5427544.895459785,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122753433600,
+      "sampled_monotonic": 5427545.395627155,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122790457344,
+      "sampled_monotonic": 5427545.895806053,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122795655168,
+      "sampled_monotonic": 5427546.395977192,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122820587520,
+      "sampled_monotonic": 5427546.896091396,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122833039360,
+      "sampled_monotonic": 5427547.396194042,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122860085248,
+      "sampled_monotonic": 5427547.89632975,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122869219328,
+      "sampled_monotonic": 5427548.396428994,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122897391616,
+      "sampled_monotonic": 5427548.896593482,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122910015488,
+      "sampled_monotonic": 5427549.396781076,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122931052544,
+      "sampled_monotonic": 5427549.89693451,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122945314816,
+      "sampled_monotonic": 5427550.397095567,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122966642688,
+      "sampled_monotonic": 5427550.897207314,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122966601728,
+      "sampled_monotonic": 5427551.397335101,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 122985762816,
+      "sampled_monotonic": 5427551.897460378,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123000090624,
+      "sampled_monotonic": 5427552.397580442,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123026026496,
+      "sampled_monotonic": 5427552.897713419,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123029405696,
+      "sampled_monotonic": 5427553.397830822,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123054899200,
+      "sampled_monotonic": 5427553.897960517,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123063812096,
+      "sampled_monotonic": 5427554.398250507,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123077074944,
+      "sampled_monotonic": 5427554.898461774,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123085099008,
+      "sampled_monotonic": 5427555.398696939,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123104755712,
+      "sampled_monotonic": 5427555.898928707,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123104997376,
+      "sampled_monotonic": 5427556.399110052,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123118567424,
+      "sampled_monotonic": 5427556.89928212,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123126824960,
+      "sampled_monotonic": 5427557.399468724,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123144880128,
+      "sampled_monotonic": 5427557.899626921,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123144880128,
+      "sampled_monotonic": 5427558.399765266,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123155169280,
+      "sampled_monotonic": 5427558.899899833,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123169718272,
+      "sampled_monotonic": 5427559.400032769,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123179995136,
+      "sampled_monotonic": 5427559.900165405,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123179995136,
+      "sampled_monotonic": 5427560.400298827,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123196264448,
+      "sampled_monotonic": 5427560.900447801,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123196514304,
+      "sampled_monotonic": 5427561.400596063,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123204771840,
+      "sampled_monotonic": 5427561.900728129,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123205029888,
+      "sampled_monotonic": 5427562.400860948,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123220267008,
+      "sampled_monotonic": 5427562.900995226,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123220267008,
+      "sampled_monotonic": 5427563.401151137,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123228524544,
+      "sampled_monotonic": 5427563.901300749,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123249233920,
+      "sampled_monotonic": 5427564.401494761,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123257491456,
+      "sampled_monotonic": 5427564.901677945,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123257528320,
+      "sampled_monotonic": 5427565.401873527,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123265785856,
+      "sampled_monotonic": 5427565.902092197,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123265785856,
+      "sampled_monotonic": 5427566.402276652,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123278528512,
+      "sampled_monotonic": 5427566.902459969,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123278528512,
+      "sampled_monotonic": 5427567.402635231,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123286786048,
+      "sampled_monotonic": 5427567.902813475,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123295043584,
+      "sampled_monotonic": 5427568.403003272,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123307495424,
+      "sampled_monotonic": 5427568.903182625,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123308015616,
+      "sampled_monotonic": 5427569.403335656,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123316531200,
+      "sampled_monotonic": 5427569.903474518,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123334672384,
+      "sampled_monotonic": 5427570.403819324,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123352584192,
+      "sampled_monotonic": 5427570.904212468,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123352805376,
+      "sampled_monotonic": 5427571.404491548,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123363991552,
+      "sampled_monotonic": 5427571.904763454,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123363991552,
+      "sampled_monotonic": 5427572.404973708,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123380137984,
+      "sampled_monotonic": 5427572.90515095,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123382882304,
+      "sampled_monotonic": 5427573.40534575,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123391139840,
+      "sampled_monotonic": 5427573.90552016,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123401826304,
+      "sampled_monotonic": 5427574.405729662,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123410083840,
+      "sampled_monotonic": 5427574.90592194,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123431575552,
+      "sampled_monotonic": 5427575.406100683,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123448090624,
+      "sampled_monotonic": 5427575.906305634,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123448348672,
+      "sampled_monotonic": 5427576.406517863,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123464933376,
+      "sampled_monotonic": 5427576.906767931,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123469651968,
+      "sampled_monotonic": 5427577.406979127,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123494428672,
+      "sampled_monotonic": 5427577.907145164,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123494699008,
+      "sampled_monotonic": 5427578.407323134,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123511214080,
+      "sampled_monotonic": 5427578.907498872,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123513389056,
+      "sampled_monotonic": 5427579.40765154,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123530559488,
+      "sampled_monotonic": 5427579.907869812,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123530567680,
+      "sampled_monotonic": 5427580.408096614,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123538829312,
+      "sampled_monotonic": 5427580.908270764,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123549016064,
+      "sampled_monotonic": 5427581.408452044,
+      "state": "OPEN"
+    },
+    {
+      "total_bytes": 131920637952,
+      "available_bytes": 123557531648,
+      "sampled_monotonic": 5427581.908659125,
+      "state": "OPEN"
+    }
+  ],
+  "receipt": {
+    "id": "d5f4ce56-af9f-4a65-949b-411da8600341",
+    "request_sha256": "6193ee5163c6720969c1e6d1d959ccc1ee6ef45a5f2cb03b80bf2845c27f14e2",
+    "revision": 5,
+    "policy_sha256": "8b507e8dc1b40b603e28351d86172f383ef53fac29fe92074f44670975aa8ede",
+    "replayed": false,
+    "durable": true,
+    "live_applied": false
+  },
+  "policy": {
+    "clock": {
+      "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8",
+      "logical_ns": 60360742865,
+      "monotonic_ns": 5427581908660004
+    },
+    "completed_generation": 1,
+    "configuration": {
+      "cooldown_seconds": 60,
+      "degrade_below_mib": 8192,
+      "minimum_light_seconds": 60,
+      "pressure_seconds": 30,
+      "recover_above_mib": 16384,
+      "recovery_seconds": 30,
+      "switches_per_day": 4,
+      "switches_per_hour": 2,
+      "version": 1
+    },
+    "format": "q4t-profile-selection-v1",
+    "history": [
+      {
+        "at_logical_ns": 131033277,
+        "reason": "cold_memory_capacity",
+        "request_id": "be97ba67-cc8c-4a13-83c2-5b265c2f8302",
+        "source": "primary",
+        "source_generation": 0,
+        "target": "light",
+        "target_sha256": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839"
+      },
+      {
+        "request_id": "d5f4ce56-af9f-4a65-949b-411da8600341",
+        "source": "light",
+        "target": "primary",
+        "reason": "sustained_memory_recovery",
+        "source_generation": 1,
+        "at_logical_ns": 60360742865,
+        "target_sha256": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e"
+      }
+    ],
+    "light_since_ns": 187596840,
+    "not_before_ns": 120360742865,
+    "pending": {
+      "request_id": "d5f4ce56-af9f-4a65-949b-411da8600341",
+      "source": "light",
+      "target": "primary",
+      "reason": "sustained_memory_recovery",
+      "source_generation": 1,
+      "at_logical_ns": 60360742865,
+      "target_sha256": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e"
+    },
+    "profiles": {
+      "light": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839",
+      "primary": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e"
+    },
+    "registry_sha256": "4d0196aaae93660f97e3adff5ab7b8d8ea27555258ff3c25bededa90419fd723",
+    "revision": 5,
+    "selected": "light"
+  }
+}

@@ -36,6 +36,7 @@ class Profiles:
 
     def prepare_launch(self, controller, observation):
         runtime = self.selection
+        floors = getattr(controller, 'startup_memory_floors', None)
         if self.launch is None:
             runtime.unpark()
             if not runtime.ready():
@@ -47,7 +48,8 @@ class Profiles:
                 runtime.prepare('light', 'confirmed_memory_fault', generation)
                 controller.reason = 'profile_memory_fault_switch_wait'
                 return False
-            result = profile_memory.cold(self.registry, state, observation)
+            result = profile_memory.cold(self.registry, state, observation,
+                                         floors=floors, memory_fault=self.memory_fault)
             if not result['ready']:
                 if result['target'] is not None:
                     runtime.prepare(result['target'], result['reason'], generation)
@@ -69,7 +71,12 @@ class Profiles:
         except (ValueError, KeyError, TypeError):
             controller.reason = 'memory_unknown'
             return False
-        if free < self.registry['qualifications'][self.launch]['startup_required_bytes']:
+        # A second preflight can lose headroom while the worker is parked.
+        # Drop the choice, reload the receipt and reselect before any grant.
+        promoting = (runtime.state['pending'] is not None and
+                     runtime.state['pending']['target'] == 'primary')
+        if free < profile_memory.required(self.registry, self.launch, observation,
+                                          floors if promoting else None):
             controller.reason = 'memory_headroom'
             self.launch = None
             return False
@@ -152,6 +159,13 @@ class Profiles:
                         self.promotion_barrier[0] != pending['request_id']):
                     self.promotion_barrier = (pending['request_id'], now)
                 after = self.promotion_barrier[1]
+                if controller.grant['generation'] > pending['source_generation']:
+                    # A new light generation did not earn residency in the
+                    # previous process. Keep the original charged intention.
+                    config = state['configuration']
+                    hold = max(config['minimum_light_seconds'], config['cooldown_seconds'])
+                    if now - after < hold * ledger.SECOND:
+                        return False
                 return (result is not None and result['target'] == 'primary'
                         and self.detector.last > after
                         and (resources is None or self.resource_pressure.last > after))

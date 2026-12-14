@@ -286,6 +286,65 @@ class RuntimeTests(unittest.TestCase):
                          ('light', 'confirmed_memory_fault', 2))
         self.assertEqual(self.runtime.state['selected'], 'primary')
 
+    def promotion_fixture(self):
+        actor = SimpleNamespace(base=copy.deepcopy(self.fixture.base),
+            manifest=dict(model_assets=self.registry['identity']['model_assets'],
+                          recovery_profile_policy=profile_policy.DEFAULTS),
+            startup_memory_floors={})
+        profiles = profile_controller.Profiles(actor, self.registry, self.binding)
+        self.runtime.close()
+        self.runtime = s = profiles.selection
+        s.nanos = lambda: self.now
+        self.until(s.ready)
+        self.assertTrue(s.prepare('light', 'cold_memory_capacity', 1))
+        self.until(s.ready)
+        self.assertTrue(s.confirm(2, 'light'))
+        self.until(s.ready)
+        self.now += 301*ledger.SECOND
+        self.assertTrue(s.prepare('primary', 'sustained_memory_recovery', 2))
+        self.until(s.ready)
+        return profiles, actor, copy.deepcopy(s.state['history'])
+
+    def park_choice(self, profiles, actor, observation, target):
+        end = time.monotonic()+4
+        while not profiles.prepare_launch(actor, observation):
+            self.assertLess(time.monotonic(), end, actor.reason)
+            profiles.step()
+            time.sleep(.01)
+        self.assertEqual(profiles.launch, target)
+        self.assertEqual(actor.settings['profile'], self.registry['profiles'][target])
+        self.assertIsNone(self.runtime.worker.process)
+        self.assertIsNone(self.runtime.worker.claim)
+
+    def test_primary_loses_capacity_between_preflight_and_grant(self):
+        profiles, actor, history = self.promotion_fixture()
+        total = 128 << 30
+        free = self.registry['qualifications']['primary']['startup_required_bytes'] + 1024
+        sample = dict(total_bytes=total, available_bytes=free)
+        actor.startup_memory_floors['primary'] = (total, free)
+        self.park_choice(profiles, actor, sample, 'primary')
+        sample['available_bytes'] -= 1
+        self.assertFalse(profiles.prepare_launch(actor, sample))
+        self.assertIsNone(profiles.launch)
+        self.assertEqual(actor.reason, 'memory_headroom')
+        self.park_choice(profiles, actor, sample, 'light')
+        self.assertEqual(self.runtime.state['history'], history)
+        self.assertEqual(self.runtime.state['pending'], history[-1])
+
+    def test_failed_primary_start_resumes_light_without_false_confirmation(self):
+        profiles, actor, history = self.promotion_fixture()
+        sample = dict(total_bytes=128 << 30, available_bytes=120 << 30)
+        self.park_choice(profiles, actor, sample, 'primary')
+        profiles.startup_pressure(3)
+        profiles.retired()
+        self.park_choice(profiles, actor, sample, 'light')
+        profiles.started(4)
+        self.until(self.runtime.ready)
+        self.assertFalse(profiles.memory_fault)
+        self.assertEqual(self.runtime.state['history'], history)
+        self.assertEqual(self.runtime.state['pending'], history[-1])
+        self.assertEqual(self.runtime.state['completed_generation'], 2)
+
     def test_controller_parks_io_before_launch_and_confirms_only_new_live_generation(self):
         actor = SimpleNamespace(base=copy.deepcopy(self.fixture.base),
             manifest=dict(model_assets=self.registry['identity']['model_assets'],

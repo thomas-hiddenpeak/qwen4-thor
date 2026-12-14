@@ -1,0 +1,21 @@
+test_generation_and_confirmation_are_still_distinct_from_drain (tools.serve_recovery.test_profile_controller.HandoffTests.test_generation_and_confirmation_are_still_distinct_from_drain) ... ok
+test_host_only_and_replacement_intent_each_need_a_new_observation (tools.serve_recovery.test_profile_controller.HandoffTests.test_host_only_and_replacement_intent_each_need_a_new_observation) ... ok
+test_new_pressure_during_write_or_after_receipt_restarts_both_clocks (tools.serve_recovery.test_profile_controller.HandoffTests.test_new_pressure_during_write_or_after_receipt_restarts_both_clocks) ... ok
+test_relaunched_light_gets_its_own_residency_and_cooldown (tools.serve_recovery.test_profile_controller.HandoffTests.test_relaunched_light_gets_its_own_residency_and_cooldown) ... ok
+test_relaunched_light_needs_both_residency_and_recent_recovery (tools.serve_recovery.test_profile_controller.HandoffTests.test_relaunched_light_needs_both_residency_and_recent_recovery) ... ok
+test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt (tools.serve_recovery.test_profile_controller.HandoffTests.test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt) ... ok
+test_task_denials_during_write_and_while_waiting_reuse_one_intent (tools.serve_recovery.test_profile_controller.HandoffTests.test_task_denials_during_write_and_while_waiting_reuse_one_intent) ... ok
+test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) ... ok
+test_worker_loss_erases_credit_without_rewriting_intent (tools.serve_recovery.test_profile_controller.HandoffTests.test_worker_loss_erases_credit_without_rewriting_intent) ... ok
+test_bypass_between_old_hooks_requires_review (tools.serve_recovery.test_profile_controller.RetainedTests.test_bypass_between_old_hooks_requires_review) ... ok
+test_cached_unknown_and_stale_observations_never_accumulate_pressure (tools.serve_recovery.test_profile_memory.MemoryTests.test_cached_unknown_and_stale_observations_never_accumulate_pressure) ... ok
+test_cold_selection_requires_actual_qualified_capacity (tools.serve_recovery.test_profile_memory.MemoryTests.test_cold_selection_requires_actual_qualified_capacity) ... ok
+test_invalid_future_and_interrupted_samples_reset_evidence (tools.serve_recovery.test_profile_memory.MemoryTests.test_invalid_future_and_interrupted_samples_reset_evidence) ... ok
+test_pending_promotion_cold_window_keeps_confirmed_source (tools.serve_recovery.test_profile_memory.MemoryTests.test_pending_promotion_cold_window_keeps_confirmed_source) ... ok
+test_promotion_requires_extra_allocation_headroom_and_continuous_high_water (tools.serve_recovery.test_profile_memory.MemoryTests.test_promotion_requires_extra_allocation_headroom_and_continuous_high_water) ... ok
+test_promotion_respects_observed_floor_for_each_capacity_and_board (tools.serve_recovery.test_profile_memory.MemoryTests.test_promotion_respects_observed_floor_for_each_capacity_and_board) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.461s
+
+OK
