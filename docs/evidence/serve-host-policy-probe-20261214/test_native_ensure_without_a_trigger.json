@@ -1,0 +1,71 @@
+[
+  {
+    "event": "prepared",
+    "host": "/run/q4t-resource-install-c79g8jiv/host",
+    "units": [
+      "q4t-host-77a5f28f-5b5f-4083-9083-bb32b32c15e8-69efcf41-70d1-49ea-ba1d-8654405ddabb.service",
+      "q4t-host-77a5f28f-5b5f-4083-9083-bb32b32c15e8-69efcf41-70d1-49ea-ba1d-8654405ddabb.timer"
+    ],
+    "resource": "/run/q4t-resource-install-c79g8jiv/installation",
+    "model_gpu_starts": 0
+  },
+  {
+    "event": "admission",
+    "native": true,
+    "edits": [],
+    "before": {
+      "client-access.json": "c962d86fb5fd6a96ed965730407e0b0e5274228bc2a8a1ad89836cb6b4e7456f",
+      "initialization.json": "5f3b9da1a999a74b2cc9cd5c2f849fdec889266a3d6c8121b10fb9501df7c4b8",
+      "service.json": "6509a6b7560618955b08b72142082a8eb669acc139d63ae52738ab0df2394464",
+      "client-limits.json": "c094c60efc170395ea5aa806160f352133a67264f596e79f3ae778b057c71414",
+      "ledger.json": "97a480de645c65aab3a833e63bd3c03269a4687bc705d31935261fe076c647ab",
+      "outer-initialization.json": "5ccb374da54c06e8b020e66a32f46c9ab4d5fad9dc0c8b539b6955979500aab3",
+      "outer-recovery.json": "c27472341fad3cc1bde4b38b26e6efb2581024342eeb5457b355d8b942b65eb3",
+      "service-deployment.json": "405bf1aa64634d6082ea989f4fc6a1c426d91289bba67945bf34830181ef250b",
+      "client-usage.json": "9b5b9cd7669f79b261b9559128bf633c7dd179a97f2f5416390b66a443ae5e82",
+      "client-usage/policy.json": "9b63744b0270a282fd0055019237d76511f57ccc6c8e780682d27b5d120d0c47",
+      "service-deployment/policy.json": "6fd6a42940743fbf1e523537a094a5c6155907fb2505066ba26cf943cc953c3a",
+      "client-limits/policy.json": "f31c9d443fde3b4221e9e89c23164a375ad3db91e2e99cf86634c2935c36f7ee",
+      "client-access/policy.json": "bff92a83ac58681ae57ecf673361f04c4d249eb3b816713769e39b298b160a2c",
+      "outer-recovery/policy.json": "63bf2b78288ccd0aaaefae44c00c429a1969059567c1fd1fe7f60a38f92e7ace"
+    },
+    "after": {
+      "client-access.json": "c962d86fb5fd6a96ed965730407e0b0e5274228bc2a8a1ad89836cb6b4e7456f",
+      "initialization.json": "5f3b9da1a999a74b2cc9cd5c2f849fdec889266a3d6c8121b10fb9501df7c4b8",
+      "service.json": "6509a6b7560618955b08b72142082a8eb669acc139d63ae52738ab0df2394464",
+      "client-limits.json": "c094c60efc170395ea5aa806160f352133a67264f596e79f3ae778b057c71414",
+      "ledger.json": "97a480de645c65aab3a833e63bd3c03269a4687bc705d31935261fe076c647ab",
+      "outer-initialization.json": "5ccb374da54c06e8b020e66a32f46c9ab4d5fad9dc0c8b539b6955979500aab3",
+      "outer-recovery.json": "c27472341fad3cc1bde4b38b26e6efb2581024342eeb5457b355d8b942b65eb3",
+      "service-deployment.json": "405bf1aa64634d6082ea989f4fc6a1c426d91289bba67945bf34830181ef250b",
+      "client-usage.json": "9b5b9cd7669f79b261b9559128bf633c7dd179a97f2f5416390b66a443ae5e82",
+      "client-usage/policy.json": "9b63744b0270a282fd0055019237d76511f57ccc6c8e780682d27b5d120d0c47",
+      "service-deployment/policy.json": "6fd6a42940743fbf1e523537a094a5c6155907fb2505066ba26cf943cc953c3a",
+      "client-limits/policy.json": "f31c9d443fde3b4221e9e89c23164a375ad3db91e2e99cf86634c2935c36f7ee",
+      "client-access/policy.json": "bff92a83ac58681ae57ecf673361f04c4d249eb3b816713769e39b298b160a2c",
+      "outer-recovery/policy.json": "63bf2b78288ccd0aaaefae44c00c429a1969059567c1fd1fe7f60a38f92e7ace"
+    },
+    "initial_revision": 2,
+    "final_revision": 2,
+    "initial_enabled": true,
+    "final_enabled": true,
+    "checkpoint": {
+      "pid": 808250,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "reply": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 808250
+    }
+  },
+  {
+    "event": "cleaned",
+    "owned_units_absent": true,
+    "resources_removed": true,
+    "existing_host_services_changed": false
+  }
+]

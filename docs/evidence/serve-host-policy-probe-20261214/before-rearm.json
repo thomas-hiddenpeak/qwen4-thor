@@ -1,0 +1,31 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+  "rearm": {
+    "checkpoint": {
+      "pid": 807958,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "result": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 807958
+    },
+    "desired": "RUNNING",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "outer": true,
+    "total": 0,
+    "preserved": true,
+    "revision": 3
+  },
+  "runtime_created": false,
+  "clean": true
+}

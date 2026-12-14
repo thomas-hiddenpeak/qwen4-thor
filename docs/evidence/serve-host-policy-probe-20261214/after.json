@@ -1,0 +1,100 @@
+{
+  "host": "aarch64",
+  "source": "58a4e593e522b3cdba004e369253400f48a46c41d646350245e9ff3586c58c81",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "installed": "6c716152232d50d0f0d5db964a7351b02b85ab2f932578023286b2677cbec2de",
+  "writer": {
+    "initial": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1
+    },
+    "result": {
+      "error": "BlockingIOError",
+      "errno": 11
+    },
+    "pid": 808011
+  },
+  "clear": {
+    "initial": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1
+    },
+    "result": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1,
+      "resume_needed": true,
+      "entry_owned": false,
+      "model_actions": false,
+      "reason": "entry_absent"
+    },
+    "pid": 808012
+  },
+  "occupied": {
+    "initial": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1
+    },
+    "result": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1,
+      "resume_needed": false,
+      "entry_owned": true,
+      "model_actions": false,
+      "reason": "entry_already_owned"
+    },
+    "pid": 808013
+  },
+  "disable": {
+    "initial": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": true,
+      "outer_revision": 1
+    },
+    "result": {
+      "checked": true,
+      "service_id": "2d0f9469-9a2f-452a-8a9c-52df64ec4e4a",
+      "runtime_uid": 2002,
+      "manifest_sha256": "1e8d3dac83ae98df6c22100ae87c5d6627ac09bcbb3b1f32b4e1ce2db4a8397e",
+      "outer_enabled": false,
+      "outer_revision": 2,
+      "resume_needed": false,
+      "entry_owned": false,
+      "model_actions": false,
+      "reason": "outer_disabled"
+    },
+    "pid": 808014
+  },
+  "core": "RUNNING",
+  "active": {
+    "controller": null,
+    "gateway": null,
+    "model": null
+  },
+  "total": 0,
+  "enabled": false,
+  "runtime_created": false,
+  "clean": true
+}

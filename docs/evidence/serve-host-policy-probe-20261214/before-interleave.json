@@ -1,0 +1,99 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+  "clear": {
+    "checkpoint": {
+      "pid": 807822,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "result": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 807822
+    },
+    "desired": "RUNNING",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "outer": true,
+    "total": 0,
+    "preserved": true
+  },
+  "occupied": {
+    "checkpoint": {
+      "pid": 807824,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "result": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 807824
+    },
+    "desired": "RUNNING",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "outer": true,
+    "total": 0,
+    "preserved": true
+  },
+  "stop": {
+    "checkpoint": {
+      "pid": 807826,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "result": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 807826
+    },
+    "desired": "STOPPED",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "outer": true,
+    "total": 0,
+    "preserved": true
+  },
+  "disable": {
+    "checkpoint": {
+      "pid": 807830,
+      "invocation": null,
+      "bootstrap": {
+        "selected": false,
+        "model_actions": false
+      }
+    },
+    "result": {
+      "status": "TEST_RESOURCE_ENTRY",
+      "pid": 807830
+    },
+    "desired": "RUNNING",
+    "active": {
+      "controller": null,
+      "gateway": null,
+      "model": null
+    },
+    "outer": false,
+    "total": 0,
+    "preserved": true
+  },
+  "runtime_created": false,
+  "clean": true
+}

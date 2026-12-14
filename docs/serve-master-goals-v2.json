@@ -16544,7 +16544,8 @@
         "evidence/serve-program-python-owner-20261212/README.md",
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-host-trigger-removal-20261213/README.md",
-        "evidence/serve-tools-stream-release-20261213/issued.json"
+        "evidence/serve-tools-stream-release-20261213/issued.json",
+        "evidence/serve-host-policy-probe-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -16940,6 +16941,11 @@
           "integrated release for prebuilt consumers"
         ],
         "prebuilt": "evidence/serve-integrated-recovery-release-20261213/registration/source-reuse.json"
+      },
+      "host_recovery_intent_20261214": {
+        "level": 2,
+        "scope": "native host ensure observation and revalidation before resource entry",
+        "receipt": "evidence/serve-host-policy-probe-20261214/change-validation.json"
       }
     },
     {
@@ -30488,6 +30494,18 @@
         },
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-cold-path-20261214/cli.jsonl"
+      },
+      {
+        "condition": "The optional host ensure entry must distinguish a busy policy writer from an owner and retire stale requests before resource entry.",
+        "source_qualified": "evidence/serve-host-policy-probe-20261214/change-validation.json",
+        "remaining": "Group with the next integrated release if required and hand off to a new protected installation. Existing copies are unchanged.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "matching_manager_source",
+        "readback": "evidence/serve-host-policy-probe-20261214/before-interleave.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31114,6 +31132,17 @@
           "model_starts": 0,
           "host_root_filter": false,
           "actual_nvml_unavailable_cold_start": false
+        },
+        "host_recovery_intent_20261214": {
+          "level": 2,
+          "receipt": "evidence/serve-host-policy-probe-20261214/change-validation.json",
+          "registered_revision": 782,
+          "installed": false,
+          "probe_cases": 4,
+          "bootstrap_cases": 5,
+          "host_tests": 12,
+          "model_gpu_starts": 0,
+          "reboot": false
         }
       }
     },
