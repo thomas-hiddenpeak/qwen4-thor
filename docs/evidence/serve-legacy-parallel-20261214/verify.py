@@ -48,6 +48,21 @@ def native():
     return build
 
 
+def probes():
+    from tools.serve_protocol.build_probe import SOURCES
+    proof = read(HERE/'probe.json.gz')
+    assert proof['build']['sources'] == {p:digest(ROOT/p) for p in SOURCES}
+    assert proof['build']['protocol_header_sha256'] == proof['production_header']
+    assert proof['result']['passed'] and proof['explicit'].strip().endswith('OK')
+    selected = {r['id']:r['fixture'] for r in cases()}
+    assert [json.loads(line) for line in proof['inputs'].splitlines()] == [
+        selected[name] for name in (HERE/'legacy.txt').read_text().splitlines()]
+    assert proof['production'] == proof['standalone']
+    assert [json.loads(line) for line in proof['production'].splitlines()] == [
+        r['native'] for r in read(HERE/'contracts.json')]
+    print('PASS standalone and production probe outputs match byte for byte')
+
+
 def contracts():
     selected = {r['id']:r for r in cases() if r['id'].startswith('legacy-') or r['field']=='parallel_tool_calls'}
     results = read(HERE/'contracts.json')
@@ -148,5 +163,6 @@ def tasks():
 
 if __name__ == '__main__':
     contracts()
+    probes()
     tasks()
     device(native())

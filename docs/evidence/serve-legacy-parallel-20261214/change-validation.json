@@ -63,7 +63,9 @@
     "tools/project_tasks/transport.py": "38aa852f0eb19a69b75947f67ee4d20b2c07c6eb606f8da40e737c215a9e8aa4",
     "tools/serve_audit/inventory.json": "884c6363f831d4d0fc22064141c60ab7964fdbb5b8dc512b09c7cac9f5e3ed3e",
     "tools/serve_legacy_tools/acceptance.py": "33e2890012f7e6f61b797f792c4a89e11447b606fd903e1f6394975863b2774a",
+    "tools/serve_legacy_tools/test_acceptance.py": "54b47f29e008531906fd24dcc8b9d53db083f26a479efd9477fc1a737e1980ac",
     "tools/serve_protocol/build_contract.py": "202636a0457de5ece64f954cb9df584b45e8b6173537f80d19e782dd53d1a6d8",
+    "tools/serve_protocol/build_probe.py": "c980c65bfec33287b4fb10590376d386fd3ba649149dbbece70c1fab328972e1",
     "tools/serve_protocol/cases.py": "f65f01774d855b016ee62625e137b6eb4744fd67b5980d03275d11d71efc60be",
     "tools/serve_protocol/check_contract.py": "a955c077829af6448e68dcb535c47767cd1ddefa134da11a2b37ca5415c3de0d",
     "tools/serve_protocol/completion_cases.py": "0b917b07a6135814f09d4b7e500d3dcf99b8df85a4385046cf263bc7e5451cad",
@@ -88,6 +90,7 @@
     "docs/evidence/serve-legacy-parallel-20261214/pairs.json.gz": "f66dfb6280a2ae44ebb9d3e4f347e4dfc8e0e812e2971505da5bc68733e3a7dc",
     "docs/evidence/serve-legacy-parallel-20261214/pairs.py": "4f6fe162fef066b57602b220dd0b82e1aa274427759b4ea9d44d97a2642e630b",
     "docs/evidence/serve-legacy-parallel-20261214/planner.json": "4b23b97acefe92b45693d00c92d4736e60dd9c25b3afee4ada82bf6281a37379",
+    "docs/evidence/serve-legacy-parallel-20261214/probe.json.gz": "57c0691551e0f62d5aa0c3d1d254a28ef089522cffff6cbeddd18354439cb731",
     "docs/evidence/serve-legacy-parallel-20261214/protocol.json.gz": "e26117a29e1401de03e912440c65e054a1bafc4d70010ab88b2d45178faed3f3",
     "docs/evidence/serve-legacy-parallel-20261214/sdk-6.json": "44d40c263a316bd8d3ba05c02f780a16766fd3bb1755e98d4bafd4b2bd973fc9",
     "docs/evidence/serve-legacy-parallel-20261214/sdk-7.json": "850f74236b7e10430cd287b95996cad88e88454ddfae7ce17201ecba6cdb57e1",
@@ -95,6 +98,6 @@
     "docs/evidence/serve-legacy-parallel-20261214/sorted.json.gz": "22f5b092e46e9fdad612e05d2250b154ab5066270e19122a866b283e37cf6aad",
     "docs/evidence/serve-legacy-parallel-20261214/source-history.tar.gz": "0796c687e1d110dc34b4ab1c74d797679d27effabb1f747842efae6d95ca8222",
     "docs/evidence/serve-legacy-parallel-20261214/upgrade.json": "a1ae2cdd901f340bddd3b537c194407b3533e54e87871f7596b2af1a16a9f7c6",
-    "docs/evidence/serve-legacy-parallel-20261214/verify.py": "08d51d18d2cba9f0da33a0dfe3bca50fb1ed03ce04028bbc1e14bfae7796af2a"
+    "docs/evidence/serve-legacy-parallel-20261214/verify.py": "6ffbef60ada07a63c3098ae1f69175be15d6b86030cb054d2acf97db006f876f"
   }
 }
