@@ -62,6 +62,8 @@ class PressureTests(unittest.TestCase):
         profiles.detector=None;profiles.resource_pressure=resource_client.ReclaimPressure()
         actor=SimpleNamespace(phase='READY',reason='serving',grant={'generation':1},
             watchdog=mock.Mock(),resource_memory=mock.Mock())
+        actor.resource_memory.binding = dict(publication=dict(record=dict(
+            policy=kernel.policy(64, 256, 16))))
         return profiles,actor,runtime
 
     def test_reclaim_between_samples_degrades_and_blocks_promotion(self):
@@ -150,7 +152,7 @@ class PressureTests(unittest.TestCase):
         self.assertGreaterEqual(runtime.prepare.call_count,1)
 
 
-class KernelTests(fixtures.InstallationTests):
+class KernelTests(fixtures.InstallationFixture):
     def setUp(self):
         super().setUp();self.selected=kernel.policy(64,256,64);self.initialize()
         self.binding=dict(directory=str(self.directory),publication=resource_launch.install.read_public(self.directory))

@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**任务名额与升档**　[满额但尚无拒绝的恢复判断](evidence/serve-task-headroom-20261214/README.md)通过源码 L2。下一次综合发行沿用资源压力组的窗口，[最新预演](evidence/serve-task-headroom-20261214/plan.json)替换两个控制器相关文件的身份。只在要求此保护的部署上阻塞，不新增发行窗口。
+
 **共享内存准入与继承限制**　[12 类隔离进程的共享准入](evidence/serve-isolated-worker-memory-20261214/README.md)与[更严格的部署限制](evidence/serve-worker-inheritance-20261214/README.md)已通过源码 L2。依赖多类进程并发保护或保留较低软限制的部署，应使用下一次综合发行验收的程序。沿用现有 12 组条件，当前协议预演有 81 处变化，独立回退保留 3 处差异。六个迁移方向均待实际双包验收。
 
 **通话与向量模型共存**　[子进程共享准入](evidence/serve-live-worker-memory-20261214/README.md)已通过源码 L2。需要该保护的部署与以下两项实时服务改动共用同一次 L3，仍为 12 组交付条件。下一次分发预演须使用[新的三程序记录](evidence/serve-live-worker-memory-20261214/workers.json)，取代下文旧预演的输入。仅 SIP 音频程序摘要改变。rev782 未提供这项保护，普通文本部署可沿用。

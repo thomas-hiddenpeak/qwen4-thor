@@ -1,0 +1,63 @@
+test_active_removal_revokes_entry_without_signalling_payload (tools.serve_recovery.test_resource_memory.KernelTests.test_active_removal_revokes_entry_without_signalling_payload) ... ok
+test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_resource_memory.KernelTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity) ... {"status": "FAILED", "category": "LedgerError", "model_actions": false}
+FAIL
+test_collector_exception_retains_original_slot_and_only_clears_observation (tools.serve_recovery.test_resource_memory.KernelTests.test_collector_exception_retains_original_slot_and_only_clears_observation) ... ok
+test_controller_configuration_binds_selected_resource_with_and_without_profiles (tools.serve_recovery.test_resource_memory.KernelTests.test_controller_configuration_binds_selected_resource_with_and_without_profiles) ... ok
+test_first_private_write_interruption_resumes_without_published_authority (tools.serve_recovery.test_resource_memory.KernelTests.test_first_private_write_interruption_resumes_without_published_authority) ... FAIL
+test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged (tools.serve_recovery.test_resource_memory.KernelTests.test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged) ... ok
+test_live_cpu_collector_is_reaped_before_slot_is_reused (tools.serve_recovery.test_resource_memory.KernelTests.test_live_cpu_collector_is_reaped_before_slot_is_reused) ... ok
+test_lost_published_private_authority_never_bootstraps_again (tools.serve_recovery.test_resource_memory.KernelTests.test_lost_published_private_authority_never_bootstraps_again) ... ok
+test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain (tools.serve_recovery.test_resource_memory.KernelTests.test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain) ... FAIL
+test_partial_removal_checkpoint_resumes_and_rejects_replaced_leaf (tools.serve_recovery.test_resource_memory.KernelTests.test_partial_removal_checkpoint_resumes_and_rejects_replaced_leaf) ... ok
+test_ready_publication_loss_repairs_copy_without_reinitializing_private_history (tools.serve_recovery.test_resource_memory.KernelTests.test_ready_publication_loss_repairs_copy_without_reinitializing_private_history) ... FAIL
+test_real_cpu_high_counter_and_physical_memory_are_separate (tools.serve_recovery.test_resource_memory.KernelTests.test_real_cpu_high_counter_and_physical_memory_are_separate) ... ok
+test_real_reclaim_pulses_survive_sampling_below_threshold (tools.serve_recovery.test_resource_memory.KernelTests.test_real_reclaim_pulses_survive_sampling_below_threshold) ... ok
+test_wrong_membership_and_changed_kernel_limit_are_unknown_not_authority (tools.serve_recovery.test_resource_memory.KernelTests.test_wrong_membership_and_changed_kernel_limit_are_unknown_not_authority) ... ok
+test_actual_pressure_requires_fresh_continuous_samples_not_event_history (tools.serve_recovery.test_resource_memory.PressureTests.test_actual_pressure_requires_fresh_continuous_samples_not_event_history) ... ok
+test_memcg_high_proposes_qualified_light_even_with_abundant_host_ram (tools.serve_recovery.test_resource_memory.PressureTests.test_memcg_high_proposes_qualified_light_even_with_abundant_host_ram) ... ok
+test_missing_corrupt_or_future_observation_cannot_trigger_or_promote (tools.serve_recovery.test_resource_memory.PressureTests.test_missing_corrupt_or_future_observation_cannot_trigger_or_promote) ... ok
+test_promotion_requires_both_domains_and_resets_after_missing_sample (tools.serve_recovery.test_resource_memory.PressureTests.test_promotion_requires_both_domains_and_resets_after_missing_sample) ... ok
+test_reclaim_between_samples_degrades_and_blocks_promotion (tools.serve_recovery.test_resource_memory.PressureTests.test_reclaim_between_samples_degrades_and_blocks_promotion) ... ok
+test_reclaim_streak_needs_distinct_fresh_samples_from_one_counter (tools.serve_recovery.test_resource_memory.PressureTests.test_reclaim_streak_needs_distinct_fresh_samples_from_one_counter) ... ok
+test_unknown_memcg_does_not_disable_confirmed_global_pressure (tools.serve_recovery.test_resource_memory.PressureTests.test_unknown_memcg_does_not_disable_confirmed_global_pressure) ... ok
+test_native_memory_observation_still_requires_each_resource_hook (tools.serve_recovery.test_resource_compat.VersionTests.test_native_memory_observation_still_requires_each_resource_hook) ... ok
+test_two_payloads_receive_same_original_resource_and_fixed_root_collector (tools.serve_recovery.test_resource_compat.VersionTests.test_two_payloads_receive_same_original_resource_and_fixed_root_collector) ... ok
+test_unadapted_payload_never_silently_loses_resource_observation (tools.serve_recovery.test_resource_compat.VersionTests.test_unadapted_payload_never_silently_loses_resource_observation) ... ok
+
+======================================================================
+FAIL: test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_resource_memory.KernelTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 107, in test_cli_init_status_and_repeat_preserve_original_kernel_identity
+    self.assertEqual(service.main(arguments), 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_first_private_write_interruption_resumes_without_published_authority (tools.serve_recovery.test_resource_memory.KernelTests.test_first_private_write_interruption_resumes_without_published_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 122, in test_first_private_write_interruption_resumes_without_published_authority
+    self.assertFalse(self.roots); self.assertFalse((self.directory/install.PUBLIC).exists())
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {PosixPath('/sys/fs/cgroup/q4t-resource-90b78038-de2c-4564-aa9a-972ca4cbb545')} is not false
+
+======================================================================
+FAIL: test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain (tools.serve_recovery.test_resource_memory.KernelTests.test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 132, in test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain
+    with mock.patch.object(kernel, 'write', side_effect=write), self.assertRaises(OSError):
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_ready_publication_loss_repairs_copy_without_reinitializing_private_history (tools.serve_recovery.test_resource_memory.KernelTests.test_ready_publication_loss_repairs_copy_without_reinitializing_private_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 149, in test_ready_publication_loss_repairs_copy_without_reinitializing_private_history
+    with self.assertRaisesRegex(ValueError, 'not enabled'): install.read_public(self.directory)
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 24 tests in 10.036s
+
+FAILED (failures=4)

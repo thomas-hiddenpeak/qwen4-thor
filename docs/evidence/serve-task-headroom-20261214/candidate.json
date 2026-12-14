@@ -1,0 +1,28 @@
+{
+  "role": "candidate",
+  "arch": "aarch64",
+  "gpu_actions": 0,
+  "model_starts": 0,
+  "trace_sha256": "0835e786a8026bb1b6b3f6931fbe0b3f73eefe72b0d58d23a41841a7fbec6c10",
+  "controller_sha256": "b678e7178947b8f35296ce633933584ee692fe4a819ce3d0b210d54d9cf2ad93",
+  "indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "limit": 16,
+  "prepared_at": 521,
+  "pending_revision": 4,
+  "receipt_at": 522,
+  "intent": "9f7a0e9e-5493-471f-960b-bd0a490995d5",
+  "journal_sha256": "9626494337b41c4554b14f43469abb9bab8bd6c2ec114a84c6fa7e5288964eae",
+  "planned_at": 653,
+  "held_polls": 131,
+  "current": 1,
+  "denied": 1,
+  "final_revision": 5,
+  "charges": 2,
+  "confirmed_id": "9f7a0e9e-5493-471f-960b-bd0a490995d5",
+  "cleaned": true
+}

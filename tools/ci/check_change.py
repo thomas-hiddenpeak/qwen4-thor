@@ -87,6 +87,8 @@ HOST_INSTALL_TESTS = {
     'tools/serve_recovery/test_device_domain.py',
     'tools/serve_recovery/test_device_resource.py',
     'tools/serve_recovery/test_resource_compat.py',
+    'tools/serve_recovery/test_resource_install.py',
+    'tools/serve_recovery/test_resource_memory.py',
     'tools/serve_recovery/test_host_install.py',
     'tools/serve_recovery/test_host_systemd.py',
     'tools/serve_recovery/test_host_systemd_live.py',

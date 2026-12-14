@@ -134,6 +134,20 @@ class Profiles:
             now = runtime.nanos()
             resources = getattr(controller, 'resource_memory', None)
             observed = None if resources is None else resources.snapshot()
+            if self.launch == 'light' and observed is not None:
+                # The collector itself occupies a task slot. Saturation can
+                # precede the first denied fork. Rebuild both recovery clocks
+                # before retiring light, even with an intent already on disk.
+                try:
+                    policy_record = resources.binding['publication']['record']['policy']
+                    limit = policy_record['service']['pids_max']
+                    tasks = observed['memcg']['pids.current']
+                except (AttributeError, KeyError, TypeError):
+                    observed = None
+                else:
+                    if not (ledger.integer(limit, minimum=1) and
+                            ledger.integer(tasks, minimum=1) and tasks < limit):
+                        observed = None
             q = self.registry['qualifications']
             extra = q['primary']['startup_required_bytes']-q['light']['startup_required_bytes']
             pressure = self.resource_pressure.observe(

@@ -1,0 +1,220 @@
+{
+  "pid": 1049460,
+  "uid": 2002,
+  "samples": [
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "02394df62a666376510a372bb673aa74f2687b8e4e1e2fe5d15e06a3de6001b6",
+      "sampled_monotonic_ns": 5447496662386779,
+      "memcg": {
+        "memory.current": 18944000,
+        "memory.peak": 18944000,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124233072640
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "02394df62a666376510a372bb673aa74f2687b8e4e1e2fe5d15e06a3de6001b6",
+      "sampled_monotonic_ns": 5447496680451601,
+      "memcg": {
+        "memory.current": 23670784,
+        "memory.peak": 23670784,
+        "memory.swap.current": 0,
+        "pids.current": 15
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124233072640
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "02394df62a666376510a372bb673aa74f2687b8e4e1e2fe5d15e06a3de6001b6",
+      "sampled_monotonic_ns": 5447496682033698,
+      "memcg": {
+        "memory.current": 23928832,
+        "memory.peak": 23932928,
+        "memory.swap.current": 0,
+        "pids.current": 16
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124233072640
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "02394df62a666376510a372bb673aa74f2687b8e4e1e2fe5d15e06a3de6001b6",
+      "sampled_monotonic_ns": 5447496683468518,
+      "memcg": {
+        "memory.current": 23924736,
+        "memory.peak": 23932928,
+        "memory.swap.current": 0,
+        "pids.current": 15
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124233072640
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    },
+    {
+      "format": "q4t-native-resource-memory-v1",
+      "binding_sha256": "02394df62a666376510a372bb673aa74f2687b8e4e1e2fe5d15e06a3de6001b6",
+      "sampled_monotonic_ns": 5447496685314889,
+      "memcg": {
+        "memory.current": 23736320,
+        "memory.peak": 23932928,
+        "memory.swap.current": 0,
+        "pids.current": 1
+      },
+      "memory_events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "pids_events": {
+        "max": 0
+      },
+      "physical": {
+        "total_bytes": 131920637952,
+        "available_bytes": 124233072640
+      },
+      "physical_ram_limit": false,
+      "high_bytes": 67108864,
+      "max_bytes": 67108864
+    }
+  ],
+  "joined": 15,
+  "binding": {
+    "directory": "/run/q4t-resource-install-d8t701q7/installation",
+    "publication": {
+      "admission_enabled": true,
+      "device_authorized": false,
+      "domain_id": "6824095d-4179-4d99-80a0-d3c26a9fd682",
+      "format": "q4t-resource-installation-v2",
+      "model_actions": false,
+      "phase": "ready",
+      "record": {
+        "boot_id": "67aedfc7-025a-4a36-afe3-58ec3fc670d8",
+        "children": {
+          "outer": [
+            29,
+            665919
+          ],
+          "service": [
+            29,
+            665954
+          ]
+        },
+        "domain_id": "6824095d-4179-4d99-80a0-d3c26a9fd682",
+        "format": "q4t-resource-kernel-v2",
+        "namespaces": {
+          "cgroup": [
+            4,
+            4026531835
+          ],
+          "user": [
+            4,
+            4026531837
+          ]
+        },
+        "policy": {
+          "oom_group": true,
+          "outer": {
+            "memory_high_bytes": 402653184,
+            "memory_max_bytes": 536870912,
+            "pids_max": 64
+          },
+          "physical_ram_limit": false,
+          "service": {
+            "memory_high_bytes": 67108864,
+            "memory_max_bytes": 67108864,
+            "pids_max": 16
+          },
+          "swap_max_bytes": 0
+        },
+        "root": "/sys/fs/cgroup/q4t-resource-6824095d-4179-4d99-80a0-d3c26a9fd682",
+        "root_identity": [
+          29,
+          665840
+        ],
+        "runtime_uid": 2002,
+        "service_id": "d384b05e-2bfb-44e4-b458-0833a869c457"
+      },
+      "revision": 1,
+      "runtime_gid": 2002,
+      "runtime_uid": 2002,
+      "service_id": "d384b05e-2bfb-44e4-b458-0833a869c457"
+    }
+  },
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "gpu_actions": 0,
+  "limit": 16,
+  "removed": true
+}

@@ -1,0 +1,17 @@
+test_generation_and_confirmation_are_still_distinct_from_drain (test_profile_controller.HandoffTests.test_generation_and_confirmation_are_still_distinct_from_drain) ... ok
+test_host_only_and_replacement_intent_each_need_a_new_observation (test_profile_controller.HandoffTests.test_host_only_and_replacement_intent_each_need_a_new_observation) ... ok
+test_last_task_slot_during_prepare_or_after_receipt (test_profile_controller.HandoffTests.test_last_task_slot_during_prepare_or_after_receipt) ... ok
+test_missing_or_invalid_bound_task_limit_keeps_serving (test_profile_controller.HandoffTests.test_missing_or_invalid_bound_task_limit_keeps_serving) ... ok
+test_new_pressure_during_write_or_after_receipt_restarts_both_clocks (test_profile_controller.HandoffTests.test_new_pressure_during_write_or_after_receipt_restarts_both_clocks) ... ok
+test_relaunched_light_gets_its_own_residency_and_cooldown (test_profile_controller.HandoffTests.test_relaunched_light_gets_its_own_residency_and_cooldown) ... ok
+test_relaunched_light_needs_both_residency_and_recent_recovery (test_profile_controller.HandoffTests.test_relaunched_light_needs_both_residency_and_recent_recovery) ... ok
+test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt (test_profile_controller.HandoffTests.test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt) ... ok
+test_task_denials_during_write_and_while_waiting_reuse_one_intent (test_profile_controller.HandoffTests.test_task_denials_during_write_and_while_waiting_reuse_one_intent) ... ok
+test_unknown_pressure_or_readiness_loss_cannot_retire_light (test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) ... ok
+test_worker_loss_erases_credit_without_rewriting_intent (test_profile_controller.HandoffTests.test_worker_loss_erases_credit_without_rewriting_intent) ... ok
+test_bypass_between_old_hooks_requires_review (test_profile_controller.RetainedTests.test_bypass_between_old_hooks_requires_review) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.413s
+
+OK

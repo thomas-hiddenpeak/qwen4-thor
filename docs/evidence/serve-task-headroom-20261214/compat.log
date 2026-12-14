@@ -1,0 +1,19 @@
+test_pinned_fixture_must_be_intact_and_explicit_path_takes_priority (tools.serve_recovery.test_resource_compat.FixtureTests.test_pinned_fixture_must_be_intact_and_explicit_path_takes_priority) ... ok
+test_changed_hook_cannot_silently_receive_partial_backport (tools.serve_recovery.test_resource_compat.AdapterTests.test_changed_hook_cannot_silently_receive_partial_backport) ... ok
+test_exact_backport_preserves_unrelated_methods_original_and_inventory (tools.serve_recovery.test_resource_compat.AdapterTests.test_exact_backport_preserves_unrelated_methods_original_and_inventory) ... ok
+test_mixed_reclaim_hooks_and_original_client_cannot_be_selected (tools.serve_recovery.test_resource_compat.AdapterTests.test_mixed_reclaim_hooks_and_original_client_cannot_be_selected) ... ok
+test_public_cli_selects_resource_adapter_without_runtime_or_model_action (tools.serve_recovery.test_resource_compat.AdapterTests.test_public_cli_selects_resource_adapter_without_runtime_or_model_action) ... ok
+test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply (tools.serve_recovery.test_resource_compat.AdapterTests.test_resigned_unrelated_change_is_rejected_and_adapter_cannot_reapply) ... ok
+test_actual_worker_executes_verified_bytes_in_fresh_interpreter (tools.serve_recovery.test_resource_compat.WorkerTests.test_actual_worker_executes_verified_bytes_in_fresh_interpreter) ... ok
+test_hash_writeability_and_symlink_fail_before_collector_exec (tools.serve_recovery.test_resource_compat.WorkerTests.test_hash_writeability_and_symlink_fail_before_collector_exec) ... ok
+test_controller_parks_io_before_launch_and_confirms_only_new_live_generation (tools.serve_recovery.test_profile_integration.RuntimeTests.test_controller_parks_io_before_launch_and_confirms_only_new_live_generation) ... ok
+test_failed_primary_start_resumes_light_without_false_confirmation (tools.serve_recovery.test_profile_integration.RuntimeTests.test_failed_primary_start_resumes_light_without_false_confirmation) ... ok
+test_new_helper_must_durably_resume_before_switch_eligibility (tools.serve_recovery.test_profile_integration.RuntimeTests.test_new_helper_must_durably_resume_before_switch_eligibility) ... ok
+test_primary_loses_capacity_between_preflight_and_grant (tools.serve_recovery.test_profile_integration.RuntimeTests.test_primary_loses_capacity_between_preflight_and_grant) ... ok
+test_refused_start_requests_qualified_light_with_refused_generation (tools.serve_recovery.test_profile_integration.RuntimeTests.test_refused_start_requests_qualified_light_with_refused_generation) ... ok
+test_unknown_commit_never_authorizes_switch_and_external_file_is_not_reset (tools.serve_recovery.test_profile_integration.RuntimeTests.test_unknown_commit_never_authorizes_switch_and_external_file_is_not_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.931s
+
+OK
