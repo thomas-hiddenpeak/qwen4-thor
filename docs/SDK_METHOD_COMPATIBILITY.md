@@ -8,6 +8,8 @@
 
 ## Chat 工具计划的响应核对
 
+Python 的 `n` 省略或为空时按 1 处理。零、布尔值和不匹配的候选数均导致协议错误。多候选先核对全部结果，再用 `select(index)` 选择。已保存的多候选回包若缺少持久化选择，恢复器报告 `CHOICE_REQUIRED`，不产生待调用工具。[多候选恢复记录](evidence/serve-chat-choice-recovery-20261214/README.md)
+
 项目的源码客户端在 JSON 和 SSE 解析后核对新旧回包形式、工具类型与名称、指定工具、允许列表、并行开关和必选调用。每个候选都要满足发送当时的限制。业务调用方继续校验参数与执行权限。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
 
 Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段，Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包。两份 rev782 随包客户端仍有旧行为。 Python 的响应捕获回调可在提交后重用字典。Node 发现模型与预检同样核对状态和媒体类型。[回放与任务升级](evidence/serve-chat-http-contract-20261214/README.md)

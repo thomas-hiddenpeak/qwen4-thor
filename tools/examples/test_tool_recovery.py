@@ -42,6 +42,106 @@ class RecoveryContracts(unittest.TestCase):
         self.request.pop("tool_choice")
         self.request["parallel_tool_calls"] = False
 
+    def two_choices(self, *, count=2, first_finish="tool_calls"):
+        self.request["n"] = count
+        self.submitted()
+        response = whole(identifier=self.request["request_id"], finish=first_finish)
+        # Position in the array must not determine the selected candidate.
+        response["choices"].insert(0, dict(index=1, finish_reason="stop",
+            message=dict(role="assistant", content="finished")))
+        wire = json.dumps(response).encode()
+        (self.directory / "round-00-wire.bin").write_bytes(wire)
+        parsed = client.read_json(io.BytesIO(wire))
+        self.save("round-00-response.json", asdict(parsed))
+        return parsed, wire
+
+    def test_choice_missing_and_explicit_tool_selection(self):
+        parsed, wire = self.two_choices()
+        result = self.inspect()
+        self.assertEqual(result["state"], "CHOICE_REQUIRED")
+        self.assertEqual(result["choice_count"], 2)
+        self.assertEqual(result["pending_tool_calls"], [])
+        self.assertEqual(result["attempted_tool_calls"], 0)
+        self.assertEqual(result["messages"], self.history)
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 0))
+        result = self.inspect()
+        self.assertEqual(result["state"], "TOOLS_PENDING")
+        self.assertEqual([p["call_id"] for p in result["pending_tool_calls"]], [CALL["id"]])
+        plan = result["pending_tool_calls"]
+        self.save("round-00-plan.json", plan)
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.save("round-00-tool-000-result.json", dict(tool_call_id=CALL["id"], content="known"))
+        after = self.inspect()
+        self.assertEqual(after["state"], "READY_TO_REQUEST")
+        self.assertEqual(after["messages"][-1]["content"], "known")
+        self.assertEqual(after["completed_tool_calls"], 1)
+
+    def test_explicit_final_choice_does_not_authorize_other_candidate(self):
+        parsed, wire = self.two_choices()
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 1))
+        result = self.inspect()
+        self.assertEqual(result["state"], "FINAL_RESPONSE_SAVED")
+        self.assertEqual(result["pending_tool_calls"], [])
+        self.assertEqual(result["messages"][-1]["content"], "finished")
+        self.save("round-00-plan.json", [])
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_unselected_choices_cannot_have_a_saved_plan(self):
+        self.two_choices()
+        self.save("round-00-plan.json", [])
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_selecting_text_cannot_hide_a_disabled_tool_in_another_choice(self):
+        self.request["tool_choice"] = "none"
+        parsed, wire = self.two_choices()
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 1))
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertEqual(result["error"], "tool outside request selection")
+
+    def test_selected_truncated_turn_does_not_produce_a_tool_plan(self):
+        parsed, wire = self.two_choices(first_finish="length")
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 0))
+        result = self.inspect()
+        self.assertEqual(result["state"], "LENGTH_LIMIT")
+        self.assertEqual(result["pending_tool_calls"], [])
+        self.assertEqual(result["messages"], self.history)
+
+    def test_choice_tied_to_index_request_and_wire(self):
+        parsed, wire = self.two_choices()
+        selection = recovery.choice_receipt(parsed, wire, 0)
+        for patch in (dict(request_id="other"), dict(wire_sha256="a"*64),
+                      dict(index=False), dict(index=-1), dict(index=2), dict(index="0"),
+                      dict(index=1.0), dict(extra=True)):
+            with self.subTest(patch=patch):
+                self.save("round-00-choice.json", dict(selection, **patch))
+                result = self.inspect()
+                self.assertEqual(result["state"], "RECORDS_INVALID")
+                self.assertNotIn("pending_tool_calls", result)
+                (self.directory / "round-00-choice.json").unlink()
+
+    def test_choice_count_cannot_authorize_missing_or_extra_candidates(self):
+        self.two_choices(count=1)
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
+    def test_one_wire_choice_cannot_fill_two_or_rounded_count(self):
+        self.request["n"] = 2
+        self.response()
+        for n in (2, True, 0, Decimal("1.0000000000000000000001"), None):
+            with self.subTest(n=n):
+                (self.directory / "round-00-request.json").unlink()
+                self.save("round-00-request.json", dict(self.request, n=n))
+                expected = "TOOLS_PENDING" if n is None else "RECORDS_INVALID"
+                self.assertEqual(self.inspect()["state"], expected)
+
+    def test_choice_receipt_is_invalid_on_a_single_completion(self):
+        parsed = self.response()
+        with self.assertRaises(client.ProtocolError):
+            recovery.choice_receipt(parsed, b"", 0)
+        self.save("round-00-choice.json", dict(index=0))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
     def test_saved_plan_cannot_exceed_original_serial_request(self):
         self.request["parallel_tool_calls"] = False
         self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))

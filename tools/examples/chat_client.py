@@ -540,6 +540,14 @@ class MultiCompletion:
                            preserve_tool_arguments=preserve_tool_arguments)
 
 
+def validate_choice_count(request, result):
+    """An omitted or null n requests one choice. JSON booleans are not counts."""
+    expected = request.get("n")
+    actual = len(result.choices) if isinstance(result, MultiCompletion) else 1
+    require(same_json_value(1 if expected is None else expected, actual),
+            "response choice count mismatch")
+
+
 def validate_tool_selection(request, result):
     """Bind each completed tool turn to its parsed Chat request.
 
@@ -1544,8 +1552,7 @@ class ChatClient:
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
                 result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
-        require((len(result.choices) if isinstance(result, MultiCompletion) else 1) ==
-                (body.get("n") or 1), "response choice count mismatch")
+        validate_choice_count(body, result)
         require(result.model == body.get("model") and
                 ("request_id" not in body or result.id == body["request_id"]),
                 "response identity mismatch")

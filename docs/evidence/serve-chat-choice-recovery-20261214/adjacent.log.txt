@@ -1,0 +1,19 @@
+test_actual_source_identity_and_lines (test_project_query.ProjectContracts.test_actual_source_identity_and_lines) ... ok
+test_citations_must_have_been_read (test_project_query.ProjectContracts.test_citations_must_have_been_read) ... ok
+test_expected_tool_errors_are_results (test_project_query.ProjectContracts.test_expected_tool_errors_are_results) ... ok
+test_missing_record_returned_to_model (test_project_query.ProjectContracts.test_missing_record_returned_to_model) ... ok
+test_output_budget_is_preserved_in_requests_and_recovery (test_project_query.ProjectContracts.test_output_budget_is_preserved_in_requests_and_recovery) ... ok
+test_partial_response_never_executes_tools (test_project_query.ProjectContracts.test_partial_response_never_executes_tools) ... ok
+test_paths_symlinks_and_special_files (test_project_query.ProjectContracts.test_paths_symlinks_and_special_files) ... ok
+test_remote_errors_preserve_fields_without_retry (test_project_query.ProjectContracts.test_remote_errors_preserve_fields_without_retry) ... ok
+test_search_is_literal_bounded_and_traceable (test_project_query.ProjectContracts.test_search_is_literal_bounded_and_traceable) ... ok
+test_tool_batch_and_journal_real_source (test_project_query.ProjectContracts.test_tool_batch_and_journal_real_source) ... ok
+test_runtime_and_profile_cannot_change_after_plan (tools.project_tasks.test_migration.Migrations.test_runtime_and_profile_cannot_change_after_plan) ... ok
+test_unknown_model_or_tool_never_replayed_by_migration (tools.project_tasks.test_migration.Migrations.test_unknown_model_or_tool_never_replayed_by_migration) ... ok
+test_pending_approval_is_rechecked_after_migration (tools.project_tasks.test_migration.Migrations.test_pending_approval_is_rechecked_after_migration) ... ok
+test_terminal_tasks_retain_answer_and_do_not_execute (tools.project_tasks.test_migration.Migrations.test_terminal_tasks_retain_answer_and_do_not_execute) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.237s
+
+OK

@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "chat_client.py": "51521e9c4c992cd927f6a67510151cf802a316fea9d44b832c9639ace560368a",
+    "tool_recovery.py": "8955d6a7a9a91dcb843250412e4523de588c193d030b9bdca316995eec801bc9"
+  },
+  "results": {
+    "2/1": {
+      "client": "rejected",
+      "inspected": "RECORDS_INVALID",
+      "pending": 0
+    },
+    "2/2": {
+      "client": "MultiCompletion",
+      "inspected": "CHOICE_REQUIRED",
+      "pending": 0
+    },
+    "1/2": {
+      "client": "rejected",
+      "inspected": "RECORDS_INVALID",
+      "pending": 0
+    },
+    "1/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "None/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "0/1": {
+      "client": "rejected",
+      "inspected": "RECORDS_INVALID",
+      "pending": 0
+    },
+    "False/1": {
+      "client": "rejected",
+      "inspected": "RECORDS_INVALID",
+      "pending": 0
+    },
+    "True/1": {
+      "client": "rejected",
+      "inspected": "RECORDS_INVALID",
+      "pending": 0
+    }
+  }
+}

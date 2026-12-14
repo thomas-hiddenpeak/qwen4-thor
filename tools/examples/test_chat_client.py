@@ -950,11 +950,25 @@ class ClientContracts(unittest.TestCase):
                 client.ChatClient(base)
         self.assertEqual(client.ChatClient("http://v1").base, "http://v1/v1")
 
+    def test_choice_count_defaults_do_not_accept_boolean_or_falsey_counts(self):
+        api = client.ChatClient("http://localhost")
+        body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                    tools=LOOKUP_TOOLS)
+        for count in (0, False, True, "", [], {}, "1", 1.01, 2):
+            wire = Response(json.dumps(whole()).encode(), "application/json")
+            with self.subTest(n=count), patch.object(api, "_post", return_value=wire), \
+                    self.assertRaisesRegex(client.ProtocolError, "choice count"):
+                api.complete(dict(body, n=count))
+        for change in ({}, {"n": None}, {"n": 1}, {"n": 1.0}):
+            wire = Response(json.dumps(whole()).encode(), "application/json")
+            with self.subTest(**change), patch.object(api, "_post", return_value=wire):
+                self.assertEqual(api.complete(dict(body, **change)).id, "request-1")
+
     def test_capture_cannot_rebind_the_submitted_request(self):
         for stream_mode in (False, True):
             for key, mismatch in (("n", 2), ("request_id", "other"), ("model", "other")):
                 with self.subTest(stream=stream_mode, key=key):
-                    body = client.make_request([{"role": "user", "content": "q"}], [],
+                    body = client.make_request([{"role": "user", "content": "q"}], LOOKUP_TOOLS,
                                                stream=stream_mode)
                     body.update(n=1, request_id="request-1")
                     raw = (stream(tool_deltas()) if stream_mode

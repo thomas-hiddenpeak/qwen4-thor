@@ -1,0 +1,31 @@
+{
+  "sources": {
+    "chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01"
+  },
+  "results": {
+    "2/1": {
+      "client": "rejected"
+    },
+    "2/2": {
+      "client": "MultiCompletion"
+    },
+    "1/2": {
+      "client": "rejected"
+    },
+    "1/1": {
+      "client": "Completion"
+    },
+    "None/1": {
+      "client": "Completion"
+    },
+    "0/1": {
+      "client": "Completion"
+    },
+    "False/1": {
+      "client": "Completion"
+    },
+    "True/1": {
+      "client": "Completion"
+    }
+  }
+}

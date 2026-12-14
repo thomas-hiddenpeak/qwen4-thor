@@ -216,7 +216,8 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-chat-tool-presence-20261214/README.md",
-        "evidence/serve-legacy-strict-20261214/README.md"
+        "evidence/serve-legacy-strict-20261214/README.md",
+        "evidence/serve-chat-choice-recovery-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2498,7 +2499,8 @@
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
-        "evidence/serve-chat-selection-20261214/README.md"
+        "evidence/serve-chat-selection-20261214/README.md",
+        "evidence/serve-chat-choice-recovery-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -11446,7 +11448,8 @@
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
-        "evidence/serve-chat-selection-20261214/README.md"
+        "evidence/serve-chat-selection-20261214/README.md",
+        "evidence/serve-chat-choice-recovery-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17023,7 +17026,8 @@
         "evidence/serve-media-version-business-20261116/README.md",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-chat-selection-20261214/README.md"
+        "evidence/serve-chat-selection-20261214/README.md",
+        "evidence/serve-chat-choice-recovery-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "cd640cccdef903fb519385761f65984d310bec20ff4fadea84728a8de0788360",
@@ -17249,7 +17253,8 @@
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
-        "evidence/serve-chat-selection-20261214/README.md"
+        "evidence/serve-chat-selection-20261214/README.md",
+        "evidence/serve-chat-choice-recovery-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -30578,7 +30583,12 @@
           "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
         },
         "package_status": "observed_on_installed_pair",
-        "readback": "evidence/serve-chat-http-contract-20261214/thor.json"
+        "readback": "evidence/serve-chat-http-contract-20261214/thor.json",
+        "python_choice_count": {
+          "remaining": "Use current source for n=0 and boolean rejection. Group Python count checks with the existing packaged client update.",
+          "readback": "evidence/serve-chat-choice-recovery-20261214/thor.json",
+          "source_qualified": "evidence/serve-chat-choice-recovery-20261214/change-validation.json"
+        }
       },
       {
         "condition": "Clients require functions[].strict on the id-less legacy response dialect from a registered package.",
@@ -31327,6 +31337,21 @@
           "gpu_starts": 0,
           "registered_revision": 782,
           "packaged_clients_updated": false
+        },
+        "chat_choice_recovery": {
+          "receipt": "evidence/serve-chat-choice-recovery-20261214/change-validation.json",
+          "client_level": 1,
+          "recovery_level": 2,
+          "count_comparisons_per_reader": 8,
+          "archived_sampling_responses": 3,
+          "explicit_choice_paths": 6,
+          "distinct_histories_in_strict_case": 2,
+          "normal_upgrades": 4,
+          "repeated_tool_reads": 0,
+          "gpu_starts": 0,
+          "unselected_state": "CHOICE_REQUIRED",
+          "packaged_python_count_difference": true,
+          "standalone_inspector_packaged": false
         }
       }
     },
