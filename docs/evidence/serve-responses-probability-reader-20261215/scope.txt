@@ -1,0 +1,8 @@
+A01, A07, A12, Q01, Q02. L1 Python/Node Responses probability receipts.
+Bind original include and top_logprobs before iteration. Explicit retrieval
+selectors distinguish intentionally hidden scores. Reconcile selected token
+scores and candidates across JSON, streamed deltas, done, stored messages,
+suffix and lookup. Preserve cursor on rejection. Preserve byte sequences on
+full snapshots without reconstructing normalized token text. Retain refusal,
+tool-only and incomplete diagnostics. Use recorded Thor payloads, local SDK
+projections and focused reader tests. No inference, publication or soak.

@@ -121,7 +121,7 @@ export class ResponseStreamCursor {
 }
 
 /** Pass the original body, including model, previous_response_id, conversation,
- * input, stream, text.format, tools, tool_choice, max_tool_calls,
+ * input, stream, text.format, include, top_logprobs, tools, tool_choice, max_tool_calls,
  * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
  * and retrieval. Pending discovery, program and hosted tool events hold the
  * cursor until verified. A completed response must respect the shared native
@@ -131,6 +131,8 @@ export class ResponseStreamCursor {
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
+  /** Effective GET selectors when reading a stored projection. Pass [] for a redacted lookup. */
+  retrievalInclude?: readonly string[];
 }
 
 export interface ResponseReviewUsage {

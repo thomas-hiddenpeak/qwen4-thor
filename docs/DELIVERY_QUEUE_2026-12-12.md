@@ -29,6 +29,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ### 近期已验工作与随包限制
 
+**Responses 词元概率**　[概率回包与游标](evidence/serve-responses-probability-reader-20261215/README.md)完成 L1。六版 SDK 各回放 35 例。依赖该校验时，传入原始请求和 GET 选择器，先使用源码读取器。沿用既有随包 Responses 客户端发行条件。
+
 **同一租约下的 CUDA 导入**　[跨进程额度、超额拒绝、补位与回收 L2](evidence/serve-mps-shared-admission-20261215/README.md)已通过。只影响诊断工具，不要求客户更换发行包。[单笔导入隔离](evidence/serve-mps-client-lifetime-20261214/README.md)和[外部导入拒绝后的计量反例](evidence/serve-mps-import-20261214/README.md)仍保留。
 
 **工具后的最终答案**　[客户端六版 SDK 回放 L1](evidence/serve-responses-hosted-answer-20261215/README.md)通过。需要校验托管工具之后是否缺少结构化正文的客户可使用源码读取器，主备随包版本共用已有客户端发行组。

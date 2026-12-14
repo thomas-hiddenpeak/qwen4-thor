@@ -1,5 +1,6 @@
 import hashlib
 import unittest
+from copy import deepcopy
 from types import SimpleNamespace
 
 from tools.serve_responses.stream_client import (
@@ -67,6 +68,92 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.response['status'] = 'incomplete'
         events = self.events[:4] + [dict(type='response.incomplete', response=self.response)]
         self.assertIs(read_response_terminal(events, request=self.request), self.response)
+
+    def scores(self):
+        self.request['extra_body']['include'] = ['message.output_text.logprobs']
+        # A token can end inside a UTF-8 sequence. Preserve the two byte
+        # vectors even when the printable SDK token is a replacement character.
+        rows = [dict(token='�', logprob=-0.25, top_logprobs=[]),
+                dict(token='�\n', logprob=-1, top_logprobs=[])]
+        self.events[2]['part']['logprobs'] = []
+        for index in (3, 4):
+            self.events[index]['logprobs'] = deepcopy(rows)
+        full = [dict(rows[0], bytes=[240, 159]), dict(rows[1], bytes=[140, 177])]
+        self.events[5]['part']['logprobs'] = deepcopy(full)
+        self.response['output'][1]['content'][0]['logprobs'] = full
+        self.events[10]['item'] = deepcopy(self.response['output'][1])
+        return full
+
+    def test_output_probability_drift_cannot_advance_cursor(self):
+        self.scores()
+        for index in (3, 4, 5, 10, 11):
+            events = deepcopy(self.events)
+            event = events[index]
+            if index < 5:
+                event['logprobs'][1]['logprob'] = -2
+            elif index == 5:
+                event['part']['logprobs'][1]['bytes'] = [141, 177]
+            else:
+                item = event['item'] if index == 10 else event['response']['output'][1]
+                item['content'][0]['logprobs'].reverse()
+            cursor = ResponseStreamCursor()
+            with self.subTest(index=index), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, cursor=cursor, request=self.request)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertIs(read_response_terminal(self.events[1:], cursor=cursor,
+                                                 request=self.request), self.response)
+            self.assertEqual(cursor.sequence_number, 11)
+
+    def test_probability_projection_requires_requested_rows_and_valid_tokens(self):
+        rows = self.scores()
+        read_response_resource(self.response, request=self.request)
+        for changes in [dict(logprob=True), dict(logprob=float('-inf')), dict(logprob=float('nan')),
+                        dict(logprob=0.5), dict(token='\ud800'), dict(bytes=[True]), dict(bytes=[256]),
+                        dict(bytes=None), dict(top_logprobs=[dict(token='x', logprob=-1, bytes=[120])])]:
+            broken = deepcopy(self.response)
+            broken['output'][1]['content'][0]['logprobs'][0].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(broken, request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request, retrieval_include=[])
+        rows.clear()
+        read_response_resource(self.response, request=self.request, retrieval_include=[])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+
+    async def test_async_score_options_and_events_are_frozen_before_lookup(self):
+        self.scores()
+        self.events[3]['logprobs'][0]['logprob'] = -4
+        async def prefix():
+            self.request['extra_body']['include'].clear()
+            for event in self.events[:4]:
+                yield event
+            self.events[3]['logprobs'][0]['logprob'] = -0.25
+        async def get(_):
+            return self.response
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'terminal logprobs'):
+            await read_response_terminal_async(prefix(), request=self.request, cursor=cursor,
+                                               retrieve_stored=get)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_probability_controls_and_non_text_outputs(self):
+        for entry in (True, -1, 21, 0.5, '2'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=dict(top_logprobs=entry))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, retrieval_include=[])
+        req = dict(stream=True, top_logprobs=2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(self.events[0], response=dict(id='resp_a', top_logprobs=1))],
+                                   request=req, retrieve_stored=lambda _: self.fail('late rejection'))
+        result = dict(self.response, top_logprobs=2, output=[dict(
+            type='message', role='assistant', content=[dict(type='refusal', refusal='no')])])
+        read_response_resource(result, request=req)
+        result['output'][0]['content'][0]['logprobs'] = [{}]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(result, request=req)
+        read_response_resource(dict(self.response, status='incomplete'), request=req)
 
 
 class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
