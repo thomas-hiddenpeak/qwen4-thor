@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-pid-pressure-20261214/handoff.py", line 162, in <module>
+    print(json.dumps(run(sys.argv[1]), indent=2))
+                     ^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-pid-pressure-20261214/handoff.py", line 63, in run
+    exercise(fixture, rows, result)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-pid-pressure-20261214/handoff.py", line 158, in exercise
+    assert result['planned_at'] == dict(candidate=643, original=523).get(result['role'], 522), result['planned_at']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 523

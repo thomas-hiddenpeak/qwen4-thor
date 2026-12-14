@@ -15346,7 +15346,8 @@
         "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
         "evidence/serve-lease-recovery-marker-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
-        "evidence/serve-promotion-handoff-20261214/README.md"
+        "evidence/serve-promotion-handoff-20261214/README.md",
+        "evidence/serve-pid-pressure-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -16116,7 +16117,8 @@
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
         "evidence/serve-mps-import-20261214/README.md",
-        "evidence/serve-mps-client-lifetime-20261214/README.md"
+        "evidence/serve-mps-client-lifetime-20261214/README.md",
+        "evidence/serve-pid-pressure-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -19588,7 +19590,8 @@
         "evidence/serve-promotion-handoff-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
-        "evidence/serve-chat-stream-projection-20261214/README.md"
+        "evidence/serve-chat-stream-projection-20261214/README.md",
+        "evidence/serve-pid-pressure-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30857,6 +30860,11 @@
           "source_qualified": "evidence/serve-promotion-handoff-20261214/change-validation.json",
           "readback": "evidence/serve-promotion-handoff-20261214/replay.json",
           "remaining": "Include the post-receipt host and configured memory-domain recheck in the same grouped release. Host-only adaptive profiles also need this controller for fresh host evidence before a planned drain."
+        },
+        "task_creation_denial": {
+          "source_qualified": "evidence/serve-pid-pressure-20261214/change-validation.json",
+          "readback": "evidence/serve-pid-pressure-20261214/replay.json",
+          "remaining": "Include the PID event check with the resource controller update when deployments require a full recovery interval after task denial."
         }
       }
     ],
@@ -31853,6 +31861,23 @@
           "task_states": 4,
           "repeated_tool_reads": 0,
           "model_starts": 0
+        },
+        "task_creation_denial": {
+          "level": 2,
+          "receipt": "evidence/serve-pid-pressure-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "task_limit": 16,
+          "denials": 1,
+          "children_reaped": 15,
+          "controlled_seconds": {
+            "receipt": 522,
+            "registered_retirement": 522,
+            "original_retirement": 523,
+            "source_retirement": 643
+          },
+          "model_starts": 0,
+          "actual_retirements": 0
         }
       }
     },

@@ -1,0 +1,140 @@
+[
+  {
+    "role": "primary",
+    "arch": "aarch64",
+    "gpu_actions": 0,
+    "model_starts": 0,
+    "trace_sha256": "0835e786a8026bb1b6b3f6931fbe0b3f73eefe72b0d58d23a41841a7fbec6c10",
+    "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "sources": {
+      "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
+      "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+      "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
+      "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+      "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+      "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
+      "tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+      "tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c"
+    },
+    "indices": [
+      0,
+      3
+    ],
+    "prepared_at": 521,
+    "pending_revision": 4,
+    "receipt_at": 522,
+    "intent": "ee3e4017-fea1-4a42-bf95-872408bfad28",
+    "journal_sha256": "ba14b2fe4fe8813e9def6f2ce75df2b996667a5273b5bb48a26e2dc0987c5d6f",
+    "planned_at": 522,
+    "held_polls": 0,
+    "final_revision": 5,
+    "charges": 2,
+    "confirmed_id": "ee3e4017-fea1-4a42-bf95-872408bfad28",
+    "cleaned": true
+  },
+  {
+    "role": "fallback",
+    "arch": "aarch64",
+    "gpu_actions": 0,
+    "model_starts": 0,
+    "trace_sha256": "0835e786a8026bb1b6b3f6931fbe0b3f73eefe72b0d58d23a41841a7fbec6c10",
+    "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "sources": {
+      "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
+      "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+      "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
+      "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+      "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+      "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
+      "tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+      "tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c"
+    },
+    "indices": [
+      0,
+      3
+    ],
+    "prepared_at": 521,
+    "pending_revision": 4,
+    "receipt_at": 522,
+    "intent": "d08b2307-39af-4f3b-ace5-b38a208b248f",
+    "journal_sha256": "e9908314daded49e70943b54670e93f7c0a5d43409bbf61ec2aaf3bb33c6b86e",
+    "planned_at": 522,
+    "held_polls": 0,
+    "final_revision": 5,
+    "charges": 2,
+    "confirmed_id": "d08b2307-39af-4f3b-ace5-b38a208b248f",
+    "cleaned": true
+  },
+  {
+    "role": "original",
+    "arch": "aarch64",
+    "gpu_actions": 0,
+    "model_starts": 0,
+    "trace_sha256": "0835e786a8026bb1b6b3f6931fbe0b3f73eefe72b0d58d23a41841a7fbec6c10",
+    "sources": {
+      "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
+      "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+      "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
+      "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+      "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+      "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
+      "tools/serve_recovery/resource_client.py": "700131299bb4956195a3dfdf7aaef6ad37a3b07e91e00c380ccac8ffb5c4af66",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/profile_controller.py": "5dbc70fe459b2a40763de483e079a853444d92bb7601883dc13d3b505af99690",
+      "tools/serve_recovery/controller.py": "03d819860c0889b27f6e7d5f40b7e7945360026d7809a125c227f35d89d60c34"
+    },
+    "indices": [
+      0,
+      3
+    ],
+    "prepared_at": 521,
+    "pending_revision": 4,
+    "receipt_at": 522,
+    "intent": "b3d8bd0d-4d87-462c-a67d-61c9db773920",
+    "journal_sha256": "e0fe6e3184d8447d9c3258fb0343c637d25b1ded5d0c73694a5925c951943707",
+    "planned_at": 523,
+    "held_polls": 1,
+    "final_revision": 5,
+    "charges": 2,
+    "confirmed_id": "b3d8bd0d-4d87-462c-a67d-61c9db773920",
+    "cleaned": true
+  },
+  {
+    "role": "candidate",
+    "arch": "aarch64",
+    "gpu_actions": 0,
+    "model_starts": 0,
+    "trace_sha256": "0835e786a8026bb1b6b3f6931fbe0b3f73eefe72b0d58d23a41841a7fbec6c10",
+    "sources": {
+      "tools/serve_recovery/profile_runtime.py": "78420a2fce8158a3e1a538da5e564cad6bad5752f0095b91f01ba25e13edb184",
+      "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+      "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
+      "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+      "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+      "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
+      "tools/serve_recovery/resource_client.py": "b4bbbf4d3f7753b5478d9b3e235873694a560422eca657cfb7329d24579cb560",
+      "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+      "tools/serve_recovery/profile_controller.py": "5dbc70fe459b2a40763de483e079a853444d92bb7601883dc13d3b505af99690",
+      "tools/serve_recovery/controller.py": "03d819860c0889b27f6e7d5f40b7e7945360026d7809a125c227f35d89d60c34"
+    },
+    "indices": [
+      0,
+      3
+    ],
+    "prepared_at": 521,
+    "pending_revision": 4,
+    "receipt_at": 522,
+    "intent": "c41513b9-0a57-464a-90b1-470023b98a2c",
+    "journal_sha256": "a6b0948a211abe2df3db45451de3f3a3db47746a14dd4c50b4def5fb59ba46d8",
+    "planned_at": 643,
+    "held_polls": 121,
+    "final_revision": 5,
+    "charges": 2,
+    "confirmed_id": "c41513b9-0a57-464a-90b1-470023b98a2c",
+    "cleaned": true
+  }
+]
