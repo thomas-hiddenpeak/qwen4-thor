@@ -401,6 +401,59 @@ test('truncated streams, duplicate terminals and cross-run or cross-thread messa
   }
 });
 
+function assistantStep(id, status = 'created', calls = []) {
+  return {event: 'thread.run.step.' + status, data: {
+    id, run_id: 'r', thread_id: 't', assistant_id: 'a', type: 'tool_calls',
+    status: status === 'created' ? 'in_progress' : status,
+    step_details: {type: 'tool_calls', tool_calls: calls},
+  }};
+}
+function assistantCall(id, values) {
+  return {id, type: 'function', function: {name: 'lookup', arguments: '{}', ...values}};
+}
+function assistantFinish(...calls) {
+  const status = calls.length ? 'requires_action' : 'completed';
+  const data = {id: 'r', thread_id: 't', assistant_id: 'a', status};
+  if (calls.length) data.required_action = {type: 'submit_tool_outputs', submit_tool_outputs: {tool_calls: calls}};
+  return {event: 'thread.run.' + status, data};
+}
+test('interleaved Assistant function arguments bind to their original step', async () => {
+  function delta(step, text, id) {
+    const call = {type: 'function', index: 0, function: {arguments: text}};
+    if (id) Object.assign(call, {id, function: {name: 'lookup', arguments: text}});
+    return {event: 'thread.run.step.delta', data: {id: step, delta: {
+      step_details: {type: 'tool_calls', tool_calls: [call]},
+    }}};
+  }
+  const events = [assistantStep('x'), assistantStep('y'), delta('x', '{', 'one'),
+    delta('y', '{}', 'two'), delta('x', '}')];
+  const end = assistantFinish(assistantCall('one'), assistantCall('two'));
+  assert.deepEqual(await readAssistantMessages([...events, end]), []);
+  for (const invalid of [[...events.slice(1), end], [...events.slice(0, -1), delta('y', '}'), end],
+    [...events, assistantFinish()], [...events, assistantFinish(assistantCall('two'), assistantCall('one'))],
+    [...events, delta('x', '', 'other'), end]]) {
+    await assert.rejects(readAssistantMessages(invalid), /Assistant/);
+  }
+});
+test('Assistant output text is frozen and must settle once per submitted ID', async () => {
+  const toolOutputs = [{tool_call_id: 'one', output: ''}, {tool_call_id: 'two', output: '42'}];
+  const first = assistantStep('x', 'completed', [assistantCall('one', {output: ''})]);
+  const second = assistantStep('y', 'completed', [assistantCall('two', {output: '42'})]);
+  assert.deepEqual(await readAssistantMessages([second, first, assistantFinish()], {toolOutputs}), []);
+  for (const partial of [[first], [first, first, second], [first, second, assistantStep('z')]]) {
+    await assert.rejects(readAssistantMessages([...partial, assistantFinish()], {toolOutputs}), /Assistant/);
+  }
+  await assert.rejects(readAssistantMessages([first, assistantFinish()],
+    {toolOutputs: [toolOutputs[0], toolOutputs[0]]}), /Assistant/);
+  async function* altered() {
+    toolOutputs[1].output = '43';
+    yield first;
+    yield assistantStep('y', 'completed', [assistantCall('two', {output: '43'})]);
+    yield assistantFinish();
+  }
+  await assert.rejects(readAssistantMessages(altered(), {toolOutputs}), /Assistant tool result/);
+});
+
 test('an Assistants error retains the original SDK event and payload', async () => {
   const frame = { event: 'error', data: { message: 'lookup required', code: 'lookup' } };
   await assert.rejects(readAssistantMessages([messageDelta, frame]), error =>

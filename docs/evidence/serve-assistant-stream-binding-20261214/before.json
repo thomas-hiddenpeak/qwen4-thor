@@ -1,0 +1,19 @@
+{
+  "foreign_thread": 0,
+  "step_run": 0,
+  "step_assistant": 0,
+  "step_thread": 1,
+  "message_run": 1,
+  "message_assistant": 1,
+  "message_step": 1,
+  "call_id": 0,
+  "call_name": 0,
+  "call_argument": 0,
+  "duplicate_call": 0,
+  "missing_call": 0,
+  "output_id": 1,
+  "output_text": 1,
+  "expected_run": 1,
+  "expected_thread": 1,
+  "expected_assistant": 0
+}

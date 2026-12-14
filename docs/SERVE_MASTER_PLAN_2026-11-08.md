@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12、Q01、Q02 在源码客户端补上 Assistants 工具步骤与回填检查，复用了原生流、工具查询和中断记录。依赖此能力的随包客户端沿用既有交付组。[Assistants 工具流对照](evidence/serve-assistant-stream-binding-20261214/README.md)
+
 R05、R08、Q01、Q02 已通过待升档重启的实机组合。主档无法容纳时可先恢复上次已确认的轻量档，继续等待恢复条件。登记仍为 rev782，沿用自适应控制器合批项。[升档中断实机记录](evidence/serve-pending-promotion-20261214/README.md)
 
 A07、A11、A12、Q01 和 Q02 的模型与上下文身份已在 Responses 三条读取路径核对。复用 TLS 项目查询、原生别名和程序工具记录。错配不提交终帧，合法历史的调用、结果和查询均保留。L1 不涉及服务端发行。[模型与历史身份](evidence/serve-response-context-20261214/README.md)

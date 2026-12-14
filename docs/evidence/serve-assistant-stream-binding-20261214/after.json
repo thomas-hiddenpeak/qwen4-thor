@@ -1,0 +1,19 @@
+{
+  "foreign_thread": "Missing or conflicting Assistant stream identity",
+  "step_run": "Missing or conflicting Assistant stream identity",
+  "step_assistant": "Missing or conflicting Assistant stream identity",
+  "step_thread": "Missing or conflicting Assistant stream identity",
+  "message_run": "Missing or conflicting Assistant stream identity",
+  "message_assistant": "Missing or conflicting Assistant stream identity",
+  "message_step": "Conflicting Assistant step message",
+  "call_id": "Assistant action differs from streamed function",
+  "call_name": "Assistant action differs from streamed function",
+  "call_argument": "Assistant action differs from streamed function",
+  "duplicate_call": "Incomplete Assistant tool action",
+  "missing_call": "Incomplete Assistant tool action",
+  "output_id": "Conflicting Assistant tool result",
+  "output_text": "Conflicting Assistant tool result",
+  "expected_run": "Missing or conflicting Assistant stream identity",
+  "expected_thread": "Missing or conflicting Assistant stream identity",
+  "expected_assistant": "Missing or conflicting Assistant stream identity"
+}

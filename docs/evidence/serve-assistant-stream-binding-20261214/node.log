@@ -1,0 +1,15 @@
+✔ a speech receipt must bind PCM16 samples to the final assistant text (2.65342ms)
+✔ Assistants return zero or more original messages in first-seen order (0.953394ms)
+✔ truncated streams, duplicate terminals and cross-run or cross-thread messages fail (0.591487ms)
+✔ interleaved Assistant function arguments bind to their original step (0.983513ms)
+✔ Assistant output text is frozen and must settle once per submitted ID (0.648885ms)
+✔ an Assistants error retains the original SDK event and payload (0.24622ms)
+✔ a late Assistants transport error propagates with its identity (0.302535ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.265062

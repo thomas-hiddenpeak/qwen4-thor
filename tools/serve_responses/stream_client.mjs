@@ -1031,44 +1031,173 @@ export class AssistantStreamError extends Error {
   }
 }
 
-/** Read the authoritative message events from one official SDK Run stream. */
-export async function readAssistantMessages(events) {
+function assistantId(value, expected) {
+  if (typeof value !== 'string' || !value || (expected != null && expected !== value)) {
+    throw new Error('Missing or conflicting Assistant stream identity');
+  }
+  return value;
+}
+
+function assistantOutputs(outputs) {
+  if (outputs == null) return null;
+  if (!Array.isArray(outputs) || !outputs.length) throw new Error('Expected nonempty Assistant tool outputs');
+  const expected = new Map();
+  for (const item of outputs) {
+    const key = assistantId(item?.tool_call_id);
+    if (expected.has(key) || typeof item.output !== 'string') {
+      throw new Error('Invalid or duplicate Assistant tool output');
+    }
+    expected.set(key, item.output);
+  }
+  return expected;
+}
+
+class AssistantSteps {
+  constructor(outputs) {
+    this.outputs = assistantOutputs(outputs);
+    this.settled = new Set();
+    this.messages = new Map();
+    this.steps = new Map();
+    this.ended = new Set();
+    this.calls = new Map();
+  }
+
+  accept(event, data) {
+    const step = assistantId(data?.id);
+    if (this.ended.has(step)) throw new Error('Event after the final Assistant step');
+    const delta = event === 'thread.run.step.delta';
+    const detail = (delta ? data.delta : data)?.step_details;
+    if (delta && !this.steps.has(step)) throw new Error('Missing Assistant step before delta');
+    if (delta && detail == null) return;
+    const category = detail?.type;
+    if (!['message_creation', 'tool_calls'].includes(category)
+        || (this.steps.has(step) && this.steps.get(step) !== category)
+        || (!delta && data.type !== category)) {
+      throw new Error('Conflicting Assistant step type');
+    }
+    this.steps.set(step, category);
+    if (!['thread.run.step.created', 'thread.run.step.in_progress', 'thread.run.step.delta'].includes(event)) {
+      if (event !== 'thread.run.step.' + data.status) throw new Error('Conflicting Assistant step status');
+      this.ended.add(step);
+    }
+    if (category === 'message_creation') {
+      this.messages.set(step, assistantId(detail.message_creation?.message_id, this.messages.get(step)));
+      return;
+    }
+    if (!Array.isArray(detail.tool_calls)) throw new Error('Missing Assistant tool calls');
+    for (const call of detail.tool_calls) {
+      if (call?.type !== 'function') continue;
+      if (delta) this.fragment(step, call);
+      else if (event === 'thread.run.step.completed') {
+        const key = assistantId(call.id);
+        const output = call.function?.output;
+        if (this.settled.has(key) || typeof output !== 'string'
+            || (this.outputs && this.outputs.get(key) !== output)) {
+          throw new Error('Conflicting Assistant tool result');
+        }
+        this.settled.add(key);
+      }
+    }
+  }
+
+  fragment(step, call) {
+    if (!validSequence(call.index)) throw new Error('Invalid Assistant function index');
+    const slot = JSON.stringify([step, call.index]);
+    const {id: key, function: fn} = call;
+    if (!this.calls.has(slot)) {
+      this.calls.set(slot, {step, key: assistantId(key), name: assistantId(fn?.name), parts: []});
+    }
+    const row = this.calls.get(slot);
+    if ((key != null && row.key !== key) || (fn?.name != null && row.name !== fn.name)
+        || typeof fn?.arguments !== 'string') {
+      throw new Error('Conflicting Assistant function delta');
+    }
+    row.parts.push(fn.arguments);
+  }
+
+  terminal(data) {
+    if (this.outputs && this.outputs.size !== this.settled.size) throw new Error('Missing Assistant tool result');
+    if (data.status !== 'requires_action') {
+      if (data.status === 'completed' && (this.calls.size || this.steps.size !== this.ended.size)) {
+        throw new Error('Unfinished Assistant step in completed run');
+      }
+      return;
+    }
+    const action = data.required_action;
+    const calls = action?.submit_tool_outputs?.tool_calls;
+    const waiting = new Set([...this.calls.values()].map(row => row.step));
+    if (action?.type !== 'submit_tool_outputs' || !Array.isArray(calls)
+        || !calls.length || calls.length !== this.calls.size
+        || waiting.size !== this.steps.size - this.ended.size
+        || [...waiting].some(step => this.ended.has(step))) {
+      throw new Error('Incomplete Assistant tool action');
+    }
+    const seen = new Set();
+    let i = 0;
+    for (const {key, name, parts} of this.calls.values()) {
+      const call = calls[i++];
+      if (seen.has(key) || this.settled.has(key) || call?.type !== 'function' || call.id !== key
+          || call.function?.name !== name || call.function.arguments !== parts.join('')) {
+        throw new Error('Assistant action differs from streamed function');
+      }
+      seen.add(key);
+    }
+  }
+}
+
+/** Check one SDK Run leg, optionally binding original IDs and submitted results. */
+export async function readAssistantMessages(events, {threadId, runId, assistantId: bot, toolOutputs} = {}) {
   const byId = new Map();
-  let run, ended = false;
+  let ended = false;
+  if (threadId != null) assistantId(threadId);
+  if (runId != null) assistantId(runId);
+  if (bot != null) assistantId(bot);
+  const steps = new AssistantSteps(toolOutputs);
+
+  function owner(data, run = false) {
+    threadId = assistantId(data?.thread_id, threadId);
+    runId = assistantId(run ? data.id : data.run_id, runId);
+    if (data.assistant_id != null || bot != null) bot = assistantId(data.assistant_id, bot);
+  }
+
   for await (const frame of events) {
     const {event, data} = frame;
     if (event === 'error') throw new AssistantStreamError(frame);
     if (ended && event !== 'done') throw new Error('Event after the final Assistant run');
-    if (runSnapshots.has(event)) {
-      if (typeof data?.id !== 'string' || !data.id || typeof data.thread_id !== 'string' || !data.thread_id) {
-        throw new Error('Missing Assistant run or thread ID');
-      }
-      if (run && (run.id !== data.id || run.thread_id !== data.thread_id)) {
-        throw new Error('Assistant run or thread changed in stream');
-      }
-      run = data;
+    if (event === 'thread.created') {
+      threadId = assistantId(data?.id, threadId);
+    } else if (runSnapshots.has(event)) {
+      owner(data, true);
       if (assistantRunEnd.has(event)) {
         if (event !== 'thread.run.' + data.status) throw new Error('Invalid final Assistant run');
+        steps.terminal(data);
         ended = true;
       }
-    }
-    if (messageEvents.has(event)) {
-      if (typeof data?.id !== 'string' || !data.id) throw new Error('Missing Assistant message ID');
-      if (byId.get(data.id)) throw new Error('Event after the final Assistant message');
+    } else if (typeof event === 'string' && event.startsWith('thread.run.step.')) {
+      if (event !== 'thread.run.step.delta') owner(data);
+      steps.accept(event, data);
+    } else if (messageEvents.has(event)) {
+      if (event !== 'thread.message.delta') owner(data);
+      const id = assistantId(data?.id);
+      if (byId.get(id)) throw new Error('Event after the final Assistant message');
       if (event === 'thread.message.completed' || event === 'thread.message.incomplete') {
         if (event !== 'thread.message.' + data.status) throw new Error('Assistant message and event status differ');
-        byId.set(data.id, data);
+        byId.set(id, data);
       } else {
-        byId.set(data.id, null);
+        byId.set(id, null);
       }
     }
   }
   if (!ended) throw new Error('Stream ended before the final Assistant run');
-  for (const message of byId.values()) {
+  for (const [key, message] of byId) {
     if (!message) throw new Error('Stream ended before the final Assistant message');
-    if (message.run_id !== run.id || message.thread_id !== run.thread_id) {
-      throw new Error('Assistant message belongs to a different run or thread');
-    }
+    owner(message);
+    assistantId(message.id, key);
+  }
+  const links = new Set(steps.messages.values());
+  if (steps.messages.size && (steps.messages.size !== byId.size || links.size !== byId.size
+      || [...links].some(id => !byId.has(id)))) {
+    throw new Error('Assistant creation steps differ from messages');
   }
   return [...byId.values()];
 }

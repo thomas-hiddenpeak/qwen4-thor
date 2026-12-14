@@ -1,0 +1,1142 @@
+{
+  "python-2.8.1": {
+    "version": "2.8.1",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 2
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 2
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      }
+    }
+  },
+  "python-2.33.0": {
+    "version": "2.33.0",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 2
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 2
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      }
+    }
+  },
+  "python-3.42.1": {
+    "version": "3.42.1",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 2
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 2
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      }
+    }
+  },
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 2
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 2
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 2
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 2
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 2
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 2
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 2
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 2
+      }
+    }
+  },
+  "node-6.34.0": {
+    "version": "6.34.0",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 1
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 1
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 1
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 1
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 1
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      }
+    }
+  },
+  "node-7.47.0": {
+    "version": "7.47.0",
+    "cases": {
+      "run_failed": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "run_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "content_filter": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 1
+      },
+      "completed": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "max_tokens": {
+        "messages": 1,
+        "status": "incomplete",
+        "requests": 1
+      },
+      "cancelled": {
+        "messages": 0,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "device_cancelled": {
+        "messages": 1,
+        "status": "cancelled",
+        "requests": 1
+      },
+      "error_server_error": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_client_rpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_client_tpm_exhausted": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_rate_limit_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_context_length_exceeded": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_invalid_prompt": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "error_storage_unavailable": {
+        "messages": 1,
+        "status": "failed",
+        "requests": 1
+      },
+      "missing_run_failed": {
+        "messages": "missing_terminal",
+        "status": "failed",
+        "requests": 1
+      },
+      "missing_run_cancelled": {
+        "messages": "missing_terminal",
+        "status": "cancelled",
+        "requests": 1
+      },
+      "tool_create": {
+        "messages": 0,
+        "status": "requires_action",
+        "requests": 1
+      },
+      "tool_submit": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "tool_stream": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "file_search": {
+        "messages": 1,
+        "status": "completed",
+        "requests": 1
+      },
+      "foreign_thread": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_run": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "step_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_assistant": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "message_step": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "call_id": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "call_name": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "call_argument": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "duplicate_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "missing_call": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      },
+      "output_id": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "output_text": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_run": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_thread": {
+        "messages": "rejected",
+        "status": "completed",
+        "requests": 1
+      },
+      "expected_assistant": {
+        "messages": "rejected",
+        "status": "requires_action",
+        "requests": 1
+      }
+    }
+  }
+}

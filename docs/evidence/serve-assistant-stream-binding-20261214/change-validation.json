@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "scope": "Assistants Run readers bind owner, function arguments and submitted outputs to the request. Six SDKs, ten independent read paths, native stream replays and local discrepancies. No device or service change.",
+  "inputs": {
+    "docs/evidence/serve-assistant-client-readers-20261213/package_inputs.py": "83cf932b9ca7405b6a94a3fb49f619c3509f530d91acc1b9c24eef66ca1de238",
+    "docs/evidence/serve-assistant-client-readers-20261213/verify.py": "4bc27e368cad3bc900d159e6b7b3ea1e45f97c0dc30c04d8ba884ab4907ed468",
+    "docs/evidence/serve-assistant-message-terminals-20261213/before.jsonl.gz": "2aa2ecd74738420e0ad4cb09b9a4f615282bdca0859cfc599d562be90cb9f634",
+    "docs/evidence/serve-assistant-message-terminals-20261213/sdk-inputs.json.gz": "e3651454965e4a18c4ff3a0efe0eb3b9acff0fd6188a628d87c176a0c6b51fa0",
+    "docs/evidence/serve-assistant-search-citations-20261213/wire.json.gz": "db11710cc420c759425917a907bbb09563e04d24f637beb0d5f80959bba59a69",
+    "docs/evidence/serve-assistant-streams-20261205/wire.json.gz": "14c6c841de097385e737aa04ca78b1c6165b46e02d2e38372120fd87f53a1402",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/serve-master-goals-v2.json": "3a12a62f068149f70203b33288442567f151ec51e1eb0b978fb0249dc4805803",
+    "src/server/assistant_run_admission.cpp": "115a0f18689f12e6cd29c02695f1c54b232352270fc046faff32ca8ca3a03496",
+    "src/server/assistant_run_stream.cpp": "d01358526112a4257fdf7f9dc50c71640c77138a07c4bc3b083c38d644432333",
+    "src/server/assistant_run_view.cpp": "74faae7015de34b74a21b185c6a489ef51e366c57a17d16e3b61cd97599f53e9",
+    "tools/serve_audit/assistant_stream_reader.mjs": "358d488f5d435230d8d1527a97186446a4c0e3dfa90136f7840d9648676b7473",
+    "tools/serve_audit/assistant_stream_reader.py": "d5a1507743d29f6bbab6e28e7724bb8901a01c38f6fddf2288319780d88d7a0a",
+    "tools/serve_responses/stream_client.d.mts": "4db0f57c9ad8d4b5148457d1d0140f911f058cdc9480c46c9682f88be9e65eb0",
+    "tools/serve_responses/stream_client.mjs": "e676cdb7d5411c0c688718ea1546ba0776a8b1454354accb6bb133a67448549b",
+    "tools/serve_responses/stream_client.py": "b2fe7f7d782749bb688ae52f6fb423c99938b44a438b14f2b5479c7aabf2c3fc",
+    "tools/serve_responses/test_stream_client.mjs": "15b8435f8e8551591ddcbb1a274df9fe442bcde056dba90992a0578f3c85ceff",
+    "tools/serve_responses/test_stream_client.py": "17d8e2b3fe8410b1f53136957b89d8a0989610e9b94a4860954d9139644c1477"
+  },
+  "artifacts": {
+    "docs/evidence/serve-assistant-stream-binding-20261214/after.json": "5fcb856da41af75e4e500a65a853cb447d3fd262a5d2364c30835d080a24bea8",
+    "docs/evidence/serve-assistant-stream-binding-20261214/base.txt": "517663a28d0262b7885b997081a20b2dc9cf1904d4b46b4d4974324a774b4301",
+    "docs/evidence/serve-assistant-stream-binding-20261214/before.json": "cecdc70d80175388446c63819a6b9d786655e93e2f69040d817721b3f741f33e",
+    "docs/evidence/serve-assistant-stream-binding-20261214/cases.py": "3efee478c6d03e40b60226bc1faca85f7510bf791eb29cd55a68b1e8c12c10c7",
+    "docs/evidence/serve-assistant-stream-binding-20261214/check.py": "b12ee2976113fc77439395d6f1003618e99a0356533441ab88223941b9e40a62",
+    "docs/evidence/serve-assistant-stream-binding-20261214/consumer.mts": "911a7bc326e3c3a489f107bf26fbee98a697e67acae075b487eff1ffdefafa30",
+    "docs/evidence/serve-assistant-stream-binding-20261214/installed.json": "66490e726f00baae160caa4f1eeb6b3c4bd913d52d2c6a0a9b5eef069054b81b",
+    "docs/evidence/serve-assistant-stream-binding-20261214/installed.py": "413c51db16541dde4752336f50c87599b7292af5a427b0296eebbaead92ef41f",
+    "docs/evidence/serve-assistant-stream-binding-20261214/matrix.json": "ef0ebd4279bf95364ba8b1e44b88ba3864282c2dbcceb9bffc01c7423c09173a",
+    "docs/evidence/serve-assistant-stream-binding-20261214/node.log": "096c36feaeec9f5acb063071d84d5387af8f877dfa3fa1fba31b7dad4d302ade",
+    "docs/evidence/serve-assistant-stream-binding-20261214/python.log": "13f31a7e7007efc53a213916878a05e68de285c7c3fe4a7618a0332a5424f803",
+    "docs/evidence/serve-assistant-stream-binding-20261214/replay.mjs": "36f2ae55a0b3f1ada62c83f54bca53f0ea9bae26afe4a62aee7e29d1a880445c",
+    "docs/evidence/serve-assistant-stream-binding-20261214/replay.py": "db3ec176b37a5ea3af86ea0d2292065194894542bc885dbccd271571ebaf994d"
+  },
+  "verify": "docs/evidence/serve-assistant-stream-binding-20261214/check.py"
+}

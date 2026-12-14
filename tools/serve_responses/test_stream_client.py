@@ -614,6 +614,64 @@ class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(raised.exception, problem)
 
 
+class AssistantActionTests(unittest.IsolatedAsyncioTestCase):
+    def step(self, step, status='created', calls=None):
+        detail = dict(type='tool_calls', tool_calls=[] if calls is None else calls)
+        return dict(event='thread.run.step.'+status, data=dict(
+            id=step, run_id='r', thread_id='t', assistant_id='a', type='tool_calls',
+            status='in_progress' if status == 'created' else status, step_details=detail))
+
+    def delta(self, step, text, **fields):
+        call = dict(type='function', index=0, function=dict(arguments=text), **fields)
+        if 'id' in fields:
+            call['function']['name'] = 'lookup'
+        return dict(event='thread.run.step.delta', data=dict(id=step, delta=dict(
+            step_details=dict(type='tool_calls', tool_calls=[call]))))
+
+    def call(self, key, **extra):
+        return dict(id=key, type='function', function=dict(name='lookup', arguments='{}', **extra))
+
+    def finish(self, *calls):
+        status = 'requires_action' if calls else 'completed'
+        data = dict(id='r', thread_id='t', assistant_id='a', status=status)
+        if calls:
+            data['required_action'] = dict(type='submit_tool_outputs',
+                                           submit_tool_outputs=dict(tool_calls=list(calls)))
+        return dict(event='thread.run.'+status, data=data)
+
+    def test_interleaved_function_arguments_are_bound_by_step(self):
+        events = [self.step('x'), self.step('y'), self.delta('x', '{', id='one'),
+                  self.delta('y', '{}', id='two'), self.delta('x', '}')]
+        end = self.finish(self.call('one'), self.call('two'))
+        self.assertEqual(read_assistant_messages(events+[end]), [])
+        for invalid in (events[1:]+[end], events[:-1]+[self.delta('y', '}'), end],
+                        events+[self.finish()], events+[self.finish(self.call('two'), self.call('one'))],
+                        events+[self.delta('x', '', id='other'), end]):
+            with self.assertRaisesRegex(ValueError, 'Assistant'):
+                read_assistant_messages(invalid)
+
+    async def test_outputs_are_fixed_before_iteration_and_must_settle_exactly_once(self):
+        supplied = [dict(tool_call_id='one', output=''), dict(tool_call_id='two', output='42')]
+        first = self.step('x', 'completed', [self.call('one', output='')])
+        second = self.step('y', 'completed', [self.call('two', output='42')])
+        self.assertEqual(read_assistant_messages([second, first, self.finish()],
+                                                 tool_outputs=supplied), [])
+        for partial in ([first], [first, first, second], [first, second, self.step('z')]):
+            with self.assertRaisesRegex(ValueError, 'Assistant'):
+                read_assistant_messages([*partial, self.finish()], tool_outputs=supplied)
+        with self.assertRaisesRegex(ValueError, 'Assistant'):
+            read_assistant_messages([first, self.finish()], tool_outputs=[supplied[0]]*2)
+
+        async def altered():
+            supplied[1]['output'] = '43'
+            yield first
+            yield self.step('y', 'completed', [self.call('two', output='43')])
+            yield self.finish()
+
+        with self.assertRaisesRegex(ValueError, 'Assistant tool result'):
+            await read_assistant_messages_async(altered(), tool_outputs=supplied)
+
+
 class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
     async def test_conversation_is_pinned_before_iteration_and_retrieval(self):
         request = dict(model='org/alias', extra_body=dict(conversation=dict(id='original')))
