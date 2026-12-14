@@ -1,0 +1,180 @@
+{
+  "base_commit": "9877cbe4443c8876a8591684ba532e88b7b9b3e7",
+  "candidate_packages_verified": false,
+  "model_starts": 0,
+  "roles": {
+    "fallback": {
+      "binary": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+      "changes": {
+        "engine/clients/tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "engine/clients/tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "engine/clients/tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+        "engine/clients/tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+        "engine/clients/tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+        "engine/source/tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+        "source/tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+        "source/tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+        "source/tools/serve_recovery/cold_authority.py": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807",
+        "source/tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+        "source/tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+        "source/tools/serve_recovery/host_entry.py": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+        "source/tools/serve_recovery/outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+        "source/tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+        "source/tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+        "source/tools/serve_recovery/profile_migration.py": "d512f307e13ab7f6ba2d6cfb000352bd8a1b7a3496a2985c9b8143848139065f",
+        "source/tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2",
+        "source/tools/serve_recovery/resource_compat.py": "fcf1351a1bd098d75e5ef8e86b37b39ddf080f1c44cadd9936c806c0221852aa",
+        "source/tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+      },
+      "locations": 203,
+      "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "schemas": {
+        "docs/serve-application-v1.schema.json": {
+          "candidate": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "changed": false,
+          "registered": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd"
+        },
+        "docs/serve-completion-request-v1.schema.json": {
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false,
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f"
+        },
+        "docs/serve-completion-transport-v1.schema.json": {
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false,
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916"
+        },
+        "docs/serve-config-v1.schema.json": {
+          "candidate": "6a6a75327fb68f8762a1da4de76679fb193a7dc3dbfe7ebe89e7863b2bf48a62",
+          "changed": true,
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b"
+        },
+        "docs/serve-message-profile-v3.schema.json": {
+          "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+          "changed": true,
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e"
+        },
+        "docs/serve-openapi-bundle-v1.json": {
+          "candidate": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+          "changed": true,
+          "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903"
+        },
+        "docs/serve-preflight-v1.schema.json": {
+          "candidate": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "changed": false,
+          "registered": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55"
+        },
+        "docs/serve-reasoning-v1.schema.json": {
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false,
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4"
+        },
+        "docs/serve-stop-v1.schema.json": {
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false,
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067"
+        },
+        "docs/serve-thinking-v1.schema.json": {
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false,
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        },
+        "docs/serve-transport-v1.schema.json": {
+          "candidate": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "changed": false,
+          "registered": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0"
+        }
+      }
+    },
+    "primary": {
+      "binary": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+      "changes": {
+        "engine/clients/tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "engine/clients/tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "engine/clients/tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+        "engine/clients/tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+        "engine/clients/tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+        "engine/source/tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+        "source/tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+        "source/tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+        "source/tools/serve_recovery/cold_authority.py": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807",
+        "source/tools/serve_recovery/controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+        "source/tools/serve_recovery/device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+        "source/tools/serve_recovery/host_entry.py": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+        "source/tools/serve_recovery/outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+        "source/tools/serve_recovery/profile_controller.py": "61d28bff8a2d45103a1a998d5da0eebb98f6ead32a3e5174dd8229d9666deb41",
+        "source/tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
+        "source/tools/serve_recovery/profile_migration.py": "d512f307e13ab7f6ba2d6cfb000352bd8a1b7a3496a2985c9b8143848139065f",
+        "source/tools/serve_recovery/resource_client.py": "215208ede8450637ed09d7cff2c6a3eaafc20f40f3670789e7dec3cafd24fea2",
+        "source/tools/serve_recovery/resource_compat.py": "fcf1351a1bd098d75e5ef8e86b37b39ddf080f1c44cadd9936c806c0221852aa",
+        "source/tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+      },
+      "locations": 203,
+      "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "schemas": {
+        "docs/serve-application-v1.schema.json": {
+          "candidate": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+          "changed": false,
+          "registered": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd"
+        },
+        "docs/serve-completion-request-v1.schema.json": {
+          "candidate": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "changed": false,
+          "registered": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f"
+        },
+        "docs/serve-completion-transport-v1.schema.json": {
+          "candidate": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "changed": false,
+          "registered": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916"
+        },
+        "docs/serve-config-v1.schema.json": {
+          "candidate": "6a6a75327fb68f8762a1da4de76679fb193a7dc3dbfe7ebe89e7863b2bf48a62",
+          "changed": true,
+          "registered": "08bbf43f9e3cc07c53975447873481583eb319264df0f129968044eb76e09f1b"
+        },
+        "docs/serve-message-profile-v3.schema.json": {
+          "candidate": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+          "changed": true,
+          "registered": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e"
+        },
+        "docs/serve-openapi-bundle-v1.json": {
+          "candidate": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+          "changed": true,
+          "registered": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903"
+        },
+        "docs/serve-preflight-v1.schema.json": {
+          "candidate": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55",
+          "changed": false,
+          "registered": "35721a9efe988cb371e74b27a14ab77f1716c40d5b58ea854a6f7a596639ab55"
+        },
+        "docs/serve-reasoning-v1.schema.json": {
+          "candidate": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "changed": false,
+          "registered": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4"
+        },
+        "docs/serve-stop-v1.schema.json": {
+          "candidate": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "changed": false,
+          "registered": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067"
+        },
+        "docs/serve-thinking-v1.schema.json": {
+          "candidate": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7",
+          "changed": false,
+          "registered": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        },
+        "docs/serve-transport-v1.schema.json": {
+          "candidate": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+          "changed": false,
+          "registered": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0"
+        }
+      }
+    }
+  },
+  "source_commit": "8d0c23713f45d3d60db5fec559ca67679935cc65",
+  "unreferenced_before": [
+    "tests/fixtures/legacy_functions.json",
+    "tools/examples/js/legacy_tools.mjs",
+    "tools/examples/js/test_legacy_tools.mjs",
+    "tools/examples/test_legacy_tools.py"
+  ]
+}

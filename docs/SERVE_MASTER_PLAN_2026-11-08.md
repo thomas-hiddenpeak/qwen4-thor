@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q01、Q02、Q03 增加[从登记提交检查变化输入](evidence/serve-release-coverage-20261215/README.md)的 L1 复核。补入历史工具迁移回执，保留主备差异和六项实包待验。12 组预构建需求仍共用一次综合发行。
+
 A01、A07、A12、Q01、Q02 已完成 Responses [概率回包与游标](evidence/serve-responses-probability-reader-20261215/README.md) L1。两种读取器均能区分主动隐藏与已请求却缺失的概率，保留中断回查和续读。主备随包读取器待同一阶段发行。
 
 R08、Q01、Q02 已验证[同一租约内多控制进程的映射额度](evidence/serve-mps-shared-admission-20261215/README.md)。预留跨派生进程生效，三个超额申请均在启动前拒绝。独立预算、外部导入及驱动开销仍待覆盖。R07 继续按用户决定暂缓，保留原交接计划。

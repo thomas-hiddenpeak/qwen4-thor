@@ -1,0 +1,23 @@
+test_delta_requires_exact_ancestor_and_regular_files (tools.ci.test_release_evidence.EvidenceTests.test_delta_requires_exact_ancestor_and_regular_files) ... ok
+test_execute_permission_is_part_of_input_and_result_identity (tools.ci.test_release_evidence.EvidenceTests.test_execute_permission_is_part_of_input_and_result_identity) ... ok
+test_invalid_shared_checks_are_not_silently_skipped (tools.ci.test_release_evidence.EvidenceTests.test_invalid_shared_checks_are_not_silently_skipped) ... ok
+test_level_one_pointer_cannot_cover_a_critical_input (tools.ci.test_release_evidence.EvidenceTests.test_level_one_pointer_cannot_cover_a_critical_input) ... ok
+test_matching_reference_can_have_other_changed_dependencies (tools.ci.test_release_evidence.EvidenceTests.test_matching_reference_can_have_other_changed_dependencies) ... ok
+test_missing_inputs_revived_paths_and_replaced_results_are_reported (tools.ci.test_release_evidence.EvidenceTests.test_missing_inputs_revived_paths_and_replaced_results_are_reported) ... ok
+test_move_covers_both_names_and_requires_a_deletion_record (tools.ci.test_release_evidence.EvidenceTests.test_move_covers_both_names_and_requires_a_deletion_record) ... ok
+test_nested_duplicates_and_working_copy_are_independent (tools.ci.test_release_evidence.EvidenceTests.test_nested_duplicates_and_working_copy_are_independent) ... ok
+test_new_input_with_changed_dependency_or_replaced_result (tools.ci.test_release_evidence.EvidenceTests.test_new_input_with_changed_dependency_or_replaced_result) ... ok
+test_nonregular_inputs_and_mutable_references_are_refused (tools.ci.test_release_evidence.EvidenceTests.test_nonregular_inputs_and_mutable_references_are_refused) ... ok
+test_only_an_explicit_removal_can_reference_a_deleted_input (tools.ci.test_release_evidence.EvidenceTests.test_only_an_explicit_removal_can_reference_a_deleted_input) ... ok
+test_original_digest_mismatch_fails_even_if_current_bytes_agree (tools.ci.test_release_evidence.EvidenceTests.test_original_digest_mismatch_fails_even_if_current_bytes_agree) ... ok
+test_queue_pins_shared_checks_without_changing_the_groups (tools.ci.test_release_evidence.EvidenceTests.test_queue_pins_shared_checks_without_changing_the_groups) ... ok
+test_shallow_clone_with_matching_bytes_cannot_attribute_issuance (tools.ci.test_release_evidence.EvidenceTests.test_shallow_clone_with_matching_bytes_cannot_attribute_issuance) ... ok
+test_supplement_does_not_replace_the_original_qualification (tools.ci.test_release_evidence.EvidenceTests.test_supplement_does_not_replace_the_original_qualification) ... ok
+test_tree_delta_discovers_unrecorded_additions_and_schema_changes (tools.ci.test_release_evidence.EvidenceTests.test_tree_delta_discovers_unrecorded_additions_and_schema_changes) ... ok
+test_unsafe_path_and_unqualified_group_are_not_ignored (tools.ci.test_release_evidence.EvidenceTests.test_unsafe_path_and_unqualified_group_are_not_ignored) ... ok
+test_verifier_without_recorded_result_is_not_a_receipt (tools.ci.test_release_evidence.EvidenceTests.test_verifier_without_recorded_result_is_not_a_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.170s
+
+OK
