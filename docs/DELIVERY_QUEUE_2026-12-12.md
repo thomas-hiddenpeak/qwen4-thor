@@ -6,6 +6,31 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+截至 2026-12-15，设备保留[已登记主包和独立回退包 rev782](evidence/serve-inference-contract-release-20261214/issued.json)，服务意图为停止。已验的原生 TLS、Chat、Responses、工具回填和回退范围没有新增常规部署阻塞。主线合入不会替换已登记程序。
+
+| 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
+|---|---|---|
+| 私有供应商项目资料 | L2，核对本租户只读、拒绝、分页和记录内容。仅影响该供应商接入 | 需运营方指定地址、TLS 信任、账号凭据及稳定记录，配置后约半个工作日。[公开路径已验](evidence/serve-public-project-provider-20261213/README.md) |
+| R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[保留原交接](SERVE_COLD_START_2026-11-12.md) |
+| R08 · 整服务物理内存硬上限 | L2，需同时证明越额拒绝、健康业务连续和压力解除后恢复 | [两个控制进程的固定导入](evidence/serve-mps-shared-admission-20261215/README.md)已验。仍需可强制覆盖独立导入、服务器和驱动分配的机制。每个新候选约半天筛查，总工期待覆盖范围明确。[现有反例](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md) |
+| R09 · 实际宿主重启与服务接管 | L2，核对持久意图、启动入口和业务恢复。仅影响此接管组合 | 需部署方选定入口和重启窗口，届时按接管方式估时。[可选定时器撤下已验](evidence/serve-host-trigger-removal-20261213/README.md) |
+| 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-inference-contract-release-20261214/issued.json) |
+| 语音听感与相似度 | 人工试听保留录音，新增模型场景走 L2 | 等试听反馈。保留原识别、音色和语速限制，机器对照无法代替听感 |
+| 24 小时长稳 | 用户执行，保留第 1 小时检查点。尚未取得长稳结论 | 用户选择连续设备窗口，实跑至少 24 小时。已核对[当前入口](#当前设备的长稳入口)，实跑 0 小时 |
+
+**并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
+
+预构建客户需要新版能力时，再将[机器可读队列](serve-master-goals-v2.json)的
+`execution_queue.conditional_deployment_blockers` 中 12 组条件集中到一次 L3。
+这些条件包括客户端校验、协议兼容、设备和宿主恢复、MKV、内存保护，
+与表中的 12 个待接后端方法分别跟踪。截至 #621 已核对 69 份回执和 1,683 份证据文件，
+未发现缺失的输入关联或产物摘要漂移。新旧程序的 6 个迁移方向仍待实包核定。
+候选冻结后预留 2～4 小时，同步推进独立 L1 和 L2。[验收依赖与排期](#验收依赖与排期)
+
+### 近期已验工作与随包限制
+
+**同一租约下的 CUDA 导入**　[跨进程额度、超额拒绝、补位与回收 L2](evidence/serve-mps-shared-admission-20261215/README.md)已通过。只影响诊断工具，不要求客户更换发行包。[单笔导入隔离](evidence/serve-mps-client-lifetime-20261214/README.md)和[外部导入拒绝后的计量反例](evidence/serve-mps-import-20261214/README.md)仍保留。
+
 **工具后的最终答案**　[客户端六版 SDK 回放 L1](evidence/serve-responses-hosted-answer-20261215/README.md)通过。需要校验托管工具之后是否缺少结构化正文的客户可使用源码读取器，主备随包版本共用已有客户端发行组。
 
 **对象写入**　[回执预留、落盘后取消和原样重试 L2](evidence/serve-object-write-budget-20261215/README.md)通过。低余量时大事务可在提交前拒绝。需要预构建版本时与读侧保护合并到一次 L3。
@@ -105,16 +130,6 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
 
 原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。普通受控内网部署可用。Qwen4-35B-A3B 适配按用户决定暂缓。
-
-| 尚需推进 | 验收级别 | 真实依赖与预计时间 |
-|---|---|---|
-| 私有供应商项目资料 | L2，验证本租户读取、拒绝、分页、业务内容 | 等运营方提供域名、CA、租户凭据和可核验记录，配置后约半个工作日 |
-| R07 · NVML 不可用时冷启动 | L2，验证不可用冷启动、设备故障保护与实际业务 | 需要维护窗口及独立 GPU 占用证据，窗口开放后首例约半天 |
-| R09 · 实际宿主重启与服务接管 | L2，验证宿主启动入口、持久意图和业务恢复；可选定时器撤下已通过 | 需要部署方选定启动入口和重启窗口，届时按接管方式估时。[已验定时器与服务连续性](evidence/serve-host-trigger-removal-20261213/README.md) |
-| R08 跨进程整服务物理内存硬上限 | L2，分配拒绝与健康域外业务要同时可观测 | [外部 CUDA 导入拒绝后仍有计量增长](evidence/serve-mps-import-20261214/README.md)。[单笔导入进程隔离与模型连续性](evidence/serve-mps-client-lifetime-20261214/README.md)通过。仍需约束主机、设备及服务端总量并验证并发压力下的行为。取得候选后约半个工作日筛查一项，整体时间取决于覆盖范围 |
-| 12 个媒体生成／来源方法及其下游 | L2，每个真实后端单独验证结果、SDK 及需要的恢复 | 后端、模型或账号到位后按组估时；保留现有失败、声明差异和依赖组合 |
-| 语音听感与额外场景 | 人工试听，新增模型场景按 L2 | 已留录音，等待试听；模型声音和语速差异分别保留 |
-| 24 小时长稳 | 用户运行已核验入口，保留第 1 小时检查点 | 用户选择连续设备窗口，实跑至少 24 小时，交接时 0 小时 |
 
 ### 验收依赖与排期
 
@@ -329,7 +344,7 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-rev782 的计划和操作脚本已用登记主包只读检查，长稳尚未实跑。运行窗口由用户安排。操作脚本会再次检查可用空间。登记后预检剩余 13.04 GiB，长稳入口要求 12 GiB。此前无损归档净释放 1.52 GiB。 [预检](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json) · [恢复位置](evidence/serve-inference-contract-release-20261214/registration/storage-headroom.json)
+2026-12-15 05:21 再次只读核对 rev782 的计划、操作脚本与登记主包，来源匹配、模型操作 0 次，长稳尚未实跑。运行窗口由用户安排。操作脚本会再次检查可用空间。登记后预检剩余 13.04 GiB，长稳入口要求 12 GiB。此前无损归档净释放 1.52 GiB。 [预检](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json) · [恢复位置](evidence/serve-inference-contract-release-20261214/registration/storage-headroom.json)
 
 运行前可在 Thor 执行只读检查。
 
