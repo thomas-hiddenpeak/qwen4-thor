@@ -170,7 +170,10 @@ void ChatServer::HandleConfig(int fd) {
       std::to_string(jobs.queued) + R"(,"running":)" +
       std::to_string(jobs.running) + R"(,"uncertain":)" +
       std::to_string(jobs.uncertain) + R"(,"input_bytes":)" +
-      std::to_string(jobs.input_bytes) + R"(,"rate_waiting":)" +
+      std::to_string(jobs.input_bytes) + R"(,"input_reserved_bytes":)" +
+      std::to_string(jobs.input_reserved_bytes) +
+      R"(,"input_memory_rejections":)" +
+      std::to_string(jobs.input_memory_rejections) + R"(,"rate_waiting":)" +
       std::to_string(jobs.rate_waiting) + R"(,"rate_deferrals":)" +
       std::to_string(jobs.rate_deferrals) + R"(,"recovery_configured":)" +
       (jobs.recovery_configured ? "true" : "false") +

@@ -1,15 +1,16 @@
-// Native owned jobs, with bounded workers and serialized input/plan payloads.
-// This byte budget is not a measurement of allocator overhead or total DRAM;
-// normal runtime memory admission remains required before model execution.
+// Native owned jobs. The queue bounds serialized input and plan bytes. Serve
+// also reserves retained input storage against its shared memory budget.
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string_view>
 
-#include "q4t/server/client_policy.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/batch_budget.h"
+#include "q4t/server/client_policy.h"
 #include "q4t/server/request_limits.h"
 #include "q4t/server/responses_execution.h"
 
@@ -21,6 +22,7 @@ struct ResponsesJobsOptions {
   size_t max_client_jobs = 8;
   size_t max_input_bytes = kBackgroundInputBytes;
   std::chrono::milliseconds timeout{600000};
+  std::shared_ptr<OptionalMemoryBudget> input_memory = {};
 };
 
 struct ResponsesJobsHealth {
@@ -29,6 +31,8 @@ struct ResponsesJobsHealth {
   size_t running = 0;
   size_t uncertain = 0;
   size_t input_bytes = 0;
+  size_t input_reserved_bytes = 0;
+  uint64_t input_memory_rejections = 0;
   bool stopping = false;
   bool failed = false;
   bool recovery_configured = false;
@@ -50,6 +54,13 @@ struct ResponsesJobsHealth {
 class ResponsesJobs : public IResponsesCleanup {
  public:
   struct Job {
+   private:
+    friend class ResponsesJobs;
+    // Destroy the execution and its input trees before returning the credit.
+    std::optional<OptionalMemoryLease> memory;
+    size_t reserved = 0;
+
+   public:
     std::unique_ptr<ResponsesExecution> run;
     ClientIdentity client;
     std::optional<ClientLease> permit{std::in_place};
@@ -59,7 +70,6 @@ class ResponsesJobs : public IResponsesCleanup {
     ClientIdentity planned_client;
 
    private:
-    friend class ResponsesJobs;
     enum class Stage { kPreparing, kQueued, kRunning, kClosing, kUncertain };
     Stage stage = Stage::kPreparing;
     size_t bytes = 0;

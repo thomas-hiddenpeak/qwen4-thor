@@ -1,0 +1,1 @@
+{"model": "qwen3.8-flash-next", "background": true, "store": true, "input": "What is 17 + 25? Reply with just the number.", "temperature": 0, "reasoning": {"effort": "none"}, "max_output_tokens": 64}

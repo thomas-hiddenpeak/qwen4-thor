@@ -1,0 +1,10 @@
+R08 A07 A08 Q01 Q02. Background Responses with an actual queue owner.
+Keep the queue's existing serialized byte semantics and 429 limit. Refuse
+shared capacity before publication or client transfer. Count JSON allocation
+and serialized sizes without unbounded temporary output strings. Preserve
+recovery ownership, deadline, tenant, rollback and failed receipts. No model
+restart on transient pressure. L2 one isolated native GPU start under one
+strict NVML lease with native TLS, two tenants, at most 3 generations in
+420 seconds. Reject a background submission with no durable state, keep
+ordinary Chat available, restore, execute and retrieve the original request
+and verify cleanup. Do not touch the installed service or R07.

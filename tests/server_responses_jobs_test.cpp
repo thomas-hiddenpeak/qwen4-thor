@@ -2944,6 +2944,176 @@ Q4T_TEST(responses_jobs_count_client_and_input_limits_are_real_admission) {
   return true;
 }
 
+Q4T_TEST(responses_jobs_retained_json_counts_escapes_and_spare_capacity) {
+  std::string special = "中文\"\\/";
+  for (char c = 0; c < 32; ++c) special.push_back(c);
+  auto value = Parse(R"({"list":[null,false,true,{},[],1.250e+07,-1.25]})");
+  Set(&value, special, object_detail::String(special));
+  auto& list = Field(&value, "list")->array;
+  list.back().str.clear();  // Generated number without a source spelling.
+  const auto before = responses_detail::MeasureInputJson(value);
+  Q4T_CHECK(before.encoded == OutputJson(value).size());
+  list.reserve(4096);
+  value.object.back().first.reserve(2048);
+  value.object.back().second.str.reserve(8192);
+  const auto spare = responses_detail::MeasureInputJson(value);
+  Q4T_CHECK(spare.encoded == before.encoded &&
+            spare.capacity >= before.capacity + 4000 * sizeof(Json) + 10000);
+  list.resize(4096, Parse("0"));
+  const auto full = responses_detail::MeasureInputJson(value);
+  Q4T_CHECK(full.encoded == OutputJson(value).size() &&
+            full.capacity >= 4096 * sizeof(Json));
+  return true;
+}
+
+std::atomic<uint64_t> background_room;
+bool HasJobMemory(uint64_t need) {
+  return need <= OptionalMemoryBudget::kMargin + background_room.load();
+}
+
+Q4T_TEST(responses_jobs_shared_budget_rejects_then_releases_both_owners) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  options.max_jobs = 2;
+  options.max_client_jobs = 1;
+  background_room = 8ULL << 20;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  std::atomic<int> calls{0};
+  ResponsesJobs jobs(objects, options, [&](auto& job) {
+    ++calls;
+    while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+  });
+  const auto first = f.Submit(jobs, objects);
+  Q4T_CHECK(Ok(first) && Wait([&] { return calls == 1; }));
+  const auto held = budget->Used();
+  Q4T_CHECK(held == jobs.Health().input_reserved_bytes &&
+            held > jobs.Health().input_bytes);
+  background_room = held;
+  const auto denied = f.Submit(jobs, objects, "beta");
+  Q4T_CHECK(denied.http_status == 503 &&
+            denied.code == "background_input_memory_exhausted" &&
+            jobs.Health().owned == 1 && budget->Used() == held &&
+            f.clients.Usage(1).data_active == 0);
+  background_room = 8ULL << 20;
+  const auto next = f.Submit(jobs, objects, "beta");
+  Q4T_CHECK(Ok(next) && jobs.Health().queued == 1 && budget->Used() > held &&
+            jobs.Health().input_reserved_bytes == budget->Used());
+  background_room = 0;
+  Q4T_CHECK(f.Submit(jobs, objects, "gamma").http_status == 429 &&
+            jobs.Health().input_memory_rejections == 1);
+  Q4T_CHECK(Ok(jobs.Cancel(next.value.GetString("id"), Access("beta"))));
+  Q4T_CHECK(Wait([&] { return budget->Used() == held; }) &&
+            f.clients.Usage(1).data_active == 0 && calls == 1);
+  Q4T_CHECK(Ok(jobs.Cancel(first.value.GetString("id"), Access())));
+  Q4T_CHECK(Wait([&] { return !jobs.Health().owned && !budget->Used(); }) &&
+            !jobs.Health().input_reserved_bytes &&
+            !f.clients.Usage(0).data_active);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_failed_transfer_rolls_back_shared_reservation) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  background_room = 8ULL << 20;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  ResponsesJobs jobs(objects, options, Complete);
+  auto run = std::make_unique<ResponsesExecution>(objects);
+  Q4T_CHECK(Ok(run->Prepare(Parse(R"({"input":"q","background":true})"),
+                            Config(), Access(), std::time(nullptr), true)));
+  bool held = false;
+  const auto result =
+      jobs.Submit(std::move(run), f.Identity(), [&](ClientLease&) {
+        held = budget->Used() > 0;
+        return false;
+      });
+  Q4T_CHECK(held && result.code == "background_admission_lost" &&
+            !jobs.Health().owned && !budget->Used());
+  return true;
+}
+
+Q4T_TEST(responses_recovery_shared_pressure_preserves_record_and_deadline) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto id = Interrupted(objects);
+  const auto original = Raw(objects, id);
+  Q4T_CHECK(Ok(original));
+  const auto deadline = original.value.Find("data")
+                            ->Find("continuation")
+                            ->GetInt("execution_deadline_at");
+  ResponsesJobsOptions options;
+  background_room = 0;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  std::atomic<int> calls{0};
+  std::atomic<bool> restored{false};
+  ResponsesJobs jobs(objects, options, [&](auto& job) {
+    ++calls;
+    restored = job.run->Id() == id && budget->Used() > 0 &&
+               job.run->ExecutionDeadlineAt() == deadline;
+    Complete(job);
+  });
+  jobs.StartRecovery(f.clients, Config());
+  Q4T_CHECK(Wait([&] {
+    const auto health = jobs.Health();
+    return health.recovery_scanned && health.recovery_pending == 1 &&
+           health.input_memory_rejections > 0;
+  }));
+  const auto still = Raw(objects, id);
+  Q4T_CHECK(Ok(still) && calls == 0 && !budget->Used() &&
+            still.value.GetInt("revision") ==
+                original.value.GetInt("revision") &&
+            OutputJson(*still.value.Find("data")) ==
+                OutputJson(*original.value.Find("data")));
+  background_room = 8ULL << 20;
+  Q4T_CHECK(Wait([&] {
+    const auto health = jobs.Health();
+    return health.recovered == 1 && !health.owned && !health.recovery_pending &&
+           !budget->Used();
+  }));
+  const auto done = ResponsesState(objects).Retrieve(id, Access());
+  Q4T_CHECK(calls == 1 && restored && Ok(done) &&
+            done.value.GetString("status") == "completed" &&
+            !f.clients.Usage(0).data_active);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_recheck_queue_after_shared_memory_observation) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  options.max_jobs = 1;
+  options.max_client_jobs = 1;
+  static std::atomic<bool> observing, resume;
+  observing = false;
+  resume = false;
+  auto budget = std::make_shared<OptionalMemoryBudget>(+[](uint64_t) {
+    if (!observing.exchange(true)) return Wait([] { return resume.load(); });
+    return true;
+  });
+  options.input_memory = budget;
+  ResponsesJobs jobs(objects, options, [](auto& job) {
+    while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+  });
+  ObjectReply delayed;
+  std::jthread first([&] { delayed = f.Submit(jobs, objects); });
+  Q4T_CHECK(Wait([] { return observing.load(); }));
+  const auto winner = f.Submit(jobs, objects, "beta");
+  resume = true;
+  first.join();
+  Q4T_CHECK(Ok(winner) && delayed.http_status == 429 &&
+            delayed.code == "background_capacity_exhausted" &&
+            !jobs.Health().input_memory_rejections &&
+            jobs.Health().owned == 1 && !f.clients.Usage(0).data_active &&
+            jobs.Health().input_reserved_bytes == budget->Used());
+  Q4T_CHECK(Ok(jobs.Cancel(winner.value.GetString("id"), Access("beta"))));
+  Q4T_CHECK(Wait([&] { return !budget->Used(); }));
+  return true;
+}
+
 Q4T_TEST(responses_jobs_large_retained_input_has_exact_admission_and_release) {
   Fixture f;
   f.options.max_client_bytes = 256ULL << 20;

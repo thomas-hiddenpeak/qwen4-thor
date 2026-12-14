@@ -70,6 +70,7 @@ struct ResponsesJobs::State {
   std::atomic<size_t> recovery_pending{0};
   size_t last_client = kMaxClients;
   size_t bytes = 0;
+  uint64_t input_memory_rejections = 0;
   std::atomic<bool> stopping{false};
   std::atomic<bool> failed{false};
   std::vector<Foreground> foreground;
@@ -313,7 +314,7 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
     return Error(500, "background_rate_invalid",
                  "Background rate ownership is invalid");
   auto job = std::make_shared<Job>();
-  job->bytes = run->RetainedInputBytes();
+  job->bytes = run->RetainedInputBytes(&job->reserved);
   auto duration = state_->options.timeout;
   if (!restored && run->RateDomain() == ClientRateDomain::kBatch) {
     // A detached Batch background job retains the original row/24h bound.
@@ -341,10 +342,7 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
   job->run = std::move(run);
   job->run->BindBackgroundControl(job->control);
   const auto key = Key(scope, job->run->Id());
-  ObjectReply accepted;
-  accepted.value = job->run->Output().Snapshot();
-  {
-    const std::lock_guard lock(state_->mutex);
+  const auto check_locked = [&]() -> ObjectReply {
     if (state_->stopping || state_->failed)
       return Error(503, "background_unavailable",
                    "Background executor is stopping");
@@ -360,6 +358,28 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
         state_->bytes > state_->options.max_input_bytes - job->bytes)
       return Error(429, "background_capacity_exhausted",
                    "Background queue is full");
+    return {};
+  };
+  if (const auto& budget = state_->options.input_memory) {
+    // Preserve queue errors and never hold the queue mutex over /proc I/O.
+    {
+      const std::lock_guard lock(state_->mutex);
+      if (auto reply = check_locked(); !reply.ok()) return reply;
+    }
+    if (!job->memory.emplace(budget).Acquire(job->reserved)) {
+      const std::lock_guard lock(state_->mutex);
+      if (auto reply = check_locked(); !reply.ok()) return reply;
+      ++state_->input_memory_rejections;
+      return Error(503, "background_input_memory_exhausted",
+                   "Insufficient memory for background input");
+    }
+  }
+  ObjectReply accepted;
+  accepted.value = job->run->Output().Snapshot();
+  {
+    const std::lock_guard lock(state_->mutex);
+    // Another submitter may have filled the queue during observation.
+    if (auto reply = check_locked(); !reply.ok()) return reply;
     state_->jobs.emplace(key, job);
     state_->bytes += job->bytes;
   }
@@ -1003,6 +1023,7 @@ ResponsesJobsHealth ResponsesJobs::Health() const {
   ResponsesJobsHealth health;
   health.owned = state_->jobs.size();
   health.input_bytes = state_->bytes;
+  health.input_memory_rejections = state_->input_memory_rejections;
   health.stopping = state_->stopping;
   health.failed = state_->failed;
   health.recovery_configured = state_->recovery_configured;
@@ -1022,6 +1043,7 @@ ResponsesJobsHealth ResponsesJobs::Health() const {
     health.foreground_pending += !item.active;
   }
   for (const auto& [_, job] : state_->jobs) {
+    if (job->memory) health.input_reserved_bytes += job->reserved;
     health.rate_waiting += job->rate_waiting;
     health.queued += job->stage == Job::Stage::kQueued;
     health.running += job->stage == Job::Stage::kRunning;

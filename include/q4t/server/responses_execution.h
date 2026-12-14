@@ -25,6 +25,16 @@
 #include "q4t/server/vector_search_execution.h"
 
 namespace q4t::server {
+namespace responses_detail {
+// Mirror OutputJson without constructing a second copy of a large input.
+// Capacity includes spare vector slots and string storage.
+struct InputJsonSize {
+  size_t encoded;
+  size_t capacity;
+};
+InputJsonSize MeasureInputJson(const io::Json& value);
+}  // namespace responses_detail
+
 struct ConversationCompaction;
 namespace chatkit_detail {
 struct RetryHistory;
@@ -297,7 +307,9 @@ class ResponsesExecution {
   int64_t* Sequence() { return output_.Sequence(); }
   const std::string& Id() const { return plan_.id; }
   const std::string& Scope() const { return plan_.scope; }
-  size_t RetainedInputBytes() const;
+  // The optional reservation covers retained JSON storage as well as the
+  // existing serialized queue charge. Both describe the handoff snapshot.
+  size_t RetainedInputBytes(size_t* reservation = nullptr) const;
   bool Begun() const { return begun_; }
   bool Prepared() const { return prepared_; }
   bool Finished() const { return plan_.finished; }

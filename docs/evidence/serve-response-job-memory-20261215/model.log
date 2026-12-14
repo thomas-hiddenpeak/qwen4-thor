@@ -1,0 +1,71 @@
+[q4t][startup-memory] {"checkpoint":"before_metadata","admission":{"state":"admitted","estimate_bytes":null,"headroom_bytes":2147483648,"required_bytes":2147483648,"observed_total_bytes":131920637952,"observed_available_bytes":123994918912}}
+[q4t][capabilities] requested=experimental mtp=1 media=1 max_seq=1
+[prefix-cache] enabled=1 entries=8 disk_bytes=8589934592 ram_budget=33554432 staging_bytes=8388608 ttl_seconds=1800
+[q4t][startup] tokenizer 314 ms
+[q4t][auxiliary-budget] resident=15774408452 pending_host=4520864448 sequence=4545998292 weight_io=verified_direct execution=serialized_shared_slot residency=input_or_tts
+[q4t][budget] mem_total=131.92 GB fraction=0.90 budget=118.73 GB
+[q4t][budget]   allocation estimate only; excludes file cache, driver overlap and other processes; not a physical RAM limit
+[q4t][budget]   requested max_len=8192 max_seq=1 max_prefill=2048 feasible=1 reason=estimate_fits
+[q4t][budget]   weights=84.00 GB  fixed=113.70 GB (estimated allocations+margin)
+[q4t][budget]   main_workspace=687669248 mtp_workspace=926107648 forward_buffers=104898564 ple_working=76571648 mtp=1
+[q4t][budget]   auxiliary_sequence=4545998292
+[q4t][budget]   per_request=4.55 GB (peak admitted primary/auxiliary allocations)  state_pool=0.39 GB
+[q4t][budget]   => max_len=8192 max_seq=1
+[q4t][budget]   MTP allocation scope: text pooled sequences, k in [1,16]; allocation estimate, not a physical RAM guarantee
+[q4t][budget]   mtp_weights=5214301696 mtp_buffers=522240 mtp_scratch=6476920 mtp_checkpoints=346927104 mtp_forward_temp=4206736
+[q4t][budget]   loading_host_peak=3355443200 startup_envelope=117444969944 runtime_peak=118635525036 estimated_total=118635525036
+[q4t][startup] budget 483 ms
+[q4t][capacity] requested_max_len=8192 requested_max_seq=1 requested_max_prefill=2048 effective_max_len=8192 effective_max_seq=1 effective_max_prefill=2048 budget_enabled=1 budget_feasible=true
+[q4t][admission] inflight=8 queued=3 policy=client_round_robin_best_fit
+[q4t][startup-memory] {"checkpoint":"before_allocations","admission":{"state":"admitted","estimate_bytes":118635525036,"headroom_bytes":2147483648,"required_bytes":120783008684,"observed_total_bytes":131920637952,"observed_available_bytes":123590488064}}
+[q4t][cuda-quota] {"event":"configured","enabled":true,"limit_bytes":118728574156,"charged_bytes":0,"live_bytes":0,"pending_bytes":0,"unknown_bytes":0,"peak_bytes":0,"entries":0,"poisoned":false,"byte_rejections":0,"entry_rejections":0,"stream_rejections":0,"contract_failures":0,"backend_failures":0,"scope":"process_requested_cuda_bytes","physical_ram_limit":false}
+[q4t][startup-plan] mode=auto active=0 reason=startup plan: media and router capture unsupported
+[q4t][startup] model_load 26420 ms
+[q4t] generation stop token ids: 248046 248044
+[q4t] MTP loaded (k=3 max_seq=1)
+[q4t][startup] mtp_load 3922 ms
+[q4t] vision tower loaded (27 blocks)
+[q4t][startup] vision_load 1167 ms
+[q4t][capabilities] effective mtp=1 media_allowed=1 vision_loaded=1 max_seq=1
+[q4t] continuous-batching scheduler started (max_seq=1)
+[q4t][startup-memory] {"checkpoint":"before_ready","admission":{"state":"admitted","estimate_bytes":null,"headroom_bytes":2147483648,"required_bytes":2147483648,"observed_total_bytes":131920637952,"observed_available_bytes":32739303424}}
+[q4t][startup] startup_total 32310 ms
+[q4t] serving on port 48967 (host 127.0.0.1, model qwen3.8-flash-next)
+[q4t] operations on port 47933 (host 127.0.0.1)
+[q4t][http] trace_id=req-5b569d1b6b532c4032cd5d4402a12281 status=503 error=background_input_memory_exhausted
+[q4t][request] instance=0 id=unregistered event=begin stage=validation seq=-1 elapsed_ms=0.000 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=registered stage=validation seq=-1 elapsed_ms=0.094 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][http] trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4 completion_id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=encode seq=-1 elapsed_ms=0.130 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[sampling] request=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=slot_admission seq=-1 elapsed_ms=0.590 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=admitted stage=slot_admission seq=0 elapsed_ms=0.609 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=encode seq=0 elapsed_ms=0.612 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=prefill seq=0 elapsed_ms=0.956 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=decode seq=0 elapsed_ms=405.603 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t] MoE device decode grouped NVFP4 enabled: groups=40 N=1280 K=2560 mode=expert-grouped cuBLASLt=130501
+[q4t] MoE device decode grouped NVFP4 enabled: groups=40 N=2560 K=640 mode=expert-grouped cuBLASLt=130501
+[mtp-accept] request=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e draft_counts=0,1,0,0
+[q4t][mem] phase=request_end id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e dev_used_gb=112.337 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=19583877120 cuda_total_bytes=131920637952 rss_mb=892.5 mem_free_gb=18.551 mem_avail_gb=34.742 cached_gb=11.999
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=stage stage=response seq=0 elapsed_ms=559.052 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4
+[q4t][request] instance=0 id=chatcmpl-auto-dae1253ff1c607100d7d07f2f0e09d8e event=end stage=response seq=0 released=1 outcome=success reason=completed elapsed_ms=559.214 slot_wait_ms=0.014 model_lock_ms=0.001 tokenizer_lock_ms=0.003 scheduler_completion_ms=100.598 stream_write_ms=0.000 input_wait_ms=0.000 scheduler_waits=1 trace_id=req-3eb35ea5ae0fff61f1a95819679ad7d4 safety_identifier_sha256=-
+[q4t][request] instance=1 id=unregistered event=begin stage=validation seq=-1 elapsed_ms=0.000 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=registered stage=validation seq=-1 elapsed_ms=0.062 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][http] trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d completion_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=encode seq=-1 elapsed_ms=0.092 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[sampling] request=resp_e970eaf1fecb5913f1d7fc0a72bfea9d choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=slot_admission seq=-1 elapsed_ms=0.431 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=admitted stage=slot_admission seq=0 elapsed_ms=0.444 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=encode seq=0 elapsed_ms=0.448 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=prefill seq=0 elapsed_ms=0.535 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][http] trace_id=req-dd00c9397f7398d8ef29079e824a3df8 status=404 error=object_not_found
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=decode seq=0 elapsed_ms=246.539 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[mtp-accept] request=resp_e970eaf1fecb5913f1d7fc0a72bfea9d draft_counts=0,1,0,0
+[q4t][mem] phase=request_end id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d dev_used_gb=112.320 dev_total_gb=131.921 cuda_memory_scope=device cuda_free_bytes=19600719872 cuda_total_bytes=131920637952 rss_mb=893.3 mem_free_gb=18.570 mem_avail_gb=34.739 cached_gb=11.985
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=response seq=0 elapsed_ms=366.468 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=stage stage=storage seq=0 elapsed_ms=366.536 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d
+[q4t][request] instance=1 id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d event=end stage=storage seq=0 released=1 outcome=success reason=completed elapsed_ms=371.797 slot_wait_ms=0.009 model_lock_ms=0.001 tokenizer_lock_ms=0.002 scheduler_completion_ms=83.697 stream_write_ms=0.000 input_wait_ms=0.000 scheduler_waits=1 trace_id=resp_e970eaf1fecb5913f1d7fc0a72bfea9d safety_identifier_sha256=-
+[q4t] shutting down: draining in-flight requests...
+[mtp-batches] rows=1 suffix=0 steps=2
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t][cuda-quota] {"event":"server_destroyed","enabled":true,"limit_bytes":118728574156,"charged_bytes":101703936,"live_bytes":101703936,"pending_bytes":0,"unknown_bytes":0,"peak_bytes":86612308096,"entries":6,"poisoned":false,"byte_rejections":0,"entry_rejections":0,"stream_rejections":0,"contract_failures":0,"backend_failures":0,"scope":"process_requested_cuda_bytes","physical_ram_limit":false}
