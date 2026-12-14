@@ -28,7 +28,7 @@ def checked(path, digest):
     return path
 
 
-def task_bindings(packages):
+def task_bindings(packages, *, source_maps=None):
     """Read each primary model and protocol from the pinned engine, not a role label."""
     from tools.project_tasks import protocol
 
@@ -60,16 +60,23 @@ def task_bindings(packages):
                 not (chat['protocol_source_sha256'] == chat['protocol_sha256'] == row['protocol'] == code)):
             raise ValueError('Inconsistent task protocol identity')
         result[role] = dict(model=chat['model'], template_sha256=template, protocol_sha256=code)
+        if source_maps is not None:
+            shell = core.get('hosted_shell') or {}
+            if shell.get('engine_sha256') != row['binary']:
+                raise ValueError('Missing engine-bound protocol source manifest')
+            inputs = package.read(member('engine/hosted-shell/engine-sources.json',
+                                         shell['source_manifest_sha256']))
+            if protocol_hash(inputs) != code:
+                raise ValueError('Packaged source manifest differs from protocol')
+            source_maps[role] = inputs
     if packages['primary']['manifest_sha256'] == packages['fallback']['manifest_sha256']:
         raise ValueError('Expected two independent package manifests')
     return result
 
 
-def task_transitions(previous, candidate):
-    """Report only protocol grants. A live ledger still needs its own reviewed plan."""
+def transition_report(bindings, manifests):
     from tools.project_tasks import protocol, store
 
-    bindings = {'previous': task_bindings(previous), 'candidate': task_bindings(candidate)}
     registry = store.ROOT / protocol.REGISTRY
     digest = package.sha(registry)
     rows = []
@@ -99,15 +106,64 @@ def task_transitions(previous, candidate):
                     row.update(status='reviewed', release=grant['release'],
                                evidence=grant['evidence'], archive_sha256=grant['archive_sha256'])
     checked(registry, digest)
-    manifests = {label: {role: item['manifest_sha256'] for role, item in pair.items()}
-                 for label, pair in (('previous', previous), ('candidate', candidate))}
     return dict(contract=protocol.CONTRACT, registry_sha256=digest, manifests=manifests,
                 bindings=bindings, transitions=rows,
                 needs_review=sum(row['status'] == 'needs_review' for row in rows))
 
 
+def package_pins(packages):
+    return {role: row['manifest_sha256'] for role, row in packages.items()}
+
+
+def task_transitions(previous, candidate, *, preview=None):
+    """Recheck both physical pairs and the current registry, even with a preview."""
+    bindings = {'previous': task_bindings(previous), 'candidate': task_bindings(candidate)}
+    manifests = {'previous': package_pins(previous), 'candidate': package_pins(candidate)}
+    if preview is not None:
+        if (preview.get('format') != 'q4t-task-transition-preview-v1' or
+                preview.get('candidate_packages_verified') is not False or
+                preview.get('manifests') != {'previous': manifests['previous']} or
+                preview.get('bindings') != bindings):
+            raise ValueError('Sealed task identities differ from preview')
+    return transition_report(bindings, manifests)
+
+
+def preview_task_transitions(previous, source_root, manifest, *,
+                             fallback_root=None, fallback_manifest=None):
+    """Prepare same-model task checks from either one or two CMake manifests."""
+    if (fallback_root is None) != (fallback_manifest is None):
+        raise ValueError('Supply both fallback source root and manifest')
+    originals = {} if fallback_manifest is None else None
+    before = task_bindings(previous, source_maps=originals)
+    current = package.read(manifest)
+    primary_id = protocol_hash(current, source_root)
+    if originals is None:
+        fallback = package.read(fallback_manifest)
+        fallback_id = protocol_hash(fallback, fallback_root)
+        scope = dict(mode='independent', fallback_source_count=len(fallback))
+    else:
+        primary, fallback = originals['primary'], originals['fallback']
+        if primary.keys() != fallback.keys() or current.keys() != primary.keys():
+            raise ValueError('Changed source membership needs independent role manifests')
+        separate = {path: pin for path, pin in fallback.items() if primary[path] != pin}
+        changes = {path: pin for path, pin in current.items() if primary[path] != pin}
+        if separate.keys() & changes.keys():
+            raise ValueError('Changed role-specific source needs an independent fallback manifest')
+        fallback_id = protocol_hash(current | separate)
+        scope = dict(mode='incremental', changes=changes, retained_fallback_inputs=separate)
+    after = {'primary': dict(before['primary'], protocol_sha256=primary_id),
+             'fallback': dict(before['fallback'], protocol_sha256=fallback_id)}
+    report = transition_report({'previous': before, 'candidate': after},
+                               {'previous': package_pins(previous)})
+    return dict(report, format='q4t-task-transition-preview-v1', candidate_packages_verified=False,
+                source_count=len(current), **scope)
+
+
 def protocol_identity(root, manifest):
-    inputs = package.read(manifest)
+    return protocol_hash(package.read(manifest), root)
+
+
+def protocol_hash(inputs, root=None):
     if not isinstance(inputs, dict) or not inputs:
         raise ValueError('Expected the CMake protocol source manifest')
     result = hashlib.sha256()
@@ -117,7 +173,8 @@ def protocol_identity(root, manifest):
                 path.as_posix() != name or '\n' in name or ':' in name or
                 not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
             raise ValueError(f'Invalid protocol input: {name}')
-        checked(root / name, digest)
+        if root is not None:
+            checked(root / name, digest)
         result.update(f'{name}:{digest}\n'.encode())
     return result.hexdigest()
 
@@ -328,6 +385,16 @@ def main():
     tasks = commands.add_parser('task-transitions', help='Report same-model project task protocol coverage')
     tasks.add_argument('--previous', required=True, type=Path, help='Previous registration/packages.json')
     tasks.add_argument('--candidate', required=True, type=Path, help='Candidate registration/packages.json')
+    tasks.add_argument('--preview', type=Path, help='Check sealed identities against a reviewed preview')
+    tasks.add_argument('--preview-sha256', help='Reviewed SHA-256 of --preview')
+    preview = commands.add_parser('preview-task-transitions',
+                                  help='Plan incremental task checks without candidate packages')
+    preview.add_argument('--previous', required=True, type=Path)
+    preview.add_argument('--source-root', required=True, type=Path)
+    preview.add_argument('--sources', required=True, type=Path,
+                         help='CMake-generated primary q4t/server/chat_protocol_sources.json')
+    preview.add_argument('--fallback-root', type=Path, help='Independent candidate fallback source tree')
+    preview.add_argument('--fallback-sources', type=Path, help='Fallback CMake source manifest')
     planned = commands.add_parser('plan-distribution', help='Freeze an incremental two-package distribution')
     planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
     planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
@@ -347,7 +414,16 @@ def main():
         argv = ['compare', *argv]
     args = parser.parse_args(argv)
     if args.command == 'task-transitions':
-        result = task_transitions(package.read(args.previous), package.read(args.candidate))
+        if (args.preview is None) != (args.preview_sha256 is None):
+            tasks.error('--preview and --preview-sha256 must be supplied together')
+        plan = package.read(checked(args.preview, args.preview_sha256)) if args.preview else None
+        result = task_transitions(package.read(args.previous), package.read(args.candidate), preview=plan)
+        if plan is not None:
+            result['preview_sha256'] = args.preview_sha256
+    elif args.command == 'preview-task-transitions':
+        result = preview_task_transitions(package.read(args.previous), args.source_root, args.sources,
+                                          fallback_root=args.fallback_root,
+                                          fallback_manifest=args.fallback_sources)
     elif args.command == 'plan-distribution':
         result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit)
     elif args.command == 'verify-seal':

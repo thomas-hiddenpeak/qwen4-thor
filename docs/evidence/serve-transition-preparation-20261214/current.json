@@ -1,0 +1,106 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "041aca2d9c7d2b5af3b7ba044c93822fb355e792c208652846eaaa6ebe50764d",
+  "manifests": {
+    "previous": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "8c17e1e5caec8cdd14f39f38d3e85fc0737606ead6bcf9388e88421409629275"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "9a2399599a1a6f3122dd2a03d5e87708f7a0ddba00dd47e6b9ff4facbeeadf8a"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    }
+  ],
+  "needs_review": 6,
+  "format": "q4t-task-transition-preview-v1",
+  "candidate_packages_verified": false,
+  "source_count": 1152,
+  "mode": "incremental",
+  "changes": {
+    "include/q4t/server/chat_server.h": "07be2654890ac8e398a5a13c18c3b9d42ccc71b5991295f6fe0296cc68844de1",
+    "include/q4t/server/http_request.h": "82217fa5aacecee74a118c4784c19b958817728f39a71ad6cbc5a0791a62a77a",
+    "include/q4t/server/reasoning_options.h": "075826f6a141aeb78a3f4282cf5425ddd7c07bf76a5779e1d5bcbc099cd64bb3",
+    "src/server/chat_capabilities.cpp": "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee",
+    "src/server/chat_live.cpp": "b10d710cc00b07e7f9f19e67b1f254338e590b051b14584b0ef77c6a4cc1cc75",
+    "src/server/chat_live_media.cpp": "6156453902e3d9a46491f1b5cdc42a5c9bd2437027f15c84fe22b4e80a5cdbf6",
+    "src/server/chat_realtime.cpp": "ad52ec8b00fe610a4c3ed9451385221471a0ab5377dbc3f888f7300464d51c46",
+    "src/server/chat_realtime_conversation.cpp": "c254f383c188c7a2049c6c2f0b43a24db56d4c0dc232dc1707759dd0c3d72d39",
+    "src/server/chat_realtime_translation.cpp": "c102424195a2073fba7a02f8e78edc085ec7da77362af57bdc51ffb0f0006878",
+    "src/server/eval_runs.h": "3339be977fba054aa6289bb02db939e9f81cdcad1a6771e858caccb55756af24",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "938e822ee11416337770400638a3447d553123fdab7e6f0ae50e7b2c6f740f49",
+    "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
+    "src/server/file_document.cpp": "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7",
+    "src/server/file_video.cpp": "9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "src/server/mcp_projection.cpp": "2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73",
+    "src/server/mcp_provider_dropbox.cpp": "1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b",
+    "src/server/moderation.cpp": "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423",
+    "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef"
+  },
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  }
+}

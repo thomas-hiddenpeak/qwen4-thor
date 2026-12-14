@@ -17410,7 +17410,8 @@
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-pending-promotion-20261214/README.md",
         "evidence/serve-assistant-stream-binding-20261214/README.md",
-        "evidence/serve-realtime-headroom-20261214/README.md"
+        "evidence/serve-realtime-headroom-20261214/README.md",
+        "evidence/serve-transition-preparation-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19607,7 +19608,8 @@
         "evidence/serve-pending-promotion-20261214/README.md",
         "evidence/serve-assistant-stream-binding-20261214/README.md",
         "evidence/serve-recovery-distribution-20261214/README.md",
-        "evidence/serve-realtime-headroom-20261214/README.md"
+        "evidence/serve-realtime-headroom-20261214/README.md",
+        "evidence/serve-transition-preparation-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31145,7 +31147,14 @@
       "state": "not_scheduled",
       "registered_parent": 782,
       "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
-      "input_review": "evidence/serve-recovery-distribution-20261214/README.md"
+      "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
+      "protocol_preview": {
+        "report": "evidence/serve-transition-preparation-20261214/current.json",
+        "reviewed_input_sha256": "1700aa06bc13c55c90b127e764f857abbbe26dfc209285a872fbf9204fb0af8f",
+        "candidate_packages_verified": false,
+        "unreviewed_directions": 6,
+        "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -31993,6 +32002,19 @@
           "original_result": "evidence/serve-realtime-headroom-20261214/initial-business.json",
           "result": "evidence/serve-realtime-headroom-20261214/business.json",
           "aggregate_physical_bound": false
+        },
+        "project_task_transition_preview": {
+          "level": 1,
+          "receipt": "evidence/serve-transition-preparation-20261214/change-validation.json",
+          "registered_revision": 782,
+          "model_starts": 0,
+          "prebuilt_unchanged": true,
+          "source_commit": "12d799454fcb197e77c323f112ff2a7120cbce61",
+          "historical_match": 6,
+          "projected": "evidence/serve-transition-preparation-20261214/current.json",
+          "unreviewed_directions": 6,
+          "preliminary_only": true,
+          "no_automatic_migration": true
         }
       }
     },

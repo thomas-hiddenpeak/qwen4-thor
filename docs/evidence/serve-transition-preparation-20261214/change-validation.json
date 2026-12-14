@@ -1,0 +1,33 @@
+{
+  "level": 1,
+  "scope": "Pre-build task migration review from verified source inventories with post-seal identity checks. No runtime, ledger or registry changes.",
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/registration/installed-task-transitions.json": "6c313154f270a640fe041213b054de212cda7092da6b59ed3fd25934cd4f1c4a",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-observer-mov-release-20261213/registration/packages.json": "a9908425ecaee22cc463c045e6e75028ce5962dd36b90fba2923f21e1872ba2d",
+    "docs/evidence/serve-realtime-headroom-20261214/native.json": "d3788b978bcf20f201fc48b3a4924b03cebdace392e98b241e56ccd4c1b051ec",
+    "docs/evidence/serve-realtime-headroom-20261214/sources.json.gz": "b326ccdc33b3001b7b094b7c8980a377c96f065fcda52303236ba4f66f3bd9cb",
+    "docs/evidence/serve-response-result-binding-20261214/records.tar.gz": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266",
+    "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b",
+    "docs/serve-master-goals-v2.json": "93b076c7d96c4773beed01651760baf0950fe9e557d0b628b8455cc9adbba41c",
+    "tools/ci/release_preflight.py": "7c520821352e48407f230d4e35c51277b5fc51626ca5ab7db694bce5424f0bd4",
+    "tools/ci/test_release_preflight.py": "e833b5935d9c213d2597c934dd78c4b4530d12997790c66783c83ed9e990c18d",
+    "tools/project_tasks/README.md": "91eee1f12c95c1d9e34dfcb830f9bb005182fa3d78ae49c50dcfc61965bba13a",
+    "tools/project_tasks/compatible_protocols.json": "041aca2d9c7d2b5af3b7ba044c93822fb355e792c208652846eaaa6ebe50764d",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-transition-preparation-20261214/base.txt": "7a9fabf76df905ccda87c054f9532d9b0e5d7fd0f81cd4d820ab70abedc9f0aa",
+    "docs/evidence/serve-transition-preparation-20261214/current.json": "1700aa06bc13c55c90b127e764f857abbbe26dfc209285a872fbf9204fb0af8f",
+    "docs/evidence/serve-transition-preparation-20261214/pin.log": "63df212d01281de87d282ac6edb5d3de01ba83aa23ecde2a68f6646ca2f9eed7",
+    "docs/evidence/serve-transition-preparation-20261214/refusal.log": "2860774ac3d17ff43c05c68e24bcb7392c054d05a42c00eede4242a66eab9263",
+    "docs/evidence/serve-transition-preparation-20261214/replay.json": "80a2f14f61ced59aaa71f16ebd518c600e5b937f092b2a936160e52170deb8d2",
+    "docs/evidence/serve-transition-preparation-20261214/sealed.json": "872c313e2092acc6e3ab2cac2572bc657f2ce89c36bfaf1f4f590ebcc2111032",
+    "docs/evidence/serve-transition-preparation-20261214/separate.json": "84ae255abbdee807c98539ac89fd29cb0f04078bcbd4c4999deacff9f1837488",
+    "docs/evidence/serve-transition-preparation-20261214/tests.log": "b81743734c8435f9d7d5bd6e3ba4b488923af7eec374ba2e122839a9a46d7388",
+    "docs/evidence/serve-transition-preparation-20261214/verify.py": "7cf6856b497200b0097ced78c27e44392255e38707adee5a5a99051420575217"
+  },
+  "verify": "docs/evidence/serve-transition-preparation-20261214/verify.py"
+}

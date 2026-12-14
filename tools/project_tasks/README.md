@@ -169,13 +169,32 @@ Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与�
 
 ### 双包切换前检查
 
-主包和独立回退包可能使用不同的协议摘要。为只读项目任务准备新版本时，
-可在持有两组真实包的设备上运行以下只读检查。两个参数分别指向旧版与
-候选版的 `registration/packages.json`。
+主包和独立回退包可能使用不同的协议摘要。已有旧版两包与候选主包的
+CMake 协议输入清单时，就能列出只读项目任务待审的方向，准备续答用例。
+以下命令使用旧版的 `registration/packages.json` 和原生源码目录。
+
+```bash
+python3 -IB tools/ci/release_preflight.py preview-task-transitions \
+  --previous "$previous_packages" --source-root "$source" \
+  --sources "$build/generated/q4t/server/chat_protocol_sources.json" \
+  > build/task-preview.json
+sha256sum build/task-preview.json
+```
+
+预演假设模型与模板保持不变。增量方式核对旧包引擎绑定的源码清单，
+将两包共有的变化应用到回退侧，保留原角色差异。如果更改了角色特有的
+实现、增删了协议输入，或旧包没有内置清单，同时提供
+`--fallback-root` 与 `--fallback-sources`，直接按两棵候选源码树核对。
+两种方式均不签发迁移许可。审核后保存预演文件的摘要。
+
+两组实包可读后执行下列检查。两个包参数分别指向旧版与候选版的
+`registration/packages.json`。提供预演时加上最后一行，命令会核对旧包、
+新旧模型、模板和协议，再读取当前登记及证据。未做预演时可省略最后一行。
 
 ```bash
 python3 -IB tools/ci/release_preflight.py task-transitions \
-  --previous "$previous_packages" --candidate "$candidate_packages"
+  --previous "$previous_packages" --candidate "$candidate_packages" \
+  --preview build/task-preview.json --preview-sha256 "$reviewed_sha256"
 ```
 
 结果覆盖旧版两个角色到新版两个角色的四条路径，以及新版之间的两个

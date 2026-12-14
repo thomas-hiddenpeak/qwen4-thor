@@ -1,0 +1,117 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "041aca2d9c7d2b5af3b7ba044c93822fb355e792c208652846eaaa6ebe50764d",
+  "manifests": {
+    "previous": {
+      "primary": "565e43cd3a07d9791d3d6dcecef0a3c074cfabcde585a25ebfc82e1d549a1b9d",
+      "fallback": "a09525cd677c27cf431332ddd0642adb20f1bb81dc5a2afbbb902eb7d01704df"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "d24cf789617399dacbdb3ac182962a77a833a48c57a80f21608ed83ca7f52ded"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "e920d7cfb04bb0dcc327521ac73ff865d2d93dc593dfadcfd33e53ec5ba63332"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "rev780-to-results-152c3aab6",
+      "evidence": "docs/evidence/serve-response-result-binding-20261214/records.tar.gz",
+      "archive_sha256": "cfbd4994f62bb90320d8bd6e8d3f5f51323ae64788038bc1b5368f47b738d266"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-old-main-reserve-23cae4dda",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-old-reserve-main-152c3aab6",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-old-reserve-reserve-23cae4dda",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-main-reserve-23cae4dda",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-reserve-main-152c3aab6",
+      "evidence": "docs/evidence/serve-task-pair-continuity-20261214/records.tar.gz",
+      "archive_sha256": "de73e7eec0d7a5159f7a8c348e658e52b81e0a3244f5d398f14c605025141a1b"
+    }
+  ],
+  "needs_review": 0,
+  "format": "q4t-task-transition-preview-v1",
+  "candidate_packages_verified": false,
+  "source_count": 1152,
+  "mode": "incremental",
+  "changes": {
+    "include/q4t/server/chat_audio_inputs.h": "de99227926103b0825c3874ee7900424d4c64ba909d93215062623aa437cf89e",
+    "include/q4t/server/chat_capabilities.h": "6dff47ee88442e02aad771a4811866c623de706850193ae7d63ccf7e3a6d24a2",
+    "include/q4t/server/model_catalog.h": "5b03cf1e4f617caf4622135b6b3beafad5b11e1bc9abd18ed92dd0d62a4cb8aa",
+    "include/q4t/server/tool_result_contracts.h": "050d5acb0b32f94e9836c7f7cb0670e53a5e63062cd3e4d308fa2e47cec52e59",
+    "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
+    "src/server/chat_capabilities.cpp": "5b19ff8c8f83ef9692f169c07ed9faa1133585a1769eef50777c8a8d3500bcc7",
+    "src/server/chat_metrics.cpp": "90ded51e84c96034995406594f528249b32a5ed50489137973a43426e7c471ba",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
+    "src/server/chat_preflight.cpp": "665de61edd96a6cac36af662424a425db9391aba63873b5f17ed3128478a9836",
+    "src/server/conversation_state.cpp": "0574f82064738c7a7c2611e07e14519692e9ae576b98baa5939185c690482831",
+    "src/server/file_video.cpp": "8b7c7c0a50e2b7bc4127b3138c2d932de3670baab0204609619fdc55402abdd4",
+    "src/server/file_video_container.h": "cf3d0b4732c753750bf7861d471399bf601d3d1cd98042df38df5a4770ec77ab",
+    "src/server/file_video_worker.cpp": "3d1f149078202a30fd7a3f98d90e4b2e9607dcb5d706262af0a2bf74e006b924",
+    "src/server/model_catalog.cpp": "79a0f192eec0e28ff5e9c6613f98101896562eb18cf7df1689feb35ad3191589",
+    "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
+    "src/server/responses_execution.cpp": "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb",
+    "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
+    "src/server/responses_state.cpp": "adba8d2546c074692af8801fdcd699c13f322580bc384d543d6fc71b39b94bd4",
+    "src/server/tool_result_contracts.cpp": "323afda120c45f86ee0f6da65bb4c735c16c79652748cf388844ecec3529dda7"
+  },
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  }
+}
