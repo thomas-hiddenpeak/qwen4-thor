@@ -112,6 +112,21 @@ result by `call_id` and use the corresponding `function_call_output` or
 `custom_tool_call_output` input item. A name can occur in multiple namespaces.
 Partial calls in unsuccessful responses are for diagnostics.
 
+### Program calls and results
+
+Keep each `program` and `program_output` item intact when replaying input.
+The source readers compare program IDs, code, fingerprint, result and status
+across start and done events, the final output and any same-ID lookup. A
+mismatch keeps the cursor before the pending item. Only the service can
+authenticate the fingerprint and check the program's saved tool permissions.
+
+A new program must be allowed by the current request. A previous program
+can continue or return a result even with `tool_choice: "none"`. A visible
+parent must precede a function or custom child and cannot dispatch again
+once the result has appeared. A result with status `incomplete` also ends
+the program. Check that status before using the result. If history is
+external, resolve the original program and permissions before acting.
+
 ## Spoken Responses
 
 A client can request a spoken copy of the final assistant message when

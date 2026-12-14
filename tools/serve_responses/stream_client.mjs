@@ -374,7 +374,7 @@ function callItem(item, id) {
   const data = type === 'function_call' ? item.arguments : item.input;
   if (![item.id, call_id, name].every(nonempty) || typeof data !== 'string' ||
       (namespace != null && !nonempty(namespace)) || (item.async != null && typeof item.async !== 'boolean') ||
-      !['direct', 'program'].includes(owner) || (owner === 'program' ? !nonempty(parent) : parent != null)) {
+      !['direct', 'program'].includes(owner) || (owner === 'program' ? !shortText(parent, 256) : parent != null)) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }
   return { identity: [type, item.id, call_id, name, namespace ?? null, item.async ?? false, owner, parent],
@@ -382,7 +382,9 @@ function callItem(item, id) {
 }
 
 const searchTypes = ['tool_search_call', 'tool_search_output'];
-const dispatchTypes = [...callTypes, ...searchTypes];
+const programTypes = ['program', 'program_output'];
+const snapshotTypes = [...searchTypes, ...programTypes];
+const dispatchTypes = [...callTypes, ...snapshotTypes];
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
@@ -419,9 +421,27 @@ function toolRows(tools, id, discovered = false) {
   return rows;
 }
 
-function searchItem(item, id) {
+function snapshotItem(item, id) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
+  if (programTypes.includes(type)) {
+    if (!shortText(item.id, 1024) || !shortText(call, 256)) {
+      throw new ResponseStreamProtocolError('Invalid program identity', id);
+    }
+    if (type === 'program') {
+      const { code, fingerprint } = item;
+      if (status != null || (code !== '' && !shortText(code, 65536)) ||
+          code.includes('\0') || !shortText(fingerprint, 4 * 1024 * 1024)) {
+        throw new ResponseStreamProtocolError('Invalid program snapshot', id);
+      }
+      return { type, id: item.id, call, code, fingerprint };
+    }
+    if (!['completed', 'incomplete'].includes(status) ||
+        (item.result !== '' && !shortText(item.result, 4 * 1024 * 1024))) {
+      throw new ResponseStreamProtocolError('Invalid program result', id);
+    }
+    return { type, id: item.id, call, status, result: item.result };
+  }
   if (!shortText(item.id, 1024) || !['server', 'client'].includes(execution) ||
       (execution === 'server' ? call != null : !shortText(call, 256))) {
     throw new ResponseStreamProtocolError('Invalid tool search identity', id);
@@ -449,14 +469,16 @@ class Catalog {
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
     if (Array.isArray(input)) {
       if (input.some(item => (item?.type == null && !item?.role) ||
-          ['item_reference', 'program', 'compaction'].includes(item?.type))) this.closed = false;
+          ['item_reference', 'compaction'].includes(item?.type))) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
     const rows = toolRows(tools, id);
     this.active = rows.filter(r => !r.deferred);
     this.deferred = rows.filter(r => r.deferred);
     this.loaded = new Set();
     this.execution = null;
-    this.program = false;
+    this.program = null;
+    this.priorPrograms = new Set();
+    this.endedPrograms = new Set();
     this.directOnly = true;
     this.options(tools);
     // A projected options object can omit the entire input history.
@@ -487,6 +509,20 @@ class Catalog {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
     for (const item of input) {
+      if (programTypes.includes(item?.type)) {
+        const { type, call } = snapshotItem(item, id);
+        if (this.endedPrograms.has(call) || (type === 'program' && this.priorPrograms.has(call))) {
+          throw new ResponseStreamProtocolError('Repeated program history identity', id);
+        }
+        if (type === 'program') this.priorPrograms.add(call);
+        else {
+          if (this.closed && !this.priorPrograms.has(call)) {
+            throw new ResponseStreamProtocolError('Orphan program history result', id);
+          }
+          this.endedPrograms.add(call);
+        }
+        continue;
+      }
       if (['item_reference', 'compaction'].includes(item?.type) || (item?.type == null && !item?.role)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
@@ -586,7 +622,7 @@ function callsFor(request, suffix = false, id) {
   }
   selectors = selectors?.map(item => [item?.type, item?.name]);
   if (selectors) {
-    catalog.program &&= selectors.some(([type]) => type === 'programmatic_tool_calling');
+    if (!selectors.some(([type]) => type === 'programmatic_tool_calling')) catalog.program = false;
     catalog.blocked = !selectors.some(([type]) => type === 'tool_search');
   }
   function resolve([type, target]) {
@@ -601,6 +637,8 @@ function callsFor(request, suffix = false, id) {
   }
   function permits([kind, , , name, namespace, asynchronous, owner, parent], parents) {
     const family = kind === 'function_call' ? 'function' : 'custom';
+    // A resumed program has a sealed catalog from its original turn.
+    if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
     if (catalog.closed || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
@@ -653,16 +691,16 @@ class Calls {
     this.rows.set(index, row);
     if (row.done) throw new ResponseStreamProtocolError('Event after tool completion', id);
     let data;
-    if (!argument && searchTypes.includes(event.item?.type)) {
+    if (!argument && snapshotTypes.includes(event.item?.type)) {
       const key = kind.endsWith('.added') ? 'start' : 'done';
-      if (previous && (!row.search || key === 'start')) {
-        throw new ResponseStreamProtocolError('Conflicting discovery event', id);
+      if (previous && (!row.snapshot || key === 'start')) {
+        throw new ResponseStreamProtocolError('Conflicting tool snapshot', id);
       }
-      row.search = true;
-      row[key] = searchItem(event.item, id);
+      row.snapshot = true;
+      row[key] = snapshotItem(event.item, id);
       data = JSON.stringify(row[key]);
-    } else if (row.search) {
-      throw new ResponseStreamProtocolError('Tool replaces search event', id);
+    } else if (row.snapshot) {
+      throw new ResponseStreamProtocolError('Tool replaces snapshot', id);
     } else if (argument) {
       const [tool, action] = argument;
       const identity = [tool, event.item_id];
@@ -695,37 +733,58 @@ class Calls {
     if (resource.status !== 'completed') return;
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', id);
     if (this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
-    const ids = new Set(), callIds = new Set(), parents = new Set();
+    const ids = new Set(), parents = new Set(this.catalog.priorPrograms);
+    for (const parent of this.catalog.endedPrograms) parents.delete(parent);
+    const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
+    const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
+    const requireParent = parent => {
+      if (!parents.has(parent)) {
+        if (this.catalog.closed || callIds.has(parent) || declared.has(parent)) {
+          throw new ResponseStreamProtocolError('Unexpected or ended program', id);
+        }
+        // An opaque prior turn can own a continuation without a new program item.
+        parents.add(parent);
+        callIds.add(parent);
+      }
+    };
     let direct = 0;
     let matched = 0;
     for (const [index, item] of resource.output.entries()) {
-      if (item?.type === 'program') parents.add(item.call_id);
-      if (item?.type === 'program_output') parents.delete(item.call_id);
       const row = this.rows.get(index);
-      if (searchTypes.includes(item?.type)) {
-        const search = searchItem(item, id);
-        if (ids.has(search.id) || (search.call != null && callIds.has(search.call))) {
-          throw new ResponseStreamProtocolError('Duplicate search identity', id);
+      if (snapshotTypes.includes(item?.type)) {
+        const snapshot = snapshotItem(item, id);
+        if (ids.has(snapshot.id) || (item.type !== 'program_output' && callIds.has(snapshot.call))) {
+          throw new ResponseStreamProtocolError('Duplicate tool snapshot identity', id);
         }
-        ids.add(search.id);
-        if (search.call != null) callIds.add(search.call);
+        ids.add(snapshot.id);
         if (row) {
-          const start = item.type === 'tool_search_call' ? { ...search, status: 'in_progress', payload: {} } : search;
-          if (!row.search || (row.start && !isDeepStrictEqual(row.start, start)) ||
-              (row.done && !isDeepStrictEqual(row.done, search)) ||
+          const start = item.type === 'tool_search_call'
+            ? { ...snapshot, status: 'in_progress', payload: {} } : snapshot;
+          if (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, start)) ||
+              (row.done && !isDeepStrictEqual(row.done, snapshot)) ||
               (!row.start && !this.suffix) || (!row.done && !stored)) {
-            throw new ResponseStreamProtocolError('Search events differ from terminal', id);
+            throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
           }
           matched++;
         } else if (!stored && !this.suffix) {
-          throw new ResponseStreamProtocolError('Missing search event', id);
+          throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
-        this.catalog.search(search, id);
+        if (item.type === 'program') {
+          if (this.catalog.program === false || (this.catalog.closed && !this.catalog.program)) {
+            throw new ResponseStreamProtocolError('Unexpected new program', id);
+          }
+          parents.add(snapshot.call);
+        } else if (item.type === 'program_output') {
+          requireParent(snapshot.call);
+          parents.delete(snapshot.call);
+        } else this.catalog.search(snapshot, id);
+        if (snapshot.call != null) callIds.add(snapshot.call);
         continue;
       }
       if (!callTypes.includes(item?.type)) continue;
-      if (row?.search) throw new ResponseStreamProtocolError('Search replaced by tool call', id);
+      if (row?.snapshot) throw new ResponseStreamProtocolError('Snapshot replaced by tool call', id);
       const { identity, data, status, owner } = callItem(item, id);
+      if (owner === 'program') requireParent(item.caller.caller_id);
       if (!this.permits(identity, parents)) {
         throw new ResponseStreamProtocolError('Tool call conflicts with the request', id);
       }

@@ -176,12 +176,13 @@ test('required preserves refusals, prewarm and unsuccessful results', () => {
 test('program children neither consume nor satisfy the direct call limit', () => {
   const { request, response, call } = callFixture();
   const child = { ...call, id: 'fc_child', call_id: 'child', caller: { type: 'program', caller_id: 'p' } };
-  response.output.unshift({ type: 'program', call_id: 'p' }, child);
+  response.output.unshift({ type: 'program', id: 'pr', call_id: 'p', code: 'run()', fingerprint: 'sealed' }, child);
   const tools = [{ type: 'programmatic_tool_calling' },
     { ...request.tools[0], allowed_callers: ['programmatic', 'direct'] }];
   const options = { tools, parallel_tool_calls: false, tool_choice: 'required' };
   assert.equal(readResponseResource(response, { request: options }), response);
   response.output.pop();
+  response.output.shift(); // Continue the prior program without starting another one.
   options.previous_response_id = 'resp_old';
   options.tool_choice = request.tools[0];
   assert.throws(() => readResponseResource(response, { request: options }), /Required direct/);
@@ -519,6 +520,91 @@ test('lookup preserves transport, protocol, in-band and HTTP errors', async () =
   await assert.rejects(readResponseTerminal(broken(), options), e => e === fault);
   await assert.rejects(readResponseTerminal([], { cursor, retrieveStored() { throw fault; } }), e => e === fault);
   assert.equal(cursor.sequence_number, 1);
+});
+
+function programFixture() {
+  const program = { type: 'program', id: 'p1', call_id: 'parent', code: 'text(42)', fingerprint: 'seal' };
+  const result = { type: 'program_output', id: 'p2', call_id: 'parent', result: '42', status: 'completed' };
+  const child = { type: 'function_call', id: 'fc', call_id: 'c', arguments: '{}', name: 'read',
+    caller: { type: 'program', caller_id: 'parent' } };
+  const request = { input: 'go', tools: [{ type: 'programmatic_tool_calling' }] };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [program, result] };
+  return { program, result, child, request, response };
+}
+
+test('program snapshots hold the cursor until a successful retry', async () => {
+  const { program, result, request, response } = programFixture();
+  const cursor = new ResponseStreamCursor('r', 0);
+  const first = { type: 'response.output_item.added', sequence_number: 1, output_index: 0, item: { ...program } };
+  async function* prefix() {
+    yield first;
+    first.item.fingerprint = program.fingerprint = 'changed';
+  }
+  await assert.rejects(readResponseTerminal(prefix(), { cursor, request, retrieveStored: () => response }),
+    error => error instanceof ResponseStreamProtocolError && !error.message.includes('changed'));
+  assert.equal(cursor.sequence_number, 0);
+  const events = [first, { ...first, type: 'response.output_item.done', sequence_number: 2 },
+    { type: 'response.output_item.added', sequence_number: 3, output_index: 1, item: result },
+    { type: 'response.output_item.done', sequence_number: 4, output_index: 1, item: result },
+    { type: 'response.completed', sequence_number: 5, response }];
+  assert.equal(await readResponseTerminal(events, { cursor, request }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('visible history allows only live program children', () => {
+  const { program, result, child, response } = programFixture();
+  const request = { input: [program], tools: [], tool_choice: 'none' };
+  response.output = [child];
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const output of [[result, child], [program], [{ ...child, caller: null }]]) {
+    assert.throws(() => readResponseResource({ ...response, output }, { request }), ResponseStreamProtocolError);
+  }
+  request.previous_response_id = 'prior';
+  request.input.push(result);
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('invalid program history fails before advancing or retrieving', async () => {
+  const { program, result } = programFixture();
+  const cursor = new ResponseStreamCursor('r', 1);
+  async function* fail() { assert.fail('advanced a stream with invalid history'); }
+  for (const input of [[result], [program, program], [{ ...program, fingerprint: '' }], [program, result, result]]) {
+    await assert.rejects(readResponseTerminal(fail(), { request: { input }, cursor,
+      retrieveStored: () => assert.fail('unexpected lookup') }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 1);
+  }
+});
+
+test('program limits count UTF-8 bytes and preserve diagnostic outputs', () => {
+  const { program, result, request, response } = programFixture();
+  for (const code of ['', '字'.repeat(21845) + 'a']) {
+    program.code = code;
+    assert.equal(readResponseResource(response, { request }), response);
+  }
+  for (const code of ['bad\0', '字'.repeat(21846), null]) {
+    program.code = code;
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  program.code = 'text(42)';
+  result.result = '';
+  result.status = 'incomplete';
+  assert.equal(readResponseResource(response, { request }), response);
+  result.result = null;
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  const { child } = programFixture();
+  child.caller.caller_id = 'x'.repeat(257);
+  for (const item of [{ type: 'program', call_id: 'p' }, child]) {
+    assert.throws(() => readResponseResource({ ...response, output: [item] },
+      { request: { previous_response_id: 'prior', input: 'go' } }), ResponseStreamProtocolError);
+  }
+});
+
+test('opaque history cannot reorder or reopen local program parents', () => {
+  const { program, result, child, request, response } = programFixture();
+  request.previous_response_id = 'prior';
+  for (const output of [[child, program], [result, program], [result, child], [program, result, result]]) {
+    assert.throws(() => readResponseResource({ ...response, output }, { request }), ResponseStreamProtocolError);
+  }
 });
 
 function discoveryFixture() {

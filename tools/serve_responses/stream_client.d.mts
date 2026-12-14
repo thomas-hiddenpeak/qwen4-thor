@@ -122,7 +122,7 @@ export class ResponseStreamCursor {
 
 /** Pass the original body, including input, stream, tools, tool_choice, max_tool_calls,
  * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
- * and retrieval. Pending discovery events keep the cursor before their output. */
+ * and retrieval. Pending discovery and program items hold the cursor until verified. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
