@@ -1,0 +1,688 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "prior": "d16ee2e909d0b79f4ae631933a77a44ac4d82cba",
+  "rev782": {
+    "primary": {
+      "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+      "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01"
+    },
+    "fallback": {
+      "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+      "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01"
+    }
+  },
+  "candidate": {
+    "tools/examples/js/chat_client.mjs": "41ad10fb831856bb2e9544ebe4b123e1c809983b56ca7df19f39fb6f45c93b6c",
+    "tools/examples/chat_client.py": "415cbb579cfbedf6b22b54bb30c174455d83309fa0d03f00058fb72b8d099112"
+  },
+  "before": {
+    "node-primary-7.47.0": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/charset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/created": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/accepted": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/partial": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/wrong-type": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-null": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-false": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-0": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-\"\"": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/charset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/created": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/accepted": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/partial": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/wrong-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/missing-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-null": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-false": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-0": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-\"\"": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "models/original": [
+        "qwen3.8-flash-next"
+      ],
+      "models/charset": [
+        "qwen3.8-flash-next"
+      ],
+      "models/created": [
+        "qwen3.8-flash-next"
+      ],
+      "models/accepted": [
+        "qwen3.8-flash-next"
+      ],
+      "models/partial": [
+        "qwen3.8-flash-next"
+      ],
+      "models/wrong-type": [
+        "qwen3.8-flash-next"
+      ],
+      "models/missing-type": {
+        "error": "ProtocolError",
+        "captured": false
+      }
+    },
+    "node-fallback-6.34.0": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/charset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/created": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/accepted": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/partial": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/wrong-type": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-null": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-false": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-0": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-\"\"": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/charset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/created": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/accepted": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/partial": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/wrong-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/missing-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-null": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-false": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-0": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-\"\"": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "models/original": [
+        "qwen3.8-flash-next"
+      ],
+      "models/charset": [
+        "qwen3.8-flash-next"
+      ],
+      "models/created": [
+        "qwen3.8-flash-next"
+      ],
+      "models/accepted": [
+        "qwen3.8-flash-next"
+      ],
+      "models/partial": [
+        "qwen3.8-flash-next"
+      ],
+      "models/wrong-type": [
+        "qwen3.8-flash-next"
+      ],
+      "models/missing-type": {
+        "error": "ProtocolError",
+        "captured": false
+      }
+    },
+    "node-source-7.47.0": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/charset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/created": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/accepted": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/partial": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/wrong-type": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-null": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-false": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-0": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/error-\"\"": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/charset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/created": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/accepted": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/partial": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/wrong-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/missing-type": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-null": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-false": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-0": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/error-\"\"": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "models/original": [
+        "qwen3.8-flash-next"
+      ],
+      "models/charset": [
+        "qwen3.8-flash-next"
+      ],
+      "models/created": [
+        "qwen3.8-flash-next"
+      ],
+      "models/accepted": [
+        "qwen3.8-flash-next"
+      ],
+      "models/partial": [
+        "qwen3.8-flash-next"
+      ],
+      "models/wrong-type": [
+        "qwen3.8-flash-next"
+      ],
+      "models/missing-type": {
+        "error": "ProtocolError",
+        "captured": false
+      }
+    },
+    "python-main": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/insert": "ProtocolError",
+      "auto-json/reset": "ProtocolError",
+      "auto-json/model": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/request_id": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/n": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/insert": "ProtocolError",
+      "parallel/reset": "ProtocolError",
+      "parallel/model": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/request_id": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/n": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    "python-primary": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/insert": "ProtocolError",
+      "auto-json/reset": "ProtocolError",
+      "auto-json/model": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/request_id": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/n": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/insert": "ProtocolError",
+      "parallel/reset": "ProtocolError",
+      "parallel/model": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/request_id": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/n": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    "python-fallback": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/insert": "ProtocolError",
+      "auto-json/reset": "ProtocolError",
+      "auto-json/model": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/request_id": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/n": [
+        "docs/MODEL.md"
+      ],
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/insert": "ProtocolError",
+      "parallel/reset": "ProtocolError",
+      "parallel/model": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/request_id": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/n": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ]
+    }
+  },
+  "after": {
+    "python": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/insert": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/reset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/model": "ProtocolError",
+      "auto-json/request_id": "ProtocolError",
+      "auto-json/n": "ProtocolError",
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/insert": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/reset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/model": "ProtocolError",
+      "parallel/request_id": "ProtocolError",
+      "parallel/n": "ProtocolError"
+    },
+    "7.47.0": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/charset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-null": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-false": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-0": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-\"\"": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/charset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-null": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-false": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-0": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-\"\"": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/original": [
+        "qwen3.8-flash-next"
+      ],
+      "models/charset": [
+        "qwen3.8-flash-next"
+      ],
+      "models/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      }
+    },
+    "6.34.0": {
+      "auto-json/original": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/charset": [
+        "docs/MODEL.md"
+      ],
+      "auto-json/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-null": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-false": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-0": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "auto-json/error-\"\"": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/original": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/charset": [
+        "docs/MODEL.md",
+        "docs/ARCHITECTURE.md"
+      ],
+      "parallel/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-null": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-false": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-0": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "parallel/error-\"\"": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/original": [
+        "qwen3.8-flash-next"
+      ],
+      "models/charset": [
+        "qwen3.8-flash-next"
+      ],
+      "models/created": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/accepted": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/partial": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/wrong-type": {
+        "error": "ProtocolError",
+        "captured": true
+      },
+      "models/missing-type": {
+        "error": "ProtocolError",
+        "captured": true
+      }
+    }
+  }
+}

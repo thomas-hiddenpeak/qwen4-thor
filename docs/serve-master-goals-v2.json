@@ -1865,6 +1865,10 @@
       "node_chat_stream_identity_20261214": {
         "level": 1,
         "receipt": "evidence/serve-chat-stream-identity-20261214/change-validation.json"
+      },
+      "chat_http_contract_20261214": {
+        "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "level": 1
       }
     },
     {
@@ -6458,6 +6462,10 @@
         "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
         "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
         "native_candidate_grants": 0
+      },
+      "chat_http_contract_20261214": {
+        "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "level": 2
       }
     },
     {
@@ -14140,6 +14148,10 @@
       "node_chat_stream_identity_20261214": {
         "level": 1,
         "receipt": "evidence/serve-chat-stream-identity-20261214/change-validation.json"
+      },
+      "chat_http_contract_20261214": {
+        "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "level": 1
       }
     },
     {
@@ -19187,6 +19199,10 @@
       "saved_chat_audio_20261214": {
         "evidence": "evidence/serve-audio-history-client-20261214/README.md",
         "result": "Verified the exact PR 533 task writer, four interrupted or completed states, snapshot and explicit upgrade with no repeated tool reads."
+      },
+      "chat_http_contract_20261214": {
+        "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "level": 2
       }
     },
     {
@@ -30506,6 +30522,18 @@
         },
         "package_status": "matching_manager_source",
         "readback": "evidence/serve-host-policy-probe-20261214/before-interleave.json"
+      },
+      {
+        "condition": "A packaged Node Chat reader must reject conflicting HTTP or error metadata, or a Python capture callback may rebind the request while reading a reply.",
+        "source_qualified": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+        "remaining": "Use the source clients and an explicit source migration for persisted project tasks. Keep both packaged clients together at the next integrated release if needed.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-chat-http-contract-20261214/thor.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31143,6 +31171,21 @@
           "host_tests": 12,
           "model_gpu_starts": 0,
           "reboot": false
+        },
+        "chat_http_contract": {
+          "client_level": 1,
+          "task_upgrade_level": 2,
+          "receipt": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+          "task_upgrade": "evidence/serve-chat-http-contract-20261214/upgrade.json",
+          "node_sdk_cases_each": 29,
+          "python_capture_cases": 12,
+          "node_sdks": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "installed_revision": 782,
+          "installed_pair_has_fix": false,
+          "model_starts": 0
         }
       }
     },

@@ -948,6 +948,37 @@ class ClientContracts(unittest.TestCase):
                 client.ChatClient(base)
         self.assertEqual(client.ChatClient("http://v1").base, "http://v1/v1")
 
+    def test_capture_cannot_rebind_the_submitted_request(self):
+        for stream_mode in (False, True):
+            for key, mismatch in (("n", 2), ("request_id", "other"), ("model", "other")):
+                with self.subTest(stream=stream_mode, key=key):
+                    body = client.make_request([{"role": "user", "content": "q"}], [],
+                                               stream=stream_mode)
+                    body.update(n=1, request_id="request-1")
+                    raw = (stream(tool_deltas()) if stream_mode
+                           else json.dumps(whole()).encode())
+                    mime = "text/event-stream" if stream_mode else "application/json"
+                    api = client.ChatClient("http://localhost")
+                    api.opener = MagicMock()
+                    api.opener.open.return_value = Response(raw, mime)
+                    correct = body[key]
+                    body[key] = mismatch
+                    with self.assertRaises(client.ProtocolError):
+                        api.complete(body, sink=lambda _: body.update({key: correct}))
+                    api.opener.open.assert_called_once()
+                    self.assertEqual(json.loads(api.opener.open.call_args.args[0].data)[key],
+                                     mismatch)
+
+    def test_capture_can_reuse_the_original_request_dict(self):
+        body = client.make_request([{"role": "user", "content": "q"}], [])
+        api = client.ChatClient("http://localhost")
+        api.opener = MagicMock()
+        api.opener.open.return_value = Response(stream(tool_deltas(), identifier=body["request_id"]))
+        result = api.complete(body, sink=lambda _: body.clear())
+        self.assertEqual(result.finish_reason, "tool_calls")
+        self.assertFalse(body)
+        api.opener.open.assert_called_once()
+
     def test_transport_failures_do_not_retry(self):
         request = client.make_request([{"role": "user", "content": "q"}], [])
         for response in (Response(b"error", "text/html"),

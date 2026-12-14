@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Chat 工具计划的响应核对
+
+Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错误字段，Python 源码客户端按发送时的模型名、请求 ID 和候选数核对回包。两份 rev782 随包客户端仍有旧行为。 Python 的响应捕获回调可在提交后重用字典。Node 发现模型与预检同样核对状态和媒体类型。[回放与任务升级](evidence/serve-chat-http-contract-20261214/README.md)
+
 ## Node 流式工具分片
 
 Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID 或类型会沿用首次值，改写身份，或把 ID、类型或载荷设为 `null`，会使整个批次被拒绝。使用 Node 流式回包执行工具时，请使用源码客户端。rev782 两份包内的读取器仍有此问题。 客户端接收空工具项或无效选择项时返回 `ProtocolError`，不重试，不交付部分工具计划。[单工具与并行工具回放](evidence/serve-chat-stream-identity-20261214/README.md)
