@@ -1,0 +1,813 @@
+{
+  "version": "6.34.0",
+  "results": {
+    "original": {
+      "sampled-json": [
+        "ok",
+        1
+      ],
+      "sampled-json_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-json_extra": [
+        "ok",
+        1
+      ],
+      "sampled-json_default": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse": [
+        "ok",
+        1
+      ],
+      "sampled-sse_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-sse_extra": [
+        "ok",
+        1
+      ],
+      "sampled-sse_default": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "strict": [
+        "ok",
+        1
+      ],
+      "strict_unrequested": [
+        "ok",
+        1
+      ],
+      "strict_extra": [
+        "ok",
+        1
+      ],
+      "strict_default": [
+        "ok",
+        1
+      ],
+      "strict_absent_0": [
+        "ok",
+        1
+      ],
+      "strict_empty_0": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "strict_absent_1": [
+        "ok",
+        1
+      ],
+      "strict_empty_1": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "tool": [
+        "ok",
+        1
+      ],
+      "tool_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final": [
+        "ok",
+        1
+      ],
+      "tool-final_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final_extra": [
+        "ok",
+        1
+      ],
+      "tool-final_default": [
+        "ok",
+        1
+      ],
+      "tool-final_absent_0": [
+        "ok",
+        1
+      ],
+      "tool-final_empty_0": [
+        "ok",
+        1
+      ],
+      "tool-final_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "bias": [
+        "ok",
+        1
+      ],
+      "bias_unrequested": [
+        "ok",
+        1
+      ],
+      "bias_extra": [
+        "ok",
+        1
+      ],
+      "bias_default": [
+        "ok",
+        1
+      ],
+      "bias_absent_0": [
+        "ok",
+        1
+      ],
+      "bias_empty_0": [
+        "ok",
+        1
+      ],
+      "bias_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "default": [
+        "ok",
+        1
+      ],
+      "default_missing": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel_missing": [
+        "ok",
+        1
+      ]
+    },
+    "primary": {
+      "sampled-json": [
+        "ok",
+        1
+      ],
+      "sampled-json_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-json_extra": [
+        "ok",
+        1
+      ],
+      "sampled-json_default": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse": [
+        "ok",
+        1
+      ],
+      "sampled-sse_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-sse_extra": [
+        "ok",
+        1
+      ],
+      "sampled-sse_default": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "strict": [
+        "ok",
+        1
+      ],
+      "strict_unrequested": [
+        "ok",
+        1
+      ],
+      "strict_extra": [
+        "ok",
+        1
+      ],
+      "strict_default": [
+        "ok",
+        1
+      ],
+      "strict_absent_0": [
+        "ok",
+        1
+      ],
+      "strict_empty_0": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "strict_absent_1": [
+        "ok",
+        1
+      ],
+      "strict_empty_1": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "tool": [
+        "ok",
+        1
+      ],
+      "tool_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final": [
+        "ok",
+        1
+      ],
+      "tool-final_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final_extra": [
+        "ok",
+        1
+      ],
+      "tool-final_default": [
+        "ok",
+        1
+      ],
+      "tool-final_absent_0": [
+        "ok",
+        1
+      ],
+      "tool-final_empty_0": [
+        "ok",
+        1
+      ],
+      "tool-final_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "bias": [
+        "ok",
+        1
+      ],
+      "bias_unrequested": [
+        "ok",
+        1
+      ],
+      "bias_extra": [
+        "ok",
+        1
+      ],
+      "bias_default": [
+        "ok",
+        1
+      ],
+      "bias_absent_0": [
+        "ok",
+        1
+      ],
+      "bias_empty_0": [
+        "ok",
+        1
+      ],
+      "bias_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "default": [
+        "ok",
+        1
+      ],
+      "default_missing": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel_missing": [
+        "ok",
+        1
+      ]
+    },
+    "fallback": {
+      "sampled-json": [
+        "ok",
+        1
+      ],
+      "sampled-json_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-json_extra": [
+        "ok",
+        1
+      ],
+      "sampled-json_default": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-json_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-json_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse": [
+        "ok",
+        1
+      ],
+      "sampled-sse_unrequested": [
+        "ok",
+        1
+      ],
+      "sampled-sse_extra": [
+        "ok",
+        1
+      ],
+      "sampled-sse_default": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "sampled-sse_absent_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_empty_1": [
+        "ok",
+        1
+      ],
+      "sampled-sse_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "strict": [
+        "ok",
+        1
+      ],
+      "strict_unrequested": [
+        "ok",
+        1
+      ],
+      "strict_extra": [
+        "ok",
+        1
+      ],
+      "strict_default": [
+        "ok",
+        1
+      ],
+      "strict_absent_0": [
+        "ok",
+        1
+      ],
+      "strict_empty_0": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "strict_absent_1": [
+        "ok",
+        1
+      ],
+      "strict_empty_1": [
+        "ok",
+        1
+      ],
+      "strict_wrong_lane_1": [
+        "ok",
+        1
+      ],
+      "tool": [
+        "ok",
+        1
+      ],
+      "tool_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final": [
+        "ok",
+        1
+      ],
+      "tool-final_unrequested": [
+        "ok",
+        1
+      ],
+      "tool-final_extra": [
+        "ok",
+        1
+      ],
+      "tool-final_default": [
+        "ok",
+        1
+      ],
+      "tool-final_absent_0": [
+        "ok",
+        1
+      ],
+      "tool-final_empty_0": [
+        "ok",
+        1
+      ],
+      "tool-final_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "bias": [
+        "ok",
+        1
+      ],
+      "bias_unrequested": [
+        "ok",
+        1
+      ],
+      "bias_extra": [
+        "ok",
+        1
+      ],
+      "bias_default": [
+        "ok",
+        1
+      ],
+      "bias_absent_0": [
+        "ok",
+        1
+      ],
+      "bias_empty_0": [
+        "ok",
+        1
+      ],
+      "bias_wrong_lane_0": [
+        "ok",
+        1
+      ],
+      "default": [
+        "ok",
+        1
+      ],
+      "default_missing": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel_missing": [
+        "ok",
+        1
+      ]
+    },
+    "candidate": {
+      "sampled-json": [
+        "ok",
+        1
+      ],
+      "sampled-json_unrequested": [
+        "invalid",
+        1
+      ],
+      "sampled-json_extra": [
+        "invalid",
+        1
+      ],
+      "sampled-json_default": [
+        "invalid",
+        1
+      ],
+      "sampled-json_absent_0": [
+        "invalid",
+        1
+      ],
+      "sampled-json_empty_0": [
+        "invalid",
+        1
+      ],
+      "sampled-json_wrong_lane_0": [
+        "invalid",
+        1
+      ],
+      "sampled-json_absent_1": [
+        "invalid",
+        1
+      ],
+      "sampled-json_empty_1": [
+        "invalid",
+        1
+      ],
+      "sampled-json_wrong_lane_1": [
+        "invalid",
+        1
+      ],
+      "sampled-sse": [
+        "ok",
+        1
+      ],
+      "sampled-sse_unrequested": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_extra": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_default": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_absent_0": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_empty_0": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_wrong_lane_0": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_absent_1": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_empty_1": [
+        "invalid",
+        1
+      ],
+      "sampled-sse_wrong_lane_1": [
+        "invalid",
+        1
+      ],
+      "strict": [
+        "ok",
+        1
+      ],
+      "strict_unrequested": [
+        "invalid",
+        1
+      ],
+      "strict_extra": [
+        "invalid",
+        1
+      ],
+      "strict_default": [
+        "invalid",
+        1
+      ],
+      "strict_absent_0": [
+        "invalid",
+        1
+      ],
+      "strict_empty_0": [
+        "invalid",
+        1
+      ],
+      "strict_wrong_lane_0": [
+        "invalid",
+        1
+      ],
+      "strict_absent_1": [
+        "invalid",
+        1
+      ],
+      "strict_empty_1": [
+        "invalid",
+        1
+      ],
+      "strict_wrong_lane_1": [
+        "invalid",
+        1
+      ],
+      "tool": [
+        "ok",
+        1
+      ],
+      "tool_unrequested": [
+        "invalid",
+        1
+      ],
+      "tool-final": [
+        "ok",
+        1
+      ],
+      "tool-final_unrequested": [
+        "invalid",
+        1
+      ],
+      "tool-final_extra": [
+        "invalid",
+        1
+      ],
+      "tool-final_default": [
+        "invalid",
+        1
+      ],
+      "tool-final_absent_0": [
+        "invalid",
+        1
+      ],
+      "tool-final_empty_0": [
+        "invalid",
+        1
+      ],
+      "tool-final_wrong_lane_0": [
+        "invalid",
+        1
+      ],
+      "bias": [
+        "ok",
+        1
+      ],
+      "bias_unrequested": [
+        "invalid",
+        1
+      ],
+      "bias_extra": [
+        "invalid",
+        1
+      ],
+      "bias_default": [
+        "invalid",
+        1
+      ],
+      "bias_absent_0": [
+        "invalid",
+        1
+      ],
+      "bias_empty_0": [
+        "invalid",
+        1
+      ],
+      "bias_wrong_lane_0": [
+        "invalid",
+        1
+      ],
+      "default": [
+        "ok",
+        1
+      ],
+      "default_missing": [
+        "invalid",
+        1
+      ],
+      "greedy-after-cancel": [
+        "ok",
+        1
+      ],
+      "greedy-after-cancel_missing": [
+        "invalid",
+        1
+      ]
+    }
+  }
+}

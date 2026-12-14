@@ -20,7 +20,8 @@ from chat_client import (
     _arguments, _invocation_calls, _omit_empty_legacy_calls, append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
-    validate_audio_receipt, validate_capabilities, validate_choice_count, validate_moderation_receipt,
+    validate_audio_receipt, validate_capabilities, validate_choice_count,
+    validate_logprobs_receipt, validate_moderation_receipt,
     request_credentials, request_timeout_ms, validate_tool_selection,
 )
 
@@ -194,6 +195,7 @@ def _inspect(directory):
         validate_choice_count(request, completion)
         validate_moderation_receipt(request, completion)
         validate_audio_receipt(request, completion)
+        validate_logprobs_receipt(request, completion)
         validate_tool_selection(request, completion)
         require(completion_matches_receipt(completion, response, start["journal_version"]),
                 "wire/receipt mismatch")

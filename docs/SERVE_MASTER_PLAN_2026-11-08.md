@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A03、A12、Q01、Q02 已核对 Chat 概率选项与多候选结果，完成[客户端 L1 和旧任务升级 L2](evidence/serve-chat-logprobs-binding-20261215/README.md)。复用既有真实采样和工具记录，没有改变模型采样计算。预构建更新仍待综合发行。
+
 R08、A01、N01、Q01、Q02 的原生 JSON 解析预留已通过 [Thor 双客户 L2](evidence/serve-json-admission-20261215/README.md)。小请求在并发上传和余量受限时仍能完成。保留额外副本、CUDA 分配及整服务物理上限缺口，R07 维护窗口继续暂缓。
 
 R08、A01、Q01、Q02 的引擎请求体扩容预留已通过 L2。原始字节按本地额度计数，替换缓冲按共存需求检查共享余量。整机物理上限仍开放。[原生与实机验证](evidence/serve-body-growth-20261215/README.md)

@@ -551,6 +551,38 @@ def validate_choice_count(request, result):
             "response choice count mismatch")
 
 
+def validate_logprobs_receipt(request, result):
+    """Check the original probability controls on every completed choice."""
+    enabled, top = request.get("logprobs"), request.get("top_logprobs")
+    require(enabled is None or type(enabled) is bool, "invalid logprobs option")
+    if top is None:
+        top = 0
+    else:
+        require(enabled and type(top) in (int, float, Decimal) and
+                0 <= top <= 20 and int(top) == top, "invalid top_logprobs option")
+    choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+    for choice in choices:
+        scores = choice.get("logprobs")
+        if not enabled or choice["finish_reason"] == "content_filter":
+            require(scores is None, "unexpected Chat logprobs")
+            continue
+        message = choice["message"]
+        # Audio-only output can hide the text used for synthesis. Tool-only
+        # and silent turns may have no scored tokens. A token spanning a
+        # parser boundary is reported once, with its original bytes.
+        spoken = message.get("audio") and not message.get("refusal")
+        visible = message.get("content") or spoken
+        content = (scores or {}).get("content") or []
+        refusal = (scores or {}).get("refusal") or []
+        require(not content or visible, "unexpected Chat content logprobs")
+        require(not refusal or message.get("refusal"), "unexpected Chat refusal logprobs")
+        require(not (visible or message.get("refusal")) or content or refusal,
+                "missing requested Chat logprobs")
+        for entries in (content, refusal):
+            require(all(len(row["top_logprobs"]) <= top for row in entries),
+                    "Chat top_logprobs exceeds request")
+
+
 def validate_audio_receipt(request, result):
     """Match spoken choices to the requested modalities before using the turn."""
     modes = request.get("modalities")
@@ -1639,6 +1671,7 @@ class ChatClient:
                 "response identity mismatch")
         validate_moderation_receipt(body, result)
         validate_audio_receipt(body, result)
+        validate_logprobs_receipt(body, result)
         validate_tool_selection(body, result)
         return result
 

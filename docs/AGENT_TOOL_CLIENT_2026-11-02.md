@@ -1,5 +1,9 @@
 # Chat 工具客户端
 
+## 候选概率和工具恢复
+
+需要概率时设 `logprobs: true`，需要备选 token 时再设 `top_logprobs`，范围为 0 至 20。Python、Node 的高层客户端会逐个核对正文与拒答的概率、备选数上限和请求开关。工具日志恢复同样要求匹配，任何一个候选冲突都不能继续执行工具。只调用 Python 的 `read_json` 或 `read_sse` 时，请保留原请求并在选择候选前调用 `validate_logprobs_receipt(request, result)`。原始 token 字节可能跨越显示边界。[回放和升级记录](evidence/serve-chat-logprobs-binding-20261215/README.md)
+
 ## 语音与工具回填
 
 使用 Python `ChatClient.complete` 或 Node `ChatClient.chat` 请求语音时，请在 `modalities` 列出所需模式并提供 `audio` 选项。请求文字和语音时，各候选的转写应与正文或拒答一致。只请求语音时，带音频的助手消息应有 `content: null`。纯工具回合可以没有语音。收到协议错误时请保留原始请求和回包，先核对结果，不自动执行或重发。

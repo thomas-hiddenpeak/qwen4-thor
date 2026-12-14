@@ -459,6 +459,33 @@ export function validateToolSelection(request, result) {
   }
 }
 
+function validateLogprobsReceipt(request, result) {
+  const enabled = request.logprobs ?? false;
+  const top = request.top_logprobs ?? 0;
+  requireValue(typeof enabled === 'boolean', 'invalid logprobs option');
+  requireValue(request.top_logprobs == null || (enabled && integer(top) && top <= 20),
+    'invalid top_logprobs option');
+  for (const { message, finish_reason: finish, logprobs: scores } of result.choices ?? [result]) {
+    if (!enabled || finish === 'content_filter') {
+      requireValue(scores == null, 'unexpected Chat logprobs');
+      continue;
+    }
+    // Spoken output may omit text. Pure tool turns may have no scores.
+    // A boundary token keeps its original bytes and appears only once.
+    const visible = message.content || (message.audio && !message.refusal);
+    const content = scores?.content ?? [];
+    const refusal = scores?.refusal ?? [];
+    requireValue(!content.length || visible, 'unexpected Chat content logprobs');
+    requireValue(!refusal.length || message.refusal, 'unexpected Chat refusal logprobs');
+    requireValue(!(visible || message.refusal) || content.length || refusal.length,
+      'missing requested Chat logprobs');
+    for (const entries of [content, refusal]) {
+      requireValue(entries.every(row => row.top_logprobs.length <= top),
+        'Chat top_logprobs exceeds request');
+    }
+  }
+}
+
 function validateAudioReceipt(request, result) {
   const modes = request.modalities ?? ['text'];
   requireValue(Array.isArray(modes) && modes.length >= 1 && modes.length <= 2 &&
@@ -1295,6 +1322,7 @@ export class ChatClient {
       requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
       validateModerationReceipt(request, parsed.result);
       validateAudioReceipt(request, parsed.result);
+      validateLogprobsReceipt(request, parsed.result);
       validateToolSelection(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {

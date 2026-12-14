@@ -156,6 +156,19 @@ class Tasks(unittest.TestCase):
         self.assertEqual(self.execute(client)["state"], "REQUEST_UNKNOWN")
         self.assertEqual((client.calls, self.count()), ([], 0))
 
+    def test_unrequested_probabilities_never_commit_or_repeat_a_project_read(self):
+        original = whole
+        def injected(*args):
+            value = original(*args)
+            value["choices"][0]["logprobs"] = dict(content=[], refusal=None)
+            return value
+        with patch(__name__ + ".whole", injected):
+            with self.assertRaisesRegex(e.chat.ProtocolError, "unexpected Chat logprobs"):
+                self.execute()
+        client = FakeClient()
+        self.assertEqual(self.execute(client)["state"], "REQUEST_UNKNOWN")
+        self.assertEqual((client.calls, self.count()), ([], 0))
+
     def test_missing_requested_review_cannot_commit_a_tool_turn(self):
         original = e.chat.make_request
         def reviewed(*args, **kwargs):

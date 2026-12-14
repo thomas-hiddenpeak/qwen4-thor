@@ -54,6 +54,7 @@ def response(request, *, finish="stop", review_error=False):
         message["content"] = None
         logprobs = None
     elif finish == "tool_calls":
+        logprobs["content"] = []
         message = dict(role="assistant", content=None, tool_calls=[dict(
             id="read-1", type="function", function=dict(name="read_project_record",
             arguments='{"path":"docs/MODEL.md","start_line":1,"line_count":8}'))])
@@ -263,6 +264,8 @@ class RecoveryReceipts(unittest.TestCase):
         history = [dict(role="user", content="A")]
         tools = READ_TOOLS if finish == "tool_calls" else []
         request = chat_client.make_request(history, tools, stream=stream)
+        if not legacy:
+            request["logprobs"] = True
         values = {
             "run-started.json": dict(journal_version=1 if legacy else chat_client.COMPLETION_RECEIPT_VERSION,
                 initial_messages=history,
@@ -305,6 +308,19 @@ class RecoveryReceipts(unittest.TestCase):
                     self.assertEqual(result["state"], "RECORDS_INVALID")
                     self.assertEqual(result["error"], "tool outside request selection")
                     self.assertNotIn("pending_tool_calls", result)
+
+    def test_recovery_rechecks_probability_request_before_tools(self):
+        for stream in (False, True):
+            with self.subTest(stream=stream):
+                directory, _, _ = self.journal(stream=stream, finish="tool_calls")
+                self.assertEqual(self.inspect(directory)["state"], "TOOLS_PENDING")
+                path = directory / "round-00-request.json"
+                request = json.loads(path.read_bytes())
+                path.write_text(json.dumps(dict(request, logprobs=False)))
+                result = self.inspect(directory)
+                self.assertEqual(result["state"], "RECORDS_INVALID")
+                self.assertEqual(result["error"], "unexpected Chat logprobs")
+                self.assertNotIn("pending_tool_calls", result)
 
     def test_recovery_requires_review_even_when_wire_and_receipt_agree(self):
         for stream in (False, True):

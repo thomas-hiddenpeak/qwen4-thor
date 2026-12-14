@@ -1,0 +1,34 @@
+{
+  "tool-only": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "with-text": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "bad-option": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "missing": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "empty": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "wrong-lane": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "excess": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "unrequested": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  }
+}
