@@ -16108,7 +16108,8 @@
         "evidence/serve-cold-path-20261214/README.md",
         "evidence/serve-cold-lease-checks-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
-        "evidence/serve-promotion-handoff-20261214/README.md"
+        "evidence/serve-promotion-handoff-20261214/README.md",
+        "evidence/serve-mps-import-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16141,7 +16142,8 @@
       },
       "remaining_required": [
         "Unified physical DRAM/GPU hard boundary: bound client count, host/driver budgets, imported and unaccounted memory plus actual pressure under one aggregate service budget",
-        "Cold and pressure composition beyond delivered normal-NVML resource subset"
+        "Cold and pressure composition beyond delivered normal-NVML resource subset",
+        "Prove enforceable reservation before external device-memory import or isolated lifetime, bounded cleanup after a refused import, and core continuity under the same service-wide budget."
       ],
       "managed_live_rev430": "evidence/serve-live-default-20261123/README.md",
       "automation_capacity_handoff": "evidence/serve-agent-automations-20261124/profiles.json",
@@ -16618,6 +16620,29 @@
         "confirmed_same_intent": true,
         "model_starts": 0,
         "limit": "Real controller loop and durable journal, simulated generation and time. Stops at the planned drain request. No service retirement, aggregate physical memory limit or cold startup qualification."
+      },
+      "external_vmm_import_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-mps-import-20261214/change-validation.json",
+        "source_revision": 782,
+        "strict_leases": 2,
+        "model_starts": 0,
+        "client_limits_mib": [
+          256,
+          512
+        ],
+        "rejected_imports_mib": [
+          128,
+          128,
+          128
+        ],
+        "client_quota_change_on_rejection_bytes": 0,
+        "nvml_client_increase_mib": 384,
+        "control_increase_mib": 0,
+        "difference_cleared_on_client_exit": true,
+        "registered_primary_or_fallback_links_import": false,
+        "aggregate_physical_limit_proven": false,
+        "scope": "Direct CUDA exporter to private MPS client. Reject path only. Dynamic dependencies and other workloads are not excluded by static symbol checks."
       }
     },
     {
@@ -31152,12 +31177,14 @@
           "level": 2,
           "depends_on": [
             "coverage of server/driver device allocations outside proven client and host accounting",
-            "bounded admitted processes and aggregate pressure recovery"
+            "bounded admitted processes and aggregate pressure recovery",
+            "Pre-import enforcement or an isolated importer with proven cleanup after rejection. A refused call alone does not establish release."
           ],
           "estimate": "Half an engineering day for one further allocation-channel test. The complete hard limit depends on enforceable coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
           "source_qualified": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
-          "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing."
+          "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing.",
+          "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",

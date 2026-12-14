@@ -1,0 +1,80 @@
+{
+  "artifact_sha256": {
+    "diagnosis.txt": "3cd20c2f3b10f7807b9b1a9e988839e496e7a42ff7560b0bdf86d234829b623a",
+    "diagnostic.dynsym": "ced96d05ede752d787f9c571e6cd298bfb5326774edd4e19c7fe8ae94770440f",
+    "fallback.dynsym": "e4aac2e44f0bf430dfa527c524a0ce7b1524698f89fd58e6548a53f59c57ef84",
+    "initial.dynsym": "9aa82f9b2b6157fad2f472c5113844bdea97454a924d095c609c34a9793208e3",
+    "initial/vmm_import.cpp": "64006a4373c7e978daa27b7fa57d5d60880a02c50d6f8daa4d4058f3498b1d93",
+    "initial/vmm_import.py": "abd59a4e4d5ac3c6e027e40cb3c62e9027ba8170fdccd13c96fe4e614ad87b6b",
+    "lease-01/events.jsonl": "f6d7acabe47cc2a081e1ae58ed59adf2ede6bc04908104591c260bd703476f2d",
+    "lease-01/exit.json": "2750245b54b1fe1c665f7d38d099e10ab41526c1c516d572a29017d00da6e6b6",
+    "lease-01/nvml-queries.jsonl": "997474cd972ede8d960fa9774e9c4afb52cca3484a389a8e81cc7a2d91f4db6c",
+    "lease-02/events.jsonl": "b5fca4f317da2bf25e00d141af40a16ed50396e50f29bef24e6302868ad522b6",
+    "lease-02/exit.json": "50ff0f75c98dee84f1cd62be4f9e9b4c096ca356b2f719a995fa6d9bb7cc8943",
+    "lease-02/nvml-queries.jsonl": "5ac42d8be3dc91622722633e81e24d7241bc691d8e5100a24cadc1a34ff46377",
+    "primary.dynsym": "2e315711d17dac4d9a030931aaf2d2d3f56b266c5c2b1d1b5144e67d1c0ca1c8",
+    "probe-01/256-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-01/256-owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-01/512-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-01/512-owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-01/result.json": "c77888c05ad85432a0f9e596756f4317177a8489bc3085745e8a91c1181f8a23",
+    "probe-02/256-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-02/256-owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-02/512-consumer.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-02/512-owner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "probe-02/result.json": "47cfeeaef732baa114ff0d8d4c496a3cb77c46d2a022135c9db9d4dc1c5a9f58",
+    "scope.txt": "668a7e6ae43cc0f9ba99c41a49743261ce92a9396f3bebf19d0dfde1fa699bc4"
+  },
+  "controller_pids": [],
+  "customer_requests": 0,
+  "lease_reacquired": true,
+  "models": 0,
+  "primary_program_audit": {
+    "diagnostic": {
+      "binary": "efed7df062dab9c0dc3ac453462b6a64ebf55b693004c241e68150145c93b9da",
+      "undefined": 65,
+      "vmm_import": true
+    },
+    "fallback": {
+      "binary": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+      "undefined": 727,
+      "vmm_import": false
+    },
+    "initial": {
+      "binary": "a92af7ddcff016d3dbec43bdba86d92658e06c999955c8565355ee6550386685",
+      "undefined": 65,
+      "vmm_import": true
+    },
+    "primary": {
+      "binary": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+      "undefined": 727,
+      "vmm_import": false
+    }
+  },
+  "protected_sha256": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b"
+  },
+  "registered_revision": 782,
+  "source_scan": {
+    "base": "baafda155b72b793256e34f2231196550c137e85",
+    "matches": [],
+    "term": "cuMemImportFromShareableHandle",
+    "trees": {
+      "dataflow-engine": "549d182d631e3c14e0301fff84344895bec5d7c0",
+      "include": "1244c1fb42a73cba44b15d107721d773892bff97",
+      "src": "55a6ce25dd1e5d58300eca4246b1d3d5a65d31b2"
+    }
+  }
+}
