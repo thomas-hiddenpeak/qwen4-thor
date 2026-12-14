@@ -293,7 +293,7 @@ void ChatServer::HandleMetrics(int fd) {
         "Reserved session protocol/audio/features/output host bytes.",
         realtime_host_budget_.Used());
   gauge("q4t_optional_memory_reserved_bytes",
-        "Shared reservations for sessions, live workers and optional models. "
+        "Shared reservations for sessions, workers and optional models. "
         "Excludes the safety margin and is not measured memory use.",
         optional_memory_->Used());
   gauge("q4t_live_sideband_connections", "Active Live observer sockets.", sideband_conns_.load());

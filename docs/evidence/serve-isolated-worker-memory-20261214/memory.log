@@ -1,0 +1,6 @@
+test_shared_slots_refuse_before_spawn_and_recover (test_isolated_worker_memory.IsolatedWorkerMemoryTest.test_shared_slots_refuse_before_spawn_and_recover) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.315s
+
+OK

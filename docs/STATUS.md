@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+结构化输出、文件解析和模型文件读取等 12 类隔离进程已接入共享内存准入。Thor 低余量时结构化输出返回 503，普通 Chat 继续回答。恢复后严格 JSON、向量及两页 PDF 通过，已确认语法进程回收和额度归还。保留首次过早读数失败。已登记的 rev782 未更新。[隔离进程与业务验证](evidence/serve-isolated-worker-memory-20261214/README.md)
+
 实时通话与可选模型现共用内存准入额度。Thor 对照中，新版在余量不足时拒绝加载向量权重和新建通话，原 WebRTC 连接、SIP 监听和 Chat 保持正常。恢复额度后两项重试均通过。rev782 两包未更新，整服务物理内存硬上限仍待解决。[实机记录与交付条件](evidence/serve-live-worker-memory-20261214/README.md)
 
 已修复媒体进程延迟退出后在空闲或较后槽位滞留的问题。Thor 两组加密 SIP 音频回环、五次连续 WebRTC 协商和挂断、随后一条 TLS Chat 均通过。已发布的 rev782 保持不变。[故障、实机和交付边界](evidence/serve-media-retirement-20261214/README.md)

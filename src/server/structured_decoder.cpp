@@ -167,9 +167,9 @@ Status StructuredDecoder::Create(const OutputConstraints& plan,
                                            &impl->process, &start_failure);
     if (!status) {
       if (failure)
-        *failure = start_failure == GrammarFailure::kUnavailable
-                       ? start_failure
-                       : GrammarFailure::kWorker;
+        *failure = start_failure == GrammarFailure::kNone
+                       ? GrammarFailure::kWorker
+                       : start_failure;
       return status;
     }
     const auto deadline =

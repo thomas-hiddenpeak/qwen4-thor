@@ -1,0 +1,152 @@
+{
+  "model_pid": 1036185,
+  "ingress_pid": 1037011,
+  "observations": [
+    {
+      "label": "ready",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24952889344,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "limited",
+      "ready": 200,
+      "limit": 2075201536,
+      "headroom": 1258295296,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "denied",
+      "ready": 200,
+      "limit": 2075201536,
+      "headroom": 1250078720,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 1
+    },
+    {
+      "label": "survived",
+      "ready": 200,
+      "limit": 2075201536,
+      "headroom": 1036668928,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 1
+    },
+    {
+      "label": "restored",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24731021312,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 1
+    },
+    {
+      "label": "structured",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24563331072,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 6442450944,
+      "started": 1,
+      "reaped": 0,
+      "active": 1,
+      "refused": 1
+    }
+  ],
+  "embedding_health": {
+    "initial": {
+      "state": "configured",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "limited": {
+      "state": "degraded",
+      "reason": "embedding_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 1,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    }
+  },
+  "denied": 503,
+  "weights": 503,
+  "plain": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "retry": 200
+}
