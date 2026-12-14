@@ -1,0 +1,14 @@
+{
+  "serial": [
+    "read_project_record",
+    "read_project_record"
+  ],
+  "none": [
+    "read_project_record",
+    "read_project_record"
+  ],
+  "named": [
+    "read_project_record",
+    "read_project_record"
+  ]
+}

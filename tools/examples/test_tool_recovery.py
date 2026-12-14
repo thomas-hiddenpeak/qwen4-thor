@@ -34,7 +34,29 @@ class RecoveryContracts(unittest.TestCase):
             max_requests=4, max_tool_calls=8, model="qwen3.8-flash-next")
         self.save("run-started.json", self.start)
         self.save("capabilities.json", capabilities())
-        self.request = client.make_request(self.history, [], stream=False)
+        tools = [dict(type="function", function=dict(name="lookup"))]
+        self.request = client.make_request(self.history, tools, stream=False)
+
+    def legacy_request(self):
+        self.request["functions"] = [self.request.pop("tools")[0]["function"]]
+        self.request.pop("tool_choice")
+        self.request["parallel_tool_calls"] = False
+
+    def test_saved_plan_cannot_exceed_original_serial_request(self):
+        self.request["parallel_tool_calls"] = False
+        self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))
+        reply = self.inspect()
+        self.assertEqual(reply["state"], "RECORDS_INVALID")
+        self.assertEqual(reply["error"], "unexpected parallel tool calls")
+        self.assertNotIn("pending_tool_calls", reply)
+
+    def test_saved_wire_cannot_override_disabled_selection(self):
+        self.request["tool_choice"] = "none"
+        self.response()
+        reply = self.inspect()
+        self.assertEqual(reply["state"], "RECORDS_INVALID")
+        self.assertEqual(reply["error"], "tool outside request selection")
+        self.assertNotIn("pending_tool_calls", reply)
 
     def save(self, name, value):
         recovery.save_receipt(self.directory / name, value)
@@ -66,6 +88,7 @@ class RecoveryContracts(unittest.TestCase):
         return result, plan
 
     def test_custom_pending_unknown_and_results_never_replay(self):
+        self.request["tools"] = [dict(type="custom", custom=dict(name="read"))]
         message=dict(role="assistant",content=None,tool_calls=[dict(id="custom-a",type="custom",
             custom=dict(name="read",input="READ docs/MODEL.md 1 8"))])
         result=self.response(message)
@@ -80,6 +103,7 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(state["messages"][-1],dict(role="tool",tool_call_id="custom-a",content="actual"))
 
     def test_legacy_function_journal_keeps_name_association(self):
+        self.legacy_request()
         message=dict(role="assistant",content=None,function_call=dict(name="lookup",arguments='{"key":"x"}'))
         result=self.response(message,finish="function_call")
         plan=[asdict(p) for p in client.prepare_tool_calls(result,{"lookup":lambda value:None})]
@@ -104,6 +128,7 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
 
     def test_legacy_null_receipt_is_a_completed_result(self):
+        self.legacy_request()
         message = dict(role="assistant", content=None, function_call=CALL["function"])
         result = self.response(message, finish="function_call")
         item, = client.prepare_tool_calls(result, {"lookup": lambda value: None})

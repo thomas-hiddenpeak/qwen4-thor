@@ -1,0 +1,59 @@
+{
+  "reader": "955d448d400638dd96133c33fdb26f47c3a51256963fb9fe8a0ec81f933c2426",
+  "outcomes": {
+    "json/actual": [
+      "read_project_record"
+    ],
+    "stream/actual": [
+      "read_project_record"
+    ],
+    "answer/actual": "stop",
+    "migrate/actual": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "both/actual": "stop",
+    "json/auto": [
+      "read_project_record"
+    ],
+    "json/none": "rejected",
+    "json/undeclared": "rejected",
+    "json/modern": "rejected",
+    "json/named": "rejected",
+    "stream/auto": [
+      "read_project_record"
+    ],
+    "stream/none": "rejected",
+    "stream/undeclared": "rejected",
+    "stream/modern": "rejected",
+    "stream/named": "rejected",
+    "migrate/serial": "rejected",
+    "migrate/none": "rejected",
+    "migrate/wrong-name": "rejected",
+    "migrate/named-twice": "rejected",
+    "migrate/undeclared": "rejected",
+    "migrate/other-type": "rejected",
+    "migrate/allowed-excludes": "rejected",
+    "migrate/allowed-empty": "rejected",
+    "migrate/required": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/auto": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/allowed-auto": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/no-controls": "rejected",
+    "migrate/legacy": "rejected",
+    "both/required": "rejected",
+    "both/named": "rejected",
+    "both/allowed": "rejected",
+    "both/auto": "stop",
+    "both/none": "stop",
+    "answer/named": "rejected"
+  }
+}

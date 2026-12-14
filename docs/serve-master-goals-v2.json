@@ -2497,7 +2497,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
-        "evidence/serve-legacy-migration-20261214/README.md"
+        "evidence/serve-legacy-migration-20261214/README.md",
+        "evidence/serve-chat-selection-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -11444,7 +11445,8 @@
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
-        "evidence/serve-legacy-migration-20261214/README.md"
+        "evidence/serve-legacy-migration-20261214/README.md",
+        "evidence/serve-chat-selection-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17020,7 +17022,8 @@
         "evidence/serve-media-managed-business-20261116/README.md",
         "evidence/serve-media-version-business-20261116/README.md",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-chat-selection-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "cd640cccdef903fb519385761f65984d310bec20ff4fadea84728a8de0788360",
@@ -17245,7 +17248,8 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
-        "evidence/serve-legacy-migration-20261214/README.md"
+        "evidence/serve-legacy-migration-20261214/README.md",
+        "evidence/serve-chat-selection-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -30587,6 +30591,18 @@
         },
         "package_status": "published_schema_and_matching_adapter_source",
         "readback": "evidence/serve-history-alias-projection-20261214/protocols.json.gz"
+      },
+      {
+        "condition": "Deployments must use packaged Chat clients to bind proposed tool calls to request controls.",
+        "source_qualified": "evidence/serve-chat-selection-20261214/change-validation.json",
+        "remaining": "Use the source clients now or include both readers at the next combined release.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-chat-selection-20261214/thor.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31292,6 +31308,25 @@
           "over_limit_histories": 6,
           "new_gpu_starts": 0,
           "raw_legacy_parallel": "open"
+        },
+        "chat_selection": {
+          "receipt": "evidence/serve-chat-selection-20261214/change-validation.json",
+          "client_level": 1,
+          "task_level": 2,
+          "recorded_replies": 5,
+          "controls_per_reader": 34,
+          "valid": 12,
+          "out_of_policy_plans_rejected": 18,
+          "missing_required_calls_rejected": 4,
+          "node_sdk": [
+            "6.34.0",
+            "7.47.0"
+          ],
+          "normal_upgrades": 4,
+          "repeated_tool_reads": 0,
+          "gpu_starts": 0,
+          "registered_revision": 782,
+          "packaged_clients_updated": false
         }
       }
     },

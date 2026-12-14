@@ -1,5 +1,7 @@
 # Chat 工具客户端
 
+执行工具建议使用新版源码的 Python `ChatClient.complete` 或 Node `ChatClient.chat`。rev782 包内客户端可能接受与工具选择冲突的回包。使用 `read_json`、`read_sse`、`parseJsonWire` 或 `parseSseWire` 直接解析时，须另存发送时的请求，再调用 `validate_tool_selection(request, result)` 或 `validateToolSelection(request, result)`。随后对选中的候选使用业务方提供的工具及参数校验器。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
+
 Thor 在 rev754 的主包和独立回退包中都验证了 Chat 工具回填。客户端从助手消息的 `tool_calls` 取得调用 ID 和参数，执行已注册的工具，随后把助手原消息和带同一 `tool_call_id` 的 `role: "tool"` 结果放进下一次请求。流式调用应等到完整终态和 EOF 再执行工具。两份发行包均实际调用项目录音工具，从回填的录音答出“交易”。两次独立的限预算流式请求也收到了完整终态。[发行与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [真实请求与用量](evidence/serve-chat-usage-contract-20261211/managed.json) · [各版 SDK 接入说明](SDK_METHOD_COMPATIBILITY.md)
 
 ## Node 客户端保存 Chat 原始响应

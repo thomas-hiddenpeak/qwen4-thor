@@ -402,6 +402,60 @@ function moderationMetadata(value = {}) {
   return result;
 }
 
+// Check the whole batch before exposing any complete reply to the application.
+// Argument values and execution rights still belong to prepareToolCalls.
+export function validateToolSelection(request, result) {
+  const legacy = request.functions != null || request.function_call != null;
+  requireValue(!legacy || (request.tools == null && request.tool_choice == null), 'mixed tool controls');
+  let parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
+  requireValue(typeof parallel === 'boolean' && !(parallel && legacy), 'invalid tool parallelism');
+
+  function reference(tool) {
+    const type = tool?.type;
+    requireValue(['function', 'custom'].includes(type) && object(tool[type]), 'invalid tool type');
+    return [text(tool[type].name, 'invalid tool name', true), type];
+  }
+  const definitions = (legacy ? request.functions : request.tools) ?? [];
+  requireValue(Array.isArray(definitions), 'invalid tool declarations');
+  const declared = new Map(definitions.map(t => reference(legacy ? {type:'function', function:t} : t)));
+  requireValue(declared.size === definitions.length, 'ambiguous tool names');
+  let selected = legacy ? request.function_call : request.tool_choice;
+  if (legacy && object(selected)) selected = {type:'function', function:selected};
+  let allowed, required;
+  if (selected?.type === 'allowed_tools') {
+    const policy = selected.allowed_tools;
+    requireValue(['auto', 'required'].includes(policy?.mode) && Array.isArray(policy.tools), 'invalid allowed tools');
+    allowed = new Map(policy.tools.map(reference));
+    requireValue(allowed.size === policy.tools.length, 'ambiguous allowed tools');
+    required = policy.mode === 'required';
+  } else if (object(selected)) {
+    allowed = new Map([reference(selected)]);
+    required = true;
+    parallel = false;
+  } else {
+    requireValue(selected == null || ['none', 'auto'].includes(selected) ||
+      (!legacy && selected === 'required'), 'invalid tool choice');
+    allowed = selected === 'none' ? new Map() : declared;
+    required = selected === 'required';
+  }
+  for (const [name, type] of allowed) requireValue(declared.get(name) === type, 'unknown selected tool');
+  requireValue(!required || allowed.size > 0, 'missing required tool declaration');
+  for (const {message, finish_reason:finish} of result.choices ?? [result]) {
+    if (['length', 'content_filter'].includes(finish) || message.refusal != null) continue;
+    if (finish === 'stop') {
+      requireValue(!required, 'missing required tool call');
+      continue;
+    }
+    requireValue(finish === (legacy ? 'function_call' : 'tool_calls'), 'wrong tool response dialect');
+    const calls = invocationCalls(message);
+    requireValue(parallel || calls.length === 1, 'unexpected parallel tool calls');
+    for (const call of calls) {
+      const [name, type] = reference(call);
+      requireValue(allowed.get(name) === type, 'tool outside request selection');
+    }
+  }
+}
+
 function validateModerationReceipt(request, result) {
   if (request.moderation == null) return;
   requireValue(object(request.moderation) && result.moderation != null, 'missing requested moderation receipt');
@@ -1152,6 +1206,7 @@ export class ChatClient {
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (!request.request_id || parsed.result.id === request.request_id), 'request/response identity mismatch');
       validateModerationReceipt(request, parsed.result);
+      validateToolSelection(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {
       error.capture = [{ raw: response.raw, status: response.status, headers: response.headers,
