@@ -7,7 +7,7 @@
     "docs/evidence/serve-mps-client-lifetime-20261214/change-validation.json": "866435feaf9fe06522f192eac363f0f392085ea07db3fcc2e7a94daba477843a",
     "docs/evidence/serve-mps-import-20261214/change-validation.json": "432150bfb3942a6b60c61be58e896e8b526f9b282150048f1f4cb491ee49c4c5",
     "docs/evidence/serve-responses-parse-memory-20261215/result.json": "ad42ab495205d9585014b18bf4bb367b73ac201e97dbbc7eb03d42080ef0421f",
-    "docs/serve-master-goals-v2.json": "b40ef55136b365e6a5e118ee5278e9336ccd6aba56c362011bc35576b1c081d5",
+    "docs/serve-master-goals-v2.json": "b6588e175ba32290f27458c73ce151cdf06cfe49216065e6156e0bf2f52c91f8",
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
     "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
     "tools/examples/chat_client.py": "55841e729e3f9c5d5cadb697718af915cd8f712c440c56b5d2b3ed2f6bd43d22",

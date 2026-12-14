@@ -31404,7 +31404,8 @@
       "evidence_supplements": [
         "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json",
         "docs/evidence/serve-native-relink-20261214/change-validation.json",
-        "docs/evidence/serve-release-impact-20261215/change-validation.json"
+        "docs/evidence/serve-release-impact-20261215/change-validation.json",
+        "docs/evidence/serve-mps-import-admission-20261215/change-validation.json"
       ]
     },
     "program_file_citation_acceptance": {
