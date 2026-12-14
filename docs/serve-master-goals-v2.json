@@ -15362,7 +15362,8 @@
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
         "evidence/serve-pid-pressure-20261214/README.md",
-        "evidence/serve-pending-promotion-20261214/README.md"
+        "evidence/serve-pending-promotion-20261214/README.md",
+        "evidence/serve-task-headroom-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -16146,7 +16147,8 @@
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-isolated-worker-memory-20261214/README.md",
-        "evidence/serve-worker-inheritance-20261214/README.md"
+        "evidence/serve-worker-inheritance-20261214/README.md",
+        "evidence/serve-task-headroom-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -19656,7 +19658,8 @@
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-isolated-worker-memory-20261214/README.md",
-        "evidence/serve-worker-inheritance-20261214/README.md"
+        "evidence/serve-worker-inheritance-20261214/README.md",
+        "evidence/serve-task-headroom-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30951,6 +30954,11 @@
           "source_qualified": "evidence/serve-pending-promotion-20261214/change-validation.json",
           "readback": "evidence/serve-pending-promotion-20261214/compare.json",
           "remaining": "Update cold profile selection with the controller in the same grouped release. Either registered package waits for primary memory while a promotion is pending, including host-only deployments."
+        },
+        "task_headroom": {
+          "source_qualified": "evidence/serve-task-headroom-20261214/change-validation.json",
+          "readback": "evidence/serve-task-headroom-20261214/thread-candidate.json",
+          "remaining": "Deliver the bound service task limit check together with pressure recovery. Both installed controllers predate the no-denial saturation guard."
         }
       },
       {
@@ -31244,14 +31252,14 @@
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "92247467873bf68c67851ae77beab9049a02f5ed",
-        "plan": "evidence/serve-live-worker-memory-20261214/plan.json",
-        "plan_sha256": "fe13ddd8b792c3e489b0e6ff65a4ca89c53f57f374082b54b9f48128f9ac5b5d",
+        "source_commit": "1ec6fe1154093288e0003c381dc8d5a34677a28c",
+        "plan": "evidence/serve-task-headroom-20261214/plan.json",
+        "plan_sha256": "8389477b169d42af13da51fe576493c07f91cf5e64d457fbc311d0854c5db0c0",
         "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
         "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
-        "previous_plan": "evidence/serve-live-distribution-20261214/plan.json"
+        "previous_plan": "evidence/serve-live-worker-memory-20261214/plan.json"
       }
     },
     "program_file_citation_acceptance": {
@@ -32293,6 +32301,30 @@
           "worker_entries": 12,
           "model_starts": 0,
           "physical_limit": false
+        },
+        "task_headroom": {
+          "level": 2,
+          "receipt": "evidence/serve-task-headroom-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "task_limit": 16,
+          "samples": [
+            1,
+            15,
+            16,
+            15,
+            1
+          ],
+          "denials": 0,
+          "threads_joined": 15,
+          "controlled_seconds": {
+            "receipt": 522,
+            "original_retirement": 523,
+            "baseline": 532,
+            "source_retirement": 653
+          },
+          "model_starts": 0,
+          "actual_retirements": 0
         }
       }
     },
