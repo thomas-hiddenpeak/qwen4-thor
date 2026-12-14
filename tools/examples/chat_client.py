@@ -1471,6 +1471,16 @@ class ChatClient:
         """Read-only planning; never executes, reserves, or automatically retries."""
         require(isinstance(body, dict) and type(include_prompt) is bool and
                 type(include_token_ids) is bool, "invalid preflight arguments")
+        # An in-flight caller can reuse even the nested message dictionaries.
+        # Pin only what the reply must match, without copying media payloads.
+        has_model, sent_model = "model" in body, body.get("model")
+        messages = body.get("messages")
+        parts = 0
+        for message in messages if isinstance(messages, list) else ():
+            if (isinstance(message, dict) and message.get("role") == "user"
+                    and isinstance(message.get("content"), list)):
+                parts += sum(isinstance(p, dict) and p.get("type") == "input_audio"
+                             for p in message["content"])
         envelope = dict(request=body, include_prompt=include_prompt,
                         include_token_ids=include_token_ids)
         with self._post("/chat/preflight", envelope, 30) as response:
@@ -1481,13 +1491,6 @@ class ChatClient:
         if protocol_sha256 is not None:
             require(result.get("protocol_source_sha256") == protocol_sha256,
                     "preflight protocol identity mismatch")
-        messages = body.get("messages")
-        parts = 0
-        for message in messages if isinstance(messages, list) else ():
-            if (isinstance(message, dict) and message.get("role") == "user"
-                    and isinstance(message.get("content"), list)):
-                parts += sum(isinstance(p, dict) and p.get("type") == "input_audio"
-                             for p in message["content"])
         deferred = result["object"] == "q4t.preflight"
         require(deferred == bool(parts), "preflight input mode mismatch")
         if deferred:
@@ -1500,9 +1503,9 @@ class ChatClient:
             requested = result.get("requested_model", model)
             if "requested_model" in result:
                 require(isinstance(requested, str) and requested != model
-                        and requested == body.get("model"), "preflight alias mismatch")
-            if "model" in body:
-                require(requested == body["model"], "preflight model mismatch")
+                        and requested == sent_model, "preflight alias mismatch")
+            if has_model:
+                require(requested == sent_model, "preflight model mismatch")
         if deferred:
             return result
         count = result.get("prompt_tokens")

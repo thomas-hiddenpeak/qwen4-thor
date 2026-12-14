@@ -386,6 +386,46 @@ class ClientContracts(unittest.TestCase):
                 include_prompt=True, include_token_ids=True), 30)
         self.assertEqual(request, dict(model="m", prompt="q", stream=True))
 
+    def test_preflight_pins_model_and_audio_count_before_transport(self):
+        fixture = (Path(__file__).resolve().parents[2] / "docs/evidence" /
+                   "serve-chat-audio-projection-fix-20261118/http-02-preflight.wire")
+        plan = dict(json.loads(fixture.read_bytes()), model="local",
+                    requested_model="voice", protocol_source_sha256="a" * 64)
+
+        def check(model, count, replacement, parts, reply=plan):
+            request = dict(model=model, messages=[dict(role="user", content=[
+                dict(type="input_audio") for _ in range(count)])])
+            original = deepcopy(request)
+            agent = client.ChatClient("http://localhost/v1")
+
+            def reuse(outgoing, timeout):
+                self.assertEqual(json.loads(outgoing.data)["request"], original)
+                if replacement is None:
+                    del request["model"]
+                else:
+                    request["model"] = replacement
+                request["messages"][0]["content"][:] = [
+                    dict(type="input_audio") for _ in range(parts)]
+                return Response(json.dumps(reply).encode(), "application/json")
+
+            with patch.object(agent, "_open", side_effect=reuse) as opened:
+                try:
+                    return agent.preflight(request)
+                finally:
+                    opened.assert_called_once()
+
+        self.assertEqual(check("voice", 1, "next", 0), plan)
+        with self.assertRaisesRegex(client.ProtocolError, "alias mismatch"):
+            check("other", 1, "voice", 1)
+        with self.assertRaisesRegex(client.ProtocolError, "audio parts mismatch"):
+            check("voice", 2, "voice", 1)
+        with self.assertRaisesRegex(client.ProtocolError, "input mode mismatch"):
+            check("voice", 0, "voice", 1)
+        direct = dict(plan)
+        del direct["requested_model"]
+        with self.assertRaisesRegex(client.ProtocolError, "model mismatch"):
+            check("other", 1, None, 1, direct)
+
     def test_audio_preflight_exposes_bound_with_or_without_historical_identity(self):
         raw = Path(__file__).resolve().parents[2] / "docs/evidence/serve-chat-audio-projection-fix-20261118/http-02-preflight.wire"
         old = json.loads(raw.read_bytes())
