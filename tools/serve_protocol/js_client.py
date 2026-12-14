@@ -118,6 +118,9 @@ class JsSdkClient:
         return self.call("models")["result"]
 
     def complete(self, request, *, sink=None):
+        # The capture sink can reuse this request before the child returns.
+        stream_usage = stream_requires_usage(request)
+        require_usage = request.get("stream") is not True or stream_usage
         payload = self.call("chat", request, model=request["model"], sink=sink)
         value = payload["result"]
         if "choices" in value:
@@ -125,7 +128,7 @@ class JsSdkClient:
                 value["choices"], value["usage"], value.get("moderation"),
                 value.get("q4t_moderation_usage"), created=value.get("created"),
                 service_tier=value.get("service_tier"), metadata=value.get("metadata"),
-                require_usage=not request.get("stream") or stream_requires_usage(request))
+                require_usage=require_usage)
         completion = _completion(value["id"], value["model"], value["message"],
             value["finish_reason"], value["usage"], value.get("logprobs"),
             moderation=value.get("moderation"),

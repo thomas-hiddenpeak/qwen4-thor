@@ -131,7 +131,8 @@ class SdkReceipts(unittest.TestCase):
     def setUpClass(cls):
         cls.sdk = cls.enterClassContext(pinned_node_sdk(ROOT / ".q4t-work/serve-protocol-20261103/sdk"))
 
-    def call(self, *, stream, choices=1, review_error=False, malformed=False, include_usage=True):
+    def call(self, *, stream, choices=1, review_error=False, malformed=False,
+             include_usage=True, reuse_request=False):
         observed, errors = [], []
 
         class Handler(BaseHTTPRequestHandler):
@@ -181,12 +182,19 @@ class SdkReceipts(unittest.TestCase):
             request["stream_options"]["include_usage"] = include_usage
         client = JsSdkClient(f"http://127.0.0.1:{server.server_port}", self.sdk, timeout=3)
         sink = io.BytesIO()
+        original = deepcopy(request)
+
+        def capture(chunk):
+            if reuse_request:
+                request["stream_options"]["include_usage"] = True
+            return sink.write(chunk)
+
         try:
             if malformed:
                 with self.assertRaises(JsSdkError):
                     client.complete(request, sink=sink.write)
             else:
-                result = client.complete(request, sink=sink.write)
+                result = client.complete(request, sink=capture)
         finally:
             server.shutdown()
             server.server_close()
@@ -195,7 +203,9 @@ class SdkReceipts(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len(observed), 1)  # No retry, including invalid wire.
         sent, value, raw = observed[0]
-        self.assertEqual(sent, request)
+        self.assertEqual(sent, original)
+        if reuse_request:
+            self.assertNotEqual(request, original)
         self.assertEqual(sink.getvalue(), raw)
         if malformed:
             return
@@ -229,6 +239,9 @@ class SdkReceipts(unittest.TestCase):
 
     def test_multiple_sse_without_requested_usage(self):
         self.call(stream=True, choices=2, include_usage=False)
+
+    def test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it(self):
+        self.call(stream=True, choices=2, include_usage=False, reuse_request=True)
 
     def test_score_error_is_preserved(self):
         self.call(stream=True, review_error=True)

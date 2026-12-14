@@ -161,6 +161,9 @@ def _inspect(directory):
                 request.get("parse_response") is True and
                 type(request.get("stream")) is bool,
                 "request does not match committed history/capabilities")
+        # Journal writers persist an explicit mode. A plausible JSON response
+        # cannot authorize a tool for a request with incompatible SSE options.
+        require_usage = stream_requires_usage(request)
         identifier, token = request.get("request_id"), request.get("cancel_token")
         require(isinstance(identifier, str) and identifier and
                 identifier not in request_ids and isinstance(token, str) and
@@ -186,7 +189,7 @@ def _inspect(directory):
         require(isinstance(response, dict) and wire is not None,
                 "response receipt requires raw wire")
         source = io.BytesIO(wire)
-        completion = (read_sse(source, require_usage=stream_requires_usage(request))
+        completion = (read_sse(source, require_usage=require_usage)
                       if request["stream"] else read_json(source))
         validate_choice_count(request, completion)
         validate_moderation_receipt(request, completion)

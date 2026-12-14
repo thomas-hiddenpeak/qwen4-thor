@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+源码 Chat 客户端现按原生合同将 `stream: null` 读作普通 JSON，拒绝非流式请求上的非空流选项。修复桥接端误报缺少用量与工具日志误列待执行项。24 组回放在 Python 与两版 Node 上一致，四种任务状态显式升级通过。rev782 旧包请传明确布尔值，普通请求不附加选项。[请求与回包对照](evidence/serve-chat-stream-projection-20261214/README.md)
+
 R08 已验证隔离导入进程退出时核心服务可继续工作。驱动拒绝后多计的 128 MiB 随进程记录消失，提前按已知大小拦下时无增量。原模型两次算出 42，Python、Node 显式取消均从原流确认终态。整服务物理内存上限仍待解决。rev782 登记未改。[实机记录](evidence/serve-mps-client-lifetime-20261214/README.md)
 
 Python 和 Node 源码客户端现可显式取消 Chat 请求，只接受原生 202 与严格受理回执。rev782 两包 Python 各误收 10 组异常，Node 未提供这个方法。新版三种读取组合在 16 组回放中判定一致，四种项目任务状态显式升级通过。202 仍只表示受理。随包更改并入现有客户端发行项。[原件与对照](evidence/serve-client-cancel-20261214/README.md)

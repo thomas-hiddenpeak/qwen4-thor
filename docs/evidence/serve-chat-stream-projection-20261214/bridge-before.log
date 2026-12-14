@@ -1,0 +1,24 @@
+test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it (tools.serve_protocol.test_client_receipts.SdkReceipts.test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it) ... ERROR
+
+======================================================================
+ERROR: test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it (tools.serve_protocol.test_client_receipts.SdkReceipts.test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_protocol/test_client_receipts.py", line 244, in test_multiple_sse_keeps_original_usage_request_when_sink_reuses_it
+    self.call(stream=True, choices=2, include_usage=False, reuse_request=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_protocol/test_client_receipts.py", line 197, in call
+    result = client.complete(request, sink=capture)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-chat-stream-projection-20261214/prior/tools/serve_protocol/js_client.py", line 124, in complete
+    return _choices_completion(value["id"], value["model"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-chat-stream-projection-20261214/prior/tools/examples/chat_client.py", line 646, in _choices_completion
+    require(usage is not None or not require_usage, "missing usage")
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-chat-stream-projection-20261214/prior/tools/examples/chat_client.py", line 63, in require
+    raise ProtocolError(message)
+chat_client.ProtocolError: missing usage
+
+----------------------------------------------------------------------
+Ran 1 test in 0.166s
+
+FAILED (errors=1)

@@ -284,6 +284,23 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(state["completed_tool_calls"], 1)
         self.assertEqual(state["messages"][-1], dict(role="function", name="lookup", content=None))
 
+    def test_json_recovery_rejects_sse_options_before_exposing_tools(self):
+        self.response()
+        path = self.directory / "round-00-request.json"
+        for options, expected in ((None, "TOOLS_PENDING"), ({}, "RECORDS_INVALID"),
+                                  ({"include_usage": False}, "RECORDS_INVALID"),
+                                  ({"include_obfuscation": True}, "RECORDS_INVALID")):
+            path.write_text(json.dumps(dict(self.request, stream_options=options)))
+            with self.subTest(options=options):
+                result = self.inspect()
+                self.assertEqual(result["state"], expected)
+                self.assertEqual(bool(result.get("pending_tool_calls")), options is None)
+        for missing in (dict(stream=None), {}):
+            request = dict(self.request)
+            del request["stream"]
+            path.write_text(json.dumps({**request, **missing}))
+            self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
     def test_stream_recovery_uses_the_persisted_usage_request(self):
         self.request["stream"] = True
         self.request.pop("stream_options", None)

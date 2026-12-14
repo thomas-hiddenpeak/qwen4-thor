@@ -223,7 +223,8 @@
         "evidence/serve-shared-contract-probe-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
-        "evidence/serve-mps-client-lifetime-20261214/README.md"
+        "evidence/serve-mps-client-lifetime-20261214/README.md",
+        "evidence/serve-chat-stream-projection-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11499,7 +11500,8 @@
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
-        "evidence/serve-mps-client-lifetime-20261214/README.md"
+        "evidence/serve-mps-client-lifetime-20261214/README.md",
+        "evidence/serve-chat-stream-projection-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17394,7 +17396,8 @@
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
-        "evidence/serve-mps-client-lifetime-20261214/README.md"
+        "evidence/serve-mps-client-lifetime-20261214/README.md",
+        "evidence/serve-chat-stream-projection-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19584,7 +19587,8 @@
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
         "evidence/serve-client-cancel-20261214/README.md",
-        "evidence/serve-mps-client-lifetime-20261214/README.md"
+        "evidence/serve-mps-client-lifetime-20261214/README.md",
+        "evidence/serve-chat-stream-projection-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30753,6 +30757,11 @@
           "readback": "evidence/serve-client-cancel-20261214/thor.json",
           "remaining": "Bundle the validated Python and Node clients in the existing grouped release when prebuilt explicit cancellation is required. The 202 acknowledgement never proves completion.",
           "original_streams": "evidence/serve-mps-client-lifetime-20261214/change-validation.json"
+        },
+        "chat_stream_mode": {
+          "source_qualified": "evidence/serve-chat-stream-projection-20261214/change-validation.json",
+          "readback": "evidence/serve-chat-stream-projection-20261214/thor.json",
+          "remaining": "Bundle both client fixes with the grouped client release. On rev782 use explicit booleans and omit stream options for ordinary requests."
         }
       },
       {
@@ -31829,6 +31838,21 @@
           },
           "same_model_and_server": true,
           "physical_ram_limit": false
+        },
+        "chat_stream_mode": {
+          "client_level": 1,
+          "task_upgrade_level": 2,
+          "receipt": "evidence/serve-chat-stream-projection-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "cases_per_reader": 24,
+          "valid_answers": 7,
+          "cancelled_streams": 2,
+          "invalid_pre_send": 15,
+          "invalid_journals": 3,
+          "task_states": 4,
+          "repeated_tool_reads": 0,
+          "model_starts": 0
         }
       }
     },
