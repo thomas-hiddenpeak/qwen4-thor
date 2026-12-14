@@ -2923,7 +2923,8 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
-        "evidence/serve-response-program-binding-20261214/README.md"
+        "evidence/serve-response-program-binding-20261214/README.md",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -6957,7 +6958,8 @@
         "evidence/serve-webm-timeline-20261214/README.md",
         "evidence/serve-response-audio-reader-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": null,
       "findings": [
@@ -7152,7 +7154,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Additional video format combinations beyond the issued WebM inputs with a verifiable last frame interval and previously accepted modes.",
+        "Group prebuilt Matroska input qualification with the next release when required. Keep additional video format and track combinations beyond the issued modes and the source-qualified MKV recordings open.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -9827,6 +9829,23 @@
         "revision": 782,
         "evidence": "evidence/serve-inference-contract-release-20261214/registration/managed.json",
         "sdk_errors": "evidence/serve-inference-contract-release-20261214/registration/webm-error-sdks.json"
+      },
+      "matroska_input_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-matroska-input-20261214/change-validation.json",
+        "registered_revision": 782,
+        "prebuilt_unchanged": true,
+        "native_contracts": 26,
+        "migration_cases": 2,
+        "valid_timelines": 9,
+        "invalid_inputs": 3,
+        "deadline_errors_prevented_per_role": 2,
+        "model_starts": 1,
+        "public_requests": 12,
+        "generated_turns": 2,
+        "sdk_versions": 6,
+        "sdk_replays": 42,
+        "limit": "Complete input files only. CPU decoding and native TLS on the source candidate. No new generation backend, hardware decode or concurrency claim."
       }
     },
     {
@@ -9926,7 +9945,8 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
-        "evidence/serve-response-program-binding-20261214/README.md"
+        "evidence/serve-response-program-binding-20261214/README.md",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11471,7 +11491,8 @@
         "evidence/serve-shared-contract-probe-20261214/README.md",
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
-        "evidence/serve-response-program-binding-20261214/README.md"
+        "evidence/serve-response-program-binding-20261214/README.md",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17290,7 +17311,8 @@
         "evidence/serve-legacy-parallel-20261214/README.md",
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
-        "evidence/serve-response-program-binding-20261214/README.md"
+        "evidence/serve-response-program-binding-20261214/README.md",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19474,7 +19496,8 @@
         "evidence/serve-lease-recovery-marker-20261214/README.md",
         "evidence/serve-cold-lease-checks-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
-        "evidence/serve-response-program-binding-20261214/README.md"
+        "evidence/serve-response-program-binding-20261214/README.md",
+        "evidence/serve-matroska-input-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30699,6 +30722,18 @@
         "readback": "evidence/serve-lease-recovery-marker-20261214/thor.json",
         "issuer_qualification": "evidence/serve-cold-lease-checks-20261214/change-validation.json",
         "issuer_readback": "evidence/serve-cold-lease-checks-20261214/thor.json"
+      },
+      {
+        "condition": "A prebuilt service must advertise MKV, classify .mkv uploads and reject audio-only Matroska or foreign EBML before decoder dispatch.",
+        "source_qualified": "evidence/serve-matroska-input-20261214/change-validation.json",
+        "remaining": "Group the MKV capability declaration, explicit profile migration, native video validation and MCP projection with the next requested integrated release. On rev782 use known video inputs.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-matroska-input-20261214/installed.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31568,6 +31603,23 @@
           "sdk_versions": 6,
           "model_starts": 0,
           "limit": "Function and custom children only. The server authenticates sealed program state. Applications still verify opaque history, authorization, arguments and prior execution."
+        },
+        "matroska_input": {
+          "level": 2,
+          "receipt": "evidence/serve-matroska-input-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "native_contracts": 26,
+          "migration_cases": 2,
+          "valid_timelines": 9,
+          "invalid_inputs": 3,
+          "deadline_errors_prevented_per_role": 2,
+          "model_starts": 1,
+          "public_requests": 12,
+          "generated_turns": 2,
+          "sdk_versions": 6,
+          "sdk_replays": 42,
+          "limit": "Complete input files only. CPU decoding and native TLS on the source candidate. No new generation backend, hardware decode or concurrency claim."
         }
       }
     },

@@ -48,6 +48,31 @@ class OutboundSipHistoryTests(unittest.TestCase):
 
 
 class NativeVideoCodecMigrationTests(unittest.TestCase):
+    def test_matroska_only_extends_current_video_containers(self):
+        base = dict(profile='q4t-native-video-input-v1', input_type='input_file',
+                    codecs=['h264', 'vp8', 'vp9', 'quicktime-raw-argb', 'hevc', 'av1'],
+                    containers=['mp4', 'webm', 'mov'], decoder_compiled=True,
+                    core_readiness_dependency=False, full_timeline_in_model=False)
+        updated = dict(base, containers=[*base['containers'], 'mkv'])
+
+        def contract(video, budget=12):
+            return dict(file_inputs=dict(native_video=video, frame_budget=budget))
+
+        previous, target = contract(base), contract(updated)
+        self.assertTrue(migration.explicit_extension(previous, target))
+        self.assertFalse(migration.explicit_extension(target, previous))
+        self.assertFalse(migration.explicit_extension(previous, contract(updated, 13)))
+        for change in (dict(codecs=base['codecs'][:-1]), dict(profile='other'), dict(input_type='url'),
+                       dict(decoder_compiled=1), dict(core_readiness_dependency=True),
+                       dict(full_timeline_in_model=True), dict(containers=['mp4', 'webm', 'mkv']),
+                       dict(containers=updated['containers'] + ['mkv'])):
+            with self.subTest(change=change):
+                self.assertFalse(migration.explicit_extension(previous, contract(dict(updated, **change))))
+        for change in (dict(codecs=['h264']), dict(profile='other'), dict(input_type='url')):
+            with self.subTest(both=change):
+                self.assertFalse(migration.explicit_extension(
+                    contract(dict(base, **change)), contract(dict(updated, **change))))
+
     def test_native_video_codec_extension_preserves_the_qualified_file_policy(self):
         base = dict(profile='q4t-native-video-input-v1', input_type='input_file',
                     codecs=['h264', 'vp8', 'vp9', 'quicktime-raw-argb'],

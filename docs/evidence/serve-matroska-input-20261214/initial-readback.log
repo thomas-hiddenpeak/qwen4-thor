@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-input-20261214/installed.py", line 6, in <module>
+    import buildprobe
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-input-20261214/buildprobe.py", line 6, in <module>
+    mode=sys.argv[1]
+         ~~~~~~~~^^^
+IndexError: list index out of range

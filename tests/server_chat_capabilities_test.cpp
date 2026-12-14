@@ -286,7 +286,7 @@ Q4T_TEST(chat_capabilities_native_video_separates_model_and_codec_readiness) {
       const auto* codecs = video->GetArray("codecs");
       constexpr std::string_view expected[] = {
           "h264", "vp8", "vp9", "quicktime-raw-argb", "hevc", "av1"};
-      constexpr std::string_view formats[] = {"mp4", "webm", "mov"};
+      constexpr std::string_view formats[] = {"mp4", "webm", "mov", "mkv"};
       Q4T_CHECK(containers && std::ranges::equal(containers->array, formats, {},
                                                  &q4t::io::Json::str));
       Q4T_CHECK(codecs && std::ranges::equal(codecs->array, expected, {},

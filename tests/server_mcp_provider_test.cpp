@@ -2149,6 +2149,42 @@ Q4T_TEST(mcp_dropbox_unicode_path_header_is_ascii_and_roundtrips) {
                 ->GetString("blob") == "cmVhbA==");
   return true;
 }
+Q4T_TEST(mcp_dropbox_matroska_preserves_video_bytes_and_mime_type) {
+  std::ifstream input(std::filesystem::path(__FILE__).parent_path() /
+                          "fixtures/file_video/h264.mkv",
+                      std::ios::binary);
+  Q4T_CHECK(input);
+  const std::string bytes(std::istreambuf_iterator<char>(input), {});
+  auto download =
+      DropboxBytes(DropboxMetadata("Camera.MKV", bytes.size()), bytes);
+  for (const std::string type :
+       {"application/octet-stream", "video/matroska", "video/x-matroska"}) {
+    download.mime = type;
+    ProviderPeer peer({download}, kDropbox);
+    Json result, error;
+    Q4T_CHECK(ProviderCall(kDropbox, "fetch",
+                           Object({{"path", String("id:file1")}}), peer,
+                           &result, &error)
+                  .ok() &&
+              error.IsNull() && peer.Requests().size() == 1);
+    const auto mime =
+        type == "application/octet-stream" ? "video/matroska" : type;
+    const auto* value = result.Find("structuredContent");
+    Q4T_CHECK(value && value->GetString("content_mime_type") == mime);
+    McpContentProjection projection;
+    Q4T_CHECK(ProjectMcpToolResult(result, Array(), &projection));
+    const auto& parts = projection.content.array;
+    const auto part = std::ranges::find_if(parts, [](const Json& item) {
+      return item.GetString("type") == "input_file";
+    });
+    Q4T_CHECK(part != parts.end() &&
+              part->GetString("filename") == "mcp-resource.mkv" &&
+              part->GetString("file_data") ==
+                  "data:" + mime + ";base64," +
+                      mcp_detail::provider_detail::Base64(bytes));
+  }
+  return true;
+}
 Q4T_TEST(mcp_dropbox_quicktime_keeps_type_and_bytes_in_file_input) {
   std::ifstream input(std::filesystem::path(__FILE__).parent_path() /
                           "fixtures/file_video/hevc-hev1.mov",

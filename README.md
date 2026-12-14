@@ -301,6 +301,8 @@ HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入
 
 rev782 两份包可从末帧的可靠时间区间确定已录完的 VP8、VP9 WebM 时长。继续使用 rev780 时，文件需要带封装总时长。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](docs/evidence/serve-webm-timeline-20261214/README.md)
 
+源码版可把已录完的 MKV 作为 Responses 的 `input_file` 提交。先检查 `file_inputs.native_video.containers` 中有 `mkv`，使用 `video/matroska` 上传文件或传入内联数据。仅含音频的 MKV 和未知 EBML 类型返回 400 `invalid_file_video`。rev782 尚未声明该能力，这两类文件在旧包上可能等到超时。[已验证的编码与输入方式](docs/evidence/serve-matroska-input-20261214/README.md)
+
 原生视频容器准备已交付：独立worker通过
 GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、
 原始PTS、尺寸及实际库身份。构建头文件为`libgstreamer1.0-dev`和

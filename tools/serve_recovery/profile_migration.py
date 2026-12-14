@@ -644,6 +644,17 @@ def explicit_extension(previous, target):
     # the video qualification. All other decoder and admission fields stay bound.
     containers = ['mp4', 'webm']
     codecs = ['h264', 'vp8', 'vp9', 'quicktime-raw-argb']
+    # The later Matroska qualification changes only the advertised container
+    # list. Keep the older software-codec transition and its exact target.
+    if (old_video.get('profile') == 'q4t-native-video-input-v1'
+            and old_video.get('input_type') == 'input_file'
+            and old_video.get('containers') == [*containers, 'mov']
+            and old_video.get('codecs') == [*codecs, 'hevc', 'av1']
+            and new_video.get('containers') == [*containers, 'mov', 'mkv']):
+        upgraded = dict(old_video, containers=new_video['containers'])
+        if not package.same_json(dict(old_file, native_video=upgraded), new_file):
+            return False
+        previous = dict(previous, file_inputs=new_file)
     if (old_video.get('profile') == 'q4t-native-video-input-v1'
             and old_video.get('input_type') == 'input_file'
             and old_video.get('containers') == containers and old_video.get('codecs') == codecs

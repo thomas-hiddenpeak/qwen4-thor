@@ -1,0 +1,204 @@
+{
+  "primary": {
+    "engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+    "package": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+    "readback": [
+      {
+        "path": "tests/fixtures/file_video/h264.mkv",
+        "sha256": "d680363efdeb054a7cce9b1c01954c91a39729d486d002ef1cc1010fbff87a00",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "workers": 1,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "1d87b05ab72c06c775b53ab5f5dcd948f81bd61194285a0ddae4c0a3c71c5186",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "923f87b5b281a93d3da3f9088343d1eaffaf472bdd78373b896260c2b9967ca0",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp9.mkv",
+        "sha256": "73ccc911f736ce2651d345c3ba60387cb0ab77a65822c94eba6f35f9b3717d65",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "workers": 1,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "4e949328719f3e50f305aa8e62165965b863541ee09f0427540e8ff5c284b713",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "96a56cb34b170fedbb6e77d9549234c747fe2e49570d50c6bd22e6f4ea24deb7",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/audio-only.mkv",
+        "sha256": "bb8d09597932a5090c43eba2b0f6d52d0b4226c46876a811b1f7503f4a3173cd",
+        "code": "request_deadline_exceeded",
+        "http": 408,
+        "valid": 0,
+        "count": 0,
+        "workers": 1,
+        "duration": 0,
+        "frames": []
+      },
+      {
+        "path": "build/serve-matroska-input-20261214/inputs/foreign.ebml",
+        "sha256": "3093d78fd393994ec36af597a94d48cee7a235f77774ba3e44b35cbd9019a9b0",
+        "code": "request_deadline_exceeded",
+        "http": 408,
+        "valid": 0,
+        "count": 0,
+        "workers": 1,
+        "duration": 0,
+        "frames": []
+      }
+    ]
+  },
+  "fallback": {
+    "engine": "c700d601da6e8115681f07fcfd30613bddc41fa906bb433b954003d63f97f6a5",
+    "package": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "protocol": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+    "readback": [
+      {
+        "path": "tests/fixtures/file_video/h264.mkv",
+        "sha256": "d680363efdeb054a7cce9b1c01954c91a39729d486d002ef1cc1010fbff87a00",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "workers": 1,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "1d87b05ab72c06c775b53ab5f5dcd948f81bd61194285a0ddae4c0a3c71c5186",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "923f87b5b281a93d3da3f9088343d1eaffaf472bdd78373b896260c2b9967ca0",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/streamable-vp9.mkv",
+        "sha256": "73ccc911f736ce2651d345c3ba60387cb0ab77a65822c94eba6f35f9b3717d65",
+        "code": "",
+        "http": 200,
+        "valid": 1,
+        "count": 6,
+        "workers": 1,
+        "duration": 3000000000,
+        "frames": [
+          {
+            "sha256": "4e949328719f3e50f305aa8e62165965b863541ee09f0427540e8ff5c284b713",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "67bf99974dcca820c30aec6187e985ec007969fc3d5f2be598adadf0c59331c4",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "96a56cb34b170fedbb6e77d9549234c747fe2e49570d50c6bd22e6f4ea24deb7",
+            "timestamp_ns": 2000000000,
+            "duration_ns": 500000000,
+            "source_index": 4
+          },
+          {
+            "sha256": "ae378ed4250028c052dcdc5111e074c5b31bff946fcae66b2a2e6247e5d132c8",
+            "timestamp_ns": 2500000000,
+            "duration_ns": 500000000,
+            "source_index": 5
+          }
+        ]
+      },
+      {
+        "path": "tests/fixtures/file_video/audio-only.mkv",
+        "sha256": "bb8d09597932a5090c43eba2b0f6d52d0b4226c46876a811b1f7503f4a3173cd",
+        "code": "request_deadline_exceeded",
+        "http": 408,
+        "valid": 0,
+        "count": 0,
+        "workers": 1,
+        "duration": 0,
+        "frames": []
+      },
+      {
+        "path": "build/serve-matroska-input-20261214/inputs/foreign.ebml",
+        "sha256": "3093d78fd393994ec36af597a94d48cee7a235f77774ba3e44b35cbd9019a9b0",
+        "code": "request_deadline_exceeded",
+        "http": 408,
+        "valid": 0,
+        "count": 0,
+        "workers": 1,
+        "duration": 0,
+        "frames": []
+      }
+    ]
+  }
+}

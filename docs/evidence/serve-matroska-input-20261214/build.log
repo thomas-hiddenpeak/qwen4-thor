@@ -1,0 +1,17 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-input-20261214/identity
+protocol cae9f870349475ff3ce5e27b76291a74d6070a652574677727d9b73a64616d90 changed {'src/server/chat_capabilities.cpp': ['49e52f22d38f532d97e9c76abaae1cf98936db96b57e74729c5b8823da5ded8b', '2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee'], 'src/server/file_document.cpp': ['2e7fc3740de5a927f86a9517a71337aaaeb1829bbdc1d178af269cc5a3b0ba9e', '511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7'], 'src/server/file_video.cpp': ['8b7c7c0a50e2b7bc4127b3138c2d932de3670baab0204609619fdc55402abdd4', '9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be'], 'src/server/mcp_projection.cpp': ['eb2a2f46d9959013fa8dc8d42f5d2531fed4b664f0dbd805410e98abc1f24313', '2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73'], 'src/server/mcp_provider_dropbox.cpp': ['ea9c30f74bce94e7cfe3eafd261b8cad12dab67ae6c3297e13e7f6b54b4f7b4b', '1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b']}
+compiled chat_audio_inputs.cpp
+compiled chat_capabilities.cpp
+compiled chat_plan.cpp
+compiled file_document.cpp
+compiled mcp_projection.cpp
+compiled file_video.cpp
+compiled mcp_provider_dropbox.cpp
+compiled responses_compaction.cpp
+compiled responses_crypto.cpp
+compiled contract_probe.cpp
+compiled responses_mcp_state.cpp
+compiled responses_program.cpp
+built f0fe7508bcfe30ed1080d83858e2b9c618d4daf44a7cef1394e226ad9b38388b
