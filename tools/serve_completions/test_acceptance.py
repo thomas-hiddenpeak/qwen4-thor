@@ -1,10 +1,10 @@
 """Failure-sensitive checks for the bounded A06 business driver."""
 import copy
 import json
-import os
 import subprocess
 import unittest
 
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_completions.acceptance import (
     LIMITS, requests, best_of_expected, check_accounting)
 
@@ -26,7 +26,7 @@ class Driver(unittest.TestCase):
         cases = [dict(kind='chat' if name == 'chat' else 'completion',
                       token_vocab=300000, raw=json.dumps(value))
                  for name, value in rows.items()]
-        run = subprocess.run([os.environ['Q4T_COMPLETION_PROBE']],
+        run = subprocess.run([driver_probe(self, __file__)],
             input=''.join(json.dumps(row)+'\n' for row in cases),
             capture_output=True, text=True, timeout=20, check=True)
         answers = [json.loads(line) for line in run.stdout.splitlines()]

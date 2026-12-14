@@ -1,8 +1,8 @@
 import json
-import os
 import subprocess
 import unittest
 
+from tools.serve_protocol.build_probe import driver_probe
 from tools.serve_tool_stream.acceptance import LIMITS, requests, require_fragments
 
 
@@ -18,7 +18,7 @@ class Driver(unittest.TestCase):
 
     def test_request_shapes_reach_production_parser(self):
         lines=[json.dumps(dict(raw=json.dumps(row))) for row in requests().values()]
-        run=subprocess.run([os.environ['Q4T_TOOL_STREAM_PROBE']],input='\n'.join(lines)+'\n',
+        run=subprocess.run([driver_probe(self, __file__)],input='\n'.join(lines)+'\n',
             capture_output=True,text=True,check=True,timeout=10)
         rows=[json.loads(line) for line in run.stdout.splitlines()]
         self.assertEqual(len(rows),6)

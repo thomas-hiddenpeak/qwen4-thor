@@ -1,0 +1,20 @@
+{
+  "builds": 1,
+  "installs": 1,
+  "drivers": [
+    "tools/serve_chat_input/test_acceptance.py",
+    "tools/serve_completions/test_acceptance.py",
+    "tools/serve_custom_tools/test_acceptance.py",
+    "tools/serve_legacy_tools/test_acceptance.py",
+    "tools/serve_prediction/test_acceptance.py",
+    "tools/serve_sampling/test_acceptance.py",
+    "tools/serve_schema_v2/test_acceptance.py",
+    "tools/serve_tool_stream/test_acceptance.py"
+  ],
+  "validators": [
+    "tools/serve_chat_input/test_acceptance.py",
+    "tools/serve_sampling/test_acceptance.py"
+  ],
+  "cleanup": true,
+  "elapsed": 55.99
+}
