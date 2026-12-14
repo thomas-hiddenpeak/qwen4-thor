@@ -36,7 +36,10 @@ class OptionalMemoryBudget {
              std::optional<uint64_t> recheck = std::nullopt) {
     const uint64_t own = recheck.value_or(0);
     std::unique_lock lock(mu_);
-    for (;;) {
+    // Continuous turnover must not stall an optional request indefinitely.
+    constexpr int kMaxObservations = 64;
+    for (int attempt = 0; attempt < kMaxObservations; ++attempt) {
+      const uint64_t observed = revision_;
       const uint64_t others = pending_ - own;
       const bool margin = guarded || guarded_bytes_ || metadata_;
       const uint64_t floor = margin ? kMargin : 0;
@@ -51,9 +54,11 @@ class OptionalMemoryBudget {
         return false;
       }
       lock.lock();
-      if (pending_ - own > others || (!margin && (guarded_bytes_ || metadata_)))
-        continue;
+      // A load can finish and leave resident weights while we sample. Even
+      // identical pending byte counts can then refer to different claims.
+      if (observed != revision_) continue;
       if (!recheck) {
+        ++revision_;
         pending_ += bytes;
         if (guarded) {
           guarded_bytes_ += bytes;
@@ -62,10 +67,12 @@ class OptionalMemoryBudget {
       }
       return true;
     }
+    return false;
   }
 
   void Release(uint64_t bytes, bool guarded) {
     const std::lock_guard lock(mu_);
+    ++revision_;
     pending_ -= bytes;
     if (guarded) {
       guarded_bytes_ -= bytes;
@@ -75,6 +82,7 @@ class OptionalMemoryBudget {
 
   const Observe observe_;
   mutable std::mutex mu_;
+  uint64_t revision_ = 0;
   uint64_t pending_ = 0, guarded_bytes_ = 0, metadata_ = 0;
 };
 

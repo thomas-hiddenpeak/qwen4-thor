@@ -6,7 +6,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**冻结后的增量**　[实时连接预留总量](evidence/serve-realtime-headroom-20261214/README.md)已通过 L2。[实时连接与辅助模型的双向准入](evidence/serve-auxiliary-reservations-20261214/README.md)和[加载中途的复核](evidence/serve-asset-transfer-20261214/README.md)也已通过 L2。rev782 对多连接或与按需加载同时发生的内存申请缺少合计复核。[CPU 辅助进程默认隐藏 CUDA](evidence/serve-worker-visibility-20261214/README.md)已完成 L2。部署依赖这些保护时需先更新随包服务。此项单列在原 11 组之后，纳入下次相关综合发行比对，不追加独立发行。
+**冻结后的增量**　[实时连接预留总量](evidence/serve-realtime-headroom-20261214/README.md)已通过 L2。[实时连接与辅助模型的双向准入](evidence/serve-auxiliary-reservations-20261214/README.md)和[加载中途的复核](evidence/serve-asset-transfer-20261214/README.md)也已通过 L2。rev782 对多连接或与按需加载同时发生的内存申请缺少合计复核。[采样期间加载完成的复核](evidence/serve-memory-observation-20261214/README.md)已通过 L2，归入同一项。[CPU 辅助进程默认隐藏 CUDA](evidence/serve-worker-visibility-20261214/README.md)已完成 L2。部署依赖这些保护时需先更新随包服务。此项单列在原 11 组之后，纳入下次相关综合发行比对，不追加独立发行。
 
 **一次综合发行的输入基准**　[已核对 11 组条件与 27 份回执](evidence/serve-recovery-distribution-20261214/README.md)。b2fc34aa6 为差异基准，未安排设备发行。独立 L1 小改预计每组 1～2 小时，仅复核受影响合同。涉及内存、调度或恢复的 L2 组合按每组约半个工作日预留。需要随包交付时，先核对后续变化，实际双包、迁移、受管业务与停机登记共用一次 L3 窗口，输入齐备后约 2～4 小时。下表七项按各自资源推进，R07 按用户决定继续暂缓。
 

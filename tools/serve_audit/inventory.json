@@ -4069,7 +4069,7 @@
     "include/q4t/server/asr_stream_state.h": "11a06cb19a779217414460ba2c4a8208e514938df5da733c256753de5551621b",
     "include/q4t/server/assistant_registry.h": "e069a074aa95e369036eff3541e8aac8f0f1bd5a234d2234213d78bc4b8ade98",
     "include/q4t/server/audio_transcript.h": "f6e9756d2883949152b69613671ea67afabd4e5b9dd1e4d55bed8280beda80db",
-    "include/q4t/server/auxiliary_resources.h": "724c8d174ca4089bf2bad53042133db2a06477ca579707bb5fcf457ae0a3d183",
+    "include/q4t/server/auxiliary_resources.h": "108ea7e37bca094232257dc81422ed66f4a06d01a22e2365a5d611cb818c12fa",
     "include/q4t/server/batch_api.h": "a678134ea0635ecb31acb0d4df736935cf4e0aa422c97eb6d4106a1360709cb1",
     "include/q4t/server/batch_budget.h": "f562b1bc2be5ef78f05a3c0c77a7a3e554006d50850be5d1b7948564321c3bec",
     "include/q4t/server/batch_checkpoint.h": "ce3e49ef7d94b95d9b813c50e7fbc930c17a77f932437ed428ef17a93db659b9",
