@@ -1,0 +1,7 @@
+test_recovery_blocks_armed_issuer_before_observation_or_charge (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_recovery_blocks_armed_issuer_before_observation_or_charge) ... ok
+test_late_recovery_marker_preserves_original_intent_and_device_budget (tools.serve_recovery.test_cold_issuer.AuthorityTests.test_late_recovery_marker_preserves_original_intent_and_device_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.197s
+
+OK

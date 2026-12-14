@@ -15862,7 +15862,8 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-cold-path-20261214/README.md",
-        "evidence/serve-lease-recovery-marker-20261214/README.md"
+        "evidence/serve-lease-recovery-marker-20261214/README.md",
+        "evidence/serve-cold-lease-checks-20261214/README.md"
       ],
       "release": null,
       "development_status": "Explicit root domain management has 20 targeted CPU passes; strict FD handoff and narrow retained-controller cold-awareness have 10 CPU passes and actual accepted v16-origin adaptation b5e14f73. The original host preflight observed busy device handles and left the policy, model and default unchanged. Real initial qualification, bounded cold business and release remain required. Continue all master tasks. Cold business/host drivers have 10 targeted CPU passes including actual subreaper entry. Frozen 1 start / 3 Chat / 1 probe / 600s; no host policy or GPU work yet. Candidate d53caf4d is prepared; plan-v2 fixes validation-only sealed import ordering (4 affected CPU plus actual package check passed), original refusal retained. Device cleanup completed on 2026-11-26. Both services were stopped and disabled and their handles released. The user-deferred NVML-unavailable cold run remains pending.",
@@ -16070,7 +16071,8 @@
         "evidence/serve-integrated-recovery-release-20261213/issued.json",
         "evidence/serve-observer-thread-capacity-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
-        "evidence/serve-cold-path-20261214/README.md"
+        "evidence/serve-cold-path-20261214/README.md",
+        "evidence/serve-cold-lease-checks-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16614,7 +16616,8 @@
         "evidence/serve-host-trigger-removal-20261213/README.md",
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-host-policy-probe-20261214/README.md",
-        "evidence/serve-lease-recovery-marker-20261214/README.md"
+        "evidence/serve-lease-recovery-marker-20261214/README.md",
+        "evidence/serve-cold-lease-checks-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -19458,7 +19461,8 @@
         "evidence/serve-legacy-parallel-20261214/README.md",
         "evidence/serve-shared-contract-probe-20261214/README.md",
         "evidence/serve-responses-call-limits-20261214/README.md",
-        "evidence/serve-lease-recovery-marker-20261214/README.md"
+        "evidence/serve-lease-recovery-marker-20261214/README.md",
+        "evidence/serve-cold-lease-checks-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30676,7 +30680,9 @@
           "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
         },
         "package_status": "observed_on_installed_pair",
-        "readback": "evidence/serve-lease-recovery-marker-20261214/thor.json"
+        "readback": "evidence/serve-lease-recovery-marker-20261214/thor.json",
+        "issuer_qualification": "evidence/serve-cold-lease-checks-20261214/change-validation.json",
+        "issuer_readback": "evidence/serve-cold-lease-checks-20261214/thor.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31506,7 +31512,17 @@
             "actual NVML-unavailable cold launch",
             "host reboot",
             "whole-service hard physical memory ceiling"
-          ]
+          ],
+          "independent_issuer_and_validation_drivers": {
+            "level": 2,
+            "receipt": "evidence/serve-cold-lease-checks-20261214/change-validation.json",
+            "host_cases": 101,
+            "package_owner_readback": "primary",
+            "production_modules": 6,
+            "package_update_pending": true,
+            "model_starts": 0,
+            "host_gpu_policy_changes": 0
+          }
         }
       }
     },

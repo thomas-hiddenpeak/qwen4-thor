@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance_owner.py", line 20, in verify
+    checker(plan)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance.py", line 182, in verify
+    bundle, _, _, _, _, engine = load_modules(plan)
+                                 ^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance.py", line 151, in load_modules
+    pin_packaged_modules(source)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance.py", line 133, in pin_packaged_modules
+    raise RuntimeError('production module already loaded outside sealed source: '+name)
+RuntimeError: production module already loaded outside sealed source: tools.serve_recovery
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-cold-lease-checks-20261214/readback.py", line 26, in <module>
+    outer['verify_as_owner'](plan)
+  File "tools/serve_recovery/outer_acceptance.py", line 519, in verify_as_owner
+    return acceptance_owner.verify(plan,LEGACY['verify'],reap,finish_child)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/acceptance_owner.py", line 28, in verify
+    if code != 0:raise ValueError('original user package verification failed')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: original user package verification failed

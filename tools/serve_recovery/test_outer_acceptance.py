@@ -1,5 +1,6 @@
 """Validation-driver CPU checks; no GPU, host domain or model activation."""
 import ctypes
+import errno
 import fcntl
 import json
 import os
@@ -35,6 +36,62 @@ class DriverTests(unittest.TestCase):
                 with mock.patch.dict(os.environ,Q4T_RESOURCE_ENTRY_FD=raw),self.assertRaises(ValueError):
                     driver.resource_fd()
         finally:os.close(first);os.close(second)
+
+    def test_owner_adapter_leaves_production_namespace_for_the_verified_package(self):
+        # In-process unit imports already populated this namespace. Exercise
+        # the real CLI import order in a clean interpreter without privileges.
+        code = """
+import runpy, sys
+driver = runpy.run_path(sys.argv[1])
+try:
+    driver['verify_as_owner'](dict(output=sys.argv[2], runtime_uid=0, runtime_gid=0))
+except ValueError as error:
+    assert 'explicit original administrator' in str(error)
+else:
+    raise AssertionError('invalid owner passed')
+driver['LEGACY']['pin_packaged_modules'](sys.argv[2])
+"""
+        subprocess.run([sys.executable, '-IB', '-c', code, driver.__file__, self.path],
+                       check=True, timeout=10)
+
+    def test_blocked_admission_preserves_recovery_owner_and_skips_resource_setup(self):
+        from tools.serve_recovery import resource_install
+        original = os.lstat
+        for case in ('pending', 'unreadable'):
+            out = self.path/case
+            out.mkdir()
+            lock = out/'lease'
+            lock.write_text('original holder')
+            marker = out/'lease.recovery-required'
+            marker.symlink_to('missing-journal')
+            plan = dict(output=str(out), scenario='outer_resource_version',
+                        runtime_uid=os.getuid(), runtime_gid=os.getgid(),
+                        service_id='cpu-only', lease_path=str(lock),
+                        resource_limits={})
+            def lookup(path, *args, **kwargs):
+                if case == 'unreadable' and path == marker:
+                    raise OSError(errno.EIO, 'marker read error')
+                return original(path, *args, **kwargs)
+            with (self.subTest(case=case),
+                  mock.patch.object(driver, 'verify_as_owner'),
+                  mock.patch.dict(driver.LEGACY, load_modules=lambda _: None),
+                  mock.patch.object(driver, 'Path', side_effect=lambda p: out if p == '/var/lib' else Path(p)),
+                  mock.patch.object(os, 'lstat', side_effect=lookup),
+                  mock.patch.object(os, 'chown'),
+                  mock.patch.object(driver, 'print'),
+                  mock.patch.object(resource_install, 'initialize', side_effect=AssertionError) as init,
+                  mock.patch.object(resource_install, 'remove') as remove):
+                self.assertEqual(driver.host(plan, out/'plan'), 75)
+                result = engine.read(out/'host-result.json')
+                self.assertEqual(result['status'], 'ENV_ABORT')
+                self.assertIn('marker read error' if case == 'unreadable' else
+                              'unfinished shared GPU recovery', result['error'])
+                init.assert_not_called()
+                remove.assert_not_called()
+                self.assertEqual(lock.read_text(), 'original holder')
+                self.assertTrue(marker.is_symlink())
+                with lock.open('r+') as probe:
+                    fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
     def test_strict_guard_forwards_only_real_resource_and_held_lease(self):
         lock = self.path/'lease';lock.write_text('')

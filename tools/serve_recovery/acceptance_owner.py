@@ -8,6 +8,15 @@ from pathlib import Path
 import traceback
 
 
+def require_recovered(lock_path):
+    """Called under the lease, before any host setup or receipt overwrite."""
+    try:
+        os.lstat(lock_path.with_name(lock_path.name + '.recovery-required'))
+    except FileNotFoundError:
+        return
+    raise ValueError('unfinished shared GPU recovery')
+
+
 def verify(plan, checker, reap, finish_child):
     uid,gid = plan['runtime_uid'],plan['runtime_gid'];out = Path(plan['output'])
     if not (os.geteuid() == 0 and type(uid) is int and type(gid) is int and gid > 0 and

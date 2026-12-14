@@ -24,6 +24,8 @@ sys.path.insert(0, str(ROOT))
 # the sealed candidate has been selected. Importing the checkout package here
 # would correctly fail the production provenance gate before any GPU work.
 business = SimpleNamespace(**runpy.run_path(str(ROOT/'tools/serve_recovery/cold_acceptance.py')))
+acceptance_owner = SimpleNamespace(**runpy.run_path(
+    str(ROOT/'tools/serve_recovery/acceptance_owner.py')))
 domain = None
 
 
@@ -34,11 +36,6 @@ def require(value, reason):
 def load_checked(plan):
     global domain
     if os.geteuid() == 0:
-        # This validation-only helper is not part of the sealed production
-        # namespace. Importing it as a package would contaminate that namespace
-        # before the ordinary owner can verify and select the actual root.
-        acceptance_owner = SimpleNamespace(**runpy.run_path(
-            str(ROOT/'tools/serve_recovery/acceptance_owner.py')))
         acceptance_owner.verify(plan,business.LEGACY['verify'],reap,finish_child)
         # Pin the already verified package only after the owner check succeeds.
         # Reading private client policies as root is intentionally disallowed.
@@ -146,8 +143,7 @@ def main():
             (info.st_dev, info.st_ino) == (lock_path.stat().st_dev, lock_path.stat().st_ino),
             'frozen shared GPU lease changed')
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        ledger.require(not os.path.lexists(lock_path.with_name(lock_path.name+'.recovery-required')),
-                       'unfinished shared GPU recovery')
+        acceptance_owner.require_recovered(lock_path)
         initialized = domain.initialize(expected, plan['service_id'], uid, gid,
                                         control, control_sha)
         started = time.monotonic()

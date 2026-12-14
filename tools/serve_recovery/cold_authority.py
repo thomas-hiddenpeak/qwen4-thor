@@ -97,6 +97,8 @@ def issue(directory, selected, lease_fd, instance_fd, peer, pidfd):
         held = domain.lease(lease_fd, checked['lease_path'], expected_config)
         ledger.require((held.st_dev, held.st_ino) == (selected['lease_device'], selected['lease_inode']),
                        'cold request actual lease differs')
+        # This issuer is independent of the caller's service admission check.
+        child.require_recovered(checked['lease_path'])
         current = resources.read_public(expected_config['resource']['directory'])
         ledger.require(checked['resource'] == dict(directory=expected_config['resource']['directory'],
             publication=current), 'cold request resource epoch changed')
@@ -120,6 +122,9 @@ def issue(directory, selected, lease_fd, instance_fd, peer, pidfd):
                 args = dict(target_fd=target, allowed_fd=allowed, pin=str(pin),
                             devices=record['devices'], identity=record['filter'])
                 with control.call('adopt', args, inherited=(target, allowed)) as retained:
+                    # Observing the host and adopting a rule can take time.
+                    # Fail before consuming either durable allowance.
+                    child.require_recovered(checked['lease_path'])
                     spent = cold_requests.spend(device_directory, config, selected)
                     charge = device_store.charge_once(binding, selected['manifest_sha256'],
                                                       held.st_dev, held.st_ino)

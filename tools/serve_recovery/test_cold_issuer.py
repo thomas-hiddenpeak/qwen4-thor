@@ -132,7 +132,9 @@ class AuthorityTests(fixtures.HostTests):
 
     def setUp(self):
         super().setUp(); self.initialize_host(); host.configure(self.host, enabled=True)
-        self.device = self.parent/'device'; binary = ROOT/'.q4t-work/device-detach-build/q4t-device-control'
+        self.device = self.parent/'device'
+        binary = Path(os.environ.get('Q4T_DEVICE_CONTROL_BINARY',
+            ROOT/'.q4t-work/device-detach-build/q4t-device-control')).resolve(strict=True)
         domain.initialize(self.device, self.sid, self.uid, self.gid, binary,
                           hashlib.sha256(binary.read_bytes()).hexdigest(), resource_directory=self.directory)
         self.config = domain.configuration(domain.read_record(self.device/'configuration.json'))
@@ -203,6 +205,48 @@ class AuthorityTests(fixtures.HostTests):
                 self.assertEqual(result.result['request_sha256'], ledger.digest(self.selected))
             with self.assertRaisesRegex(ValueError, 'spent'): self.issue()
         self.assertEqual(self.operations.count('issue'), 1)
+        self.assertEqual(domain.status(self.device)['charged_total'], 1)
+        self.assertIsNone(self.peer.poll())
+
+    def test_recovery_blocks_armed_issuer_before_observation_or_charge(self):
+        self.start_peer()
+        marker = Path(self.lease_path() + '.recovery-required')
+        with self.fake_devices():
+            operations = self.operations.copy()
+            marker.symlink_to('unavailable-recovery-journal')
+            domain.Observation.inspect.reset_mock()
+            with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+                self.issue()
+            domain.Observation.inspect.assert_not_called()
+            self.assertEqual(self.operations, operations)
+            self.assertTrue(marker.is_symlink())
+            self.assertEqual(domain.status(self.device)['charged_total'], 0)
+            marker.unlink()
+            with self.issue() as result:
+                self.assertEqual(len(result.fds), 4)
+        self.assertEqual(domain.status(self.device)['charged_total'], 1)
+        self.assertIsNone(self.peer.poll())
+
+    def test_late_recovery_marker_preserves_original_intent_and_device_budget(self):
+        self.start_peer()
+        marker = Path(self.lease_path() + '.recovery-required')
+        original = domain.current
+        def observed(*args, **kwargs):
+            record = original(*args, **kwargs)
+            marker.write_text('pending')
+            return record
+        with self.fake_devices():
+            with mock.patch.object(domain, 'current', side_effect=observed):
+                with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+                    self.issue()
+            self.assertEqual(self.operations.count('issue'), 0)
+            self.assertEqual(domain.status(self.device)['charged_total'], 0)
+            self.assertEqual(marker.read_text(), 'pending')
+            marker.unlink()
+            with self.issue() as result:
+                self.assertEqual(len(result.fds), 4)
+            with self.assertRaisesRegex(ValueError, 'spent'):
+                self.issue()
         self.assertEqual(domain.status(self.device)['charged_total'], 1)
         self.assertIsNone(self.peer.poll())
 

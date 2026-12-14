@@ -26,6 +26,9 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT))
 VERSION = runpy.run_path(str(ROOT/'tools/serve_recovery/version_acceptance.py'))
 LEGACY = VERSION['LEGACY']
+# Keep validation helpers outside the production namespaces until both the
+# owner and its parent have pinned the verified source.
+OWNER = runpy.run_path(str(ROOT/'tools/serve_recovery/acceptance_owner.py'))
 LIMITS = dict(starts=3, chats=8, probes=1, controls=2500, seconds=900)
 REPAIR_LIMITS = dict(LIMITS, starts=5)
 COMPLETION_LIMITS = dict(LIMITS, starts=6)
@@ -515,8 +518,7 @@ def finish_lease(fd,output,clean):
 
 def verify_as_owner(plan):
     """Private user policies must be verified under their original identity."""
-    from tools.serve_recovery import acceptance_owner
-    return acceptance_owner.verify(plan,LEGACY['verify'],reap,finish_child)
+    return OWNER['verify'](plan, LEGACY['verify'], reap, finish_child)
 
 
 def host(plan,path):
@@ -528,6 +530,7 @@ def host(plan,path):
     ledger.require(not directory.exists(), 'new private validation resource domain required')
     lock_path = Path(plan['lease_path']);fd = os.open(lock_path,os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC)
     pid = None;held = False
+    admitted = False
     result = dict(status='ENV_ABORT',foreign_services_modified=False,device_rules_installed=False)
     try:
         info = os.fstat(fd)
@@ -535,8 +538,8 @@ def host(plan,path):
             (info.st_dev,info.st_ino) == (lock_path.stat().st_dev,lock_path.stat().st_ino), 'shared lease replaced')
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         held = True
-        ledger.require(not os.path.lexists(lock_path.with_name(lock_path.name+'.recovery-required')),
-                       'unfinished shared GPU recovery')
+        OWNER['require_recovered'](lock_path)
+        admitted = True
         result['resource'] = resource_install.initialize(directory,plan['service_id'],uid,gid,
             resource_kernel.policy(**plan['resource_limits']))
         os.set_inheritable(fd,True);os.environ['Q4T_MANAGED_LEASE_FD'] = str(fd)
@@ -559,13 +562,14 @@ def host(plan,path):
                 result['child_exit'] = finish_child(pid)
             except BaseException:result['child_cleanup_error'] = traceback.format_exc()
         try:
-            if directory.exists():result['resource_cleanup'] = resource_install.remove(directory)
+            if admitted and directory.exists():
+                result['resource_cleanup'] = resource_install.remove(directory)
         except BaseException:result.update(status='ENV_ABORT',resource_cleanup_error=traceback.format_exc())
         result['lease_held_through_cleanup'] = held
         report = out/'host-result.json';ledger.require(not report.exists(),'host result already exists')
         try:
             save(report,result);os.chown(report,uid,gid)
-            if held:finish_lease(fd,out,'resource_cleanup_error' not in result and
+            if admitted:finish_lease(fd,out,'resource_cleanup_error' not in result and
                 'child_cleanup_error' not in result and
                 (not directory.exists() or result.get('resource_cleanup',{}).get('removed') is True))
         finally:os.close(fd)

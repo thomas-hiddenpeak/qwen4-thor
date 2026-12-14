@@ -296,6 +296,17 @@ class ImpactTests(unittest.TestCase):
                 self.assertEqual(jobs, [])
                 self.assertEqual(needs, {source: 2, f'tools/serve_recovery/test_{module}.py': 2})
 
+    def test_cold_issuer_and_owner_checks_follow_their_callers(self):
+        source = 'tools/serve_recovery/cold_authority.py'
+        jobs, _, needs = gate.select([source], self.root)
+        self.assertEqual(jobs, [])
+        self.assertEqual(needs, {source: 2, 'tools/serve_recovery/test_cold_issuer.py': 2})
+        owner = 'tools/serve_recovery/acceptance_owner.py'
+        jobs, _, needs = gate.select([owner], self.root)
+        self.assertEqual(needs, {owner: 2})
+        self.assertEqual(jobs, [gate.unit_for('tools/serve_recovery/test_' + name + '.py')
+                                for name in ('cold_host_acceptance', 'outer_acceptance')])
+
     def test_host_install_source_hash_needs_a_bound_executed_case(self):
         row, name = self.fixture()
         suite = 'tools/serve_recovery/test_host_install.py'

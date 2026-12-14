@@ -50,6 +50,19 @@ class HostTests(unittest.TestCase):
         self.assertFalse(Path('/proc/'+(self.directory/'child-pid').read_text()).exists())
         self.check_lease()
 
+    def test_shared_lease_check_requires_confirmed_absence(self):
+        check = host.acceptance_owner.require_recovered
+        check(self.path)
+        marker = self.directory/'lease.recovery-required'
+        marker.symlink_to('missing')
+        with self.assertRaisesRegex(ValueError, 'unfinished shared GPU recovery'):
+            check(self.path)
+        with mock.patch.object(os, 'lstat', side_effect=PermissionError('denied')):
+            with self.assertRaisesRegex(PermissionError, 'denied'):
+                check(self.path)
+        self.assertTrue(marker.is_symlink())
+        self.check_lease()
+
     def test_busy_qualification_never_forks_or_enters(self):
         with mock.patch.object(host.os, 'fork') as fork:
             result = self.run_child(lambda *_:self.fail('entry after BUSY'),
