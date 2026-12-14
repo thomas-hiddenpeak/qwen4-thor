@@ -5241,7 +5241,7 @@
     "tools/serve_recovery/gateway.py": "fdcf57225ef19e2d8e73dcb11ab8660e167bad4feeb6ca6c810780d5ab9e1dc0",
     "tools/serve_recovery/gateway_config.py": "8d5e316f0385116ebcc8d97633a84124a991e0aa7e1376e6c0c1234bce22c0ae",
     "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
-    "tools/serve_recovery/host_entry.py": "c0531200237ead1ad4e908959bd87ecdaa8161a66cd27997ce181f36ba6ec564",
+    "tools/serve_recovery/host_entry.py": "58a4e593e522b3cdba004e369253400f48a46c41d646350245e9ff3586c58c81",
     "tools/serve_recovery/host_handoff.py": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
     "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
     "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",

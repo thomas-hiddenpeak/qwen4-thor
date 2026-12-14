@@ -1,4 +1,5 @@
 """Protected native entry shared by manual launch and optional host adapters."""
+from contextlib import ExitStack
 import ctypes
 import json
 import os
@@ -30,7 +31,8 @@ def check(directory):
         outer_manager.ready(state, desc)
         policy = lifecycle.read_family(state, desc, outer_store.Store)
     return dict(checked=True, service_id=value['service_id'], runtime_uid=os.geteuid(),
-                manifest_sha256=chosen['manifest_sha256'], outer_enabled=policy['enabled'])
+                manifest_sha256=chosen['manifest_sha256'], outer_enabled=policy['enabled'],
+                outer_revision=policy['revision'])
 
 
 def probe(directory, checked):
@@ -40,24 +42,29 @@ def probe(directory, checked):
     if value['phase'] != 'ready' or not value['enabled']:
         return dict(result, reason='host_disabled')
     if not checked['outer_enabled']: return dict(result, reason='outer_disabled')
-    with deployment.claim(state, shared=True):
+    with deployment.claim(state, shared=True), ExitStack() as locks:
         chosen = value['artifact']
         desc = lifecycle.selected_state(state, chosen['package'], chosen['manifest_sha256'])
         try:
-            with deployment.claim(state, name='outer-runtime.lock'):
-                policy = lifecycle.read_family(state, desc, outer_store.Store)
-                core = native.read_ledger(dict(state=str(state), descriptor=desc))
-                # A pending old tree still needs original-domain reconciliation,
-                # even when STOPPED or protected; resume cannot activate its model.
-                if policy['pending'] is not None:
-                    return dict(result, resume_needed=True, reason='original_tree_reconciliation')
-                ledger.require(not core['active'], 'unbound core roles require explicit reconciliation')
-                if core['desired'] != 'RUNNING': return dict(result, reason='operator_stopped')
-                if core['quarantined'] or policy['protected']:
-                    return dict(result, reason='protected')
-                return dict(result, resume_needed=True, reason='entry_absent')
+            locks.enter_context(deployment.claim(state, name='outer-runtime.lock'))
         except BlockingIOError:
             return dict(result, entry_owned=True, reason='entry_already_owned')
+        # A busy policy writer cannot prove that another entry owns the tree.
+        policy = lifecycle.read_family(state, desc, outer_store.Store)
+        result.update(outer_enabled=policy['enabled'], outer_revision=policy['revision'])
+        if not policy['enabled']: return dict(result, reason='outer_disabled')
+        if policy['revision'] != checked['outer_revision']:
+            return dict(result, reason='outer_changed')
+        core = native.read_ledger(dict(state=str(state), descriptor=desc))
+        # A pending old tree still needs original-domain reconciliation,
+        # even when STOPPED or protected; resume cannot activate its model.
+        if policy['pending'] is not None:
+            return dict(result, resume_needed=True, reason='original_tree_reconciliation')
+        ledger.require(not core['active'], 'unbound core roles require explicit reconciliation')
+        if core['desired'] != 'RUNNING': return dict(result, reason='operator_stopped')
+        if core['quarantined'] or policy['protected']:
+            return dict(result, reason='protected')
+        return dict(result, resume_needed=True, reason='entry_absent')
 
 
 def no_action(reason):
@@ -122,7 +129,17 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
                     return no_action('trigger_changed' if latest['enabled'] else 'trigger_disabled')
             ledger.require(cold_host.selected(current) == cold['selected'],
                            'host device selection changed during issuer setup')
-        if operation == 'ensure': operation = 'enter'; daemon = True
+        if operation == 'ensure':
+            # The host lock was released for issuer setup. Operator intent and
+            # runtime ownership can change without editing the host record.
+            refreshed = host.check_runtime(directory, current, probe=True)
+            if not refreshed['resume_needed']:
+                print(json.dumps(dict(refreshed, status='NO_ACTION', cold_issuer=cold),
+                                 sort_keys=True))
+                return 0
+            if refreshed['outer_revision'] != checked['outer_revision']:
+                return no_action('outer_changed')
+            operation = 'enter'; daemon = True
         if operation == 'start': operation = 'enter'
         command = [value['artifact']['python']['path'], '-I', '-B',
             str(root/'tools/serve_recovery/host_entry.py'),

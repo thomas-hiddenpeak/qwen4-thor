@@ -1,0 +1,59 @@
+{
+  "level": 2,
+  "scope": "Native ensure lock classification and operator intent after issuer setup. Real protected CPU installations, no reboot.",
+  "verify": "docs/evidence/serve-host-policy-probe-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-host-policy-probe-20261214/after-interleave.json"
+  },
+  "host_unittest": {
+    "tools/serve_recovery/test_host_install.py": "docs/evidence/serve-host-policy-probe-20261214/host-tests.log",
+    "tools/serve_recovery/test_host_trigger_admission.py": "docs/evidence/serve-host-policy-probe-20261214/host-tests.log",
+    "tools/serve_recovery/test_host_ensure.py": "docs/evidence/serve-host-policy-probe-20261214/host-tests.log"
+  },
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/registration/distribution-plan.json": "0718c026766af2a04a0c6352dcf7355fd850f75b372432875f49fd76695861f2",
+    "tools/serve_audit/inventory.json": "522da0124229e2497201dfea83f1c2b2768c22f3920c35d42bd2335e07cd2f8e",
+    "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/cold_host.py": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1",
+    "tools/serve_recovery/deployment.py": "a46c3f43dea1ea368e7a16a1be780b3868393e28fe7a50ba83feb6eef7503e3c",
+    "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+    "tools/serve_recovery/host_entry.py": "58a4e593e522b3cdba004e369253400f48a46c41d646350245e9ff3586c58c81",
+    "tools/serve_recovery/host_handoff.py": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
+    "tools/serve_recovery/host_install.py": "a2eb0d112cce6ba7f98d9a13f7e3f13aec8c907c4dea021a39c456b54fa9716b",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/lifecycle.py": "ea15eb02811bc11040ea1c1494fdedae559d9f19df61edb265ba84d047c71201",
+    "tools/serve_recovery/outer_manager.py": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
+    "tools/serve_recovery/outer_policy.py": "7d2218d0b0d5f6d16a1f95f18ee9b81d45a2e057f8d8646ce3bb75b628d6fffd",
+    "tools/serve_recovery/outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+    "tools/serve_recovery/outer_store.py": "cb62fc68bd0942f532b25b8e5937ca18f5b30d2ed56d709d9bb3754a8e59c39b",
+    "tools/serve_recovery/resource_install.py": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_recovery/resource_launch.py": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf",
+    "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878",
+    "tools/serve_recovery/store.py": "acba9fcc611989393ad10aa67092fb0eb3a308833fd52ff3c2cdf5430da0523d",
+    "tools/serve_recovery/test_host_ensure.py": "a64b4221641a1f052ac1b7ffcb4fa80d7ed84e11b42c5d8e7693e974a7a5abad",
+    "tools/serve_recovery/test_host_entry.py": "aac2713d03ebd26040ef356ab91cb023979124afe90de490f33b5bb041ce266b",
+    "tools/serve_recovery/test_host_install.py": "b4b1b0c451f3a36a533ae9faab70e328ddea5395e2ec23bcef675b7b13ae1fdf",
+    "tools/serve_recovery/test_host_systemd_live.py": "0c4491c5d88bdc6d19cab971ab96f0a49ac9f9ce457a0092e8b6892f036b0eda",
+    "tools/serve_recovery/test_host_trigger_admission.py": "d26dc061ed5ad0121722718f04afed23f1678610ccdd410a4e1e35196d433abf",
+    "tools/serve_recovery/test_outer_runtime.py": "47b930907906f0ae2a21c17e0fbc2f8919d1ca496a88cedd82ab16c7c7890fd6",
+    "tools/serve_recovery/test_resource_launch.py": "5b55a23213df6cc62fb6c73c13a90526de7d32456488b48d1b4df28c86985b22"
+  },
+  "artifacts": {
+    "docs/evidence/serve-host-policy-probe-20261214/after-interleave.json": "31801e1a354680e1d794b0f76d39e12754372967735ed392c29ede0b830ac282",
+    "docs/evidence/serve-host-policy-probe-20261214/after.json": "1ad2dba8d6c5acaa58f3b7049bdaa16a9cb8e1b0e8308528b1dc38aa6b022920",
+    "docs/evidence/serve-host-policy-probe-20261214/before-interleave.json": "e45a703734f4ed53e40d3755ad4a7df2cff1a16f3feb1fa574fb41874bfc98e0",
+    "docs/evidence/serve-host-policy-probe-20261214/before-rearm.json": "3b4fb8591425b57c6f2d18fc76dcbd1b59fb3839ecb67d57c6b59e0f631cb745",
+    "docs/evidence/serve-host-policy-probe-20261214/before.json": "67406052ff3ada45dc03d6940aeb8e467911951d746d467e45d0986bab89060a",
+    "docs/evidence/serve-host-policy-probe-20261214/host-tests.log": "3e76d4f7b933e6bc0c57e97a536dc94679bc9568bc4be44cf2f8381b51f89496",
+    "docs/evidence/serve-host-policy-probe-20261214/interleave.py": "f9abe4b7ef2e8cc5434cd7ef9ef30ad4b517c2a3221a8f264a44b469267760a5",
+    "docs/evidence/serve-host-policy-probe-20261214/probe.py": "b92fbf64f2891a822661ec85edaad93ca33791c1d76cedc820e43ec7fcbba6ba",
+    "docs/evidence/serve-host-policy-probe-20261214/selected.txt": "fe28427d52b9d0237fac13ac3d44d1e1a46b9abd0f84eb199bb7c4e2c5259174",
+    "docs/evidence/serve-host-policy-probe-20261214/test_native_disable_with_helper_in_flight.json": "25b8a4aef4196f2871ee93817fb13ddf4f3df3ce92991130617231f0f27f1340",
+    "docs/evidence/serve-host-policy-probe-20261214/test_native_ensure_without_a_trigger.json": "13801612564a558f7fa3f67e555f837d473aaaa98d3e17d23135dca2dc5cbcee",
+    "docs/evidence/serve-host-policy-probe-20261214/test_native_rearm_retires_pending_ensure.json": "5ab29faddc9318535b1751a053c8d27c1b06054724dbf40388d993e4dabfbe22",
+    "docs/evidence/serve-host-policy-probe-20261214/verify.py": "1f3c8222ac133aa6a9fccac5145c0a4cec2a58808fbcd1dbec12d832682c03ee"
+  }
+}
