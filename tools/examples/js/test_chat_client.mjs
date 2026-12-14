@@ -39,6 +39,48 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('audio matches requested projection and spoken choices', async () => {
+  const audio = { id: 'audio_one', expires_at: 42, transcript: '早安', data: 'AAEC/w==' };
+  const msg = { role: 'assistant', content: '早安', audio };
+  const spoken = { ...request(false), modalities: ['audio', 'text'], audio: { voice: 'ryan', format: 'pcm16' } };
+  const only = { ...spoken, modalities: ['audio'] };
+  const refusal = { ...msg, content: null, refusal: '早安' };
+  let wire;
+  const api = new ChatClient(OpenAI, { fetchImpl: async () =>
+    new Response(JSON.stringify(wire), { headers: { 'content-type': 'application/json' } }) });
+  for (const [body, message, finish, valid] of [
+    [spoken, msg, 'stop', true], [spoken, refusal, 'stop', true],
+    [spoken, { ...refusal, refusal: 'no' }, 'stop', false],
+    [only, { ...msg, content: null }, 'stop', true], [only, msg, 'stop', false],
+    [spoken, { ...msg, content: null }, 'stop', false],
+    [spoken, { ...msg, content: 'different' }, 'length', false],
+    [spoken, { ...msg, audio: null }, 'stop', false],
+    [spoken, { ...msg, content: null, audio: null }, 'content_filter', true],
+    [spoken, msg, 'content_filter', false], [request(false), msg, 'stop', false],
+    [{ ...spoken, modalities: ['audio', 'audio'] }, msg, 'stop', false],
+    [{ ...request(false), modalities: ['audio'] }, msg, 'stop', false],
+    [{ ...spoken, modalities: null }, msg, 'stop', false],
+  ]) {
+    wire = jsonResponse(message, finish);
+    if (valid) assert.deepEqual((await api.chat(body)).message, message);
+    else await assert.rejects(api.chat(body), ProtocolError);
+  }
+  wire = jsonResponse();
+  wire.usage = { ...COUNTS, completion_tokens_details: { audio_tokens: 1 } };
+  await assert.rejects(api.chat(request(false)), /audio usage/);
+});
+
+test('audio capture cannot rewrite requested modalities', async () => {
+  const body = { ...request(true), modalities: ['text', 'audio'], audio: { voice: 'ryan', format: 'pcm16' } };
+  const api = new ChatClient(OpenAI, { fetchImpl: async () =>
+    new Response(encode(streamEvents()), { headers: { 'content-type': 'text/event-stream' } }) });
+  await assert.rejects(api.chat(body, { sink: () => {
+    body.modalities.splice(1);
+    delete body.audio;
+  } }), /missing requested Chat audio/);
+  assert.deepEqual(body.modalities, ['text']);
+});
+
 test('saved reasoning alias projects only a shadowing null', () => {
   const user = { role: 'user', content: 'query' };
   for (const [key, other] of [['reasoning', 'reasoning_content'], ['reasoning_content', 'reasoning']]) {
@@ -209,12 +251,14 @@ test('SDK normalization of an omitted finish reason is limited to the audio expi
     { ...event({}), choices: [], usage: COUNTS }];
   delete frames[2].choices[0].finish_reason;
   const wire = encode(frames);
-  const result = await client(wire, { stream: true }).api.chat(request(true));
+  await assert.rejects(client(wire, { stream: true }).api.chat(request(true)), /unexpected Chat audio/);
+  const body = { ...request(true), modalities: ['audio'], audio: { voice: 'ryan', format: 'pcm16' } };
+  const result = await client(wire, { stream: true }).api.chat(body);
   assert.deepEqual(result.raw, wire);
   assert.equal(result.message.audio.expires_at, 42);
   assert.ok(!Object.hasOwn(parseSseWire(wire).events[2].choices[0], 'finish_reason'));
   delete frames[0].choices[0].finish_reason;
-  await assert.rejects(client(encode(frames), { stream: true }).api.chat(request(true)),
+  await assert.rejects(client(encode(frames), { stream: true }).api.chat(body),
     /missing finish_reason/);
 });
 

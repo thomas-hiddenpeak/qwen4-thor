@@ -1,0 +1,30 @@
+{
+  "tool-only": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "with-text": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "unrequested": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "missing": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "changed": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "empty": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "hidden-text": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  }
+}

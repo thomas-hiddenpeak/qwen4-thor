@@ -1,0 +1,541 @@
+{
+  "version": "6.34.0",
+  "results": {
+    "original": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "ok",
+        1
+      ],
+      "07/json_0_missing": [
+        "ok",
+        1
+      ],
+      "07/json_0_empty": [
+        "ok",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "ok",
+        1
+      ],
+      "06/python_changed": [
+        "ok",
+        1
+      ],
+      "06/python_missing": [
+        "ok",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "ok",
+        1
+      ],
+      "06/schema_0_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_0_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_0_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_1_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_1_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_1_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema_shared_id": [
+        "ok",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "ok",
+        1
+      ],
+      "06/core_text_only": [
+        "ok",
+        1
+      ]
+    },
+    "primary": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "ok",
+        1
+      ],
+      "07/json_0_missing": [
+        "ok",
+        1
+      ],
+      "07/json_0_empty": [
+        "ok",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "ok",
+        1
+      ],
+      "06/python_changed": [
+        "ok",
+        1
+      ],
+      "06/python_missing": [
+        "ok",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "ok",
+        1
+      ],
+      "06/schema_0_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_0_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_0_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_1_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_1_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_1_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema_shared_id": [
+        "ok",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "ok",
+        1
+      ],
+      "06/core_text_only": [
+        "ok",
+        1
+      ]
+    },
+    "fallback": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "ok",
+        1
+      ],
+      "07/json_0_missing": [
+        "ok",
+        1
+      ],
+      "07/json_0_empty": [
+        "ok",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "ok",
+        1
+      ],
+      "06/python_changed": [
+        "ok",
+        1
+      ],
+      "06/python_missing": [
+        "ok",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "ok",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "ok",
+        1
+      ],
+      "06/schema_0_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_0_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_0_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_1_missing": [
+        "ok",
+        1
+      ],
+      "06/schema_1_empty": [
+        "ok",
+        1
+      ],
+      "06/schema_1_changed": [
+        "ok",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "ok",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "ok",
+        1
+      ],
+      "06/schema_shared_id": [
+        "ok",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "ok",
+        1
+      ],
+      "06/core_text_only": [
+        "ok",
+        1
+      ]
+    },
+    "candidate": {
+      "07/json": [
+        "ok",
+        1
+      ],
+      "07/json_unrequested": [
+        "invalid",
+        1
+      ],
+      "07/json_0_missing": [
+        "invalid",
+        1
+      ],
+      "07/json_0_empty": [
+        "invalid",
+        1
+      ],
+      "07/json_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/python": [
+        "ok",
+        1
+      ],
+      "06/python_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/python_changed": [
+        "invalid",
+        1
+      ],
+      "06/python_missing": [
+        "invalid",
+        1
+      ],
+      "06/python_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/javascript": [
+        "ok",
+        1
+      ],
+      "06/javascript_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/javascript_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/javascript_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema": [
+        "ok",
+        1
+      ],
+      "06/schema_unrequested": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_0_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_missing": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_empty": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_changed": [
+        "invalid",
+        1
+      ],
+      "06/schema_1_no_text": [
+        "invalid",
+        1
+      ],
+      "06/schema_wrong_projection": [
+        "invalid",
+        1
+      ],
+      "06/schema_shared_id": [
+        "invalid",
+        1
+      ],
+      "06/tool": [
+        "ok",
+        1
+      ],
+      "06/core": [
+        "ok",
+        1
+      ],
+      "06/core_missing": [
+        "invalid",
+        1
+      ],
+      "06/core_text_only": [
+        "invalid",
+        1
+      ]
+    }
+  }
+}

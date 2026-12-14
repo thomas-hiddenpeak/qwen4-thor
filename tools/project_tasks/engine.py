@@ -159,6 +159,7 @@ def replay(ledger):
             raw = wire_path.read_bytes()
             parsed = (chat.read_sse if spec["stream"] else chat.read_json)(io.BytesIO(raw))
             chat.validate_moderation_receipt(state["request"], parsed)
+            chat.validate_audio_receipt(state["request"], parsed)
             store.require(value["wire_sha256"] == hashlib.sha256(raw).hexdigest()
                 and chat.completion_matches_receipt(parsed, value["completion"],
                                                     value.get("receipt_version", 1)) and
@@ -413,6 +414,7 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
             store.require(answer.id == request["request_id"] and
                           answer.model == binding["model"], "response identity")
             chat.validate_moderation_receipt(request, answer)
+            chat.validate_audio_receipt(request, answer)
             commit("response", dict(receipt_version=chat.COMPLETION_RECEIPT_VERSION, completion=asdict(answer),
                 wire_sha256=hashlib.sha256(wire_path.read_bytes()).hexdigest()))
         elif phase == "RESPONSE_SAVED":
