@@ -1,0 +1,46 @@
+{
+  "tool-only": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "object": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "refusal": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "clipped": {
+    "state": "LENGTH_LIMIT",
+    "exposed": 0
+  },
+  "array": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "missing-key": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "dupe": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "cut": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "bad-ref": {
+    "state": "FINAL_RESPONSE_SAVED",
+    "exposed": 0
+  },
+  "bad-sibling": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "bad-sibling-unselected": {
+    "state": "CHOICE_REQUIRED",
+    "exposed": 0
+  }
+}

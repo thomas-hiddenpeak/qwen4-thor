@@ -551,6 +551,100 @@ def validate_choice_count(request, result):
             "response choice count mismatch")
 
 
+def _response_keys(fmt):
+    """Bind root members only. Native decoding validates the schema values."""
+    if fmt["type"] == "json_object":
+        return set(), None
+    spec = fmt.get("json_schema")
+    require(fmt["type"] == "json_schema" and isinstance(spec, dict),
+            "invalid response format")
+    root = node = spec.get("schema")
+    required, allowed, visited = set(), None, set()
+    while True:
+        require(isinstance(node, dict) and id(node) not in visited,
+                "invalid response schema root")
+        keys = node.get("required", [])
+        require(isinstance(keys, list) and all(isinstance(key, str) for key in keys),
+                "invalid response schema required keys")
+        required.update(keys)
+        if node.get("additionalProperties") is False:
+            props = node.get("properties", {})
+            require(isinstance(props, dict), "invalid response schema properties")
+            allowed = set(props) if allowed is None else allowed.intersection(props)
+        if "$ref" not in node:
+            return required, allowed
+        visited.add(id(node))
+        ref = node["$ref"]
+        require(len(visited) <= 64 and isinstance(ref, str) and ref.startswith("#")
+                and not re.search(r"%(?![a-fA-F0-9]{2})", ref), "invalid local schema reference")
+        try:
+            pointer = urllib.parse.unquote(ref[1:], errors="strict")
+        except UnicodeError as exc:
+            raise ProtocolError("invalid local schema reference") from exc
+        require(pointer.startswith("/"), "invalid local schema reference")
+        node = root
+        for token in pointer[1:].split("/"):
+            require(not re.search(r"~(?![01])", token), "invalid schema pointer escape")
+            key = token.replace("~1", "/").replace("~0", "~")
+            if isinstance(node, list):
+                require(key.isascii() and key.isdigit() and len(key) <= 20 and int(key) < len(node),
+                        "invalid schema pointer index")
+                node = node[int(key)]
+            else:
+                require(isinstance(node, dict) and key in node, "unknown schema reference")
+                node = node[key]
+
+
+def _structured_object(content):
+    _text(content, "missing structured Chat content", True)
+    require(len(content.encode("utf-8")) <= 1024 * 1024, "structured Chat content too large")
+    value = load_json(content, exact_numbers=True)
+    require(isinstance(value, dict), "structured Chat content must be an object")
+    # kSchemaJsonLimits counts object keys as well as values. Check decoded
+    # escapes too, since json.loads accepts isolated UTF-16 surrogates.
+    remaining = 65536
+    def visit(item, depth):
+        nonlocal remaining
+        remaining -= 1 + (len(item) if isinstance(item, dict) else 0)
+        require(remaining >= 0, "structured Chat value limit")
+        if isinstance(item, str):
+            _text(item, "invalid structured Chat string")
+        if isinstance(item, (list, dict)):
+            require(depth < 64, "structured Chat depth limit")
+            if isinstance(item, dict):
+                for key in item:
+                    _text(key, "invalid structured Chat key")
+                item = item.values()
+            for child in item:
+                visit(child, depth + 1)
+    visit(value, 0)
+    return value.keys()
+
+
+def validate_structured_receipt(request, result):
+    fmt = request.get("response_format")
+    if fmt is None:
+        return
+    require(isinstance(fmt, dict) and "type" in fmt, "invalid response format")
+    if fmt["type"] == "text":
+        return
+    required, allowed = _response_keys(fmt)
+    choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+    for choice in choices:
+        if choice["finish_reason"] != "stop":
+            continue
+        message = choice["message"]
+        content = message["content"]
+        if message.get("refusal") is not None:
+            require(not content, "structured answer mixed with refusal")
+            continue
+        if content is None and message.get("audio"):
+            content = message["audio"]["transcript"]
+        keys = _structured_object(content)
+        require(required <= keys and (allowed is None or keys <= allowed),
+                "structured Chat fields do not match the request")
+
+
 def validate_logprobs_receipt(request, result):
     """Check the original probability controls on every completed choice."""
     enabled, top = request.get("logprobs"), request.get("top_logprobs")
@@ -1649,7 +1743,7 @@ class ChatClient:
         # Pin the selection as well as identity, count and moderation policy.
         body = dict(body)
         for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
-                    "modalities", "audio"):
+                    "modalities", "audio", "response_format"):
             if body.get(key) is not None:
                 body[key] = deepcopy(body[key])
         require_usage = stream_requires_usage(body)
@@ -1672,6 +1766,7 @@ class ChatClient:
         validate_moderation_receipt(body, result)
         validate_audio_receipt(body, result)
         validate_logprobs_receipt(body, result)
+        validate_structured_receipt(body, result)
         validate_tool_selection(body, result)
         return result
 

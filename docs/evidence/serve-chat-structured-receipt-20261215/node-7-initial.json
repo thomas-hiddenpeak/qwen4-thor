@@ -1,0 +1,195 @@
+{
+  "version": "7.47.0",
+  "results": {
+    "original": {
+      "features": [
+        "invalid",
+        0
+      ],
+      "features_object": [
+        "ok",
+        1
+      ],
+      "final": [
+        "ok",
+        1
+      ],
+      "final_object": [
+        "ok",
+        1
+      ],
+      "final_array_0": [
+        "ok",
+        1
+      ],
+      "final_scalar_0": [
+        "ok",
+        1
+      ],
+      "final_cut_0": [
+        "ok",
+        1
+      ],
+      "final_dupe_0": [
+        "ok",
+        1
+      ],
+      "final_multiple_0": [
+        "ok",
+        1
+      ],
+      "final_nonfinite_0": [
+        "ok",
+        1
+      ],
+      "final_surrogate_0": [
+        "ok",
+        1
+      ],
+      "final_bad_key_0": [
+        "ok",
+        1
+      ],
+      "final_deep_0": [
+        "ok",
+        1
+      ],
+      "final_shape_0": [
+        "ok",
+        1
+      ],
+      "final_exact_0": [
+        "ok",
+        1
+      ],
+      "tool": [
+        "ok",
+        1
+      ],
+      "truncated": [
+        "invalid",
+        0
+      ],
+      "strict": [
+        "ok",
+        1
+      ],
+      "strict_object": [
+        "ok",
+        1
+      ],
+      "strict_array_0": [
+        "ok",
+        1
+      ],
+      "strict_scalar_0": [
+        "ok",
+        1
+      ],
+      "strict_cut_0": [
+        "ok",
+        1
+      ],
+      "strict_dupe_0": [
+        "ok",
+        1
+      ],
+      "strict_multiple_0": [
+        "ok",
+        1
+      ],
+      "strict_nonfinite_0": [
+        "ok",
+        1
+      ],
+      "strict_surrogate_0": [
+        "ok",
+        1
+      ],
+      "strict_bad_key_0": [
+        "ok",
+        1
+      ],
+      "strict_deep_0": [
+        "ok",
+        1
+      ],
+      "strict_shape_0": [
+        "ok",
+        1
+      ],
+      "strict_exact_0": [
+        "ok",
+        1
+      ],
+      "strict_array_1": [
+        "ok",
+        1
+      ],
+      "strict_scalar_1": [
+        "ok",
+        1
+      ],
+      "strict_cut_1": [
+        "ok",
+        1
+      ],
+      "strict_dupe_1": [
+        "ok",
+        1
+      ],
+      "strict_multiple_1": [
+        "ok",
+        1
+      ],
+      "strict_nonfinite_1": [
+        "ok",
+        1
+      ],
+      "strict_surrogate_1": [
+        "ok",
+        1
+      ],
+      "strict_bad_key_1": [
+        "ok",
+        1
+      ],
+      "strict_deep_1": [
+        "ok",
+        1
+      ],
+      "strict_shape_1": [
+        "ok",
+        1
+      ],
+      "strict_exact_1": [
+        "ok",
+        1
+      ],
+      "default": [
+        "ok",
+        1
+      ],
+      "default_object": [
+        "ok",
+        1
+      ],
+      "bytes_at": [
+        "ok",
+        1
+      ],
+      "keys_at": [
+        "ok",
+        1
+      ],
+      "bytes_over": [
+        "ok",
+        1
+      ],
+      "keys_over": [
+        "ok",
+        1
+      ]
+    }
+  }
+}

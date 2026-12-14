@@ -161,6 +161,7 @@ def replay(ledger):
             chat.validate_moderation_receipt(state["request"], parsed)
             chat.validate_audio_receipt(state["request"], parsed)
             chat.validate_logprobs_receipt(state["request"], parsed)
+            chat.validate_structured_receipt(state["request"], parsed)
             store.require(value["wire_sha256"] == hashlib.sha256(raw).hexdigest()
                 and chat.completion_matches_receipt(parsed, value["completion"],
                                                     value.get("receipt_version", 1)) and
@@ -417,6 +418,7 @@ def run(ledger, binding, client, *, records=None, checkpoint=None):
             chat.validate_moderation_receipt(request, answer)
             chat.validate_audio_receipt(request, answer)
             chat.validate_logprobs_receipt(request, answer)
+            chat.validate_structured_receipt(request, answer)
             commit("response", dict(receipt_version=chat.COMPLETION_RECEIPT_VERSION, completion=asdict(answer),
                 wire_sha256=hashlib.sha256(wire_path.read_bytes()).hexdigest()))
         elif phase == "RESPONSE_SAVED":

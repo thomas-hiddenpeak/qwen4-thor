@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+源码 Chat 客户端和恢复读取器现在会检查结构化最终答案。Python 和两版 Node SDK 各验证 47 例，七份异常日志均未交出待执行工具。完整 Schema 约束仍由原生服务验证，rev782 随包客户端保留旧行为。[回包、候选和旧任务](evidence/serve-chat-structured-receipt-20261215/README.md)
+
 后台 Responses 接管前现在核对共享内存，取消、执行结束或交接失败后归还。Thor 57 项定向检查通过。低余量下后台请求收到 503，另一客户在线回答正常，恢复后原请求成功。rev782 仍用原队列上限，本次没有更新登记包。[原生和 TLS 对照](evidence/serve-response-job-memory-20261215/README.md)
 
 并发导入工具的验证也已列入综合发行的共享复核。12 个部署条件未增加。R08 受控导入工具已支持并发预留。Thor 上两组 CUDA 映射同时存活时，超额申请在创建进程前被拒。回收一组后补位成功，另一组数据保持，原模型的 JSON 和 SSE 均答出 42。首轮引导时序失败保留。限制只覆盖固定来源的映射，整服务物理上限仍待解决，rev782 未变。[实机记录](evidence/serve-mps-import-admission-20261215/README.md)

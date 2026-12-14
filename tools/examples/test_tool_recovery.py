@@ -482,6 +482,14 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(result["known_results"], {CALL["id"]: "known"})
         self.assertEqual([c["call_id"] for c in result["pending_tool_calls"]], ["second"])
 
+    def test_structured_sibling_must_validate_before_tool_selection(self):
+        self.request["response_format"] = {"type": "json_object"}
+        parsed, wire = self.two_choices()
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 0))
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertFalse(result.get("pending_tool_calls"))
+
     def test_final_completion_requires_consistent_receipts(self):
         response = self.response(dict(role="assistant", content="answer"), "stop")
         self.assertEqual(self.inspect()["state"], "FINAL_RESPONSE_SAVED")

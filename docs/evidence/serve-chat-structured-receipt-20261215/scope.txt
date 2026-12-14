@@ -1,0 +1,8 @@
+A01 A12 Q01 Q02. L1 bind completed parsed Chat JSON object text to
+response_format on every choice. Check size, shape, Unicode, duplicate keys,
+container depth and key+value budget. Preserve metadata, logprobs, non-answer
+terminals, audio-only transcript and exact number text. Verify old and current
+Python, Node 6.34.0/7.47.0 SDK and both registered clients offline.
+L2 local recovery from the same raw bytes and explicit source task migration.
+No model startup, no service changes, no tool dispatch. Schema semantics inside
+the object still rely on the native validator. Do not qualify another backend.

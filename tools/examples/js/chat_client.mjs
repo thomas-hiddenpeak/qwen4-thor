@@ -106,7 +106,7 @@ export function parseJson(source, { exactNumbers = false } = {}) {
   return readJsonValue(source, exactNumbers, 65536);
 }
 
-function readJsonValue(source, exactNumbers, nodeLimit) {
+function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
   // JSON.parse alone discards duplicate keys and rounds near-integer lexemes.
   text(source, 'JSON must be Unicode text');
   let offset = 0, nodes = 0, stringBytes = 0;
@@ -132,6 +132,7 @@ function readJsonValue(source, exactNumbers, nodeLimit) {
     const char = source[offset];
     if (char === '"') return string();
     if (char === '{' || char === '[') {
+      if (constrained) requireValue(depth < 64, 'structured Chat depth limit');
       offset++;
       const mapping = char === '{', end = mapping ? '}' : ']';
       const result = mapping ? Object.create(null) : [], seen = new Set();
@@ -140,6 +141,7 @@ function readJsonValue(source, exactNumbers, nodeLimit) {
       while (true) {
         let key;
         if (mapping) {
+          if (constrained) requireValue(++nodes <= nodeLimit, 'structured Chat value limit');
           requireValue(source[offset] === '"', 'expected JSON object key');
           key = string(); whitespace();
           requireValue(!seen.has(key) && source[offset++] === ':', 'duplicate key or missing colon');
@@ -456,6 +458,75 @@ export function validateToolSelection(request, result) {
       const [name, type] = reference(call);
       requireValue(allowed.get(name) === type, 'tool outside request selection');
     }
+  }
+}
+
+// Bind root members only. Native decoding validates the schema values.
+function responseKeys(fmt) {
+  const required = new Set(), visited = new Set();
+  let allowed = null;
+  if (fmt.type === 'json_object') return { required, allowed };
+  requireValue(fmt.type === 'json_schema' && object(fmt.json_schema), 'invalid response format');
+  const root = fmt.json_schema.schema;
+  let node = root;
+  for (;;) {
+    requireValue(object(node) && !visited.has(node), 'invalid response schema root');
+    if (Object.hasOwn(node, 'required')) {
+      requireValue(Array.isArray(node.required) && node.required.every(key => typeof key === 'string'),
+        'invalid response schema required keys');
+      for (const key of node.required) required.add(key);
+    }
+    if (node.additionalProperties === false) {
+      const props = Object.hasOwn(node, 'properties') ? node.properties : {};
+      requireValue(object(props), 'invalid response schema properties');
+      allowed = new Set(Object.keys(props).filter(key => !allowed || allowed.has(key)));
+    }
+    if (!Object.hasOwn(node, '$ref')) return { required, allowed };
+    visited.add(node);
+    requireValue(visited.size <= 64 && typeof node.$ref === 'string' && node.$ref.startsWith('#'),
+      'invalid local schema reference');
+    let pointer;
+    try { pointer = decodeURIComponent(node.$ref.slice(1)); }
+    catch { throw new ProtocolError('invalid local schema reference'); }
+    requireValue(pointer.startsWith('/'), 'invalid local schema reference');
+    node = root;
+    for (const token of pointer.slice(1).split('/')) {
+      requireValue(!/~(?![01])/.test(token), 'invalid schema pointer escape');
+      const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
+      if (Array.isArray(node)) {
+        requireValue(/^[0-9]{1,20}$/.test(key) && Number(key) < node.length,
+          'invalid schema pointer index');
+        node = node[Number(key)];
+      } else {
+        requireValue(object(node) && Object.hasOwn(node, key), 'unknown schema reference');
+        node = node[key];
+      }
+    }
+  }
+}
+
+function validateStructuredReceipt(request, result) {
+  const fmt = request.response_format;
+  if (fmt == null || fmt.type === 'text') return;
+  const { required, allowed } = responseKeys(fmt);
+  for (const { message, finish_reason: finish } of result.choices ?? [result]) {
+    if (finish !== 'stop') continue;
+    if (message.refusal != null) {
+      requireValue(!message.content, 'structured answer mixed with refusal');
+      continue;
+    }
+    const content = text(message.content ?? message.audio?.transcript, 'missing structured Chat content', true);
+    requireValue(Buffer.byteLength(content) <= 1024 * 1024, 'structured Chat content too large');
+    let value;
+    try { value = readJsonValue(content, true, 65536, true); }
+    catch (error) {
+      if (error instanceof SyntaxError) throw new ProtocolError('invalid structured Chat JSON');
+      throw error;
+    }
+    requireValue(object(value) && !(value instanceof ExactJsonNumber), 'structured Chat content must be an object');
+    requireValue([...required].every(key => Object.hasOwn(value, key)) &&
+      (!allowed || Object.keys(value).every(key => allowed.has(key))),
+    'structured Chat fields do not match the request');
   }
 }
 
@@ -1323,6 +1394,7 @@ export class ChatClient {
       validateModerationReceipt(request, parsed.result);
       validateAudioReceipt(request, parsed.result);
       validateLogprobsReceipt(request, parsed.result);
+      validateStructuredReceipt(request, parsed.result);
       validateToolSelection(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {

@@ -1500,6 +1500,35 @@ test('schema-v2 exact numeric data survives actual SDK serialization and tool re
   assert.throws(() => parseJson('{"x":1,"x":2}', { exactNumbers: true }), ProtocolError);
 });
 
+test('structured Chat checks completed content against the submitted root keys', async () => {
+  const schema = { $ref: '#/%24defs/a~1b~0', $defs: { 'a/b~': { type: 'object',
+    properties: { answer: { type: 'number' } }, required: ['answer'], additionalProperties: false } } };
+  const body = withJsonSchema(request(false), schema);
+  for (const content of [null, '[]', '1e400', '{}', '{"answer":1,"other":2}', '{}{}',
+    '{"answer":0,"\\u0061nswer":2}', '{"answer":"\\ud800"}', '{"answer":"\\x"}']) {
+    const run = client(Buffer.from(JSON.stringify(jsonResponse({ role: 'assistant', content }))));
+    await assert.rejects(run.api.chat(body), ProtocolError);
+    assert.equal(run.requests.length, 1);
+  }
+  for (const [content, finish, extra] of [['{"answer":9007199254740993}', 'stop', {}],
+    [null, 'stop', { refusal: 'no' }], ['{"answer":', 'length', {}]]) {
+    const raw = JSON.stringify(jsonResponse({ role: 'assistant', content, ...extra }, finish));
+    assert.equal((await client(Buffer.from(raw)).api.chat(body)).message.content, content);
+  }
+});
+
+test('structured Chat validates the assembled answer across SSE fragments', async () => {
+  for (const tail of ['42}', '42}{}']) {
+    const events = streamEvents();
+    events.splice(1, 1, event({ content: '{"answer":' }), event({ content: tail }));
+    const run = client(encode(events), { stream: true });
+    const promise = run.api.chat({ ...request(true), response_format: { type: 'json_object' } });
+    if (tail === '42}') assert.equal((await promise).message.content, '{"answer":42}');
+    else await assert.rejects(promise, ProtocolError);
+    assert.equal(run.requests.length, 1);
+  }
+});
+
 test('schema-v2 root references and no-user instructions preserve caller history', () => {
   const schema = { $ref: '#/$defs/root', $defs: { root: { type: 'object', additionalProperties: false } } };
   const original = { ...request(false), messages: [{ role: 'system', content: 'Brief answer' }] };
