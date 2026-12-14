@@ -165,6 +165,72 @@
       "release": "pair-reserve-main-152c3aab6",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Review 110 changed inputs including resource admission, paired request credentials, reasoning aliases and legacy functions. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-a09010de6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Review 110 changed inputs including resource admission, paired request credentials, reasoning aliases and legacy functions. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-264ab3a46",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Review 110 changed inputs including resource admission, paired request credentials, reasoning aliases and legacy functions. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-a09010de6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Review 110 changed inputs including resource admission, paired request credentials, reasoning aliases and legacy functions. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-264ab3a46",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-264ab3a46",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb"
+    },
+    {
+      "archive_sha256": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+      "basis": "Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-runtime-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-a09010de6",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508"
     }
   ]
 }

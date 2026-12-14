@@ -202,7 +202,11 @@ python3 -IB tools/ci/release_preflight.py task-transitions \
 该方向有唯一登记并且本地证据摘要匹配。`needs_review` 给出缺口数量和
 逐项原因。命令成功表示生成了报告，使用前仍要检查所需方向。
 
-当前两份主名协议 `152c3aab` 和 `23cae4dd` 可双向显式迁移。rev780 的
+新版主包 `a09010de` 与回退包 `264ab3a4` 之间可双向显式迁移。两份 rev782 任务都可分别迁至任一新包。
+[六次中断与续答](../../docs/evidence/serve-runtime-task-continuity-20261215/README.md)使用相同主名、租户、地址、密钥和 CA。
+迁移前先核对部署的完整协议摘要。没有登记从新版回到 rev782 的反向授权。
+
+rev782 两份主名协议 `152c3aab` 和 `23cae4dd` 可双向显式迁移。rev780 的
 `d24cf789` 和 `e920d7cf` 可分别升级到上述任一路径。仅支持主名只读任务。
 实际迁移按[完整协议摘要](compatible_protocols.json)独立审核，
 每次重新检查客户端、地址、证书、密钥、工具结果和剩余预算。
