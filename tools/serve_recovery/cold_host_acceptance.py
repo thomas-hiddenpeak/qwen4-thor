@@ -146,7 +146,7 @@ def main():
             (info.st_dev, info.st_ino) == (lock_path.stat().st_dev, lock_path.stat().st_ino),
             'frozen shared GPU lease changed')
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        ledger.require(not lock_path.with_name(lock_path.name+'.recovery-required').exists(),
+        ledger.require(not os.path.lexists(lock_path.with_name(lock_path.name+'.recovery-required')),
                        'unfinished shared GPU recovery')
         initialized = domain.initialize(expected, plan['service_id'], uid, gid,
                                         control, control_sha)

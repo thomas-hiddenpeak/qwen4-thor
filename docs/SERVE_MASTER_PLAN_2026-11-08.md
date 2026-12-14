@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R05、R07、R09 和 Q02 已补上共享 GPU 租约旁的配置恢复标记检查。Thor L2 覆盖新启动、控制器重试、执行前复核与健康进程停服。设备域实机冷启动、宿主重启接管和整服务物理内存硬上限仍未验收。[主机回放](evidence/serve-lease-recovery-marker-20261214/README.md)。
+
 A07、A08、A11、A12、Q01 和 Q02 已补齐 Responses 客户端的直接调用次数检查及终态冲突检查。流式续读和历史查询核对全部调用，保留拒答和诊断结果。源码 L1 已通过。限定随包客户端的部署仍待合批升级，动态目录与执行权限仍由应用核对。见[验证记录](evidence/serve-responses-call-limits-20261214/README.md)。
 
 A01、A04、A12、R10 和 Q01 已核对旧函数的严格声明、显式迁移、工具选择、持久任务派发和多候选恢复。旧函数历史旁的空数组已在源码兼容。旧式声明显式并行已在源码完成 L2，保留其他媒体与业务组合及下次随包交付。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)具体级别与依赖见[当前队列](DELIVERY_QUEUE_2026-12-12.md)。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)

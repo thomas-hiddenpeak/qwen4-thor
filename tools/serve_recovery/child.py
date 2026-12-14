@@ -74,6 +74,22 @@ def progress_environment(args, permit):
     return env
 
 
+class RecoveryPending(BlockingIOError):
+    """New GPU work must wait. The current holder may still drain and restore."""
+
+
+def require_recovered(path):
+    # Check only at admission, under the existing lease. A dangling symlink is
+    # a marker too. Never open, interpret or remove another owner's record.
+    try:
+        os.lstat(os.fspath(path) + '.recovery-required')
+    except FileNotFoundError:
+        return
+    except OSError as error:
+        raise RecoveryPending('gpu_recovery_unverified') from error
+    raise RecoveryPending('gpu_recovery_required')
+
+
 def verify_lease(fd, path):
     ledger.require(fd >= 3 and Path(path).is_absolute(), 'invalid lease input')
     held = os.fstat(fd)
@@ -127,6 +143,7 @@ def run(args):
                        journal.process_start(args.parent_pid) == args.parent_start,
                        'controller died before model exec')
         verify_lease(args.lease_fd, args.lease_path)
+        require_recovered(args.lease_path)
         # Only the lease and validated optional observation endpoint survive.
         # The permit barrier must close, including for an interpreter target.
         os.set_inheritable(args.fd, False)

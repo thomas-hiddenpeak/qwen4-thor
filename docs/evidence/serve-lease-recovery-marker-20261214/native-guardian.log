@@ -1,0 +1,7 @@
+test_recovery_wait_preserves_stop_intent_and_marker (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_recovery_wait_preserves_stop_intent_and_marker) ... ok
+test_recovery_wait_then_one_start_and_healthy_stop (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_recovery_wait_then_one_start_and_healthy_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.326s
+
+OK

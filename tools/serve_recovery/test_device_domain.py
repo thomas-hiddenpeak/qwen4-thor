@@ -186,6 +186,26 @@ class DomainTests(unittest.TestCase):
                 d.enter(self.directory, self.lease, self.lease_path, 'a'*64, ['/bin/false'])
         self.assertEqual(self.policy()['total'], 0)
 
+    def test_recovery_marker_blocks_arm_and_entry_but_not_disarm(self):
+        marker = self.lease_path.with_name(self.lease_path.name + '.recovery-required')
+        marker.symlink_to('missing')
+        with self.environment():
+            with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+                d.arm(self.directory, self.lease, self.lease_path)
+            self.assertEqual(self.operations, [])
+            marker.unlink()
+            d.arm(self.directory, self.lease, self.lease_path)
+            before = self.policy()
+            marker.touch()
+            with self.assertRaisesRegex(BlockingIOError, 'gpu_recovery_required'):
+                d.enter(self.directory, self.lease, self.lease_path, 'a'*64, ['/bin/false'])
+            self.assertEqual(self.policy(), before)
+            result = d.disarm(self.directory, self.lease, self.lease_path)
+            self.assertFalse(result['armed'])
+            self.assertFalse(self.pin.exists())
+            self.assertTrue(marker.is_file())
+            self.assertEqual(self.policy()['total'], 0)
+
     def test_disarm_uses_retained_rules_without_monitor_and_preserves_budget(self):
         with self.environment(): d.arm(self.directory, self.lease, self.lease_path)
         device_store.charge_once(self.binding, 'a'*64, 1, 2)

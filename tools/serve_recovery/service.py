@@ -191,6 +191,9 @@ def launch_owned(package, digest, state, *, manifest, daemon=False, timeout=360,
             process.send_signal(signal.SIGTERM)  # This unreaped direct child only.
     try:
         from tools.serve_recovery import cold_admission
+        # A cooperative lock can be free after an interrupted configuration
+        # change. Check its recovery marker before cold admission or a start.
+        child.require_recovered(manifest['lock_path'])
         if outer is not None and outer.cold is not None:
             prepared, cold_config, cold_fds = outer.prepare_cold(lease)
             if not prepared: return dict(outer_dispatched=False, cold_admission_waiting=True)
@@ -723,6 +726,9 @@ def main(argv=None, *, package=None, digest=None, workspace=None):
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
         # Fixed error class only: do not print private config or API credentials.
         result = dict(status='FAILED', category=type(error).__name__)
+        if isinstance(error, child.RecoveryPending) and str(error) in (
+                'gpu_recovery_required', 'gpu_recovery_unverified'):
+            result['code'] = str(error)
         if args.operation in ('publish', 'publish-resume', 'publish-rollback',
                               'version-register') and isinstance(error, ledger.LedgerError):
             pools = {'publication intent capacity reached': 'intents',

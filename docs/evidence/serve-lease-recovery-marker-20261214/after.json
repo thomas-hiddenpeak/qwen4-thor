@@ -1,0 +1,10 @@
+{
+  "absent-owned": "admission",
+  "absent-borrowed": "admission",
+  "file-owned": "gpu_recovery_required",
+  "file-borrowed": "gpu_recovery_required",
+  "dangling-owned": "gpu_recovery_required",
+  "dangling-borrowed": "gpu_recovery_required",
+  "directory-owned": "gpu_recovery_required",
+  "directory-borrowed": "gpu_recovery_required"
+}

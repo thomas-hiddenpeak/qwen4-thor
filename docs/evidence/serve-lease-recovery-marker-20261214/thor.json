@@ -1,0 +1,43 @@
+{
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "base": "73ca42afa672e7db35dfb52296cfa4eb68a99191",
+  "before": {
+    "child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+    "cold_host_acceptance.py": "44e11a848b3ed1bde7f1669305c8d11af7c9c4dd494c420651be289948bd1122",
+    "controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+    "device_domain.py": "0d149204914e845c64722c8d1308742790bc229ea4b776ba96d5706536e72ba6",
+    "outer_acceptance.py": "71c1e956be8c4567835b02d2267e0921d22c87e6399db9d974b5a25d0232ff2d",
+    "outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+    "service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+  },
+  "registered": {
+    "primary": {
+      "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "sources": {
+        "child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+        "controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+        "device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+        "outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+        "service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+      }
+    },
+    "fallback": {
+      "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "sources": {
+        "child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+        "controller.py": "a59954383b415529260f92e4d4c921fd256f88c4ac3a6a6147d4c7d4b37c5a1c",
+        "device_domain.py": "e3776d3795a8e363136c0ca44291e362167eb3ed5539d276f850b3b43bd9e512",
+        "outer_runtime.py": "d9b7e561c516b712afbb2807f29e2df66993d51d71c77d2d620311ea5d242dad",
+        "service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878"
+      }
+    }
+  },
+  "device_control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+  "model_starts": 0,
+  "gpu_domain_changes": 0,
+  "guardian": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+  "tested_package_role": "primary",
+  "python": "3.12.3"
+}

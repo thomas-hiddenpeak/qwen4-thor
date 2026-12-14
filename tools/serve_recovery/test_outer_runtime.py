@@ -8,6 +8,7 @@ import signal
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from unittest import mock
@@ -22,7 +23,11 @@ from tools.serve_recovery import test_lifecycle, test_native_bundle, test_runtim
 def worker(path, *, daemon_config=None):
     args = json.loads(path.read_text()); state = Path(args['state']); package = Path(args['package'])
     private_lease = state/'private-runtime-cpu-lease'
-    original_launch = outer_tree.Tree.launch; original_lease = service.acquire_lease
+    original_launch = outer_tree.Tree.launch
+    original_verify = bundle.verify
+    def fixture_manifest(*values, **options):
+        # Keep acquisition and the adjacent recovery marker on the same private path.
+        return dict(original_verify(*values, **options), lock_path=str(private_lease))
     original_transaction = outer_store.Store.transact
     original_tick = outer_runtime.Runtime.tick; original_observation = control.outer_observation
     def launch(tree, command, **options):
@@ -56,7 +61,7 @@ def worker(path, *, daemon_config=None):
         return original_observation(*a, **kw)
     with ExitStack() as patches:
         patches.enter_context(mock.patch.object(bundle.engine, 'verify', return_value=args['base']))
-        patches.enter_context(mock.patch.object(service, 'acquire_lease', side_effect=lambda _path: original_lease(private_lease)))
+        patches.enter_context(mock.patch.object(bundle, 'verify', side_effect=fixture_manifest))
         patches.enter_context(mock.patch.object(outer_tree.Tree, 'launch', launch))
         patches.enter_context(mock.patch.object(outer_store.Store, 'transact', transact))
         patches.enter_context(mock.patch.object(outer_runtime.Runtime, 'tick', tick))
@@ -77,6 +82,23 @@ def worker(path, *, daemon_config=None):
 
 class RuntimeTests(unittest.TestCase):
     command = test_lifecycle.LifecycleTests.command
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if test_runtime.BINARY.is_file() or 'Q4T_GUARDIAN_BINARY' in os.environ:
+            return
+        # A scoped checkout needs only the production CPU Guardian target.
+        (ROOT/'build').mkdir(exist_ok=True)
+        source = Path(cls.enterClassContext(tempfile.TemporaryDirectory(dir=ROOT/'build')))
+        (source/'CMakeLists.txt').write_text(
+            'cmake_minimum_required(VERSION 3.25)\nproject(guardian_fixture LANGUAGES CXX)\n'
+            'set(Q4T_BUILD_TESTS OFF)\ninclude("../../cmake/GuardianProcess.cmake")\n')
+        target = source/'build'
+        subprocess.run(['cmake', '-S', source, '-B', target, '-DCMAKE_CXX_COMPILER=g++-14'], check=True)
+        subprocess.run(['cmake', '--build', target, '--target', 'q4t_guardian', '--parallel', '4'],
+                       check=True)
+        cls.enterClassContext(mock.patch.object(test_runtime, 'BINARY', target/'q4t-guardian'))
 
     def test_plain_service_launch_cannot_bypass_unresolved_outer_attempt(self):
         from tools.serve_recovery import outer_instance
@@ -171,6 +193,48 @@ class RuntimeTests(unittest.TestCase):
                 outer_runtime.run(self.state, self.package, self.digest, activate=True)
         self.assertEqual(self.core(), before); self.assertEqual(self.policy()['total'], 0)
         self.assertEqual(list((self.state/'runs').iterdir()), [])
+
+    def wait_recovery(self):
+        marker = self.state/'private-runtime-cpu-lease.recovery-required'
+        marker.symlink_to('interrupted-restore')
+        self.start()
+        def waiting():
+            value = outer_control.request(self.sid, 'status', timeout=.3)
+            return value if value.get('reason') == 'gpu_recovery_required' else None
+        status = self.wait(waiting)
+        self.assertEqual(status['state'], 'WAITING')
+        self.assertFalse(status['business_ready'])
+        self.assertEqual(self.policy()['total'], 0)
+        self.assertIsNone(self.policy()['pending'])
+        self.assertEqual(self.core()['desired'], 'RUNNING')
+        self.assertFalse(any(self.core()['active'].values()))
+        self.assertEqual(list((self.state/'runs').iterdir()), [])
+        return marker
+
+    def test_recovery_wait_preserves_stop_intent_and_marker(self):
+        marker = self.wait_recovery()
+        rc, value = self.command('stop')
+        self.assertEqual(rc, 0, value)
+        self.finish()
+        self.assertTrue(marker.is_symlink())
+        self.assertEqual(self.policy()['total'], 0)
+        self.assertEqual(self.core()['desired'], 'STOPPED')
+
+    def test_recovery_wait_then_one_start_and_healthy_stop(self):
+        marker = self.wait_recovery()
+        marker.unlink()
+        first = self.ready()
+        self.assertEqual(self.policy()['total'], 1)
+        marker.touch()
+        time.sleep(1.2)
+        current = self.ready()
+        for field in ('guardian_pid', 'model_generation'):
+            self.assertEqual(first[field], current[field])
+        rc, value = self.command('stop')
+        self.assertEqual(rc, 0, value)
+        self.finish()
+        self.assertTrue(marker.is_file())
+        self.assertEqual(self.policy()['total'], 1)
 
     def test_real_dispatch_and_explicit_stop_preserve_outer_charge_and_release_instance(self):
         self.start(); ready = self.ready(); self.assertTrue(ready['outer_supervised'])
