@@ -1,0 +1,22 @@
+{
+  "primary": {
+    "protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+    "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "inputs": {
+      "src/server/file_pdf_worker.cpp": "9ebea9610e6f83ddb4402b6f9aab916b1a5b3c44ed08a6b52e709829d1a0a284",
+      "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+      "src/server/live_media_process.cpp": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1",
+      "src/server/sip_child.cpp": "6d7c84bc7b164e7a4483d16ee85bd1207fb7613ee4da08626845e6b0133baeb7"
+    }
+  },
+  "fallback": {
+    "protocol": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043",
+    "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "inputs": {
+      "src/server/file_pdf_worker.cpp": "9ebea9610e6f83ddb4402b6f9aab916b1a5b3c44ed08a6b52e709829d1a0a284",
+      "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+      "src/server/live_media_process.cpp": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1",
+      "src/server/sip_child.cpp": "6d7c84bc7b164e7a4483d16ee85bd1207fb7613ee4da08626845e6b0133baeb7"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=45s",
+    "420s",
+    "bash",
+    "build/serve-worker-visibility-20261214/run.sh",
+    ".q4t-work/serve-worker-visibility-20261214"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 971548,
+      "request_id": "208128b3732009d19867d797bde61afa",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.008814469911158085
+    },
+    "worker_pid": 971548,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 36,
+    "completed_queries": 36
+  },
+  "finished": {
+    "utc": "2026-12-14T10:32:09.443309+00:00",
+    "monotonic": 5434411.960186002,
+    "pid": 971546
+  }
+}

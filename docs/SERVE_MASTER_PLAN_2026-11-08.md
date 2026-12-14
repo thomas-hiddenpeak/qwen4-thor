@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08、Q01、Q02 已核实 CPU 子进程的默认设备可见性与原生严格 JSON 业务。整服务设备额度仍需覆盖其他进程、导入和驱动分配。[设备可见性实测](evidence/serve-worker-visibility-20261214/README.md)
+
 R08、Q01、Q02 已把共享预留复核延伸到文件读取的各次增长。真实内存压力下的 ASR 局部拒绝及恢复通过，保留后续跨进程与实包验收。[读取压力与转写恢复](evidence/serve-asset-transfer-20261214/README.md)
 
 R08、Q01、Q02 已验证实时连接与辅助模型双向准入、隔离和请求触发的恢复。保留跨进程及驱动内存硬约束，主备包按同一冻结后增量验收。[双向实机验证](evidence/serve-auxiliary-reservations-20261214/README.md)

@@ -1,0 +1,14 @@
+initial 972548 0 0 1 clean
+worker-0 972553 empty 100 -1 clean
+worker-1 972555 empty 100 -1 clean
+worker-2 972557 empty 100 -1 clean
+worker-3 972559 empty 100 -1 clean
+worker-4 972561 empty 100 -1 clean
+worker-5 972563 empty 100 -1 clean
+worker-6 972565 empty 100 -1 clean
+worker-7 972567 empty 100 -1 clean
+worker-8 972569 empty 100 -1 clean
+worker-9 972571 empty 100 -1 clean
+worker-10 972573 empty 100 -1 clean
+worker-11 972575 empty 100 -1 clean
+final 972548 0 0 1 clean

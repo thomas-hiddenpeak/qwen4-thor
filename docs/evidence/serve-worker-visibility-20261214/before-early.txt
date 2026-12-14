@@ -1,0 +1,14 @@
+initial 972518 0 0 1 clean
+worker-0 972523 unset 0 1 clean
+worker-1 972525 unset 0 1 clean
+worker-2 972527 unset 0 1 clean
+worker-3 972529 unset 0 1 clean
+worker-4 972531 unset 0 1 clean
+worker-5 972533 unset 0 1 clean
+worker-6 972535 unset 0 1 clean
+worker-7 972537 unset 0 1 clean
+worker-8 972539 unset 0 1 clean
+worker-9 972541 unset 0 1 clean
+worker-10 972543 unset 0 1 clean
+worker-11 972545 unset 0 1 clean
+final 972518 0 0 1 clean

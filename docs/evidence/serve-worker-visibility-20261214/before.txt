@@ -1,0 +1,17 @@
+initial 971554 0 0 1 clean
+worker-0 971559 unset 2 -1 clean
+worker-1 971561 unset 2 -1 clean
+worker-2 971563 unset 2 -1 clean
+worker-3 971565 unset 2 -1 clean
+worker-4 971567 unset 2 -1 clean
+worker-5 971569 unset 2 -1 clean
+worker-6 971571 unset 2 -1 clean
+worker-7 971573 unset 2 -1 clean
+worker-8 971575 unset 2 -1 clean
+worker-9 971577 unset 2 -1 clean
+worker-10 971579 unset 2 -1 clean
+worker-11 971581 unset 2 -1 clean
+sip 971583 unset 0 1 clean
+webrtc 971585 unset 0 1 clean
+sip-media 971587 unset 0 1 clean
+final 971554 0 0 1 clean
