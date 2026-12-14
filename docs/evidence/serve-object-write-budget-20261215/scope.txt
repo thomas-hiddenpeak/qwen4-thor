@@ -1,0 +1,7 @@
+R08 A07 A08 Q01 Q02. L2. Reserve workspace for large object mutations
+before queueing and keep it through worker settlement. For previously
+externalized or large fields prepare the large public receipt before
+publishing the parent and transfer it after verification. Protect read
+admission, tenant isolation, cancellation, lost receipt semantics and
+atomic retry. Up to one ordinary monitored GPU lease, one model launch,
+12 TLS requests and 10 minutes. No R07 outage, release or host changes.

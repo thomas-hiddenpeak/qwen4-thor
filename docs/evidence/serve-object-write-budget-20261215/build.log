@@ -1,0 +1,14 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-object-write-budget-20261215/identity
+protocol a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508 changed {'src/server/object_store.cpp': ['7210547eec5f2950073b2da01db3ea5ca2a9c345dda61cc9d9eb74dcc74d75ab', '22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30']}
+rebuilding 8
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/object_store.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built 77e7ede001a7d7733430b7b097194f3a9f9060f1523f14052717d8f8fbc9a763

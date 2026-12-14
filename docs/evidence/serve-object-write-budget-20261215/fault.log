@@ -1,0 +1,3 @@
+short object_transport_error unavailable 1 1
+remote object_reply_memory_exhausted unavailable 1 0
+copy object_reply_memory_exhausted ready 0 3

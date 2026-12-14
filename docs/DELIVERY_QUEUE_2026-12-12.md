@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**对象写入**　[回执预留、落盘后取消和原样重试 L2](evidence/serve-object-write-budget-20261215/README.md)通过。低余量时大事务可在提交前拒绝。需要预构建版本时与读侧保护合并到一次 L3。
+
 **对象回包**　[接收、解析、故障隔离与持续服务 L2](evidence/serve-object-reply-budget-20261215/README.md)通过。仅依赖大回包内存准入的预构建客户需要等资源保护组发行。与大字段恢复共用一次综合验收。
 
 **大字段恢复**　[单条、列表、双客户 TLS 与原记录重读 L2](evidence/serve-payload-read-budget-20261215/README.md)通过。依赖恢复前预留的预构建部署，与既有资源保护组一同验收。普通部署无需等待整服务物理硬上限的后续工作。
