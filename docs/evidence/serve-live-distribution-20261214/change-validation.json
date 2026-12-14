@@ -1,0 +1,36 @@
+{
+  "level": 1,
+  "scope": "Optional committed Live executable review for both incremental distribution roles. Reuse existing package identities and the unchanged transition preview.",
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-live-address-space-20261214/baseline.json": "dfab31afe23fe8f31b02ebc87e3a8d5d6468e98520cc57d8cb35019aa007455d",
+    "docs/evidence/serve-live-address-space-20261214/candidate.json": "3e479d52096f7041877dc87d8f84df122c378d63975df677dd245d73780f420d",
+    "docs/evidence/serve-live-address-space-20261214/change-validation.json": "eddf27b916f73973b187ab54a51a9748e283d7e9d0f85c0d6b650271ed370008",
+    "docs/evidence/serve-live-address-space-20261214/thor.json": "0cde657b516be5b3a7a80e877eec4c842a174f7dbccd9fcf1c237567f1ee52e5",
+    "docs/evidence/serve-memory-observation-20261214/preview.json": "d3b8ed1306009f6437509e5f89c65195a667b5e78c7ddbde793ab98c80570ef1",
+    "docs/evidence/serve-memory-observation-20261214/sources.json.gz": "f1ad75b49513fb34ca4883ebddf062a7c7c0b237456d0335f0a714f93cd30869",
+    "docs/evidence/serve-recovery-distribution-20261214/distribution-plan.json": "02a1b3c36d2d4241078612c90fc9c76086cf365de345ac6eccd3d658c97be512",
+    "docs/serve-master-goals-v2.json": "50eabefb52da61dc173d53be8a01065ad1c173eaf599f58fe071de00c728b8f2",
+    "tools/ci/release_evidence.py": "3c0abff796ba213af2f8452378fe34938e70902fc16d8ef3dab9322af0f17798",
+    "tools/ci/release_preflight.py": "9af0b493dea01461a13321ad85bbd1f30aa9520c5ad4c889fc8b96d2812d6f3d",
+    "tools/ci/test_release_preflight.py": "9c8713fb6c4913d3ad72d32d4fbae9a902890b527822ad7048c73218b08c4576",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_responses/stream_client.d.mts": "04ae380e84b75a5ba3e873d30c7b6b35e6328626974d2d247c04599c9a9a80dd",
+    "tools/serve_responses/stream_client.mjs": "a2513d2a315eb68bf9fde2f5b5071fd443739815e3c61417c68a8e10effeaa03",
+    "tools/serve_responses/stream_client.py": "49cc822557f842e303c24f3d02e15600ea77641ff31f8e824b18d2411ff18f38",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-live-distribution-20261214/base.txt": "3378812fe4c87f5da75d1183b64a7977b8de0f9508b1ab6ba77ff96b85f39cd8",
+    "docs/evidence/serve-live-distribution-20261214/capture.py": "a803fda5567aa18eaaf1ee9d9776453e5e799983769c6d95ccd62d276074bf22",
+    "docs/evidence/serve-live-distribution-20261214/observed.json": "7a36dcd3fa555e8099b5a336ce106341e5a104f9853432682f3593278f14ee72",
+    "docs/evidence/serve-live-distribution-20261214/plan.json": "33a80f844e294bb79c47b751aa046209aacdc9206c4eee9c6ae27eea2955ae8e",
+    "docs/evidence/serve-live-distribution-20261214/unit.log": "0504afd55c1e3f6e454f4f168301836a732e442deba7d4067b9ea74c88e61632",
+    "docs/evidence/serve-live-distribution-20261214/verify.py": "5389e2b4e78cecb85043f1357dccbbd200613168566e3af2c50706d6127c4eb0"
+  },
+  "verify": "docs/evidence/serve-live-distribution-20261214/verify.py"
+}

@@ -254,7 +254,56 @@ def source_hashes(repository, commit, names):
     return result
 
 
-def plan_distribution(registration, packages, commit, repository=ROOT):
+def live_worker_plan(repository, commit, record):
+    """Use the reviewed artifact at the frozen revision, even in a sparse checkout."""
+    path = PurePosixPath(record)
+    if (not record.startswith('docs/evidence/') or '..' in path.parts or
+            path.as_posix() != record or path.suffix != '.json'):
+        raise ValueError('Expected a repository-relative Live worker record')
+    digest = source_hashes(repository, commit, {record})[record]
+    raw = subprocess.check_output(['git', '-C', str(repository), 'cat-file', 'blob', commit + ':' + record])
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError('Live worker record differs from frozen source')
+    metadata = package.decode_metadata(raw)
+    files = metadata.get('binaries') if isinstance(metadata, dict) else None
+    if (not isinstance(files, dict) or files.keys() != set(package.LIVE_WORKERS) or
+            not all(isinstance(pin, str) and re.fullmatch('[0-9a-f]{64}', pin) for pin in files.values())):
+        raise ValueError('Expected all three reviewed Live worker digests')
+    return dict(record=record, sha256=digest, files=files)
+
+
+def verify_live_workers(bundle, service, expected):
+    """Check on-disk executable bytes, engine ownership and the separate review."""
+    if (not isinstance(expected, dict) or set(expected) != {'record', 'sha256', 'files'} or
+            not isinstance(expected['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', expected['sha256'])):
+        raise ValueError('Invalid frozen Live worker review')
+    engine = bundle / 'engine'
+    if engine.is_symlink():
+        raise ValueError('Unexpected engine directory link')
+    core = package.read(checked(engine / 'manifest.json', service['engine_manifest_sha256']))
+    pins = core['files']
+    for name in ('q4t', 'q4t.release.json', 'acceptance.json'):
+        package.regular(engine / name)
+        checked(engine / name, pins[name])
+    release = package.read(engine / 'q4t.release.json')
+    decision = package.read(engine / 'acceptance.json')
+    binary = pins['q4t']
+    if (release.get('binary_sha256') != binary or decision.get('binary_sha256') != binary or
+            release.get('acceptance_decision_sha256') != pins['acceptance.json'] or
+            release.get('observed_configuration', {}).get('live_worker_profile') != 'q4t-live-workers-v1'):
+        raise ValueError('Live worker engine or acceptance decision differs')
+    selection = package.accepted_live_workers(decision, binary)
+    if core.get('live_workers') != selection:
+        raise ValueError('Live worker selection differs from engine qualification')
+    for name, pin in selection['files'].items():
+        package.regular(engine / name)
+        package.read_live_worker(engine / name, pin)
+    if selection['files'] != expected['files']:
+        raise ValueError('Live worker executables differ from frozen review')
+    return dict(engine=binary, files=selection['files'], record_sha256=expected['sha256'])
+
+
+def plan_distribution(registration, packages, commit, repository=ROOT, *, live_worker_record=None):
     previous = registration.get('publication', registration)
     if previous['primary'] == previous['fallback']:
         raise ValueError('Expected independent primary and fallback manifests')
@@ -277,12 +326,19 @@ def plan_distribution(registration, packages, commit, repository=ROOT):
         expected = {member: frozen[paths[member]] for member in sorted(row['files'])}
         row['changes'] = {member: old for member, old in sorted(row['files'].items()) if old != expected[member]}
         row['files'] = expected
-    return dict(format='q4t-incremental-distribution-v1', source_commit=commit,
+    plan = dict(format='q4t-incremental-distribution-v1', source_commit=commit,
                 publication_revision=previous['publication_revision'], roles=roles)
+    if live_worker_record is not None:
+        # Older readers must reject a plan whose media checks they cannot perform.
+        plan['format'] = 'q4t-incremental-distribution-v2'
+        plan['live_workers'] = live_worker_plan(repository, commit, live_worker_record)
+    return plan
 
 
 def verify_distribution(bundle, service, plan, role):
-    if plan.get('format') != 'q4t-incremental-distribution-v1' or role not in ('primary', 'fallback'):
+    media = plan.get('format') == 'q4t-incremental-distribution-v2'
+    if ((not media and plan.get('format') != 'q4t-incremental-distribution-v1') or
+            role not in ('primary', 'fallback') or media != ('live_workers' in plan)):
         raise ValueError('Expected an incremental distribution plan and package role')
     row = plan['roles'][role]
     release, actual = distribution_files(bundle, service)
@@ -306,8 +362,11 @@ def verify_distribution(bundle, service, plan, role):
                 directories.append(path)
             elif path.relative_to(bundle).as_posix() not in expected:
                 raise ValueError(f'Undeclared distribution member: {path.relative_to(bundle)}')
-    return dict(role=role, predecessor=row['manifest'], source_commit=plan['source_commit'],
-                members=len(expected))
+    result = dict(role=role, predecessor=row['manifest'], source_commit=plan['source_commit'],
+                  members=len(expected))
+    if media:
+        result['live_workers'] = verify_live_workers(bundle, service, plan['live_workers'])
+    return result
 
 
 def verify_seal(bundle, digest, docs, expected_profile=package.APPLICATION_DECLARATION_PROFILE,
@@ -399,6 +458,8 @@ def main():
     planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
     planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
     planned.add_argument('--source-commit', required=True, help='Full reviewed commit for the distributed clients and modules')
+    planned.add_argument('--live-worker-record',
+                         help='Optional tracked docs/evidence JSON with reviewed Live worker binaries for both roles')
     sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
     sealed.add_argument('--package', required=True, type=Path)
     sealed.add_argument('--manifest-sha256', required=True, help='Expected outer service manifest digest')
@@ -425,7 +486,8 @@ def main():
                                           fallback_root=args.fallback_root,
                                           fallback_manifest=args.fallback_sources)
     elif args.command == 'plan-distribution':
-        result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit)
+        result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit,
+                                   live_worker_record=args.live_worker_record)
     elif args.command == 'verify-seal':
         parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]
         if any(parts) and not all(parts):

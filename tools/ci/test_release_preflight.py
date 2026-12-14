@@ -442,5 +442,118 @@ class ReleasePreflightTest(unittest.TestCase):
             preflight.source_hashes(self.repo, commit, {'tools/link.py'})
 
 
+    def media_plan(self, *, incomplete=False):
+        self.plain = self.distribution_pair()
+        self.review = 'docs/evidence/workers.json'
+        self.images = {name: b'\x7fELF' + name.encode() for name in preflight.package.LIVE_WORKERS}
+        files = {name: hashlib.sha256(data).hexdigest() for name, data in self.images.items()}
+        if incomplete:
+            files.pop('q4t-sip-media')
+        self.record = self.write(self.repo / self.review, {'binaries': files})
+        git = ['git', '-C', str(self.repo)]
+        subprocess.run([*git, 'add', self.review], check=True)
+        subprocess.run([*git, '-c', 'user.name=Test', '-c', 'user.email=test@localhost',
+                        'commit', '-qm', 'worker review'], check=True)
+        tip = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+        (self.repo / self.review).unlink()  # A sparse checkout can omit the review.
+        return preflight.plan_distribution(self.registration, self.packages, tip, self.repo,
+                                           live_worker_record=self.review)
+
+    def media_bundle(self, role, *, stale=False, owner=None, alter_selection=False, alter_release=False):
+        self.reseal(role)
+        bundle = self.root / role
+        engine = bundle / 'engine'
+        outer = preflight.package.read(bundle / 'manifest.json')
+        core = preflight.package.read(engine / 'manifest.json')
+        release = preflight.package.read(engine / 'q4t.release.json')
+        pins = core['files']
+        workers = {}
+        for name, data in self.images.items():
+            workers[name] = self.write(engine / name, data + (b'old' if stale else b''))
+            (engine / name).chmod(0o500)
+        selected = dict(profile='q4t-live-workers-v1', engine_sha256=owner or pins['q4t'], files=workers)
+        core['live_workers'] = {} if alter_selection else selected
+        decision = dict(binary_sha256=pins['q4t'], live_workers=selected)
+        pins['acceptance.json'] = self.write(engine / 'acceptance.json', decision)
+        release.update(binary_sha256=pins['q4t'], observed_configuration={'live_worker_profile': selected['profile']},
+                       acceptance_decision_sha256='0'*64 if alter_release else pins['acceptance.json'])
+        pins['q4t.release.json'] = self.write(engine / 'q4t.release.json', release)
+        outer['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
+        return self.write(bundle / 'manifest.json', outer)
+
+    def test_media_plan_checks_both_role_seals_against_the_committed_record(self):
+        plan = self.media_plan()
+        self.assertEqual(plan['format'], 'q4t-incremental-distribution-v2')
+        self.assertEqual(plan['live_workers']['sha256'], self.record)
+        for role in self.packages:
+            digest = self.media_bundle(role)
+            report = preflight.verify_seal(self.root / role, digest, self.docs, distribution=plan, role=role)
+            observed = report['distribution']['live_workers']
+            self.assertEqual(observed['files'], plan['live_workers']['files'])
+            self.assertEqual(observed['record_sha256'], self.record)
+
+    def test_internally_consistent_old_media_fails_only_with_explicit_media_review(self):
+        plan = self.media_plan()
+        for role in self.packages:
+            digest = self.media_bundle(role, stale=True)
+            self.assertEqual(self.plain['format'], 'q4t-incremental-distribution-v1')
+            preflight.verify_seal(self.root / role, digest, self.docs, distribution=self.plain, role=role)
+            with self.assertRaisesRegex(ValueError, 'differ from frozen review'):
+                preflight.verify_seal(self.root / role, digest, self.docs, distribution=plan, role=role)
+
+    def test_media_files_must_be_regular_complete_executable_and_unchanged(self):
+        plan = self.media_plan()
+        bundle = self.root / 'primary'
+        digest = self.media_bundle('primary')
+        path = bundle / 'engine/q4t-live-sip'
+        backup = path.with_suffix('.backup')
+        path.rename(backup)
+
+        def verify():
+            preflight.verify_seal(bundle, digest, self.docs, distribution=plan, role='primary')
+        with self.assertRaises(FileNotFoundError):
+            verify()
+        path.symlink_to(backup)
+        with self.assertRaisesRegex(RuntimeError, 'regular file'):
+            verify()
+        path.unlink()
+        self.write(path, backup.read_bytes())
+        path.chmod(0o400)
+        with self.assertRaisesRegex(RuntimeError, 'invalid media executable'):
+            verify()
+        path.chmod(0o700)
+        self.write(path, backup.read_bytes() + b'x')
+        with self.assertRaisesRegex(RuntimeError, 'identity differs'):
+            verify()
+
+    def test_media_qualification_must_match_the_engine_and_acceptance(self):
+        plan = self.media_plan()
+        for role, opts in [('primary', dict(owner='0'*64)), ('fallback', dict(alter_selection=True))]:
+            digest = self.media_bundle(role, **opts)
+            with self.assertRaisesRegex((ValueError, RuntimeError), 'qualification'):
+                preflight.verify_seal(self.root / role, digest, self.docs, distribution=plan, role=role)
+
+    def test_media_release_cannot_reference_a_different_decision(self):
+        plan = self.media_plan()
+        digest = self.media_bundle('primary', alter_release=True)
+        with self.assertRaisesRegex(ValueError, 'acceptance decision'):
+            preflight.verify_seal(self.root / 'primary', digest, self.docs, distribution=plan, role='primary')
+
+    def test_incomplete_committed_live_review_is_not_a_plan(self):
+        with self.assertRaisesRegex(ValueError, 'all three'):
+            self.media_plan(incomplete=True)
+        for bad in ('outside.json', 'docs/evidence/../outside.json', 'docs/evidence/missing.json'):
+            with self.assertRaises(ValueError):
+                preflight.live_worker_plan(self.repo, self.commit, bad)
+
+    def test_downgrading_a_scoped_plan_cannot_skip_live_verification(self):
+        plan = self.media_plan()
+        digest = self.media_bundle('primary')
+        for invalid in (dict(plan, format=self.plain['format']), dict(self.plain, format=plan['format']),
+                        dict(plan, live_workers=None)):
+            with self.assertRaises(ValueError):
+                preflight.verify_seal(self.root / 'primary', digest, self.docs, distribution=invalid, role='primary')
+
+
 if __name__ == '__main__':
     unittest.main()
