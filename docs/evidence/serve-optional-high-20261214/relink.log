@@ -1,0 +1,16 @@
+test_byte_identical_objects_can_be_reused_with_evidence (test_native_relink.NativeRelinkTest.test_byte_identical_objects_can_be_reused_with_evidence) ... ok
+test_cache_hits_require_matching_local_bytes (test_native_relink.NativeRelinkTest.test_cache_hits_require_matching_local_bytes) ... ok
+test_cannot_substitute_or_drop_an_inherited_input (test_native_relink.NativeRelinkTest.test_cannot_substitute_or_drop_an_inherited_input) ... ok
+test_changed_files_rejected_before_launch (test_native_relink.NativeRelinkTest.test_changed_files_rejected_before_launch) ... ok
+test_gate_checks_only_incremental_pairs (test_native_relink.NativeRelinkTest.test_gate_checks_only_incremental_pairs) ... ok
+test_individual_missing_entry_or_ingress_objects (test_native_relink.NativeRelinkTest.test_individual_missing_entry_or_ingress_objects) ... ok
+test_matches_successive_incremental_records (test_native_relink.NativeRelinkTest.test_matches_successive_incremental_records) ... ok
+test_real_failed_and_repaired_builds_share_protocol_and_archive (test_native_relink.NativeRelinkTest.test_real_failed_and_repaired_builds_share_protocol_and_archive) ... ok
+test_retained_object_can_move_to_rebuilt_only_once (test_native_relink.NativeRelinkTest.test_retained_object_can_move_to_rebuilt_only_once) ... ok
+test_runtime_member_bytes_are_checked_inside_the_linked_archive (test_native_relink.NativeRelinkTest.test_runtime_member_bytes_are_checked_inside_the_linked_archive) ... ok
+test_runtime_member_is_never_a_direct_object_or_a_retained_archive (test_native_relink.NativeRelinkTest.test_runtime_member_is_never_a_direct_object_or_a_retained_archive) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.612s
+
+OK

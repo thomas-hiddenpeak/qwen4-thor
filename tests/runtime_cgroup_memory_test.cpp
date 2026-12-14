@@ -68,6 +68,48 @@ Q4T_TEST(optional_memory_observes_each_visible_ancestor) {
   return true;
 }
 
+Q4T_TEST(optional_memory_avoids_reclaim_before_the_hard_limit) {
+  MemoryTree tree;
+  const auto mounts = tree.MountInfo();
+  const std::string member = "0::/jobs/runner\n";
+  tree.Write("jobs", "memory.max", "max\n");
+  tree.Write("jobs", "memory.high", "1000\n");
+  tree.Write("jobs", "memory.current", "960\n");
+  tree.Write("jobs/runner", "memory.max", "200\n");
+  tree.Write("jobs/runner", "memory.high", "180\n");
+  tree.Write("jobs/runner", "memory.current", "100\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 40);
+  tree.Write("jobs", "memory.high", "max\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 80);
+  tree.Write("jobs/runner", "memory.high", "100\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 0);
+  tree.Write("jobs/runner", "memory.high", "0\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 0);
+  tree.Write("jobs/runner", "memory.high", "220\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 100);
+  tree.Write("jobs/runner", "memory.high", "max\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) == 100);
+  return true;
+}
+
+Q4T_TEST(optional_memory_validates_pressure_even_with_unlimited_max) {
+  MemoryTree tree;
+  const auto mounts = tree.MountInfo();
+  const std::string member = "0::/jobs/runner\n";
+  tree.Write("jobs/runner", "memory.max", "max\n");
+  tree.Write("jobs/runner", "memory.high", "256\n");
+  Q4T_CHECK(!ReadCgroupMemoryHeadroom(member, mounts));
+  tree.Write("jobs/runner", "memory.current", "1\n");
+  for (const auto* bad : {"-1\n", "max 1\n", "18446744073709551616\n", "\n"}) {
+    tree.Write("jobs/runner", "memory.high", bad);
+    Q4T_CHECK(!ReadCgroupMemoryHeadroom(member, mounts));
+  }
+  tree.Write("jobs/runner", "memory.high", "max\n");
+  Q4T_CHECK(ReadCgroupMemoryHeadroom(member, mounts) ==
+            std::numeric_limits<uint64_t>::max());
+  return true;
+}
+
 Q4T_TEST(optional_memory_resolves_namespace_roots_and_bind_mounts) {
   MemoryTree tree;
   tree.Write("", "memory.max", "64\n");

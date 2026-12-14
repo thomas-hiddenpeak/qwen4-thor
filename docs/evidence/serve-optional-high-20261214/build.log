@@ -1,0 +1,14 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-optional-high-20261214/identity
+protocol 4b1be47fab9f4717adf1f5b1f4ddbcfb9be0d851b0c918641936071472266c3f changed {'src/runtime/system_memory.cpp': ['ecb094e8748fc1816bdadcf4bd847a5903c2e520bd02fad20ad1fb61519be2a1', 'd1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281']}
+compiled CMakeFiles/q4t_runtime.dir/src/runtime/system_memory.cpp.o
+rebuilding 7
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built a9504f36bcdc6617d5fd0f337f3424eea68913970c68fe7e9fa931dfecb80726

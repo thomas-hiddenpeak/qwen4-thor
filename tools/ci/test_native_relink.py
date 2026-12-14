@@ -2,6 +2,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -103,6 +104,89 @@ class NativeRelinkTest(unittest.TestCase):
         row['recompiled'].append(obj)
         with self.assertRaisesRegex(ValueError, 'overlapping'):
             link.check(self.parent, row)
+
+    def runtime_update(self):
+        row = copy.deepcopy(self.good)
+        row['recompiled'].append(link.MEMORY_OBJ)
+        row['changed'][link.MEMORY] = ['1' * 64, '2' * 64]
+        row['runtime_rebuild'] = dict(
+            parent=row['retained'].pop(link.RUNTIME), candidate='3' * 64,
+            prior_member='4' * 64, built_member='5' * 64, unchanged_member='6' * 64)
+        return row
+
+    def test_runtime_member_is_never_a_direct_object_or_a_retained_archive(self):
+        row = self.runtime_update()
+        link.check(self.parent, row)
+        self.assertNotIn(link.MEMORY_OBJ, link.link_inputs(row))
+        child = copy.deepcopy(row)
+        child.update(prior=row['candidate_engine'], prior_protocol=row['candidate_protocol'],
+                     previous_archive=row['lib'], changed={})
+        child['recompiled'].remove(link.MEMORY_OBJ)
+        child['retained'][link.RUNTIME] = child.pop('runtime_rebuild')['candidate']
+        link.check(row, child)
+        child['retained'][link.RUNTIME] = row['runtime_rebuild']['parent']
+        with self.assertRaisesRegex(ValueError, 'Retained'):
+            link.check(row, child)
+        for change in ('parent', 'unchanged', 'object', 'extra', 'double', 'source', 'proof'):
+            bad = copy.deepcopy(row)
+            proof = bad['runtime_rebuild']
+            if change == 'parent':
+                proof['parent'] = 'a' * 64
+            elif change == 'unchanged':
+                proof['built_member'] = proof['prior_member']
+            elif change == 'object':
+                bad['recompiled'].remove(link.MEMORY_OBJ)
+            elif change == 'extra':
+                bad['recompiled'].append(link.MEMORY_OBJ.replace('system_memory', 'other'))
+            elif change == 'double':
+                bad['retained'][link.RUNTIME] = proof['candidate']
+            elif change == 'source':
+                del bad['changed'][link.MEMORY]
+            else:
+                del bad['runtime_rebuild']
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'runtime'):
+                link.check(self.parent, bad)
+
+    def test_runtime_member_bytes_are_checked_inside_the_linked_archive(self):
+        row = self.runtime_update()
+        proof = row['runtime_rebuild']
+        (gate.ROOT / 'build').mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=gate.ROOT / 'build') as folder:
+            root = Path(folder)
+            work = root / Path(row['candidate_path']).parent
+            for name, field in link.OUTPUTS.items():
+                path = work / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode())
+                row[field] = link.file_digest(path)
+            obj = work / link.MEMORY_OBJ
+            obj.parent.mkdir(parents=True)
+            obj.write_bytes(b'rebuilt')
+            other = work / 'memory_budget.cpp.o'
+            other.write_bytes(b'unchanged')
+            archive = work / link.RUNTIME
+            proof.update(built_member=link.file_digest(obj),
+                         unchanged_member=link.file_digest(other))
+            subprocess.run(['ar', 'rcsD', archive, other, obj], check=True)
+            proof['candidate'] = link.file_digest(archive)
+            link.check_files(root, row)
+            prior = work / 'old.a'
+            obj.write_bytes(b'prior')
+            proof['prior_member'] = link.file_digest(obj)
+            subprocess.run(['ar', 'rcsD', prior, other, obj], check=True)
+            proof['parent'] = link.file_digest(prior)
+            obj.write_bytes(b'rebuilt')
+            link.check_runtime_members(prior, proof, parent=True)
+            with self.assertRaisesRegex(ValueError, 'Changed runtime archive: parent'):
+                link.check_runtime_members(archive, proof, parent=True)
+            other.write_bytes(b'substitution')
+            subprocess.run(['ar', 'rcsD', archive, other], check=True)
+            proof['candidate'] = link.file_digest(archive)
+            with self.assertRaisesRegex(ValueError, 'Changed runtime archive member'):
+                link.check_files(root, row)
+            proof['unchanged_member'] = link.file_digest(other)
+            with self.assertRaisesRegex(ValueError, 'Changed runtime archive member'):
+                link.check_runtime_members(prior, proof, parent=True)
 
     def test_changed_files_rejected_before_launch(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -1,0 +1,71 @@
+{
+  "candidate_protocol": "4b1be47fab9f4717adf1f5b1f4ddbcfb9be0d851b0c918641936071472266c3f",
+  "candidate_engine": "a9504f36bcdc6617d5fd0f337f3424eea68913970c68fe7e9fa931dfecb80726",
+  "candidate_path": "build/serve-optional-high-20261214/q4t",
+  "ingress": "a1ce89688566a2747d5437bfad5ebb6b7e1da08480632aadaf7d9fc1005f3282",
+  "registered_782": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "prior": "2947510850644daf9bdc13e9b56e9d4b627f206896da603583acd9d6e43d3cc4",
+  "prior_protocol": "203ac13f45bf7b0ee021b8c0dfaf725106ad70f2fac81f707672698f8371bd8e",
+  "changed": {
+    "src/runtime/system_memory.cpp": [
+      "ecb094e8748fc1816bdadcf4bd847a5903c2e520bd02fad20ad1fb61519be2a1",
+      "d1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281"
+    ]
+  },
+  "native_inputs": 1152,
+  "recompiled": [
+    "CMakeFiles/q4t_runtime.dir/src/runtime/system_memory.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+  ],
+  "lib": "1e1610f36c71c3f0a56d7c37d2f0ed8e35e0e5f7b838f02dec615fd8fb190a8e",
+  "previous_archive": "54e5099347e0eb322fa222172cf14395610c3c0972cf627f1bb56a5e646c6a04",
+  "candidate_sources_sha256": "94506dc2c94aeb1ca2d356b2cdd61bb70ea9750516e1e7eb3d14c4f06c38953e",
+  "retained": {
+    "CMakeFiles/q4t.dir/src/runtime/cuda_allocation_quota.cpp.o": "27ad80e42ab5dcad47b87cc76fd86e480d69f4fb2df1000be8dc6bbc50154387",
+    "CMakeFiles/q4t.dir/src/server/serve_diagnostics.cpp.o": "86830cea8ba5795a3450a6e523523960787b44d85224ea890b8f41bd0dff47a0",
+    "CMakeFiles/q4t_ingress.dir/src/server/managed_chatkit_key.cpp.o": "e497839ed9d52146820bb090c77044938b8397b32c7bbe1aabc6873bf4fb5a6e",
+    "CMakeFiles/q4t_ingress.dir/src/server/native_crypto.cpp.o": "a87dcfcd24f1f0791113061e5946b4b4729935bac3640b74232b59493d5a772a",
+    "CMakeFiles/q4t_ingress.dir/src/server/realtime_client_ticket.cpp.o": "02e3a989e80be346e8bf8f9742f1fcb970fa6ed33997e09921030d6676c32b00",
+    "CMakeFiles/q4t_ingress.dir/src/server/websocket.cpp.o": "21dbddec1cf967880ffb5f46a6db0f1b481185b94bac10a5fdedc445cd386fc7",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_access_admin.cpp.o": "c9347d1404aa9f783438af44cddb5a3c95c69a46951a33de8f412b298eef6428",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_admin.cpp.o": "e216b965d1311e984807166f559698577e223e3ff32131e58f5a6ae7850e5586",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_cors.cpp.o": "a2cc40594c08e40544367c3926de1489b304a9ec3078dd80beda8ab013a44f7d",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_credentials.cpp.o": "78c05cb1add552b98ce4b2d31cca7d2130c35085bd08139838a2c927f648661b",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_duplex.cpp.o": "2a4cb32c952fe8f5df87e1674e13f287ffcf56f29cc669daf545d14e9eff4458",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_realtime.cpp.o": "85406d12d93a075a60abe2ec26cc20d09ee83b8292e2dc12dd2c11a844957bd8",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_tls.cpp.o": "dcf6f3dfc2ef5ae16addb52f4aadf15fe5afad191eef4afcc83ff015fce85cab",
+    "libq4t_guardian_journal.a": "54f316445c63c17b448588ca4976c2867c7bddaa9c68fbc9815fd8cf11fc1982",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_ingress_access.a": "eb61467177db148ccfea2c5d2606f8500cf23c913b3d580d30b3d1452a3cea8f",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_model.a": "93efab092dbeac40e53021d5fccabb10ef8c4b9423560a8d8a1c32eb70f26f99",
+    "libq4t_ple.a": "62d44b644f9f7540628cf7586e289ccb3bc2bfb82ba20c3632b3182d95dc2c1b",
+    "libq4t_program_javascript.a": "9a9f93c12deb935962b67bb3d6cc8da64e16de91de8d5a147c23f2d14e25f6a5",
+    "libq4t_quant.a": "810cf6d2a9bce8329730085c6c1b9f46fcd1fe655a58947e166e97b57fb5b802",
+    "libq4t_service_cli.a": "230e757652a504e9984e94345acb8e685f0e257e2eaebb0f2c2ae67b00c1898a",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "CMakeFiles/q4t.dir/src/main.cpp.o": "f1d4800e6d730aa295d6ecf90d21a343dcdbe22f271dfe07467c16ee38ba29a5",
+    "CMakeFiles/q4t.dir/src/runtime/startup_reservation.cpp.o": "1b6e9c62cf9664be3cc3ad862efb82fb3635533b291f5feb84b96ecc1771e881",
+    "CMakeFiles/q4t.dir/src/service/live_worker_exec.cpp.o": "7ead2aa5e362b6b6e76c7a3232ffc2d62ffb63e9e5a0be1dacd714871fa5ce56",
+    "CMakeFiles/q4t_ingress.dir/src/server/http_request.cpp.o": "75f970d90a773b0211a4da70ae7cbf5e15d1455e77c24a26338d9c96439530e6",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o": "172ce0b6ea7ee2387723dceffac6d30a736965a939d0e8903168c5e9c5f94f1f",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_proxy.cpp.o": "da741ab933d118c49aace277496f2e1244a49e5df8555e14bac33523661d9291",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_transport.cpp.o": "097f8ef543a9d24f9657dad4db5100f1869a020694174ac928dbeda1a273dc49",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_websocket.cpp.o": "16bd8dd619c59dfd58599486179c313c2a375ad15462b733eadf33c6c29de484"
+  },
+  "runtime_rebuild": {
+    "parent": "00d387dd7016bca6220f5893eb54b7f5fc41bfecde2e5b073a74dc636489efc5",
+    "candidate": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348",
+    "prior_member": "78877da06ed2a357e1853804cce6d31e4993a645433f577450d7b058355816ed",
+    "built_member": "246cf0edd44dd5b67acce6eaecd73ac94e3d79c2f6bdc43fcd4019c7cc330256",
+    "unchanged_member": "836282db5ead28a499ecc2b53352aded934b01149d158eb08610106104ab27ca"
+  }
+}

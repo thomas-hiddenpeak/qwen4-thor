@@ -176,14 +176,20 @@ bool LimitAt(const std::filesystem::path& path, uint64_t* headroom) {
       error)
     return false;
   std::string text;
-  const auto state = KernelText(path / "memory.max", 32, &text);
-  if (state == ReadResult::kMissing)
-    return true;  // Root or no memory controller.
-  if (state != ReadResult::kOk) return false;
-  if (text == "max\n" || text == "max") return true;
-  const auto limit = Counter(text);
-  if (!limit ||
-      KernelText(path / "memory.current", 32, &text) != ReadResult::kOk)
+  // Optional work must leave room below the deployment's reclaim threshold.
+  // Reading only memory.max would let it throttle an otherwise healthy model.
+  std::optional<uint64_t> limit;
+  for (const char* key : {"memory.max", "memory.high"}) {
+    const auto state = KernelText(path / key, 32, &text);
+    if (state == ReadResult::kMissing) continue;  // Root or no controller.
+    if (state != ReadResult::kOk) return false;
+    if (text == "max\n" || text == "max") continue;
+    const auto value = Counter(text);
+    if (!value) return false;
+    if (!limit || *value < *limit) limit = value;
+  }
+  if (!limit) return true;
+  if (KernelText(path / "memory.current", 32, &text) != ReadResult::kOk)
     return false;
   const auto used = Counter(text);
   if (!used) return false;
