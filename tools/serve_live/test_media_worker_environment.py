@@ -53,3 +53,8 @@ class MediaWorkerEnvironmentTest(unittest.TestCase):
 
     def test_unconfigured_workers_keep_default_discovery(self):
         self.check_both({}, ('<unset>',) * 4)
+
+    def test_parent_gpu_selection_does_not_reach_cpu_media(self):
+        self.check_both({'CUDA_VISIBLE_DEVICES': '0',
+                         'CUDA_MPS_PIPE_DIRECTORY': '/fixture/private'},
+                        ('<unset>',) * 4)

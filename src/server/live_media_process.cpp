@@ -226,7 +226,8 @@ ObjectReply LiveMediaProcess::Launch(const std::string& address,
   argv.push_back(nullptr);
   // Only media-specific deployment settings reach this child; service keys,
   // TLS credentials and model-library loader settings are never inherited.
-  std::vector<std::string> options{"LC_ALL=C", "MALLOC_ARENA_MAX=2"};
+  std::vector<std::string> options{"LC_ALL=C", "MALLOC_ARENA_MAX=2",
+                                   "CUDA_VISIBLE_DEVICES="};
   for (const auto* key :
        {"GST_PLUGIN_PATH_1_0", "GST_REGISTRY_1_0", "GST_REGISTRY_UPDATE"})
     if (const char* value = std::getenv(key); value && *value)

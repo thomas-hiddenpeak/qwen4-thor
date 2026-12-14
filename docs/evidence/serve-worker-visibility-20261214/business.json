@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "chat": {
+    "status": 200,
+    "reply": {
+      "answer": 42
+    }
+  },
+  "pid": 971635,
+  "ready": [
+    200,
+    200
+  ],
+  "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

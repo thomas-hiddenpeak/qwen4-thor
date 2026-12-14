@@ -1,0 +1,1 @@
+{"id":"chatcmpl-auto-941a39e7c466c125a05258447ba4bf69","object":"chat.completion","created":1797244327,"model":"qwen3.8-flash-next","choices":[{"index":0,"message":{"role":"assistant","content":"{\"answer\": 42}"},"finish_reason":"stop","logprobs":null}],"service_tier":"default","usage":{"prompt_tokens":187,"completion_tokens":8,"total_tokens":195}}

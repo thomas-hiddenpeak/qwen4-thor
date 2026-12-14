@@ -1,0 +1,17 @@
+initial 971590 0 0 1 clean
+worker-0 971595 empty 2 -1 clean
+worker-1 971597 empty 2 -1 clean
+worker-2 971599 empty 2 -1 clean
+worker-3 971601 empty 2 -1 clean
+worker-4 971603 empty 2 -1 clean
+worker-5 971605 empty 2 -1 clean
+worker-6 971607 empty 2 -1 clean
+worker-7 971609 empty 2 -1 clean
+worker-8 971611 empty 2 -1 clean
+worker-9 971613 empty 2 -1 clean
+worker-10 971615 empty 2 -1 clean
+worker-11 971617 empty 2 -1 clean
+sip 971619 empty 100 -1 clean
+webrtc 971621 empty 100 -1 clean
+sip-media 971623 empty 100 -1 clean
+final 971590 0 0 1 clean

@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <thread>
@@ -32,6 +33,8 @@ int GrammarProcessFixture(int argc, char** argv) {
     return -1;
   alarm(5);
   if (!q4t::server::detail::EnterGrammarWorker(argc, argv)) return 2;
+  const char* devices = std::getenv("CUDA_VISIBLE_DEVICES");
+  if (!devices || *devices || std::getenv("CUDA_MPS_PIPE_DIRECTORY")) return 6;
   const std::string mode(argv[1]);
   if (mode == "--grammar-fixture-silent") {
     for (;;) pause();

@@ -96,7 +96,9 @@ int Run(int argc, char** argv) {
   char locale[] = "LC_ALL=C";
   char arenas[] = "MALLOC_ARENA_MAX=1";
   char fonts[] = "FONTCONFIG_FILE=/etc/fonts/fonts.conf";
-  char* environment[] = {locale, arenas, fonts, nullptr};
+  // Preserve the CPU-only policy across the converter's second exec.
+  char devices[] = "CUDA_VISIBLE_DEVICES=";
+  char* environment[] = {locale, arenas, fonts, devices, nullptr};
   const rlimit file_size{0, 0};
   if (chdir("/") || setrlimit(RLIMIT_FSIZE, &file_size) ||
       !detail::EnterPdfSandbox(executable))

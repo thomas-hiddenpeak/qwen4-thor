@@ -97,7 +97,8 @@ bool SipChild::Start(const std::string& program, std::vector<std::string> args,
       for (auto& value : args) argv.push_back(value.data());
       argv.push_back(nullptr);
       char locale[] = "LC_ALL=C", allocator[] = "MALLOC_ARENA_MAX=2";
-      char* env[] = {locale, allocator, nullptr};
+      char devices[] = "CUDA_VISIBLE_DEVICES=";
+      char* env[] = {locale, allocator, devices, nullptr};
       pid_t pid;
       error = posix_spawn(&pid, program.c_str(), &actions, nullptr, argv.data(),
                           env);

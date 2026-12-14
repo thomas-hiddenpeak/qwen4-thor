@@ -289,7 +289,10 @@ Status GrammarProcess::Start(const char* entry, const GrammarControl& control,
                     nullptr};
     char locale[] = "LC_ALL=C";
     char arenas[] = "MALLOC_ARENA_MAX=1";
-    char* env[] = {locale, arenas, nullptr};
+    // An absent mask restores default GPU discovery in a fresh executable.
+    // Isolated CPU helpers must not accidentally create a second CUDA client.
+    char devices[] = "CUDA_VISIBLE_DEVICES=";
+    char* env[] = {locale, arenas, devices, nullptr};
     if (!error)
       error = posix_spawn(&process->pid_, "/proc/self/exe", &actions,
                           &attributes, argv, env);

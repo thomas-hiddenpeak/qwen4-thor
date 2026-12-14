@@ -25,6 +25,8 @@ int ReportEnvironment() {
     const char* value = std::getenv(key);
     reply.append(value ? value : "<unset>").append("\n");
   }
+  const auto* devices = std::getenv("CUDA_VISIBLE_DEVICES");
+  if (!devices || *devices || std::getenv("CUDA_MPS_PIPE_DIRECTORY")) return 3;
   reply.append(std::getenv("Q4T_TEST_PRIVATE") ? "inherited" : "filtered");
   return send(3, reply.data(), reply.size(), MSG_NOSIGNAL) ==
                  static_cast<ssize_t>(reply.size())
