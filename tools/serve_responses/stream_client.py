@@ -1396,6 +1396,21 @@ def _answer_keys(text, rid):
         raise ResponseStreamProtocolError('Invalid structured response JSON', rid) from None
 
 
+def _awaits_client(item):
+    """Only an outstanding client action can replace a structured answer."""
+    kind = _field(item, 'type')
+    status = _field(item, 'status')
+    if kind == 'mcp_approval_request':
+        return status is None
+    if kind in _CALL_TYPES:
+        return status in (None, 'completed')
+    if status != 'completed':
+        return False
+    return (kind in _ACTION_TYPES
+            or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
+            or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local'))
+
+
 def _verify_answer(resource, rid, fmt, calls):
     if fmt is None or _field(resource, 'status') != 'completed':
         return
@@ -1406,7 +1421,7 @@ def _verify_answer(resource, rid, fmt, calls):
     messages = [item for item in output if _field(item, 'type') == 'message']
     projected = _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
     non_answer = not messages and ((calls is not None and calls.prewarm) or
-                                   any(_field(item, 'type') in _DISPATCH_TYPES for item in output))
+                                   any(_awaits_client(item) for item in output))
     if non_answer or _refused(output):
         if projected not in (None, ''):
             raise ResponseStreamProtocolError('Unexpected text on a non-answer turn', rid)

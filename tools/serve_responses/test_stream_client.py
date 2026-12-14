@@ -615,6 +615,27 @@ class HostedCallTests(unittest.TestCase):
         self.response['output'] = list(items)
         return read_response_resource(self.response, request=self.request)
 
+    def test_structured_turn_distinguishes_hosted_work_from_client_waits(self):
+        self.request.update(max_tool_calls=3, text=dict(format=dict(type='json_object')))
+        search = dict(type='tool_search_call', id='s', execution='client', call_id='client',
+                      arguments={}, status='completed')
+        shell = dict(type='shell_call', id='sh', call_id='c', status='completed',
+                     action=dict(commands=['pwd']), environment=dict(type='local'))
+        approval = dict(type='mcp_approval_request', id='a', server_label='docs',
+                        name='read', arguments='{}')
+        for wait in (search, shell, approval):
+            self.assertIs(self.read(self.file, wait), self.response)
+        hosted = dict(shell, environment=dict(type='container_reference', container_id='box'))
+        receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
+        end = dict(type='program_output', id='po', call_id='p1', status='completed', result='{}')
+        for output in ([self.file], [self.web], [hosted, receipt], [program, end],
+                       [dict(search, status='incomplete')]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing or ambiguous'):
+                self.read(*output)
+        self.response['status'] = 'incomplete'
+        self.assertIs(self.read(self.file), self.response)
+
     def test_mixed_budget_uses_original_limit_and_skips_unexecuted_calls(self):
         search = dict(type='tool_search_call', id='s', execution='client', call_id='client',
                       arguments={}, status='completed')

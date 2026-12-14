@@ -2962,7 +2962,8 @@
         "evidence/serve-responses-action-reader-20261215/README.md",
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
-        "evidence/serve-object-write-budget-20261215/README.md"
+        "evidence/serve-object-write-budget-20261215/README.md",
+        "evidence/serve-responses-hosted-answer-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11579,7 +11580,8 @@
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
         "evidence/serve-responses-structured-reader-20261215/README.md",
-        "evidence/serve-responses-action-reader-20261215/README.md"
+        "evidence/serve-responses-action-reader-20261215/README.md",
+        "evidence/serve-responses-hosted-answer-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17555,7 +17557,8 @@
         "evidence/serve-responses-action-reader-20261215/README.md",
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
-        "evidence/serve-object-write-budget-20261215/README.md"
+        "evidence/serve-object-write-budget-20261215/README.md",
+        "evidence/serve-responses-hosted-answer-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19791,7 +19794,8 @@
         "evidence/serve-responses-action-reader-20261215/README.md",
         "evidence/serve-payload-read-budget-20261215/README.md",
         "evidence/serve-object-reply-budget-20261215/README.md",
-        "evidence/serve-object-write-budget-20261215/README.md"
+        "evidence/serve-object-write-budget-20261215/README.md",
+        "evidence/serve-responses-hosted-answer-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31074,6 +31078,11 @@
           "source_qualified": "evidence/serve-responses-action-reader-20261215/change-validation.json",
           "readback": "evidence/serve-responses-action-reader-20261215/registered.json",
           "remaining": "Bundle these readers at the next integrated release when packaged client action checks are required."
+        },
+        "hosted_answer_reader": {
+          "source_qualified": "evidence/serve-responses-hosted-answer-20261215/change-validation.json",
+          "readback": "evidence/serve-responses-hosted-answer-20261215/registered.json",
+          "remaining": "Bundle these readers at the next integrated release when packaged structured hosted-answer checks are required."
         }
       },
       {
@@ -31500,14 +31509,14 @@
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "ae249d57a60c5cd6f72eafb53bf85109ec9dbc38",
-        "plan": "evidence/serve-responses-action-reader-20261215/plan.json",
-        "plan_sha256": "5d22154af1212f96a6c58f5ec483f683db214793bab265456d381f3f3de8b717",
+        "source_commit": "d10bc4f8b669440221cd6f3b150646d193976d5c",
+        "plan": "evidence/serve-responses-hosted-answer-20261215/plan.json",
+        "plan_sha256": "8e1777fb43b479cf231f14ba1824b69770ceeb566a9b9c12ec71fd176dec40e3",
         "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
         "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
-        "previous_plan": "evidence/serve-responses-structured-reader-20261215/plan.json"
+        "previous_plan": "evidence/serve-responses-action-reader-20261215/plan.json"
       },
       "evidence_supplements": [
         "docs/evidence/serve-shared-contract-probe-20261214/change-validation.json",
@@ -32941,6 +32950,19 @@
           "atomic_append_retry": true,
           "independent_chat": true,
           "physical_limit": false
+        },
+        "responses_hosted_answer_reader": {
+          "level": 1,
+          "receipt": "evidence/serve-responses-hosted-answer-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "python_tests": 73,
+          "node_tests": 69,
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "controls_per_sdk": 12,
+          "refusals_per_sdk": 11,
+          "limit": "Requires the original structured text format. The application still validates business semantics and permissions."
         }
       }
     },

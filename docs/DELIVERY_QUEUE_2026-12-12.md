@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**工具后的最终答案**　[客户端六版 SDK 回放 L1](evidence/serve-responses-hosted-answer-20261215/README.md)通过。需要校验托管工具之后是否缺少结构化正文的客户可使用源码读取器，主备随包版本共用已有客户端发行组。
+
 **对象写入**　[回执预留、落盘后取消和原样重试 L2](evidence/serve-object-write-budget-20261215/README.md)通过。低余量时大事务可在提交前拒绝。需要预构建版本时与读侧保护合并到一次 L3。
 
 **对象回包**　[接收、解析、故障隔离与持续服务 L2](evidence/serve-object-reply-budget-20261215/README.md)通过。仅依赖大回包内存准入的预构建客户需要等资源保护组发行。与大字段恢复共用一次综合验收。
