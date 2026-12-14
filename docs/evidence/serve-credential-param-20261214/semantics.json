@@ -1,0 +1,18 @@
+{
+  "src/server/chat_contract.cpp": [
+    "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175",
+    "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625"
+  ],
+  "src/server/completion_plan.cpp": [
+    "949f6908057707c0a3892012adf98387429a5a7d73539ffc10038aa5e7ba76d5",
+    "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3"
+  ],
+  "src/server/input_contract.cpp": [
+    "23234835afe065049c19d68863f338f90b122f6d7682630b640a41e29626ac80",
+    "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4"
+  ],
+  "src/server/responses_plan.cpp": [
+    "f7675b49c2b54ff81fa51eb88aaa5c7c7a0f1fe2f66c14e112c2a08f89b7a5ea",
+    "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a"
+  ]
+}

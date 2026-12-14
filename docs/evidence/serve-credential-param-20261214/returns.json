@@ -1,0 +1,12 @@
+{
+  "before": {
+    "returncode": 1,
+    "stdout": "  CHECK failed: matches(result, error.param) (line 62)\n  CHECK failed: check(id, \"cancel_token\") (line 82)\n[FAIL] responses_credentials_report_the_same_invalid_field_as_text_apis\n1 tests, 0 passed, 1 failed, 0 skipped\n",
+    "stderr": ""
+  },
+  "after": {
+    "returncode": 0,
+    "stdout": "[PASS] responses_credentials_report_the_same_invalid_field_as_text_apis\n[PASS] responses_plan_published_create_defaults\n[PASS] responses_plan_input_type_and_nullable_compact_adapter\n[PASS] responses_plan_rejects_invalid_public_types_and_exact_numbers\n[PASS] responses_plan_model_alias_lookup_and_client_budget_before_state\n[PASS] responses_plan_metadata_unicode_limits_and_caller_identity\n[PASS] responses_plan_lifecycle_fields_survive_and_conflicts_fail\n7 tests, 7 passed, 0 failed, 0 skipped\n",
+    "stderr": ""
+  }
+}

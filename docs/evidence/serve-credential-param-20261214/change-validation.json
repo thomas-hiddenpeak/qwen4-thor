@@ -1,0 +1,51 @@
+{
+  "level": 2,
+  "scope": "Thor host field validation only. Compare native Responses, Chat, Completions and explicit cancellation across the same credential inputs.",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "bfc9c62d187203584542644b62ce0a52b1ccfdec31d80bb16e46b4b2e9023168",
+    "docs/evidence/serve-body-headroom-20261214/native.json": "8d2e86a002670ac2b9dd372cc68bc4be24356ba47be0d649c9a52a0b8fd98a8d",
+    "docs/evidence/serve-body-headroom-20261214/sources.json.gz": "76ff91fa78e5fa191ba0e72476d1503f583dffae72e7d3283718d032dba04ee8",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "docs/evidence/serve-recovery-distribution-20261214/fallback-inputs.json.gz": "26537cc8ec827373aca4e4096534c7c1cdf7dff25d1fb78e2598d2b95e3aa1f4",
+    "docs/evidence/serve-recovery-distribution-20261214/primary-inputs.json.gz": "613cec7dbfa9cf49954d4a0034cfc2dea531a15d1fa5a1226708f3c4f2974ee7",
+    "docs/serve-input-semantics-v1.json": "64ce29dbc0b9e342e1b8c8b190cd566c905aa3d5db29e6960bd15f49bd9ee054",
+    "docs/serve-master-goals-v2.json": "fa23340ba9419532f789618c1ec9284cc85d26c38b49908607b03351febe6761",
+    "include/q4t/server/chat_contract.h": "12e17922a8190301e97ec227996f33fbce04e2276ae6b2d64e1599825b2b9d62",
+    "include/q4t/server/completion_plan.h": "3974785c56eb107ef29c4904f7d04476080c1d11315f8d621b7ea49a8856d896",
+    "include/q4t/server/input_contract.h": "e6a11a0695b560ae03c95d73fcf49a5f7088ff68249026bc6fe2f09a38f7b2bf",
+    "include/q4t/server/request_json.h": "db921e7c75126b370d7dcde14ee6ed8108f5eb89618289b2564e4062783e3e3b",
+    "include/q4t/server/responses_plan.h": "644e0bff526f3874ac8ab5167c71f1f5459b012439bc8479ee08dc0ca2af6c01",
+    "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
+    "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
+    "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
+    "src/server/responses_execution.cpp": "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb",
+    "src/server/responses_plan.cpp": "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a",
+    "tests/server_responses_plan_test.cpp": "8beaf321d38355885c44b5621a51f92a09f72c3ed771f624e09bdff36d3b553e",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tools/ci/release_preflight.py": "9af0b493dea01461a13321ad85bbd1f30aa9520c5ad4c889fc8b96d2812d6f3d",
+    "tools/serve_audit/check_inventory.py": "7e75276c18e48303f8be5435c2c675b3962dae216d4830622b9d50689919736c",
+    "tools/serve_audit/inventory.json": "eee62fb8e7402566a78b4a5798acd4b0c6b14f328878a26cc0c4cf8365c17625",
+    "tools/serve_protocol/build_contract.py": "202636a0457de5ece64f954cb9df584b45e8b6173537f80d19e782dd53d1a6d8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-credential-param-20261214/after.json": "055795da28aaa60c4a672339927b0c08a3403b210dd2a4e73d86be76bdd33798",
+    "docs/evidence/serve-credential-param-20261214/after.log": "f56d4412599d714e7b43490ec2bf4bbb3c08280d7e12a8f6546fe9dcd38b12ec",
+    "docs/evidence/serve-credential-param-20261214/base.txt": "178cffceef1966e07b29f79ac2bd490e03beeeff66b3a650ee269319eaf76a1d",
+    "docs/evidence/serve-credential-param-20261214/before.json": "1cb7faaeae5ad3b0f88351ddfc3ca8318688f188329537f816ec6d0d6dd08013",
+    "docs/evidence/serve-credential-param-20261214/before.log": "bb65765830e7b150b433004e5d1c1e85190fc381635371ec56d5440db05df812",
+    "docs/evidence/serve-credential-param-20261214/contract.py": "c28e7f6aa9f4ac283cbd0686572234190cc584ef8c798897111314306f89f951",
+    "docs/evidence/serve-credential-param-20261214/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-credential-param-20261214/preview.json": "1d7f1013580b9c3b96892a116d46867ab3e817640f7c07fe761c20f3c3ba6468",
+    "docs/evidence/serve-credential-param-20261214/returns.json": "48385e12478fe3182f21cd6a71128a1e4b20cfd17e916312f6ed731d63801d6e",
+    "docs/evidence/serve-credential-param-20261214/selected.txt": "49ac2d6af5edb42829020ed7ee468011140279eceb04bf16c0872fdf215aa1df",
+    "docs/evidence/serve-credential-param-20261214/semantics.json": "727971a3c637143873f28e02b3de1d56893b388bf0f5eb6c5d6cd9ff29ee5b18",
+    "docs/evidence/serve-credential-param-20261214/sources.json.gz": "80cf149e3ff90451c2161d5d549b04e05660688aca03b8291a53c83712406af8",
+    "docs/evidence/serve-credential-param-20261214/thor.json": "4cbe6b94527186afc74b75835274e07757e4044e75d9d57a92147d44580137f1",
+    "docs/evidence/serve-credential-param-20261214/verify.py": "3c35a4f4395f586fa4201c16b26e226e150ee2dda65151508a4492d4427f14cf"
+  },
+  "verify": "docs/evidence/serve-credential-param-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-credential-param-20261214/thor.json"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_responses_plan_test.cpp": "8beaf321d38355885c44b5621a51f92a09f72c3ed771f624e09bdff36d3b553e",
+    "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
+    "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
+    "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
+    "src/server/responses_plan.cpp": "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a"
+  },
+  "linked": "90708430e3a3eaa2db299e6285487793d353137fcf61c3e62c6fe2f5376a1ed9",
+  "binary": "b06ebad284e79a687e7eca0a081646bb2ffb47f98c4b501828c70a4094a82275"
+}

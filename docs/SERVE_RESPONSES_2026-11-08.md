@@ -1,5 +1,7 @@
 # A07 Responses 原生实现与 A08 状态衔接
 
+2026-12-14 更新。生成时可以同时省略 `request_id` 和 `cancel_token`。仅给令牌、ID 类型或格式错误时，`error.param` 为 `request_id`。ID 合法但令牌缺失、类型或格式错误时，`error.param` 为 `cancel_token`。旧部署中收到 `request_id` 错误时建议检查这两个字段。显式取消仍必须有完整凭据。[三种生成入口的合同对照](evidence/serve-credential-param-20261214/README.md)
+
 2026-11-08建立、2026-11-09更新；功能开发，不作性能优化结论。
 同步首组已通过真实业务短验，完整A07/A08仍在实施。
 2026-11-09声明对照发现并修复三个原线包遗漏：tool_choice、
