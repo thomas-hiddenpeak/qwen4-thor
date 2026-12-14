@@ -14,7 +14,7 @@ import threading
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/examples"))
-from chat_client import (_completion, _choices_completion, prepare_tool_calls,
+from chat_client import (_completion, _choices_completion, prepare_tool_calls, request_credentials,
                          require, stream_requires_usage, validate_capabilities, dump_json, load_json)
 from project_records import VALIDATORS, CUSTOM_VALIDATORS
 
@@ -119,6 +119,7 @@ class JsSdkClient:
 
     def complete(self, request, *, sink=None):
         # The capture sink can reuse this request before the child returns.
+        request_credentials(request)
         stream_usage = stream_requires_usage(request)
         require_usage = request.get("stream") is not True or stream_usage
         payload = self.call("chat", request, model=request["model"], sink=sink)

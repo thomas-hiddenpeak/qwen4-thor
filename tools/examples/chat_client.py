@@ -991,6 +991,19 @@ def _sse_lines(response, max_bytes, max_event_bytes):
         require(len(pending) <= max_event_bytes, "SSE event byte budget exceeded")
 
 
+def request_credentials(request, *, required=False):
+    """Match the native request ID and cancellation token as one pair."""
+    require(isinstance(request, dict), "invalid cancellation credentials")
+    if not required and "request_id" not in request and "cancel_token" not in request:
+        return None
+    identifier, token = request.get("request_id"), request.get("cancel_token")
+    require(isinstance(identifier, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", identifier)
+            and not identifier.startswith(("chatcmpl-auto-", "cmpl-auto-"))
+            and isinstance(token, str) and re.fullmatch(r"[0-9a-f]{64}", token),
+            "invalid cancellation credentials")
+    return identifier, token
+
+
 def stream_requires_usage(request):
     """Validate the response mode. Omission and JSON null both select JSON."""
     stream = request.get("stream")
@@ -1543,6 +1556,7 @@ class ChatClient:
 
     def complete(self, body, *, sink=None, preserve_tool_arguments=False):
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
+        credentials = request_credentials(body)
         require(body.get("parse_response", True) is True and
                 isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
@@ -1569,7 +1583,7 @@ class ChatClient:
                 result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
         validate_choice_count(body, result)
         require(result.model == body.get("model") and
-                ("request_id" not in body or result.id == body["request_id"]),
+                (credentials is None or result.id == credentials[0]),
                 "response identity mismatch")
         validate_moderation_receipt(body, result)
         validate_tool_selection(body, result)
@@ -1577,12 +1591,7 @@ class ChatClient:
 
     def cancel(self, body):
         """Explicit cancellation only; 202 is acceptance, not completed cleanup."""
-        require(isinstance(body, dict), "invalid cancellation credentials")
-        request_id, token = body.get("request_id"), body.get("cancel_token")
-        require(isinstance(request_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id)
-                and not request_id.startswith(("chatcmpl-auto-", "cmpl-auto-"))
-                and isinstance(token, str) and re.fullmatch(r"[0-9a-f]{64}", token),
-                "invalid cancellation credentials")
+        request_id, token = request_credentials(body, required=True)
         payload = dict(request_id=request_id, cancel_token=token)
         with self._post("/requests/cancel", payload, 10) as response:
             require(response.status == 202, "cancellation was not accepted")

@@ -225,7 +225,8 @@
         "evidence/serve-client-cancel-20261214/README.md",
         "evidence/serve-mps-client-lifetime-20261214/README.md",
         "evidence/serve-chat-stream-projection-20261214/README.md",
-        "evidence/serve-optional-high-20261214/README.md"
+        "evidence/serve-optional-high-20261214/README.md",
+        "evidence/serve-chat-request-credentials-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11517,7 +11518,8 @@
         "evidence/serve-chat-stream-projection-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-assistant-stream-binding-20261214/README.md",
-        "evidence/serve-hosted-call-budget-20261214/README.md"
+        "evidence/serve-hosted-call-budget-20261214/README.md",
+        "evidence/serve-chat-request-credentials-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17452,7 +17454,8 @@
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-isolated-worker-memory-20261214/README.md",
-        "evidence/serve-optional-high-20261214/README.md"
+        "evidence/serve-optional-high-20261214/README.md",
+        "evidence/serve-chat-request-credentials-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19664,7 +19667,8 @@
         "evidence/serve-isolated-worker-memory-20261214/README.md",
         "evidence/serve-worker-inheritance-20261214/README.md",
         "evidence/serve-task-headroom-20261214/README.md",
-        "evidence/serve-optional-high-20261214/README.md"
+        "evidence/serve-optional-high-20261214/README.md",
+        "evidence/serve-chat-request-credentials-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30839,6 +30843,11 @@
           "source_qualified": "evidence/serve-chat-stream-projection-20261214/change-validation.json",
           "readback": "evidence/serve-chat-stream-projection-20261214/thor.json",
           "remaining": "Bundle both client fixes with the grouped client release. On rev782 use explicit booleans and omit stream options for ordinary requests."
+        },
+        "chat_credentials": {
+          "source_qualified": "evidence/serve-chat-request-credentials-20261214/change-validation.json",
+          "readback": "evidence/serve-chat-request-credentials-20261214/thor.json",
+          "remaining": "Both rev782 client bundles send partial or invalid credential pairs. Include the Python and Node Chat readers in the existing release group. The source task store requires a separate explicit runtime upgrade."
         }
       },
       {
@@ -31262,14 +31271,14 @@
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "1ec6fe1154093288e0003c381dc8d5a34677a28c",
-        "plan": "evidence/serve-task-headroom-20261214/plan.json",
-        "plan_sha256": "8389477b169d42af13da51fe576493c07f91cf5e64d457fbc311d0854c5db0c0",
+        "source_commit": "25f5510bdf2afa555d9327de3a744c7e91d47675",
+        "plan": "evidence/serve-chat-request-credentials-20261214/plan.json",
+        "plan_sha256": "fd28171e74184cca50379f0cc2b7e08b53a6e1003273212aefcfa50c0d6bceba",
         "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
         "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
-        "previous_plan": "evidence/serve-live-worker-memory-20261214/plan.json"
+        "previous_plan": "evidence/serve-task-headroom-20261214/plan.json"
       }
     },
     "program_file_citation_acceptance": {
@@ -32349,6 +32358,21 @@
           "structured_retry": true,
           "embedding_retry": true,
           "physical_limit": false
+        },
+        "chat_credentials": {
+          "client_level": 1,
+          "task_upgrade_level": 2,
+          "receipt": "evidence/serve-chat-request-credentials-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "cases_per_reader": 58,
+          "valid_answers": 4,
+          "cancelled_streams": 2,
+          "invalid_pre_send": 52,
+          "invalid_journals": 6,
+          "task_states": 4,
+          "repeated_tool_reads": 0,
+          "model_starts": 0
         }
       }
     },

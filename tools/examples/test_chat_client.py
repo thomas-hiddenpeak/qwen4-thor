@@ -335,10 +335,11 @@ class ClientContracts(unittest.TestCase):
                 self.assertEqual(result.id, "request-1")
                 self.assertEqual(result.message["tool_calls"], [CALL])
         for fields in ({"stream_options": {"include_usage": True}},
-                       {"request_id": "different"}):
-            with patch.object(api, "_post", return_value=Response(wire)), \
+                       {"request_id": "different", "cancel_token": "a" * 64}):
+            with patch.object(api, "_post", return_value=Response(wire)) as post, \
                     self.assertRaises(client.ProtocolError):
                 api.complete({**base, **fields})
+            post.assert_called_once()
         for partial in (wire.removesuffix(b"data: [DONE]\n\n"),
                         b"".join(map(frame, chunks[:-1])) + b"data: [DONE]\n\n"):
             with self.assertRaises(client.ProtocolError):
@@ -1045,6 +1046,21 @@ class ClientContracts(unittest.TestCase):
             wire = Response(json.dumps(whole()).encode(), "application/json")
             with self.subTest(**change), patch.object(api, "_post", return_value=wire):
                 self.assertEqual(api.complete(dict(body, **change)).id, "request-1")
+
+    def test_invalid_request_credentials_never_reach_transport(self):
+        api = client.ChatClient("http://localhost")
+        pair = dict(request_id="ok_7", cancel_token="a" * 64)
+        for fields in (dict(request_id="ok"), dict(cancel_token="0" * 64),
+                       dict(request_id=None, cancel_token=None),
+                       *(dict(pair, request_id=v) for v in
+                         ("", "x" * 129, "id\n", "cmpl-auto-x", "chatcmpl-auto-x", True)),
+                       *(dict(pair, cancel_token=v) for v in ("a" * 63, "A" * 64, None))):
+            for mode in (False, True):
+                body = dict(messages=[dict(role="user", content="q")], stream=mode, **fields)
+                with self.subTest(stream=mode, fields=fields), patch.object(api, "_post") as post:
+                    with self.assertRaisesRegex(client.ProtocolError, "cancellation credentials"):
+                        api.complete(body)
+                    post.assert_not_called()
 
     def test_capture_cannot_rebind_the_submitted_request(self):
         for stream_mode in (False, True):

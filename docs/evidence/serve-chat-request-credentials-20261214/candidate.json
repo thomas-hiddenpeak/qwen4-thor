@@ -1,0 +1,234 @@
+{
+  "json_absent": [
+    "42",
+    1
+  ],
+  "json_pair": [
+    "42",
+    1
+  ],
+  "json_id_only": [
+    "invalid",
+    0
+  ],
+  "json_token_only": [
+    "invalid",
+    0
+  ],
+  "json_both_null": [
+    "invalid",
+    0
+  ],
+  "json_token_0": [
+    "invalid",
+    0
+  ],
+  "json_token_1": [
+    "invalid",
+    0
+  ],
+  "json_token_2": [
+    "invalid",
+    0
+  ],
+  "json_token_3": [
+    "invalid",
+    0
+  ],
+  "json_token_4": [
+    "invalid",
+    0
+  ],
+  "json_token_5": [
+    "invalid",
+    0
+  ],
+  "json_token_6": [
+    "invalid",
+    0
+  ],
+  "json_token_7": [
+    "invalid",
+    0
+  ],
+  "json_token_8": [
+    "invalid",
+    0
+  ],
+  "json_token_9": [
+    "invalid",
+    0
+  ],
+  "json_id_0": [
+    "invalid",
+    0
+  ],
+  "json_id_1": [
+    "invalid",
+    0
+  ],
+  "json_id_2": [
+    "invalid",
+    0
+  ],
+  "json_id_3": [
+    "invalid",
+    0
+  ],
+  "json_id_4": [
+    "invalid",
+    0
+  ],
+  "json_id_5": [
+    "invalid",
+    0
+  ],
+  "json_id_6": [
+    "invalid",
+    0
+  ],
+  "json_id_7": [
+    "invalid",
+    0
+  ],
+  "json_id_8": [
+    "invalid",
+    0
+  ],
+  "json_id_9": [
+    "invalid",
+    0
+  ],
+  "json_id_10": [
+    "invalid",
+    0
+  ],
+  "json_id_11": [
+    "invalid",
+    0
+  ],
+  "json_id_12": [
+    "invalid",
+    0
+  ],
+  "stream_absent": [
+    "42",
+    1
+  ],
+  "stream_pair": [
+    "42",
+    1
+  ],
+  "stream_id_only": [
+    "invalid",
+    0
+  ],
+  "stream_token_only": [
+    "invalid",
+    0
+  ],
+  "stream_both_null": [
+    "invalid",
+    0
+  ],
+  "stream_token_0": [
+    "invalid",
+    0
+  ],
+  "stream_token_1": [
+    "invalid",
+    0
+  ],
+  "stream_token_2": [
+    "invalid",
+    0
+  ],
+  "stream_token_3": [
+    "invalid",
+    0
+  ],
+  "stream_token_4": [
+    "invalid",
+    0
+  ],
+  "stream_token_5": [
+    "invalid",
+    0
+  ],
+  "stream_token_6": [
+    "invalid",
+    0
+  ],
+  "stream_token_7": [
+    "invalid",
+    0
+  ],
+  "stream_token_8": [
+    "invalid",
+    0
+  ],
+  "stream_token_9": [
+    "invalid",
+    0
+  ],
+  "stream_id_0": [
+    "invalid",
+    0
+  ],
+  "stream_id_1": [
+    "invalid",
+    0
+  ],
+  "stream_id_2": [
+    "invalid",
+    0
+  ],
+  "stream_id_3": [
+    "invalid",
+    0
+  ],
+  "stream_id_4": [
+    "invalid",
+    0
+  ],
+  "stream_id_5": [
+    "invalid",
+    0
+  ],
+  "stream_id_6": [
+    "invalid",
+    0
+  ],
+  "stream_id_7": [
+    "invalid",
+    0
+  ],
+  "stream_id_8": [
+    "invalid",
+    0
+  ],
+  "stream_id_9": [
+    "invalid",
+    0
+  ],
+  "stream_id_10": [
+    "invalid",
+    0
+  ],
+  "stream_id_11": [
+    "invalid",
+    0
+  ],
+  "stream_id_12": [
+    "invalid",
+    0
+  ],
+  "python.sse": [
+    "explicit_cancel",
+    1
+  ],
+  "node.sse": [
+    "explicit_cancel",
+    1
+  ]
+}
