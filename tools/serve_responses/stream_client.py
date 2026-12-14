@@ -448,7 +448,7 @@ def _call_item(item, response_id):
             or (namespace is not None and (not isinstance(namespace, str) or not namespace))
             or (asynchronous is not None and type(asynchronous) is not bool)
             or owner not in ('direct', 'program')
-            or (owner == 'program' and (not isinstance(parent, str) or not parent))
+            or (owner == 'program' and not _short_text(parent, 256))
             or (owner == 'direct' and parent is not None)):
         raise ResponseStreamProtocolError('Invalid tool call identity or payload', response_id)
     identity = (kind, identifier, call_id, name, namespace, bool(asynchronous), owner, parent)
@@ -456,7 +456,9 @@ def _call_item(item, response_id):
 
 
 _SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
-_DISPATCH_TYPES = _CALL_TYPES + _SEARCH_TYPES
+_PROGRAM_TYPES = ('program', 'program_output')
+_SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES
+_DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
 
 
 def _tool_rows(tools, response_id, *, discovered=False):
@@ -496,9 +498,24 @@ def _tool_rows(tools, response_id, *, discovered=False):
     return tuple(rows)
 
 
-def _search_item(item, response_id):
+def _snapshot_item(item, response_id):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
+    if kind in _PROGRAM_TYPES:
+        if not _short_text(identifier, 1024) or not _short_text(call, 256):
+            raise ResponseStreamProtocolError('Invalid program identity', response_id)
+        if kind == 'program':
+            code, fingerprint = _field(item, 'code'), _field(item, 'fingerprint')
+            if (status is not None or (code != '' and not _short_text(code, 65536))
+                    or '\0' in code or not _short_text(fingerprint, 4 * 1024 * 1024)):
+                raise ResponseStreamProtocolError('Invalid program snapshot', response_id)
+            payload = (code, fingerprint)
+        else:
+            payload = _field(item, 'result')
+            if (status not in ('completed', 'incomplete')
+                    or (payload != '' and not _short_text(payload, 4 * 1024 * 1024))):
+                raise ResponseStreamProtocolError('Invalid program result', response_id)
+        return kind, identifier, None, call, status, payload
     if (not _short_text(identifier, 1024) or execution not in ('server', 'client')
             or (execution == 'server' and call is not None)
             or (execution == 'client' and not _short_text(call, 256))):
@@ -531,7 +548,7 @@ class _Catalog:
         if isinstance(inputs, (tuple, list)):
             for item in inputs:
                 kind = _field(item, 'type')
-                if (kind in ('item_reference', 'program', 'compaction')
+                if (kind in ('item_reference', 'compaction')
                         or (kind is None and not _field(item, 'role'))):
                     self.closed = False
         elif inputs is not None and not isinstance(inputs, str):
@@ -541,7 +558,9 @@ class _Catalog:
         self.deferred = [row for row in rows if row[-1]]
         self.loaded = set()
         self.execution = None
-        self.program = False
+        self.program = None
+        self.prior_programs = set()
+        self.ended_programs = set()
         self.direct_only = True
         self._options(tools)
         # A projected options object can omit the entire input history.
@@ -578,6 +597,17 @@ class _Catalog:
         servers = 0
         for item in items:
             kind = _field(item, 'type')
+            if kind in _PROGRAM_TYPES:
+                _, _, _, call, _, _ = _snapshot_item(item, rid)
+                if call in self.ended_programs or (kind == 'program' and call in self.prior_programs):
+                    raise ResponseStreamProtocolError('Repeated program history identity', rid)
+                if kind == 'program':
+                    self.prior_programs.add(call)
+                else:
+                    if self.closed and call not in self.prior_programs:
+                        raise ResponseStreamProtocolError('Orphan program history result', rid)
+                    self.ended_programs.add(call)
+                continue
             if kind in ('item_reference', 'compaction') or (kind is None and not _field(item, 'role')):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
@@ -674,7 +704,8 @@ def _calls_for(request, suffix=False, response_id=None):
             _field(t, 'type') in ('function', 'custom') for t in selectors)
     if selectors is not None:
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
-        catalog.program &= any(t == 'programmatic_tool_calling' for t, _ in selectors)
+        if not any(t == 'programmatic_tool_calling' for t, _ in selectors):
+            catalog.program = False
         catalog.blocked = not any(t == 'tool_search' for t, _ in selectors)
 
     def resolve(family, target):
@@ -690,6 +721,9 @@ def _calls_for(request, suffix=False, response_id=None):
     def permits(identity, parents):
         kind, _, _, name, space, asynchronous, owner, parent = identity
         family = 'function' if kind == 'function_call' else 'custom'
+        # A resumed program has a sealed catalog from its original turn.
+        if owner == 'program' and parent in catalog.prior_programs:
+            return parent in parents
         if catalog.closed or (name, space) in catalog.loaded:
             matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:
@@ -750,16 +784,15 @@ class _Calls:
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
-        if not argument and _field(item, 'type') in _SEARCH_TYPES:
+        if not argument and _field(item, 'type') in _SNAPSHOT_TYPES:
             key = 'start' if kind.endswith('.added') else 'done'
-            if (len(row) > 1 and ('search' not in row or key == 'start')):
-                raise ResponseStreamProtocolError('Conflicting discovery event', response_id)
-            search = _search_item(item, response_id)
-            row['search'] = True
-            row[key] = search
-            data = json.dumps(search, ensure_ascii=False, separators=(',', ':'))
-        elif 'search' in row:
-            raise ResponseStreamProtocolError('Tool replaces search event', response_id)
+            if len(row) > 1 and ('snapshot' not in row or key == 'start'):
+                raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
+            row['snapshot'] = True
+            row[key] = _snapshot_item(item, response_id)
+            data = json.dumps(row[key], ensure_ascii=False, separators=(',', ':'))
+        elif 'snapshot' in row:
+            raise ResponseStreamProtocolError('Tool replaces snapshot', response_id)
         elif argument:
             tool, action = argument
             identity = (tool, _field(event, 'item_id'))
@@ -801,43 +834,58 @@ class _Calls:
             raise ResponseStreamProtocolError('Missing response output', response_id)
         if self.prewarm and output:
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
-        ids, call_ids, matched, parents = set(), set(), set(), set()
+        ids, matched = set(), set()
+        parents = self.catalog.prior_programs - self.catalog.ended_programs
+        call_ids = parents | self.catalog.ended_programs
+        declared = {_field(t, 'call_id') for t in output
+                    if _field(t, 'type') == 'program' and isinstance(_field(t, 'call_id'), str)}
+
+        def require_parent(parent):
+            if parent not in parents:
+                if self.catalog.closed or parent in call_ids or parent in declared:
+                    raise ResponseStreamProtocolError('Unexpected or ended program', response_id)
+                # An opaque prior turn can own a continuation without a new program item.
+                parents.add(parent)
+                call_ids.add(parent)
+
         direct = 0
         for index, item in enumerate(output):
-            if _field(item, 'type') in ('program', 'program_output'):
-                parent = _field(item, 'call_id')
-                if isinstance(parent, str):
-                    if _field(item, 'type') == 'program':
-                        parents.add(parent)
-                    else:
-                        parents.discard(parent)
             row = self.rows.get(index)
-            if _field(item, 'type') in _SEARCH_TYPES:
-                search = _search_item(item, response_id)
-                kind, identifier, _, call_id, _, _ = search
-                if identifier in ids or (call_id is not None and call_id in call_ids):
-                    raise ResponseStreamProtocolError('Duplicate search identity', response_id)
+            if _field(item, 'type') in _SNAPSHOT_TYPES:
+                snapshot = _snapshot_item(item, response_id)
+                kind, identifier, _, call_id, _, _ = snapshot
+                if identifier in ids or (kind != 'program_output' and call_id in call_ids):
+                    raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 ids.add(identifier)
-                if call_id is not None:
-                    call_ids.add(call_id)
                 if row is not None:
-                    start = (search[:4] + ('in_progress', '{}')
-                             if kind == 'tool_search_call' else search)
-                    if (not row.get('search') or row.get('start', start) != start
-                            or row.get('done', search) != search or ('start' not in row and not self.suffix)
+                    start = snapshot[:4] + ('in_progress', '{}') if kind == 'tool_search_call' else snapshot
+                    if (not row.get('snapshot') or row.get('start', start) != start
+                            or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
                             or ('done' not in row and not stored)):
-                        raise ResponseStreamProtocolError('Search events differ from terminal', response_id)
+                        raise ResponseStreamProtocolError('Tool snapshot differs from terminal', response_id)
                     matched.add(index)
                 elif not stored and not self.suffix:
-                    raise ResponseStreamProtocolError('Missing search event', response_id)
-                self.catalog.search(search, response_id)
+                    raise ResponseStreamProtocolError('Missing tool snapshot', response_id)
+                if kind == 'program':
+                    if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
+                        raise ResponseStreamProtocolError('Unexpected new program', response_id)
+                    parents.add(call_id)
+                elif kind == 'program_output':
+                    require_parent(call_id)
+                    parents.remove(call_id)
+                else:
+                    self.catalog.search(snapshot, response_id)
+                if call_id is not None:
+                    call_ids.add(call_id)
                 continue
             if _field(item, 'type') not in _CALL_TYPES:
                 continue
-            if row is not None and row.get('search'):
-                raise ResponseStreamProtocolError('Search replaced by tool call', response_id)
+            if row is not None and row.get('snapshot'):
+                raise ResponseStreamProtocolError('Snapshot replaced by tool call', response_id)
             identity, data, status = _call_item(item, response_id)
-            _, identifier, call_id, name, _, _, owner, _ = identity
+            _, identifier, call_id, name, _, _, owner, parent = identity
+            if owner == 'program':
+                require_parent(parent)
             if not self.permits(identity, parents):
                 raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
             # Count the full terminal, including items before a saved cursor.

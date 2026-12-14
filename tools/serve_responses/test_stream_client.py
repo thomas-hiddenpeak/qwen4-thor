@@ -181,12 +181,14 @@ class ResponseCallTests(unittest.TestCase):
 
     def test_program_children_neither_consume_nor_satisfy_direct_limit(self):
         child = dict(self.call, id='fc_child', call_id='child', caller=dict(type='program', caller_id='p'))
-        response = dict(self.response, output=[dict(type='program', call_id='p'), child, self.call])
+        program = dict(type='program', id='pr', call_id='p', code='run()', fingerprint='sealed')
+        response = dict(self.response, output=[program, child, self.call])
         tools = [dict(type='programmatic_tool_calling'),
                  dict(self.request['tools'][0], allowed_callers=['programmatic', 'direct'])]
         request = dict(tools=tools, parallel_tool_calls=False, tool_choice='required')
         self.assertIs(read_response_resource(response, request=request), response)
         response['output'].pop()
+        response['output'].pop(0)  # Continue the prior program without starting another one.
         request.update(previous_response_id='resp_old', tool_choice=self.request['tools'][0])
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
             read_response_resource(response, request=request)
@@ -233,6 +235,89 @@ class ResponseCallTests(unittest.TestCase):
         events = self.events[:2] + [dict(type='response.incomplete', response=self.response)]
         result = read_response_terminal(events, request=self.request)
         self.assertIs(result['output'][0], self.call)
+
+
+class ProgramTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.program = dict(type='program', id='p1', call_id='parent', code='text(42)', fingerprint='seal')
+        self.result = dict(type='program_output', id='p2', call_id='parent', result='42', status='completed')
+        self.child = dict(type='function_call', id='fc', call_id='c', arguments='{}', name='read',
+                          caller=dict(type='program', caller_id='parent'))
+        self.request = dict(input='go', tools=[dict(type='programmatic_tool_calling')])
+        self.response = dict(object='response', id='r', status='completed', output=[self.program, self.result])
+
+    def test_program_snapshots_hold_cursor_and_retry(self):
+        cursor = ResponseStreamCursor('r', 0)
+        first = dict(type='response.output_item.added', sequence_number=1, output_index=0,
+                     item=self.program.copy())
+        def prefix():
+            yield first
+            first['item']['fingerprint'] = 'changed'
+            self.program['fingerprint'] = 'changed'
+        failed = lambda: read_response_terminal(prefix(), cursor=cursor, request=self.request,
+                                                retrieve_stored=lambda _: self.response)
+        with self.assertRaises(ResponseStreamProtocolError) as caught:
+            failed()
+        self.assertNotIn('changed', str(caught.exception))
+        self.assertEqual(cursor.sequence_number, 0)
+        events = [first, dict(first, type='response.output_item.done', sequence_number=2)]
+        for index, phase in enumerate(('added', 'done')):
+            events.append(dict(type='response.output_item.' + phase, sequence_number=3+index,
+                               output_index=1, item=self.result))
+        events.append(dict(type='response.completed', sequence_number=5, response=self.response))
+        self.assertIs(read_response_terminal(events, cursor=cursor, request=self.request), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_visible_history_allows_only_live_program_children(self):
+        request = dict(input=[self.program], tools=[], tool_choice='none')
+        response = dict(self.response, output=[self.child])
+        self.assertIs(read_response_resource(response, request=request), response)
+        for items in ([self.result, self.child], [self.program], [dict(self.child, caller=None)]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(response, output=items), request=request)
+        request['previous_response_id'] = 'prior'
+        request['input'].append(self.result)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(response, request=request)
+
+    async def test_invalid_history_is_rejected_before_lookup(self):
+        cursor = ResponseStreamCursor('r', 1)
+        async def fail_stream():
+            self.fail('advanced a stream with invalid history')
+            yield
+        for history in ([self.result], [self.program, self.program], [dict(self.program, fingerprint='')],
+                        [self.program, self.result, self.result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                await read_response_terminal_async(fail_stream(), request=dict(input=history), cursor=cursor,
+                                                   retrieve_stored=lambda _: self.fail('unexpected lookup'))
+            self.assertEqual(cursor.sequence_number, 1)
+
+    def test_program_boundaries_and_diagnostic_outputs(self):
+        for code in ('', '字' * 21845 + 'a'):
+            self.program['code'] = code
+            self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for code in ('bad\0', '字' * 21846, None):
+            self.program['code'] = code
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=self.request)
+        self.program['code'] = 'text(42)'
+        self.result.update(result='', status='incomplete')
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.result.update(result=None)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+        for item in (dict(type='program', call_id='p'), dict(self.child, caller=dict(
+                type='program', caller_id='x' * 257))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=[item]),
+                                       request=dict(previous_response_id='prior', input='go'))
+
+    def test_opaque_history_does_not_allow_reordered_local_parents(self):
+        request = dict(self.request, previous_response_id='prior')
+        for items in ([self.child, self.program], [self.result, self.program],
+                      [self.result, self.child], [self.program, self.result, self.result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=items), request=request)
 
 
 class DiscoveryTests(unittest.IsolatedAsyncioTestCase):

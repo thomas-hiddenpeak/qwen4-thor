@@ -1,0 +1,22 @@
+{
+  "revision": 782,
+  "packages": {
+    "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+  },
+  "installed": {
+    "primary": {
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88"
+    },
+    "fallback": {
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88"
+    }
+  },
+  "source": "d86e8f7a0ad8bfcfe48c2ca999ecb1970358d022",
+  "files": {
+    "tools/serve_responses/stream_client.py": "7ecea63310a53cf6e27516f55f48320c1fcc1545d1f0fcca18acb88f3c6e9d05",
+    "tools/serve_responses/stream_client.mjs": "ba63421dc4c666bc2e186fd7bf7692ce7896fbba483b4948c3f8e0d4d9c407e0"
+  }
+}
