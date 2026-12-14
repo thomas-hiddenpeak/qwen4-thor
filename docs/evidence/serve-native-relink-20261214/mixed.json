@@ -1,0 +1,13 @@
+{
+  "rebuild_direct": [
+    "CMakeFiles/q4t.dir/src/main.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/server/http_request.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o"
+  ],
+  "reuse_direct": {
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_proxy.cpp.o": "da741ab933d118c49aace277496f2e1244a49e5df8555e14bac33523661d9291",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_transport.cpp.o": "097f8ef543a9d24f9657dad4db5100f1869a020694174ac928dbeda1a273dc49",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_websocket.cpp.o": "16bd8dd619c59dfd58599486179c313c2a375ad15462b733eadf33c6c29de484"
+  },
+  "files_verified": false
+}

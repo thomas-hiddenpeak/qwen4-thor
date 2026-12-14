@@ -31781,6 +31781,17 @@
           "named_and_auto_wire": "tool_calls",
           "serial_and_default_wire": "function_call"
         },
+        "native_relink": {
+          "level": 1,
+          "receipt": "evidence/serve-native-relink-20261214/change-validation.json",
+          "direct_objects": 6,
+          "stale_in_failed_seed": 3,
+          "link_inputs": 35,
+          "byte_identical_programs": 2,
+          "contract_cases": 35,
+          "model_starts": 0,
+          "registered_revision": 782
+        },
         "shared_cpu_probe": {
           "level": 1,
           "receipt": "evidence/serve-shared-contract-probe-20261214/change-validation.json",
