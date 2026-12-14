@@ -1159,6 +1159,13 @@ def with_json_schema(body, schema, *, name="answer"):
     return result
 
 
+def _omit_empty_legacy_calls(message):
+    """Drop only an unused modern list on a private legacy history copy."""
+    if (isinstance(message.get("function_call"), dict) and
+            message.get("tool_calls") == []):
+        del message["tool_calls"]
+
+
 def _assistant_reference(message):
     """Project a validated assistant copy, leaving the original receipt intact."""
     # Older moderation and Evals readers stop at their preferred key, even
@@ -1169,6 +1176,7 @@ def _assistant_reference(message):
         message.pop("reasoning", None)
     if message.get("tool_calls") is None:
         message.pop("tool_calls", None)
+    _omit_empty_legacy_calls(message)
     if message.get("audio") is not None:
         message["audio"] = {"id": message["audio"]["id"]}
     return message

@@ -82,6 +82,24 @@ class Response(io.BytesIO):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_empty_modern_list_on_legacy_call_is_only_omitted_in_history(self):
+        legacy = dict(role="assistant", content=None,
+                      function_call=dict(name="read", arguments="{}"))
+        saved = [dict(legacy, tool_calls=[]), dict(role="function", name="read", content="ok")]
+        turn = completion(saved[0], "function_call")
+        expected = [legacy, saved[1]]
+        self.assertEqual(client.append_tool_results([], turn, {"read": "ok"}), expected)
+        self.assertEqual(client.make_request(saved, [])["messages"], expected)
+        self.assertEqual(turn.message["tool_calls"], [])
+        self.assertEqual(saved[0]["tool_calls"], [])
+        normal = [dict(role="assistant", content="done", tool_calls=[])]
+        self.assertEqual(client.make_request(normal, [])["messages"], normal)
+        for invalid in ([CALL], {}, False, ""):
+            both = [dict(legacy, tool_calls=invalid), saved[1]]
+            self.assertEqual(client.make_request(both, [])["messages"], both)
+            with self.assertRaises(client.ProtocolError):
+                completion(both[0], "function_call")
+
     def test_nullable_response_calls_project_to_request_history(self):
         for extra in ({"content": "交易"}, {"refusal": "denied"},
                       {"audio": dict(id="audio_one", expires_at=42,

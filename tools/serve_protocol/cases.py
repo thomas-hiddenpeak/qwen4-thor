@@ -160,8 +160,16 @@ def cases():
         row = deepcopy(legacy_history)
         row["messages"][0]["function_call"]["arguments"] = args
         add("legacy-history-"+name, row, accepted, field="messages")
-    both=deepcopy(legacy_history);both["messages"][0]["tool_calls"]=[]
-    add("legacy-history-mixed-message",both,False,field="messages")
+    empty = deepcopy(legacy_history)
+    empty["messages"][0]["tool_calls"] = []
+    add("legacy-history-empty-call-list", empty, field="messages")
+    for suffix, call in (("mixed-message", dict(type="function",
+                            function=dict(name="read", arguments="{}"))),
+                         ("mixed-custom", dict(type="custom",
+                            custom=dict(name="lookup", input="x")))):
+        both = deepcopy(legacy_history)
+        both["messages"][0]["tool_calls"] = [dict(call, id="modern")]
+        add("legacy-history-" + suffix, both, False, field="messages")
 
     references = [dict(type="function", function=dict(name="read"))]
     def allowed(mode="auto", refs=None):

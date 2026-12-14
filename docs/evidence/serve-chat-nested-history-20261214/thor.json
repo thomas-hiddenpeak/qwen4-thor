@@ -1,0 +1,15 @@
+{
+  "prior": "212910f87b70053a328a16ab5f0af5011614f492",
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "gpu_starts": 0,
+  "registered_revision": 782,
+  "inputs": 158,
+  "affected": 42,
+  "unchanged_plans": 116,
+  "candidate_http_tests": 0,
+  "reference_requests": 3,
+  "old_task_states": 4,
+  "count_of_original_source_reuses": 14,
+  "initial_native_inputs": 127
+}

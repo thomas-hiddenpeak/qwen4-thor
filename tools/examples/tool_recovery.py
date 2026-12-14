@@ -17,7 +17,7 @@ import tempfile
 
 from chat_client import (
     CustomToolInvocation, MultiCompletion, ToolInvocation,
-    _arguments, _invocation_calls, append_final, append_tool_results,
+    _arguments, _invocation_calls, _omit_empty_legacy_calls, append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities, validate_choice_count, validate_moderation_receipt,
@@ -80,6 +80,16 @@ def journal_lock(directory, *, create=False):
         os.close(fd)
 
 
+def _history(messages):
+    # Older writers kept [] alongside a legacy call. Normalize only decoded
+    # history copies. The raw response and its receipt must still match exactly.
+    if isinstance(messages, list):
+        for message in messages:
+            if isinstance(message, dict) and message.get("role") == "assistant":
+                _omit_empty_legacy_calls(message)
+    return messages
+
+
 def _inspect(directory):
     paths = list(islice(directory.iterdir(), 257))
     require(len(paths) <= 256, "too many journal files")
@@ -111,7 +121,7 @@ def _inspect(directory):
     require(isinstance(start, dict) and
             supported_receipt_version(start.get("journal_version")),
             "unversioned journals cannot prove recovery boundaries")
-    history = start.get("initial_messages")
+    history = _history(start.get("initial_messages"))
     require(isinstance(history, list) and history, "missing initial history")
     limit, tool_limit = start.get("max_requests"), start.get("max_tool_calls")
     require(type(limit) is int and 1 <= limit <= 8 and
@@ -146,7 +156,7 @@ def _inspect(directory):
             return finish("READY_TO_REQUEST", "Recheck capabilities, then use "
                 "a fresh request ID/cancel token with the saved full history.")
         require(caps is not None and isinstance(request, dict) and
-                same_json_value(request.get("messages"), history) and
+                same_json_value(_history(request.get("messages")), history) and
                 request.get("model") == start.get("model") and
                 request.get("parse_response") is True and
                 type(request.get("stream")) is bool,
@@ -199,7 +209,7 @@ def _inspect(directory):
                     choice == choice_receipt(completion, wire, choice.get("index")),
                     "choice does not match saved response")
             completion = completion.select(choice["index"])
-        saved_history = read(label + "-history.json", exact_numbers=True)
+        saved_history = _history(read(label + "-history.json", exact_numbers=True))
         if completion.finish_reason == "content_filter":
             require(saved_history is None, "filtered turn was committed")
             return finish("CONTENT_FILTERED", "The response was filtered. Keep "
@@ -216,6 +226,8 @@ def _inspect(directory):
                     "final history mismatch")
             completed = read("completed.json", exact_numbers=True)
             if completed is not None:
+                if isinstance(completed, dict):
+                    _history(completed.get("messages"))
                 require(saved_history is not None and same_json_value(completed, dict(
                     requests=requests, tool_calls=completed_tools,
                     messages=history)), "completion receipt mismatch")

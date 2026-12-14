@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A04、A12、R10 和 Q01 已核对旧函数的严格声明、显式迁移、工具选择、持久任务派发和多候选恢复。旧函数历史旁的空数组已在源码兼容。仍保留旧式显式并行、其他媒体与业务组合及下次随包交付。具体级别与依赖见[当前队列](DELIVERY_QUEUE_2026-12-12.md)。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
+
 A01、A08、A12、Q01、Q02 · 助手历史的两个推理字段中仅一个有文本时，源码版 Chat、审核和 Evals 现能读到相同内容。Python 与 Node 源码客户端会在下一轮的请求副本里去掉与字符串配对的空字段。如果助手历史同时含有 `reasoning` 和 `reasoning_content`，且其中一个为 `null`，rev782 两份包的审核或 Evals 可能漏掉另一个字段的文本。使用新版源码客户端，或只发送有值的字段。允许不受控调用方直接提交这类历史且依赖审核的部署，需要先升级服务端或在入口验证字段。 [验证记录](evidence/serve-history-alias-projection-20261214/README.md)
 
 rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)

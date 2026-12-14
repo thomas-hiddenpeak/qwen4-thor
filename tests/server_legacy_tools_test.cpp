@@ -7,6 +7,7 @@
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/chat_template.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/output_schema.h"
 #include "q4t/test.h"
 
 namespace {
@@ -184,6 +185,46 @@ Q4T_TEST(legacy_tools_error_paths_and_ambiguous_controls) {
   ChatPlanError error;
   Q4T_CHECK(!PlanChatRequest(request, Config(), &plan, &error));
   Q4T_CHECK(error.param == "functions[0].parameters");
+  return true;
+}
+
+Q4T_TEST(legacy_tools_empty_modern_history_matches_omitted_calls) {
+  const auto request = [](std::string field) {
+    return Parse(R"({"messages":[{"role":"user","content":"q"},
+      {"role":"assistant","function_call":{"name":"read","arguments":"{}"})" +
+                 field + R"(},{"role":"function","name":"read","content":"ok"}],
+      "tools":[{"type":"function","function":{"name":"read"}}]})");
+  };
+  std::string expected;
+  for (const auto* field :
+       {"", R"(,"tool_calls":null)", R"(,"tool_calls":[])"}) {
+    const auto input = request(field);
+    const auto before = EncodeSchemaJson(input);
+    ChatRequestPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(PlanChatRequest(input, Config(), &plan, &error));
+    Q4T_CHECK(!plan.legacy_output && plan.normalized_request.has_value());
+    Q4T_CHECK(EncodeSchemaJson(input) == before);
+    const auto& normalized = plan.Request(input);
+    const auto* messages = normalized.GetArray("messages");
+    Q4T_CHECK(messages && messages->array.size() == 3);
+    const auto* calls = messages->array[1].GetArray("tool_calls");
+    Q4T_CHECK(calls && calls->array.size() == 1);
+    Q4T_CHECK(calls->array[0].GetString("id") == "q4t_legacy_1");
+    Q4T_CHECK(messages->array[2].GetString("tool_call_id") == "q4t_legacy_1");
+    if (expected.empty()) expected = EncodeSchemaJson(normalized);
+    Q4T_CHECK(EncodeSchemaJson(normalized) == expected);
+  }
+  for (const auto* calls : {"{}", "0", "false", R"("")", "[null]",
+                            R"([{"type":"function","id":"a","function":{
+                              "name":"read","arguments":"{}"}}])"}) {
+    LegacyToolRequest normalized;
+    std::string param;
+    Q4T_CHECK(
+        !NormalizeLegacyTools(request(std::string(R"(,"tool_calls":)") + calls),
+                              &normalized, &param));
+    Q4T_CHECK(param == "messages[1].tool_calls");
+  }
   return true;
 }
 

@@ -217,7 +217,8 @@
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-chat-tool-presence-20261214/README.md",
         "evidence/serve-legacy-strict-20261214/README.md",
-        "evidence/serve-chat-choice-recovery-20261214/README.md"
+        "evidence/serve-chat-choice-recovery-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2500,7 +2501,8 @@
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
-        "evidence/serve-chat-choice-recovery-20261214/README.md"
+        "evidence/serve-chat-choice-recovery-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -11449,7 +11451,8 @@
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
-        "evidence/serve-chat-choice-recovery-20261214/README.md"
+        "evidence/serve-chat-choice-recovery-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17027,7 +17030,8 @@
         "evidence/serve-managed-vision-delivery-20261116/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-chat-selection-20261214/README.md",
-        "evidence/serve-chat-choice-recovery-20261214/README.md"
+        "evidence/serve-chat-choice-recovery-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "cd640cccdef903fb519385761f65984d310bec20ff4fadea84728a8de0788360",
@@ -17254,7 +17258,8 @@
         "evidence/serve-legacy-strict-20261214/README.md",
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
-        "evidence/serve-chat-choice-recovery-20261214/README.md"
+        "evidence/serve-chat-choice-recovery-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19430,7 +19435,8 @@
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
-        "evidence/serve-history-alias-projection-20261214/README.md"
+        "evidence/serve-history-alias-projection-20261214/README.md",
+        "evidence/serve-chat-nested-history-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30600,7 +30606,13 @@
           "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
         },
         "package_status": "published_schema_and_matching_adapter_source",
-        "readback": "evidence/serve-history-alias-projection-20261214/protocols.json.gz"
+        "readback": "evidence/serve-history-alias-projection-20261214/protocols.json.gz",
+        "empty_history_list": {
+          "condition": "Raw legacy function history also includes an empty modern tool_calls list.",
+          "remaining": "Use new source history builders on rev782 or include the native handler with legacy strict at the grouped release.",
+          "readback": "evidence/serve-chat-nested-history-20261214/observed.json.gz",
+          "source_qualified": "evidence/serve-chat-nested-history-20261214/change-validation.json"
+        }
       },
       {
         "condition": "Deployments must use packaged Chat clients to bind proposed tool calls to request controls.",
@@ -31352,6 +31364,26 @@
           "unselected_state": "CHOICE_REQUIRED",
           "packaged_python_count_difference": true,
           "standalone_inspector_packaged": false
+        },
+        "assistant_history_nested_fields": {
+          "receipt": "evidence/serve-chat-nested-history-20261214/change-validation.json",
+          "input_level": 1,
+          "thor_native_and_recovery_level": 2,
+          "conditional_omission_null": 112,
+          "history_shapes": 7,
+          "total": 158,
+          "reused_plans": 116,
+          "replanned": 42,
+          "accepted": 128,
+          "rejected_shape": 26,
+          "rejected_association": 4,
+          "matched_recorded_business_pairs": 3,
+          "histories_per_reader": 14,
+          "normal_upgrades": 4,
+          "repeated_tool_reads": 0,
+          "gpu_starts": 0,
+          "registered_revision": 782,
+          "raw_prebuilt_unmodified": true
         }
       }
     },

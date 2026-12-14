@@ -165,7 +165,7 @@ def chat_schema():
             dict(required=["content"],
                  properties=dict(content=dict(type=["string", "array"])))),
         when(present("function_call", dict(type="object")),
-            dict(properties=dict(tool_calls=dict(type="null")))),
+            dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0))))),
         when(present("role", dict(const="function")),
             dict(required=["name", "content"], properties=dict(
                 name=safe, content=dict(type=["string", "null"])),

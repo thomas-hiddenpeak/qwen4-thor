@@ -732,7 +732,10 @@ function assistantReference(msg) {
   // Older moderation and Evals readers stop at a null alias. Keep conflicts visible.
   if (typeof msg.reasoning === 'string' && msg.reasoning_content === null) delete msg.reasoning_content;
   else if (typeof msg.reasoning_content === 'string' && msg.reasoning === null) delete msg.reasoning;
-  if (msg.tool_calls === null) delete msg.tool_calls;
+  if (msg.tool_calls === null ||
+      (object(msg.function_call) && Array.isArray(msg.tool_calls) && msg.tool_calls.length === 0)) {
+    delete msg.tool_calls;
+  }
   if (msg.audio != null) msg.audio = { id: msg.audio.id };
   return msg;
 }

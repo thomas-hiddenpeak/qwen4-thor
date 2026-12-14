@@ -160,7 +160,11 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
         return invalid(path + ".function_call",
                        "function_call needs assistant role");
       if (!function->IsNull()) {
-        if (Nonnull(message, "tool_calls"))
+        // Some clients serialize an unused modern call list as [].
+        // Only a real second call or an invalid list is ambiguous.
+        if (const auto* modern = message.Find("tool_calls");
+            modern && !modern->IsNull() &&
+            (!modern->IsArray() || !modern->array.empty()))
           return invalid(path + ".tool_calls",
                          "two call dialects in one message");
         auto status = InputFields(*function, {"name", "arguments"}, error_param,
