@@ -1,0 +1,15 @@
+{
+  "before_fix": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "09a4bb738923cc4b1d1c31a9328ed5cd4667bc049f29ecdb5d146c7ef6c8e454",
+    "q4t-live-webrtc": "ac1a18036674c27b48c71fbc1c6adb6d25e22f78f87bbf363a23a9f7603151e9"
+  },
+  "prior_header_sha256": "8bb07bec49e19d825353dac86ebcb6b25dc00c1502ade5aefb2d838060bfefb7",
+  "diagnostic_sha256": "24b2e1dda942163b42f2be0c61b05b067362532ab34ae72cc81df441e686b31e",
+  "events": [
+    "failed to create thread: Error creating thread: Resource temporarily unavailable",
+    "libgstsctp.so: failed to map segment from shared object",
+    "require(sock.recv(65536) == b'V', 'worker verified DTLS certificate')",
+    "TimeoutError: timed out"
+  ]
+}

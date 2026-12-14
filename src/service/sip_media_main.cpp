@@ -2,6 +2,7 @@
 // Private packets: O SDP offer, A SDP answer, G confirmed dialog, V active,
 // P mono S16LE at 24 kHz, K send/receive one negotiated DTMF key, T sent,
 // F key unavailable, X drain/closed, I unusable offer, E media failure.
+#include "live_worker_limits.h"
 #include "sip_media_audio.h"
 #include "sip_media_offer.h"
 #include "q4t/server/sip_call_limits.h"
@@ -432,6 +433,7 @@ class Carrier {
 int main(int argc, char** argv) {
   if (argc != 4 && !(argc == 5 && std::string_view(argv[4]) == "outbound"))
     return 2;
+  if (!q4t::service::LimitLiveMediaWorker()) return 1;
   int fd = -1, type = 0;
   const auto* end = argv[1] + strlen(argv[1]);
   const auto parsed = std::from_chars(argv[1], end, fd);

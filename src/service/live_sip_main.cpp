@@ -15,6 +15,7 @@ class SipTrunk;
 
 #include "live_sip_invite.h"
 #include "live_sip_dial.h"
+#include "live_worker_limits.h"
 #include "q4t/server/sip_refer_target.h"
 
 #include <arpa/inet.h>
@@ -807,6 +808,8 @@ class SipTrunk {
 };
 
 int main(int argc, char** argv) {
+  if (!q4t::service::LimitLiveWorker(q4t::service::kSipSignalingAddressSpace))
+    return 1;
   if (argc == 3 && std::string_view(argv[1]) == "--dial") {
     const int fd = Decimal(argv[2]);
     if (!LocalPackets(fd) || prctl(PR_SET_DUMPABLE, 0) ||

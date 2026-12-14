@@ -1,0 +1,326 @@
+{
+  "binaries": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "15ad9263bc70fd0e078c7c9173625d8d44408367bb1916c9ebc1cfc778ff47e9",
+    "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+  },
+  "arenas": null,
+  "sip_tests": 10,
+  "rtc": [
+    {
+      "codec": "OPUS",
+      "payload": 111,
+      "inbound_samples": 28768,
+      "outbound_samples": 28288,
+      "amplitudes": [
+        9000,
+        9018
+      ],
+      "loopback_ice_candidates": 1,
+      "data_messages": 2,
+      "audio_after_data_channel_close": true
+    },
+    {
+      "codec": "PCMU",
+      "payload": 0,
+      "inbound_samples": 29065,
+      "outbound_samples": 28606,
+      "amplitudes": [
+        8885,
+        8972
+      ],
+      "loopback_ice_candidates": 1,
+      "data_messages": 2,
+      "audio_after_data_channel_close": true
+    },
+    {
+      "codec": "PCMA",
+      "payload": 8,
+      "inbound_samples": 29068,
+      "outbound_samples": 28606,
+      "amplitudes": [
+        8801,
+        9021
+      ],
+      "loopback_ice_candidates": 1,
+      "data_messages": 2,
+      "audio_after_data_channel_close": true
+    }
+  ],
+  "workers": [
+    {
+      "pid": 991467,
+      "role": "q4t-live-sip",
+      "samples": 177,
+      "last_limits": [
+        "268435456",
+        "268435456"
+      ],
+      "VmPeak": 13500,
+      "VmHWM": 9936,
+      "Threads": 1,
+      "exit": 0
+    },
+    {
+      "pid": 991469,
+      "role": "q4t-sip-media",
+      "samples": 152,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14892,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 991478,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25576,
+      "VmHWM": 10884,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991480,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11008,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991482,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11008,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991484,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11008,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991486,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11088,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991488,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11008,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991490,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11008,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991492,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11092,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991494,
+      "role": "q4t-sip-media",
+      "samples": 4,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 25840,
+      "VmHWM": 11088,
+      "Threads": 1,
+      "exit": 1
+    },
+    {
+      "pid": 991496,
+      "role": "q4t-sip-media",
+      "samples": 217,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14872,
+      "Threads": 8,
+      "fixture_kill": true,
+      "exit": -9
+    },
+    {
+      "pid": 991506,
+      "role": "q4t-sip-media",
+      "samples": 6,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14564,
+      "Threads": 6,
+      "exit": 0
+    },
+    {
+      "pid": 991515,
+      "role": "q4t-sip-media",
+      "samples": 5,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 28664,
+      "VmHWM": 13920,
+      "Threads": 1,
+      "exit": 0
+    },
+    {
+      "pid": 991517,
+      "role": "q4t-sip-media",
+      "samples": 106,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176768,
+      "VmHWM": 15756,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 991527,
+      "role": "q4t-sip-media",
+      "samples": 117,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14892,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 991536,
+      "role": "q4t-sip-media",
+      "samples": 104,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14904,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 991545,
+      "role": "q4t-sip-media",
+      "samples": 54,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14812,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 991556,
+      "role": "q4t-live-webrtc",
+      "samples": 552,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 282208,
+      "VmHWM": 27996,
+      "Threads": 17,
+      "exit": 0
+    },
+    {
+      "pid": 991635,
+      "role": "q4t-live-webrtc",
+      "samples": 454,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 281572,
+      "VmHWM": 27144,
+      "Threads": 17,
+      "exit": 0
+    },
+    {
+      "pid": 991659,
+      "role": "q4t-live-webrtc",
+      "samples": 442,
+      "last_limits": [
+        "536870912",
+        "536870912"
+      ],
+      "VmPeak": 281572,
+      "VmHWM": 27140,
+      "Threads": 17,
+      "exit": 0
+    }
+  ]
+}
