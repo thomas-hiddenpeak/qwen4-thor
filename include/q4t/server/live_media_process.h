@@ -7,7 +7,9 @@
 #include <functional>
 #include <stop_token>
 #include <string_view>
+#include <utility>
 
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/object_store.h"
 
 namespace q4t::server {
@@ -15,6 +17,8 @@ class LiveMediaProcess {
  public:
   static constexpr auto kDrainTimeout = std::chrono::seconds(3);
   LiveMediaProcess() = default;
+  explicit LiveMediaProcess(LiveWorkerReservation reservation)
+      : reservation_(std::move(reservation)) {}
   ~LiveMediaProcess();
   LiveMediaProcess(const LiveMediaProcess&) = delete;
   LiveMediaProcess& operator=(const LiveMediaProcess&) = delete;
@@ -47,6 +51,7 @@ class LiveMediaProcess {
                               const std::function<bool()>& cancelled,
                               std::string* result);
   int fd_ = -1, pid_ = -1, slot_ = -1;
+  LiveWorkerReservation reservation_;
   std::array<char, 65536> buffer_;
 };
 }  // namespace q4t::server

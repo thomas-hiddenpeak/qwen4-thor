@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+实时通话与可选模型现共用内存准入额度。Thor 对照中，新版在余量不足时拒绝加载向量权重和新建通话，原 WebRTC 连接、SIP 监听和 Chat 保持正常。恢复额度后两项重试均通过。rev782 两包未更新，整服务物理内存硬上限仍待解决。[实机记录与交付条件](evidence/serve-live-worker-memory-20261214/README.md)
+
 已修复媒体进程延迟退出后在空闲或较后槽位滞留的问题。Thor 两组加密 SIP 音频回环、五次连续 WebRTC 协商和挂断、随后一条 TLS Chat 均通过。已发布的 rev782 保持不变。[故障、实机和交付边界](evidence/serve-media-retirement-20261214/README.md)
 
 增量链接已能在申请 GPU 前核对主入口及接入层独立对象。旧缓存 6 件中有 3 件与父版本不同，替换后重链接的两个程序均与已验版本逐字节一致。35 项针对性合同通过，rev782 保持不变。[用法与复核](evidence/serve-native-relink-20261214/README.md)

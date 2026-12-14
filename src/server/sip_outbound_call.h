@@ -30,7 +30,8 @@ class OutboundSipCall {
   OutboundSipCall();
   ~OutboundSipCall();
   ObjectReply Prepare(const OutboundSipRequest& request,
-                      const std::string& pin);
+                      const std::string& pin,
+                      const LiveWorkerReservation& reservation);
   bool Start();
   Event Read(Update* update);
   bool SendDescription(bool local_offer, std::string_view sdp);

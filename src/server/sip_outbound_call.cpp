@@ -24,7 +24,8 @@ OutboundSipCall::~OutboundSipCall() {
   CryptoWipe(&settings_);
 }
 ObjectReply OutboundSipCall::Prepare(const OutboundSipRequest& r,
-                                     const std::string& pin) {
+                                     const std::string& pin,
+                                     const LiveWorkerReservation& reservation) {
   std::error_code ec;
   const auto engine = std::filesystem::read_symlink("/proc/self/exe", ec);
   auto program = engine.parent_path() / "q4t-live-sip";
@@ -37,7 +38,8 @@ ObjectReply OutboundSipCall::Prepare(const OutboundSipRequest& r,
     program = engine;
   }
   if (ec ||
-      !child_.Start(program, std::move(args), -1, SipChild::Role::kOutbound) ||
+      !child_.Start(program, std::move(args), -1, SipChild::Role::kOutbound,
+                    reservation) ||
       !child_.Ready("DIAL/2"))
     return Error(503, "sip_worker_unavailable",
                  "Outbound SIP worker unavailable");

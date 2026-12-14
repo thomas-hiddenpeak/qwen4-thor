@@ -37,6 +37,9 @@ extern "C" pid_t __wrap_waitpid(pid_t pid, int* status, int options) {
 }
 
 int Retirement(std::string_view mode, const char* digest) {
+  using q4t::server::kLiveMediaAddressSpace;
+  using q4t::server::OptionalMemoryBudget;
+  using q4t::server::OptionalMemoryLease;
   const std::string peer = "127.0.0.1";
   const auto start = [&](LiveMediaProcess& media, bool sip) {
     std::string answer;
@@ -47,7 +50,13 @@ int Retirement(std::string_view mode, const char* digest) {
   if (!other) _exit(23);
   if (other < 0) return 10;
   auto first = std::make_unique<LiveMediaProcess>();
-  auto later = std::make_unique<LiveMediaProcess>();
+  auto budget = std::make_shared<OptionalMemoryBudget>([](uint64_t bytes) {
+    return bytes <= kLiveMediaAddressSpace + OptionalMemoryBudget::kMargin;
+  });
+  std::weak_ptr<OptionalMemoryBudget> alive = budget;
+  auto later = std::make_unique<LiveMediaProcess>(
+      OptionalMemoryLease::ReserveWorkers(budget, kLiveMediaAddressSpace));
+  if (budget->Used() != kLiveMediaAddressSpace) return 22;
   if (!start(*first, false).ok() || !start(*later, true).ok()) return 11;
   hold = true;
   later.reset();
@@ -58,11 +67,17 @@ int Retirement(std::string_view mode, const char* digest) {
       info.si_pid != retired)
     return 13;
   first.reset();
+  if (budget->Used() != kLiveMediaAddressSpace ||
+      OptionalMemoryLease::ReserveWorkers(budget, 1))
+    return 23;
+  // Dropping the server's last handle must not invalidate a deferred claim.
+  if (mode == "idle") budget.reset();
   if (mode == "idle") {
     interrupt_once = true;
     LiveMediaProcess::ReapRetired();
-    if (interrupt_once) return 14;
+    if (interrupt_once || alive.expired()) return 14;
     LiveMediaProcess::ReapRetired();
+    if (!alive.expired()) return 24;
   } else if (mode == "reuse") {
     // A free earlier slot must not hide a retired later one.
     LiveMediaProcess next;
@@ -71,6 +86,7 @@ int Retirement(std::string_view mode, const char* digest) {
     if (waitpid(retired, nullptr, 0) != retired) return 16;
     LiveMediaProcess::ReapRetired();
   }
+  if (budget && budget->Used() != 0) return 25;
   if (waitpid(retired, nullptr, WNOHANG) != -1 || errno != ECHILD) return 17;
   int status = 0;
   if (waitpid(other, &status, 0) != other || !WIFEXITED(status) ||

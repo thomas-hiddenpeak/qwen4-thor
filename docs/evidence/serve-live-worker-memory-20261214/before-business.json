@@ -1,0 +1,384 @@
+{
+  "old": true,
+  "model_pid": 1028712,
+  "ingress_pid": 1029544,
+  "observations": [
+    {
+      "label": "idle",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24809254912,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 0,
+      "optional": null,
+      "media": {},
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "connected",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24732495872,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 3867148288,
+      "optional": null,
+      "media": {
+        "1029565": 544440934
+      },
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "weights-limit",
+      "ready": 200,
+      "limit": 8831131648,
+      "headroom": 7793831936,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 3867148288,
+      "optional": null,
+      "media": {
+        "1029565": 544440934
+      },
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "survived",
+      "ready": 200,
+      "limit": 8831131648,
+      "headroom": 7537958912,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 3867148288,
+      "optional": null,
+      "media": {
+        "1029565": 544440934
+      },
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "released",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24549371904,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 0,
+      "optional": null,
+      "media": {},
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "media-limit",
+      "ready": 200,
+      "limit": 7197306880,
+      "headroom": 5976883200,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 0,
+      "optional": null,
+      "media": {},
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "media-result",
+      "ready": 200,
+      "limit": 7197306880,
+      "headroom": 5902053376,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 3867148288,
+      "optional": null,
+      "media": {
+        "1029663": 544441346
+      },
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "restored",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24547586048,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 0,
+      "optional": null,
+      "media": {},
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    },
+    {
+      "label": "complete",
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24547360768,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "realtime": 0,
+      "optional": null,
+      "media": {},
+      "sip": {
+        "configured": 1,
+        "ready": 1,
+        "activation_failures": 0,
+        "worker_losses": 0,
+        "recovery_attempts": 0,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "listener": {
+        "pid": 1029543,
+        "start": 544440881
+      }
+    }
+  ],
+  "calls": [
+    {
+      "label": "first",
+      "create": 201,
+      "pid": 1029565,
+      "start": 544440934,
+      "sdp_sha256": "4dcc126ba06c45663d5035740405495981d7302a82bb4fd0a0a34956e15b260b",
+      "dtls_channel_open": true,
+      "hangup": 200,
+      "released": true
+    },
+    {
+      "label": "limited",
+      "create": 201,
+      "pid": 1029663,
+      "start": 544441346,
+      "sdp_sha256": "58ed08e65e6a36a8ab454a75e56354ac37b090e28005bc9db3909bba1e390b1e",
+      "dtls_channel_open": true,
+      "hangup": 200,
+      "released": true
+    }
+  ],
+  "embedding_health": {
+    "initial": {
+      "state": "configured",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "pressure": {
+      "state": "ready",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 1191553024,
+      "load_attempts": 2,
+      "load_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    },
+    "final": {
+      "state": "ready",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-embedding-0.6b",
+      "device_bytes": 1191553024,
+      "load_attempts": 2,
+      "load_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000
+    }
+  },
+  "pressure": 200,
+  "quality": {
+    "cosine": 0.9998784373617189,
+    "maximum": 0.0031896962056888606,
+    "norm2": 0.9999999998865339,
+    "dimensions": 1024,
+    "reference_sha256": "674fb389dd9a50243e8ba1b216ff7eb66c2a82f077e311bb50702a1e0376982e"
+  },
+  "chat": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "status": "PASS",
+  "no_kernel_pressure": true
+}

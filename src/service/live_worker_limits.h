@@ -11,12 +11,14 @@
 #include <cstdlib>
 #include <string_view>
 
+#include "q4t/server/live_worker.h"
+
 namespace q4t::service {
 
 // Per-process virtual address space, including libraries, allocator arenas
 // and thread stacks. These are not physical memory reservations.
-inline constexpr rlim_t kSipSignalingAddressSpace = 256ULL << 20;
-inline constexpr rlim_t kLiveMediaAddressSpace = 512ULL << 20;
+using server::kLiveMediaAddressSpace;
+using server::kSipSignalingAddressSpace;
 
 // Only call in a standalone worker, before initialization or reading a
 // packet. Never relax a stricter limit inherited from the deployment.

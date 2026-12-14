@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-live-address-space-20261214/build.py", line 23, in <module>
+    assert len(options) == 10, sorted(options)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ['Q4T_SOFIA_INCLUDE_DIR', 'Q4T_SOFIA_LIBRARY', 'Q4T_SRTP_INCLUDE_DIR', 'Q4T_SRTP_LIBRARY', 'Q4T_WEBRTC_INCLUDE_DIR', 'Q4T_WEBRTC_LIBRARY']

@@ -19,8 +19,10 @@
 #include <thread>
 
 #include "object_protocol.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/http_framing.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/live_worker.h"
 #include "q4t/server/mcp_policy.h"
 #include "q4t/server/native_crypto.h"
 #include "q4t/server/server_options.h"
@@ -217,15 +219,25 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
   }
 
   bool Start(Config* c, const std::filesystem::path& engine,
-             const std::string& worker_sha256, std::stop_token stop) {
+             const std::string& worker_sha256, std::stop_token stop,
+             const std::shared_ptr<OptionalMemoryBudget>& memory) {
     if (stop.stop_requested() || !current_scope_(scope_) ||
         worker_sha256 == "none")
       return false;
+    LiveWorkerReservation reservation;
+    if (memory) {
+      const auto bytes = kSipSignalingAddressSpace +
+                         (c->webhook.empty() ? 0 : kSipWebhookAddressSpace);
+      reservation = OptionalMemoryLease::ReserveWorkers(memory, bytes);
+      if (!reservation) return false;
+    }
     std::vector<std::string> args{"3",      c->ip,      c->port,
                                   c->certs, c->subject, scope_};
     if (!c->webhook.empty()) {
-      if (!publisher_.Start(engine, {"--sip-webhook-worker",
-                                     std::to_string(getpid()), "1073741824"}) ||
+      if (!publisher_.Start(engine,
+                            {"--sip-webhook-worker", std::to_string(getpid()),
+                             std::to_string(kSipWebhookAddressSpace)},
+                            -1, SipChild::Role::kListener, reservation) ||
           !publisher_.Send(c->webhook) ||
           !publisher_.Ready("READY " + scope_, stop))
         return false;
@@ -239,7 +251,8 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
                                  worker_sha256});
     }
     if (stop.stop_requested() ||
-        !signal_.Start(program, std::move(args), publisher_.Fd()))
+        !signal_.Start(program, std::move(args), publisher_.Fd(),
+                       SipChild::Role::kListener, reservation))
       return false;
     publisher_.CloseChannel();
     if (!signal_.Ready("READY " + c->port, stop) || stop.stop_requested() ||
@@ -687,9 +700,10 @@ void SipService::Stop() {
 void SipService::Start(const std::string& config,
                        std::function<bool(std::string_view)> current_scope,
                        const std::string& expected_sha256,
-                       const std::string& worker_sha256) {
+                       const std::string& worker_sha256,
+                       std::shared_ptr<OptionalMemoryBudget> memory) {
   if (config.empty()) return;
-  auto run = [this, config, expected_sha256, worker_sha256,
+  auto run = [this, config, expected_sha256, worker_sha256, memory,
               current_scope = std::move(current_scope)](std::stop_token stop) {
     using namespace std::chrono_literals;
     // Each entry has its own budget. Never replay a call, disposition or
@@ -735,7 +749,7 @@ void SipService::Start(const std::string& config,
           entry.trunk = std::move(pending);
         }
         if (!initial) entry.trunk->RecordRetry();
-        return entry.trunk->Start(c, engine, worker_sha256, stop)
+        return entry.trunk->Start(c, engine, worker_sha256, stop, memory)
                    ? Activation::kStarted
                    : Activation::kTransient;
       };

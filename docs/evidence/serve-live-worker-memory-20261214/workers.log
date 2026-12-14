@@ -1,0 +1,13 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-live-worker-memory-20261214/workers/out
+[ 25%] Building CXX object CMakeFiles/q4t_live_webrtc.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/live_webrtc_main.cpp.o
+[ 50%] Linking CXX executable q4t-live-webrtc
+[100%] Built target q4t_live_webrtc
+[ 16%] Building CXX object CMakeFiles/q4t_live_sip.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/live_sip_main.cpp.o
+[ 33%] Linking CXX executable q4t-live-sip
+[100%] Built target q4t_live_sip
+[ 16%] Building CXX object CMakeFiles/q4t_sip_media.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/sip_media_main.cpp.o
+[ 33%] Linking CXX executable q4t-sip-media
+[100%] Built target q4t_sip_media
+workers {'q4t-live-sip': True, 'q4t-sip-media': False, 'q4t-live-webrtc': True}

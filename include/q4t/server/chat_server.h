@@ -552,9 +552,10 @@ class ChatServer {
     std::jthread worker;
   };
   // Outlive media threads, retained SIP sidebands and background workers.
-  OptionalMemoryBudget optional_memory_{runtime::CanAllocateOptionalMemory};
+  const std::shared_ptr<OptionalMemoryBudget> optional_memory_ =
+      std::make_shared<OptionalMemoryBudget>(runtime::CanAllocateOptionalMemory);
   HttpBodyBudget realtime_host_budget_{4 * kRealtimeConversationHostBytes,
-                                       optional_memory_};
+                                       *optional_memory_};
   std::mutex live_media_mu_;
   std::array<LiveMediaThread, 4> live_media_threads_;
   struct EndedSipCall {

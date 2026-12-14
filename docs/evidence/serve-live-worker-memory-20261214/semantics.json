@@ -1,0 +1,14 @@
+{
+  "include/q4t/server/chat_server.h": [
+    "62d49f503691be9115dd98d5efb2f1864309faf900adeff8acf859666f262d62",
+    "769349964f3a23293e30afccc8fa05f362ac2503d3f4927e9da5d6d801a9c784"
+  ],
+  "src/server/chat_http.cpp": [
+    "427c11a87b1ee38b57fab5b782a2d3fe92dc5893274198a081b6e2b085ab83ac",
+    "76af2dd5e95da158254b431f0928812ba7f0480f58bc5695c4e71510fe11696b"
+  ],
+  "src/server/chat_metrics.cpp": [
+    "90ded51e84c96034995406594f528249b32a5ed50489137973a43426e7c471ba",
+    "33c0c9f43742bb1f4471872aec4cdb63a6f4140b31c0b35d5a3712dc0aee136f"
+  ]
+}

@@ -5,7 +5,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <mutex>
+#include <new>
 #include <optional>
 
 #include "q4t/status.h"
@@ -90,6 +92,8 @@ class OptionalMemoryLease {
  public:
   explicit OptionalMemoryLease(OptionalMemoryBudget& budget)
       : budget_(budget) {}
+  explicit OptionalMemoryLease(const std::shared_ptr<OptionalMemoryBudget>& owner)
+      : owner_(owner), budget_(*owner_) {}
   OptionalMemoryLease(const OptionalMemoryLease&) = delete;
   OptionalMemoryLease& operator=(const OptionalMemoryLease&) = delete;
   ~OptionalMemoryLease() {
@@ -97,6 +101,19 @@ class OptionalMemoryLease {
   }
 
   bool Acquire(uint64_t bytes) { return Reserve(bytes, true); }
+  // Commit all processes needed for one operation before starting the
+  // first one. A delayed exit may outlive the enclosing service object.
+  static std::shared_ptr<const OptionalMemoryLease> ReserveWorkers(
+      const std::shared_ptr<OptionalMemoryBudget>& owner, uint64_t bytes) {
+    if (!owner || !bytes) return {};
+    try {
+      auto lease = std::make_shared<OptionalMemoryLease>(owner);
+      if (lease->Acquire(bytes)) return lease;
+    } catch (const std::bad_alloc&) {
+      // An optional process must be rejectable under allocation pressure.
+    }
+    return {};
+  }
   // Small allocations and plans with their own margins do not independently
   // require 512 MiB. They must still respect a concurrent owner's margin.
   bool AcquireExact(uint64_t bytes) { return Reserve(bytes, false); }
@@ -121,10 +138,13 @@ class OptionalMemoryLease {
     guarded_ = guarded;
     return true;
   }
+  const std::shared_ptr<OptionalMemoryBudget> owner_;
   OptionalMemoryBudget& budget_;
   uint64_t bytes_ = 0;
   bool held_ = false, guarded_ = false;
 };
+
+using LiveWorkerReservation = std::shared_ptr<const OptionalMemoryLease>;
 
 struct AuxiliaryResourceBudget {
   uint64_t resident_bytes = 0;
