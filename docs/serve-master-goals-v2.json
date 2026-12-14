@@ -2496,7 +2496,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
         "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
         "evidence/serve-chat-tool-presence-20261214/README.md",
-        "evidence/serve-legacy-strict-20261214/README.md"
+        "evidence/serve-legacy-strict-20261214/README.md",
+        "evidence/serve-legacy-migration-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -11442,7 +11443,8 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
         "evidence/serve-chat-tool-presence-20261214/README.md",
-        "evidence/serve-legacy-strict-20261214/README.md"
+        "evidence/serve-legacy-strict-20261214/README.md",
+        "evidence/serve-legacy-migration-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17242,7 +17244,8 @@
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-history-alias-projection-20261214/README.md",
-        "evidence/serve-legacy-strict-20261214/README.md"
+        "evidence/serve-legacy-strict-20261214/README.md",
+        "evidence/serve-legacy-migration-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -31275,6 +31278,20 @@
           "registered_revision": 782,
           "direct_parallel_legacy": "open",
           "modern_parallel_after_legacy": "two reads and final answer"
+        },
+        "legacy_conversion_and_serial_dispatch": {
+          "receipt": "evidence/serve-legacy-migration-20261214/change-validation.json",
+          "client_level": 1,
+          "task_level": 2,
+          "native_comparisons": 5,
+          "sdk_replays": 6,
+          "invalid_controls_per_client": 24,
+          "serial_reads_before": 2,
+          "serial_reads_after": 0,
+          "normal_upgrades": 4,
+          "over_limit_histories": 6,
+          "new_gpu_starts": 0,
+          "raw_legacy_parallel": "open"
         }
       }
     },

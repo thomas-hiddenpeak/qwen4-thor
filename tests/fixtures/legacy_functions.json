@@ -1,0 +1,50 @@
+{
+  "invalid": [
+    ["functions", {}],
+    ["functions", {"functions": null, "function_call": null}],
+    ["functions", {"functions": []}],
+    ["functions", {"functions": "f"}],
+    ["functions[0]", {"functions": [null]}],
+    ["functions[0]", {"functions": [{"name": "f", "extra": true}]}],
+    ["functions[0].name", {"functions": [{"name": "bad name"}]}],
+    ["functions[0].name", {"functions": [{"name": "f\n"}]}],
+    ["functions[1].name", {"functions": [{"name": "f"}, {"name": "f"}]}],
+    ["functions[0].parameters", {"functions": [{"name": "f", "parameters": []}]}],
+    ["functions[0].description", {"functions": [{"name": "f", "description": null}]}],
+    ["functions[0].strict", {"functions": [{"name": "f", "strict": 1}]}],
+    ["functions[0].strict", {"functions": [{"name": "f", "strict": "false"}]}],
+    ["function_call.name", {"functions": [{"name": "f"}], "function_call": {"name": "g"}}],
+    ["function_call.name", {"function_call": {"name": "f"}}],
+    ["function_call.name", {"functions": [{"name": "f"}], "function_call": {"name": "f", "extra": true}}],
+    ["function_call", {"functions": [{"name": "f"}], "function_call": "required"}],
+    ["function_call", {"functions": [{"name": "f"}], "function_call": false}],
+    ["tools", {"functions": [{"name": "f"}], "tools": []}],
+    ["tool_choice", {"functions": [{"name": "f"}], "tool_choice": "none"}],
+    ["parallel_tool_calls", {"functions": [{"name": "f"}], "parallel_tool_calls": null}],
+    ["parallel_tool_calls", {"functions": [{"name": "f"}], "parallel_tool_calls": 1}],
+    ["parse_response", {"functions": [{"name": "f"}], "parse_response": false}],
+    ["messages", {"functions": [{"name": "f"}], "messages": []}]
+  ],
+  "named": {
+    "model": "qwen3.8-flash-next",
+    "messages": [
+      {"role": "user", "content": "read"},
+      {"role": "assistant", "function_call": {"name": "old", "arguments": "{\"key\":"}},
+      {"role": "function", "name": "old", "content": "Missing key"}
+    ],
+    "functions": [
+      {"name": "a", "strict": null},
+      {"name": "b", "description": "Lookup", "strict": false},
+      {"name": "c", "strict": true, "parameters": {
+        "type": "object", "properties": {"key": {"type": "integer"}},
+        "additionalProperties": false, "required": ["key"]
+      }}
+    ],
+    "function_call": {"name": "c"},
+    "tool_choice": null,
+    "tools": null,
+    "metadata": {"kept": "原文"},
+    "stream": true,
+    "stream_options": {"include_usage": true}
+  }
+}

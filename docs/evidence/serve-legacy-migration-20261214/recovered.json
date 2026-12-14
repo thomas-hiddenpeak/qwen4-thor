@@ -1,0 +1,57 @@
+{
+  "tasks": {
+    "response": {
+      "before": "RESPONSE_SAVED",
+      "after": "FAILED",
+      "prior_reads": 0,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": []
+    },
+    "plan": {
+      "before": "TOOLS_PENDING",
+      "after": "FAILED",
+      "prior_reads": 0,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": []
+    },
+    "tool_started": {
+      "before": "TOOL_UNKNOWN",
+      "after": "TOOL_UNKNOWN",
+      "prior_reads": 0,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": [
+        "abandon"
+      ]
+    },
+    "tool_returned": {
+      "before": "TOOL_UNKNOWN",
+      "after": "TOOL_UNKNOWN",
+      "prior_reads": 1,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": [
+        "abandon"
+      ]
+    },
+    "tool_result": {
+      "before": "TOOLS_PENDING",
+      "after": "FAILED",
+      "prior_reads": 1,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": []
+    },
+    "complete": {
+      "before": "COMPLETED",
+      "after": "COMPLETED",
+      "prior_reads": 2,
+      "additional_reads": 0,
+      "requests": 0,
+      "actions": []
+    }
+  },
+  "unchanged_wires": 14
+}

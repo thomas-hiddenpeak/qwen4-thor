@@ -1,0 +1,19 @@
+{
+  "version": "6.34.0",
+  "requests": [
+    "9128339c0e03d2b3f2287bab6b6fa88aace63b95a6e6f58d5b52d39250a3ff29",
+    "01805d81cc2870ab5b8079a2e13c81a72714685129d46a20840b03e102252d09"
+  ],
+  "calls": [
+    "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+    "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+  ],
+  "answer": "docs/MODEL.md\ndocs/ARCHITECTURE.md",
+  "checked": [
+    "serial",
+    "auto",
+    "none",
+    "named",
+    "stream"
+  ]
+}

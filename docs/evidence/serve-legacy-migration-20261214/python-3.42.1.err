@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-legacy-migration-20261214/replay.py", line 111, in <module>
+    print(json.dumps(run(sys.argv[1]), indent=2))
+                     ^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-legacy-migration-20261214/replay.py", line 71, in run
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
