@@ -86,6 +86,102 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(result['receipts'][self.first]['commit'], self.base)
         self.assertEqual(result['receipts'][self.first]['level'], 2)
         self.assertEqual(result['receipts'][self.other]['level'], 1)
+        impact = evidence.impact(result)
+        self.assertEqual(impact['unchanged_receipts'], [self.other])
+        self.assertEqual(impact['changed_input_receipts'], [self.first])
+        self.assertEqual(impact['groups'][0]['outside_group_only'], [self.name])
+        self.assertEqual(impact['groups'][0]['unchanged_receipts'], [])
+        self.assertEqual(impact['inputs'][self.name]['unchanged_at_level'], [self.other])
+
+    def test_execute_permission_is_part_of_input_and_result_identity(self):
+        self.git('config', 'core.filemode', 'true')
+        for name in (self.name, self.proof):
+            (self.repo / name).chmod(0o755)
+        tip = self.commit()
+        for name in (self.name, self.proof):
+            self.assertEqual(self.git('rev-parse', self.base+':'+name),
+                             self.git('rev-parse', tip+':'+name))
+        result = evidence.review(self.repo, tip)
+        self.assertEqual(result['current_input_references'], {self.name: []})
+        impact = evidence.impact(result)
+        self.assertEqual(impact['unchanged_receipts'], [])
+        self.assertEqual(impact['changed_artifact_receipts'], [self.first])
+        self.assertEqual(impact['groups'][0]['changed_artifacts'], [self.proof])
+        self.assertEqual(impact['groups'][0]['changed_inputs'], [self.name])
+        for name in (self.name, self.proof):
+            (self.repo / name).chmod(0o644)
+        restored = evidence.impact(evidence.review(self.repo, self.commit()))
+        self.assertEqual(restored['unchanged_receipts'], [self.first])
+        self.assertFalse(restored['inputs'])
+
+    def test_level_one_pointer_cannot_cover_a_critical_input(self):
+        key = 'src/server/request.cpp'
+        self.row['inputs'][key] = self.write(key, b'first')
+        self.write(self.first, self.row)
+        self.commit()
+        new = self.write(key, b'second')
+        self.write(self.other, dict(self.row, inputs={key: new}, level=1))
+        result = evidence.review(self.repo, self.commit(), [self.other])
+        self.assertEqual(result['current_input_references'][key], [self.other])
+        impact = evidence.impact(result)
+        self.assertEqual(impact['inputs'][key], dict(
+            level=2, references_at_level=[], unchanged_at_level=[]))
+        self.assertEqual(impact['groups'][0]['without_level_reference'], [key])
+        self.assertEqual(impact['groups'][0]['outside_group_only'], [])
+
+    def test_queue_pins_shared_checks_without_changing_the_groups(self):
+        new = self.write(self.name, b'new')
+        self.write(self.other, dict(self.row, inputs={self.name: new}))
+        release = dict(evidence_supplements=[self.other])
+        self.write(evidence.GOALS, dict(execution_queue=dict(
+            conditional_deployment_blockers=[self.queue], next_integrated_release=release)))
+        head = self.commit()
+        self.plan()  # Uncommitted changes cannot remove the shared check.
+        result = evidence.review(self.repo, head)
+        self.assertEqual(result, evidence.review(self.repo, head, [self.other]))
+        self.assertEqual(result['supplements'], [self.other])
+        self.assertEqual(result['groups'][0]['receipts'], [self.first])
+        self.assertEqual(result['current_input_references'][self.name], [self.other])
+        self.assertEqual(evidence.review(self.repo, self.base)['supplements'], [])
+
+    def test_invalid_shared_checks_are_not_silently_skipped(self):
+        for bad in (None, self.other, [False], ['tools/ci/change-validation.json'],
+                    ['docs/evidence/../change-validation.json']):
+            with self.subTest(bad=bad):
+                self.write(evidence.GOALS, dict(execution_queue=dict(
+                    conditional_deployment_blockers=[self.queue],
+                    next_integrated_release=dict(evidence_supplements=bad))))
+                head = self.commit()
+                with self.assertRaises(ValueError):
+                    evidence.review(self.repo, head)
+
+    def test_matching_reference_can_have_other_changed_dependencies(self):
+        new = self.write(self.name, b'new')
+        dependency = 'tools/dependency.py'
+        pins = {self.name: new, dependency: self.write(dependency, b'old')}
+        self.write(self.other, dict(self.row, inputs=pins))
+        self.queue['new'] = self.other[5:]
+        self.plan()
+        self.commit()
+        self.write(dependency, b'changed')
+        result = evidence.impact(evidence.review(self.repo, self.commit()))
+        self.assertEqual(result['unchanged_receipts'], [])
+        self.assertEqual(result['inputs'][self.name]['references_at_level'], [self.other])
+        self.assertEqual(result['inputs'][self.name]['unchanged_at_level'], [])
+        self.assertEqual(result['groups'][0]['without_level_reference'], [dependency])
+        self.assertEqual(result['groups'][0]['outside_group_only'], [])
+
+    def test_only_an_explicit_removal_can_reference_a_deleted_input(self):
+        (self.repo / self.name).unlink()
+        self.write(self.other, dict(self.row, inputs={self.name: 'deleted'}))
+        head = self.commit()
+        missing = evidence.review(self.repo, head)
+        self.assertEqual(missing['current_input_references'][self.name], [])
+        impact = evidence.impact(evidence.review(self.repo, head, [self.other]))
+        self.assertEqual(impact['inputs'][self.name]['unchanged_at_level'], [self.other])
+        self.write(self.name, b'restored')
+        impact = evidence.impact(evidence.review(self.repo, self.commit(), [self.other]))
+        self.assertEqual(impact['inputs'][self.name]['references_at_level'], [])
 
     def test_missing_inputs_revived_paths_and_replaced_results_are_reported(self):
         (self.repo/self.name).unlink()

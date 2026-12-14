@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**发行来源复核**　[按条件检查 12 组记录的 L1](evidence/serve-release-impact-20261215/README.md)已完成。当前没有新增的常规部署阻塞或发行排期。rev782 的长稳入口于 2026-12-15 01:12 在停止态再次核对了主包与源码，模型操作为零。长稳实跑仍由用户自行安排，开跑时须重新检查 12 GiB 空间余量。R07 独占维护继续暂缓。
+
 **Chat 概率回执**　[客户端 L1 与历史任务升级 L2](evidence/serve-chat-logprobs-binding-20261215/README.md)已完成。依赖概率与候选严格匹配时可使用源码客户端，历史任务需显式迁移。预构建客户在既有综合发行时同步更新主备包，两包各 203 个分发位置仍有 19 处需更新。
 
 **大 JSON 解析**　[并发准入和真实 TLS L2](evidence/serve-json-admission-20261215/README.md)已通过。rev782 只有旧限制，密集 token 数组可能占用远超正文的内存。依赖该保护的部署与正文扩容、网关转发共用资源组的综合发行窗口和六条实际迁移。小请求及独立客户端工作无需等待。
@@ -317,7 +319,9 @@ rev782 的计划和操作脚本已用登记主包只读检查，长稳尚未实�
 
 ## 执行规则
 
-从已有服务库增量链接主程序和接入层时，编译前检查独立对象，申请 GPU 前对照本机产物。PR 仅在相应构建记录变化时复核继承关系。[命令与 L1 对照](evidence/serve-native-relink-20261214/README.md)已与既有 SIP L2 结果核对。阶段来源复核时将 `docs/evidence/serve-native-relink-20261214/change-validation.json` 与原共享探针记录一同作为 `release_evidence.py` 的 `--supplement` 输入。
+从已有服务库增量链接主程序和接入层时，编译前检查独立对象，申请 GPU 前对照本机产物。PR 仅在相应构建记录变化时复核继承关系。[命令与 L1 对照](evidence/serve-native-relink-20261214/README.md)已与既有 SIP L2 结果核对。
+
+完整历史中运行 `python3 -IB tools/ci/release_evidence.py --source-commit "$(git rev-parse HEAD)" --impact` 可复核当前提交。共享探针、增量链接和来源复核记录由冻结提交自动提供。较早提交沿用[显式附加记录的命令](evidence/serve-release-impact-20261215/README.md)。核对过适用场景、输入、执行权限及结果后才能复用。组外单文件引用只用于查找证据。
 
 签封后，随包业务、精确提交的阶段 CI 和操作员源码准备可以并行。设备保留空间查询同样要取得发布锁。受管业务释放租约后，再执行保留槽位计划。登记租约的回执目录从本轮发行目录派生。阶段 CI、受管包、回退、槽位计划与操作员入口齐备后执行一次停止态登记。普通客户端字段的 L1 回归可以独立合入。
 

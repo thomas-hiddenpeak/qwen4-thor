@@ -1,0 +1,22 @@
+{
+  "level": 1,
+  "scope": "Release input and result modes, shared checks, deployment groups and path-level references. No automatic acceptance or model action.",
+  "inputs": {
+    "docs/serve-master-goals-v2.json": "59c2f36e09c7f8ffd929b68858ebdcea62204b8861ab6f34cef7ed0d5e5e8356",
+    "tools/ci/check_change.py": "6a14c7cd93c51fd8da326f8dd9de984a9db77386dbf9c599975ef99b81d55d7e",
+    "tools/ci/release_evidence.py": "299d6674f9fbcfed0888bab9cde408c7daff6e55c1f30aeba4eea7f60751aaca",
+    "tools/ci/selected_unit.py": "e939978e671558ed04f47918897683370c091961cffd5093cc76ab2e0621b109",
+    "tools/ci/test_release_evidence.py": "47e12f83d15a1ce333a4685c99ab5049e22e515cd8d7bafef5d742595c9d50fc",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-release-impact-20261215/after.json": "76433fa73f72e4ac59f3c0c3ba490847d90b4224a6c23719ab10bd6768ee0a7b",
+    "docs/evidence/serve-release-impact-20261215/base.txt": "3fb84d118ada6f2b76f31fdae205829fd8292d41eae7f06f3726c6e6000edf38",
+    "docs/evidence/serve-release-impact-20261215/before.json": "522c1c3133216e1a033bf33bf1ebaa20fd021bfcf2f3214e471d3cf805534df5",
+    "docs/evidence/serve-release-impact-20261215/impact.json.gz": "6356c2d3d610114e6af62c3aed537e448af2effebc11bb718901ea66bb15f96c",
+    "docs/evidence/serve-release-impact-20261215/mode_probe.py": "f01ea327a0a4a474886da91b8262029ad11886e41b6853494e3a1fc569de0998",
+    "docs/evidence/serve-release-impact-20261215/tests.log": "9d66013c23c2d3217626ced21457bb60b6aeb682d210f34aac7b1790bf1fdba7",
+    "docs/evidence/serve-release-impact-20261215/verify.py": "d5166e8d9e8aee46b92d4efa21b685554d1d949de0a613556d3a573fbb4acdf6"
+  },
+  "verify": "docs/evidence/serve-release-impact-20261215/verify.py"
+}

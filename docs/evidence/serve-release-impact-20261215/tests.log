@@ -1,0 +1,19 @@
+test_execute_permission_is_part_of_input_and_result_identity (test_release_evidence.EvidenceTests.test_execute_permission_is_part_of_input_and_result_identity) ... ok
+test_invalid_shared_checks_are_not_silently_skipped (test_release_evidence.EvidenceTests.test_invalid_shared_checks_are_not_silently_skipped) ... ok
+test_level_one_pointer_cannot_cover_a_critical_input (test_release_evidence.EvidenceTests.test_level_one_pointer_cannot_cover_a_critical_input) ... ok
+test_matching_reference_can_have_other_changed_dependencies (test_release_evidence.EvidenceTests.test_matching_reference_can_have_other_changed_dependencies) ... ok
+test_missing_inputs_revived_paths_and_replaced_results_are_reported (test_release_evidence.EvidenceTests.test_missing_inputs_revived_paths_and_replaced_results_are_reported) ... ok
+test_nested_duplicates_and_working_copy_are_independent (test_release_evidence.EvidenceTests.test_nested_duplicates_and_working_copy_are_independent) ... ok
+test_nonregular_inputs_and_mutable_references_are_refused (test_release_evidence.EvidenceTests.test_nonregular_inputs_and_mutable_references_are_refused) ... ok
+test_only_an_explicit_removal_can_reference_a_deleted_input (test_release_evidence.EvidenceTests.test_only_an_explicit_removal_can_reference_a_deleted_input) ... ok
+test_original_digest_mismatch_fails_even_if_current_bytes_agree (test_release_evidence.EvidenceTests.test_original_digest_mismatch_fails_even_if_current_bytes_agree) ... ok
+test_queue_pins_shared_checks_without_changing_the_groups (test_release_evidence.EvidenceTests.test_queue_pins_shared_checks_without_changing_the_groups) ... ok
+test_shallow_clone_with_matching_bytes_cannot_attribute_issuance (test_release_evidence.EvidenceTests.test_shallow_clone_with_matching_bytes_cannot_attribute_issuance) ... ok
+test_supplement_does_not_replace_the_original_qualification (test_release_evidence.EvidenceTests.test_supplement_does_not_replace_the_original_qualification) ... ok
+test_unsafe_path_and_unqualified_group_are_not_ignored (test_release_evidence.EvidenceTests.test_unsafe_path_and_unqualified_group_are_not_ignored) ... ok
+test_verifier_without_recorded_result_is_not_a_receipt (test_release_evidence.EvidenceTests.test_verifier_without_recorded_result_is_not_a_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.761s
+
+OK

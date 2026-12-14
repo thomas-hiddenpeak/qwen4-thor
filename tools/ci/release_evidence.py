@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.ci.check_change import safe_path
+from tools.ci.check_change import level_for, safe_path
 
 GOALS = 'docs/serve-master-goals-v2.json'
 
@@ -41,7 +41,7 @@ class Snapshot:
     def git(self, *args):
         return subprocess.check_output(['git', '--literal-pathspecs', *args], cwd=self.repository)
 
-    def files(self, commit, names):
+    def files(self, commit, names, *, modes=None):
         if not re.fullmatch('[0-9a-f]{40}', commit):
             raise ValueError('Expected an exact source commit')
         if not names:
@@ -58,10 +58,12 @@ class Snapshot:
             if name not in paths or kind != b'blob' or mode not in (b'100644', b'100755'):
                 raise ValueError(f'Expected regular file at {commit}: {name}')
             result[name] = oid
+            if modes is not None:
+                modes[name] = mode.decode('ascii')
         return result
 
-    def hashes(self, commit, names):
-        members = self.files(commit, names)
+    def hashes(self, commit, names, *, modes=None):
+        members = self.files(commit, names, modes=modes)
         remaining = sorted(set(members.values()) - self.digests.keys())
         if remaining:
             with subprocess.Popen(['git', 'cat-file', '--batch'], cwd=self.repository,
@@ -112,7 +114,12 @@ def review(repository, commit, supplements=()):
         if not paths:
             raise ValueError('No source qualification for ' + condition['condition'])
         groups.append(dict(condition=condition['condition'], receipts=paths))
-    extra = sorted(set(supplements))
+    # Read the shared checks from the same frozen revision as the groups.
+    # Older queues rely on the explicit --supplement arguments alone.
+    planned = queue.get('next_integrated_release', {}).get('evidence_supplements', [])
+    if not isinstance(planned, list) or not all(isinstance(p, str) for p in planned):
+        raise ValueError('Expected a list of shared evidence receipts')
+    extra = sorted(set(supplements).union(planned))
     for path in extra:
         if not path.startswith('docs/evidence/') or not path.endswith('/change-validation.json'):
             raise ValueError('Expected a project evidence receipt')
@@ -128,7 +135,8 @@ def review(repository, commit, supplements=()):
                 row['inputs'].keys() & row['artifacts'].keys() or
                 type(row['level']) is not int or row['level'] not in (1, 2)):
             raise ValueError('Malformed evidence mapping: ' + path)
-        pins = repo.hashes(issued, {*expected, path})
+        original_modes, current_modes = {}, {}
+        pins = repo.hashes(issued, {*expected, path}, modes=original_modes)
         receipt = repo.hashes(commit, [path])[path]
         if pins.get(path) != receipt:
             raise ValueError('Evidence revision differs: ' + path)
@@ -137,10 +145,15 @@ def review(repository, commit, supplements=()):
                 continue
             if name not in pins or pins[name] != digest:
                 raise ValueError(f'Original input or result differs at {issued}: {name}')
-        current = repo.hashes(commit, expected)
+        current = repo.hashes(commit, expected, modes=current_modes)
+
+        def matches_pin(name, pin):
+            # A chmod can break a launcher without changing its Git blob.
+            return (current.get(name, 'deleted') == pin and
+                    original_modes.get(name) == current_modes.get(name))
 
         def differences(field):
-            return sorted(name for name, pin in row[field].items() if current.get(name, 'deleted') != pin)
+            return sorted(name for name, pin in row[field].items() if not matches_pin(name, pin))
 
         observed[path] = dict(commit=issued, sha256=receipt, level=row['level'],
                               inputs=len(row['inputs']), artifacts=len(row['artifacts']),
@@ -150,11 +163,45 @@ def review(repository, commit, supplements=()):
         # replacement for the original test or its other dependencies.
         if not observed[path]['changed_artifacts']:
             for name, pin in row['inputs'].items():
-                if current.get(name) == pin:
+                if matches_pin(name, pin):
                     matches.setdefault(name, []).append(path)
     changed = {name for record in observed.values() for name in record['changed_inputs']}
     return dict(source_commit=commit, groups=groups, supplements=extra, receipts=observed,
                 current_input_references={name: matches.get(name, []) for name in sorted(changed)})
+
+
+def impact(report):
+    """Separate full input identity from pointers to specific current files.
+
+    Use the reviewer's normal path levels. A pointer can come from an unrelated
+    group or have changed dependencies of its own. Never promote a match to
+    acceptance, even when its level meets the minimum for that path.
+    """
+    records = report['receipts']
+    intact = {path for path, row in records.items()
+              if not row['changed_inputs'] and not row['changed_artifacts']}
+    inputs = {}
+    for name, refs in report['current_input_references'].items():
+        level = level_for(name)
+        eligible = [p for p in refs if records[p]['level'] >= level]
+        inputs[name] = dict(level=level, references_at_level=eligible,
+                            unchanged_at_level=sorted(intact.intersection(eligible)))
+    groups = []
+    for group in report['groups']:
+        own = set(group['receipts'])
+        changed = {name for p in own for name in records[p]['changed_inputs']}
+        groups.append(dict(
+            condition=group['condition'],
+            unchanged_receipts=sorted(own & intact),
+            changed_inputs=sorted(changed),
+            changed_artifacts=sorted({x for p in own for x in records[p]['changed_artifacts']}),
+            without_level_reference=sorted(n for n in changed if not inputs[n]['references_at_level']),
+            outside_group_only=sorted(n for n in changed if inputs[n]['references_at_level']
+                                      and own.isdisjoint(inputs[n]['references_at_level']))))
+    return dict(unchanged_receipts=sorted(intact),
+                changed_input_receipts=sorted(p for p, r in records.items() if r['changed_inputs']),
+                changed_artifact_receipts=sorted(p for p, r in records.items() if r['changed_artifacts']),
+                inputs=inputs, groups=groups)
 
 
 if __name__ == '__main__':
@@ -162,5 +209,10 @@ if __name__ == '__main__':
     parser.add_argument('--source-commit', required=True, help='Full Git commit with the deployment queue')
     parser.add_argument('--supplement', action='append', default=[],
                         help='Repository-relative receipt from a shared dependency')
+    parser.add_argument('--impact', action='store_true',
+                        help='List changed inputs by deployment condition and path level for review')
     args = parser.parse_args()
-    print(json.dumps(review(ROOT, args.source_commit, args.supplement), indent=2, ensure_ascii=False))
+    report = review(ROOT, args.source_commit, args.supplement)
+    if args.impact:
+        report['impact'] = impact(report)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
