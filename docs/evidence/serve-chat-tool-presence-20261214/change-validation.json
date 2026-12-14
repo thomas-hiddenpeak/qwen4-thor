@@ -1,0 +1,31 @@
+{
+  "level": 1,
+  "scope": "Chat conditional tool fields, tool results and legacy-history migration on the CPU planner. Frozen schema comparisons without generation.",
+  "verify": "docs/evidence/serve-chat-tool-presence-20261214/verify.py",
+  "inputs": {
+    "docs/evidence/serve-history-alias-projection-20261214/host.json": "9ffd8a13b55c65d0fd26f800f35ea7a97d82433d499c5a49b9728fae0a060602",
+    "docs/evidence/serve-history-alias-projection-20261214/protocols.json.gz": "4476b088d4bd291b07ab922707d4a853007a97fba040e2738f93fb3e7face32b",
+    "docs/evidence/serve-inference-contract-release-20261214/issued.json": "7c72df27c3d2912bf218fbf562b4bcba9d38c48045f8060a5da679108c8550fb",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.request.json": "f82a6f6a986432be744340606dc59d5e10a83605ac22be18b36f6cbf76226dd1",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.wire": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446",
+    "docs/evidence/serve-tool-stream-20261108/business-01/tool-final.request.json": "4394c77f393de88eebbd0342b6d9f33912c90b3ab59b78536f8a739429a09121",
+    "docs/serve-chat-request-v1.schema.json": "74cd649ff63a9519c8bb28703c0283a99fdbbacf922e23187dfd1fb8392ff968",
+    "docs/serve-openapi-bundle-v1.json": "0f18f34b22844abf5d762460c19d6652b7e83e8922a8c5a2230096011cd48903",
+    "src/server/chat_plan.cpp": "aa7c23fa7e8021582dfdf7c1a94a4679fa3c3f1fc4fb1bd0b3c19db31d6c721e",
+    "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/legacy_tools.cpp": "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb",
+    "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
+    "tests/server_legacy_tools_test.cpp": "eb6f34925824244adb67285bf365eaa1635395c1515f1913d1d2c8139d172693",
+    "tools/serve_protocol/contract_probe.cpp": "0e06104d50e3cdf41b7ba12ccb4d0a90cfc3cf69e844fdfc36c77bb8ccbc5e07"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-tool-presence-20261214/cases.py": "b1e00720e885f9216f53862c2b3185a54915ffd19e011139a98ca8c9812d4e1d",
+    "docs/evidence/serve-chat-tool-presence-20261214/first-legacy.json.gz": "deaefb8e549170723a4ba2d15e2fdf41b214bd4741358c42a734615f8b92e9e9",
+    "docs/evidence/serve-chat-tool-presence-20261214/matrix.csv": "2121de7c958b3ebb4a301a7ead5914377073c03b90ba8add59628f199c4fe2c4",
+    "docs/evidence/serve-chat-tool-presence-20261214/observed.json.gz": "414836f97d0db5f718922b6eee687422dd056bd92e77daea1faec46f5d7fc966",
+    "docs/evidence/serve-chat-tool-presence-20261214/plan.cpp": "fef6111edd71553af1b61b34330d3d263f93ed6a2540dd0206861fb45e253679",
+    "docs/evidence/serve-chat-tool-presence-20261214/source.json": "95962abdae6f4783def898a00aabaef7e2bd8f71d3b0bb9bdc9056c75059e2c1",
+    "docs/evidence/serve-chat-tool-presence-20261214/verify.py": "5b1fd656d42d7bc8083aaa80172040e12340b96b769e5277a944dd71e31fdd45"
+  }
+}
