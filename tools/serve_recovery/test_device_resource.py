@@ -23,7 +23,8 @@ class ResourceTests(fixtures.InstallationTests):
     def setUp(self):
         super().setUp(); self.initialize()
         self.device = self.parent/'device'; self.pins = self.parent/'cpu-bpffs'; self.pins.mkdir(mode=0o700)
-        self.binary = ROOT/'.q4t-work/device-detach-build/q4t-device-control'
+        self.binary = Path(os.environ.get('Q4T_DEVICE_CONTROL_BINARY',
+            ROOT/'.q4t-work/device-detach-build/q4t-device-control')).resolve(strict=True)
         self.digest = hashlib.sha256(self.binary.read_bytes()).hexdigest()
         patch = mock.patch.object(domain, 'BPFFS', self.pins)
         patch.start(); self.addCleanup(patch.stop)
@@ -123,6 +124,19 @@ class ResourceTests(fixtures.InstallationTests):
         with self.assertRaisesRegex(ValueError, 'populated'):
             with domain.scope(self.config(), create=True): self.fail('populated domain accepted')
         self.assertIsNone(process.poll()); self.assertEqual(self.calls, [])
+
+    def test_disarming_without_either_path_cannot_release_missing_bound_leaf(self):
+        self.init_device(); config = self.config()
+        group, pins = domain.names(config)
+        bound.change(self.device, config, 'disarming')
+        self.assertFalse(pins.exists())
+        group.rmdir()
+        with self.assertRaises((FileNotFoundError, ValueError)):
+            domain.disarm(self.device, self.lease, self.lease_path)
+        self.assertEqual(bound.lifecycle(self.device, config)['phase'], 'disarming')
+        self.assertFalse(pins.exists())
+        with self.assertRaisesRegex(ValueError, 'disarm'):
+            install.remove(self.directory)
 
     def test_same_boot_replaced_kernel_leaf_does_not_match_resource_binding(self):
         self.init_device(); value = install.load(self.directory); root = Path(value['record']['root'])

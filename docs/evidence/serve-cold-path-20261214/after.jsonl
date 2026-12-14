@@ -1,0 +1,2 @@
+{"interrupted_after": "create_group", "initial": [true, false], "recovery": {"armed": false, "model_actions": false}, "remaining": [false, false]}
+{"interrupted_after": "remove_group", "initial": [false, true], "recovery": {"armed": false, "model_actions": false}, "remaining": [false, false]}

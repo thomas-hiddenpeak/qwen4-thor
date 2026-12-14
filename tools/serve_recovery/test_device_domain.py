@@ -197,6 +197,68 @@ class DomainTests(unittest.TestCase):
         self.assertFalse(value['armed']); self.assertEqual(self.policy()['total'], 1)
         self.assertIsNone(self.policy()['qualification']); self.assertFalse(self.pin.exists())
 
+    def test_partial_creation_requires_empty_original_group_and_valid_lease(self):
+        group, pins = d.names(self.config)
+        self.assertFalse(os.path.lexists(pins))
+        group.mkdir()
+        self.addCleanup(lambda: group.exists() and group.rmdir())
+        nested = group/'retained'
+        nested.mkdir()
+        self.addCleanup(lambda: nested.exists() and nested.rmdir())
+        before = self.policy()
+        with self.assertRaisesRegex(ValueError, 'populated'):
+            d.disarm(self.directory, self.lease, self.lease_path)
+        self.assertEqual(self.policy(), before)
+        self.assertTrue(nested.exists())
+        nested.rmdir()
+        with mock.patch.object(d, 'host_scope', side_effect=ValueError('namespace')), \
+             self.assertRaisesRegex(ValueError, 'namespace'):
+            d.disarm(self.directory, self.lease, self.lease_path)
+        fcntl.flock(self.lease, fcntl.LOCK_UN)
+        with self.assertRaises(ValueError):
+            d.disarm(self.directory, self.lease, self.lease_path)
+        self.assertEqual(self.policy(), before)
+        self.assertTrue(group.exists())
+        fcntl.flock(self.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        self.assertFalse(d.disarm(self.directory, self.lease, self.lease_path)['armed'])
+        self.assertFalse(group.exists())
+        self.assertFalse(pins.exists())
+
+    def test_retry_after_leaf_removal_preserves_detach_selection_and_charge(self):
+        with self.environment():
+            d.arm(self.directory, self.lease, self.lease_path)
+        device_store.charge_once(self.binding, 'a'*64, 1, 2)
+        original = Path.rmdir
+        def interrupt(path):
+            if path == self.pin.parent:
+                raise InterruptedError('after group removal')
+            return original(path)
+        with self.environment(), mock.patch.object(Path, 'rmdir', interrupt), \
+             self.assertRaisesRegex(InterruptedError, 'after group removal'):
+            d.disarm(self.directory, self.lease, self.lease_path)
+        self.assertFalse(self.group.exists())
+        self.assertTrue(self.pin.parent.exists())
+        self.assertIsNone(self.policy()['qualification'])
+        saved = (self.directory/'removal.json').read_bytes()
+        with self.environment():
+            for _ in range(2):
+                self.assertFalse(d.disarm(self.directory, self.lease, self.lease_path)['armed'])
+        self.assertFalse(self.pin.parent.exists())
+        self.assertEqual(self.operations, ['attach', 'recover', 'detach'])
+        self.assertEqual((self.directory/'removal.json').read_bytes(), saved)
+        self.assertEqual(self.policy()['total'], 1)
+
+    def test_orphaned_nonempty_pin_directory_never_recreates_or_removes_anything(self):
+        self.group.rmdir()
+        self.pin.write_bytes(b'retained')
+        before = self.policy()
+        with self.environment(), self.assertRaisesRegex(ValueError, 'pin remains'):
+            d.disarm(self.directory, self.lease, self.lease_path)
+        self.assertFalse(self.group.exists())
+        self.assertEqual(self.pin.read_bytes(), b'retained')
+        self.assertEqual(self.operations, [])
+        self.assertEqual(self.policy(), before)
+
     def test_wrong_user_or_unheld_lease_never_creates_a_filter(self):
         with mock.patch.object(d, 'scope') as scope:
             os.fchown(self.lease, 0, 0)

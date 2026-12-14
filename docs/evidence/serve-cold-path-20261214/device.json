@@ -1,0 +1,64 @@
+{
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "helper_sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "devices": [
+    {
+      "major": 1,
+      "minor": 5,
+      "all_minors": false
+    }
+  ],
+  "directory": "q4t-test-cpu-6854d5601d9b4ea5ba0f5661350a898f",
+  "group_id": 643915,
+  "before": "allowed",
+  "identity": {
+    "program_id": 3638,
+    "link_id": 299,
+    "target_cgroup_id": 643836,
+    "allowed_cgroup_id": 643915,
+    "program_tag": "cf6fa38278c71cb7"
+  },
+  "parent": "denied",
+  "allowed": "allowed",
+  "refusal": "device pin remains without its original cgroup",
+  "interrupted": {
+    "pid": 804951,
+    "exit": 73
+  },
+  "partial": [
+    false,
+    true,
+    false
+  ],
+  "detached_group": 0,
+  "after": "allowed",
+  "recovery": {
+    "pid": 804957,
+    "exit": 0
+  },
+  "status": {
+    "format": "q4t-device-admission-budget-v1",
+    "revision": 2,
+    "domain_id": "577dc051-cea5-43af-b8d0-2bac8a2ea331",
+    "qualified": false,
+    "charged_total": 0,
+    "recent_charges": 0,
+    "model_actions": false,
+    "launch_authorized": false,
+    "registered_group": "/sys/fs/cgroup/q4t-test-cpu-6854d5601d9b4ea5ba0f5661350a898f/q4t-device-577dc051-cea5-43af-b8d0-2bac8a2ea331",
+    "pin_present": false,
+    "runtime_verified": false
+  },
+  "retry": {
+    "pid": 804958,
+    "exit": 0
+  },
+  "remaining": [
+    false,
+    false,
+    false,
+    false
+  ]
+}

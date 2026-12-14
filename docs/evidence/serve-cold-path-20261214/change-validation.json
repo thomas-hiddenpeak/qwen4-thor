@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "Interrupt standalone device domain creation and removal. Preserve kernel link, lease, service and resource ownership checks.",
+  "verify": "docs/evidence/serve-cold-path-20261214/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-cold-path-20261214/device.json"
+  },
+  "host_unittest": {
+    "tools/serve_recovery/test_device_domain.py": "docs/evidence/serve-cold-path-20261214/host-tests.log",
+    "tools/serve_recovery/test_device_resource.py": "docs/evidence/serve-cold-path-20261214/host-tests.log"
+  },
+  "inputs": {
+    "docs/evidence/serve-inference-contract-release-20261214/registration/distribution-plan.json": "0718c026766af2a04a0c6352dcf7355fd850f75b372432875f49fd76695861f2",
+    "docs/evidence/serve-inference-contract-release-20261214/registration/packages.json": "f4bbdc96760014955e7ba94a128c7bb7ec6f5499ea805fee90ec24c20d450353",
+    "src/service/device_filter.cpp": "3c93ffea127653e58766cba4deb87680d50bb51f15d1e07a34303c77c2e09828",
+    "tools/ci/check_change.py": "d2552b6e0d0f4c906d9db28092290dbe0086597164561cd28d52cf5d4751d676",
+    "tools/ci/test_check_change.py": "559e1d60b4519339aabd5c9a2ba6d14b627d05eb74f28f46ae35230798d7a73f",
+    "tools/serve_audit/inventory.json": "f2494962474e2900158100b9dcd8baa39f6fe272e7f7efd9204113d2d81b54e8",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/child.py": "1b5ec9da4ca2a507b5edb23a0fd054a2e6b9e384efb1603e016924e95a9de8a4",
+    "tools/serve_recovery/cold_custody.py": "8b84fd53d8d2de9e2c3e223cd15021b11c3c0ed7b4b362653b76ac1b15f8d264",
+    "tools/serve_recovery/device_budget.py": "e98a4dc142eb246d009b9d65b814f43bced006ed8fab54bcc0e7a13da160ae02",
+    "tools/serve_recovery/device_control.py": "aedf363009938adc0225722bda104af07987dad83e984697e2422272f900a57c",
+    "tools/serve_recovery/device_domain.py": "0d149204914e845c64722c8d1308742790bc229ea4b776ba96d5706536e72ba6",
+    "tools/serve_recovery/device_inventory.py": "e4599edb0110d486a368f08cd1f5d32460f90b8908bed3b3e0dfe570ed01e732",
+    "tools/serve_recovery/device_platform.py": "325bbadd21fa41c56603c45d9bbb4f338fe549624d838cd3072827716221ac18",
+    "tools/serve_recovery/device_resource.py": "8e7a121ccc4d4369dcca9d5ffd30c4d73fea8fd33fd3daf97445d4fa7fb25ec1",
+    "tools/serve_recovery/device_store.py": "7a6078aa4a5f30898baa02169e788b20d86f6ebd1bdf389e4861c240d1f9989c",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/resource_install.py": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_recovery/service.py": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878",
+    "tools/serve_recovery/store.py": "acba9fcc611989393ad10aa67092fb0eb3a308833fd52ff3c2cdf5430da0523d",
+    "tools/serve_recovery/test_device_domain.py": "b56d03a07e82aa1592bbc24455ab17704f4a0a2c3141ed459eb7c2a7721fe458",
+    "tools/serve_recovery/test_device_resource.py": "08a6c402eede5815fb25adc6db3da87cbb7709b6e57691159fdedab699d069e7",
+    "tools/serve_recovery/test_resource_install.py": "c7de18552baa46cd989bb24ccf0f48318d7fa5cea3506cd6b15ca487a9ca8614"
+  },
+  "artifacts": {
+    "docs/evidence/serve-cold-path-20261214/after.jsonl": "2c84ce6fcd404d2209ba67e1bb4bd2597e43c11ebd026598906c38943a5f7d50",
+    "docs/evidence/serve-cold-path-20261214/cli.jsonl": "0e65a84ce7bd78f9b1892adf3f18264584f06bdf0a1ec1bb6ef6fe95cf1d69be",
+    "docs/evidence/serve-cold-path-20261214/cli.py": "e2e9292686303ec80b8d8bcabb6fc896b0e0626f8d3773eb0812d1d3dd7f11f5",
+    "docs/evidence/serve-cold-path-20261214/device.json": "5025874f124baf24b37f12b763a70817a5cd97045e0428267b2432cf9492af3f",
+    "docs/evidence/serve-cold-path-20261214/fallback-native.json.gz": "9ffd323b8d5efaa0fd51cd459e50e2f7f2af9e2ee54006fac83eadc4d953c1a5",
+    "docs/evidence/serve-cold-path-20261214/host-tests.log": "4d3d472ed0124121423c6cdc0b89f6a6b11d915a95d270e2c9df30aad637a21a",
+    "docs/evidence/serve-cold-path-20261214/initial.jsonl": "f11414d4883af182e09bb1209cc526f069a753d68fd899b7ff3ece1b07f9c7a6",
+    "docs/evidence/serve-cold-path-20261214/partials.py": "14db94a73adc2ce4cf83191fc5297180c67ba61e2914ca8f3bd15b3094bcd0f6",
+    "docs/evidence/serve-cold-path-20261214/primary-native.json.gz": "145d03c369f4b0f22d3cfaced39088492110a4db54de35f3db396f5e0af60e89",
+    "docs/evidence/serve-cold-path-20261214/private.py": "a9c6ee793056c15f6643ca258e609a3e70b1fd9fb6bbc9eaa787c24cb1340a41",
+    "docs/evidence/serve-cold-path-20261214/verify.py": "557e591b41090bd4490b16f3709f45d45fc8960e9cbed3ba81900bfe2052eac3"
+  }
+}

@@ -1,0 +1,2 @@
+{"interrupted_after": "create_group", "initial": [true, false], "error": "FileNotFoundError(2, 'No such file or directory')", "remaining": [true, false]}
+{"interrupted_after": "remove_group", "initial": [false, true], "error": "FileNotFoundError(2, 'No such file or directory')", "remaining": [false, true]}

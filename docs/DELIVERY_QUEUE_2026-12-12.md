@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**可选独立设备域**　创建或撤销中断后若仅余一个空目录，rev782 两份管理器的撤销都会失败。可直接使用[源码管理入口](evidence/serve-cold-path-20261214/README.md)恢复。L2 已通过，要求使用包内管理器的部署随下一次 L3 更新。普通服务不依赖此入口。
+
 **流式工具调用**　使用 rev782 时，执行工具前应由新版 Node 源码客户端或现有 Python 客户端校验分片。L1 已通过。如果部署必须使用随包 Node 客户端，这一项和下述服务端修复可以共用下一次 L3 窗口。[单工具与并行工具回放](evidence/serve-chat-stream-identity-20261214/README.md)
 
 **条件性部署限制**　如果助手历史同时含有 `reasoning` 和 `reasoning_content`，且其中一个为 `null`，rev782 两份包的审核或 Evals 可能漏掉另一个字段的文本。使用新版源码客户端，或只发送有值的字段。允许不受控调用方直接提交这类历史且依赖审核的部署，需要先升级服务端或在入口验证字段。 [验证记录](evidence/serve-history-alias-projection-20261214/README.md)
