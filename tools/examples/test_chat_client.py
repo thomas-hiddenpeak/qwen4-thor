@@ -18,6 +18,7 @@ from test_deadline_http import DeadlineTests
 
 USAGE = dict(prompt_tokens=10, completion_tokens=4, total_tokens=14,
              prompt_tokens_details=dict(cached_tokens=3))
+LOOKUP_TOOLS = [dict(type="function", function=dict(name="lookup"))]
 CALL = dict(id="call-0", type="function", function=dict(
     name="lookup", arguments='{"key":"audit"}'))
 MESSAGE = dict(role="assistant", content=None, reasoning_content="思考\n",
@@ -256,7 +257,7 @@ class ClientContracts(unittest.TestCase):
         expected = completion()
         self.assertEqual(asdict(client.read_sse(io.BytesIO(wire))), asdict(expected))
         api = client.ChatClient("http://127.0.0.1:8080")
-        body = client.make_request([dict(role="user", content="q")], [])
+        body = client.make_request([dict(role="user", content="q")], LOOKUP_TOOLS)
         body["request_id"] = "request-1"
         for padding in (True, False):
             body["stream_options"] = dict(include_usage=True, include_obfuscation=padding)
@@ -277,7 +278,7 @@ class ClientContracts(unittest.TestCase):
         wire = b"".join(map(frame, chunks)) + b"data: [DONE]\n\n"
         api = client.ChatClient("http://127.0.0.1:8080")
         base = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
-                    stream=True)
+                    stream=True, tools=LOOKUP_TOOLS)
         built = client.make_request(base["messages"], [], include_usage=False)
         self.assertEqual(built["stream_options"], {"include_usage": False})
         for fields in ({}, {"stream_options": None}, {"stream_options": {}},
@@ -852,6 +853,7 @@ class ClientContracts(unittest.TestCase):
             for streaming, wire in ((False, full), (True, sse)):
                 mime = "text/event-stream" if streaming else "application/json"
                 body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="read")], stream=streaming)
+                body.update(dict(functions=[dict(name="lookup")]) if legacy else dict(tools=LOOKUP_TOOLS))
                 with patch.object(api, "_post", return_value=Response(wire, mime)), self.assertRaises(client.ProtocolError):
                     api.complete(body)
                 with patch.object(api, "_post", return_value=Response(wire, mime)):
@@ -969,8 +971,58 @@ class ClientContracts(unittest.TestCase):
                     self.assertEqual(json.loads(api.opener.open.call_args.args[0].data)[key],
                                      mismatch)
 
+    def test_selection_snapshot_cannot_be_widened_by_capture(self):
+        api = client.ChatClient("http://localhost")
+        blocked = dict(type="function", function=dict(name="other"))
+        for change in ("name", "allowed", "parallel", "dialect"):
+            body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                        tools=deepcopy(LOOKUP_TOOLS + [blocked]))
+            response = whole()
+            if change == "name":
+                body["tool_choice"] = deepcopy(blocked)
+            elif change == "allowed":
+                body["tool_choice"] = dict(type="allowed_tools",
+                    allowed_tools=dict(mode="required", tools=[deepcopy(blocked)]))
+            elif change == "parallel":
+                body["parallel_tool_calls"] = False
+                response["choices"][0]["message"]["tool_calls"].append(dict(CALL, id="b"))
+            else:
+                del body["tools"]
+                body["functions"] = [dict(name="lookup")]
+
+            def widen(_):
+                if change == "name":
+                    body["tool_choice"]["function"]["name"] = "lookup"
+                elif change == "allowed":
+                    body["tool_choice"]["allowed_tools"]["tools"].extend(LOOKUP_TOOLS)
+                else:
+                    body.clear()
+                    body["tools"] = LOOKUP_TOOLS
+
+            wire = Response(json.dumps(response).encode(), "application/json")
+            with self.subTest(change=change), patch.object(api, "_post", return_value=wire), \
+                    self.assertRaises(client.ProtocolError):
+                api.complete(body, sink=widen)
+
+    def test_tool_authority_checks_all_choices_and_keeps_nonexecuting_terminals(self):
+        controls = dict(tools=LOOKUP_TOOLS, tool_choice="required")
+        reply = completion()
+        client.validate_tool_selection(controls, reply)
+        for reason, msg in (("stop", dict(role="assistant", content=None, refusal="denied")),
+                            ("content_filter", dict(role="assistant", content="")),
+                            ("length", MESSAGE)):
+            client.validate_tool_selection(controls, completion(msg, reason))
+        for request in ({}, {"tools": []}, dict(controls, tool_choice="none"),
+                        dict(tools=[dict(type="custom", custom=dict(name="lookup"))])):
+            with self.assertRaises(client.ProtocolError):
+                client.validate_tool_selection(request, reply)
+        final = completion(dict(role="assistant", content="text"), "stop")
+        batch = client.MultiCompletion(reply.id, reply.model, [vars(reply), vars(final)], USAGE)
+        with self.assertRaisesRegex(client.ProtocolError, "missing required tool call"):
+            client.validate_tool_selection(controls, batch)
+
     def test_capture_can_reuse_the_original_request_dict(self):
-        body = client.make_request([{"role": "user", "content": "q"}], [])
+        body = client.make_request([{"role": "user", "content": "q"}], LOOKUP_TOOLS)
         api = client.ChatClient("http://localhost")
         api.opener = MagicMock()
         api.opener.open.return_value = Response(stream(tool_deltas(), identifier=body["request_id"]))

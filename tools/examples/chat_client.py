@@ -540,6 +540,65 @@ class MultiCompletion:
                            preserve_tool_arguments=preserve_tool_arguments)
 
 
+def validate_tool_selection(request, result):
+    """Bind each completed tool turn to its parsed Chat request.
+
+    This checks selection and count. The application must still validate the
+    argument values and authorize execution through prepare_tool_calls.
+    """
+    legacy = request.get("functions") is not None or request.get("function_call") is not None
+    require(not legacy or (request.get("tools") is None and request.get("tool_choice") is None),
+            "mixed tool controls")
+    parallel = request.get("parallel_tool_calls", not legacy)
+    require(type(parallel) is bool and not (parallel and legacy), "invalid tool parallelism")
+
+    def reference(tool):
+        require(isinstance(tool, dict), "invalid tool declaration")
+        kind = tool.get("type")
+        require(kind in ("function", "custom") and isinstance(tool.get(kind), dict),
+                "invalid tool type")
+        return kind, _text(tool[kind].get("name"), "invalid tool name", True)
+
+    definitions = request.get("functions" if legacy else "tools")
+    if definitions is None:
+        definitions = []
+    require(isinstance(definitions, list), "invalid tool declarations")
+    declared = {reference(dict(type="function", function=t) if legacy else t) for t in definitions}
+    require(len({name for _, name in declared}) == len(definitions), "ambiguous tool names")
+    selected = request.get("function_call" if legacy else "tool_choice")
+    if legacy and isinstance(selected, dict):
+        selected = dict(type="function", function=selected)
+    if isinstance(selected, dict) and selected.get("type") == "allowed_tools":
+        policy = selected.get("allowed_tools")
+        require(isinstance(policy, dict) and policy.get("mode") in ("auto", "required")
+                and isinstance(policy.get("tools"), list), "invalid allowed tools")
+        allowed = {reference(t) for t in policy["tools"]}
+        require(allowed <= declared and len(allowed) == len(policy["tools"]), "unknown allowed tool")
+        required = policy["mode"] == "required"
+    elif isinstance(selected, dict):
+        allowed = {reference(selected)}
+        require(allowed <= declared, "unknown named tool")
+        required, parallel = True, False
+    else:
+        require(selected in (None, "auto", "none") or (not legacy and selected == "required"),
+                "invalid tool choice")
+        allowed = set() if selected == "none" else declared
+        required = selected == "required"
+    require(not required or allowed, "missing required tool declaration")
+    choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+    for choice in choices:
+        message, finish = choice["message"], choice["finish_reason"]
+        if finish in ("length", "content_filter") or message.get("refusal") is not None:
+            continue
+        if finish == "stop":
+            require(not required, "missing required tool call")
+            continue
+        require(finish == ("function_call" if legacy else "tool_calls"), "wrong tool response dialect")
+        calls = _invocation_calls(message)
+        require(parallel or len(calls) == 1, "unexpected parallel tool calls")
+        require(all(reference(call) in allowed for call in calls), "tool outside request selection")
+
+
 def validate_moderation_receipt(request, result):
     """Check a parsed result against the policy saved with this request."""
     options = request.get("moderation")
@@ -1466,10 +1525,11 @@ class ChatClient:
         stream = body.get("stream", False)
         require(type(stream) is bool, "invalid stream flag")
         # The caller may reuse the request dict from its capture callback.
-        # Pin the identity and choice count alongside the moderation policy.
+        # Pin the selection as well as identity, count and moderation policy.
         body = dict(body)
-        if body.get("moderation") is not None:
-            body["moderation"] = deepcopy(body["moderation"])
+        for key in ("moderation", "tools", "functions", "tool_choice", "function_call"):
+            if body.get(key) is not None:
+                body[key] = deepcopy(body[key])
         require_usage = stream and stream_requires_usage(body)
         timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,
@@ -1490,6 +1550,7 @@ class ChatClient:
                 ("request_id" not in body or result.id == body["request_id"]),
                 "response identity mismatch")
         validate_moderation_receipt(body, result)
+        validate_tool_selection(body, result)
         return result
 
     def cancel(self, body):

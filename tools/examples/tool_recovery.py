@@ -19,7 +19,7 @@ from chat_client import (
     _arguments, _invocation_calls, append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
-    validate_capabilities, validate_moderation_receipt,
+    validate_capabilities, validate_moderation_receipt, validate_tool_selection,
 )
 
 
@@ -169,6 +169,7 @@ def _inspect(directory):
         completion = (read_sse(source, require_usage=stream_requires_usage(request))
                       if request["stream"] else read_json(source))
         validate_moderation_receipt(request, completion)
+        validate_tool_selection(request, completion)
         require(completion_matches_receipt(completion, response, start["journal_version"]),
                 "wire/receipt mismatch")
         require(completion.id == request.get("request_id") and

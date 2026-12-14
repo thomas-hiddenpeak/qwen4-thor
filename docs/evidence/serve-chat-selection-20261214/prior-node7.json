@@ -1,0 +1,106 @@
+{
+  "reader": "41ad10fb831856bb2e9544ebe4b123e1c809983b56ca7df19f39fb6f45c93b6c",
+  "version": "7.47.0",
+  "outcomes": {
+    "json/actual": [
+      "read_project_record"
+    ],
+    "stream/actual": [
+      "read_project_record"
+    ],
+    "answer/actual": "stop",
+    "migrate/actual": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "both/actual": "stop",
+    "json/auto": [
+      "read_project_record"
+    ],
+    "json/none": [
+      "read_project_record"
+    ],
+    "json/undeclared": [
+      "read_project_record"
+    ],
+    "json/modern": [
+      "read_project_record"
+    ],
+    "json/named": [
+      "read_project_record"
+    ],
+    "stream/auto": [
+      "read_project_record"
+    ],
+    "stream/none": [
+      "read_project_record"
+    ],
+    "stream/undeclared": [
+      "read_project_record"
+    ],
+    "stream/modern": [
+      "read_project_record"
+    ],
+    "stream/named": [
+      "read_project_record"
+    ],
+    "migrate/serial": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/none": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/wrong-name": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/named-twice": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/undeclared": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/other-type": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/allowed-excludes": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/allowed-empty": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/required": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/auto": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/allowed-auto": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/no-controls": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "migrate/legacy": [
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_0",
+      "call_chatcmpl-auto-f94b1da0a7228efe48d3a61536eec5c0_1"
+    ],
+    "both/required": "stop",
+    "both/named": "stop",
+    "both/allowed": "stop",
+    "both/auto": "stop",
+    "both/none": "stop",
+    "answer/named": "stop"
+  }
+}

@@ -18,6 +18,10 @@ const MODEL = 'qwen3.8-flash-next', ID = 'js-unit', HEX = 'a'.repeat(64);
 const COUNTS = { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 };
 const request = stream => makeRequest([{ role: 'user', content: 'q' }], {
   stream, request_id: ID, cancel_token: HEX, max_completion_tokens: 128 });
+function readRequest(stream, legacy = false, type = 'function') {
+  const read = { name: 'read' };
+  return { ...request(stream), ...(legacy ? { functions: [read] } : { tools: [{ type, [type]: read }] }) };
+}
 function event(delta, finish = null) {
   return { id: ID, model: MODEL, object: 'chat.completion.chunk', created: 42,
     choices: [{ index: 0, delta, finish_reason: finish, logprobs: null }], usage: null };
@@ -260,12 +264,47 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+test('selection binds the original request to the whole batch before dispatch', async () => {
+  const raw = Buffer.from(JSON.stringify(jsonResponse(toolMessage(), 'tool_calls')));
+  const other = {type:'function', function:{name:'other'}};
+  const declared = [...readRequest(false).tools, other];
+  for (const fields of [{}, {tools:[]}, {tools:declared, tool_choice:'none'},
+    {tools:declared, parallel_tool_calls:false}, {tools:declared, tool_choice:other},
+    {tools:declared, tool_choice:declared[0]}, {functions:[{name:'read'}]},
+    {tools:[{type:'custom', custom:{name:'read'}}]}, {tools:declared, tool_choice:{
+      type:'allowed_tools', allowed_tools:{mode:'auto', tools:[other]}}}]) {
+    const run = client(raw);
+    const body = structuredClone({...request(false), ...fields});
+    await assert.rejects(run.api.chat(body, {sink() {
+      if (body.tool_choice?.allowed_tools) body.tool_choice.allowed_tools.tools.push(declared[0]);
+      body.tools = declared;
+      body.parallel_tool_calls = true;
+      delete body.tool_choice;
+    }}), error => error instanceof ProtocolError && error.capture[0].raw.equals(raw));
+    assert.equal(run.requests.length, 1);
+  }
+});
+
+test('a required call applies to each successful choice and allows refusal and partial output', async () => {
+  const body = {...readRequest(false), tool_choice:'required'};
+  for (const [msg, finish] of [[{role:'assistant', content:null, refusal:'denied'}, 'stop'],
+    [{role:'assistant', content:''}, 'content_filter'], [toolMessage(),'length']]) {
+    const result = await client(Buffer.from(JSON.stringify(jsonResponse(msg,finish)))).api.chat(body);
+    assert.equal(result.finish_reason, finish);
+    assert.throws(() => prepareToolCalls(result, {read() {}}), ProtocolError);
+  }
+  const batch = jsonResponse(toolMessage(), 'tool_calls');
+  batch.choices.push({...jsonResponse().choices[0], index:1});
+  await assert.rejects(client(Buffer.from(JSON.stringify(batch))).api.chat({...body,n:2}),
+    /missing required tool call/);
+});
+
 test('only the requested HTTP success contract can return a tool turn or model list', async () => {
   const tool = toolMessage();
   for (const [raw, stream, call] of [
-    [Buffer.from(JSON.stringify(jsonResponse(tool, 'tool_calls'))), false, api => api.chat(request(false))],
+    [Buffer.from(JSON.stringify(jsonResponse(tool, 'tool_calls'))), false, api => api.chat(readRequest(false))],
     [encode([event({ role: 'assistant', tool_calls: tool.tool_calls.map((call, index) => ({ ...call, index })) }),
-      event({}, 'tool_calls'), streamEvents().at(-1)]), true, api => api.chat(request(true))],
+      event({}, 'tool_calls'), streamEvents().at(-1)]), true, api => api.chat(readRequest(true))],
     [Buffer.from(JSON.stringify({ object: 'list', data: [{ id: MODEL }] })), false, api => api.models()],
   ]) {
     const type = stream ? 'text/event-stream' : 'application/json';
@@ -353,7 +392,7 @@ test('default Chat streams return complete calls with no fabricated usage', asyn
   const events = [event({ role: 'assistant' }), event({ tool_calls: [{ index: 0, ...call }] }),
     event({}, 'tool_calls')];
   const wire = encode(events);
-  const base = { model: MODEL, messages: [{ role: 'user', content: 'q' }], stream: true };
+  const base = { model: MODEL, messages: [{ role: 'user', content: 'q' }], tools: readRequest(true).tools, stream: true };
   for (const fields of [{}, { stream_options: null }, { stream_options: {} },
     { stream_options: { include_usage: false } }, { stream_options: { include_obfuscation: false } }]) {
     const body = { ...base, ...fields };
@@ -514,7 +553,7 @@ test('legacy function JSON and incremental SSE SDK roundtrip', async () => {
     { ...event({}), choices: [], usage: COUNTS }];
   const left = client(Buffer.from(JSON.stringify(jsonResponse(message, 'function_call'))));
   const right = client(encode(events), { stream: true });
-  const a = await left.api.chat(request(false)), b = await right.api.chat(request(true));
+  const a = await left.api.chat(readRequest(false, true)), b = await right.api.chat(readRequest(true, true));
   assert.deepEqual(a.message, b.message);
   const calls = prepareToolCalls(b, { read: value => { assert.equal(value.path, '中国/MODEL.md'); } });
   assert.equal(calls[0].call_id, 'read');
@@ -691,8 +730,8 @@ test('JSON and SSE preserve invalid argument text for feedback with dispatch dis
     const feedback = legacy ? { read: 'invalid arguments' } : { a: 'batch skipped', b: 'invalid arguments' };
     for (const streaming of [false, true]) {
       const wire = streaming ? encode(events) : Buffer.from(JSON.stringify(jsonResponse(input, finish)));
-      await assert.rejects(client(wire, { stream: streaming }).api.chat(request(streaming)), ProtocolError);
-      const run = client(wire, { stream: streaming }), result = await run.api.chat(request(streaming), opts);
+      await assert.rejects(client(wire, { stream: streaming }).api.chat(readRequest(streaming, legacy)), ProtocolError);
+      const run = client(wire, { stream: streaming }), result = await run.api.chat(readRequest(streaming, legacy), opts);
       assert.equal(run.requests.length, 1);
       assert.deepEqual(result.message, input);
       let checked = 0;
@@ -720,7 +759,7 @@ test('split tool deltas produce one complete validated batch', async () => {
     events.push(event({ tool_calls: [{ index, function: { arguments: call.function.arguments.slice(5) } }] }));
   }
   events.push(event({}, 'tool_calls'), { ...streamEvents().at(-1) });
-  const run = client(encode(events), { stream: true }), result = await run.api.chat(request(true));
+  const run = client(encode(events), { stream: true }), result = await run.api.chat(readRequest(true));
   const checked = [];
   const planned = prepareToolCalls(result, { read: args => { assert.equal(args.path, 'docs/MODEL.md'); checked.push(args); } });
   assert.equal(checked.length, 2); assert.deepEqual(planned.map(p => p.call_id), ['a', 'b']);
@@ -739,7 +778,7 @@ test('tool continuations distinguish omitted identity and payload from explicit 
     const wire = tool => encode([event({ role: 'assistant' }), frame(first), frame(last),
       frame(tool), event({}, 'tool_calls'), streamEvents().at(-1)]);
     for (const continuation of [{ index: 0 }, { index: 0, id: 'a', type, [type]: {} }]) {
-      const reply = await client(wire(continuation), { stream: true }).api.chat(request(true));
+      const reply = await client(wire(continuation), { stream: true }).api.chat(readRequest(true, false, type));
       assert.deepEqual(reply.message.tool_calls, [{ id: 'a', type, [type]: { name: 'read', [key]: '{}' } }]);
     }
     for (const bad of [null, { index: 0, id: null }, { index: 0, type: null }, { index: 0, [type]: null },
@@ -748,7 +787,7 @@ test('tool continuations distinguish omitted identity and payload from explicit 
       for (const preserveToolArguments of [false, true])
         assert.throws(() => parseSseWire(raw, { preserveToolArguments }), ProtocolError);
       const run = client(raw, { stream: true });
-      await assert.rejects(run.api.chat(request(true)), error => {
+      await assert.rejects(run.api.chat(readRequest(true, false, type)), error => {
         assert.ok(error instanceof ProtocolError);
         assert.deepEqual(error.capture[0].raw, raw);
         assert.equal(error.capture[0].automatic_retry, false);
@@ -860,6 +899,7 @@ async function replayChat(t, wires, timeoutMs = 2000) {
 }
 
 const capturedRequest = stream => ({ model: MODEL, messages: [{ role: 'user', content: '项目查询' }],
+  tools: [{ type: 'function', function: { name: 'read_project_audio' } }],
   stream, ...(stream ? { stream_options: { include_usage: true } } : {}) });
 
 test('capture writes cannot change the recorded tool call, SSE answer or returned bytes', async t => {
@@ -1118,7 +1158,7 @@ test('tool stream provisional fragments cannot complete before terminal and EOF'
   const msg = toolMessage();
   const first = event({ tool_calls: [{ index: 0, id: 'a', type: 'function',
     function: { name: 'read', arguments: '{"path":"docs/' } }] });
-  const result = api.chat(request(true)).then(value => { completed = true; return value; });
+  const result = api.chat(readRequest(true)).then(value => { completed = true; return value; });
   while (!controller) await new Promise(resolve => setTimeout(resolve, 1));
   controller.enqueue(encode([event({ role: 'assistant', content: '' }), first], false));
   await new Promise(resolve => setTimeout(resolve, 10));
@@ -1148,7 +1188,7 @@ test('tool stream later error invalidates all earlier complete fragments', async
   const run = client(encode(events), { stream: true });
   let executions = 0;
   await assert.rejects(async () => {
-    const value = await run.api.chat(request(true));
+    const value = await run.api.chat(readRequest(true));
     for (const _ of prepareToolCalls(value, { read: () => {} })) executions++;
   });
   assert.equal(executions, 0);
@@ -1164,11 +1204,12 @@ test('custom raw input survives SDK mixed JSON/SSE and explicit validators', asy
     event({ tool_calls: [{ index: 0, id: 'c0', type: 'custom', custom: { name: 'read', input: '' } }] })];
   for (const c of input) events.push(event({ tool_calls: [{ index: 0, custom: { input: c } }] }));
   events.push(event({ tool_calls: [{ index: 1, ...calls[1] }] }), event({}, 'tool_calls'), streamEvents().at(-1));
-  const streamed = await client(encode(events), { stream: true }).api.chat(request(true));
+  const tools = [{ type: 'custom', custom: { name: 'read' } }, { type: 'function', function: { name: 'noop' } }];
+  const streamed = await client(encode(events), { stream: true }).api.chat({ ...request(true), tools });
   assert.deepEqual(streamed.message, msg);
   const json = { id: ID, object: 'chat.completion', model: MODEL, created: 42,
     choices: [{ index: 0, message: msg, logprobs: null, finish_reason: 'tool_calls' }], usage: COUNTS };
-  const full = await client(Buffer.from(JSON.stringify(json))).api.chat(request(false));
+  const full = await client(Buffer.from(JSON.stringify(json))).api.chat({ ...request(false), tools });
   assert.deepEqual(full.message, streamed.message);
   const plan = prepareToolCalls(streamed, { noop: () => {} }, { read: value => { assert.equal(value, input); } });
   assert.deepEqual(plan[0], { call_id: 'c0', type: 'custom', name: 'read', input });
