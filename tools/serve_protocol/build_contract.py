@@ -567,8 +567,13 @@ def semantics():
          "x-q4t-max-utf8-bytes counts encoded bytes, not codepoints/UTF-16. Historical names/parameter keys forbid C0, DEL and angle brackets; stop valid UTF-8 1..256 bytes, up to4."),
         ("message-profile", ["src/server/chat_template.cpp", "src/server/chat_prompt.cpp"],
          "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked."),
-        ("reasoning-aliases", ["src/server/reasoning_options.cpp"],
-         "Only assistant may carry reasoning aliases; two string values must agree byte-for-byte. Null alias may defer to the other. Hidden output preserves computation/usage."),
+        ("reasoning-aliases", ["src/server/reasoning_options.cpp",
+         "src/server/moderation.cpp", "src/server/eval_trajectory.cpp",
+         "src/server/eval_stored_inputs.cpp", "src/server/eval_sampling.cpp"],
+         "Only an assistant message can carry reasoning aliases. Two strings must agree byte-for-byte. "
+         "A null alias defers to the other string in the template, moderation records and Evals replay. "
+         "Equal nonempty aliases contribute once. Frozen Chat files retain their original message binding. "
+         "A retry retains the saved sampling request. Hidden output preserves computation and usage."),
         ("historical-arguments", ["src/server/chat_tool_history.cpp", "src/server/chat_template.cpp"],
          "Identified API history and deprecated function_call preserve argument strings, including rejected input. Decodable objects use the native mapping when it preserves parameter types. Identified flat-XML history whose parameter types would collapse uses the JSON-quoted original arguments. Other strings are carried verbatim in a JSON-quoted assistant history record associated with the tool result. Unidentified native forms still require a mapping. Argument keys are JSON data, not function identifiers. Exact decimals, arbitrary keys and null/string identity survive rendering, with JSON wrapper and escaped markers when native XML is ambiguous. No silent parameter dropping."),
         ("historical-batches", ["src/server/chat_tool_history.cpp"],

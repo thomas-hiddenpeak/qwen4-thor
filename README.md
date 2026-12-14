@@ -91,6 +91,10 @@ token预算不足而失败，canonical分词长度不构成生成上限。
 余量、绕过方式及[Thor四类分配计量](docs/SERVE_STARTUP_MEMORY_RESULT_2026-11-03.md)
 均有实际证据。可用量快照不是预留，cgroup限制不覆盖全部CUDA物理RAM。
 
+助手历史同时带有 `reasoning` 和 `reasoning_content` 时，一个为字符串、另一个为
+`null` 的组合在 rev782 可能被审核或 Evals 漏读。旧包请只回传有值的字段，或使用新版
+Python、Node 源码客户端构造下一轮。 [验证记录](docs/evidence/serve-history-alias-projection-20261214/README.md)
+
 `reasoning_field`可选择`reasoning`或默认`reasoning_content`；
 `include_reasoning: false`隐藏已解析的推理正文，计算和usage不变。
 这两个选项只支持parsed messages。历史推理字段别名、流式字段稳定、

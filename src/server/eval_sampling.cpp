@@ -245,6 +245,10 @@ ObjectReply SampleRow(ObjectStore& objects, const StateAccess& access,
   const auto id = write.data.GetString("pending_response");
   if (id.empty()) {
     Json request;
+    if (sampling_source && !write.data.Has("sampling_request")) {
+      auto aligned = AlignStoredChatSnapshots(source, row);
+      if (!aligned.ok()) return aligned;
+    }
     if (const auto* frozen = write.data.Find("sampling_request")) {
       if (!write.data.Has("pending_input") ||
           write.data.GetInt("interruption_retries") != 1)

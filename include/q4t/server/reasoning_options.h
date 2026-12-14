@@ -23,9 +23,12 @@ Status ParseReasoningOptions(const io::Json& request, ReasoningOptions* options,
                              std::string* error_param = nullptr);
 
 // Returns a view into message, or empty for absent/null. Validates both aliases
-// even when the template will omit historical reasoning.
+// even when the template will omit historical reasoning. If requested, field
+// distinguishes a present empty string from no text. Equal aliases retain the
+// historical moderation label, reasoning_content.
 Status ResolveMessageReasoning(const io::Json& message, size_t index,
                                std::string_view* reasoning,
-                               std::string* error_param = nullptr);
+                               std::string* error_param = nullptr,
+                               std::string_view* field = nullptr);
 
 }  // namespace q4t::server

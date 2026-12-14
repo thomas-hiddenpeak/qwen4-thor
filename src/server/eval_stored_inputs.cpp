@@ -8,8 +8,10 @@
 #include <map>
 
 #include "q4t/server/binary_store.h"
+#include "q4t/server/chat_file_inputs.h"
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/conversation_state.h"
+#include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/request_json.h"
@@ -17,6 +19,13 @@
 namespace q4t::server::eval_detail {
 namespace {
 using namespace object_detail;
+
+bool ShadowedReasoning(const Json& message) {
+  const auto* canonical = message.Find("reasoning");
+  const auto* legacy = message.Find("reasoning_content");
+  return canonical && canonical->IsNull() && legacy && legacy->IsString() &&
+         !legacy->str.empty() && message.GetString("role") == "assistant";
+}
 
 bool MatchMetadata(const Json* filter, const Json* metadata) {
   if (!filter || filter->IsNull()) return true;
@@ -149,8 +158,12 @@ ObjectReply DatasetRow(const Json& record, const Json& config,
     for (auto message : messages->array) {
       const auto* parts = message.GetArray("content_parts");
       if (parts) Set(&message, "content", *parts);
-      std::erase_if(message.object, [](const auto& f) {
+      // Keep new datasets readable on rollback. Older samplers stop at the
+      // first alias even when null. Leave the original stored Chat untouched.
+      const bool shadowed = snapshots && ShadowedReasoning(message);
+      std::erase_if(message.object, [shadowed](const auto& f) {
         return f.first == "id" || f.first == "content_parts" ||
+               (shadowed && f.first == "reasoning") ||
                (f.first == "name" && f.second.IsNull());
       });
       trajectory.array.push_back(std::move(message));
@@ -274,6 +287,56 @@ bool ReplaysStoredTrajectory(const Json& source) {
           origin->GetString("type") == "stored_completions") &&
          (!messages || messages->IsNull() ||
           messages->GetString("item_reference") == "item.input_trajectory");
+}
+
+ObjectReply AlignStoredChatSnapshots(const Json& source, Json* row) {
+  if (!ReplaysStoredTrajectory(source) ||
+      source.Find("source")->GetString("type") != "stored_completions")
+    return {};
+  const auto* parts = row->GetArray("frozen_response_parts");
+  if (!parts || parts->array.empty()) return {};
+  const auto* item = row->Find("item");
+  const auto* input = item ? item->GetArray("input_trajectory") : nullptr;
+  if (!input || input->array.size() > 4096 || parts->array.size() > 4096)
+    return InvalidRecord();
+  if (std::none_of(input->array.begin(), input->array.end(), ShadowedReasoning))
+    return {};
+
+  // Old datasets indexed files before restoring the missing reasoning items.
+  // Identify the exact source turn, even when two turns used the same file.
+  // The normal snapshot verifier still checks the part digest and owner.
+  const auto id = item->GetString("id");
+  if (id.empty()) return InvalidRecord();
+  Json projected = *input;
+  std::vector<size_t> positions;
+  auto normalized = NormalizeEvalTrajectory(&projected, &positions);
+  if (!normalized.ok()) return normalized;
+  if (positions.size() != input->array.size()) return InvalidRecord();
+  std::map<std::string, std::pair<size_t, size_t>> offsets;
+  size_t missed = 0;
+  for (size_t i = 0; i < positions.size(); ++i) {
+    const auto& message = input->array[i];
+    if (positions[i] < missed) return InvalidRecord();
+    if (message.GetString("role") == "user")
+      offsets.emplace(StoredChatMessageId(id, i),
+                      std::pair{positions[i] - missed, positions[i]});
+    if (ShadowedReasoning(message)) ++missed;
+  }
+  auto updated = *parts;
+  for (auto& entry : updated.array) {
+    const auto* binding = entry.Find("binding");
+    const auto* index = entry.Find("index");
+    if (!binding || !index || !IsInputInteger(*index) || index->AsInt() < 0)
+      return InvalidRecord();
+    const auto found = offsets.find(binding->GetString("item_id"));
+    if (found == offsets.end()) return InvalidRecord();
+    const auto [previous, current] = found->second;
+    const auto saved = static_cast<size_t>(index->AsInt());
+    if (saved != previous && saved != current) return InvalidRecord();
+    Set(&entry, "index", Number(current));
+  }
+  Set(row, "frozen_response_parts", std::move(updated));
+  return {};
 }
 
 ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,

@@ -139,7 +139,7 @@ Q4T_TEST(
   return true;
 }
 
-Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
+static bool CheckStoredToolHistory(bool null_alias) {
   Fixture fixture;
   InputSnapshotRef alias;
   std::string projected_digest;
@@ -162,6 +162,8 @@ Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
         R"({"id":"chatcmpl_pdf","object":"chat.completion","model":"cpu",
       "created":1,"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"157"}}]})",
         &response));
+    if (null_alias)
+      Set(&Field(input, "messages").array[1], "reasoning", Json());
     auto message = input.GetArray("messages")->array.back();
     Set(&message, "id", String(StoredChatMessageId("chatcmpl_pdf", 3)));
     const auto& part = message.GetArray("content")->array[0];
@@ -214,6 +216,46 @@ Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
     Q4T_CHECK(private_parts && private_parts->array.size() == 1);
     const auto& indexed = private_parts->array.front();
     Q4T_CHECK(indexed.GetInt("index") == 4);
+    const auto& source = *run.value.Find("data_source");
+    const auto& history = Field(Field(row, "item"), "input_trajectory");
+    Q4T_CHECK(!history.array[1].Has("reasoning") &&
+              history.array[1].GetString("reasoning_content") ==
+                  "Read the source");
+    if (null_alias) {
+      // Simulate a dataset frozen by an older sampler before the stored
+      // completion was erased. Its file followed one fewer reasoning item.
+      auto prior = row;
+      auto& messages = Field(Field(prior, "item"), "input_trajectory").array;
+      Set(&messages[1], "reasoning", Json());
+      auto& saved = Field(prior, "frozen_response_parts").array.front();
+      Set(&saved, "index", Number(3));
+      const auto legacy = prior;
+      Q4T_CHECK(eval_detail::AlignStoredChatSnapshots(source, &prior).ok());
+      Q4T_CHECK(OutputJson(*prior.Find("frozen_response_parts")) ==
+                OutputJson(*private_parts));
+      Q4T_CHECK(eval_detail::AlignStoredChatSnapshots(source, &prior).ok());
+      Json sampling;
+      Q4T_CHECK(
+          eval_detail::SamplingRequest(source, prior, {}, &sampling).ok());
+      const auto* items = sampling.GetArray("input");
+      Q4T_CHECK(items && items->array.size() == 5 &&
+                items->array[1].GetString("type") == "reasoning" &&
+                items->array[4].GetString("role") == "user");
+      for (const auto* fault : {"index", "message", "completion"}) {
+        auto broken = legacy;
+        auto& part = Field(broken, "frozen_response_parts").array.front();
+        if (std::string_view(fault) == "index")
+          Set(&part, "index", Number(2));
+        else if (std::string_view(fault) == "message")
+          Set(&Field(part, "binding"), "item_id",
+              String(StoredChatMessageId("chatcmpl_pdf", 0)));
+        else
+          Set(&Field(broken, "item"), "id", String("chatcmpl_other"));
+        auto before = OutputJson(broken);
+        Q4T_CHECK(!eval_detail::AlignStoredChatSnapshots(source, &broken).ok());
+        Q4T_CHECK(before == OutputJson(broken));
+      }
+    }
     const auto& mapped = *indexed.Find("binding");
     Q4T_CHECK(mapped.GetString("binding_sha256") == projected_digest &&
               ParseInputSnapshotReference(*mapped.Find("snapshot"), &alias) &&
@@ -257,6 +299,14 @@ Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
   return true;
 }
 
+Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
+  return CheckStoredToolHistory(false);
+}
+
+Q4T_TEST(evals_stored_chat_snapshot_alias_survives_upgrade_and_rollback) {
+  return CheckStoredToolHistory(true);
+}
+
 Q4T_TEST(evals_stored_response_can_replay_its_input_after_source_erasure) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -298,6 +348,66 @@ Q4T_TEST(evals_stored_response_can_replay_its_input_after_source_erasure) {
   Q4T_CHECK(!message.Has("id") && !message.Has("status"));
   ResponsesExecution replay(objects);
   Q4T_CHECK(replay.Prepare(request,config,access,std::time(nullptr),true).ok());
+  return true;
+}
+
+Q4T_TEST(evals_history_alias_preserves_text_tool_order_and_positions) {
+  for (const auto* fields :
+       {R"("reasoning":null,"reasoning_content":"trace_17")",
+        R"("reasoning":"trace_17","reasoning_content":null)",
+        R"("reasoning":"trace_17","reasoning_content":"trace_17")",
+        R"("reasoning":"trace_17")", R"("reasoning_content":"trace_17")"}) {
+    Json input;
+    const auto body = std::string(R"([{"role":"assistant","content":null,)") +
+                      fields +
+                      R"(,"tool_calls":[{"id":"a","type":"function","function":{
+          "name":"read","arguments":"{}"}}]},
+          {"role":"tool","tool_call_id":"a","content":"ok"},
+          {"role":"user","content":"Next"}])";
+    Q4T_CHECK(io::ParseJson(body, &input, true));
+    std::vector<size_t> positions;
+    Q4T_CHECK(eval_detail::NormalizeEvalTrajectory(&input, &positions).ok());
+    Q4T_CHECK(positions == std::vector<size_t>({0, 2, 3}));
+    Q4T_CHECK(input.array.size() == 4);
+    const auto& item = input.array[0];
+    Q4T_CHECK(item.GetString("type") == "reasoning" &&
+              item.GetArray("content")->array.size() == 1 &&
+              item.GetArray("content")->array[0].GetString("text") ==
+                  "trace_17");
+    Q4T_CHECK(input.array[1].GetString("call_id") == "a" &&
+              input.array[2].GetString("output") == "ok");
+  }
+  return true;
+}
+
+Q4T_TEST(evals_history_alias_rejects_conflicts_and_wrong_types) {
+  for (const auto* fields : {R"("reasoning":"a","reasoning_content":"b")",
+                             R"("reasoning":false,"reasoning_content":null)",
+                             R"("reasoning":"a","reasoning_content":[])"}) {
+    Json input;
+    Q4T_CHECK(io::ParseJson(
+        std::string(R"([{"role":"assistant","content":"ok",)") + fields + "}]",
+        &input, true));
+    auto result = eval_detail::NormalizeEvalTrajectory(&input);
+    Q4T_CHECK(result.http_status == 400);
+  }
+  return true;
+}
+
+Q4T_TEST(evals_history_alias_empty_and_absent_text_do_not_shift_turns) {
+  Json input;
+  Q4T_CHECK(io::ParseJson(R"([
+    {"role":"assistant","content":"a","reasoning":null,"reasoning_content":null},
+    {"role":"assistant","content":"b","reasoning":"","reasoning_content":null},
+    {"role":"user","content":"next"}
+  ])",
+                          &input));
+  std::vector<size_t> positions;
+  Q4T_CHECK(eval_detail::NormalizeEvalTrajectory(&input, &positions).ok());
+  Q4T_CHECK(input.array.size() == 3 &&
+            positions == std::vector<size_t>({0, 1, 2}));
+  Set(&input.array.back(), "reasoning", String("spoof"));
+  Q4T_CHECK(eval_detail::NormalizeEvalTrajectory(&input).http_status == 400);
   return true;
 }
 

@@ -116,6 +116,76 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(moderation_history_alias_includes_non_null_text_once) {
+  const ModerationOptions options{true, Config().model};
+  for (const auto* fields :
+       {R"("reasoning":"trace_17","reasoning_content":null)",
+        R"("reasoning":null,"reasoning_content":"trace_17")",
+        R"("reasoning_content":"trace_17","reasoning":"trace_17")",
+        R"("reasoning":"trace_17")", R"("reasoning_content":"trace_17")"}) {
+    const auto messages =
+        Read(std::string(R"([{"role":"assistant","content":"answer",)") +
+             fields + "}]");
+    const auto original = OutputJson(messages);
+    ModerationContent content;
+    ModerationPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(CollectModerationInput(messages, &content, &error));
+    Q4T_CHECK(content.records.array.size() == 2);
+    const auto& part = content.records.array.back();
+    const auto* legacy = messages.array.front().Find("reasoning_content");
+    Q4T_CHECK(
+        part.GetString("kind") ==
+        (legacy && legacy->IsString() ? "reasoning_content" : "reasoning"));
+    Q4T_CHECK(part.GetString("text") == "trace_17");
+    Q4T_CHECK(PlanModeration(options, content, Config(), 128, &plan, &error));
+    const auto data = OutputJson(plan.request);
+    Q4T_CHECK(data.find("trace_17") != data.npos &&
+              data.find("trace_17") == data.rfind("trace_17"));
+    Q4T_CHECK(OutputJson(messages) == original);
+  }
+  return true;
+}
+
+Q4T_TEST(moderation_history_alias_rejects_conflicts_and_counts_capacity) {
+  ModerationContent content;
+  ChatPlanError error;
+  for (const auto* fields : {R"("reasoning":"a","reasoning_content":"b")",
+                             R"("reasoning":false,"reasoning_content":null)",
+                             R"("reasoning":"a","reasoning_content":[])"}) {
+    const auto messages =
+        Read(std::string(R"([{"role":"assistant","content":"kept",)") + fields +
+             "}]");
+    Q4T_CHECK(!CollectModerationInput(messages, &content, &error));
+    Q4T_CHECK(error.http_status == 400 && content.records.IsNull());
+  }
+  const auto messages =
+      Read(std::string(R"([{"role":"assistant","content":"x","reasoning":")") +
+           std::string(1024 * 1024, 'x') + R"(","reasoning_content":null}])");
+  Q4T_CHECK(!CollectModerationInput(messages, &content, &error));
+  Q4T_CHECK(error.code == "moderation_content_unavailable");
+  return true;
+}
+
+Q4T_TEST(moderation_history_alias_keeps_empty_strings_distinct_from_null) {
+  ModerationContent content;
+  ChatPlanError error;
+  const auto messages = Read(R"([
+    {"role":"assistant","reasoning":null,"reasoning_content":null},
+    {"role":"assistant","reasoning":"","reasoning_content":null},
+    {"role":"assistant","reasoning":null,"reasoning_content":""}
+  ])");
+  Q4T_CHECK(CollectModerationInput(messages, &content, &error));
+  Q4T_CHECK(content.records.array.size() == 2);
+  Q4T_CHECK(content.records.array[0].GetString("kind") == "reasoning");
+  Q4T_CHECK(content.records.array[1].GetString("kind") == "reasoning_content");
+  Q4T_CHECK(!CollectModerationInput(
+      Read(R"([{"role":"user","content":"hello","reasoning":"spoof"}])"),
+      &content, &error));
+  Q4T_CHECK(error.http_status == 400 && content.records.IsNull());
+  return true;
+}
+
 Q4T_TEST(moderation_planner_executes_actual_content_as_data_with_no_tools) {
   ModerationOptions options;
   ModerationContent content;

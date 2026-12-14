@@ -1,0 +1,59 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "release_protocol": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82",
+  "release_engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
+  "program": "77338727131838b109aea40d4118cbba2faf9b59fcf3987600e0241ec49d3278",
+  "compared": 1152,
+  "changed": [
+    "include/q4t/server/reasoning_options.h",
+    "src/server/eval_runs.h",
+    "src/server/eval_sampling.cpp",
+    "src/server/eval_stored_inputs.cpp",
+    "src/server/eval_trajectory.cpp",
+    "src/server/moderation.cpp",
+    "src/server/reasoning_options.cpp"
+  ],
+  "production_objects": [
+    "chat_audio_inputs.cpp.o",
+    "chat_capabilities.cpp.o",
+    "chat_plan.cpp.o",
+    "chat_template.cpp.o",
+    "eval_sampling.cpp.o",
+    "eval_stored_inputs.cpp.o",
+    "eval_trajectory.cpp.o",
+    "moderation.cpp.o",
+    "reasoning_options.cpp.o",
+    "responses_compaction.cpp.o",
+    "responses_crypto.cpp.o",
+    "responses_mcp_state.cpp.o",
+    "responses_program.cpp.o"
+  ],
+  "carried_objects": [
+    "chat_metrics.cpp.o",
+    "chat_preflight.cpp.o",
+    "conversation_state.cpp.o",
+    "file_video.cpp.o",
+    "file_video_worker.cpp.o",
+    "model_catalog.cpp.o",
+    "prompt_cache_policy.cpp.o",
+    "responses_execution.cpp.o",
+    "responses_input.cpp.o",
+    "responses_state.cpp.o",
+    "tool_result_contracts.cpp.o"
+  ],
+  "compiled_probes": {
+    "rev782-cross": "2f26e229a4155c9fb915ddc6f452a733989677bb11e60575167a3971684c5295",
+    "candidate-cross": "6e7a6e279fc48ff1323a3957773599151a87c4890b293e0aeb473db6d0930b28",
+    "tests-before": "1de7b35548a7b91472af2ae2ec277be270e18855569cf9a23ab45d030778c9e3",
+    "tests-after": "84146d9e9921ce97960c893b18155775b8ea99dd5eb9747451bfa23914b62d62",
+    "tests-final": "be85bf0c0a40505a04efa31db3bd87fa6b0ed3373ab202f4c4df0379e8832134"
+  },
+  "source_files": {
+    "tools/examples/chat_client.py": "d55aed8f2777b36ecb91659d4e0295f41e5f5897bb44d6e74b5f561aba44f39e",
+    "tools/examples/test_chat_client.py": "40cb2838129638e481181e3c5ee795c155bcaddd07632f27acd15755b97ac69d",
+    "tools/examples/js/chat_client.mjs": "bf2ae4ca15303e25c1f1d9e904b8e3c125148ccff2984d1a174e5da5bdac9e5b",
+    "tools/examples/js/test_chat_client.mjs": "7a62c3d882b7128c0c217a98160224fa3086549743cc2722b5f425e1b10550f7"
+  }
+}

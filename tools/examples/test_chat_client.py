@@ -125,6 +125,35 @@ class ClientContracts(unittest.TestCase):
             self.assertEqual(right.message["audio"], audio)
             self.assertEqual(len(history), 1)
 
+    def test_saved_reasoning_alias_projects_only_a_shadowing_null(self):
+        user = dict(role="user", content="query")
+        for key, other in (("reasoning", "reasoning_content"),
+                           ("reasoning_content", "reasoning")):
+            for text in ("trace_17", ""):
+                message = dict(role="assistant", content="ok", **{key: text, other: None})
+                original = deepcopy(message)
+                expected = dict(role="assistant", content="ok", **{key: text})
+                saved = [user, message]
+                self.assertEqual(client.make_request(saved, [])["messages"], [user, expected])
+                self.assertEqual(client.with_json_schema(dict(messages=saved), dict(type="object"))
+                                 ["messages"][1], expected)
+                final = completion(message, "stop")
+                self.assertEqual(client.append_final([user], final)[-1], expected)
+                self.assertEqual(final.message, original)
+                turn = dict(role="assistant", content=None, tool_calls=[CALL],
+                            **{key: text, other: None})
+                reply = completion(turn)
+                for append in (client.append_tool_results, client.append_tool_errors):
+                    out = append(saved, reply, {"call-0": "ok"})
+                    self.assertEqual(out[1], expected)
+                    self.assertNotIn(other, out[2])
+                    self.assertEqual(out[2][key], text)
+                self.assertEqual(reply.message, turn)
+                self.assertEqual(message, original)
+        for a, b in (("a", "b"), ("x", "x"), (None, None), (None, False)):
+            saved = [user, dict(role="assistant", content="ok", reasoning=a, reasoning_content=b)]
+            self.assertEqual(client.make_request(saved, [])["messages"], saved)
+
     def test_saved_audio_history_is_projected_on_every_followup_path(self):
         audio = dict(id="audio_voice", expires_at=42, transcript="你好", data="AQ==")
         user = dict(role="user", content=[dict(type="input_audio",

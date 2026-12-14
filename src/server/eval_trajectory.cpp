@@ -6,6 +6,7 @@
 #include "eval_run_state.h"
 #include "q4t/server/legacy_tools.h"
 #include "q4t/server/file_input.h"
+#include "q4t/server/reasoning_options.h"
 
 namespace q4t::server::eval_detail {
 namespace {
@@ -63,7 +64,8 @@ ObjectReply NormalizeEvalTrajectory(Json* input,
   }
   auto result = Array();
   std::unordered_map<std::string, bool> custom;
-  for (auto& message : input->array) {
+  for (size_t i = 0; i < input->array.size(); ++i) {
+    auto& message = input->array[i];
     if (positions) positions->push_back(result.array.size());
     const auto type = message.GetString("type");
     if (type == "function_call" || type == "custom_tool_call")
@@ -73,6 +75,11 @@ ObjectReply NormalizeEvalTrajectory(Json* input,
       if (!converted.ok()) return converted;
     }
     const auto role = message.GetString("role");
+    std::string_view reasoning;
+    if (!role.empty()) {
+      auto status = ResolveMessageReasoning(message, i, &reasoning);
+      if (!status) return BadInput("input_messages", status.message());
+    }
     if (role == "tool") {
       const auto id = message.GetString("tool_call_id");
       const auto found = custom.find(id);
@@ -88,15 +95,15 @@ ObjectReply NormalizeEvalTrajectory(Json* input,
       continue;
     }
     if (role == "assistant") {
-      const auto* reasoning = message.Find("reasoning");
-      if (!reasoning) reasoning = message.Find("reasoning_content");
-      if (reasoning && reasoning->IsString() && !reasoning->str.empty())
+      if (!reasoning.empty()) {
+        auto part = Object({{"type", String("reasoning_text")},
+                            {"text", String(std::string(reasoning))}});
         result.array.push_back(Object(
             {{"type", String("reasoning")},
              {"id", String("rs_eval_" + std::to_string(result.array.size()))},
              {"summary", Array()},
-             {"content", Array({Object({{"type", String("reasoning_text")},
-                                        {"text", *reasoning}})})}}));
+             {"content", Array({std::move(part)})}}));
+      }
       if (const auto* refused = message.Find("refusal");
           refused && refused->IsString() && !refused->str.empty()) {
         const auto* content = message.Find("content");

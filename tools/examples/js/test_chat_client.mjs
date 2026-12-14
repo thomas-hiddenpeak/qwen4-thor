@@ -35,6 +35,35 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('saved reasoning alias projects only a shadowing null', () => {
+  const user = { role: 'user', content: 'query' };
+  for (const [key, other] of [['reasoning', 'reasoning_content'], ['reasoning_content', 'reasoning']]) {
+    for (const text of ['trace_17', '']) {
+      const msg = { role: 'assistant', content: 'ok', [key]: text, [other]: null };
+      const saved = [user, msg], original = structuredClone(saved);
+      const expected = { role: 'assistant', content: 'ok', [key]: text };
+      assert.deepEqual(makeRequest(saved).messages, [user, expected]);
+      assert.deepEqual(withJsonSchema({ messages: saved }, { type: 'object' }).messages[1], expected);
+      assert.deepEqual(appendFinal([user], { message: msg, finish_reason: 'stop' }).at(-1), expected);
+      const turn = { message: { ...msg, content: null, tool_calls: [
+        { id: 'call-0', type: 'function', function: { name: 'lookup', arguments: '{}' } }] }, finish_reason: 'tool_calls' };
+      const receipt = structuredClone(turn);
+      for (const append of [appendToolResults, appendToolErrors]) {
+        const out = append(saved, turn, { 'call-0': 'ok' });
+        assert.deepEqual(out[1], expected);
+        assert.ok(!Object.hasOwn(out[2], other));
+        assert.equal(out[2][key], text);
+      }
+      assert.deepEqual(turn, receipt);
+      assert.deepEqual(saved, original);
+    }
+  }
+  for (const [reasoning, reasoning_content] of [['a', 'b'], ['x', 'x'], [null, null], [null, false]]) {
+    const saved = [user, { role: 'assistant', content: 'ok', reasoning, reasoning_content }];
+    assert.deepEqual(makeRequest(saved).messages, saved);
+  }
+});
+
 test('saved assistant audio is projected on every followup path', () => {
   const audio = { id: 'audio_voice', expires_at: 42, transcript: '你好', data: 'AQ==' };
   const user = { role: 'user', content: [{ type: 'input_audio', input_audio: { format: 'wav', data: 'Ag==' } }] };

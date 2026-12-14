@@ -53,8 +53,10 @@ Status ParseReasoningOptions(const io::Json& request, ReasoningOptions* options,
 
 Status ResolveMessageReasoning(const io::Json& message, size_t index,
                                std::string_view* reasoning,
-                               std::string* error_param) {
+                               std::string* error_param,
+                               std::string_view* field) {
   *reasoning = {};
+  if (field) *field = {};
   const auto invalid = [&](const char* key, const char* text) {
     if (error_param)
       *error_param = "messages[" + std::to_string(index) + "]." + key;
@@ -70,12 +72,14 @@ Status ResolveMessageReasoning(const io::Json& message, size_t index,
     if (!value->IsNull() && !value->IsString())
       return invalid(key, "reasoning history must be a string or null");
   }
-  if (canonical && canonical->IsString()) {
-    if (legacy && legacy->IsString() && canonical->str != legacy->str)
+  if (legacy && legacy->IsString()) {
+    if (canonical && canonical->IsString() && canonical->str != legacy->str)
       return invalid("reasoning", "conflicting reasoning history aliases");
-    *reasoning = canonical->str;
-  } else if (legacy && legacy->IsString()) {
     *reasoning = legacy->str;
+    if (field) *field = "reasoning_content";
+  } else if (canonical && canonical->IsString()) {
+    *reasoning = canonical->str;
+    if (field) *field = "reasoning";
   }
   return Status();
 }
