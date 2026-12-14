@@ -27,7 +27,7 @@ class MediaWorkerEnvironmentTest(unittest.TestCase):
             compiler, '-std=c++23', '-Wall', '-Wextra', '-Werror', '-O1',
             '-Iinclude', '-Isrc/server', 'tests/live_media_environment_fixture.cpp',
             'src/server/live_media_process.cpp', 'src/service/live_worker_exec.cpp',
-            'src/trace/sha256.cpp', '-o', cls.fixture,
+            'src/trace/sha256.cpp', '-Wl,--wrap=waitpid', '-o', cls.fixture,
         ], cwd=ROOT, check=True, timeout=120)
         cls.digest = hashlib.sha256(cls.fixture.read_bytes()).hexdigest()
         for name in ('q4t-live-webrtc', 'q4t-sip-media'):
@@ -58,3 +58,11 @@ class MediaWorkerEnvironmentTest(unittest.TestCase):
         self.check_both({'CUDA_VISIBLE_DEVICES': '0',
                          'CUDA_MPS_PIPE_DIRECTORY': '/fixture/private'},
                         ('<unset>',) * 4)
+
+    def test_retirement_preserves_capacity_and_other_children(self):
+        for mode in ('idle', 'reuse', 'echild'):
+            with self.subTest(mode=mode):
+                result = subprocess.run([self.fixture, mode, self.digest], check=True,
+                                        text=True, capture_output=True, timeout=10)
+                self.assertEqual(result.stdout.strip(),
+                                 'retired, unrelated status intact, four slots usable')

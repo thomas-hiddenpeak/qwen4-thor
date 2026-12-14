@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <cstdlib>
@@ -28,11 +29,25 @@ using namespace object_detail;
 // exit. Only our own direct children can occupy these entries.
 std::mutex slots_mutex;
 std::array<pid_t, 4> slots{};
+std::atomic<bool> pending_reap{false};
+
+// Called under slots_mutex. Sweep all deferred PIDs before choosing a free
+// slot so a low-numbered vacancy cannot mask a later worker indefinitely.
+void Sweep() {
+  bool pending = false;
+  for (auto& pid : slots) {
+    if (pid <= 0) continue;
+    const auto result = waitpid(pid, nullptr, WNOHANG);
+    if (result == pid || (result < 0 && errno == ECHILD)) pid = 0;
+    pending |= pid > 0;
+  }
+  pending_reap.store(pending, std::memory_order_relaxed);
+}
+
 int Reserve() {
   std::lock_guard lock(slots_mutex);
+  Sweep();
   for (size_t i = 0; i < slots.size(); ++i) {
-    if (slots[i] > 0 && (waitpid(slots[i], nullptr, WNOHANG) == slots[i]))
-      slots[i] = 0;
     if (slots[i] == 0) {
       slots[i] = -1;
       return static_cast<int>(i);
@@ -55,6 +70,12 @@ ObjectReply Unavailable() {
 }
 }  // namespace
 
+void LiveMediaProcess::ReapRetired() {
+  if (!pending_reap.load(std::memory_order_relaxed)) return;
+  const std::unique_lock lock(slots_mutex, std::try_to_lock);
+  if (lock.owns_lock()) Sweep();
+}
+
 LiveMediaProcess::~LiveMediaProcess() {
   if (fd_ >= 0) close(fd_);
   if (pid_ > 0 &&
@@ -68,6 +89,7 @@ LiveMediaProcess::~LiveMediaProcess() {
   if (slot_ >= 0) {
     std::lock_guard lock(slots_mutex);
     slots[slot_] = std::max(0, pid_);
+    if (pid_ > 0) pending_reap.store(true, std::memory_order_relaxed);
   }
 }
 

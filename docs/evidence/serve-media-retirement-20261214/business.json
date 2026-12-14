@@ -1,0 +1,55 @@
+{
+  "model_pid": 1017129,
+  "ingress_pid": 1017934,
+  "calls": [
+    {
+      "pid": 1017949,
+      "start": 544280015,
+      "create": 201,
+      "hangup": 200,
+      "released": true,
+      "sdp_sha256": "5c857b110ddfa8e0db960de7de73024026176527f9fd88818a961654be24f3e7",
+      "http_ready": 200
+    },
+    {
+      "pid": 1017991,
+      "start": 544280061,
+      "create": 201,
+      "hangup": 200,
+      "released": true,
+      "sdp_sha256": "1651bdef9a27f4f6fc581cec775d71d590371cf5694eb2387170535ae1742108",
+      "http_ready": 200
+    },
+    {
+      "pid": 1018008,
+      "start": 544280109,
+      "create": 201,
+      "hangup": 200,
+      "released": true,
+      "sdp_sha256": "6cfe13d4e453326960a49d5a6b8de6f029a76fe679bbbf29c5da027cbd660128",
+      "http_ready": 200
+    },
+    {
+      "pid": 1018025,
+      "start": 544280202,
+      "create": 201,
+      "hangup": 200,
+      "released": true,
+      "sdp_sha256": "ad7299563050b1a4c8d4bc4a0a5db8e852189449eb22bccda124342eba800b18",
+      "http_ready": 200
+    },
+    {
+      "pid": 1018042,
+      "start": 544280225,
+      "create": 201,
+      "hangup": 200,
+      "released": true,
+      "sdp_sha256": "28e1deb48c388804aafc3b057a2fa951c30c0264623b02531ec4f3de78683ba0",
+      "http_ready": 200
+    }
+  ],
+  "chat": {
+    "status": 200,
+    "answer": "42"
+  }
+}

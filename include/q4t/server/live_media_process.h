@@ -18,6 +18,8 @@ class LiveMediaProcess {
   ~LiveMediaProcess();
   LiveMediaProcess(const LiveMediaProcess&) = delete;
   LiveMediaProcess& operator=(const LiveMediaProcess&) = delete;
+  // Service-loop maintenance for workers whose exit outlasted teardown.
+  static void ReapRetired();
   ObjectReply Negotiate(std::string_view offer, const std::string& address,
                         const std::function<bool()>& cancelled,
                         std::string* answer,

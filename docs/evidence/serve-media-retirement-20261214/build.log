@@ -1,0 +1,17 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-media-retirement-20261214/identity
+protocol f1e11e93546ee994e0f37b01b2737b4ddaad8b078fc32d40c1aab3da92ebc059 changed {'include/q4t/server/live_media_process.h': ['848a61b4ae6977ada26e073d9d538001c685a56ee3191979102700f793617f14', '00bd3aff1fbab03a8fb83b87d787c30bc8c16eae5c9f180f94fa84bec1129dd8'], 'src/server/chat_http.cpp': ['7c8bfa247a54aebca67831aefcca33b9f07a5a1ec850facdc2221921ea51fd52', '427c11a87b1ee38b57fab5b782a2d3fe92dc5893274198a081b6e2b085ab83ac'], 'src/server/live_media_process.cpp': ['988486e17f6a1c7b7a7ad625bd5c932de88391699d62f6e9ce675a873072534d', 'cb2ea18b8cd778e22edade224c181ad688c7c781e46b6dd878cb0215d2e143fe']}
+rebuilding 11
+compiled CMakeFiles/q4t_server.dir/src/server/live_media_process.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/live_media_call.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_live_media.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built 03d43160881df87260d0552c2a66375588be515cf2b3508f1fcfaf726298c108
