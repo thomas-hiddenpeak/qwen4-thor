@@ -190,6 +190,7 @@ class ResponseCallTests(unittest.TestCase):
         response['output'].pop()
         response['output'].pop(0)  # Continue the prior program without starting another one.
         request.update(previous_response_id='resp_old', tool_choice=self.request['tools'][0])
+        response['previous_response_id'] = 'resp_old'
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
             read_response_resource(response, request=request)
 
@@ -223,6 +224,9 @@ class ResponseCallTests(unittest.TestCase):
 
     def test_dynamic_history_can_supply_tools_but_not_override_none(self):
         request = dict(previous_response_id='resp_old', tools=[])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'context'):
+            read_response_resource(self.response, request=request)
+        self.response['previous_response_id'] = 'resp_old'
         self.assertIs(read_response_resource(self.response, request=request), self.response)
         request['tool_choice'] = 'none'
         with self.assertRaises(ResponseStreamProtocolError):
@@ -276,6 +280,7 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(dict(response, output=items), request=request)
         request['previous_response_id'] = 'prior'
+        response['previous_response_id'] = 'prior'
         request['input'].append(self.result)
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(response, request=request)
@@ -309,11 +314,12 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         for item in (dict(type='program', call_id='p'), dict(self.child, caller=dict(
                 type='program', caller_id='x' * 257))):
             with self.assertRaises(ResponseStreamProtocolError):
-                read_response_resource(dict(self.response, output=[item]),
+                read_response_resource(dict(self.response, output=[item], previous_response_id='prior'),
                                        request=dict(previous_response_id='prior', input='go'))
 
     def test_opaque_history_does_not_allow_reordered_local_parents(self):
         request = dict(self.request, previous_response_id='prior')
+        self.response['previous_response_id'] = 'prior'
         for items in ([self.child, self.program], [self.result, self.program],
                       [self.result, self.child], [self.program, self.result, self.result]):
             with self.assertRaises(ResponseStreamProtocolError):
@@ -404,8 +410,10 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.response['output'] = [self.lookup]
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.response, request=dict(input='Summarize'))
-        for request in (None, dict(input='Continue', previous_response_id='resp_a')):
-            self.assertIs(read_response_resource(self.response, request=request), self.response)
+        self.assertIs(read_response_resource(self.response), self.response)
+        self.response['previous_response_id'] = 'resp_a'
+        request = dict(input='Continue', previous_response_id='resp_a')
+        self.assertIs(read_response_resource(self.response, request=request), self.response)
 
     def test_plain_notifications_can_omit_output_but_not_project_search_items(self):
         item = dict(status='completed', id='r')
@@ -419,6 +427,7 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.response['output'] = [self.lookup]
         result = dict(self.result, execution='client', call_id='s')
         request = dict(previous_response_id='resp_old', input=[result, result.copy()])
+        self.response['previous_response_id'] = 'resp_old'
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.response, request=request)
         self.tool['async'] = True
@@ -606,6 +615,45 @@ class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
+    async def test_conversation_is_pinned_before_iteration_and_retrieval(self):
+        request = dict(model='org/alias', extra_body=dict(conversation=dict(id='original')))
+        item = dict(object='response', id='r', status='completed', output=[],
+                    model='org/alias', conversation=dict(id='swapped'))
+        cursor = ResponseStreamCursor()
+
+        async def events():
+            request['extra_body']['conversation']['id'] = 'swapped'
+            yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+
+        async def get(identifier):
+            self.assertEqual(identifier, 'r')
+            return item
+
+        with self.assertRaises(ResponseStreamProtocolError) as caught:
+            await read_response_terminal_async(events(), request=request, cursor=cursor,
+                                               retrieve_stored=get)
+        self.assertEqual((caught.exception.response_id, cursor.sequence_number), ('r', 0))
+        request['extra_body']['conversation']['id'] = 'original'
+        item['conversation'] = SimpleNamespace(id='original')
+        final = dict(type='response.completed', response=item, sequence_number=1)
+        self.assertIs(read_response_terminal([final], request=request, cursor=cursor), item)
+        self.assertEqual(cursor.sequence_number, 1)
+
+    def test_terminal_context_mismatch_cannot_commit_a_cursor(self):
+        request = dict(model='alias', input='q')
+        valid = dict(object='response', id='r', status='completed', model='alias', output=[])
+        for patch in (dict(model=None), dict(model='another'), dict(previous_response_id='other'),
+                      dict(conversation={}), dict(conversation=dict(id='other'))):
+            cursor = ResponseStreamCursor('r', 1)
+            event = dict(type='response.completed', response=dict(valid, **patch), sequence_number=2)
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([event], request=request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 1)
+        for patch in (dict(model=None), dict(conversation={}), dict(previous_response_id=''),
+                      dict(previous_response_id='other', conversation='other')):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(valid, request=dict(request, **patch))
+
     def test_default_reader_rejects_an_untagged_frame_before_success(self):
         created = {'type': 'response.created', 'response': {'id': 'resp_1'}}
         final = {'type': 'response.completed', 'response': {'id': 'resp_1', 'status': 'completed'}}

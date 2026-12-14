@@ -39,6 +39,40 @@ const keys = (value, names) => object(value) && Object.keys(value).length === na
 const shortText = (value, limit) => typeof value === 'string' && value.length > 0 &&
   !/[\uD800-\uDFFF]/u.test(value) && new TextEncoder().encode(value).length <= limit;
 
+function requestContext(request, id) {
+  const expected = {};
+  if (request == null) return expected;
+  if (Object.hasOwn(request, 'model')) {
+    if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
+    expected.model = request.model;
+  }
+  if (['input', 'previous_response_id', 'conversation'].some(key => Object.hasOwn(request, key))) {
+    const previous = request.previous_response_id ?? null;
+    const ref = request.conversation;
+    const conversation = ref == null || typeof ref === 'string' ? ref : ref.id;
+    if ((previous != null && (!nonempty(previous) || ref != null)) ||
+        (ref != null && !nonempty(conversation))) {
+      throw new ResponseStreamProtocolError('Invalid request context', id);
+    }
+    expected.previous_response_id = previous;
+    expected.conversation = conversation ?? null;
+  }
+  return expected;
+}
+
+function checkContext(resource, id, context, snapshot = false) {
+  for (const [key, value] of Object.entries(context)) {
+    // Progress notifications can be projections containing only the ID.
+    if (snapshot && !Object.hasOwn(resource, key)) continue;
+    let observed = resource[key] ?? null;
+    if (key === 'conversation' && observed !== null) {
+      observed = observed.id;
+      if (observed == null) throw new ResponseStreamProtocolError('Invalid response conversation', id);
+    }
+    if (observed !== value) throw new ResponseStreamProtocolError('Response context differs from request', id);
+  }
+}
+
 function reviewPolicy(request, id) {
   if (request == null) return null;
   if (!object(request)) throw new ResponseStreamProtocolError('Expected the original request options', id);
@@ -822,10 +856,11 @@ class Calls {
   }
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored }) {
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
+  checkContext(resource, id, context);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
   const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type));
   if (calls?.plain && !calls.rows.size && !dispatch) calls = null;
@@ -847,6 +882,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id } = {}) {
   return verifyTerminal(resource, responseId, { policy: reviewPolicy(request, responseId),
+    context: requestContext(request, responseId),
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
 }
 
@@ -913,6 +949,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
+  const context = requestContext(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
   const messages = request?.stream === true ? new Messages(suffix) : null;
@@ -951,6 +988,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
       }
       responseId = resource.id;
+      if (snapshots.has(kind)) checkContext(resource, responseId, context, true);
       if (terminals.has(kind)) {
         if (resource.status !== terminals.get(kind)) {
           throw new ResponseStreamProtocolError('Terminal event and resource status differ', responseId);
@@ -963,7 +1001,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
   }
-  const checks = { policy, sawOutput, speech, calls, messages };
+  const checks = { policy, sawOutput, speech, calls, messages, context };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);

@@ -1,0 +1,11 @@
+{
+  "function": true,
+  "custom": true,
+  "function-answer": true,
+  "custom-answer": true,
+  "local-program": true,
+  "ordinary-after-program": true,
+  "truncated": true,
+  "function-get": true,
+  "custom-get": true
+}

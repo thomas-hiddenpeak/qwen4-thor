@@ -45,13 +45,21 @@ and use the verified terminal before acting on the answer.
 
 ## Function and custom tool results
 
-Pass the original create body, including `input`, `tools`, `tool_choice`,
+Pass the original create body, including `model`, `previous_response_id`
+or `conversation` when used, `input`, `tools`, `tool_choice`,
 `max_tool_calls` and `parallel_tool_calls`, to the source readers. Keep a reusable copy of
 the submitted arrays across retries.
 Use Python `read_response_terminal(events, request=body, cursor=cursor)`
 or Node `await readResponseTerminal(events, { request: body, cursor })`.
 For a JSON result or a lookup use `read_response_resource(item, request=body)`
 or `readResponseResource(item, { request: body })`.
+
+The reader matches the requested model or alias and the conversation or
+previous response ID. Supplying `input` without either reference requests a
+fresh context. An ID-only progress notification can omit those fields.
+Pass the known response ID as well when retrieving an existing resource.
+A mismatched terminal leaves the cursor before that terminal. Resume with
+the original request and the same response ID.
 
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.

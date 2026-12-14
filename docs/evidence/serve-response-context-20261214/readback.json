@@ -1,0 +1,20 @@
+{
+  "registered": {
+    "revision": 782,
+    "source": "b4ce8b29753d3568da4af0cce5492964cd91ecc9",
+    "packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "files": {
+      "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+      "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88"
+    }
+  },
+  "original": {
+    "tools/serve_responses/stream_client.py": "87b5a495095527c15a88be33040de4d591bd16eed44c8c578d562780a361cd61",
+    "tools/serve_responses/stream_client.mjs": "84b2967be6189b97059fd12372c7752c94820be7d70432ce036faef235e207b7"
+  },
+  "starts": 0,
+  "requests": 0
+}
