@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02 集中处理 12 组随包需求。主备两包各两档容量通过原生 TLS 工具业务，共 4 次启动、8 次生成、20 个请求。显式升级允许新增 MKV 与旧式工具并行选项，默认串行。自动接管仍要求能力等价。设备保留 rev782 停止态。 [容量与迁移证据](evidence/serve-runtime-safety-release-20261215/README.md)
+
 Q01、Q02、Q03 增加[从登记提交检查变化输入](evidence/serve-release-coverage-20261215/README.md)的 L1 复核。补入历史工具迁移回执，保留主备差异和六项实包待验。12 组预构建需求仍共用一次综合发行。
 
 A01、A07、A12、Q01、Q02 已完成 Responses [概率回包与游标](evidence/serve-responses-probability-reader-20261215/README.md) L1。两种读取器均能区分主动隐藏与已请求却缺失的概率，保留中断回查和续读。主备随包读取器待同一阶段发行。

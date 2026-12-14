@@ -613,6 +613,13 @@ def explicit_extension(previous, target):
     old_history = old_tools.get('history', {})
     new_history = new_tools.get('history', {})
     from tools.serve_recovery import profile_live_reuse as live
+    old_chat, new_chat = previous.get('chat'), target.get('chat')
+    if (type(old_chat) is dict and 'legacy_tools' in old_chat and
+            type(new_chat) is dict and not package.same_json(
+                old_chat['legacy_tools'], new_chat.get('legacy_tools'))):
+        if not live.legacy_parallel_extension(old_chat, new_chat):
+            return False
+        previous = dict(previous, chat=new_chat)
     old_policy = previous.get('client_governance')
     new_policy = target.get('client_governance')
     if type(new_policy) is dict and any(
@@ -646,13 +653,9 @@ def explicit_extension(previous, target):
     codecs = ['h264', 'vp8', 'vp9', 'quicktime-raw-argb']
     # The later Matroska qualification changes only the advertised container
     # list. Keep the older software-codec transition and its exact target.
-    if (old_video.get('profile') == 'q4t-native-video-input-v1'
-            and old_video.get('input_type') == 'input_file'
-            and old_video.get('containers') == [*containers, 'mov']
-            and old_video.get('codecs') == [*codecs, 'hevc', 'av1']
+    if (old_video.get('containers') == [*containers, 'mov']
             and new_video.get('containers') == [*containers, 'mov', 'mkv']):
-        upgraded = dict(old_video, containers=new_video['containers'])
-        if not package.same_json(dict(old_file, native_video=upgraded), new_file):
+        if not live.matroska_extension(old_file, new_file):
             return False
         previous = dict(previous, file_inputs=new_file)
     if (old_video.get('profile') == 'q4t-native-video-input-v1'

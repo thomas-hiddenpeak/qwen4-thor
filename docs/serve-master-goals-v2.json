@@ -31512,7 +31512,7 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "in_progress",
       "registered_parent": 782,
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
@@ -31542,6 +31542,21 @@
         "docs/evidence/serve-mps-shared-admission-20261215/change-validation.json",
         "docs/evidence/serve-legacy-migration-20261214/change-validation.json",
         "docs/evidence/serve-release-coverage-20261215/change-validation.json"
+      ],
+      "source": "e85f8814e26f7ee04c4504ad87cc291ff057bff6",
+      "source_items": [
+        "Reasoning aliases and replay",
+        "Chat stream tool authority",
+        "Interrupted device removal",
+        "Host ensure policy ownership",
+        "Chat transport and callback mutation",
+        "Strict legacy functions and explicit parallel mode",
+        "Chat request controls",
+        "Responses readers and continuation",
+        "GPU holds during configuration recovery",
+        "Native Matroska input",
+        "Adaptive recovery after memory events",
+        "Live workers and host admission"
       ]
     },
     "program_file_citation_acceptance": {
@@ -33092,9 +33107,102 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
-      "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-inference-contract-release-20261214/issued.json"
+      "task": "Publish one qualified pair for twelve prebuilt deployment conditions",
+      "state": "four_capacities_qualified",
+      "source": "e85f8814e26f7ee04c4504ad87cc291ff057bff6",
+      "source_items": [
+        {
+          "group": "Reasoning aliases and replay",
+          "source_receipts": [
+            "evidence/serve-history-alias-projection-20261214/change-validation.json"
+          ],
+          "condition": "A prebuilt ingress must accept both assistant reasoning aliases, one null, for Chat moderation or Evals replay without a client-side projection."
+        },
+        {
+          "group": "Chat stream tool authority",
+          "source_receipts": [
+            "evidence/serve-chat-stream-identity-20261214/change-validation.json"
+          ],
+          "condition": "Deployment must use the bundled Node reader to authorize tools from streamed Chat replies."
+        },
+        {
+          "group": "Interrupted device removal",
+          "source_receipts": [
+            "evidence/serve-cold-path-20261214/change-validation.json"
+          ],
+          "condition": "A deployment relies exclusively on the packaged standalone device manager to resume removal after one directory has gone."
+        },
+        {
+          "group": "Host ensure policy ownership",
+          "source_receipts": [
+            "evidence/serve-host-policy-probe-20261214/change-validation.json"
+          ],
+          "condition": "The optional host ensure entry must distinguish a busy policy writer from an owner and retire stale requests before resource entry."
+        },
+        {
+          "group": "Chat transport and callback mutation",
+          "source_receipts": [
+            "evidence/serve-chat-http-contract-20261214/change-validation.json"
+          ],
+          "condition": "A packaged Node Chat reader must reject conflicting HTTP or error metadata, or a Python capture callback may rebind the request while reading a reply."
+        },
+        {
+          "group": "Strict legacy functions and explicit parallel mode",
+          "source_receipts": [
+            "evidence/serve-legacy-strict-20261214/change-validation.json"
+          ],
+          "condition": "Clients require functions[].strict on the id-less legacy response dialect from a registered package."
+        },
+        {
+          "group": "Chat request controls",
+          "source_receipts": [
+            "evidence/serve-chat-selection-20261214/change-validation.json"
+          ],
+          "condition": "Deployments must use packaged Chat clients to bind proposed tool calls to request controls."
+        },
+        {
+          "group": "Responses readers and continuation",
+          "source_receipts": [
+            "evidence/serve-responses-call-limits-20261214/change-validation.json"
+          ],
+          "condition": "Deployments need packaged Responses readers to enforce direct and shared tool limits, terminal consistency, visible discovery, hosted inputs or program lifecycle."
+        },
+        {
+          "group": "GPU holds during configuration recovery",
+          "source_receipts": [
+            "evidence/serve-lease-recovery-marker-20261214/change-validation.json"
+          ],
+          "condition": "A deployment depends on the packaged supervisor or device manager to hold new GPU work while configuration recovery is outstanding."
+        },
+        {
+          "group": "Native Matroska input",
+          "source_receipts": [
+            "evidence/serve-matroska-input-20261214/change-validation.json"
+          ],
+          "condition": "A prebuilt service must advertise MKV, classify .mkv uploads and reject audio-only Matroska or foreign EBML before decoder dispatch."
+        },
+        {
+          "group": "Adaptive recovery after memory events",
+          "source_receipts": [
+            "evidence/serve-pressure-recovery-20261214/change-validation.json"
+          ],
+          "condition": "A packaged adaptive deployment with a service memory domain requires a full new recovery interval after max or OOM events and independently timed evidence before proposing a promotion."
+        },
+        {
+          "group": "Live workers and host admission",
+          "source_receipts": [
+            "evidence/serve-realtime-headroom-20261214/change-validation.json"
+          ],
+          "condition": "Packaged realtime connections and optional Live workers need aggregate host admission and process-specific address space limits."
+        }
+      ],
+      "revision_before": 782,
+      "capacity": "evidence/serve-runtime-safety-release-20261215/device.json",
+      "next": [
+        "sealed business and six directed task transitions",
+        "protected review and one integrated host suite",
+        "stopped publication with a checked rollback and operator handoff"
+      ]
     },
     "last_issued_group": {
       "task": "Publish one qualified pair for the seven prebuilt deployment conditions",

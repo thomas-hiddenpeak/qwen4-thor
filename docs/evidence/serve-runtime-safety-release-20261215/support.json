@@ -1,0 +1,50 @@
+{
+  "primary": {
+    "compiled": "e21aeaae2b76534fcfc6ac38e6b92664a6c519d6e03aab5d78d533d82e3290c2",
+    "selected": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "original_receipt": "864d033c84c63cb1ab610d3cc19810f19cb6d7e48498e4d6c6285283cce6f65b",
+    "selected_receipt": "c107f9adf0d4943980fb8ddf8d6139223a9a424a9b38a379be6f354467aa04ec",
+    "inherited_from": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "probe_runs": 0,
+    "unchanged_probe_sources": {
+      "cmake/RecoveryProbe.cmake": "b10bd71c92a8c9a9f6545da89ab06585f7c1398a978eb01aae9e18eb716c0271",
+      "src/service/cuda_probe.cu": "f91663d4098aa6365db6cf3d3fc437b5b32ee20280b65cc1ee34cb796a48e7fb"
+    },
+    "built": "47a0a8091cec83eb980ad75ab9828f87473dd7da90a42d362c05f0aa677dfe31",
+    "inputs_changed": [
+      "CMakeLists.txt",
+      "cmake/ServiceCLI.cmake",
+      "include/q4t/server/grammar_process.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/model_catalog.h",
+      "src/server/http_request.cpp",
+      "src/service/ingress_main.cpp",
+      "tests/service_cli_fixture.cpp",
+      "tools/serve_recovery/build_tools.py"
+    ]
+  },
+  "fallback": {
+    "compiled": "c12bb2bfce01530c935a4c0a28085514d9b27326abf7ece6d086ab21b57ad71e",
+    "selected": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "original_receipt": "ec080a86b1dafb3880293ac69fed58a96f5d763c00a954b5135446e6b4a7160b",
+    "selected_receipt": "a43f58018631ddeebc9675a8746e6675982bd9ae26f173c2d7618bc517162200",
+    "inherited_from": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "probe_runs": 0,
+    "unchanged_probe_sources": {
+      "cmake/RecoveryProbe.cmake": "b10bd71c92a8c9a9f6545da89ab06585f7c1398a978eb01aae9e18eb716c0271",
+      "src/service/cuda_probe.cu": "f91663d4098aa6365db6cf3d3fc437b5b32ee20280b65cc1ee34cb796a48e7fb"
+    },
+    "built": "68d042678fb0522299ecfe3aeba6eace8a9ba616205a06e72c48a9bbff08ca58",
+    "inputs_changed": [
+      "CMakeLists.txt",
+      "cmake/ServiceCLI.cmake",
+      "include/q4t/server/grammar_process.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/model_catalog.h",
+      "src/server/http_request.cpp",
+      "src/service/ingress_main.cpp",
+      "tests/service_cli_fixture.cpp",
+      "tools/serve_recovery/build_tools.py"
+    ]
+  }
+}

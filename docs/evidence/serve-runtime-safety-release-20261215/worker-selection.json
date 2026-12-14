@@ -1,0 +1,30 @@
+{
+  "primary": {
+    "full_build": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087"
+    },
+    "standalone": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+    },
+    "log": "3f41e5b8c266aaf5384092b6d191eecf73b2d0eb79baf0de7bfbe57723c31da0",
+    "recipe": "74b4dd1cf842e7d62e502c23e8e59cada68de803ab89967c275118d0fe2a9a02"
+  },
+  "fallback": {
+    "full_build": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "e438ea92763a42105130f76ad692c87b06275c5f4ecf6d9514d0ddf85be84087"
+    },
+    "standalone": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+    },
+    "log": "ecc7cb3a8b922b8f262d6f5467c177acbd5301d386611c09f5c0d6ddb11d260a",
+    "recipe": "74b4dd1cf842e7d62e502c23e8e59cada68de803ab89967c275118d0fe2a9a02"
+  }
+}
