@@ -444,6 +444,80 @@ Q4T_TEST(responses_websocket_pressure_before_parse_and_at_dequeue) {
   return true;
 }
 
+Q4T_TEST(responses_websocket_history_pressure_keeps_same_lane_retryable) {
+  static std::atomic<uint64_t> extra;
+  extra = 2ULL << 20;
+  OptionalMemoryBudget memory([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + extra.load();
+  });
+  HttpBodyBudget inputs(8ULL << 20, memory,
+                        HttpBodyBudget::Policy::kApplication);
+  WebSocketOutput output;
+  std::atomic<bool> unblock = false;
+  std::atomic<int> readers = 0, released = 0;
+  std::atomic<uint64_t> held = 0;
+  int started = 0;
+  ResponsesWebSocketBackend backend;
+  backend.acquire = [&] {
+    return std::make_shared<RequestControl>("req_" + std::to_string(++started),
+                                            "", Clock::now() + 5s);
+  };
+  backend.release = [&](const auto&) { ++released; };
+  backend.run = [&](const std::string& body, ResponsesWebSocketHistory& history,
+                    const auto& control, NativeResponsesStream::Sink sink) {
+    if (!body.contains("previous_response_id")) {
+      auto parent = std::make_shared<ResponsesWebSocketParent>(history.budget);
+      parent->id = "resp_parent";
+      parent->data =
+          OutputJson(Object({{"history", String(std::string(200000, 'a'))}}));
+      if (!parent->bytes.Acquire(parent->data.capacity()))
+        return Error(500, "probe", "cache");
+      history.next = parent;
+    } else {
+      if (!history.previous || history.previous->id != "resp_parent")
+        return Error(500, "probe", "parent lost");
+      held = memory.Used();
+      ++readers;
+      while (!unblock && !control->Cancelled())
+        std::this_thread::sleep_for(1ms);
+    }
+    return sink(Object({{"type", String("response.completed")}}));
+  };
+  ResponsesWebSocketSession session(output, inputs, std::move(backend));
+  const auto send = [&](std::string_view lane, bool read) {
+    auto body = Object({{"type", String("response.create")},
+                        {"stream_id", String(std::string(lane))},
+                        {"input", String("next")}});
+    if (read) Set(&body, "previous_response_id", String("resp_parent"));
+    return session.Message(WebSocketOpcode::kText, OutputJson(body));
+  };
+  const auto drained = [&] {
+    return Until(session, [&] {
+      return !output.Front().empty() && released == started && !inputs.Used();
+    });
+  };
+  Q4T_CHECK(send("main", false) && drained());
+  Q4T_CHECK(Read(output).GetString("type") == "response.completed" &&
+            !memory.Used());
+  Q4T_CHECK(send("fork", true) && Until(session, [&] { return readers == 1; }));
+  Q4T_CHECK(held >= 800000 && held == memory.Used());
+  extra = held.load();
+  Q4T_CHECK(send("main", true) && started == 2 && !output.Front().empty());
+  auto denied = Read(output);
+  Q4T_CHECK(denied.GetInt("status") == 503 &&
+            denied.GetString("stream_id") == "main" &&
+            denied.Find("error")->GetString("code") ==
+                "body_capacity_exhausted" &&
+            held == memory.Used());
+  unblock = true;
+  Q4T_CHECK(drained() && Read(output).GetString("stream_id") == "fork" &&
+            !memory.Used());
+  Q4T_CHECK(send("main", true) && drained());
+  Q4T_CHECK(Read(output).GetString("type") == "response.completed" &&
+            readers == 2 && started == 3 && !memory.Used());
+  return true;
+}
+
 Q4T_TEST(responses_websocket_orders_lanes_and_scopes_recoverable_errors) {
   WebSocketOutput output;
   HttpBodyBudget inputs(1U << 20);

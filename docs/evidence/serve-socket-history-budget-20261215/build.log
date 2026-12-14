@@ -1,0 +1,17 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-socket-history-budget-20261215/identity
+protocol e844e8ac55db97c08cf46680cb6eb0102be3b250b9add3a2ac35a23a48878eeb changed {'include/q4t/server/responses_websocket.h': ['6b78a5f22eec62b52237865705bf02bd14ce2bc6ae07ea05b8d64624e1e448b5', '2b672e2093b39bded8c38adeea6d16a4547fc7c5597baf0b790ef2289970820f'], 'include/q4t/server/responses_websocket_session.h': ['ddc490c88255188370b9230abc0720094bceaeb9b29db5562716be1c2b4e06c2', '5179abca95db2f71627e35c6942cdb81b8f09abd9055c74fe096423c234f8fe9'], 'src/server/responses_state.cpp': ['adba8d2546c074692af8801fdcd699c13f322580bc384d543d6fc71b39b94bd4', 'a733c3d685eb694db47c41cca5ef5ffbff9f81cb2e38730aa085ee848377b205'], 'src/server/responses_websocket_session.cpp': ['1ecaa5f2097956cff44a26b332195d606d99fd1f2b1a360607fb9168137de6b9', '152d776b599ab67fbe3f5893586ea193cb98a795ec6dcb7054975efb2ce91765']}
+rebuilding 11
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_responses_websocket.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_websocket.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_websocket_session.cpp.o
+built de546a80e02f5d6c5bcc54e490a02e65fb57dc4fb7c089c70506c40d586254a3

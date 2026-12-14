@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+Responses WebSocket 已为每次大历史解析检查共享余量。30 项原生检查通过。Thor 上低余量拒绝 700 字节工具回填，恢复后同通道原样重发答出登记版本 782，独立通道答出 42。只读工具调用一次，rev782 未变。整服务物理内存硬上限仍待解决。[探针、WSS 和清理](evidence/serve-socket-history-budget-20261215/README.md)
+
 已核对主备分发清单，仅三份 Responses 客户端输入变动。Responses 源码客户端会用原请求的 `text.format` 检查完整对象、重复键及根字段。六版 SDK 各保留 23 项正常读取、拒绝 28 项异常回包，损坏终态可按原游标重读。rev782 两包仍使用旧读取器。服务端负责完整 Schema 值检查。[原始流、派生反例与范围](evidence/serve-responses-structured-reader-20261215/README.md)
 
 MKV 和 WebM 多视频轨已通过源码 L2。七个原先被拒绝的样本现能选中启用的默认轨，时长与画面都来自该轨。24 项原生检查、一次 Thor 启动中的 12 条 TLS 请求和六版 SDK 离线回放通过。两次真实回答分别为红到蓝和蓝到红。rev782 未替换，依赖该能力的预构建部署随 MKV 组发行。[轨道对照与清理](evidence/serve-matroska-selection-20261215/README.md)

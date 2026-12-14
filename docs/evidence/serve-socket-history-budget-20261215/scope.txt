@@ -1,0 +1,9 @@
+A07 A08 R08 Q01 Q02 L2. Preserve the existing per-connection allowance
+for serialized history. Reserve the separate JSON workspace of large
+connection-local previous responses before execution or removal. Reject
+before worker dispatch on low shared headroom. Retain the previously
+accepted lane for exact retry. Exercise both same and cross-lane reads,
+resource release, tools, scoped history, parent lookup and streaming.
+One ordinary strict GPU lease, one model start, up to 6 create requests,
+at most 4 generated turns and 420 seconds. No host/R07 activity or
+registered service changes. No new physical device budget claims.

@@ -65,6 +65,9 @@ class ResponsesWebSocketSession {
     // Queue storage is charged by capacity. Only running work retains the
     // separate parse reservation, including automatic successor creation.
     std::optional<OptionalMemoryLease> workspace;
+    // The cached wire has a connection allowance. Each reader can expand
+    // that same history into its own tree alongside the current request.
+    std::optional<OptionalMemoryLease> history_workspace;
     std::string body, lane, previous;
     std::shared_ptr<Target> parent;
     std::vector<std::shared_ptr<Submission>> inherited;

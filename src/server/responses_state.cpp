@@ -625,8 +625,7 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
     if (cached && cached->scope == access.scope &&
         cached->id == envelope.previous_response_id) {
       auto limits = kApplicationJsonLimits;
-      // A validated lineage can contain several individual request bodies.
-      limits.max_values = 1024 * 1024;
+      limits.max_values = ResponsesWebSocketParent::kMaxValues;
       if (!io::ParseJson(cached->data, &previous.value, true, limits))
         return StateError("Invalid connection-local response history");
       data = &previous.value;
