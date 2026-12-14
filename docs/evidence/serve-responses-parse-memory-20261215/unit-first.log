@@ -1,0 +1,39 @@
+[PASS] http_large_json_refusal_after_framing_preserves_wire_reservation
+[PASS] http_json_counts_tokens_without_counting_escaped_string_syntax
+[PASS] http_json_workspace_obeys_route_value_caps_and_control_lanes
+[PASS] http_concurrent_json_parsers_share_one_live_reservation_limit
+[PASS] http_moderations_uses_business_lane_and_normal_json_body_capacity
+[PASS] http_embeddings_uses_business_lane_and_normal_json_body_capacity
+[PASS] batch_input_large_tree_uses_shared_capacity_until_row_release
+[PASS] batch_input_memory_exhaustion_precedes_parse_and_staging
+[PASS] batch_input_cancel_and_failed_callback_return_shared_memory
+[PASS] batch_execution_shared_body_lease_covers_endpoint_and_response
+[PASS] batch_execution_shared_body_exhaustion_never_invokes_or_charges
+[PASS] batch_execution_json_limit_precedes_invocation_and_usage
+[q4t][http] trace_id=req_tool_run_fixture error=internal_error
+[PASS] batch_execution_shared_body_releases_after_exception_or_cancellation
+[PASS] responses_websocket_steer_preserves_user_input_and_rejections
+[PASS] responses_websocket_steer_requires_real_client_results
+[PASS] responses_websocket_steer_commits_automatic_successor
+[PASS] responses_websocket_steer_waits_for_explicit_tool_results
+  CHECK failed: started == 1 && released == 1 && !inputs.Used() && !memory.Used() && successor.IsNull() && output.Front().empty() (line 248)
+[FAIL] responses_websocket_large_steered_requests_return_all_owned_inputs
+[PASS] responses_websocket_steer_refused_successor_returns_original_input
+[PASS] responses_websocket_steer_returns_waiting_input_before_expiry
+[PASS] responses_websocket_steer_keeps_slow_socket_drainable
+[PASS] responses_websocket_create_preserves_native_contract_and_warmup
+[PASS] responses_websocket_pressure_before_parse_and_at_dequeue
+[PASS] responses_websocket_orders_lanes_and_scopes_recoverable_errors
+[PASS] responses_websocket_bounds_names_and_reports_expiry_after_cancellation
+[PASS] live_decision_json_admission_preserves_unclaimed_invocation
+[PASS] live_decision_snapshot_preserves_data_and_call_lineage
+[PASS] live_decision_finite_execution_checks_real_usage_and_single_invocation
+[PASS] live_decision_finite_execution_rejects_missing_or_inconsistent_terminal
+[q4t][http] trace_id=decision_test status=429 error=client_rpm_exhausted
+[PASS] live_decision_finite_execution_isolates_auth_capacity_cancel_and_quota
+[PASS] live_responses_execution_uses_online_admission_and_real_stream_once
+[PASS] live_responses_execution_json_refusal_precedes_invocation
+[q4t][http] trace_id=mine status=429 error=rate_limit_exceeded
+[PASS] live_responses_execution_protects_owner_body_quota_and_known_errors
+[PASS] live_responses_execution_partial_drain_and_output_loss_never_replay
+34 tests, 33 passed, 1 failed, 0 skipped

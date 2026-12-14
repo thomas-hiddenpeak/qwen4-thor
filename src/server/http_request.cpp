@@ -261,14 +261,20 @@ bool HttpBodyLease::ReserveJson(std::string_view path, std::string_view body) {
 }
 
 bool HttpBodyLease::ReserveJsonTree(std::string_view body, size_t max_values) {
-  if (budget_->policy_ != HttpBodyBudget::Policy::kApplication ||
-      body.size() <= HttpBodyBudget::kSmall)
-    return true;
-  if (json_ || !max_values || body.size() != bytes_ ||
-      body.size() > kChatBodyBytes)
+  if (budget_->policy_ == HttpBodyBudget::Policy::kApplication &&
+      body.size() > HttpBodyBudget::kSmall && body.size() != bytes_)
     return false;
-  return json_.emplace(*budget_->shared_).Acquire(
-      JsonWorkspace(body, max_values));
+  return budget_->ReserveJsonWorkspace(body, max_values, json_);
+}
+
+bool HttpBodyBudget::ReserveJsonWorkspace(
+    std::string_view body, size_t max_values,
+    std::optional<OptionalMemoryLease>& workspace, bool copy_input) const {
+  if (policy_ != Policy::kApplication || body.size() <= kSmall) return true;
+  if (workspace || !max_values || body.size() > kChatBodyBytes) return false;
+  const uint64_t extra = copy_input ? body.size() + 1 : 0;
+  return workspace.emplace(*shared_).Acquire(
+      JsonWorkspace(body, max_values) + extra);
 }
 
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,

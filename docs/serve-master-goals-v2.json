@@ -236,7 +236,8 @@
         "evidence/serve-body-growth-20261215/README.md",
         "evidence/serve-json-admission-20261215/README.md",
         "evidence/serve-chat-logprobs-binding-20261215/README.md",
-        "evidence/serve-batch-memory-20261215/README.md"
+        "evidence/serve-batch-memory-20261215/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2948,7 +2949,8 @@
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-hosted-call-budget-20261214/README.md",
-        "evidence/serve-credential-param-20261214/README.md"
+        "evidence/serve-credential-param-20261214/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -6990,7 +6992,8 @@
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-isolated-worker-memory-20261214/README.md",
-        "evidence/serve-worker-inheritance-20261214/README.md"
+        "evidence/serve-worker-inheritance-20261214/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": null,
       "findings": [
@@ -16183,7 +16186,8 @@
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
         "evidence/serve-json-admission-20261215/README.md",
-        "evidence/serve-batch-memory-20261215/README.md"
+        "evidence/serve-batch-memory-20261215/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17494,7 +17498,8 @@
         "evidence/serve-body-growth-20261215/README.md",
         "evidence/serve-json-admission-20261215/README.md",
         "evidence/serve-chat-logprobs-binding-20261215/README.md",
-        "evidence/serve-batch-memory-20261215/README.md"
+        "evidence/serve-batch-memory-20261215/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19719,7 +19724,8 @@
         "evidence/serve-json-admission-20261215/README.md",
         "evidence/serve-chat-logprobs-binding-20261215/README.md",
         "evidence/serve-release-impact-20261215/README.md",
-        "evidence/serve-batch-memory-20261215/README.md"
+        "evidence/serve-batch-memory-20261215/README.md",
+        "evidence/serve-responses-parse-memory-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31133,6 +31139,11 @@
           "condition": "Account for large Batch JSONL lines, held parse trees and native endpoint reparsing during detached execution.",
           "source_qualified": "evidence/serve-batch-memory-20261215/change-validation.json",
           "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+        },
+        "responses_parse_memory": {
+          "condition": "Reserve shared JSON workspace at Responses WebSocket reception and execution and for Live Responses and Decisions. Release pending tool requirements with the final steer.",
+          "source_qualified": "evidence/serve-responses-parse-memory-20261215/change-validation.json",
+          "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
         }
       }
     ],
@@ -31370,8 +31381,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-batch-memory-20261215/preview.json",
-        "reviewed_input_sha256": "ef5df298b52aae956d55332848cf513f984327f789060e3debfdf2057a36bfcd",
+        "report": "evidence/serve-responses-parse-memory-20261215/preview.json",
+        "reviewed_input_sha256": "a91b85c53a0a57ba7023f7bd5b2012d3d1596d6c9319fb1a329608cc9bec230f",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31527,7 +31538,8 @@
           "ingress_body_relay": "evidence/serve-ingress-relay-20261215/change-validation.json",
           "body_buffer_growth": "evidence/serve-body-growth-20261215/change-validation.json",
           "json_workspace": "evidence/serve-json-admission-20261215/change-validation.json",
-          "batch_input_memory": "evidence/serve-batch-memory-20261215/change-validation.json"
+          "batch_input_memory": "evidence/serve-batch-memory-20261215/change-validation.json",
+          "responses_parse_memory": "evidence/serve-responses-parse-memory-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32652,6 +32664,19 @@
           "focused_native_cases": 46,
           "restored_pending_after_pressure": true,
           "isolated_batch_and_online_usage": true,
+          "physical_limit": false
+        },
+        "responses_parse_memory": {
+          "level": 2,
+          "receipt": "evidence/serve-responses-parse-memory-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 1,
+          "completed_responses": 3,
+          "focused_native_cases": 34,
+          "tool_read_revision": 782,
+          "refusal_before_dispatch": true,
+          "exact_frame_retry": true,
           "physical_limit": false
         }
       }

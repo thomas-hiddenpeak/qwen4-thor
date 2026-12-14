@@ -1,0 +1,4 @@
+Using CPython 3.12.3 interpreter at: /usr/bin/python3
+Resolved 1 package in 2ms
+Installed 1 package in 8ms
+ + websockets==16.0

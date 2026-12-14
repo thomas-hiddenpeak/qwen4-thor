@@ -1,0 +1,10 @@
+{
+  "include/q4t/server/http_request.h": [
+    "26bf88727805ad3488db1a2391d09ac9442d0fca5589defea1440f5884e56634",
+    "ded83e4db5dbc50d81356c43ebf25a5f31b4e2c9d215d2b84c96d410f6f32f42"
+  ],
+  "src/server/http_request.cpp": [
+    "f4a094c6bd016f35146507aafc44fc27a34d457e6d46f067a36abf9421293292",
+    "1122d8b34f6dcf6556e7acfadb9366477468516b906c3f39383804f26afe3365"
+  ]
+}

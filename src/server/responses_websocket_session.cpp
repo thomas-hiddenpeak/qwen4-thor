@@ -14,6 +14,11 @@ using namespace object_detail;
 using namespace std::chrono_literals;
 constexpr size_t kNamedLanes = 32, kActive = 16, kQueued = 64;
 constexpr size_t kSteers = 16, kNoticeBytes = 32ULL << 20;
+ObjectReply BodyCapacity() {
+  return Error(503, "body_capacity_exhausted",
+               "Aggregate request body capacity exhausted");
+}
+
 Json Sequence(Json event, std::string_view lane, int64_t sequence) {
   if (!lane.empty()) Set(&event, "stream_id", String(std::string(lane)));
   Set(&event, "sequence_number", Number(sequence));
@@ -56,9 +61,7 @@ ObjectReply ResponsesWebSocketSession::MakeWork(
   if (!work->local_bytes.Acquire(work->body.capacity()))
     return Error(429, "client_capacity_exhausted",
                  "Connection request byte capacity exhausted");
-  if (!work->bytes.Acquire(work->body.capacity()))
-    return Error(503, "body_capacity_exhausted",
-                 "Aggregate request body capacity exhausted");
+  if (!work->bytes.Acquire(work->body.capacity())) return BodyCapacity();
   work->previous = request.GetString("previous_response_id");
   work->lane = std::move(lane);
   *result = std::move(work);
@@ -153,6 +156,12 @@ bool ResponsesWebSocketSession::ReturnOwned(
       return false;
   }
   owned.clear();
+  // A finished response can remain addressable until the lane is reused.
+  // Its tool requirements only live until the last steer is returned.
+  if (target.owned.empty() && target.phase == Target::Phase::kTools) {
+    target.required.reset();
+    target.phase = Target::Phase::kClosed;
+  }
   return true;
 }
 
@@ -190,6 +199,11 @@ bool ResponsesWebSocketSession::Message(WebSocketOpcode opcode,
   if (opcode != WebSocketOpcode::kText)
     return Reject(Error(400, "invalid_request", "Expected a JSON text frame"),
                   {});
+  std::optional<OptionalMemoryLease> workspace;
+  // The lane and steering identity cannot be trusted until parsing succeeds.
+  if (!inputs_.ReserveJsonWorkspace(message, kApplicationJsonLimits.max_values,
+                                    workspace, /*copy_input=*/true))
+    return Reject(BodyCapacity(), {});
   ResponsesWebSocketCommand event;
   auto parsed = ParseResponsesWebSocketCommand(message, &event);
   if (event.steer) {
@@ -218,6 +232,8 @@ bool ResponsesWebSocketSession::Message(WebSocketOpcode opcode,
   if (!made.ok()) return Reject(made, event.lane);
   if (!work->lane.empty()) lanes_.insert(work->lane);
   pending_.push_back(std::move(work));
+  event.request = {};
+  workspace.reset();
   return Tick();
 }
 
@@ -255,28 +271,55 @@ bool ResponsesWebSocketSession::Tick() {
     }
     auto work = std::move(*it);
     it = pending_.erase(it);
+    const auto reserve_tree = [&] {
+      return inputs_.ReserveJsonWorkspace(
+          work->body, kApplicationJsonLimits.max_values, work->workspace);
+    };
+    const auto reject_capacity = [&] {
+      if (work->parent && !ReturnOwned(*work->parent, work->inherited))
+        return false;
+      return Reject(BodyCapacity(), work->lane);
+    };
+    if (!reserve_tree()) {
+      if (!reject_capacity()) return false;
+      continue;
+    }
     Json request;
     if (!io::ParseJson(work->body, &request, true, kApplicationJsonLimits))
       return false;
+    const bool steerable = SupportsResponsesSteer(request);
     const auto latest = latest_.find(work->lane);
     if (latest != latest_.end()) {
       const auto& target = latest->second;
       if (!target->owned.empty() && target->phase == Target::Phase::kTools &&
           target->id == work->previous) {
         const auto* input = request.Find("input");
-        if (!input || !HasResponsesSteerResults(target->required, *input)) {
+        if (!input ||
+            !HasResponsesSteerResults(target->required->items, *input)) {
           if (!Reject(Error(400, "tool_outputs_required",
                             "Submit all pending tool results"),
                       work->lane))
             return false;
           continue;
         }
-        if (!ApplySteers(*work, target, request)) {
+        // Complete tool results have been checked. Even a failed handoff
+        // returns all steers, so retaining their requirements would leak
+        // both the connection and aggregate byte reservations.
+        target->required.reset();
+        target->phase = Target::Phase::kClosed;
+        if (!ApplySteers(*work, target, std::move(request))) {
           if (!ReturnOwned(*target, target->owned)) return false;
           if (!Reject(Error(429, "client_capacity_exhausted",
                             "Steered request exceeds connection capacity"),
                       work->lane))
             return false;
+          continue;
+        }
+        // The merged body can cross the exemption threshold or contain a
+        // larger tree. Drop the old claim only after its parser has drained.
+        work->workspace.reset();
+        if (!reserve_tree()) {
+          if (!reject_capacity()) return false;
           continue;
         }
       }
@@ -285,6 +328,9 @@ bool ResponsesWebSocketSession::Tick() {
       index_.erase(target->id);
       latest_.erase(latest);
     }
+    // The executor may reparse this body as soon as its thread starts.
+    // Keep a single reservation for the two non-overlapping trees.
+    request = {};
     auto control = backend_.acquire();
     if (!control) {
       if (work->parent && !ReturnOwned(*work->parent, work->inherited))
@@ -313,10 +359,10 @@ bool ResponsesWebSocketSession::Tick() {
     auto& task = slot->second;
     task.control = control;
     task.work = work;
-    task.target = std::make_shared<Target>(inputs_, steer_bytes_);
+    task.target = std::make_shared<Target>();
     task.target->owned.reserve(kSteers);
     task.target->lane = work->lane;
-    task.target->steerable = SupportsResponsesSteer(request);
+    task.target->steerable = steerable;
     latest_[work->lane] = task.target;
     try {
       task.finished = std::async(
@@ -387,15 +433,16 @@ ObjectReply ResponsesWebSocketSession::NativeEvent(
     return {};
   }
   size_t charge = 0;
-  if (!MeasureRealtimeStorage(*required, 8ULL << 20, &charge) ||
-      !target.required_bytes.Acquire(charge) ||
-      !target.required_global.Acquire(charge))
+  if (!MeasureRealtimeStorage(*required, 8ULL << 20, &charge)) return {};
+  auto& needs = target.required.emplace(inputs_, steer_bytes_);
+  if (!needs.bytes.Acquire(charge) || !needs.global.Acquire(charge)) {
+    target.required.reset();
     return {};
-  target.required = std::move(*required);
+  }
+  needs.items = std::move(*required);
   target.phase = Target::Phase::kTools;
   for (const auto& submission : target.owned) {
-    if (!Deliver(target, submission->value.Pending(target.required),
-                 &control)) {
+    if (!Deliver(target, submission->value.Pending(needs.items), &control)) {
       control.Cancel(RequestControl::State::kDisconnect);
       return Error(503, "response_output_unavailable",
                    "Socket delivery failed");

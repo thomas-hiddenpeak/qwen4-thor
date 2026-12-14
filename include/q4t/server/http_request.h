@@ -123,6 +123,11 @@ class HttpBodyBudget {
   bool Acquire(size_t bytes) { return Reserve(bytes, bytes); }
   void Release(size_t bytes) { Return(bytes, bytes); }
   size_t Used() const { return used_.load(); }
+  // The caller already owns the wire buffer. A WebSocket frame also needs
+  // a temporary string when passed to the JSON parser.
+  bool ReserveJsonWorkspace(std::string_view body, size_t max_values,
+                            std::optional<OptionalMemoryLease>& workspace,
+                            bool copy_input = false) const;
 
  private:
   friend class HttpBodyLease;

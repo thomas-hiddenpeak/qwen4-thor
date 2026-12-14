@@ -1,0 +1,185 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "041aca2d9c7d2b5af3b7ba044c93822fb355e792c208652846eaaa6ebe50764d",
+  "manifests": {
+    "previous": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "152c3aab6069aba3c43dcf6cc3d34fd01952df4795493c1fbac510211a642f82"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "23cae4dda39de7f3e9a6c1de0cf05f0ac63d9bf7f20a4e6107d38157ffadb043"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "8663b8750d5d091a42ae301c7f59fe5537e573e2a70b17dbc0d8e008c83b946d"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "f03bb9b9b4f9481cf893f4ca02613a54658690034e503dfa28f9e7cc50c2487c"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    }
+  ],
+  "needs_review": 6,
+  "format": "q4t-task-transition-preview-v1",
+  "candidate_packages_verified": false,
+  "source_count": 1152,
+  "mode": "incremental",
+  "changes": {
+    "include/q4t/server/aligner_assets.h": "173ca8337db687fa2d711789a0277251420498f03069bd917f626dd7f8575b74",
+    "include/q4t/server/asr_assets.h": "0a70a57f1edbe85eb355c98ae1522ae1a9a28cb35ff13f7fa040000dc555a70a",
+    "include/q4t/server/auxiliary_resources.h": "40b58d1207c39a009cf8b48d5273dae81472adb6a2123980c696d14b791a3c7c",
+    "include/q4t/server/batch_execution.h": "952449b5174aa56f6a0d050039a8a4f2a341c96e5eac3be19d39aecbc378cd20",
+    "include/q4t/server/batch_input.h": "389c1db76ded317d26cad1f30c749cf2dcaf19b081ca030169454bf651f7093d",
+    "include/q4t/server/chat_server.h": "17000c510f6b958852212e36d3a319039204ae3c59a5b8344eeb8a5f254bf7b2",
+    "include/q4t/server/embedding_assets.h": "78741b8767a0a534aa0e06d2aa0ff34e49468ce190f02630c9133ecbc3eea509",
+    "include/q4t/server/grammar_process.h": "f698504f68473627e0ea2a0c388f567581939e1e961511ab93667a407372d9d5",
+    "include/q4t/server/http_request.h": "ded83e4db5dbc50d81356c43ebf25a5f31b4e2c9d215d2b84c96d410f6f32f42",
+    "include/q4t/server/input_contract.h": "e6a11a0695b560ae03c95d73fcf49a5f7088ff68249026bc6fe2f09a38f7b2bf",
+    "include/q4t/server/live_media_process.h": "6897aa8f2a4f4c47698f32fd57e7c6147a760fbf611c9e18ea9277838c97792c",
+    "include/q4t/server/live_worker.h": "9b03dab358656fe99ca73f2e9ad8ac4533866376e4968c6484ad447f6e170e31",
+    "include/q4t/server/model_assets.h": "3823af03b5a9fc6d2e6d67df4b3232c49fb47b3417cc2013bbba698aabe179f4",
+    "include/q4t/server/reasoning_options.h": "075826f6a141aeb78a3f4282cf5425ddd7c07bf76a5779e1d5bcbc099cd64bb3",
+    "include/q4t/server/responses_websocket_session.h": "ddc490c88255188370b9230abc0720094bceaeb9b29db5562716be1c2b4e06c2",
+    "include/q4t/server/separator_assets.h": "d6bfcf7ad04ecd182eb4ea988202a47c18c42dc40cbf17bd1c1e292474d49d9c",
+    "include/q4t/server/sip_service.h": "0ff9c8fe5f353071df3a571f24cfadd1ba7a7393f3fcd132d9039d1014a8bffd",
+    "include/q4t/server/speaker_assets.h": "b5641a86060b17e8ecea9560ce3c6bc3b09b6641f531e42a32c51298460776eb",
+    "include/q4t/server/speech_weight_upload.h": "b0d1c5140eaa60e6b84223a7c236970f9112efe48a7c15597b096dbc89f7ffee",
+    "include/q4t/server/tts_assets.h": "2eb64918422e6dd815f7fe5d71829670a1f86c69cc046febd0f95798bdb48654",
+    "include/q4t/server/vad_assets.h": "1eb0e27363ad1879bc4bc1c443101ba1e97a94b0dd1c6037fc6431c865a66f12",
+    "src/runtime/system_memory.cpp": "d1168560cf5cb975e12eead31daa8c65e66440fccbd08d6851cef2955eea6281",
+    "src/server/aligner_assets.cpp": "6c206e651f7a5d88edef6a5d372ac218028fcd4dccf40f2dece5cdf20db6a185",
+    "src/server/asr_assets.cpp": "d41346e5626d8b0c2886cd40afcf65f99e621ef9822043203130e93442a718e5",
+    "src/server/asr_statistics.cpp": "b4514d5a772e5f9fbb7c6f83947896217f5d175bece592fa0cb942e16a25a057",
+    "src/server/batch_execution.cpp": "744e13d3a0dc927127aee7855f1103e78db50960785658791518c6a6834478e5",
+    "src/server/batch_input.cpp": "864016daff9660b08618e580acdbf8dc0500685ed286047e0e9693d3e525c85f",
+    "src/server/batch_results.cpp": "7ac113fcf394916447371e339f4176b856acacdfd3d303569a055deffc90c1b7",
+    "src/server/chat_aligner_backend.cpp": "91dc14f56869c7a0cfcd0707124fb8e20073afbda894e3dacec2fce780e00627",
+    "src/server/chat_aligner_execution.cpp": "e4f6d1b864fee762b4760e491a068f3ee9f078a1e246395f9b3261e6b522629d",
+    "src/server/chat_asr_backend.cpp": "8ad66164df692470ade29109761f7db9b3ae03e49d23a78e0225954cacdd6a81",
+    "src/server/chat_asr_execution.cpp": "9e5c5c1baae88a1dc188373b8efbf161e4bbd8b1d94ce21b9fcb6b368185a328",
+    "src/server/chat_capabilities.cpp": "2039b2a3fe2fd5ade4ae1dc0bbc4abd0955d8050577695436b777a55dfe682ee",
+    "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
+    "src/server/chat_embedding_backend.cpp": "79dda4cd08877d9fb84b6766a86ea5c834b1efa21ce55ecbaf19e9871d36d6bf",
+    "src/server/chat_http.cpp": "8a3b75d21c12508643e5fdaabfa1114306847ba4e2d82d8cf2bb8d00ac970034",
+    "src/server/chat_live.cpp": "b10d710cc00b07e7f9f19e67b1f254338e590b051b14584b0ef77c6a4cc1cc75",
+    "src/server/chat_live_media.cpp": "3c9b4ee6907620b5a2c2ea94d4eef67b5b6e93b97b68d4a00adbe16722e57349",
+    "src/server/chat_metrics.cpp": "73d5e6eabe378eaff1040d4d8b284c485b3c395aadb7f9fa3582aec28d01218c",
+    "src/server/chat_realtime.cpp": "ad52ec8b00fe610a4c3ed9451385221471a0ab5377dbc3f888f7300464d51c46",
+    "src/server/chat_realtime_conversation.cpp": "c254f383c188c7a2049c6c2f0b43a24db56d4c0dc232dc1707759dd0c3d72d39",
+    "src/server/chat_realtime_translation.cpp": "c102424195a2073fba7a02f8e78edc085ec7da77362af57bdc51ffb0f0006878",
+    "src/server/chat_responses.cpp": "ef69f15bf46535056e2c7841eda66875301ad2db31a492515dab7dbcb63ff51e",
+    "src/server/chat_separator_backend.cpp": "1619f0b6772777bfef3988b3b1069b92e40435fa1dd4c83948520a7bfabf705c",
+    "src/server/chat_separator_execution.cpp": "5566ff5d625b7452178bc5c3f02efb0b7477d3ca5c60cdc93fb303d828cdb3fb",
+    "src/server/chat_server.cpp": "7fe872939a86ac60c04df82495d64dcac72a4b3dc7bb70377eb5148448235e11",
+    "src/server/chat_speaker_backend.cpp": "3b118a299c5e22bdad89f0a189abe9f72ffaaa817e7d1bd7f5f5b604921ad8d9",
+    "src/server/chat_speaker_execution.cpp": "71aa7355f63b854e60af6e0c165e20c61f56d6fcec3a6e90a0b13fceca952344",
+    "src/server/chat_speaker_turns.cpp": "65e2649c4be27fc4f0a5a1f34e6ac4ab20649019e389bcdec456016ffb2f96a4",
+    "src/server/chat_tts_backend.cpp": "f0cf775e522fb6c93d9a4cf55cc9bac8be323446bebe8d7368b30536491de3f9",
+    "src/server/chat_tts_execution.cpp": "1420b79e99fdc2c4d0245a8c892b4d8ddc156296ded38ca1be53e1fee661da57",
+    "src/server/chat_vad_backend.cpp": "6ea0b4c5ec42045f4ef34b26735b9dc77f308f51cd38d48464faeb3b9ed4672d",
+    "src/server/chat_voice_backend.cpp": "9f1ec74202acee1adc048d0288ec154c75f0b77dcd67774040d1f61de5d12177",
+    "src/server/chat_voice_evidence.cpp": "7fa922b38e8d201bc09b10493b699a387eb62a72322b2b1c614909b8175835c7",
+    "src/server/chat_voice_execution.cpp": "357ec99692ae466689734507fbe862853ebcf0b3e22a190aaec27d5f9de09460",
+    "src/server/client_request.cpp": "3c1a726875365fef1617f82600bd6ea8b405b3c05b965e9334c5ea743e2fe4b4",
+    "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
+    "src/server/embedding_assets.cpp": "8e54b546f306cd15062380c410d61508c8938e94062acfa2f43b1d636c3a639d",
+    "src/server/eval_runs.h": "3339be977fba054aa6289bb02db939e9f81cdcad1a6771e858caccb55756af24",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "938e822ee11416337770400638a3447d553123fdab7e6f0ae50e7b2c6f740f49",
+    "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
+    "src/server/file_audio_worker.cpp": "bf70b645e3ffb147e36e4cb813956ca637ab4450b4dab536b98a0bcd31d1e448",
+    "src/server/file_document.cpp": "511f48d584bacd4f7f5c642b798be3937324a99ef80e25f8a735ecaa5d31a2f7",
+    "src/server/file_document_worker.cpp": "b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619",
+    "src/server/file_fetch.cpp": "b4b48ded9d758fba9698fbb87bea10459bf5c4a086db758714bf6345c58d8fa7",
+    "src/server/file_legacy_worker.cpp": "ce028fced412127a64db81e7c44ada3e545dd5d6318e978d5b226841f48bdba5",
+    "src/server/file_pdf_worker.cpp": "d2292f840b18fd97afa7de38a906c2e4c8b9d9f0b154952f999faa0c5d0831a6",
+    "src/server/file_video.cpp": "9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be",
+    "src/server/file_video_worker.cpp": "79f4c6715f10eff5ccd3779600ba49a1af8a76f3a2194ce5c7bec5f42d1228b5",
+    "src/server/file_webp_worker.cpp": "cad0f243744eb0c844c9f6abb54f9c9eaade1a5e72f1cc1f131ecf163012ae1d",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/http_request.cpp": "1122d8b34f6dcf6556e7acfadb9366477468516b906c3f39383804f26afe3365",
+    "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "src/server/live_decision_execution.cpp": "a4686dbf8b041b0094345f39d6e845d5cffe8f73402ee171ae960e1503b6b894",
+    "src/server/live_media_process.cpp": "15e2429ebeb7b24cc66510be59024dbf8187c33aeea1110b970aca9bf486e352",
+    "src/server/live_responses_execution.cpp": "fd1ed96abc31148b37336648b5ce9cdb965010831de4c3650f9f59f97303edc9",
+    "src/server/mcp_projection.cpp": "2f597990b68eb25c13bc876bf7867dd35e49a3e14e9e0a79d9231bfecf3acc73",
+    "src/server/mcp_provider_dropbox.cpp": "1c9a2f84b94258f22c1f16a00e7097a50fcb5ddb47f904ca524c3ec33c3d9f5b",
+    "src/server/mcp_transport.cpp": "a49d75e7aab935c69e90f338f8322762256c2fa7e7eb85d76f9b82fe1878ae9b",
+    "src/server/model_assets.cpp": "527082750d8b0dfc915d12b1d9eb42db136cc5d96de537a10618058050462c12",
+    "src/server/moderation.cpp": "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423",
+    "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
+    "src/server/responses_plan.cpp": "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a",
+    "src/server/responses_websocket_session.cpp": "1ecaa5f2097956cff44a26b332195d606d99fd1f2b1a360607fb9168137de6b9",
+    "src/server/separator_assets.cpp": "7a043f4a783ccac5f096b811a3303442ae0146022c5ba2e9658a0796d5cafe74",
+    "src/server/sip_child.cpp": "dfc50ab349062cce77c7811179ceca09ad1afb405fcaabd951f8d6e03b3a61c8",
+    "src/server/sip_child.h": "ffde0a25d435fcdea1cc4584f093f1e479b5018d57767c27bfe538e32342031a",
+    "src/server/sip_outbound_call.cpp": "88e5d98aa289c407b14c5cf82e771ee4fff7602c33b967bf4996a999f151cb4f",
+    "src/server/sip_outbound_call.h": "79f79fdfdd8f89e3c7280191bf7fb083fe69e9feb7d58986dcbf5b91f14a05c5",
+    "src/server/sip_service.cpp": "bc4bf7447b5c5cdb4e88524b171b89a6d90a2eeb3a87b6b204225e153830b510",
+    "src/server/speaker_assets.cpp": "330f2ff22764f04e45d6c4015f84315f2c7ebaac331260391b02cd6db4c598f9",
+    "src/server/speech_codec_stream_worker.cpp": "020d51394c53c29b320d493f6a5df445eb124d5f65c48ea7a0ac151a057d1a99",
+    "src/server/speech_encode_worker.cpp": "fbca79e80de2dc4b207e34b278086867cc24cc33d3ce793b2a0f118bfb838494",
+    "src/server/structured_decoder.cpp": "d874cdb27f2c0c5db817df7016c50b7d713e4c847e4e9fa784d1d24cec57e87b",
+    "src/server/tts_assets.cpp": "971ff911793fb47c5ba8f2e5e56d16ffcd1e924f73329b7124ea59f53427f0bc",
+    "src/server/vad_assets.cpp": "6de01ec9bedb43793599d08e7366ce3e047a731fdade3e2f123645a587fbb78b",
+    "src/server/web_page_worker.cpp": "04b9f6b2fbcc9ee1730b0a7f32ab5e76abd387306feace3cb7890c4e77cb0cee"
+  },
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  }
+}

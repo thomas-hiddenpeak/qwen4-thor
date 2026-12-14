@@ -124,9 +124,15 @@ enum class SteerCase { kAutomatic, kTools, kRefused, kExpiry };
 
 // The two executors expose the actual native commit boundary. The parent is
 // held after response.created so the client can submit two independent steers.
-bool ExerciseSteer(SteerCase mode) {
+bool ExerciseSteer(SteerCase mode, bool pressure = false) {
   WebSocketOutput output;
-  HttpBodyBudget inputs(8ULL << 20);
+  OptionalMemoryBudget memory([](uint64_t bytes) {
+    return bytes <= OptionalMemoryBudget::kMargin + (1ULL << 20);
+  });
+  HttpBodyBudget plain(8ULL << 20);
+  HttpBodyBudget guarded(8ULL << 20, memory,
+                         HttpBodyBudget::Policy::kApplication);
+  auto& inputs = pressure ? guarded : plain;
   std::atomic<bool> finish_parent = false;
   std::atomic<int> started = 0, released = 0;
   Json successor;
@@ -181,7 +187,10 @@ bool ExerciseSteer(SteerCase mode) {
   Q4T_CHECK(send(create));
   Q4T_CHECK(next().GetString("type") == "response.created");
   std::vector<std::string> ids;
-  for (const auto* text : {"first", "second"}) {
+  const std::vector<std::string> texts = {
+      pressure ? std::string(40000, 'a') : "first",
+      pressure ? std::string(40000, 'b') : "second"};
+  for (const auto& text : texts) {
     Q4T_CHECK(send(Object({{"type", String("response.steer")},
                            {"previous_response_id", String("resp_parent")},
                            {"input", String(text)}})));
@@ -222,19 +231,28 @@ bool ExerciseSteer(SteerCase mode) {
       Q4T_CHECK(send(create));
     }
   }
-  if (mode == SteerCase::kRefused || mode == SteerCase::kExpiry) {
+  if (mode == SteerCase::kRefused || mode == SteerCase::kExpiry || pressure) {
     for (size_t i = 0; i < ids.size(); ++i) {
       auto failed = next();
       Q4T_CHECK(failed.GetString("type") == "response.steer.failed" &&
                 failed.Find("steer")->GetString("id") == ids[i] &&
-                failed.Find("steer")->GetString("input") ==
-                    (i ? "second" : "first"));
+                failed.Find("steer")->GetString("input") == texts[i]);
     }
     auto last = next();
     Q4T_CHECK(last.GetString("type") == "error");
+    if (pressure) {
+      Q4T_CHECK(last.GetInt("status") == 503 &&
+                last.GetString("stream_id") == "main" &&
+                last.Find("error")->GetString("code") ==
+                    "body_capacity_exhausted");
+      Q4T_CHECK(started == 1 && released == 1 && !inputs.Used() &&
+                !memory.Used() && successor.IsNull() && output.Front().empty());
+      return true;
+    }
     Q4T_CHECK(last.Find("error")->GetString("code") ==
               (mode == SteerCase::kExpiry ? "websocket_connection_limit_reached"
                                           : "client_rate_limited"));
+    Q4T_CHECK(!inputs.Used());
     return true;
   }
   auto committed = next();
@@ -260,6 +278,10 @@ Q4T_TEST(responses_websocket_steer_commits_automatic_successor) {
 }
 Q4T_TEST(responses_websocket_steer_waits_for_explicit_tool_results) {
   return ExerciseSteer(SteerCase::kTools);
+}
+Q4T_TEST(responses_websocket_large_steered_requests_return_all_owned_inputs) {
+  return ExerciseSteer(SteerCase::kAutomatic, true) &&
+         ExerciseSteer(SteerCase::kTools, true);
 }
 Q4T_TEST(responses_websocket_steer_refused_successor_returns_original_input) {
   return ExerciseSteer(SteerCase::kRefused);
@@ -359,6 +381,66 @@ Q4T_TEST(responses_websocket_create_preserves_native_contract_and_warmup) {
             HttpConnectionClass::kRealtime);
   Q4T_CHECK(!IsResponsesUpgrade("POST", "/v1/responses") &&
             !IsResponsesUpgrade("GET", "/v1/responses/resp_1"));
+  return true;
+}
+
+Q4T_TEST(responses_websocket_pressure_before_parse_and_at_dequeue) {
+  static std::atomic<uint64_t> extra;
+  extra = 0;
+  OptionalMemoryBudget memory([](uint64_t need) {
+    return need <= OptionalMemoryBudget::kMargin + extra.load();
+  });
+  HttpBodyBudget inputs(8ULL << 20, memory,
+                        HttpBodyBudget::Policy::kApplication);
+  WebSocketOutput output;
+  std::atomic<bool> unblock = false;
+  std::atomic<int> started = 0, released = 0;
+  std::atomic<uint64_t> held = 0;
+  ResponsesWebSocketBackend backend;
+  backend.acquire = [&] {
+    return std::make_shared<RequestControl>(
+        "req_" + std::to_string(++started), "", Clock::now() + 5s);
+  };
+  backend.release = [&](const auto&) { ++released; };
+  backend.run = [&](const std::string& body, ResponsesWebSocketHistory&,
+                    const auto& control, NativeResponsesStream::Sink sink) {
+    while (!unblock && !control->Cancelled())
+      std::this_thread::sleep_for(1ms);
+    if (body.size() > 65536) held = memory.Used();
+    return sink(Object({{"type", String("response.completed")}}));
+  };
+  ResponsesWebSocketSession session(output, inputs, std::move(backend));
+  const auto send = [&](size_t bytes) {
+    return session.Message(
+        WebSocketOpcode::kText,
+        OutputJson(Object({{"type", String("response.create")},
+                           {"stream_id", String("main")},
+                           {"input", String(std::string(bytes, 'x'))}})));
+  };
+  const auto next = [&] {
+    if (!Until(session, [&] { return !output.Front().empty(); }))
+      throw std::runtime_error("Expected a WebSocket event");
+    return Read(output);
+  };
+  Q4T_CHECK(send(100000));
+  const auto early = next();
+  Q4T_CHECK(early.GetInt("status") == 503 && !early.Has("stream_id") &&
+            !started && !inputs.Used() && !memory.Used());
+  Q4T_CHECK(send(1) && started == 1);
+  extra = 4ULL << 20;
+  Q4T_CHECK(send(100000) && started == 1 && memory.Used() == (1ULL << 20));
+  extra = 1ULL << 20;
+  unblock = true;
+  Q4T_CHECK(next().GetString("type") == "response.completed");
+  const auto late = next();
+  Q4T_CHECK(late.GetInt("status") == 503 &&
+            late.GetString("stream_id") == "main" &&
+            late.Find("error")->GetString("code") == "body_capacity_exhausted");
+  Q4T_CHECK(started == 1 && released == 1 && !inputs.Used() && !memory.Used());
+  extra = 4ULL << 20;
+  Q4T_CHECK(send(100000) && next().GetString("type") == "response.completed");
+  Q4T_CHECK(Until(session, [&] { return released == 2 && !inputs.Used(); }));
+  Q4T_CHECK(held > (1ULL << 20) && !memory.Used() && started == 2);
   return true;
 }
 
