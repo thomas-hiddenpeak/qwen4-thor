@@ -2960,7 +2960,8 @@
         "evidence/serve-responses-structured-reader-20261215/README.md",
         "evidence/serve-socket-history-budget-20261215/README.md",
         "evidence/serve-responses-action-reader-20261215/README.md",
-        "evidence/serve-payload-read-budget-20261215/README.md"
+        "evidence/serve-payload-read-budget-20261215/README.md",
+        "evidence/serve-object-reply-budget-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5260,7 +5261,8 @@
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
         "evidence/serve-socket-history-budget-20261215/README.md",
-        "evidence/serve-payload-read-budget-20261215/README.md"
+        "evidence/serve-payload-read-budget-20261215/README.md",
+        "evidence/serve-object-reply-budget-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16227,7 +16229,8 @@
         "evidence/serve-mps-import-admission-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-socket-history-budget-20261215/README.md",
-        "evidence/serve-payload-read-budget-20261215/README.md"
+        "evidence/serve-payload-read-budget-20261215/README.md",
+        "evidence/serve-object-reply-budget-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17547,7 +17550,8 @@
         "evidence/serve-responses-structured-reader-20261215/README.md",
         "evidence/serve-socket-history-budget-20261215/README.md",
         "evidence/serve-responses-action-reader-20261215/README.md",
-        "evidence/serve-payload-read-budget-20261215/README.md"
+        "evidence/serve-payload-read-budget-20261215/README.md",
+        "evidence/serve-object-reply-budget-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19781,7 +19785,8 @@
         "evidence/serve-responses-structured-reader-20261215/README.md",
         "evidence/serve-socket-history-budget-20261215/README.md",
         "evidence/serve-responses-action-reader-20261215/README.md",
-        "evidence/serve-payload-read-budget-20261215/README.md"
+        "evidence/serve-payload-read-budget-20261215/README.md",
+        "evidence/serve-object-reply-budget-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31235,6 +31240,11 @@
           "condition": "Require shared headroom for restoring large application strings, including cached sources and repeated destinations.",
           "source_qualified": "evidence/serve-payload-read-budget-20261215/change-validation.json",
           "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
+        },
+        "object_reply_budget": {
+          "condition": "Require shared headroom for receiving and decoding large non-mutating object replies, with worker continuity after a local refusal.",
+          "source_qualified": "evidence/serve-object-reply-budget-20261215/change-validation.json",
+          "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
         }
       }
     ],
@@ -31472,8 +31482,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-payload-read-budget-20261215/preview.json",
-        "reviewed_input_sha256": "0b0d657241377c0765307164d72be1dddd22cc32ca46220a4efa0c3f2670dc9e",
+        "report": "evidence/serve-object-reply-budget-20261215/preview.json",
+        "reviewed_input_sha256": "35f49793b80db67ad31dcc1f590893400f6a774d27e01fe10c765d434cb37e45",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31635,7 +31645,8 @@
           "concurrent_owned_imports": "evidence/serve-mps-import-admission-20261215/change-validation.json",
           "background_input_memory": "evidence/serve-response-job-memory-20261215/change-validation.json",
           "socket_history_budget": "evidence/serve-socket-history-budget-20261215/change-validation.json",
-          "application_payload_restore": "evidence/serve-payload-read-budget-20261215/change-validation.json"
+          "application_payload_restore": "evidence/serve-payload-read-budget-20261215/change-validation.json",
+          "object_reply_budget": "evidence/serve-object-reply-budget-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32883,6 +32894,21 @@
           "model_starts": 1,
           "focused_native_cases": 41,
           "comparisons": 8,
+          "tls_requests": 8,
+          "successful_generations": 1,
+          "same_record_retry": true,
+          "independent_chat": true,
+          "physical_limit": false
+        },
+        "object_reply_budget": {
+          "level": 2,
+          "receipt": "evidence/serve-object-reply-budget-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 1,
+          "focused_native_cases": 79,
+          "comparisons": 13,
+          "transport_controls": 3,
           "tls_requests": 8,
           "successful_generations": 1,
           "same_record_retry": true,

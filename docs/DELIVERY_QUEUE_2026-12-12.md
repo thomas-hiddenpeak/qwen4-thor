@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**对象回包**　[接收、解析、故障隔离与持续服务 L2](evidence/serve-object-reply-budget-20261215/README.md)通过。仅依赖大回包内存准入的预构建客户需要等资源保护组发行。与大字段恢复共用一次综合验收。
+
 **大字段恢复**　[单条、列表、双客户 TLS 与原记录重读 L2](evidence/serve-payload-read-budget-20261215/README.md)通过。依赖恢复前预留的预构建部署，与既有资源保护组一同验收。普通部署无需等待整服务物理硬上限的后续工作。
 
 **客户端动作核对**　[Python 和 Node 读取器 L1](evidence/serve-responses-action-reader-20261215/README.md)通过。补丁与本地命令在交付给调用方之前核对原始请求、输出项和终态。需要随包版本的客户与现有 Responses 读取器更新合并验收，共用一次综合发行。
