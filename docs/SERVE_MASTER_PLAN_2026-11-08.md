@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q01、Q02 的任务迁移准备已可独立于新包构建执行。签封后必须核对包与预演身份并重新检查许可。当前候选保留六个方向的真实续答验收。[输入与组合](evidence/serve-transition-preparation-20261214/README.md)
+
 R08、Q01、Q02 补齐同进程实时连接的预留总量检查。已用两个实际 TLS 客户端核对超额拒绝、归还、原连接连续性和普通请求。跨进程及驱动硬上限保留。[实机记录](evidence/serve-realtime-headroom-20261214/README.md)
 
 Q02、Q03 已冻结 11 个条件的[合批差异与证据索引](evidence/serve-recovery-distribution-20261214/README.md)。两包保持 rev782，按业务需要安排一次综合发行。源码追溯与实包验收分别记录。R07 继续等维护窗口。

@@ -28,16 +28,21 @@ class TaskTransitionTests(unittest.TestCase):
         path.write_bytes(value if isinstance(value, bytes) else json.dumps(value).encode())
         return preflight.package.sha(path)
 
-    def packages(self, name, primary, fallback, model='main'):
+    def packages(self, name, primary, fallback, model='main', sources=None):
         result = {}
         for role, code in [('primary', primary * 64), ('fallback', fallback * 64)]:
             path = Path(name, role)
             binary = self.write(path / 'engine/q4t', str(path).encode())
+            extra = {}
+            if sources is not None:
+                pin = self.write(path / 'engine/hosted-shell/engine-sources.json', sources[role])
+                extra['hosted_shell'] = dict(engine_sha256=binary, source_manifest_sha256=pin)
+                code = preflight.protocol_hash(sources[role])
             chat = dict(model=model, template={'reference_sha256': self.template},
                         protocol_sha256=code, protocol_source_sha256=code)
             meta = self.write(path / 'engine/q4t.release.json', {'chat_protocol': chat})
             inner = self.write(path / 'engine/manifest.json', dict(
-                protocol_sha256=code, files={'q4t.release.json': meta, 'q4t': binary}))
+                protocol_sha256=code, files={'q4t.release.json': meta, 'q4t': binary}, **extra))
             outer = self.write(path / 'manifest.json', {'engine_manifest_sha256': inner})
             result[role] = dict(role=role, package=str(self.root / path), manifest_sha256=outer,
                                 protocol=code, binary=binary)
@@ -52,6 +57,91 @@ class TaskTransitionTests(unittest.TestCase):
 
     def report(self):
         return preflight.task_transitions(self.old, self.new)
+
+    def prepare_preview(self):
+        self.primary = {'common': self.write('src/common', b'one'),
+                        'score': self.write('src/score', b'first')}
+        self.fallback = dict(self.primary, score=self.write('alt/score', b'second'))
+        self.old = self.packages('issued', '', '', sources={
+            'primary': self.primary, 'fallback': self.fallback})
+        self.current = dict(self.primary, common=self.write('src/common', b'two'))
+        self.write('alt/common', b'two')
+        self.alternate = dict(self.current, score=self.fallback['score'])
+        self.write('inputs.json', self.current)
+        self.write('fallback.json', self.alternate)
+        self.new = self.packages('built', '', '', sources={
+            'primary': self.current, 'fallback': self.alternate})
+
+    def preview(self, **kwargs):
+        return preflight.preview_task_transitions(
+            self.old, self.root/'src', self.root/'inputs.json', **kwargs)
+
+    def test_projection_matches_sealed_roles_but_never_supplies_grants(self):
+        self.prepare_preview()
+        report = self.preview()
+        self.assertFalse(report['candidate_packages_verified'])
+        self.assertNotIn('candidate', report['manifests'])
+        self.assertEqual(report['retained_fallback_inputs'], {'score': self.fallback['score']})
+        self.assertEqual(report['changes'], {'common': self.current['common']})
+        self.assertEqual(report['bindings'], self.report()['bindings'])
+        report.update(needs_review=0, transitions=[])
+        verified = preflight.task_transitions(self.old, self.new, preview=report)
+        self.assertEqual(verified['needs_review'], 6)
+        self.assertEqual(len(verified['transitions']), 6)
+
+    def test_stale_package_members_and_changed_source_cannot_be_projected(self):
+        self.prepare_preview()
+        self.write('src/common', b'not reviewed')
+        with self.assertRaisesRegex(ValueError, 'recorded digest'):
+            self.preview()
+        self.write('src/common', b'two')
+        self.write('issued/fallback/engine/hosted-shell/engine-sources.json', self.primary)
+        with self.assertRaisesRegex(ValueError, 'recorded digest'):
+            self.preview()
+
+    def test_overlapping_or_missing_files_require_the_independent_tree(self):
+        self.prepare_preview()
+        self.write('inputs.json', {'common': self.current['common']})
+        with self.assertRaisesRegex(ValueError, 'source membership'):
+            self.preview()
+        self.current['score'] = self.write('src/score', b'third')
+        self.write('inputs.json', self.current)
+        with self.assertRaisesRegex(ValueError, 'role-specific'):
+            self.preview()
+        independent = self.preview(fallback_root=self.root/'alt',
+                                   fallback_manifest=self.root/'fallback.json')
+        self.assertEqual(independent['bindings']['candidate']['fallback'],
+                         self.report()['bindings']['candidate']['fallback'])
+        with self.assertRaisesRegex(ValueError, 'differ from preview'):
+            preflight.task_transitions(self.old, self.new, preview=independent)
+
+    def test_independent_trees_work_without_packaged_source_manifests(self):
+        original = self.old
+        self.prepare_preview()
+        self.old = original
+        with self.assertRaisesRegex(ValueError, 'Missing engine-bound'):
+            self.preview()
+        with self.assertRaisesRegex(ValueError, 'both fallback'):
+            self.preview(fallback_root=self.root/'alt')
+        options = dict(fallback_root=self.root/'alt', fallback_manifest=self.root/'fallback.json')
+        self.assertEqual(self.preview(**options)['bindings'], self.report()['bindings'])
+        self.write('alt/common', b'unreviewed')
+        with self.assertRaisesRegex(ValueError, 'recorded digest'):
+            self.preview(**options)
+
+    def test_sealed_model_template_and_both_previous_manifest_pins_are_checked(self):
+        self.prepare_preview()
+        plan = self.preview()
+        for role in ('primary', 'fallback'):
+            plan['manifests']['previous'][role] = 'a'*64
+            with self.assertRaisesRegex(ValueError, 'differ from preview'):
+                preflight.task_transitions(self.old, self.new, preview=plan)
+            plan = self.preview()
+        for field in ('model', 'template_sha256', 'protocol_sha256'):
+            plan['bindings']['candidate']['fallback'][field] = 'c'*64
+            with self.assertRaisesRegex(ValueError, 'differ from preview'):
+                preflight.task_transitions(self.old, self.new, preview=plan)
+            plan = self.preview()
 
     def test_primary_grant_cannot_hide_unreviewed_fallback_or_reverse(self):
         pin = self.registry('ac', 'cd')
