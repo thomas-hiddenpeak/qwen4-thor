@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、R08、Q01、Q02 的[写入回执预留](evidence/serve-object-write-budget-20261215/README.md)完成源码 L2。大写入在排队前检查共享余量，已启动写入丢失回执仍要求按原 ID 复核。整服务硬上限与合并发行继续保留。
+
 A07、A08、R08、Q01、Q02 的[对象回包内存准入](evidence/serve-object-reply-budget-20261215/README.md)已完成源码 L2。实测本地拒绝保留健康工作进程，截断帧和远端故障仍走原恢复路径。写入回执与后续驻留保留独立的处理边界。
 
 A07、A08、R08、Q01、Q02 的[大字段恢复准入](evidence/serve-payload-read-budget-20261215/README.md)完成源码 L2。共用快照只计一次临时源，各目标分别计入展开量。保留驱动、其他读写工作区和总量硬限制的后续工作。

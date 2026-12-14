@@ -119,12 +119,43 @@ BinaryAccess ApplicationAccess(const std::string& scope,
   // longer, but cannot extend the absolute temporary retention leases.
   return {scope, std::min(deadline, Clock::now() + 30min), cancelled};
 }
-struct PreparedPayload {
-  Json encoded;
-  std::optional<Json> original;
-  const Json& Data(const ObjectRequest& request) const {
-    return original ? *original : request.data;
+constexpr size_t kSmallObjectFrame = 64U << 10;
+
+ObjectReply WritePressure() {
+  return Error(503, "object_write_memory_exhausted",
+               "Insufficient memory to prepare the object write");
+}
+
+struct ReplyWorkspace {
+  std::optional<OptionalMemoryLease> frame, parsed, decoded;
+
+  bool ReserveTrees(OptionalMemoryBudget& budget, std::string_view text) {
+    // DecodeReply copies the result while the parsed envelope is live.
+    // Use the same shape-sensitive bound for both, including dense arrays.
+    static_assert(kMaxFrame <= kChatBodyBytes);
+    constexpr size_t kValues = 2 * 1024 * 1024;  // object_detail::Parse
+    const HttpBodyBudget workspace(kMaxFrame, budget,
+                                   HttpBodyBudget::Policy::kApplication);
+    return workspace.ReserveJsonWorkspace(text, kValues, parsed) &&
+           workspace.ReserveJsonWorkspace(text, kValues, decoded);
   }
+
+  bool PrepareWrite(std::string_view wire) {
+    if (wire.size() <= kSmallObjectFrame) return true;
+    const auto budget = OptionalMemoryBudget::Service();
+    if (!budget) return true;
+    // Put and batch return the submitted data once, without the owner,
+    // write options or internal webhook notices. Estimate both frames
+    // plus envelope space. The queued request bounds the receipt trees.
+    return frame.emplace(budget).Acquire(2 * wire.size() + 4096) &&
+           ReserveTrees(*budget, wire);
+  }
+};
+
+struct PreparedPayload {
+  std::optional<OptionalMemoryLease> receipt;
+  Json encoded;
+  Json original;
 };
 ObjectReply PrepareApplicationWrite(
     ObjectStore& objects, const ObjectRequest& request,
@@ -142,6 +173,16 @@ ObjectReply PrepareApplicationWrite(
     if (!old)
       return Error(503, "object_transport_error", "Missing object data");
   }
+  // An externalized field is absent from the compact request frame.
+  // Prepare its public receipt before staging any content for this write.
+  uint64_t bytes = 0;
+  auto measured = MeasureApplicationPayload(request.data, {}, &bytes);
+  if (!measured.ok()) return measured;
+  if (bytes > kSmallObjectFrame) {
+    const auto budget = OptionalMemoryBudget::Service();
+    if (budget && !result->receipt.emplace(budget).Acquire(bytes))
+      return WritePressure();
+  }
   if (request.data.Find(std::string(kApplicationPayloadField))) {
     // Explicit internal codec callers may supply a compact representation.
     // Validate/read it before publication; never return its private metadata.
@@ -154,11 +195,13 @@ ObjectReply PrepareApplicationWrite(
     });
     result->original = std::move(restored);
     if (!old) old = &request.data;
+  } else {
+    result->original = request.data;
   }
-  return payloads.Encode(result->Data(request), &result->encoded, old);
+  return payloads.Encode(result->original, &result->encoded, old);
 }
 ObjectReply RestoreWriteReceipt(const ObjectRequest& request,
-                                const PreparedPayload& prepared, Json* value) {
+                                PreparedPayload& prepared, Json* value) {
   if (!value->IsObject() || value->GetString("id") != request.id ||
       value->GetString("kind") != Kind(request.kind) ||
       value->GetInt("revision") != request.expected_revision + 1 ||
@@ -167,13 +210,15 @@ ObjectReply RestoreWriteReceipt(const ObjectRequest& request,
                  "Invalid application publication receipt", true);
   // No additional IO after a confirmed parent mutation. All bytes were
   // verified/prepared before commit and remain owned by this call.
-  Set(value, "data", prepared.Data(request));
+  Set(value, "data", std::move(prepared.original));
   return {};
 }
 }  // namespace
 
 struct ObjectStore::State {
   struct Job {
+    // The worker may still be settling a write after the caller cancels.
+    ReplyWorkspace write_workspace;
     std::string wire;
     Clock::time_point deadline;
     std::atomic<bool> abandoned{false};
@@ -310,7 +355,7 @@ struct ObjectStore::State {
                    job.mutation);
     // Once a mutation is sent we need its actual acknowledgement. A read
     // can be declined locally, but only after consuming the complete frame.
-    const auto budget = !job.mutation && response.bytes > (64U << 10)
+    const auto budget = !job.mutation && response.bytes > kSmallObjectFrame
                             ? OptionalMemoryBudget::Service()
                             : nullptr;
     const auto decline = [&] {
@@ -318,8 +363,8 @@ struct ObjectStore::State {
       return Error(503, "object_reply_memory_exhausted",
                    "Insufficient memory to read object data");
     };
-    std::optional<OptionalMemoryLease> frame, parsed, decoded;
-    if (budget && !frame.emplace(budget).Acquire(response.bytes + 1)) {
+    ReplyWorkspace read;
+    if (budget && !read.frame.emplace(budget).Acquire(response.bytes + 1)) {
       std::array<char, 16U << 10> scratch;
       for (size_t left = response.bytes; left;) {
         const size_t chunk = std::min(left, scratch.size());
@@ -336,17 +381,7 @@ struct ObjectStore::State {
                           cancelled))
       return Error(503, "object_transport_error", "Incomplete object reply",
                    job.mutation);
-    if (budget) {
-      // DecodeReply copies the result while the parsed envelope is live.
-      // Use the same shape-sensitive bound for both, including dense arrays.
-      static_assert(kMaxFrame <= kChatBodyBytes);
-      constexpr size_t kValues = 2 * 1024 * 1024;  // object_detail::Parse
-      const HttpBodyBudget workspace(kMaxFrame, *budget,
-                                     HttpBodyBudget::Policy::kApplication);
-      if (!workspace.ReserveJsonWorkspace(payload, kValues, parsed) ||
-          !workspace.ReserveJsonWorkspace(payload, kValues, decoded))
-        return decline();
-    }
+    if (budget && !read.ReserveTrees(*budget, payload)) return decline();
     Json value;
     if (!Parse(payload, &value))
       return Error(503, "object_transport_error", "Malformed object reply",
@@ -759,6 +794,9 @@ ObjectReply ObjectStore::Dispatch(std::string wire, bool mutation,
     return Error(504, "object_timeout", "Object deadline already expired");
   if (cancelled && cancelled())
     return Error(499, "object_cancelled", "Object request already cancelled");
+  // No command has been published. A refusal here has a known outcome.
+  if (mutation && !job->write_workspace.PrepareWrite(job->wire))
+    return WritePressure();
   std::unique_lock lock(state_->mutex);
   if (state_->done || state_->stop)
     return Error(503, "object_unavailable", "Object controller unavailable");
