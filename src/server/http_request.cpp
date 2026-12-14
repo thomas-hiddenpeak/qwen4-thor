@@ -13,6 +13,7 @@
 #include <array>
 
 #include <charconv>
+#include <new>
 #include <optional>
 #include <string_view>
 
@@ -167,6 +168,52 @@ bool AwaitHttpRequest(int fd, HttpRequestState* state, int idle_ms,
     if (n < 0 && (errno == EINTR || errno == EAGAIN)) continue;
     return false;
   }
+}
+
+bool HttpBodyLease::PrepareBuffer(size_t bytes, size_t limit, bool chunked,
+                                  std::string* body) {
+  if (budget_->policy_ != HttpBodyBudget::Policy::kApplication)
+    return GrowTo(bytes);
+  limit = std::min(limit, budget_->limit_);
+  if (bytes < bytes_ || bytes > limit) return false;
+  // A caller may reuse its string across requests. Discard any large spare
+  // capacity from a preceding request before acquiring a new reservation.
+  if (!bytes_ && body->empty() && body->capacity() > HttpBodyBudget::kSmall)
+    std::string().swap(*body);
+  if (bytes <= body->capacity()) return GrowTo(bytes);
+  if (bytes == bytes_ || body->size() > bytes_) return false;
+
+  // A fresh string avoids implicit doubling on the known-length path. For
+  // chunks, grow geometrically but never past the client's body limit or
+  // from an exempt small message into an uncharged large allocation.
+  size_t target = bytes;
+  if (chunked) {
+    if (bytes <= HttpBodyBudget::kSmall)
+      limit = std::min(limit, HttpBodyBudget::kSmall);
+    const size_t old = body->capacity();
+    target = std::max(bytes, old > limit / 2 ? limit : 2 * old);
+  }
+  const size_t charge = budget_->Charge(target);
+  const size_t delta = bytes - bytes_;
+  if (!budget_->Reserve(delta, charge)) return false;
+  try {
+    std::string next;
+    next.reserve(target);
+    if (next.capacity() > std::max(charge, HttpBodyBudget::kSmall)) {
+      budget_->Return(delta, charge);
+      return false;
+    }
+    next.append(*body);
+    next.swap(*body);
+    // Destroy the previous storage before retiring its shared reservation.
+  } catch (const std::bad_alloc&) {
+    budget_->Return(delta, charge);
+    return false;
+  }
+  budget_->Return(0, charged_);
+  bytes_ = bytes;
+  charged_ = charge;
+  return true;
 }
 
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,
@@ -617,7 +664,9 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       return false;
     }
     const auto reservation = upload ? stream->reservation_bytes : bytes;
-    if (lease && !lease->GrowTo(reservation)) {
+    if (lease && !(streaming ? lease->GrowTo(reservation)
+                             : lease->PrepareBuffer(bytes, body_limit,
+                                                    headers->chunked, body))) {
       if (failure_status) *failure_status = 503;
       headers->failure = HttpReceiveFailure::kBodyCapacity;
       headers->error_code = "body_capacity_exhausted";

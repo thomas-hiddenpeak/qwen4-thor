@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/device.py", line 214, in <module>
+    main(argparse.Namespace(repo=repo,host=Path('/home/rm01/models/dev/qwen4-thor'),
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/device.py", line 136, in main
+    result['business']=run(front,tls['certificate'],keys,cfg['model'],out,get,proc,gateway.process,args.leaf,args.limitfd)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/business.py", line 110, in run
+    chunk(prefix)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/business.py", line 109, in chunk
+    client.send(b'%x\\r\\n'%len(data)+data+b'\\r\\n')
+  File "/usr/lib/python3.12/http/client.py", line 1084, in send
+    self.sock.sendall(data)
+  File "/usr/lib/python3.12/ssl.py", line 1211, in sendall
+    v = self.send(byte_view[count:])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ssl.py", line 1180, in send
+    return self._sslobj.write(data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+ssl.SSLEOFError: EOF occurred in violation of protocol (_ssl.c:2417)
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/device.py", line 226, in <module>
+    assert os.waitstatus_to_exitcode(status)==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/device.py", line 186, in <module>
+    child.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['sudo', '-n', '/usr/bin/python3', '-IB', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-body-growth-20261215/device.py', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-body-growth-20261215/device', '6635ffee-692a-47e8-8f48-f6881742f71d']' returned non-zero exit status 1.

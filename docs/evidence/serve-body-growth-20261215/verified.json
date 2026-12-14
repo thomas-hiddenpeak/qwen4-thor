@@ -1,0 +1,12 @@
+{
+  "rebuild_direct": [
+    "CMakeFiles/q4t.dir/src/main.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/server/http_request.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_proxy.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_transport.cpp.o",
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_websocket.cpp.o"
+  ],
+  "reuse_direct": {},
+  "files_verified": true
+}

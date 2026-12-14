@@ -707,6 +707,77 @@ Q4T_TEST(http_application_body_crosses_small_limit_and_charges_whole_blocks) {
   return true;
 }
 
+Q4T_TEST(http_application_buffer_tracks_storage_and_replacement_separately) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  static uint64_t available;
+  static uint64_t largest;
+  available = 3 * block;
+  largest = 0;
+  OptionalMemoryBudget shared([](uint64_t total) {
+    const auto amount = total - OptionalMemoryBudget::kMargin;
+    largest = std::max(largest, amount);
+    return amount <= available;
+  });
+  HttpBodyBudget budget(8 * block, shared, HttpBodyBudget::Policy::kApplication);
+  {
+    HttpBodyLease fixed(budget);
+    std::string body;
+    Q4T_CHECK(fixed.PrepareBuffer(2 * block + 1, 8 * block, false, &body));
+    Q4T_CHECK(body.empty() && body.capacity() >= 2 * block + 1 &&
+              body.capacity() <= shared.Used() && shared.Used() == 3 * block);
+    Q4T_CHECK(budget.Used() == 2 * block + 1);
+  }
+  Q4T_CHECK(!budget.Used() && !shared.Used());
+  {
+    HttpBodyLease chunks(budget);
+    std::string body;
+    Q4T_CHECK(chunks.PrepareBuffer(2 * block, 8 * block, true, &body));
+    body.assign(2 * block, 'a');
+    const auto* previous = body.data();
+    Q4T_CHECK(!chunks.PrepareBuffer(2 * block + 1, 8 * block, true, &body));
+    Q4T_CHECK(largest == 6 * block && shared.Used() == 2 * block &&
+              budget.Used() == 2 * block && body.data() == previous);
+    available = 6 * block;
+    Q4T_CHECK(chunks.PrepareBuffer(2 * block + 1, 8 * block, true, &body));
+    Q4T_CHECK(body == std::string(2 * block, 'a') &&
+              budget.Used() == 2 * block + 1 && shared.Used() == 4 * block &&
+              body.capacity() <= shared.Used());
+    body.push_back('b');
+    // The next chunk fits the storage already charged. The local budget
+    // still counts the additional byte, and no extra observation is needed.
+    available = 0;
+    Q4T_CHECK(chunks.PrepareBuffer(2 * block + 2, 8 * block, true, &body));
+    Q4T_CHECK(shared.Used() == 4 * block && budget.Used() == 2 * block + 2);
+  }
+  Q4T_CHECK(!budget.Used() && !shared.Used());
+  return true;
+}
+
+Q4T_TEST(http_application_buffer_respects_small_and_route_boundaries) {
+  using namespace q4t::server;
+  constexpr size_t small = 64U << 10;
+  OptionalMemoryBudget shared([](uint64_t) { return true; });
+  HttpBodyBudget budget(2U << 20, shared, HttpBodyBudget::Policy::kApplication);
+  {
+    HttpBodyLease lease(budget);
+    std::string body;
+    body.reserve(1U << 20);
+    Q4T_CHECK(lease.PrepareBuffer(50000, small + 1, true, &body));
+    body.assign(50000, 'x');
+    Q4T_CHECK(lease.PrepareBuffer(small, small + 1, true, &body));
+    Q4T_CHECK(!shared.Used() && body.capacity() <= small);
+    body.resize(small, 'x');
+    Q4T_CHECK(lease.PrepareBuffer(small + 1, small + 1, true, &body));
+    Q4T_CHECK(body.capacity() == small + 1 && shared.Used() == 1U << 20);
+    Q4T_CHECK(!lease.PrepareBuffer(small + 2, small + 1, true, &body));
+    Q4T_CHECK(!lease.PrepareBuffer(small, small + 1, true, &body));
+    Q4T_CHECK(budget.Used() == small + 1 && body == std::string(small, 'x'));
+  }
+  Q4T_CHECK(!budget.Used() && !shared.Used());
+  return true;
+}
+
 Q4T_TEST(http_application_body_and_worker_share_capacity_in_both_orders) {
   using namespace q4t::server;
   constexpr size_t block = 1U << 20;
