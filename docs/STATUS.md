@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+MKV 和 WebM 多视频轨已通过源码 L2。七个原先被拒绝的样本现能选中启用的默认轨，时长与画面都来自该轨。24 项原生检查、一次 Thor 启动中的 12 条 TLS 请求和六版 SDK 离线回放通过。两次真实回答分别为红到蓝和蓝到红。rev782 未替换，依赖该能力的预构建部署随 MKV 组发行。[轨道对照与清理](evidence/serve-matroska-selection-20261215/README.md)
+
 已复核结构化终态改动的双角色清单。相对上次计划，每个角色只更新两份客户端输入。后续需要随包能力时再执行综合发行。[清单差异](evidence/serve-chat-structured-receipt-20261215/plan.json)
 
 源码 Chat 客户端和恢复读取器现在会检查结构化最终答案。Python 和两版 Node SDK 各验证 47 例，七份异常日志均未交出待执行工具。完整 Schema 约束仍由原生服务验证，rev782 随包客户端保留旧行为。[回包、候选和旧任务](evidence/serve-chat-structured-receipt-20261215/README.md)

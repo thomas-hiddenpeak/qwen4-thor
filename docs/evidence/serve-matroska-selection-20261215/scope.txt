@@ -1,0 +1,9 @@
+A07 A10 A11 A12 Q01 Q02. L2 on-device. Select video for a recorded
+Matroska and WebM container with alternative tracks. Respect disabled
+tracks. Prefer an enabled default, never decode a different angle as
+fallback on a decoder error. Bind metadata and the packet/end scan to the
+same video. Compare opposite-colour single track controls, selection both
+ways, no enabled videos, ambiguous and corrupt variants. No HD hardware
+decoder or concurrency changes. Strict GPU lease for one isolated model
+start, at most 16 TLS requests, 2 generations in 420 seconds. Real media
+identity and cross-tenant reads, cleanup, no R07. Do not replace rev782.

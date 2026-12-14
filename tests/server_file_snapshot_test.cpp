@@ -163,6 +163,18 @@ Q4T_TEST(file_snapshot_streamable_webm_replays_without_original_or_decoder) {
                 "video_packet_end");
   return CheckOfflineVideoReplay(f, source);
 }
+Q4T_TEST(file_snapshot_matroska_replays_default_track_after_source_removal) {
+  for (const auto* name : {"default-second.mkv", "default-second.webm"}) {
+    Fixture f;
+    auto source = f.Extract("file_video", name);
+    const auto& pixels = source.document.videos.at(0).pixels;
+    Q4T_CHECK(pixels.conversion.GetString("matroska_video") == "2:2" &&
+              pixels.duration_ns == 6000000000ULL);
+    Q4T_CHECK(CheckOfflineVideoReplay(f, source));
+  }
+  return true;
+}
+
 Q4T_TEST(file_snapshot_matroska_replays_without_original_or_decoder) {
   for (const auto* name : {"h264.mkv", "streamable-vp9.mkv"}) {
     Fixture f;

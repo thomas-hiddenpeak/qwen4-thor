@@ -46,6 +46,7 @@ struct Runtime {
   API(gst_pad_get_current_caps);
   API(gst_pad_get_sticky_event);
   API(gst_event_parse_stream_flags);
+  API(gst_event_parse_stream_start);
   API(gst_event_parse_caps);
   API(gst_caps_get_structure);
   API(gst_structure_get_name);
@@ -146,6 +147,7 @@ struct Runtime {
     if (domain == CodecDomain::kVideo) {
       LOAD(core, gst_pad_get_sticky_event);
       LOAD(core, gst_event_parse_stream_flags);
+      LOAD(core, gst_event_parse_stream_start);
     }
     LOAD(core, gst_event_parse_caps);
     LOAD(core, gst_caps_get_structure);

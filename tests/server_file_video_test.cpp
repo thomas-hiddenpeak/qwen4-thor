@@ -283,6 +283,87 @@ Q4T_TEST(file_video_matroska_preserves_codec_timing_and_display) {
          Actual("streamable-vp9.mkv") &&
          Display("wide-pixels.mkv", 256, 64, {0, 1, 2, 3});
 }
+Q4T_TEST(file_video_matroska_binds_default_video_before_both_timing_passes) {
+  FileVideoLimits limits;
+  limits.sample_frames = 4;
+  for (const auto& [name, single, id] :
+       {std::array{"default-second.mkv", "blue-red.webm", "2:2"},
+        std::array{"default-second.webm", "blue-red.webm", "2:2"},
+        std::array{"default-short.mkv", "h264.mkv", "1:1"}}) {
+    const auto bytes = Bytes(name);
+    auto control = Control();
+    FileVideoPixels actual, expected;
+    Q4T_CHECK(
+        Ok(DecodeVideoContainer(bytes, limits, Access(), &actual, control)));
+    Q4T_CHECK(Ok(DecodeVideoContainer(Bytes(single), limits, Access(),
+                                      &expected, control)));
+    Q4T_CHECK(
+        Clean(control, 2) && actual.scanned_frames == expected.scanned_frames &&
+        actual.duration_ns == expected.duration_ns &&
+        actual.conversion.GetString("matroska_video") == id &&
+        actual.conversion.GetString("duration_source") == "video_packet_end" &&
+        actual.frames.size() == expected.frames.size());
+    for (size_t i = 0; i < actual.frames.size(); ++i) {
+      const auto& a = actual.frames[i];
+      const auto& b = expected.frames[i];
+      Q4T_CHECK(a.png == b.png && a.source_index == b.source_index &&
+                a.timestamp_ns == b.timestamp_ns &&
+                a.duration_ns == b.duration_ns);
+    }
+    Set(&actual.conversion, "matroska_video", String("3:3"));
+    Q4T_CHECK(!ValidateVideoPixels(bytes, limits, actual).ok());
+    for (const auto* key :
+         {"0:1", "02:2", "1:", "1:2:3", "2:18446744073709551616"}) {
+      Set(&actual.conversion, "matroska_video", String(key));
+      Q4T_CHECK(!ValidateVideoSnapshot(Digest(bytes), limits, actual).ok());
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(file_video_matroska_selection_excludes_disabled_and_ambiguous_ids) {
+  const auto bytes = Bytes("default-second.mkv");
+  const auto first = bytes.find("\x9c\x81\x00", 0, 3);
+  const auto second = bytes.find("\x9c\x81\x00", first + 3, 3);
+  const auto flag = bytes.find("\x88\x81\x00", 0, 3);
+  const auto number = bytes.find("\xd7\x81\x02");
+  const auto uid = bytes.find("\x73\xc5\x88", second - 16);
+  Q4T_CHECK(first < second && second < bytes.size() && flag < second &&
+            number < second && uid < second && uid + 11 <= second);
+  auto control = Control();
+  const auto accepted = [&](std::string changed, const char* expected) {
+    FileVideoPixels output;
+    return Ok(DecodeVideoContainer(changed, {}, Access(), &output, control)) &&
+           output.conversion.GetString("matroska_video") == expected;
+  };
+  auto changed = bytes;
+  changed[second] = '\xb9';  // FlagEnabled=0 overrides the default.
+  Q4T_CHECK(accepted(changed, "1:1"));
+  changed[first] = '\xb9';
+  const auto rejected = [&](const std::string& source) {
+    FileVideoPixels output;
+    const auto reply =
+        DecodeVideoContainer(source, {}, Access(), &output, control);
+    return reply.http_status == 400 && reply.code == "invalid_file_video" &&
+           output.frames.empty();
+  };
+  Q4T_CHECK(rejected(changed));
+  changed = bytes;
+  changed[flag + 2] = 1;
+  Q4T_CHECK(accepted(changed, "1:1"));  // Both default, first in file order.
+  changed[flag + 2] = 2;
+  Q4T_CHECK(rejected(changed));
+  changed = bytes;
+  changed[number + 2] = 1;
+  Q4T_CHECK(rejected(changed));
+  changed = bytes;
+  changed[uid + 10] = 1;
+  Q4T_CHECK(rejected(changed) && Clean(control, 2));
+  changed[uid + 3] = '\x80';
+  Q4T_CHECK(accepted(changed, "2:9223372036854775809") && Clean(control, 3));
+  return true;
+}
+
 Q4T_TEST(file_video_matroska_rejects_non_video_before_worker_dispatch) {
   auto control = Control();
   const auto reject = [&](const std::string& bytes) {

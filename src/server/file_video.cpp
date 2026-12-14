@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <vector>
 
 #include "file_video_affine.h"
 #include "file_video_container.h"
@@ -292,8 +293,10 @@ bool Element(std::string_view bytes, size_t* offset, uint64_t* id,
   return true;
 }
 }  // namespace
-video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
+video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes,
+                                                  EbmlVideo* selected) {
   using enum EbmlTiming;
+  if (selected) *selected = {};
   size_t offset = 0, elements = 0;
   uint64_t id = 0, length = 0;
   bool unknown = false;
@@ -327,7 +330,10 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
     offset += length;
   } while (true);
   if (!unknown && length != bytes.size() - offset) return kInvalid;
-  bool info = false, duration = false, video = false;
+  bool info = false, duration = false, tracks = false;
+  size_t videos = 0;
+  bool found = false, preferred = false;
+  EbmlVideo choice;
   bool open_cluster = false, block = false;
   while (offset < bytes.size()) {
     if (!read(bytes.size())) return kInvalid;
@@ -351,6 +357,11 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
       block = true;
     }
     if (id == 0x1654ae6b) {  // Tracks
+      if (tracks) return kInvalid;
+      tracks = true;
+      // Track numbers route blocks, even when audio and video are interleaved.
+      // Bound both identity lists by the shared element count above.
+      std::vector<uint64_t> numbers, uids;
       const size_t tracks_end = offset + length;
       while (offset < tracks_end) {
         if (!read(tracks_end) || unknown) return kInvalid;
@@ -359,18 +370,48 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
           continue;
         }
         const size_t entry_end = offset + length;
-        bool typed = false;
+        EbmlVideo track;
+        bool typed = false, video = false;
+        bool has_enabled = false, has_default = false;
+        bool enabled = true, is_default = true;
         while (offset < entry_end) {
           if (!read(entry_end) || unknown) return kInvalid;
           if (id == 0x83) {  // TrackType
             if (typed || !length || length > 8) return kInvalid;
             typed = true;
-            video |= BigEndianValue(bytes.substr(offset, length)) == 1;
+            video = BigEndianValue(bytes.substr(offset, length)) == 1;
+          } else if (id == 0xd7 || id == 0x73c5) {  // TrackNumber, TrackUID
+            auto& field = id == 0xd7 ? track.number : track.uid;
+            if (field || !length || length > 8) return kInvalid;
+            field = BigEndianValue(bytes.substr(offset, length));
+            if (!field) return kInvalid;
+          } else if (id == 0xb9 || id == 0x88) {  // FlagEnabled, FlagDefault
+            auto& seen = id == 0xb9 ? has_enabled : has_default;
+            if (seen || !length || length > 8) return kInvalid;
+            seen = true;
+            const auto value = BigEndianValue(bytes.substr(offset, length));
+            if (value > 1) return kInvalid;
+            (id == 0xb9 ? enabled : is_default) = value != 0;
           }
           offset += length;
         }
-        if (!typed) return kInvalid;
+        if (!typed || !track.number) return kInvalid;
+        numbers.push_back(track.number);
+        if (track.uid) uids.push_back(track.uid);
+        if (!video) continue;
+        ++videos;
+        // Stable file order breaks ties among equally eligible video tracks.
+        if (enabled && (!found || (is_default && !preferred))) {
+          found = true;
+          choice = track;
+          preferred = is_default;
+        }
       }
+      const auto duplicate = [](auto& ids) {
+        std::ranges::sort(ids);
+        return std::ranges::adjacent_find(ids) != ids.end();
+      };
+      if (duplicate(numbers) || duplicate(uids)) return kInvalid;
       continue;
     }
     if (id == 0x1549a966) {  // Info
@@ -394,7 +435,14 @@ video_detail::EbmlTiming video_detail::InspectEbml(std::string_view bytes) {
     }
     offset += length;
   }
-  if (!info || !video || (open_cluster && !block)) return kInvalid;
+  if (!info || !found || (open_cluster && !block)) return kInvalid;
+  if (videos > 1) {
+    if (!choice.uid) return kInvalid;
+    if (selected) *selected = choice;
+    // Segment Duration may belong to a longer alternate. Establish the
+    // selected video's actual last interval before uniformly sampling it.
+    return kPacketEnd;
+  }
   return duration ? kDeclared : kPacketEnd;
 }
 FileVideoWorkBudget FileVideoPixels::Work() const {
@@ -430,12 +478,16 @@ ObjectReply ValidateVideoPixels(std::string_view source,
     return Invalid();
   const auto format = pixels.conversion.GetString("format");
   const bool packet_end = pixels.conversion.Find("duration_source");
+  const auto* recorded = pixels.conversion.Find("matroska_video");
   if (source.starts_with(video_detail::kEbmlHeader)) {
-    const auto timing = video_detail::InspectEbml(source);
+    video_detail::EbmlVideo selected;
+    const auto timing = video_detail::InspectEbml(source, &selected);
     if (timing == video_detail::EbmlTiming::kInvalid ||
+        (selected.number ? !recorded || recorded->str != selected.Identity()
+                         : recorded != nullptr) ||
         packet_end != (timing == video_detail::EbmlTiming::kPacketEnd))
       return Invalid();
-  } else if (packet_end) {
+  } else if (packet_end || recorded) {
     return Invalid();
   }
   if (!IsLayeredVideoFormat(format)) {
@@ -546,6 +598,12 @@ ObjectReply ValidateVideoSnapshot(std::string_view source_sha256,
       pixels.frames.size() > limits.sample_frames)
     return Capacity();
   const auto& conversion = pixels.conversion;
+  if (const auto* key = conversion.Find("matroska_video")) {
+    const auto track = video_detail::EbmlVideo::Parse(key->str);
+    if (!key->IsString() || !track.number || key->str != track.Identity() ||
+        !conversion.Find("duration_source"))
+      return Invalid();
+  }
   if (conversion.Find("duration_source")) {
     const auto& last = pixels.frames.back();
     if (conversion.GetString("format") != "q4t.cpu_video_png.v3" ||

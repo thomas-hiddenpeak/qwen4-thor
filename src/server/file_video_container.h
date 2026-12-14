@@ -1,13 +1,39 @@
 #pragma once
 
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace q4t::server::video_detail {
 inline constexpr std::string_view kEbmlHeader = "\x1a\x45\xdf\xa3";
 enum class EbmlTiming { kInvalid, kDeclared, kPacketEnd };
-EbmlTiming InspectEbml(std::string_view bytes);
+// A zero number keeps the original single-video path. Decimal text preserves
+// 64-bit UIDs through JSON readers that otherwise round large integers.
+struct EbmlVideo {
+  uint64_t number = 0, uid = 0;
+
+  bool operator==(const EbmlVideo&) const = default;
+  std::string Identity() const {
+    return std::to_string(number) + ":" + std::to_string(uid);
+  }
+  static EbmlVideo Parse(std::string_view value) {
+    const auto split = value.find(':');
+    if (split == value.npos) return {};
+    const auto parse = [](std::string_view text, uint64_t* out) {
+      const auto* end = text.data() + text.size();
+      const auto result = std::from_chars(text.data(), end, *out);
+      return result.ec == std::errc{} && result.ptr == end && *out;
+    };
+    EbmlVideo track;
+    if (!parse(value.substr(0, split), &track.number) ||
+        !parse(value.substr(split + 1), &track.uid))
+      return {};
+    return track;
+  }
+};
+EbmlTiming InspectEbml(std::string_view bytes, EbmlVideo* selected = nullptr);
 
 inline uint64_t BigEndianValue(std::string_view bytes) {
   uint64_t value = 0;

@@ -230,6 +230,7 @@ struct Pipeline {
   std::atomic<Failure> failure{Failure::kNone};
   bool video = false;
   bool has_alternates = false;
+  EbmlVideo ebml_video;
   bool packets_only = false;
   DisplayGeometry Geometry() {
     std::lock_guard lock(geometry_mutex);
@@ -368,6 +369,11 @@ struct Pipeline {
       self.failure = Failure::kCapacity;
     }
   }
+  static void PadsReady(GstElement*, gpointer opaque) noexcept {
+    auto& self = *static_cast<Pipeline*>(opaque);
+    if (!self.video && self.failure == Failure::kNone)
+      self.failure = Failure::kInvalid;
+  }
   void Link(GstPad* pad) {
     auto* caps = api.gst_pad_get_current_caps_fn(pad);
     if (!caps) {
@@ -378,6 +384,22 @@ struct Pipeline {
     const auto* shape = api.gst_caps_get_structure_fn(caps, 0);
     const char* mime = api.gst_structure_get_name_fn(shape);
     if (!mime || !std::string_view(mime).starts_with("video/")) return;
+    if (ebml_video.number) {
+      // matroskademux emits .../TrackNumber:TrackUID on stream-start.
+      // Neither pad order nor a SELECT flag identifies the chosen track
+      // when several entries carry the default flag.
+      auto* start =
+          api.gst_pad_get_sticky_event_fn(pad, GST_EVENT_STREAM_START, 0);
+      if (!start) return;
+      ScopeExit release_start([&] { api.Mini(start); });
+      const char* stream = nullptr;
+      api.gst_event_parse_stream_start_fn(start, &stream);
+      const std::string_view name = stream ? stream : "";
+      const auto slash = name.rfind('/');
+      if (slash == name.npos ||
+          EbmlVideo::Parse(name.substr(slash + 1)) != ebml_video)
+        return;
+    }
     if (has_alternates) {
       // qtdemux marks disabled tracks in the stream-start sticky event
       // before exposing the pad. Pad order need not match the default track.
@@ -516,7 +538,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
                     const MovieDisplay::SelectedTrack* track,
                     FileVideoPixels* output, const LayerObserver& observe = {},
                     bool keep_alpha = false,
-                    PacketTimeline* timeline = nullptr) {
+                    PacketTimeline* timeline = nullptr,
+                    EbmlVideo ebml_video = {}) {
   const bool packets_only = timeline && !timeline->end;
   const auto* matrices = track ? &track->matrices : nullptr;
   const auto direction = matrices ? matrices->Direction() : std::nullopt;
@@ -552,6 +575,7 @@ Failure DecodeTrack(Runtime& api, const Request& request,
   state.packets_only = packets_only;
   state.keep_alpha = keep_alpha;
   state.has_alternates = track && track->has_alternates;
+  state.ebml_video = ebml_video;
   state.clips = track ? &track->clips : nullptr;
   if (track && track->clips.track_size[0])
     api.g_object_set_fn(elements[3], "add-borders", FALSE, nullptr);
@@ -593,6 +617,11 @@ Failure DecodeTrack(Runtime& api, const Request& request,
   api.g_signal_connect_data_fn(elements[1], "pad-added",
                                reinterpret_cast<GCallback>(Pipeline::Pad),
                                &state, nullptr, GConnectFlags(0));
+  if (ebml_video.number)
+    api.g_signal_connect_data_fn(
+        elements[1], "no-more-pads",
+        reinterpret_cast<GCallback>(Pipeline::PadsReady), &state, nullptr,
+        GConnectFlags(0));
   if (!api.gst_element_link_fn(elements[0], elements[1]))
     return Failure::kInvalid;
   for (size_t i = 2; i + 1 < elements.size(); ++i)
@@ -788,6 +817,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
        {"frames", std::move(frames)}});
   if (timeline)
     Set(&output->conversion, "duration_source", String("video_packet_end"));
+  if (ebml_video.number)
+    Set(&output->conversion, "matroska_video", String(ebml_video.Identity()));
   const bool grid = fractional || (!clipped && state.track_resized);
   if (transformed || grid) {
     Set(&output->conversion, "format",
@@ -1038,16 +1069,17 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
        !reader.Transfer(presentation->enabled.front()).CopiesRgb()))
     return DecodeMovie(api, request, source, reader, *presentation, output);
   if (!presentation) {
-    const auto timing = InspectEbml(source);
+    EbmlVideo ebml_video;
+    const auto timing = InspectEbml(source, &ebml_video);
     if (timing == EbmlTiming::kInvalid) return Failure::kInvalid;
     if (timing == EbmlTiming::kDeclared)
       return DecodeTrack(api, request, source, nullptr, output);
     PacketTimeline timeline;
     const auto status = DecodeTrack(api, request, source, nullptr, output, {},
-                                    false, &timeline);
+                                    false, &timeline, ebml_video);
     if (status != Failure::kNone) return status;
     return DecodeTrack(api, request, source, nullptr, output, {}, false,
-                       &timeline);
+                       &timeline, ebml_video);
   }
   auto track =
       reader.DescribeLayer(*presentation, presentation->enabled.front());

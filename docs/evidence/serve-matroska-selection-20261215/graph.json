@@ -1,0 +1,19 @@
+{
+  "checked": 652,
+  "affected": [
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o"
+  ],
+  "missing": [],
+  "additional": []
+}

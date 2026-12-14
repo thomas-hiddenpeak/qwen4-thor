@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A10、A11、A12、Q01、Q02 的[多视频轨输入和读取](evidence/serve-matroska-selection-20261215/README.md)完成源码 L2。A11 复用文件解析，私有供应商实读仍待资源。登记包、其他格式和轨道组合、整机恢复与长稳各自保留原验收边界。
+
 A01、A04、A05、A12、Q01、Q02 完成[结构化终态与候选选择](evidence/serve-chat-structured-receipt-20261215/README.md)的客户端 L1 和恢复 L2。复用了原始 JSON、SSE 与工具回填，未重启模型。根键核对只解决客户端的报文问题，值约束继续由原生服务执行。
 
 A01、A07、A08、A09、R08、Q01、Q02 的[后台输入准入与恢复](evidence/serve-response-job-memory-20261215/README.md)已通过 L2。共享预留随后台执行对象释放。两份 rev782 包均保留原行为，六个跨包方向在综合发行时验证。整服务物理上限和其他待交付项保留。
