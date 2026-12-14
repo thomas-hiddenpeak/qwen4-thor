@@ -417,10 +417,12 @@ function callItem(item, id) {
 
 const searchTypes = ['tool_search_call', 'tool_search_output'];
 const programTypes = ['program', 'program_output'];
+const actionTypes = ['apply_patch_call', 'local_shell_call'];
+const directTools = ['function', 'custom', 'apply_patch', 'local_shell'];
 const hostedSearch = ['file_search_call', 'web_search_call'];
 const hostedRunning = [...hostedSearch, 'mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output'];
 const hostedTypes = [...hostedRunning, 'mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output'];
-const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes];
+const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actionTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
 
 const hostedEvents = new Map();
@@ -645,9 +647,53 @@ function toolRows(tools, id, discovered = false) {
   return rows;
 }
 
+// Snapshot client proposals without retaining mutable SDK objects or executing actions.
+function actionSnapshot(item, id) {
+  const { type, call_id: call, status, caller } = item;
+  if (!shortText(item.id, 1024) || !shortText(call, 256) ||
+      !['in_progress', 'completed', 'incomplete'].includes(status)) {
+    throw new ResponseStreamProtocolError('Invalid client action identity', id);
+  }
+  const text = value => value === '' || (shortText(value, 4 * 1024 * 1024) && !value.includes('\0'));
+  let parent = null;
+  let payload;
+  if (type === 'apply_patch_call') {
+    if (caller?.type === 'program') {
+      parent = caller.caller_id;
+      if (!keys(caller, ['type', 'caller_id']) || !shortText(parent, 256)) {
+        throw new ResponseStreamProtocolError('Invalid patch parent', id);
+      }
+    } else if (caller != null && (!keys(caller, ['type']) || caller.type !== 'direct')) {
+      throw new ResponseStreamProtocolError('Invalid patch caller', id);
+    }
+    const op = item.operation;
+    const remove = op?.type === 'delete_file';
+    if (!keys(op, remove ? ['type', 'path'] : ['type', 'path', 'diff']) || !op.path || !text(op.path) ||
+        !['create_file', 'update_file', 'delete_file'].includes(op.type) || (!remove && !text(op.diff))) {
+      throw new ResponseStreamProtocolError('Invalid patch operation', id);
+    }
+    payload = [op.type, op.path, op.diff ?? null];
+  } else {
+    const action = item.action;
+    const { command, env, timeout_ms: timeout, user, working_directory: cwd } = action ?? {};
+    const fields = ['type', 'command', 'env', 'timeout_ms', 'user', 'working_directory'];
+    if (caller != null || !object(action) || action.type !== 'exec' ||
+        Object.keys(action).some(k => !fields.includes(k)) ||
+        !Array.isArray(command) || !command.every(text) || (status === 'completed' && !command[0]) ||
+        !object(env) || !Object.entries(env).every(([k, v]) => text(k) && text(v)) ||
+        (timeout != null && !Number.isSafeInteger(timeout)) ||
+        (user != null && !text(user)) || (cwd != null && !text(cwd))) {
+      throw new ResponseStreamProtocolError('Invalid local shell action', id);
+    }
+    payload = [[...command], { ...env }, timeout ?? null, user ?? null, cwd ?? null];
+  }
+  return { type, id: item.id, parent, call, status, payload };
+}
+
 function snapshotItem(item, id) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
+  if (actionTypes.includes(type)) return actionSnapshot(item, id);
   if (hostedTypes.includes(type)) {
     if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
       throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
@@ -711,7 +757,9 @@ class Catalog {
     this.priorPrograms = new Set();
     this.endedPrograms = new Set();
     this.directOnly = true;
-    this.options(tools);
+    this.actions = new Map();
+    this.actionChoices = null;
+    this.options(tools, id);
     // A projected options object can omit the entire input history.
     if (input == null && (!Array.isArray(request.tools) || this.execution || this.deferred.length)) {
       this.closed = false;
@@ -725,12 +773,33 @@ class Catalog {
     this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
   }
-  options(tools) {
+  options(tools, id) {
+    const declared = new Set();
     for (const tool of tools) {
+      if (['apply_patch', 'local_shell'].includes(tool?.type)) {
+        const owners = tool.allowed_callers ?? ['direct'];
+        if (declared.has(tool.type) || !Array.isArray(owners) || !owners.length || owners.length > 2 ||
+            owners.some(t => !['direct', 'programmatic'].includes(t)) ||
+            (tool.type === 'local_shell' && owners.includes('programmatic')) ||
+            new Set(owners).size !== owners.length) {
+          throw new ResponseStreamProtocolError('Invalid client action declaration', id);
+        }
+        declared.add(tool.type);
+        this.actions.set(tool.type, [...owners]);
+      }
       if (tool?.type === 'tool_search') this.execution = tool.execution ?? 'server';
       if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
-      if (!['namespace', 'function', 'custom'].includes(tool?.type)) this.directOnly = false;
+      if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
     }
+  }
+  permitsAction(type, parent) {
+    // requireParent already checked that this invocation is still open.
+    if (parent != null && this.priorPrograms.has(parent)) return true;
+    const family = type.slice(0, -'_call'.length);
+    if (parent == null && this.actionChoices && !this.actionChoices.includes(family)) return false;
+    const owners = this.actions.get(family);
+    if (!owners) return !this.closed;
+    return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
   activate(rows) {
     // SameSlot replaces function/custom by name within the same namespace.
@@ -794,7 +863,7 @@ class Catalog {
         if (status !== 'completed') continue;
       }
       this.activate(toolRows(item.tools, id));
-      this.options(item.tools);
+      this.options(item.tools, id);
     }
     if (this.closed && (clients.size || servers)) {
       throw new ResponseStreamProtocolError('Missing search history result', id);
@@ -843,17 +912,18 @@ function callsFor(request, suffix = false, id) {
   if (plain && input == null) return null;
   const catalog = new Catalog(request, id);
   let selectors = null;
-  const named = ['function', 'custom'].includes(choice?.type);
+  const named = directTools.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
   let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
   if (choice === 'none') selectors = [];
   else if (named) selectors = [choice];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
-    required = choice.mode === 'required' && selectors.every(t => ['function', 'custom'].includes(t?.type));
-  }
+    required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
+  } else if (choice?.type != null) catalog.actionChoices = [];
   selectors = selectors?.map(item => [item?.type, item?.name]);
   if (selectors) {
+    catalog.actionChoices = selectors.map(([type]) => type);
     if (!selectors.some(([type]) => type === 'programmatic_tool_calling')) catalog.program = false;
     catalog.blocked = !selectors.some(([type]) => type === 'tool_search');
   }
@@ -997,7 +1067,12 @@ class Calls {
         ids.add(snapshot.id);
         if (row) {
           let start = snapshot;
-          if (item.type === 'tool_search_call') start = { ...snapshot, status: 'in_progress', payload: {} };
+          if (item.type === 'local_shell_call') {
+            start = { ...snapshot, status: 'in_progress', payload: [[], {}, null, null, null] };
+          } else if (item.type === 'apply_patch_call' && snapshot.parent == null) {
+            // Program children are published complete in both events.
+            start = { ...snapshot, status: 'in_progress' };
+          } else if (item.type === 'tool_search_call') start = { ...snapshot, status: 'in_progress', payload: {} };
           else if (hostedRunning.includes(item.type)) {
             let [identity, data] = snapshot.payload;
             if (item.type === 'shell_call') data = [];
@@ -1018,7 +1093,14 @@ class Calls {
         } else if (!stored && !this.suffix) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
-        if (item.type === 'program') {
+        if (actionTypes.includes(item.type)) {
+          if (snapshot.parent != null) requireParent(snapshot.parent);
+          else direct++;
+          if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent) ||
+              (this.single && direct > 1)) {
+            throw new ResponseStreamProtocolError('Client action conflicts with request', id);
+          }
+        } else if (item.type === 'program') {
           if (this.catalog.program === false || (this.catalog.closed && !this.catalog.program)) {
             throw new ResponseStreamProtocolError('Unexpected new program', id);
           }

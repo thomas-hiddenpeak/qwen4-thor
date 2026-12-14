@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**客户端动作核对**　[Python 和 Node 读取器 L1](evidence/serve-responses-action-reader-20261215/README.md)通过。补丁与本地命令在交付给调用方之前核对原始请求、输出项和终态。需要随包版本的客户与现有 Responses 读取器更新合并验收，共用一次综合发行。
+
 **WebSocket 历史解析**　[原生与工具回填 L2](evidence/serve-socket-history-budget-20261215/README.md)通过。依赖大历史展开准入和低余量原通道重试的预构建部署，与现有资源保护组共用综合发行。累计 108 个原生输入变化，回退三项独有输入保持，六个迁移方向待实际包复核。
 
 **Responses 结构化答案**　[客户端读取 L1](evidence/serve-responses-structured-reader-20261215/README.md)通过。使用源码 Python 或 Node 读取器时，需传入包含 `text.format` 的原请求。随包使用该检查的部署与已有 Responses 客户端组同时交付，原生服务与设备登记均未变。

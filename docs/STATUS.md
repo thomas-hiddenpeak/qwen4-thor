@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+Responses 源码读取器现按原请求校验客户端补丁和本地命令。六版 SDK 各保留 15 个正常回放，拒绝 48 个异常变体。rev782 随包读取器在同组回放中接受全部 48 个异常变体，依赖此校验的客户请先使用源码读取器。应用仍负责执行授权和幂等。[回放与游标](evidence/serve-responses-action-reader-20261215/README.md)
+
 Responses WebSocket 已为每次大历史解析检查共享余量。30 项原生检查通过。Thor 上低余量拒绝 700 字节工具回填，恢复后同通道原样重发答出登记版本 782，独立通道答出 42。只读工具调用一次，rev782 未变。整服务物理内存硬上限仍待解决。[探针、WSS 和清理](evidence/serve-socket-history-budget-20261215/README.md)
 
 已核对主备分发清单，仅三份 Responses 客户端输入变动。Responses 源码客户端会用原请求的 `text.format` 检查完整对象、重复键及根字段。六版 SDK 各保留 23 项正常读取、拒绝 28 项异常回包，损坏终态可按原游标重读。rev782 两包仍使用旧读取器。服务端负责完整 Schema 值检查。[原始流、派生反例与范围](evidence/serve-responses-structured-reader-20261215/README.md)
