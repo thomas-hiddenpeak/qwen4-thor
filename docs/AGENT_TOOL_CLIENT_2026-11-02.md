@@ -1,5 +1,11 @@
 # Chat 工具客户端
 
+## 请求和客户端等待时间
+
+Chat 与预检请求可以省略 `request_timeout_ms`。提供时须为 1 至 10,800,000 的整数毫秒值，不能用 `null`、布尔值或字符串。Python 和 Node 请求构造器默认写入 120,000。流式选项与取消凭据在预检和正式发送前执行相同检查。恢复旧工具日志时会复核保存的请求参数，不会因请求已经结束而自动重发。
+
+Python `ChatClient.complete` 为网络交互预留 10 秒，未给请求预算时使用 120 秒加这段余量。显式设置更短的 `timeout`（秒）会提前截止。预检最多等待 30 秒。Node `timeoutMs` 独立控制整次调用，默认仍为 120,000 毫秒。两个客户端允许显式设置最多 10,810 秒网络等待。若要等待长请求，在发起调用前分别配置请求预算和客户端上限。rev782 随包 Python 仍限 20 分钟，随包 Node 可能发出错误参数。[边界与回放](evidence/serve-chat-deadline-20261214/README.md)
+
 执行工具建议使用新版源码的 Python `ChatClient.complete` 或 Node `ChatClient.chat`。rev782 包内客户端可能接受与工具选择冲突的回包。使用 `read_json`、`read_sse`、`parseJsonWire` 或 `parseSseWire` 直接解析时，须另存发送时的请求，再调用 `validate_tool_selection(request, result)` 或 `validateToolSelection(request, result)`。随后对选中的候选使用业务方提供的工具及参数校验器。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
 
 Thor 在 rev754 的主包和独立回退包中都验证了 Chat 工具回填。客户端从助手消息的 `tool_calls` 取得调用 ID 和参数，执行已注册的工具，随后把助手原消息和带同一 `tool_call_id` 的 `role: "tool"` 结果放进下一次请求。流式调用应等到完整终态和 EOF 再执行工具。两份发行包均实际调用项目录音工具，从回填的录音答出“交易”。两次独立的限预算流式请求也收到了完整终态。[发行与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [真实请求与用量](evidence/serve-chat-usage-contract-20261211/managed.json) · [各版 SDK 接入说明](SDK_METHOD_COMPATIBILITY.md)
@@ -114,9 +120,9 @@ model和choice index必须一致。请求 `stream_options.include_usage=true` �
 工具的增量回调；`sink`只用于保存原始响应字节。
 
 响应默认最多32MiB，单个SSE事件8MiB，最多128次工具调用；超过即失败。
-请求最多16MiB。HTTP socket超时比本次服务端排队/生成截止多10秒，
-它是单次阻塞IO超时，不宣称严格的整轮墙钟截止。应用应保持业务请求
-和工具执行预算；没有自动重试、断点续跑或工具副作用的事务保证。
+请求最多16MiB。Python 在解析地址、建立连接、TLS 和读取响应时共用同一网络截止时间。
+客户端无法抢占正在执行的回调。应用还需限制业务总时长和工具执行时间。
+客户端不会自动重试或断点续跑，也不保证工具副作用的事务性。
 
 历史辅助函数返回新列表，完整保留assistant reasoning_content和
 function.arguments原文，不把推理重复拼入content。模板重新渲染仍可能

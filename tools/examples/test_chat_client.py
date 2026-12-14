@@ -1,6 +1,7 @@
 """Offline client contracts; no network, tokenizer, model, or GPU dependencies."""
 from copy import deepcopy
 from dataclasses import asdict
+from decimal import Decimal
 from email.message import Message
 import io
 import json
@@ -1060,7 +1061,40 @@ class ClientContracts(unittest.TestCase):
                 with self.subTest(stream=mode, fields=fields), patch.object(api, "_post") as post:
                     with self.assertRaisesRegex(client.ProtocolError, "cancellation credentials"):
                         api.complete(body)
+                    with self.assertRaisesRegex(client.ProtocolError, "cancellation credentials"):
+                        api.preflight(body)
                     post.assert_not_called()
+
+    def test_native_request_deadline_and_smaller_client_budget(self):
+        messages = [dict(role="user", content="q")]
+        body = dict(model="qwen3.8-flash-next", messages=messages, tools=LOOKUP_TOOLS)
+        self.assertEqual(client.make_request(messages, [])["request_timeout_ms"], 120000)
+        for value in (1, 1.0, 1200001, 10800000, Decimal("108e5")):
+            item = client.make_request(messages, [], timeout_ms=value)
+            self.assertEqual(item["request_timeout_ms"], value)
+            for limit in (None, 3, 10810):
+                api = client.ChatClient("http://localhost", timeout=limit)
+                api.opener = MagicMock()
+                api.opener.open.return_value = Response(json.dumps(whole()).encode(), "application/json")
+                api.complete(dict(body, request_timeout_ms=value))
+                args, kwargs = api.opener.open.call_args
+                self.assertEqual(json.loads(args[0].data)["request_timeout_ms"], value)
+                self.assertEqual(kwargs["timeout"], min(limit or 10810, int(value) / 1000 + 10))
+        api = client.ChatClient("http://localhost")
+        with patch.object(api, "_post") as post:
+            for value in (None, False, True, -1, 0, 1.5, "1", [], {}, 10800001,
+                          Decimal("1.0000000000000001"), Decimal("NaN"), float("inf")):
+                with self.subTest(value=value):
+                    with self.assertRaises(client.ProtocolError):
+                        client.make_request(messages, [], timeout_ms=value)
+                    for send in (api.complete, api.preflight):
+                        with self.assertRaisesRegex(client.ProtocolError, "invalid request deadline"):
+                            send(dict(body, request_timeout_ms=value))
+            with self.assertRaisesRegex(client.ProtocolError, "stream_options"):
+                api.preflight(dict(body, stream=False, stream_options={}))
+            post.assert_not_called()
+        with self.assertRaises(client.ProtocolError):
+            client.ChatClient("http://localhost", timeout=10811)
 
     def test_capture_cannot_rebind_the_submitted_request(self):
         for stream_mode in (False, True):

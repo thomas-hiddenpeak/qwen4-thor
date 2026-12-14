@@ -6,6 +6,8 @@ import { nodeFetch } from './node_transport.mjs';
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 export const MAX_EVENT_BYTES = 1024 * 1024;
 export const MAX_TOOL_CALLS = 128;
+const MAX_REQUEST_TIMEOUT_MS = 10_800_000;
+const NETWORK_GRACE_MS = 10_000;
 
 export class ProtocolError extends Error {}
 export class RemoteError extends Error {
@@ -859,6 +861,20 @@ function requestCredentials(input, required = false) {
   return { request_id, cancel_token };
 }
 
+function checkRequestOptions(request) {
+  const credentials = requestCredentials(request);
+  if (Object.hasOwn(request, 'request_timeout_ms')) {
+    const value = request.request_timeout_ms;
+    const exact = value instanceof ExactJsonNumber;
+    const number = exact ? Number(value.lexeme) : value;
+    requireValue(integer(number) && number >= 1 && number <= MAX_REQUEST_TIMEOUT_MS &&
+      (!exact || decimalIdentity(value.lexeme) === decimalIdentity(String(number))),
+    'invalid request deadline');
+  }
+  checkStreamOptions(request);
+  return credentials;
+}
+
 function checkStreamOptions({ stream, stream_options: options }) {
   requireValue(stream == null || typeof stream === 'boolean', 'invalid stream flag');
   if (options == null) return;
@@ -880,7 +896,7 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
   const budget = request.max_tokens ?? request.max_completion_tokens;
   requireValue(Number.isInteger(budget) && budget >= 1 && budget <= 2147483647, 'invalid output budget');
   if (request.stream !== true && !Object.hasOwn(options, 'stream_options')) delete request.stream_options;
-  checkStreamOptions(request);
+  checkRequestOptions(request);
   return jsonSchema === undefined ? request : withJsonSchema(request, jsonSchema, { name: schemaName });
 }
 
@@ -1059,7 +1075,8 @@ export class ChatClient {
       /^(?:\/[A-Za-z0-9._~-]+)*\/v1\/?$/.test(url.pathname) &&
       url.pathname.split('/').every(part => part !== '.' && part !== '..'),
     'expected explicit /v1 base URL with an optional canonical path prefix');
-    requireValue(integer(timeoutMs) && timeoutMs > 0 && timeoutMs <= 1200000, 'invalid total deadline');
+    requireValue(integer(timeoutMs) && timeoutMs > 0 &&
+      timeoutMs <= MAX_REQUEST_TIMEOUT_MS + NETWORK_GRACE_MS, 'invalid total deadline');
     requireValue(apiKey === undefined || typeof apiKey === 'string' && /^[!-~]{1,4096}$/.test(apiKey), 'invalid API key');
     requireValue(fetchImpl === undefined || typeof fetchImpl === 'function' && caFile === undefined &&
       connectHost === undefined, 'custom Fetch cannot silently override CA or connection IP');
@@ -1192,6 +1209,7 @@ export class ChatClient {
     requireValue(object(input) && typeof includePrompt === 'boolean' && typeof includeTokenIds === 'boolean',
       'invalid preflight arguments');
     const request = clone(input);
+    checkRequestOptions(request);
     const body = { request, include_prompt: includePrompt, include_token_ids: includeTokenIds };
     const response = await this.transaction((sdk, abort) => sdk.post('/chat/preflight',
       { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024, 'application/json');
@@ -1216,11 +1234,10 @@ export class ChatClient {
     const { preserveToolArguments = false } = options;
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
-    const credentials = requestCredentials(request);
+    const credentials = checkRequestOptions(request);
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
-    checkStreamOptions(request);
     const streamOptions = request.stream_options;
     const response = await this.transaction(async (sdk, signal) => {
       const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });

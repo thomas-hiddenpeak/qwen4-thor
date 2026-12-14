@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Chat 请求时间**　[请求参数、预检和工具恢复](evidence/serve-chat-deadline-20261214/README.md)已通过客户端 L1 和旧任务显式升级 L2。源码客户端可直接使用。不允许使用独立源码且要求 Python 超过 20 分钟的请求或 Node 发送前校验时，随既有客户端组执行一次 L3。和 R07 维护窗口无依赖。
+
 **原生 TLS 网关**　[描述符耗尽后恢复](evidence/serve-ingress-pressure-20261214/README.md)使用独立 CPU 后端通过 L2。和下项共用原资源组的发行条件。最新入口身份取自[网关记录](evidence/serve-ingress-pressure-20261214/ingress.json)。不改变已验模型程序、协议摘要和轻量分发清单。
 
 **连接资源不足**　[接入压力和原进程恢复](evidence/serve-http-pressure-20261214/README.md)通过源码 L2。要求任务数或文件描述符耗尽时保留模型的部署，需在既有资源组 L3 更新两包。沿用原有 12 组条件。[最新协议预演](evidence/serve-http-pressure-20261214/preview.json)保留 6 个双包迁移方向。此项不依赖维护窗口、外部模型资源或长稳运行。
