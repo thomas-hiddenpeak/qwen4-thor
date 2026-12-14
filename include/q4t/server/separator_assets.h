@@ -20,7 +20,7 @@ struct SeparatorHostAssets {
 };
 Status LoadSeparatorAssets(const std::string& directory,
                            SeparatorHostAssets* out,
-                           GrammarControl control = {},
+                           ModelAssetControl control = {},
                            GrammarFailure* failure = nullptr,
                            bool include_weights = true,
                            size_t max_staging_bytes = 128ULL << 20);

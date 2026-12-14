@@ -98,7 +98,7 @@ ObjectReply ChatServer::EnsureNativeEmbedding(bool weights,
     embedding_load_attempts_.fetch_add(1);
     EmbeddingHostAssets assets;
     GrammarFailure cause;
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = std::min(
         access.deadline,

@@ -8,7 +8,7 @@
 
 namespace q4t::server {
 Status LoadAlignerAssets(const std::string& directory, AlignerHostAssets* out,
-                         GrammarControl control, GrammarFailure* failure,
+                         ModelAssetControl control, GrammarFailure* failure,
                          bool include_weights, size_t max_staging_bytes) {
   if (failure) *failure = GrammarFailure::kNone;
   const auto fail = [&](GrammarFailure kind, const char* message) {

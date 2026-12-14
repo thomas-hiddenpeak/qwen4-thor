@@ -31,7 +31,7 @@ struct AsrHostAssets {
 // operations in the parent and no GPU mutex/CUDA context required. Failure
 // preserves *out. include_weights=false never opens the checkpoint.
 Status LoadAsrAssets(const std::string& directory, AsrHostAssets* out,
-                     GrammarControl control = {},
+                     ModelAssetControl control = {},
                      GrammarFailure* failure = nullptr,
                      bool include_weights = true,
                      size_t max_staging_bytes = 2ULL * 1024 * 1024 * 1024);

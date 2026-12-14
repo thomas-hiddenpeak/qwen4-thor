@@ -96,6 +96,14 @@ class OptionalMemoryLease {
     return held_ && guarded_ && bytes <= bytes_ &&
            budget_.Admit(bytes, true, bytes_);
   }
+  // Metadata-only loads fit inside their existing margin. A small unguarded
+  // load (VAD) must not acquire a new margin just because the reader started.
+  bool CheckStaging(uint64_t bytes) const {
+    if (!held_) return false;
+    if (guarded_ && !bytes_)
+      return bytes <= OptionalMemoryBudget::kMargin && CheckRemaining(0);
+    return bytes <= bytes_ && budget_.Admit(bytes, guarded_, bytes_);
+  }
 
  private:
   bool Reserve(uint64_t bytes, bool guarded) {

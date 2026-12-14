@@ -1,0 +1,15 @@
+set -eu
+d="$(dirname "$0")"
+m=/home/rm01/models/dev/qwen4-thor/build/service/engine/manifest.json
+mkdir -p "$d/tmp"
+export Q4T_TEST_OUTPUT_DIR="$PWD/$d/tmp"
+export Q4T_ASR_ASSETS="$(jq -er '.settings.native_asr.directory' "$m")"
+export Q4T_VAD_ASSETS="$(jq -er '.settings.native_asr.vad.directory' "$m")"
+export Q4T_ALIGNER_ASSETS="$(jq -er '.settings.native_asr.alignment.directory' "$m")"
+export Q4T_SPEAKER_ASSETS="$(jq -er '.settings.native_asr.speaker.directory' "$m")"
+export Q4T_SEPARATOR_ASSETS="$(jq -er '.settings.native_asr.separator.directory' "$m")"
+export Q4T_EMBEDDING_ASSETS="$(jq -er '.settings.native_embedding.directory' "$m")"
+export Q4T_TTS_ASSETS="$(jq -er '.settings.native_tts.directory' "$m")"
+export Q4T_TTS_BASE_ASSETS="$(jq -er '.settings.native_tts_base.directory' "$m")"
+export Q4T_TTS_DESIGN_ASSETS="$(jq -er '.settings.native_tts_design.directory' "$m")"
+"$d/cpu/q4t_model_asset_tests" --required-list "$d/metadata.txt"

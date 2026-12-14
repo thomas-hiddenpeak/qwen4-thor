@@ -14,7 +14,7 @@ void detail::SetEmbeddingAssetWorkerForTesting(std::string entry) {
 #endif
 
 Status LoadEmbeddingAssets(const std::string& directory,
-                           EmbeddingHostAssets* out, GrammarControl control,
+                           EmbeddingHostAssets* out, ModelAssetControl control,
                            GrammarFailure* failure, bool include_weights) {
   if (failure) *failure = GrammarFailure::kNone;
   const auto fail = [&](GrammarFailure kind, const char* message) {

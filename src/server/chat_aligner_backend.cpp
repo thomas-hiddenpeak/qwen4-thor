@@ -72,7 +72,7 @@ ObjectReply ChatServer::EnsureNativeAligner(bool weights,
                   "Alignment host memory admission unavailable");
     AlignerHostAssets assets;
     GrammarFailure cause;
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = std::min(
         access.deadline,

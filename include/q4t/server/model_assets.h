@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "q4t/server/grammar_process.h"
@@ -12,6 +13,18 @@
 namespace q4t::server {
 inline constexpr int kModelAssetTimeoutMs = 60000;
 int MaybeRunModelAssetWorker(int argc, char** argv);
+
+class OptionalMemoryLease;
+
+// Only the synchronous parent consults the borrowed claim. The worker and
+// deferred reaper receive the usual process controls, never a lease pointer.
+struct ModelAssetControl : GrammarControl {
+  ModelAssetControl() = default;
+  ModelAssetControl(GrammarControl control)
+      : GrammarControl(std::move(control)) {}
+  explicit ModelAssetControl(OptionalMemoryLease& loading) : memory(&loading) {}
+  const OptionalMemoryLease* memory = nullptr;
+};
 
 namespace detail {
 enum class ModelAssetProfile : uint64_t {
@@ -51,7 +64,7 @@ using ModelMetadataValidator =
 Status ReadVerifiedModelAssets(
     ModelAssetProfile profile, const std::string& directory,
     const ModelMetadataValidator& validate, std::vector<uint8_t>* weights,
-    GrammarControl control, GrammarFailure* failure, bool include_weights,
+    ModelAssetControl control, GrammarFailure* failure, bool include_weights,
     size_t max_staging_bytes = 2ULL * 1024 * 1024 * 1024);
 
 // Check cancellation/deadline before publication or another bounded CPU stage.

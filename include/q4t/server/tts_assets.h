@@ -78,7 +78,7 @@ struct TtsHostAssets {
 // use verified aligned direct I/O; metadata file pages fit the host margin.
 // No remote code/downloads, CUDA calls or full FP32 host copy are performed.
 Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
-                     GrammarControl control = {},
+                     ModelAssetControl control = {},
                      GrammarFailure* failure = nullptr,
                      bool include_weights = true,
                      size_t max_staging_bytes = kTtsAssetStagingBytes,
