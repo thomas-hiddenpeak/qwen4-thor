@@ -287,6 +287,24 @@ bool ResponsesWebSocketSession::Tick() {
     Json request;
     if (!io::ParseJson(work->body, &request, true, kApplicationJsonLimits))
       return false;
+    ResponsesWebSocketHistory history{cache_budget_, {}, {}};
+    if (!work->previous.empty()) {
+      const std::lock_guard lock(cache_mutex_);
+      for (const auto& [lane, parent] : cache_)
+        if (parent->id == work->previous) {
+          history.previous = parent;
+          break;
+        }
+    }
+    // Pin the selected history, then observe memory outside the cache lock.
+    // Reject before consuming tool requirements or retiring the prior lane.
+    if (history.previous &&
+        !inputs_.ReserveJsonWorkspace(history.previous->data,
+                                      ResponsesWebSocketParent::kMaxValues,
+                                      work->history_workspace)) {
+      if (!reject_capacity()) return false;
+      continue;
+    }
     const bool steerable = SupportsResponsesSteer(request);
     const auto latest = latest_.find(work->lane);
     if (latest != latest_.end()) {
@@ -345,14 +363,8 @@ bool ResponsesWebSocketSession::Tick() {
     ScopeExit release([&] {
       if (!launched) backend_.release(control);
     });
-    ResponsesWebSocketHistory history{cache_budget_, {}, {}};
     {
       const std::lock_guard lock(cache_mutex_);
-      for (const auto& [lane, parent] : cache_)
-        if (parent->id == work->previous) {
-          history.previous = parent;
-          break;
-        }
       cache_.erase(work->lane);
     }
     auto slot = active_.try_emplace(work->lane).first;

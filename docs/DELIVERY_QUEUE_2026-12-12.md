@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**WebSocket 历史解析**　[原生与工具回填 L2](evidence/serve-socket-history-budget-20261215/README.md)通过。依赖大历史展开准入和低余量原通道重试的预构建部署，与现有资源保护组共用综合发行。累计 108 个原生输入变化，回退三项独有输入保持，六个迁移方向待实际包复核。
+
 **Responses 结构化答案**　[客户端读取 L1](evidence/serve-responses-structured-reader-20261215/README.md)通过。使用源码 Python 或 Node 读取器时，需传入包含 `text.format` 的原请求。随包使用该检查的部署与已有 Responses 客户端组同时交付，原生服务与设备登记均未变。
 
 **MKV 与 WebM 的备用视频轨**　[选轨、计时、快照和两次真实回答 L2](evidence/serve-matroska-selection-20261215/README.md)通过。依赖此能力的预构建部署与 MKV 接入共用同一次综合发行。主包累计 106 个原生输入变化，回退仍保留三项独有输入，六个方向需结合实际包复核。rev782 继续保持停止。R07 冷启动按用户决定继续暂缓，保留交接计划。

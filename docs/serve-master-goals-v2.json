@@ -2957,7 +2957,8 @@
         "evidence/serve-responses-parse-memory-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
-        "evidence/serve-responses-structured-reader-20261215/README.md"
+        "evidence/serve-responses-structured-reader-20261215/README.md",
+        "evidence/serve-socket-history-budget-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5255,7 +5256,8 @@
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
-        "evidence/serve-matroska-selection-20261215/README.md"
+        "evidence/serve-matroska-selection-20261215/README.md",
+        "evidence/serve-socket-history-budget-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16219,7 +16221,8 @@
         "evidence/serve-batch-memory-20261215/README.md",
         "evidence/serve-responses-parse-memory-20261215/README.md",
         "evidence/serve-mps-import-admission-20261215/README.md",
-        "evidence/serve-response-job-memory-20261215/README.md"
+        "evidence/serve-response-job-memory-20261215/README.md",
+        "evidence/serve-socket-history-budget-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17536,7 +17539,8 @@
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
-        "evidence/serve-responses-structured-reader-20261215/README.md"
+        "evidence/serve-responses-structured-reader-20261215/README.md",
+        "evidence/serve-socket-history-budget-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19767,7 +19771,8 @@
         "evidence/serve-response-job-memory-20261215/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
-        "evidence/serve-responses-structured-reader-20261215/README.md"
+        "evidence/serve-responses-structured-reader-20261215/README.md",
+        "evidence/serve-socket-history-budget-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31206,6 +31211,11 @@
           "condition": "Reserve shared memory for retained Responses input before background publication and permit transfer, including recovered jobs.",
           "source_qualified": "evidence/serve-response-job-memory-20261215/change-validation.json",
           "remaining": "Refresh both engines and verify six transitions at the grouped release. Later runtime growth and driver allocations remain separate."
+        },
+        "socket_history_budget": {
+          "condition": "Preserve connection-local WebSocket ancestry and pending tools when the additional history parse cannot fit alongside current requests.",
+          "source_qualified": "evidence/serve-socket-history-budget-20261215/change-validation.json",
+          "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
         }
       }
     ],
@@ -31443,8 +31453,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-matroska-selection-20261215/preview.json",
-        "reviewed_input_sha256": "d3667e045111ac4f146f2f55b7d6ec8e1f3905ace87775c2ce6d64f56762698c",
+        "report": "evidence/serve-socket-history-budget-20261215/preview.json",
+        "reviewed_input_sha256": "c0b466130df27d9c10e44235ac86d7dbcf3be1021a18556486515e113d0b6394",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31604,7 +31614,8 @@
           "batch_input_memory": "evidence/serve-batch-memory-20261215/change-validation.json",
           "responses_parse_memory": "evidence/serve-responses-parse-memory-20261215/change-validation.json",
           "concurrent_owned_imports": "evidence/serve-mps-import-admission-20261215/change-validation.json",
-          "background_input_memory": "evidence/serve-response-job-memory-20261215/change-validation.json"
+          "background_input_memory": "evidence/serve-response-job-memory-20261215/change-validation.json",
+          "socket_history_budget": "evidence/serve-socket-history-budget-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32815,6 +32826,21 @@
           "controls_per_sdk": 23,
           "refusals_per_sdk": 28,
           "limit": "Original text.format required. Checks object syntax, native limits and root keys. Full schema validation remains on the server."
+        },
+        "socket_history_budget": {
+          "level": 2,
+          "receipt": "evidence/serve-socket-history-budget-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 1,
+          "focused_native_cases": 30,
+          "comparisons": 6,
+          "websocket_creates": 4,
+          "successful_generations": 3,
+          "linked_tool_reads": 1,
+          "same_lane_retry": true,
+          "independent_lane": true,
+          "physical_limit": false
         }
       }
     },
