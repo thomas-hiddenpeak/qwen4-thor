@@ -1,0 +1,30 @@
+{
+  "tool-only": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "with-text": {
+    "state": "TOOLS_PENDING",
+    "exposed": 1
+  },
+  "unrequested": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "missing": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "changed": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "empty": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  },
+  "hidden-text": {
+    "state": "RECORDS_INVALID",
+    "exposed": 0
+  }
+}

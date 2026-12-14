@@ -160,6 +160,14 @@ class RecoveryContracts(unittest.TestCase):
                 self.assertEqual(row["state"], "RECORDS_INVALID")
                 self.assertNotIn("pending_tool_calls", row)
 
+    def test_spoken_tool_turn_must_match_the_saved_request(self):
+        self.request.update(modalities=["text", "audio"], audio={"voice": "ryan", "format": "pcm16"})
+        self.response(dict(MESSAGE, content="ready"))
+        reply = self.inspect()
+        self.assertEqual(reply["state"], "RECORDS_INVALID")
+        self.assertEqual(reply["error"], "missing requested Chat audio")
+        self.assertNotIn("pending_tool_calls", reply)
+
     def test_saved_plan_cannot_exceed_original_serial_request(self):
         self.request["parallel_tool_calls"] = False
         self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))

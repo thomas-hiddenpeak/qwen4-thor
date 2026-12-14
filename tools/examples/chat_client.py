@@ -551,6 +551,44 @@ def validate_choice_count(request, result):
             "response choice count mismatch")
 
 
+def validate_audio_receipt(request, result):
+    """Match spoken choices to the requested modalities before using the turn."""
+    modes = request.get("modalities")
+    if modes is None:
+        modes = ["text"]
+    require(isinstance(modes, list) and 1 <= len(modes) <= 2 and
+            all(mode in ("audio", "text") for mode in modes) and
+            len(set(modes)) == len(modes), "invalid audio modalities")
+    enabled = "audio" in modes
+    require(isinstance(request.get("audio"), dict) if enabled else request.get("audio") is None,
+            "audio options do not match modalities")
+    identities = set()
+    choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+    for choice in choices:
+        message = choice["message"]
+        audio = message.get("audio")
+        content = message.get("content")
+        # Match SynthesizeChatAudio's utterance selection. Tool-only, filtered
+        # and silent turns can complete without invoking the speech backend.
+        utterance = content or message.get("refusal")
+        if not enabled or choice["finish_reason"] == "content_filter":
+            require(audio is None, "unexpected Chat audio")
+            continue
+        if audio is None:
+            require(not utterance, "missing requested Chat audio")
+            continue
+        require(audio["id"] not in identities, "duplicate Chat audio id")
+        identities.add(audio["id"])
+        require("text" in modes or content is None, "unexpected Chat audio-only text")
+        require(audio["transcript"], "empty Chat audio transcript")
+        if "text" in modes or utterance:
+            require(audio["transcript"] == utterance, "Chat audio transcript mismatch")
+    counts = result.usage or {}
+    details = counts.get("completion_tokens_details") or {}
+    if "q4t_audio_synthesis" in counts or details.get("audio_tokens"):
+        require(identities, "audio usage without spoken output")
+
+
 def validate_tool_selection(request, result):
     """Bind each completed tool turn to its parsed Chat request.
 
@@ -1578,7 +1616,8 @@ class ChatClient:
         # The caller may reuse the request dict from its capture callback.
         # Pin the selection as well as identity, count and moderation policy.
         body = dict(body)
-        for key in ("moderation", "tools", "functions", "tool_choice", "function_call"):
+        for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
+                    "modalities", "audio"):
             if body.get(key) is not None:
                 body[key] = deepcopy(body[key])
         require_usage = stream_requires_usage(body)
@@ -1599,6 +1638,7 @@ class ChatClient:
                 (credentials is None or result.id == credentials[0]),
                 "response identity mismatch")
         validate_moderation_receipt(body, result)
+        validate_audio_receipt(body, result)
         validate_tool_selection(body, result)
         return result
 

@@ -1,0 +1,62 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registered_revision": 782,
+  "model_starts": 0,
+  "actual_tool_retries": 0,
+  "live_cancellations": 0,
+  "registered_clients": {
+    "primary": {
+      "package": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "clients": {
+        "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+        "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+        "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+        "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      }
+    },
+    "fallback": {
+      "package": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "clients": {
+        "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.py": "4fe422e49bf403f89f06eb87f729b7761bd49103e9226d4d09ea85c4c6773939",
+        "tools/serve_responses/stream_client.mjs": "ac170a6526d8e20ce36d9b1d0389a4bfe95bbd087e90f784563ccdd19d884e88",
+        "tools/serve_responses/stream_client.d.mts": "dda625acc3a33a4c6c47ef32cd69675139990044923d403fa286a80bf2370235",
+        "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      }
+    }
+  },
+  "before": {
+    "tools/examples/chat_client.py": "f0b989345b00a6657df5e84dbb22addd1bdc4f4b346f934e3258ccf20a37efdf",
+    "tools/examples/tool_recovery.py": "aa95e1d78a173e4927f0f14df63b0294edab1063c563f6e72143314080dcbea2",
+    "tools/examples/js/chat_client.mjs": "bdd550524eaa600bdf09075d16d8faf965333b44e6adbb334e3b4ff58a0b3017",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/project_tasks/engine.py": "188e3468ac57b3e51477baf8ba5209dd7a486509400d14a922aa2d5b1c5d82c4"
+  },
+  "after": {
+    "tools/examples/chat_client.py": "1626b77f8195235a6578ea83713ddd0dd366143836e79d39891a1e0401cc9111",
+    "tools/examples/tool_recovery.py": "4d568a7e64340357ee396ddf1cdbc6ebf82169b64cc34e83552b04e9695b44b6",
+    "tools/examples/js/chat_client.mjs": "51961c87d64df855e3597d68fa9b78ab52f549d1ffdb280aee7fb81764462e9b",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/project_tasks/engine.py": "86101934125400c0af5fa426d5f75ded246094c44baf465559ce55852b6ef1ac"
+  }
+}

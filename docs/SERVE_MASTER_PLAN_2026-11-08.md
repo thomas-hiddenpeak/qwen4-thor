@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12、Q01、Q02 的 Chat 语音回包校验已通过 L1，工具恢复和任务升级已通过 Thor 本地 L2。听感待验和旧包限制保留。[工具与多候选](evidence/serve-chat-audio-binding-20261215/README.md)
+
 A01、N01、R08、Q01、Q02 的原生网关已通过大请求分段转发 L2，分块结束、身份失效和中断上传均有反例。主备实包替换与接续待综合发行，整服务物理内存上限仍开放。[入口进程与真实后端](evidence/serve-ingress-relay-20261215/README.md)
 
 A01、A06、A07、Q02 的取消凭据错误定位已统一。Thor 原生合同验证通过，实包迁移仍在综合发行窗口。[输入错误字段](evidence/serve-credential-param-20261214/README.md)

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+Chat 源码客户端和工具恢复读取器现在按请求核对语音、转写和候选身份。Python 与两版 Node 各通过 6 份原始回包，拒绝 27 份异常回包。五份异常日志均未返回待执行工具。旧任务显式升级后四种状态保持，未重放工具。rev782 两份随包客户端仍有旧行为。[客户端对照](evidence/serve-chat-audio-binding-20261215/README.md)
+
 原生网关分段转发大请求，结束前复核身份和完整性。Thor 同一份 16 MiB TLS 请求暂停时，网关常驻内存增量从约 16.25 MiB 降到 76 KiB。真实模型一次启动，三次成功、一次受控拒绝，另一次半途断开后预留全部释放。rev782 仍为原登记版本。该测量只覆盖入口进程。[分段转发与实机验收](evidence/serve-ingress-relay-20261215/README.md)
 
 Responses 现在能把取消令牌缺失或无效指向 `cancel_token`。与 Chat、Completions 共用字段判断，显式取消要求保持不变。旧版错误已复现，Thor 七项受影响合同通过。当前 rev782 未更换。[字段对照和业务边界](evidence/serve-credential-param-20261214/README.md)

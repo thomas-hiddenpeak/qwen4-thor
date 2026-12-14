@@ -459,6 +459,38 @@ export function validateToolSelection(request, result) {
   }
 }
 
+function validateAudioReceipt(request, result) {
+  const modes = request.modalities ?? ['text'];
+  requireValue(Array.isArray(modes) && modes.length >= 1 && modes.length <= 2 &&
+    modes.every(mode => ['audio', 'text'].includes(mode)) && new Set(modes).size === modes.length,
+  'invalid audio modalities');
+  const enabled = modes.includes('audio');
+  requireValue(enabled ? object(request.audio) : request.audio == null,
+    'audio options do not match modalities');
+  const identities = new Set();
+  for (const { message, finish_reason: finish } of result.choices ?? [result]) {
+    const { audio, content } = message;
+    // SynthesizeChatAudio skips filtered turns and choices with no utterance.
+    const utterance = content || message.refusal;
+    if (!enabled || finish === 'content_filter') {
+      requireValue(audio == null, 'unexpected Chat audio');
+      continue;
+    }
+    if (audio == null) {
+      requireValue(!utterance, 'missing requested Chat audio');
+      continue;
+    }
+    requireValue(!identities.has(audio.id), 'duplicate Chat audio id');
+    identities.add(audio.id);
+    requireValue(modes.includes('text') || content === null, 'unexpected Chat audio-only text');
+    requireValue(audio.transcript, 'empty Chat audio transcript');
+    if (modes.includes('text') || utterance)
+      requireValue(audio.transcript === utterance, 'Chat audio transcript mismatch');
+  }
+  if (result.usage?.q4t_audio_synthesis || result.usage?.completion_tokens_details?.audio_tokens)
+    requireValue(identities.size, 'audio usage without spoken output');
+}
+
 function validateModerationReceipt(request, result) {
   if (request.moderation == null) return;
   requireValue(object(request.moderation) && result.moderation != null, 'missing requested moderation receipt');
@@ -1262,6 +1294,7 @@ export class ChatClient {
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
       validateModerationReceipt(request, parsed.result);
+      validateAudioReceipt(request, parsed.result);
       validateToolSelection(request, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {

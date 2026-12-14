@@ -145,6 +145,56 @@ class ClientContracts(unittest.TestCase):
             self.assertEqual(right.message["audio"], audio)
             self.assertEqual(len(history), 1)
 
+    def test_audio_matches_requested_projection_and_spoken_choices(self):
+        api = client.ChatClient("http://127.0.0.1:8080")
+        audio = dict(id="audio_one", expires_at=42, transcript="早安", data="AAEC/w==")
+        msg = dict(role="assistant", content="早安", audio=audio)
+        options = dict(modalities=["audio", "text"], audio=dict(voice="ryan", format="pcm16"))
+        request = dict(messages=[dict(role="user", content="hi")], model="qwen3.8-flash-next")
+        spoken = dict(request, **options)
+        audio_only = dict(spoken, modalities=["audio"])
+        refusal = dict(msg, content=None, refusal="早安")
+        for body, message, finish, valid in (
+                (spoken, msg, "stop", True), (spoken, refusal, "stop", True),
+                (spoken, dict(refusal, refusal="no"), "stop", False),
+                (audio_only, dict(msg, content=None), "stop", True),
+                (audio_only, msg, "stop", False),
+                (spoken, dict(msg, content=None), "stop", False),
+                (spoken, dict(msg, content="different"), "length", False),
+                (spoken, dict(msg, audio=None), "stop", False),
+                (spoken, dict(msg, content=None, audio=None), "content_filter", True),
+                (spoken, msg, "content_filter", False), (request, msg, "stop", False),
+                (dict(spoken, modalities=["audio", "audio"]), msg, "stop", False),
+                (dict(request, modalities=["audio"]), msg, "stop", False),
+                (dict(spoken, modalities=None), msg, "stop", False)):
+            with self.subTest(body=body, finish=finish, valid=valid):
+                raw = json.dumps(whole(message, finish)).encode()
+                with patch.object(api, "_post", return_value=Response(raw, "application/json")):
+                    if valid:
+                        self.assertEqual(api.complete(body).message, message)
+                    else:
+                        with self.assertRaises(client.ProtocolError):
+                            api.complete(body)
+        record = whole(dict(msg, audio=None), "stop")
+        record["usage"]["completion_tokens_details"] = dict(audio_tokens=1)
+        with patch.object(api, "_post", return_value=Response(json.dumps(record).encode(), "application/json")):
+            with self.assertRaisesRegex(client.ProtocolError, "audio usage"):
+                api.complete(request)
+
+    def test_audio_capture_cannot_rewrite_requested_modalities(self):
+        api = client.ChatClient("http://127.0.0.1:8080")
+        body = dict(messages=[dict(role="user", content="hi")], model="qwen3.8-flash-next",
+                    stream=True, modalities=["text", "audio"],
+                    audio={"format": "pcm16", "voice": "ryan"})
+        wire = stream([dict(content="早安")], finish="stop")
+        def capture(_):
+            body["modalities"][:] = ["text"]
+            body.pop("audio", None)
+        with patch.object(api, "_post", return_value=Response(wire)):
+            with self.assertRaisesRegex(client.ProtocolError, "missing requested Chat audio"):
+                api.complete(body, sink=capture)
+        self.assertEqual(body["modalities"], ["text"])
+
     def test_saved_reasoning_alias_projects_only_a_shadowing_null(self):
         user = dict(role="user", content="query")
         for key, other in (("reasoning", "reasoning_content"),

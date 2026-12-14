@@ -1,5 +1,11 @@
 # Chat 工具客户端
 
+## 语音与工具回填
+
+使用 Python `ChatClient.complete` 或 Node `ChatClient.chat` 请求语音时，请在 `modalities` 列出所需模式并提供 `audio` 选项。请求文字和语音时，各候选的转写应与正文或拒答一致。只请求语音时，带音频的助手消息应有 `content: null`。纯工具回合可以没有语音。收到协议错误时请保留原始请求和回包，先核对结果，不自动执行或重发。
+
+分开解析已保存报文时，Python 可在 `read_json` 或 `read_sse` 后调用 `validate_audio_receipt(request, result)`，再选择候选。只有拿到原请求才能确认用户选择了语音。[回包对照与工具恢复](evidence/serve-chat-audio-binding-20261215/README.md)
+
 ## 请求和客户端等待时间
 
 Chat 与预检请求可以省略 `request_timeout_ms`。提供时须为 1 至 10,800,000 的整数毫秒值，不能用 `null`、布尔值或字符串。Python 和 Node 请求构造器默认写入 120,000。流式选项与取消凭据在预检和正式发送前执行相同检查。恢复旧工具日志时会复核保存的请求参数，不会因请求已经结束而自动重发。

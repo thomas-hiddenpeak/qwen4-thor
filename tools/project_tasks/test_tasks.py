@@ -143,6 +143,19 @@ class Tasks(unittest.TestCase):
         return runner.resolve(self.root, self.binding, "key", decision,
             revision or state["revision"], "explicit contract decision")
 
+    def test_unrequested_audio_cannot_commit_a_project_read(self):
+        original = whole
+        def injected(message, *args):
+            audio = dict(id="audio_one", expires_at=42, data="AAEC/w==", transcript="read")
+            return original(dict(message, audio=audio), *args)
+        with patch(__name__ + ".whole", injected):
+            with self.assertRaisesRegex(e.chat.ProtocolError, "unexpected Chat audio"):
+                self.execute()
+        self.assertEqual(self.status()["state"], "REQUEST_UNKNOWN")
+        client = FakeClient()
+        self.assertEqual(self.execute(client)["state"], "REQUEST_UNKNOWN")
+        self.assertEqual((client.calls, self.count()), ([], 0))
+
     def test_missing_requested_review_cannot_commit_a_tool_turn(self):
         original = e.chat.make_request
         def reviewed(*args, **kwargs):
