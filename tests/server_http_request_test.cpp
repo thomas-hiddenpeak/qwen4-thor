@@ -754,6 +754,97 @@ Q4T_TEST(http_realtime_and_loader_cannot_spend_the_same_headroom) {
   return true;
 }
 
+Q4T_TEST(http_realtime_rechecks_after_a_load_finishes_during_observation) {
+  using namespace q4t::server;
+  static std::barrier pause(2);
+  static std::atomic<int> calls;
+  static std::atomic<uint64_t> available;
+  constexpr auto margin = OptionalMemoryBudget::kMargin;
+  available = margin + 10;
+  calls = 0;
+  OptionalMemoryBudget shared([](uint64_t bytes) {
+    const bool fits = bytes <= available;
+    if (++calls == 1) {
+      pause.arrive_and_wait();
+      pause.arrive_and_wait();
+    }
+    return fits;
+  });
+  HttpBodyBudget realtime(20, shared);
+  HttpBodyLease socket(realtime);
+  bool connected = false;
+  std::thread client([&] { connected = socket.Acquire(5); });
+  pause.arrive_and_wait();
+  bool loaded = false;
+  {
+    OptionalMemoryLease weights(shared);
+    loaded = weights.Acquire(6);
+    available -= 6;  // The weights stay resident after the lease ends.
+  }
+  pause.arrive_and_wait();
+  client.join();
+  Q4T_CHECK(loaded && !connected && calls == 3);
+  Q4T_CHECK(realtime.Used() == 0 && shared.Used() == 0);
+  Q4T_CHECK(socket.Acquire(4) && shared.Used() == 4);
+  return true;
+}
+
+Q4T_TEST(http_upload_rechecks_after_metadata_lease_expires) {
+  using namespace q4t::server;
+  static std::barrier pause(2);
+  static std::atomic<int> calls;
+  static std::atomic<uint64_t> available;
+  available = OptionalMemoryBudget::kMargin + 10;
+  calls = 0;
+  OptionalMemoryBudget shared([](uint64_t bytes) {
+    const bool fits = bytes <= available;
+    if (++calls == 3) {
+      pause.arrive_and_wait();
+      pause.arrive_and_wait();
+    }
+    return fits;
+  });
+  OptionalMemoryLease upload(shared);
+  Q4T_CHECK(upload.Acquire(10));
+  bool fits = false;
+  std::thread reader;
+  {
+    OptionalMemoryLease metadata(shared);
+    Q4T_CHECK(metadata.Acquire(0));
+    reader = std::thread([&] { fits = upload.CheckStaging(10); });
+    pause.arrive_and_wait();
+    --available;
+  }
+  pause.arrive_and_wait();
+  reader.join();
+  Q4T_CHECK(!fits && calls == 4 && shared.Used() == 10);
+  Q4T_CHECK(upload.CheckRemaining(9));
+  return true;
+}
+
+Q4T_TEST(http_optional_rechecks_are_bounded_under_continuous_turnover) {
+  using namespace q4t::server;
+  static int observations;
+  static OptionalMemoryBudget* changing;
+  observations = 0;
+  OptionalMemoryBudget shared([](uint64_t bytes) {
+    if (bytes == OptionalMemoryBudget::kMargin + 4 && ++observations < 100) {
+      OptionalMemoryLease transient(*changing);
+      return transient.AcquireExact(1);
+    }
+    return true;
+  });
+  changing = &shared;
+  HttpBodyBudget realtime(4, shared), control(4);
+  HttpBodyLease socket(realtime), cancel(control);
+  const bool admitted = socket.Acquire(4);
+  changing = nullptr;
+  Q4T_CHECK(!admitted && observations > 1 && observations < 100);
+  Q4T_CHECK(shared.Used() == 0 && realtime.Used() == 0);
+  Q4T_CHECK(cancel.Acquire(4) && socket.Acquire(3));
+  return true;
+}
+
 Q4T_TEST(http_optional_growth_rollback_and_upload_recheck) {
   using namespace q4t::server;
   constexpr auto margin = OptionalMemoryBudget::kMargin;

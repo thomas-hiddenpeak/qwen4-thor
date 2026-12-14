@@ -16128,7 +16128,8 @@
         "evidence/serve-realtime-headroom-20261214/README.md",
         "evidence/serve-auxiliary-reservations-20261214/README.md",
         "evidence/serve-asset-transfer-20261214/README.md",
-        "evidence/serve-worker-visibility-20261214/README.md"
+        "evidence/serve-worker-visibility-20261214/README.md",
+        "evidence/serve-memory-observation-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17417,7 +17418,8 @@
         "evidence/serve-transition-preparation-20261214/README.md",
         "evidence/serve-auxiliary-reservations-20261214/README.md",
         "evidence/serve-asset-transfer-20261214/README.md",
-        "evidence/serve-worker-visibility-20261214/README.md"
+        "evidence/serve-worker-visibility-20261214/README.md",
+        "evidence/serve-memory-observation-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19618,7 +19620,8 @@
         "evidence/serve-transition-preparation-20261214/README.md",
         "evidence/serve-auxiliary-reservations-20261214/README.md",
         "evidence/serve-asset-transfer-20261214/README.md",
-        "evidence/serve-worker-visibility-20261214/README.md"
+        "evidence/serve-worker-visibility-20261214/README.md",
+        "evidence/serve-memory-observation-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30927,7 +30930,8 @@
           "readback": "evidence/serve-auxiliary-reservations-20261214/registered.json",
           "scope": "Account for concurrent auxiliary model loads and workspaces in both directions under the same host and visible cgroup headroom.",
           "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json",
-          "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json"
+          "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json",
+          "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json"
         }
       }
     ],
@@ -31165,8 +31169,8 @@
       "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-worker-visibility-20261214/preview.json",
-        "reviewed_input_sha256": "18d49197d9a3be3453b37779e8ffad65a4fcbee5f38f303d9f9a03ec670f1071",
+        "report": "evidence/serve-memory-observation-20261214/preview.json",
+        "reviewed_input_sha256": "d3b8ed1306009f6437509e5f89c65195a667b5e78c7ddbde793ab98c80570ef1",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31293,7 +31297,8 @@
           "realtime_connections": "evidence/serve-realtime-headroom-20261214/change-validation.json",
           "auxiliary_pending": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
           "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json",
-          "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json"
+          "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json",
+          "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32082,6 +32087,20 @@
           "model_starts": 1,
           "chat": 1,
           "result": "evidence/serve-worker-visibility-20261214/business.json",
+          "aggregate_physical_bound": false
+        },
+        "concurrent_memory_observation": {
+          "level": 2,
+          "receipt": "evidence/serve-memory-observation-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "protocol": "42c3ef67380db5a4e5ca50f9a879a01eb9f53a4f40b31123efc1c8c3b4f88d1f",
+          "cpu": 41,
+          "kernel_controls": 6,
+          "stale_admissions_before": 2,
+          "stale_admissions_after": 0,
+          "first_harness_failure": "evidence/serve-memory-observation-20261214/first-result.json",
+          "result": "evidence/serve-memory-observation-20261214/business.json",
           "aggregate_physical_bound": false
         }
       }

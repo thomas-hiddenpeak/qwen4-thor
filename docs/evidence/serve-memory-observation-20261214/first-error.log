@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/device.py", line 210, in <module>
+    main(argparse.Namespace(repo=repo,host=Path('/home/rm01/models/dev/qwen4-thor'),
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/device.py", line 132, in main
+    result['business']=run(front,tls['certificate'],keys,cfg['model'],out,get,proc,args.leaf,args.limitfd)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/business.py", line 180, in run
+    assert ready['device_bytes']>0 and ready['load_attempts']==1 and ready['load_failures']==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/device.py", line 222, in <module>
+    assert os.waitstatus_to_exitcode(status)==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/device.py", line 182, in <module>
+    child.check_returncode()
+  File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['sudo', '-n', '/usr/bin/python3', '-IB', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-memory-observation-20261214/device.py', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-memory-observation-20261214/execution', 'd2840779-43c1-4194-9450-d26c8f3d729f']' returned non-zero exit status 1.

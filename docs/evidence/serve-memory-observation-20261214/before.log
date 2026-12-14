@@ -1,0 +1,7 @@
+  CHECK failed: loaded && !connected && calls == 3 (line 786)
+[FAIL] http_realtime_rechecks_after_a_load_finishes_during_observation
+  CHECK failed: !fits && calls == 4 && shared.Used() == 10 (line 820)
+[FAIL] http_upload_rechecks_after_metadata_lease_expires
+  CHECK failed: !admitted && observations > 1 && observations < 100 (line 842)
+[FAIL] http_optional_rechecks_are_bounded_under_continuous_turnover
+3 tests, 0 passed, 3 failed, 0 skipped
