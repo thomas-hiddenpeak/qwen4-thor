@@ -1,0 +1,88 @@
+{
+  "commit": "85e796d06f81ce1b7a3bd4eb7e4afb0fa89578de",
+  "source_digest": "3d3e3a9ba392d2fcb54e9a3bd46560643782f40c9207295eea005a0fbc9a4b94",
+  "reader_digest": "081dc63261128fd0355249217551f7cf73391e80c8bb60a875f37529b40ce8ec",
+  "archive_sha256": "1e026224318173ffb33de25d40ae6917ba1a49aa531d029f64d1feca96d102a1",
+  "affected": [
+    "tools/examples/chat_client.py",
+    "tools/project_tasks/compatible_runtimes.json"
+  ],
+  "states": {
+    "completed": {
+      "state": "COMPLETED",
+      "outcome": "ANSWERED",
+      "answer": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。 [docs/MODEL.md:L1-L3]",
+      "requests": 2,
+      "tool_attempts": 1,
+      "saved_tool_results": 1,
+      "remaining_requests": 2,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    },
+    "tool_result": {
+      "state": "TOOLS_PENDING",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 1,
+      "saved_tool_results": 1,
+      "remaining_requests": 3,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    },
+    "wire": {
+      "state": "REQUEST_UNKNOWN",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 0,
+      "saved_tool_results": 0,
+      "remaining_requests": 3,
+      "remaining_tools": 8,
+      "automatic_retry": false
+    },
+    "tool_returned": {
+      "state": "TOOL_UNKNOWN",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 1,
+      "saved_tool_results": 0,
+      "remaining_requests": 3,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    }
+  },
+  "checked": {
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  }
+}
