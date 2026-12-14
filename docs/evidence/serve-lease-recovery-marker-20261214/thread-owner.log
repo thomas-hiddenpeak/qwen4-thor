@@ -1,0 +1,17 @@
+Detected test_absent_cold_credential_preserves_wait_without_probe_or_grant (tools.serve_recovery.test_cold_admission.ControllerTests.test_absent_cold_credential_preserves_wait_without_probe_or_grant) 2 ['MainThread', 'q4t-meminfo'] False [('859871', 'python3'), ('859881', 'python3')]
+  File "/usr/lib/python3.12/threading.py", line 1030, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_service/memory.py", line 63, in _run
+    self.condition.wait_for(lambda: self.request is not None)
+  File "/usr/lib/python3.12/threading.py", line 390, in wait_for
+    self.wait(waittime)
+  File "/usr/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+----------------------------------------------------------------------
+Ran 19 tests in 0.677s
+
+OK

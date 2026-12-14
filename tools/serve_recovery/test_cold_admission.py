@@ -47,11 +47,38 @@ class ControllerTests(unittest.TestCase):
         actor.channel = SimpleNamespace(generation=1)
         actor.package = self.path
         actor.lease_fd = self.lease
+        actor.lease_path = self.path/'lease'
         stack = self.enterContext(ExitStack())
         stack.enter_context(mock.patch.object(controller.memory, 'read',
             return_value=dict(total_bytes=16*1024**3, available_bytes=5*1024**3)))
         stack.enter_context(mock.patch.object(controller.bundle, 'check_assets'))
         stack.enter_context(mock.patch.object(controller.supervisor, 'preflight_ports'))
+
+    def test_pending_restore_holds_probe_and_grant_without_disturbing_ready_core(self):
+        actor = self.actor
+        marker = self.path/'lease.recovery-required'
+        marker.symlink_to('missing')
+        actor.phase, actor.reason = 'READY', 'serving'
+        self.assertFalse(actor.recovery_ready(serving=True))
+        self.assertEqual((actor.phase, actor.reason), ('READY', 'serving'))
+        self.assertIsNone(actor.preflight())
+        self.assertEqual((actor.phase, actor.reason), ('WAIT_DEPENDENCY', 'gpu_recovery_required'))
+        actor.config = dict(manifest_sha256='a'*64)
+        with mock.patch.object(controller.bundle, 'verify'):
+            self.assertFalse(actor.load({}))
+        actor.transaction.assert_not_called()
+        actor.quarantine.assert_not_called()
+        marker.unlink()
+        self.probe()
+        self.assertTrue(actor.preflight()['device_usable'])
+        actor.transaction.assert_called_once()
+
+    def test_restore_signalled_during_preflight_does_not_spend_a_probe(self):
+        marker = self.path/'lease.recovery-required'
+        with mock.patch.object(controller.supervisor, 'preflight_ports', side_effect=lambda _: marker.touch()):
+            self.assertIsNone(self.actor.preflight())
+        self.assertEqual(self.actor.reason, 'gpu_recovery_required')
+        self.actor.transaction.assert_not_called()
 
     def probe(self, *, code=0):
         value = dict(version=1, ok=code == 0, cuda_code=code, stage='complete')

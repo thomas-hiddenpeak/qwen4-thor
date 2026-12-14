@@ -1,0 +1,35 @@
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/tmp3wstiew1/build
+[  7%] Building CXX object CMakeFiles/q4t_guardian_process.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/guardian_process.cpp.o
+[ 14%] Linking CXX static library libq4t_guardian_process.a
+[ 14%] Built target q4t_guardian_process
+[ 21%] Building CXX object CMakeFiles/q4t_guardian_journal.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/guardian_journal.cpp.o
+[ 28%] Building CXX object CMakeFiles/q4t_device_filter.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/device_filter.cpp.o
+[ 35%] Building CXX object CMakeFiles/q4t_guardian_journal.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/guardian_wire.cpp.o
+[ 42%] Building CXX object CMakeFiles/q4t_guardian_journal.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/io/json.cpp.o
+[ 50%] Linking CXX static library libq4t_device_filter.a
+[ 50%] Built target q4t_device_filter
+[ 57%] Linking CXX static library libq4t_guardian_journal.a
+[ 57%] Built target q4t_guardian_journal
+[ 64%] Building CXX object CMakeFiles/q4t_device_admission.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/device_admission.cpp.o
+[ 71%] Linking CXX static library libq4t_device_admission.a
+[ 71%] Built target q4t_device_admission
+[ 78%] Building CXX object CMakeFiles/q4t_guardian.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/guardian_main.cpp.o
+[ 85%] Building CXX object CMakeFiles/q4t_guardian.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/service/guardian_version.cpp.o
+[ 92%] Building CXX object CMakeFiles/q4t_guardian.dir/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/trace/sha256.cpp.o
+[100%] Linking CXX executable q4t-guardian
+[100%] Built target q4t_guardian
+test_recovery_wait_preserves_stop_intent_and_marker (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_recovery_wait_preserves_stop_intent_and_marker) ... ok
+test_recovery_wait_then_one_start_and_healthy_stop (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_recovery_wait_then_one_start_and_healthy_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.987s
+
+OK

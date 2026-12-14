@@ -2,6 +2,13 @@
 
 ## 当前设备与维护入口
 
+持有共享 GPU 租约后，源码版设备域和服务启动入口还会检查同名的
+`.recovery-required` 标记。遇到 `gpu_recovery_required` 或
+`gpu_recovery_unverified`，应由原配置恢复程序持锁核对并恢复配置。
+标记解除后外层监护会重验准入，明确停止的服务不会自动启动。
+rev782 随包入口仍需在启动前人工确认恢复完成。
+详见[边界及验证](evidence/serve-lease-recovery-marker-20261214/README.md)。
+
 独立设备域的目录创建或删除被中断时，保留设备状态目录和原共享租约路径。使用[修复版撤销入口](evidence/serve-cold-path-20261214/README.md)重试。两份 rev782 管理器在单目录残留时均会失败。若仍有内核规则或服务进程，保留现场，不能手工清空。此次只检验私有 CPU 域的撤销与恢复。
 
 2026-11-26 21:52，设备管理员在确认相机和监控均无业务客户端后，停止了 `nvargus-daemon.service` 与 `jtop.service`，并取消两者的开机自启。11 月 30 日复核时，两项均为 `inactive/disabled`，主 PID 均为 0，风扇控制服务仍在运行。正常 NVML 采样和 q4t 文件媒体业务可继续使用。 [停用记录](evidence/serve-local-shell-20261126/delivery.json) · [现场复核](evidence/serve-client-ticket-continuity-20261130/delivery.json)

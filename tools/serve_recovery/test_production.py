@@ -537,6 +537,27 @@ class PublicEntryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             service.descriptor(self.state, self.package, 'b'*64)
 
+    def test_recovery_marker_is_reported_without_launch_or_private_data(self):
+        self.initialize()
+        lock = self.state/'test.lock'
+        marker = self.state/'test.lock.recovery-required'
+        marker.write_text('private configuration')
+        manifest = dict(version=1, repository=str(ROOT), lock_path=str(lock))
+        before = (self.state/'ledger.json').read_bytes()
+        with mock.patch.object(service.bundle, 'verify', return_value=manifest), \
+             mock.patch.object(service.subprocess, 'Popen', side_effect=AssertionError('unexpected spawn')):
+            for operation in (['run'], ['start', '--daemon']):
+                output = io.StringIO()
+                with contextlib.redirect_stderr(output):
+                    result = service.main(operation + ['--state', str(self.state)],
+                                          package=self.package, digest='a'*64)
+                self.assertEqual(result, 1)
+                self.assertEqual(json.loads(output.getvalue()), dict(
+                    status='FAILED', category='RecoveryPending', code='gpu_recovery_required'))
+        self.assertEqual(marker.read_text(), 'private configuration')
+        self.assertEqual((self.state/'ledger.json').read_bytes(), before)
+        self.assertEqual(list((self.state/'runs').iterdir()), [])
+
     def test_missing_live_guardian_never_uses_old_ready_snapshot(self):
         initialized = self.initialize()
         (self.state/'status.json').write_text('{"state":"READY","business_ready":true}')

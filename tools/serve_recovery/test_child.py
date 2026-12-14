@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,7 +53,24 @@ class ChildTests(unittest.TestCase):
         with self.assertRaises(ledger.LedgerError):
             child.verify_lease(self.fd, self.path)
 
-    def barrier(self, permit, *, expect_discard=False):
+    def test_marker_is_not_a_loss_of_existing_lease(self):
+        marker = self.path.with_name(self.path.name + '.recovery-required')
+        marker.symlink_to('dangling')
+        child.verify_lease(self.fd, self.path)
+        with self.assertRaisesRegex(child.RecoveryPending, 'gpu_recovery_required'):
+            child.require_recovered(self.path)
+        self.assertTrue(marker.is_symlink())
+        marker.unlink()
+        with mock.patch.object(os, 'lstat', side_effect=PermissionError()):
+            with self.assertRaisesRegex(child.RecoveryPending, 'gpu_recovery_unverified'):
+                child.require_recovered(self.path)
+        child.require_recovered(self.path)
+
+    def test_marker_after_child_handshake_prevents_exec_with_valid_permit(self):
+        self.barrier(dict(version=1, ticket=str(uuid.uuid4()), controller_generation=3,
+                          model_generation=1), pending=True)
+
+    def barrier(self, permit, *, expect_discard=False, pending=False):
         marker = self.path.parent/'exec-result'
         parent, endpoint = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         with (self.path.parent/'child.log').open('wb') as log:
@@ -72,6 +90,8 @@ class ChildTests(unittest.TestCase):
                 hello = journal.receive(parent)
                 self.assertEqual(hello['pid'], process.pid)
                 self.assertFalse(marker.exists())
+                if pending:
+                    self.path.with_name(self.path.name + '.recovery-required').touch()
                 if permit is not None:
                     journal.send(parent, permit)
                 parent.close()

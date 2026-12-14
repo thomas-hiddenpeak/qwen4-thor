@@ -1,0 +1,10 @@
+{
+  "absent-owned": "admission",
+  "absent-borrowed": "admission",
+  "file-owned": "admission",
+  "file-borrowed": "admission",
+  "dangling-owned": "admission",
+  "dangling-borrowed": "admission",
+  "directory-owned": "admission",
+  "directory-borrowed": "admission"
+}

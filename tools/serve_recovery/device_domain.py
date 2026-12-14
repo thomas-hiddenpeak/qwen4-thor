@@ -292,6 +292,7 @@ def lease(lease_fd, lease_path, config):
 def arm(directory, lease_fd, lease_path, *, renew_boot=False):
     with managed(directory) as (directory, config, binding, executable):
         lease(lease_fd, lease_path, config)
+        child.require_recovered(lease_path)
         if renew_boot:
             from tools.serve_recovery import device_resource
             ledger.require('resource' in config, 'automatic renewal requires resource-bound device history')
@@ -456,6 +457,7 @@ def enter(directory, lease_fd, lease_path, manifest_sha256, command, *,
     device_budget.hashed(manifest_sha256)
     with managed(directory) as (directory, config, binding, executable):
         held = lease(lease_fd, lease_path, config)
+        child.require_recovered(lease_path)
         if 'resource' in config:
             from tools.serve_recovery import cold_authority, host_install
             ledger.require(host_directory is not None and not command and

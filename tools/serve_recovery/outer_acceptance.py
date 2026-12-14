@@ -535,7 +535,7 @@ def host(plan,path):
             (info.st_dev,info.st_ino) == (lock_path.stat().st_dev,lock_path.stat().st_ino), 'shared lease replaced')
         fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         held = True
-        ledger.require(not lock_path.with_name(lock_path.name+'.recovery-required').exists(),
+        ledger.require(not os.path.lexists(lock_path.with_name(lock_path.name+'.recovery-required')),
                        'unfinished shared GPU recovery')
         result['resource'] = resource_install.initialize(directory,plan['service_id'],uid,gid,
             resource_kernel.policy(**plan['resource_limits']))

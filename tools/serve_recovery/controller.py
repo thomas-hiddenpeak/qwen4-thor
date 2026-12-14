@@ -318,9 +318,22 @@ class Controller:
             0, self.prelaunch_memory['available_bytes'] - check['observed_available_bytes'])
         self.startup_settle_until.pop(capacity, None)
 
+    def recovery_ready(self, *, serving=False):
+        # The lease remains valid for supervision and cleanup. A pending
+        # configuration restore only prevents new GPU work.
+        try:
+            child.require_recovered(self.lease_path)
+        except child.RecoveryPending as error:
+            if not serving:
+                self.phase, self.reason = 'WAIT_DEPENDENCY', str(error)
+            return False
+        return True
+
     def preflight(self):
         self.tick()
         if self.protect(force=True):
+            return None
+        if not self.recovery_ready():
             return None
         if self.ownership_unknown:
             self.reason = 'compute_exit_unconfirmed'
@@ -350,6 +363,8 @@ class Controller:
         if not usable:
             if not (self.continuous or self.cold_device_recovery):
                 self.reason = 'cold_nvml_unavailable'
+                return None
+            if not self.recovery_ready():
                 return None
             proof = dict(cleanup_complete=True, resources_safe=True,
                          identity_valid=True, lease_continuous=True, device_usable=False)
@@ -418,7 +433,7 @@ class Controller:
             return False
         # Bundle verification can take time. Check current headroom before
         # granting allocation authority, while there is still no owned model.
-        if not self.launch_memory_ready():
+        if not self.launch_memory_ready() or not self.recovery_ready():
             return False
         reply = self.transaction('authorize', dict(role='model', proof=proof))
         if not reply['ok']:
@@ -809,7 +824,8 @@ class Controller:
             if self.ready:
                 kind = self.supervise()
                 if kind is None:
-                    if self.profiles is not None and self.profiles.switch_ready(self):
+                    if (self.profiles is not None and self.profiles.switch_ready(self)
+                            and self.recovery_ready(serving=True)):
                         self.phase, self.reason = 'RECOVERING', 'qualified_profile_switch'
                         if self.close_model(planned=True):
                             self.last_fault = policy.FaultKind.MODEL_EXIT

@@ -12,7 +12,7 @@ import signal
 import time
 import uuid
 
-from tools.serve_recovery import bundle, cold_admission, cold_client, control, deployment, ledger, lifecycle
+from tools.serve_recovery import bundle, child, cold_admission, cold_client, control, deployment, ledger, lifecycle
 from tools.serve_recovery import outer_control, outer_instance, outer_manager, outer_observe
 from tools.serve_recovery import outer_policy, outer_reconcile, outer_store, outer_tree, service, store
 from tools.serve_recovery import resource_launch
@@ -302,9 +302,11 @@ class Runtime:
                         self.tree.drain(tick=self.tick)
                         outer_reconcile.continuous(self.instance, self.tree)
                     else: self.unstarted()
-                except BlockingIOError:
+                except BlockingIOError as error:
                     if self.tree.root is not None: raise
-                    self.unstarted(); self.phase = 'WAITING'; self.reason = 'authority_busy'
+                    self.unstarted()
+                    self.phase = 'WAITING'
+                    self.reason = str(error) if isinstance(error, child.RecoveryPending) else 'authority_busy'
                 except BaseException:
                     if self.tree.root is None: self.unstarted()
                     # Never convert an auxiliary failure to user STOPPED.
