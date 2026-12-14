@@ -17,6 +17,7 @@
 #include "q4t/runtime/system_memory.h"
 #include "q4t/server/aligner_assets.h"
 #include "q4t/server/asr_assets.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/embedding_assets.h"
 #include "q4t/server/speaker_assets.h"
 #include "q4t/server/separator_assets.h"
@@ -237,8 +238,9 @@ Status ReadVerifiedModelAssets(ModelAssetProfile profile,
                                const std::string& directory,
                                const ModelMetadataValidator& validate,
                                std::vector<uint8_t>* weights,
-                               GrammarControl control, GrammarFailure* failure,
-                               bool include_weights, size_t max_staging_bytes) {
+                               ModelAssetControl control,
+                               GrammarFailure* failure, bool include_weights,
+                               size_t max_staging_bytes) {
   if (failure) *failure = GrammarFailure::kNone;
   const auto fail = [&](GrammarFailure kind, const char* message) {
     return Fail(kind, message, failure);
@@ -281,7 +283,12 @@ Status ReadVerifiedModelAssets(ModelAssetProfile profile,
   };
   const auto check_staging = [&](size_t remaining) -> Status {
     if (auto s = CheckModelAssetControl(control, failure); !s) return s;
-    if (!runtime::CanAllocateOptionalMemory(remaining))
+    // Recheck all other pending claims after waiting for the worker and
+    // before each host buffer increase. Standalone readers have no ledger.
+    const bool available = control.memory
+                               ? control.memory->CheckStaging(remaining)
+                               : runtime::CanAllocateOptionalMemory(remaining);
+    if (!available)
       return fail(GrammarFailure::kResource,
                   "insufficient memory for model asset staging");
     return {};

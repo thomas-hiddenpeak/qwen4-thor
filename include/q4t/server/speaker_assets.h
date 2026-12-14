@@ -19,7 +19,7 @@ struct SpeakerHostAssets {
   }
 };
 Status LoadSpeakerAssets(const std::string& directory, SpeakerHostAssets* out,
-                         GrammarControl control = {},
+                         ModelAssetControl control = {},
                          GrammarFailure* failure = nullptr,
                          bool include_weights = true,
                          size_t max_staging_bytes = 128ULL << 20);

@@ -16126,7 +16126,8 @@
         "evidence/serve-pid-pressure-20261214/README.md",
         "evidence/serve-pending-promotion-20261214/README.md",
         "evidence/serve-realtime-headroom-20261214/README.md",
-        "evidence/serve-auxiliary-reservations-20261214/README.md"
+        "evidence/serve-auxiliary-reservations-20261214/README.md",
+        "evidence/serve-asset-transfer-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17413,7 +17414,8 @@
         "evidence/serve-assistant-stream-binding-20261214/README.md",
         "evidence/serve-realtime-headroom-20261214/README.md",
         "evidence/serve-transition-preparation-20261214/README.md",
-        "evidence/serve-auxiliary-reservations-20261214/README.md"
+        "evidence/serve-auxiliary-reservations-20261214/README.md",
+        "evidence/serve-asset-transfer-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19612,7 +19614,8 @@
         "evidence/serve-recovery-distribution-20261214/README.md",
         "evidence/serve-realtime-headroom-20261214/README.md",
         "evidence/serve-transition-preparation-20261214/README.md",
-        "evidence/serve-auxiliary-reservations-20261214/README.md"
+        "evidence/serve-auxiliary-reservations-20261214/README.md",
+        "evidence/serve-asset-transfer-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30919,7 +30922,8 @@
         "auxiliary_pending": {
           "source_qualified": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
           "readback": "evidence/serve-auxiliary-reservations-20261214/registered.json",
-          "scope": "Account for concurrent auxiliary model loads and workspaces in both directions under the same host and visible cgroup headroom."
+          "scope": "Account for concurrent auxiliary model loads and workspaces in both directions under the same host and visible cgroup headroom.",
+          "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json"
         }
       }
     ],
@@ -31157,8 +31161,8 @@
       "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-auxiliary-reservations-20261214/preview.json",
-        "reviewed_input_sha256": "e5c641b010fb943712f23af272a02cb9baf380e7295f888ba86a8f6b3fe612b4",
+        "report": "evidence/serve-asset-transfer-20261214/preview.json",
+        "reviewed_input_sha256": "82f87f30933dd52ee58b4f91be397d7cc5dc12f37ee7e671eb52fb8ee416a410",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -31283,7 +31287,8 @@
           "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json",
           "single_import_continuity": "evidence/serve-mps-client-lifetime-20261214/change-validation.json",
           "realtime_connections": "evidence/serve-realtime-headroom-20261214/change-validation.json",
-          "auxiliary_pending": "evidence/serve-auxiliary-reservations-20261214/change-validation.json"
+          "auxiliary_pending": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
+          "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32041,6 +32046,23 @@
             101
           ],
           "result": "evidence/serve-auxiliary-reservations-20261214/business.json",
+          "aggregate_physical_bound": false
+        },
+        "staging_recheck": {
+          "level": 2,
+          "receipt": "evidence/serve-asset-transfer-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "protocol": "769302ed054e74dd29756ab6e61ea74c18eee3a6ac4788791444d688156947cf",
+          "cpu": 54,
+          "kernel_checks": 6,
+          "model_starts": 1,
+          "chat": 1,
+          "transcriptions": [
+            503,
+            200
+          ],
+          "result": "evidence/serve-asset-transfer-20261214/business.json",
           "aggregate_physical_bound": false
         }
       }

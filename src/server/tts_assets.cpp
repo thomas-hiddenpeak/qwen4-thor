@@ -86,7 +86,7 @@ std::optional<detail::ModelAssetProfile> TtsAssetSelection::TalkerProfile()
 }
 
 Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
-                     GrammarControl control, GrammarFailure* failure,
+                     ModelAssetControl control, GrammarFailure* failure,
                      bool include_weights, size_t max_staging_bytes,
                      TtsAssetSelection selection) {
   if (failure) *failure = GrammarFailure::kNone;

@@ -73,7 +73,7 @@ ObjectReply ChatServer::EnsureNativeSeparator(bool weights,
                   "Separator host memory admission unavailable");
     SeparatorHostAssets assets;
     GrammarFailure cause;
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = std::min(
         access.deadline,

@@ -15,7 +15,7 @@ inline constexpr size_t kNativeAlignerFileBytes = 1835544544;
 // the independent 24-layer encoder, 5000-class head and timestamp tokenizer.
 using AlignerHostAssets = AsrHostAssets;
 Status LoadAlignerAssets(const std::string& directory, AlignerHostAssets* out,
-                         GrammarControl control = {},
+                         ModelAssetControl control = {},
                          GrammarFailure* failure = nullptr,
                          bool include_weights = true,
                          size_t max_staging_bytes = 2ULL * 1024 * 1024 * 1024);

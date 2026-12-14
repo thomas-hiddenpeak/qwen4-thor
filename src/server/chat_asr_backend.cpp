@@ -69,7 +69,7 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
                   "ASR host memory admission unavailable");
     AsrHostAssets assets;
     GrammarFailure cause;
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = std::min(
         access.deadline,

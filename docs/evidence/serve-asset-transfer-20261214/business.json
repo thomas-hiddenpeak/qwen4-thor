@@ -1,0 +1,210 @@
+{
+  "observations": [
+    {
+      "label": "ready",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24944803840,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "held",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24944349184,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "isolated",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 2534998016,
+      "headroom": 1645490176,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "chat_isolated",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 2534998016,
+      "headroom": 1478258688,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "restored",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 24713216000,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "finished",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 22728232960,
+      "reserved": 235929600,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "drained",
+      "pid": 967348,
+      "ready": 200,
+      "limit": 25769803776,
+      "headroom": 22728548352,
+      "reserved": 0,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "label": "first",
+      "tenant": "alpha",
+      "status": 101,
+      "upgrade_verified": true
+    }
+  ],
+  "pongs": [
+    "after-refusal",
+    "after-chat",
+    "after-retry"
+  ],
+  "fixture_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "request_sha256": "8ee11751151a726f36d0f61a3ed30710a1b9ba22684c89c99da99b488e555e4d",
+  "asr": {
+    "initial": {
+      "state": "configured",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 0,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "inflight": {
+      "state": "loading",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 2,
+      "load_failures": 0,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "isolated": {
+      "state": "degraded",
+      "reason": "asr_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 2,
+      "load_failures": 1,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "recovered": {
+      "state": "ready",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 1876017152,
+      "load_attempts": 3,
+      "load_failures": 1,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    }
+  },
+  "charge": 235929600,
+  "growth_before_limit": 241504256,
+  "refusal": {
+    "status": 503,
+    "error": "asr_resource_exhausted"
+  },
+  "chat": {
+    "status": 200,
+    "answer": "42",
+    "tenant": "alpha"
+  },
+  "recovery": {
+    "status": 200,
+    "text": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002"
+  },
+  "status": "PASS",
+  "restored": true,
+  "events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

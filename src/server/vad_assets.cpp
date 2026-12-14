@@ -5,7 +5,7 @@
 
 namespace q4t::server {
 Status LoadVadAssets(const std::string& directory, audio::SileroVad* out,
-                     GrammarControl control, GrammarFailure* failure,
+                     ModelAssetControl control, GrammarFailure* failure,
                      size_t max_staging_bytes) {
   if (failure) *failure = GrammarFailure::kNone;
   const auto fail = [&](GrammarFailure kind, const char* message) {

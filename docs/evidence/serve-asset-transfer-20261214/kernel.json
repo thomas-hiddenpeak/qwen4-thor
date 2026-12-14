@@ -1,0 +1,105 @@
+{
+  "pid": 967321,
+  "uid": 2002,
+  "samples": [
+    {
+      "point": "begin",
+      "current_bytes": 626688,
+      "peak_rss_kib": 15848,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "queued",
+      "current_bytes": 1249280,
+      "peak_rss_kib": 15848,
+      "limit_bytes": 134217728
+    },
+    {
+      "point": "begin",
+      "current_bytes": 1146880,
+      "peak_rss_kib": 15848,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "metadata",
+      "current_bytes": 6815744,
+      "peak_rss_kib": 15848,
+      "limit_bytes": 134217728
+    },
+    {
+      "point": "begin",
+      "current_bytes": 2826240,
+      "peak_rss_kib": 15848,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "transfer",
+      "current_bytes": 40525824,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 134217728
+    },
+    {
+      "point": "begin",
+      "current_bytes": 5771264,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "shared-queued",
+      "current_bytes": 6303744,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 2543857664
+    },
+    {
+      "point": "begin",
+      "current_bytes": 5840896,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "shared-metadata",
+      "current_bytes": 6967296,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 2544521216
+    },
+    {
+      "point": "begin",
+      "current_bytes": 6250496,
+      "peak_rss_kib": 43128,
+      "limit_bytes": 5368709120
+    },
+    {
+      "point": "shared-transfer",
+      "current_bytes": 73850880,
+      "peak_rss_kib": 75868,
+      "limit_bytes": 2611404800
+    }
+  ],
+  "tests": [
+    "model_assets_live_headroom_after_wait",
+    "model_assets_live_headroom_after_metadata",
+    "model_assets_live_headroom_during_weight_transfer",
+    "model_assets_shared_headroom_after_wait",
+    "model_assets_shared_headroom_after_metadata",
+    "model_assets_shared_headroom_during_weight_transfer"
+  ],
+  "events_before": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "events_after": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "workers_reaped": true,
+  "resource_root": "q4t-resource-e913a8be-a03a-4af7-a348-c405dadd0afc",
+  "root_removed": true
+}

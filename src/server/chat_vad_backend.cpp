@@ -85,7 +85,7 @@ ObjectReply ChatServer::EnsureNativeVad(
       return fail(AsrFailure::kResource,
                   "VAD host memory admission unavailable");
     auto next = std::make_shared<audio::SileroVad>();
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = access.deadline;
     GrammarFailure failure;

@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "q4t/model/embedding_layout.h"
-#include "q4t/server/grammar_process.h"
+#include "q4t/server/model_assets.h"
 #include "q4t/text/tokenizer.h"
 
 namespace q4t::server {
@@ -36,10 +36,10 @@ struct EmbeddingHostAssets {
 // before publishing host bytes. Failure leaves *out unchanged. Child owns no
 // CUDA context; timeout/cancellation retains its slot until confirmed reap.
 Status LoadEmbeddingAssets(const std::string& directory,
-                            EmbeddingHostAssets* out,
-                            GrammarControl control = {},
-                            GrammarFailure* failure = nullptr,
-                            bool include_weights = true);
+                           EmbeddingHostAssets* out,
+                           ModelAssetControl control = {},
+                           GrammarFailure* failure = nullptr,
+                           bool include_weights = true);
 int MaybeRunEmbeddingAssetWorker(int argc, char** argv);
 
 namespace detail {

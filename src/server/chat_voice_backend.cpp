@@ -72,7 +72,7 @@ ObjectReply ChatServer::EnsureNativeVoice(const BinaryAccess& access,
                   "Voice host memory admission unavailable");
     TtsHostAssets assets;
     GrammarFailure cause;
-    GrammarControl control;
+    ModelAssetControl control(loading_memory);
     control.cancelled = cancelled;
     control.compile_deadline = std::min(
         access.deadline,

@@ -1,4 +1,4 @@
-"""Run three host-only reader regressions in a disposable, bounded cgroup."""
+"""Exercise standalone and shared asset readers in a disposable service group."""
 import argparse
 import json
 import os
@@ -14,12 +14,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.serve_recovery import resource_kernel as kernel
 
-HIGH = 3 << 30
+HIGH = 5 << 30
 LOW = 128 << 20
-PHASES = ("queued", "metadata", "transfer")
+# A single ASR file set plus 512 MiB fits. With another 225 MiB held it
+# cannot fit, even after the reader has already staged its first few chunks.
+SHARED_HEADROOM = 2420 << 20
+PHASES = ("queued", "metadata", "transfer",
+          "shared-queued", "shared-metadata", "shared-transfer")
 NAMES = ("model_assets_live_headroom_after_wait",
          "model_assets_live_headroom_after_metadata",
-         "model_assets_live_headroom_during_weight_transfer")
+         "model_assets_live_headroom_during_weight_transfer",
+         "model_assets_shared_headroom_after_wait",
+         "model_assets_shared_headroom_after_metadata",
+         "model_assets_shared_headroom_during_weight_transfer")
 
 
 def require(ok, message):
@@ -77,6 +84,8 @@ def exercise(scope, args, uid, gid, selected):
                             "out-of-order staging checkpoint")
                     current = int(kernel.read(fd, "memory.current"))
                     limit = HIGH if point == "begin" else LOW
+                    if point.startswith("shared-"):
+                        limit = current + SHARED_HEADROOM
                     require(current + (16 << 20) < limit, "insufficient fixture safety margin")
                     kernel.write(fd, "memory.max", limit)
                     require(int(kernel.read(fd, "memory.max")) == limit, "limit change failed")
@@ -85,7 +94,7 @@ def exercise(scope, args, uid, gid, selected):
                     child.stdin.write(b"G")
             require(child.wait(timeout=2) == 0 and len(samples) == len(expected)
                     and lines == [*(f"[PASS] {name}" for name in NAMES),
-                                  "3 tests, 3 passed, 0 failed, 0 skipped"],
+                                  f"{len(NAMES)} tests, {len(NAMES)} passed, 0 failed, 0 skipped"],
                     "native fixture failed: " + repr(lines))
         finally:
             if child.poll() is None:

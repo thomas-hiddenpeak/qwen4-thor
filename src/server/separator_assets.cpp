@@ -5,7 +5,7 @@
 
 namespace q4t::server {
 Status LoadSeparatorAssets(const std::string& directory,
-                           SeparatorHostAssets* out, GrammarControl control,
+                           SeparatorHostAssets* out, ModelAssetControl control,
                            GrammarFailure* failure, bool include_weights,
                            size_t max_staging_bytes) {
   if (failure) *failure = GrammarFailure::kNone;
