@@ -11452,7 +11452,8 @@
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-client-receipt-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17259,7 +17260,8 @@
         "evidence/serve-legacy-migration-20261214/README.md",
         "evidence/serve-chat-selection-20261214/README.md",
         "evidence/serve-chat-choice-recovery-20261214/README.md",
-        "evidence/serve-chat-nested-history-20261214/README.md"
+        "evidence/serve-chat-nested-history-20261214/README.md",
+        "evidence/serve-client-receipt-binding-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -31384,6 +31386,19 @@
           "gpu_starts": 0,
           "registered_revision": 782,
           "raw_prebuilt_unmodified": true
+        },
+        "chat_client_cross_module": {
+          "evidence": "evidence/serve-client-receipt-binding-20261214/README.md",
+          "level": 1,
+          "initial_recovery_failures": 3,
+          "initial_bridge_errors": 1,
+          "focused_cases": 7,
+          "automatic_suites": [
+            "tools/serve_protocol/test_client_receipts.py",
+            "tools/serve_protocol/test_bridge.py"
+          ],
+          "shared_chat_sdk": true,
+          "gpu_starts": 0
         }
       }
     },

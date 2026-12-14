@@ -29,7 +29,8 @@ class ImpactTests(unittest.TestCase):
         self.write('tools/examples/test_chat_client.py', '')
         paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
         jobs, _, needs = gate.select(paths, self.root)
-        self.assertEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py')])
+        self.assertCountEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py'),
+                                     gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
                          (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
@@ -112,6 +113,44 @@ class ImpactTests(unittest.TestCase):
                 if source == gate.PREFLIGHT_AUDIO_WIRE:
                     self.assertIn(gate.unit_for('tools/examples/test_chat_client.py'), jobs)
                 self.assertIn(source, needs)
+
+    def test_bridge_and_journal_coverage_follows_direct_imports(self):
+        bridge = gate.unit_for(gate.BRIDGE_TEST)
+        receipts = gate.unit_for(gate.CLIENT_RECEIPTS_TEST)
+        for path in gate.CHAT_BRIDGE_INPUTS:
+            with self.subTest(path=path):
+                jobs, _, _ = gate.select([path], self.root)
+                self.assertTrue({bridge, receipts}.issubset(jobs))
+        jobs, _, _ = gate.select([*gate.CHAT_BRIDGE_INPUTS, gate.BRIDGE_TEST,
+                                  gate.CLIENT_RECEIPTS_TEST], self.root)
+        self.assertEqual(jobs.count(bridge), 1)
+        self.assertEqual(jobs.count(receipts), 1)
+        for path in gate.PROJECT_QUERY_INPUTS:
+            jobs, _, _ = gate.select([path], self.root)
+            self.assertIn(bridge, jobs)
+            self.assertNotIn(receipts, jobs)
+        jobs, _, _ = gate.select(['docs/serve-transport-v1.schema.json'], self.root)
+        self.assertEqual(jobs, [receipts])
+        for path in ['docs/STATUS.md', 'tools/examples/vision_query.py', 'src/runtime/scheduler.cpp']:
+            jobs, _, _ = gate.select([path], self.root)
+            self.assertTrue({bridge, receipts}.isdisjoint(jobs))
+
+    def test_chat_suites_share_one_scoped_sdk_setup(self):
+        with patch.object(gate, 'pinned_node_sdk') as sdk, patch.object(gate.subprocess, 'run') as run:
+            sdk.return_value.__enter__.return_value = self.root
+            gate.run_jobs([gate.POLICY_TEST])
+            sdk.assert_not_called()
+            gate.run_jobs([gate.unit_for(gate.BRIDGE_TEST), gate.POLICY_TEST,
+                           gate.unit_for(gate.CLIENT_RECEIPTS_TEST), gate.unit_for(gate.CHAT_JS_TEST)])
+            sdk.assert_called_once()
+            sdk.return_value.__exit__.assert_called_once()
+            self.assertEqual(len(run.call_args_list), 5)
+            for call in run.call_args_list:
+                self.assertTrue(call.kwargs['check'])
+                if call.args[0] == gate.POLICY_TEST:
+                    self.assertIsNone(call.kwargs['env'])
+                else:
+                    self.assertEqual(call.kwargs['env']['Q4T_NODE_SDK_DIR'], str(self.root))
 
     def test_rename_preserves_old_risk_and_new_link_must_exist(self):
         def git(*args):

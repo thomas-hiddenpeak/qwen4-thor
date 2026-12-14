@@ -38,6 +38,8 @@ rev782 主包与独立回退包均已登记。七组预构建需求已逐项核�
 
 ### 验收依赖与排期
 
+客户端 L1 已覆盖跨目录的 Node SDK 桥接、项目资料查询、审核和日志读取。相关改动才选取这些用例，选中的 Chat 套件共享一次固定版本 SDK 准备。原有关键改动的实机门槛不变。[客户端跨目录回归](evidence/serve-client-receipt-binding-20261214/README.md)
+
 旧函数历史中的空数组兼容按 L1 字段合同和 Thor L2 原生及恢复对照完成。rev782 可使用新版源码客户端。要求随包直接接收该输入时，与既有旧式严格函数修复一起交付，不增加发行轮次。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
 
 多候选数量检查 L1 和恢复 L2 已完成。rev782 两份包内的 Python 客户端存在数量类型差异，归入已有客户端交付项。独立日志恢复直接使用新版源码。[多候选恢复记录](evidence/serve-chat-choice-recovery-20261214/README.md)

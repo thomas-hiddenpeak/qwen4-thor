@@ -34,6 +34,7 @@ for module, relative in ((chat_client, "tools/examples/chat_client.py"),
         raise RuntimeError("test imported a different client artifact")
 
 MODEL = "qwen3.8-flash-next"
+READ_TOOLS = [dict(type="function", function=dict(name="read_project_record"))]
 
 
 def response(request, *, finish="stop", review_error=False):
@@ -97,7 +98,7 @@ class ReviewBoundaries(unittest.TestCase):
         for stream in (False, True):
             with self.subTest(stream=stream):
                 policy = dict(input=dict(mode="block"))
-                request = chat_client.make_request([dict(role="user", content="A")], [],
+                request = chat_client.make_request([dict(role="user", content="A")], READ_TOOLS,
                     stream=stream, moderation=dict(model=MODEL, policy=policy))
                 value = response(request, finish="tool_calls")
                 value["moderation"]["input"] = response(
@@ -247,7 +248,8 @@ class RecoveryReceipts(unittest.TestCase):
         with tool_recovery.journal_lock(directory, create=True):
             pass
         history = [dict(role="user", content="A")]
-        request = chat_client.make_request(history, [], stream=stream)
+        tools = READ_TOOLS if finish == "tool_calls" else []
+        request = chat_client.make_request(history, tools, stream=stream)
         values = {
             "run-started.json": dict(journal_version=1 if legacy else chat_client.COMPLETION_RECEIPT_VERSION,
                 initial_messages=history,
@@ -277,6 +279,19 @@ class RecoveryReceipts(unittest.TestCase):
         self.assertFalse(result["automatic_retry"])
         self.assertEqual(before, {p.name: p.read_bytes() for p in directory.iterdir()})
         return result
+
+    def test_consistent_wire_and_receipt_cannot_authorize_undeclared_tools(self):
+        for stream in (False, True):
+            for legacy in (False, True):
+                with self.subTest(stream=stream, legacy=legacy):
+                    directory, _, _ = self.journal(stream=stream, legacy=legacy, finish="tool_calls")
+                    path = directory/"round-00-request.json"
+                    request = json.loads(path.read_bytes())
+                    path.write_text(json.dumps(dict(request, tools=[])))
+                    result = self.inspect(directory)
+                    self.assertEqual(result["state"], "RECORDS_INVALID")
+                    self.assertEqual(result["error"], "tool outside request selection")
+                    self.assertNotIn("pending_tool_calls", result)
 
     def test_recovery_requires_review_even_when_wire_and_receipt_agree(self):
         for stream in (False, True):

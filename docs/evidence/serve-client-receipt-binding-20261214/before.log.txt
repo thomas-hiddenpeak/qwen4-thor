@@ -1,0 +1,51 @@
+test_capture_callback_cannot_unblock_tool_calls (__main__.ReviewBoundaries.test_capture_callback_cannot_unblock_tool_calls) ... ok
+test_filtered_turn_cannot_include_calls (__main__.ReviewBoundaries.test_filtered_turn_cannot_include_calls) ... ok
+test_business_metadata_is_bound_to_wire_in_current_receipts (__main__.RecoveryReceipts.test_business_metadata_is_bound_to_wire_in_current_receipts) ... ok
+test_content_filter_cannot_commit_history_or_tool_execution (__main__.RecoveryReceipts.test_content_filter_cannot_commit_history_or_tool_execution) ... ok
+test_content_filter_is_terminal_without_tools_or_history (__main__.RecoveryReceipts.test_content_filter_is_terminal_without_tools_or_history) ... ok
+test_envelope_receipt_rejects_modified_or_partially_removed_fields (__main__.RecoveryReceipts.test_envelope_receipt_rejects_modified_or_partially_removed_fields) ... ok
+test_metadata_roundtrip_json_and_sse (__main__.RecoveryReceipts.test_metadata_roundtrip_json_and_sse) ... ok
+test_modified_report_usage_or_logprobs_is_invalid (__main__.RecoveryReceipts.test_modified_report_usage_or_logprobs_is_invalid) ... ok
+test_older_receipts_without_optional_fields_remain_readable (__main__.RecoveryReceipts.test_older_receipts_without_optional_fields_remain_readable) ... ok
+test_recovery_requires_review_even_when_wire_and_receipt_agree (__main__.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) ...
+  test_recovery_requires_review_even_when_wire_and_receipt_agree (__main__.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) (stream=False) ... FAIL
+  test_recovery_requires_review_even_when_wire_and_receipt_agree (__main__.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) (stream=True) ... FAIL
+test_reviewed_tools_preserve_pending_and_unknown_boundaries (__main__.RecoveryReceipts.test_reviewed_tools_preserve_pending_and_unknown_boundaries) ... FAIL
+
+======================================================================
+FAIL: test_recovery_requires_review_even_when_wire_and_receipt_agree (__main__.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) (stream=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_client_receipts.py", line 287, in test_recovery_requires_review_even_when_wire_and_receipt_agree
+    self.assertEqual(self.inspect(directory)["state"], "TOOLS_PENDING")
+AssertionError: 'RECORDS_INVALID' != 'TOOLS_PENDING'
+- RECORDS_INVALID
++ TOOLS_PENDING
+
+
+======================================================================
+FAIL: test_recovery_requires_review_even_when_wire_and_receipt_agree (__main__.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) (stream=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_client_receipts.py", line 287, in test_recovery_requires_review_even_when_wire_and_receipt_agree
+    self.assertEqual(self.inspect(directory)["state"], "TOOLS_PENDING")
+AssertionError: 'RECORDS_INVALID' != 'TOOLS_PENDING'
+- RECORDS_INVALID
++ TOOLS_PENDING
+
+
+======================================================================
+FAIL: test_reviewed_tools_preserve_pending_and_unknown_boundaries (__main__.RecoveryReceipts.test_reviewed_tools_preserve_pending_and_unknown_boundaries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_client_receipts.py", line 371, in test_reviewed_tools_preserve_pending_and_unknown_boundaries
+    self.assertEqual(self.inspect(directory)["state"], "TOOLS_PENDING")
+AssertionError: 'RECORDS_INVALID' != 'TOOLS_PENDING'
+- RECORDS_INVALID
++ TOOLS_PENDING
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.148s
+
+FAILED (failures=3)

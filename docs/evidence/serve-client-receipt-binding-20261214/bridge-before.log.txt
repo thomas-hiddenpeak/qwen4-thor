@@ -1,0 +1,20 @@
+test_exact_schema_crosses_python_node_and_sdk_without_rounding (test_bridge.Bridge.test_exact_schema_crosses_python_node_and_sdk_without_rounding) ... ERROR
+
+======================================================================
+ERROR: test_exact_schema_crosses_python_node_and_sdk_without_rounding (test_bridge.Bridge.test_exact_schema_crosses_python_node_and_sdk_without_rounding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_protocol/test_bridge.py", line 147, in test_exact_schema_crosses_python_node_and_sdk_without_rounding
+    value = self.client.complete(body)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/serve_protocol/js_client.py", line 121, in complete
+    payload = self.call("chat", request, model=request["model"], sink=sink)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/serve_protocol/js_client.py", line 106, in call
+    raise JsSdkError(payload["error"])
+js_client.JsSdkError: tool outside request selection
+
+----------------------------------------------------------------------
+Ran 1 test in 0.145s
+
+FAILED (errors=1)
