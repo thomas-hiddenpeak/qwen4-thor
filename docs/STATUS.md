@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+已复核结构化终态改动的双角色清单。相对上次计划，每个角色只更新两份客户端输入。后续需要随包能力时再执行综合发行。[清单差异](evidence/serve-chat-structured-receipt-20261215/plan.json)
+
 源码 Chat 客户端和恢复读取器现在会检查结构化最终答案。Python 和两版 Node SDK 各验证 47 例，七份异常日志均未交出待执行工具。完整 Schema 约束仍由原生服务验证，rev782 随包客户端保留旧行为。[回包、候选和旧任务](evidence/serve-chat-structured-receipt-20261215/README.md)
 
 后台 Responses 接管前现在核对共享内存，取消、执行结束或交接失败后归还。Thor 57 项定向检查通过。低余量下后台请求收到 503，另一客户在线回答正常，恢复后原请求成功。rev782 仍用原队列上限，本次没有更新登记包。[原生和 TLS 对照](evidence/serve-response-job-memory-20261215/README.md)

@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Chat 结构化终态**　[客户端 L1 与持久任务升级 L2](evidence/serve-chat-structured-receipt-20261215/README.md)已通过。需要在终态检查 JSON 对象或根键的用户可使用源码客户端。rev782 两套随包读取器仍沿用旧行为。下一次综合发行同时更新两角色的 Python 和 Node 客户端，不依赖 R07 或外部模型。
+
 **后台任务输入**　[队列、恢复和租户隔离 L2](evidence/serve-response-job-memory-20261215/README.md)已完成。依赖后台输入与其他业务共享内存准入的部署，需要下一次综合发行的新版引擎。现有登记服务可继续使用原队列限制。此项与 R07 维护、R09 宿主接管及外部模型无串行依赖。
 
 **受控 CUDA 并发导入**　[两组映射、拒绝与补位 L2](evidence/serve-mps-import-admission-20261215/README.md)已通过。只改变验证工具，不触发发行。任意来源、驱动及私有服务器的实际设备分配仍缺可强制的总预算，R08 保留。常规单机部署无新增阻塞。
