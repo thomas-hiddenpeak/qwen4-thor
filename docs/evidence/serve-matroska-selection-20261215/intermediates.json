@@ -1,0 +1,17 @@
+{
+  "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o": "278a6df8658b78fb71195ccb15389de2f1ea5a1f6db63bc30e7c20d990bc4b21",
+  "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o": "d88f4275660629265b611504e49889ee06d429016284ebad7a64caf5cc6e562c",
+  "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o": "090cf52c61ad2e80aae6c64497cf745e9a5dbe3e8772caefd0dc20b6d6f6125a",
+  "CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o": "c9bde8cf6786c0cae941ff4d7bbec06f8ca1bdc11455510db9ae2bd48ac79181",
+  "CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o": "d7b98e0c2968dabb05e6a9e3971f2a7cffa140bf4fecc23e13c29bf06bfa490f",
+  "CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o": "86ffcc2408f05edc9a2254e154d007dcd8de76ea7b40910cbc442c2393edc740",
+  "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o": "abc8ef5acbded7defb6f49d265c29e6a8e7970c17f8db99c52cade6e661c0385",
+  "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o": "789802fc00a7bb737adbe25a20b1f6a212d6e7e4f8d00f187b6a638e2f9cbe90",
+  "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o": "15eebf0bc5645b7443d55e3c064265c6837c8384389c16e7161fc05d1d3d2ca2",
+  "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o": "5c446ef4a754553a477fb0429eb15a0b98443b901ba4a3372a1ba2d3b84290f3",
+  "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o": "f1d69a1d70e6b9714b4928e76ec5c3bdf513d31ace415de77ead423adeb0c5cd",
+  "CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o": "ea51bfe7d8b53912f9988230db95ff97d2fb006e289ab49945279df5a9c87eb0",
+  "libq4t_server.a": "d779a840942cd9eeab285739e105cd45fa33abd28613a8e600f9faa9dcceccfa",
+  "q4t": "f3a66017af497ade787e06785b85fe01d656220a840b62b6738da1a2223c05ab",
+  "q4t-ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078"
+}

@@ -1,0 +1,66 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/identity
+protocol 9f425318d72517741e42ea0b86085adaa2e6ff001873432008a89e69c74d1340 changed {'src/server/file_video.cpp': ['9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be', '7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45'], 'src/server/file_video_container.h': ['cf3d0b4732c753750bf7861d471399bf601d3d1cd98042df38df5a4770ec77ab', '599e69ba77c689a5906db90e71136d44c550dd3bc7d7f39410e53aab4d96707a'], 'src/server/file_video_worker.cpp': ['79f4c6715f10eff5ccd3779600ba49a1af8a76f3a2194ce5c7bec5f42d1228b5', 'a362510d940108f3b381f8bd38bf8ad60d832642ba3798b32c8acc15050ea604'], 'src/server/media_codec_runtime.h': ['c738cfbbb3d7d4aba0ebd865ece560d0ac4d27cd34555e493b7f0b6e82ff5138', '07451a61a75fae882f46ec1e1d058b7e8f3fedfd6eda64af118887f2a97478a4']}
+rebuilding 12
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_worker.cpp: In member function ‘bool q4t::server::{anonymous}::Pipeline::ConfigureGeometry(GstCaps*)’:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_worker.cpp:298:20: error: no match for ‘operator!=’ (operand types are ‘q4t::server::video_detail::DisplayGeometry’ and ‘q4t::server::video_detail::EbmlVideo’)
+  298 |       if (geometry != ebml_video) failure = Failure::kInvalid;
+      |           ~~~~~~~~ ^~ ~~~~~~~~~~
+      |           |           |
+      |           |           q4t::server::video_detail::EbmlVideo
+      |           q4t::server::video_detail::DisplayGeometry
+In file included from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_orientation.h:14,
+                 from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_clipping.h:4,
+                 from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_affine.h:8,
+                 from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_worker.cpp:16:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_container.h:17:8: note: candidate: ‘bool q4t::server::video_detail::EbmlVideo::operator==(const q4t::server::video_detail::EbmlVideo&) const’ (reversed)
+   17 |   bool operator==(const EbmlVideo&) const = default;
+      |        ^~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_container.h:17:19: note:   no known conversion for argument 1 from ‘q4t::server::video_detail::DisplayGeometry’ to ‘const q4t::server::video_detail::EbmlVideo&’
+   17 |   bool operator==(const EbmlVideo&) const = default;
+      |                   ^~~~~~~~~~~~~~~~
+In file included from /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_affine.h:9:
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_geometry.h:14:8: note: candidate: ‘bool q4t::server::video_detail::DisplayGeometry::operator==(const q4t::server::video_detail::DisplayGeometry&) const’ (rewritten)
+   14 |   bool operator==(const DisplayGeometry&) const = default;
+      |        ^~~~~~~~
+/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_geometry.h:14:19: note:   no known conversion for argument 1 from ‘q4t::server::video_detail::EbmlVideo’ to ‘const q4t::server::video_detail::DisplayGeometry&’
+   14 |   bool operator==(const DisplayGeometry&) const = default;
+      |                   ^~~~~~~~~~~~~~~~~~~~~~
+compiled CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/build.py", line 120, in <module>
+    objects=list(pool.map(compile_one,sorted(dependents)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/build.py", line 115, in compile_one
+    run([args[0],'-I'+str(gen),'-I'+str(root/'include'),*args[1:],'-Wall','-Wextra','-Werror','-c',source,'-o',destination])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/build.py", line 18, in run
+    def run(args):subprocess.run(args,cwd=native,check=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/g++-14', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/identity/generated', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/include', '-DQ4T_ENABLE_XGRAMMAR=1', '-DQ4T_HAVE_GSTREAMER_HEADERS=1', '-DQ4T_STARTUP_RESERVATION=1', '-DQ4T_SYSTEM_ARCHIVE_LIBRARY="/usr/lib/aarch64-linux-gnu/libarchive.so.13"', '-DQ4T_SYSTEM_CRYPTO_LIBRARY="/usr/lib/aarch64-linux-gnu/libcrypto.so.3"', '-DQ4T_SYSTEM_FETCH_SSL_LIBRARY="/usr/lib/aarch64-linux-gnu/libssl.so.3"', '-DQ4T_SYSTEM_GSTREAMER_DIRECTORY="/usr/lib/aarch64-linux-gnu"', '-DQ4T_SYSTEM_LIBREOFFICE_DIRECTORY="/usr/lib/libreoffice/program"', '-DQ4T_SYSTEM_LIBREOFFICE_LIBRARY="/usr/lib/libreoffice/program/libmergedlo.so"', '-DQ4T_SYSTEM_SKILL_YAML_LIBRARY="/usr/lib/aarch64-linux-gnu/libyaml-0.so.2"', '-DQ4T_SYSTEM_WEBP_LIBRARY="/usr/lib/aarch64-linux-gnu/libwebpdecoder.so.3"', '-DQ4T_SYSTEM_XML_LIBRARY="/usr/lib/aarch64-linux-gnu/libxml2.so.2"', '-DQ4T_SYSTEM_ZLIB_LIBRARY="/usr/lib/aarch64-linux-gnu/libz.so.1"', '-DXGRAMMAR_ENABLE_CPPTRACE=0', '-DXGRAMMAR_ENABLE_INTERNAL_CHECK=0', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/include', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/build/production/generated', '-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/include', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/third_party', '-I/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/cmake/../include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-native-access-20261108/deps/extracted/usr/include/aarch64-linux-gnu', '-isystem', '/usr/include/gstreamer-1.0', '-isystem', '/usr/include/glib-2.0', '-isystem', '/usr/lib/aarch64-linux-gnu/glib-2.0/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/office-deps/root/usr/include', '-isystem', '/usr/include/libxml2', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-file-inputs-20261110/legacy-deps/root/usr/include', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/picojson', '-isystem', '/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/dlpack/include', '-isystem', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-observer-mov-release-20261213/primary/source/cmake/../third_party/quickjs', '-isystem', '/usr/local/cuda-13.3/targets/sbsa-linux/include', '-isystem', '/usr/local/cuda-13.3/targets/sbsa-linux/include/cccl', '-O3', '-DNDEBUG', '-std=c++23', '-Wall', '-Wextra', '-x', 'c++', '-Wall', '-Wextra', '-Werror', '-c', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/src/server/file_video_worker.cpp'), '-o', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o')]' returned non-zero exit status 1.

@@ -1,0 +1,9 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/identity
+protocol 9f425318d72517741e42ea0b86085adaa2e6ff001873432008a89e69c74d1340 changed {'src/server/file_video.cpp': ['9c7a64400d4ea3bb3e1bf36fed9ae0be386aea7276ab759a233fa8b151f9c3be', '7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45'], 'src/server/file_video_container.h': ['cf3d0b4732c753750bf7861d471399bf601d3d1cd98042df38df5a4770ec77ab', '599e69ba77c689a5906db90e71136d44c550dd3bc7d7f39410e53aab4d96707a'], 'src/server/file_video_worker.cpp': ['79f4c6715f10eff5ccd3779600ba49a1af8a76f3a2194ce5c7bec5f42d1228b5', 'a362510d940108f3b381f8bd38bf8ad60d832642ba3798b32c8acc15050ea604'], 'src/server/media_codec_runtime.h': ['c738cfbbb3d7d4aba0ebd865ece560d0ac4d27cd34555e493b7f0b6e82ff5138', '07451a61a75fae882f46ec1e1d058b7e8f3fedfd6eda64af118887f2a97478a4']}
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-matroska-selection-20261215/build.py", line 95, in <module>
+    assert external=={'CMakeFiles/q4t.dir/src/main.cpp.o'} and len(plan['reuse_direct'])==1 and external<=plan['reuse_direct'].keys(), external
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: set()

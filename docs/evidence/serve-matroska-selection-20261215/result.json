@@ -1,0 +1,156 @@
+{
+  "status": "PASS",
+  "worker_sha256": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+    "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+  },
+  "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+  "engine": "f3a66017af497ade787e06785b85fe01d656220a840b62b6738da1a2223c05ab",
+  "registered_engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+  "starts": 1,
+  "registered_revision": 782,
+  "protected": {
+    "service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "pid": 1167207,
+  "protocol": "6f5d7554552927b99fa38d9cf08559336d41c220981c78aa4677448537329253",
+  "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+  "business": {
+    "status": "PASS",
+    "model_pid": 1167207,
+    "ingress_pid": 1168073,
+    "reverse_answer": {
+      "start": "blue",
+      "end": "red"
+    },
+    "requests": {
+      "capabilities": {
+        "status": 200,
+        "method": "GET",
+        "path": "/capabilities",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "8a4992cfc1841a5233f90ce9f710d009abd5cd8f62bbf03dc7b5d9eb155b3c27"
+      },
+      "upload": {
+        "status": 200,
+        "method": "POST",
+        "path": "/files",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "07a06027ee7e725e0bc5c92e1a4104c9547c4bcc8c6e3d121ce813c8abdb63de"
+      },
+      "duplicate_number": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "a2c2591e3f644fd1aa9fc5f27482ba58a019fd04b74f64cf9402a614e9d9d721"
+      },
+      "disabled_all": {
+        "status": 400,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "a2c2591e3f644fd1aa9fc5f27482ba58a019fd04b74f64cf9402a614e9d9d721"
+      },
+      "h264_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "09c99cb36c2ca0b02fbf694dfe7a83c1cba84674bc69942c354f58e0b71ebbc3"
+      },
+      "vp9_tokens": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses/input_tokens",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "79ebc01f9c8311818b656f05c768f12ac8a6f364cd45c2367bbbefae170402f5"
+      },
+      "h264_response": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "9b354fb6db10f097d35c04cc8ec3753172a06fa74025a80ebb9d6a5eadafde48"
+      },
+      "vp9_stream": {
+        "status": 200,
+        "method": "POST",
+        "path": "/responses",
+        "tenant": "alpha",
+        "content_type": "text/event-stream",
+        "wire_sha256": "e0419808840614df2ea4089c1bcfa3eab74d98013af64091816afcfaa0e9ddf8"
+      },
+      "delete": {
+        "status": 200,
+        "method": "DELETE",
+        "path": "/files/file_4de3ba89a5fd2faf797f6b8aa35d49cb",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "1c96309b3f21be72c1ebe87348de47cb87278ae6480ce65767b45cdbbb567036"
+      },
+      "deleted_file": {
+        "status": 404,
+        "method": "GET",
+        "path": "/files/file_4de3ba89a5fd2faf797f6b8aa35d49cb",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "foreign": {
+        "status": 404,
+        "method": "GET",
+        "path": "/responses/resp_0d7f9d5bc149d111af7ee8a231536fd1",
+        "tenant": "beta",
+        "content_type": "application/json",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "stored": {
+        "status": 200,
+        "method": "GET",
+        "path": "/responses/resp_0d7f9d5bc149d111af7ee8a231536fd1",
+        "tenant": "alpha",
+        "content_type": "application/json",
+        "wire_sha256": "1a9163450a519b17c3a5aa09fe4d60483a5444b748fa1b3549efc432325b3590"
+      }
+    },
+    "public_requests": 12,
+    "generations": 2,
+    "events": 20,
+    "answer": {
+      "start": "red",
+      "end": "blue"
+    },
+    "counts": {
+      "h264": 987,
+      "vp9": 979
+    },
+    "file_id": "file_4de3ba89a5fd2faf797f6b8aa35d49cb",
+    "stored_id": "resp_0d7f9d5bc149d111af7ee8a231536fd1",
+    "h264_sha256": "bcdcb01b0a47f631c5246849e3de37d08fdeb9504a0f0f135662b5e858ecd04f",
+    "vp9_sha256": "ce8ec89574914debcab3d8b4c438cc2ae4ee6bec781829cd3b2adc567fae3caf"
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true
+}

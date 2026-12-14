@@ -2955,7 +2955,8 @@
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-credential-param-20261214/README.md",
         "evidence/serve-responses-parse-memory-20261215/README.md",
-        "evidence/serve-response-job-memory-20261215/README.md"
+        "evidence/serve-response-job-memory-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5252,7 +5253,8 @@
         "evidence/serve-responses-call-limits-20261214/README.md",
         "evidence/serve-response-tool-discovery-20261214/README.md",
         "evidence/serve-response-program-binding-20261214/README.md",
-        "evidence/serve-response-job-memory-20261215/README.md"
+        "evidence/serve-response-job-memory-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7000,7 +7002,8 @@
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-isolated-worker-memory-20261214/README.md",
         "evidence/serve-worker-inheritance-20261214/README.md",
-        "evidence/serve-responses-parse-memory-20261215/README.md"
+        "evidence/serve-responses-parse-memory-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": null,
       "findings": [
@@ -7195,7 +7198,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Group prebuilt Matroska input qualification with the next release when required. Keep additional video format and track combinations beyond the issued modes and the source-qualified MKV recordings open.",
+        "Group prebuilt Matroska input qualification including alternative video selection with the next release when required. Keep additional formats and track combinations beyond the issued modes and source-qualified MKV/WebM recordings open.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -9887,6 +9890,21 @@
         "sdk_versions": 6,
         "sdk_replays": 42,
         "limit": "Complete input files only. CPU decoding and native TLS on the source candidate. No new generation backend, hardware decode or concurrency claim."
+      },
+      "matroska_video_selection_20261215": {
+        "level": 2,
+        "receipt": "evidence/serve-matroska-selection-20261215/change-validation.json",
+        "registered_revision": 782,
+        "prebuilt_unchanged": true,
+        "native_contracts": 24,
+        "prior_multitrack_errors": 7,
+        "variant_cases": 12,
+        "model_starts": 1,
+        "public_requests": 12,
+        "generated_turns": 2,
+        "sdk_versions": 6,
+        "sdk_replays": 42,
+        "limit": "One enabled video per recorded Matroska or WebM file, selected by default flag then file order. No hardware decoding, concurrent video or track composition claims."
       }
     },
     {
@@ -9989,7 +10007,8 @@
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-response-context-20261214/README.md",
-        "evidence/serve-hosted-call-budget-20261214/README.md"
+        "evidence/serve-hosted-call-budget-20261214/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11547,7 +11566,8 @@
         "evidence/serve-chat-deadline-20261214/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
         "evidence/serve-chat-logprobs-binding-20261215/README.md",
-        "evidence/serve-chat-structured-receipt-20261215/README.md"
+        "evidence/serve-chat-structured-receipt-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17512,7 +17532,8 @@
         "evidence/serve-responses-parse-memory-20261215/README.md",
         "evidence/serve-mps-import-admission-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
-        "evidence/serve-chat-structured-receipt-20261215/README.md"
+        "evidence/serve-chat-structured-receipt-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19741,7 +19762,8 @@
         "evidence/serve-responses-parse-memory-20261215/README.md",
         "evidence/serve-mps-import-admission-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
-        "evidence/serve-chat-structured-receipt-20261215/README.md"
+        "evidence/serve-chat-structured-receipt-20261215/README.md",
+        "evidence/serve-matroska-selection-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31040,7 +31062,12 @@
           "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
         },
         "package_status": "observed_on_installed_pair",
-        "readback": "evidence/serve-matroska-input-20261214/installed.json"
+        "readback": "evidence/serve-matroska-input-20261214/installed.json",
+        "matroska_video_selection": {
+          "condition": "A packaged service must select one enabled default video in an MKV or WebM file and preserve its own presentation timeline.",
+          "source_qualified": "evidence/serve-matroska-selection-20261215/change-validation.json",
+          "remaining": "Recheck both engine roles and outstanding migration directions with the grouped MKV release. No new readback of installed media behaviour."
+        }
       },
       {
         "condition": "A packaged adaptive deployment with a service memory domain requires a full new recovery interval after max or OOM events and independently timed evidence before proposing a promotion.",
@@ -31407,8 +31434,8 @@
       "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-response-job-memory-20261215/preview.json",
-        "reviewed_input_sha256": "15e7d8d1f6de4c826494b29c3219ef7546eca4767e7dce50966d5da645851fbc",
+        "report": "evidence/serve-matroska-selection-20261215/preview.json",
+        "reviewed_input_sha256": "d3667e045111ac4f146f2f55b7d6ec8e1f3905ace87775c2ce6d64f56762698c",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -32751,6 +32778,21 @@
           "task_states": 4,
           "repeated_tool_reads": 0,
           "model_starts": 0
+        },
+        "matroska_video_selection": {
+          "level": 2,
+          "receipt": "evidence/serve-matroska-selection-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "native_contracts": 24,
+          "prior_multitrack_errors": 7,
+          "variant_cases": 12,
+          "model_starts": 1,
+          "public_requests": 12,
+          "generated_turns": 2,
+          "sdk_versions": 6,
+          "sdk_replays": 42,
+          "limit": "One enabled video per recorded Matroska or WebM file, selected by default flag then file order. No hardware decoding, concurrent video or track composition claims."
         }
       }
     },

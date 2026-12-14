@@ -1,5 +1,16 @@
 # Original CPU video fixtures
 
+## Alternative video tracks
+
+`blue-red.webm` contains six blue and six red frames, 96 by 64 at 2 fps.
+`default-second.mkv` pairs the existing red to blue H.264 clip with this VP9
+stream. `default-second.webm` uses the existing VP8 clip first and has no
+declared duration. Both designate the second video as default.
+`default-short.mkv` selects the three-second H.264 clip ahead of a
+six-second VP9 alternative. These project-owned patterns test video
+selection independently of the model. See the [generator](../../../docs/evidence/serve-matroska-selection-20261215/inputs.py)
+and [variants](../../../docs/evidence/serve-matroska-selection-20261215/variants.py).
+
 ## Matroska inputs
 
 The five MP4 clips below supply the existing video streams. FFmpeg copies
