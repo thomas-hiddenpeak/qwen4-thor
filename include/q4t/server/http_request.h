@@ -65,6 +65,10 @@ struct HttpRequestHeaders {
   std::string agent_event_key;
   std::string client_id;
   std::string gateway_token;
+  // Parsed as untrusted input. Only authenticated backend admission can
+  // accept the native gateway's longer body-receive window.
+  int gateway_body_seconds = 0;
+  bool gateway_body_authorized = false;
   // Set only after the gateway attestation and issuing key have been verified.
   std::string chatkit_issuer;
   std::string tunnel_instance;
@@ -204,12 +208,17 @@ struct HttpBodyStream {
                      std::chrono::steady_clock::time_point)> consume;
   int failure_status = 503;
   std::string failure_code = "body_consumer_failed";
+  // Transport relay of an ordinary application request. Keep the native
+  // route, framing and aggregate byte limits even with a small working set.
+  bool application_relay = false;
 };
 
 // Supports HTTP/1.x origin-form, Content-Length and HTTP/1.1 chunked framing.
 // Rejects mixed/duplicate framing, duplicate Host and malformed fields.
 // Headers <=64 KiB; application bodies <=96 MiB, control bodies <=4 KiB.
 // timeout_ms is an absolute header+body deadline, unaffected by progress.
+// An authenticated native relay may select a longer body window measured
+// from the same start. The header deadline is never extended.
 // A supplied lease reserves bytes before body reads (released by caller).
 // Headers expose validated transport metadata. admit runs after headers and
 // before body reservation/reads; false rejects without consuming the body.

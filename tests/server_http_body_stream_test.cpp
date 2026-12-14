@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <thread>
 
+#include "q4t/server/client_request.h"
 #include "q4t/test.h"
 
 namespace {
@@ -242,5 +243,111 @@ Q4T_TEST(http_body_stream_disabled_sink_preserves_buffered_route_limits) {
   reader.stream.consume = {};
   reader.stream.max_bytes = 1ULL << 30;
   Q4T_CHECK(!reader.Run() && reader.status == 413 && reader.body.empty());
+  return true;
+}
+
+Q4T_TEST(http_application_relay_preserves_route_and_aggregate_limits) {
+  const std::string head =
+      "POST /v1/chat/completions HTTP/1.1\r\nHost: local\r\n";
+  for (bool chunked : {false, true}) {
+    for (bool full : {false, true}) {
+      Reader reader;
+      reader.stream.application_relay = true;
+      reader.wire = head +
+                    (chunked ? "Transfer-Encoding: chunked\r\n\r\n10000\r\n"
+                             : "Content-Length: 65537\r\n\r\n") +
+                    std::string(kWindow, 'a') +
+                    (chunked ? "\r\n1\r\nb\r\n0\r\n\r\n" : "b");
+      HttpBodyBudget budget(kWindow + (full ? 1 : 0));
+      {
+        HttpBodyLease lease(budget);
+        Q4T_CHECK(reader.Run(&lease) == full && reader.body.empty());
+        if (full) {
+          Q4T_CHECK(reader.accepted == kWindow + 1 &&
+                    budget.Used() == reader.accepted);
+        } else {
+          Q4T_CHECK(reader.status == 503 &&
+                    reader.headers.failure ==
+                        HttpReceiveFailure::kBodyCapacity &&
+                    reader.accepted == (chunked ? kWindow : 0) &&
+                    budget.Used() == reader.accepted);
+        }
+      }
+      Q4T_CHECK(budget.Used() == 0);
+    }
+  }
+  Reader control;
+  control.stream.application_relay = true;
+  control.wire = kHead + "Content-Length: 4097\r\n\r\n";
+  Q4T_CHECK(!control.Run() && control.status == 413 && control.calls == 0);
+  Reader many;
+  many.stream.application_relay = true;
+  many.stream.max_metadata_bytes = 1U << 20;
+  many.wire = head + "Transfer-Encoding: chunked\r\n\r\n";
+  for (int i = 0; i < 9; ++i)
+    many.wire += "1;x=" + std::string(8000, 'x') + "\r\nx\r\n";
+  many.wire += "0\r\n\r\n";
+  Q4T_CHECK(!many.Run() && many.status == 400 && many.accepted == 8);
+  return true;
+}
+
+Q4T_TEST(http_application_relay_body_deadline_requires_gateway_authority) {
+  const std::string token(64, 'a');
+  GatewayClientPolicy policy;
+  ClientAdmission clients, anonymous;
+  Q4T_CHECK(ParseGatewayClientPolicy(
+      R"({"version":1,"gateway_token":")" + token +
+          R"(","clients":[{"id":"alpha","max_inflight":2,)"
+          R"("max_control_inflight":1,"max_prompt_tokens":64,)"
+          R"("max_output_tokens":16,"max_body_bytes":1048576}]})",
+      &policy));
+  Q4T_CHECK(clients.Configure(std::move(policy)));
+  const std::string head =
+      "POST /v1/chat/completions HTTP/1.1\r\nHost: local\r\n";
+  const std::string grant = "X-Q4T-Body-Seconds: 90\r\n";
+  for (const auto* value :
+       {"30", "121", "090", "31x", "31\r\nX-Q4T-Body-Seconds: 31"}) {
+    Reader reader;
+    reader.wire = head + "X-Q4T-Body-Seconds: " + value +
+                  "\r\nContent-Length: 65537\r\n\r\n";
+    Q4T_CHECK(!reader.Run() && reader.status == 400 &&
+              reader.headers.error_code == "invalid_client_header");
+  }
+  const std::string auth =
+      "X-Q4T-Client-Id: alpha\r\nX-Q4T-Gateway-Token: " + token + "\r\n";
+  for (int mode = 0; mode < 5; ++mode) {
+    Reader reader;
+    reader.stream.application_relay = true;
+    reader.wire = head + grant +
+                  (mode == 0   ? ""
+                   : mode == 1 ? "X-Q4T-Client-Id: alpha\r\n"
+                               : auth) +
+                  (mode == 2   ? "Content-Length: 1\r\n\r\nx"
+                   : mode == 3 ? "Transfer-Encoding: chunked\r\n\r\n10001\r\n"
+                               : "Content-Length: 65537\r\n\r\n");
+    if (mode != 2) reader.wire += std::string(kWindow + 1, 'x');
+    if (mode == 3) reader.wire += "\r\n0\r\n\r\n";
+    const auto before = Clock::now();
+    Clock::time_point admitted, last;
+    reader.stream.consume = [&](std::string_view, auto deadline) {
+      last = deadline;
+      return true;
+    };
+    ClientIdentity identity;
+    ClientLease lease;
+    const bool ok = reader.Run(nullptr, [&] {
+      admitted = Clock::now();
+      return AdmitClientRequest(reader.method, reader.path, &reader.headers,
+                                mode == 0 ? anonymous : clients, &lease,
+                                &identity, &reader.status);
+    });
+    Q4T_CHECK(ok == (mode >= 3));
+    if (ok) {
+      Q4T_CHECK(last >= before + 90s && last <= admitted + 90s);
+    } else {
+      Q4T_CHECK(reader.status == (mode == 1 ? 401 : 400) &&
+                last == Clock::time_point{});
+    }
+  }
   return true;
 }

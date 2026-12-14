@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**大请求网关缓冲**　[定长、分块与中途断开 L2](evidence/serve-ingress-relay-20261215/README.md)已通过。rev782 仍可能在网关和引擎同时保留完整请求。依赖此内存改进的部署，在下一次综合发行同步换用主备引擎和网关，沿用现有六个迁移方向。独立开发可继续。R07 冷启动仍按用户决定等维护窗口。
+
 **Responses 错误字段**　[三入口凭据检查](evidence/serve-credential-param-20261214/README.md)已在 Thor 验证。原生字段合同改动没有启动模型。依赖精确 `error.param` 的客户端在旧包上需同时检查两个字段。沿用原有协议发行组，[当前迁移预演](evidence/serve-credential-param-20261214/preview.json)保留六条实包待验方向。
 
 **大请求与可选模型并行**　[共享内存预留及断开回收](evidence/serve-body-headroom-20261214/README.md)通过 L2。需要这项保护的部署在原有资源组随两包升级，沿用 12 组条件和一个 L3 窗口。[当前预演](evidence/serve-body-headroom-20261214/preview.json)保留六条实包迁移待验。普通受控文本部署可沿用 rev782。

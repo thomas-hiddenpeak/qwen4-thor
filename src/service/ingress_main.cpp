@@ -514,6 +514,9 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
   bool rejected = false;
   bool preflight = false;
   bool streaming = false;
+  bool relay_body = false;
+  constexpr size_t block = 64U << 10;
+  size_t received = 0;
   bool upstream_early = false;
   std::string websocket_accept, websocket_protocol;
   const auto request_deadline =
@@ -622,8 +625,38 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
     }
     upstream = Connect(binding.port, client, deadline);
     if (upstream.Get() < 0) return false;
-    if (!WriteUpload(upstream.Get(), head("Transfer-Encoding: chunked"),
-                     deadline, client, forward_marker())) {
+    std::string framing = "Transfer-Encoding: chunked";
+    if (relay_body) {
+      if (!headers.chunked)
+        framing = "Content-Length: " + std::to_string(headers.content_length);
+      if (config.http.request_timeout_ms > 30000)
+        framing += "\r\nX-Q4T-Body-Seconds: " +
+                   std::to_string(config.http.request_timeout_ms / 1000);
+    }
+    if (!WriteUpload(upstream.Get(), head(framing), deadline, client,
+                     forward_marker())) {
+      upstream_early = true;
+      return false;
+    }
+    return true;
+  };
+  const auto forward_piece = [&](std::string_view bytes,
+                                 Clock::time_point deadline) {
+    if (!begin_upload(deadline)) return false;
+    const bool chunked = streaming || headers.chunked;
+    if (chunked) {
+      char prefix[32];
+      const int n = std::snprintf(prefix, sizeof(prefix), "%zx\r\n",
+                                  bytes.size());
+      if (n <= 0 || static_cast<size_t>(n) >= sizeof(prefix)) return false;
+      if (!WriteUpload(upstream.Get(), std::string_view(prefix, n), deadline,
+                       client)) {
+        upstream_early = true;
+        return false;
+      }
+    }
+    if (!WriteUpload(upstream.Get(), bytes, deadline, client) ||
+        (chunked && !WriteUpload(upstream.Get(), "\r\n", deadline, client))) {
       upstream_early = true;
       return false;
     }
@@ -631,6 +664,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
   };
   const auto admit = [&] {
     if (!headers.request_id.empty()) request_id = headers.request_id;
+    if (headers.gateway_body_seconds)
+      return reject(400, "invalid_client_header");
     ResolvedRequest resolved;
     if (!config.http.Resolve(headers, source, path, config.tls, &resolved))
       return reject(400, "gateway_invalid_forwarding_or_prefix");
@@ -766,24 +801,29 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
     if (path == "/livez") return true;
     if (delegated.empty()) binding = authorize();
     if (!binding.port) return reject(503, binding.error.c_str());
-    if (streaming) {
+    relay_body = !streaming && method != "GET" && !lease.websocket &&
+                 headers.body_limit > block &&
+                 (headers.chunked || headers.content_length > block);
+    if (streaming || relay_body) {
       upload.max_bytes = headers.body_limit;
-      upload.reservation_bytes = 65536;
-      upload.max_metadata_bytes = 16 * 1024 * 1024;
+      upload.reservation_bytes = block;
+      upload.application_relay = relay_body;
+      if (streaming) upload.max_metadata_bytes = 16 * 1024 * 1024;
       upload.failure_code = "service_binding_unavailable";
       upload.consume = [&](std::string_view bytes, Clock::time_point deadline) {
-        if (!begin_upload(deadline)) return false;
-        char prefix[32];
-        const int size =
-            std::snprintf(prefix, sizeof(prefix), "%zx\r\n", bytes.size());
-        if (size <= 0 || static_cast<size_t>(size) >= sizeof(prefix))
-          return false;
-        if (!WriteUpload(upstream.Get(), std::string_view(prefix, size),
-                         deadline, client) ||
-            !WriteUpload(upstream.Get(), bytes, deadline, client) ||
-            !WriteUpload(upstream.Get(), "\r\n", deadline, client)) {
-          upstream_early = true;
-          return false;
+        if (streaming) return forward_piece(bytes, deadline);
+        // Hold the last block until framing and authority are final. Coalesce
+        // tiny input fragments to bound upstream chunk framing overhead.
+        received += bytes.size();
+        if (body.capacity() < block) body.reserve(block);
+        while (!bytes.empty()) {
+          if (body.size() == block) {
+            if (!forward_piece(body, deadline)) return false;
+            body.clear();
+          }
+          const auto piece = bytes.substr(0, block - body.size());
+          body.append(piece);
+          bytes.remove_prefix(piece.size());
         }
         return true;
       };
@@ -792,7 +832,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
   };
   const auto receive = [&](void* data, size_t size,
                            Clock::time_point deadline) -> ssize_t {
-    if (!streaming || upstream.Get() < 0)
+    if (upstream.Get() < 0)
       return client.Read(data, size, deadline);
     for (;;) {
       if (Readable(upstream.Get())) {
@@ -819,6 +859,9 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
       client.keep_alive = false;
       Relay(upstream.Get(), client, std::min(config.idle_seconds, 2),
             request_id, started, true);
+      if (relay_body && *started && received < headers.content_length)
+        DiscardRejectedUpload(client, headers.content_length - received,
+                              request_deadline);
       return false;
     }
     if (!rejected) {
@@ -844,7 +887,9 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
     return Reply(client, 200, "{\"live\":true,\"scope\":\"service_entrypoint\"}",
                  request_id, started) && client.keep_alive;
   }
-  if (streaming) {
+  // Small chunked requests never opened an upstream socket. They use the
+  // original buffered path and its canonical Content-Length below.
+  if (streaming || (relay_body && upstream.Get() >= 0)) {
     if (!begin_upload(request_deadline) || !upload_binding()) {
       if (upstream_early && upstream.Get() >= 0)
         Relay(upstream.Get(), client, std::min(config.idle_seconds, 2),
@@ -858,12 +903,14 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
       Error(client, 408, "gateway_request_timeout", request_id, started);
       return false;
     }
-    // Completion is withheld until the entire client frame (including all
-    // trailers) validates and the original binding is still authorized.
-    if (!Write(upstream.Get(), "0\r\n\r\n", request_deadline, &client)) {
+    // Neither a fixed-length final block nor a chunk terminator is forwarded
+    // until the complete client frame and original binding are valid.
+    if ((relay_body && !forward_piece(body, request_deadline)) ||
+        ((streaming || headers.chunked) &&
+         !WriteUpload(upstream.Get(), "0\r\n\r\n", request_deadline, client))) {
       client.keep_alive = false;
       Relay(upstream.Get(), client, std::min(config.idle_seconds, 2),
-            request_id, started);
+            request_id, started, true);
       return false;
     }
     return Relay(upstream.Get(), client, config.idle_seconds, request_id,

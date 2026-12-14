@@ -1,0 +1,66 @@
+{
+  "ingress": "baecc5e4fd876f3e5488255afc499c3043ef2a49250021a8c4765aa6e04be35a",
+  "calls": [
+    {
+      "length": 16777216,
+      "chunked": false,
+      "received": 16777216,
+      "committed": true,
+      "body_seconds": "90",
+      "scoped": true,
+      "sha256": "1ea665aa8f261619223194238e91748b7805e969aae3bd543939b0b1fc2ea183"
+    },
+    {
+      "length": 0,
+      "chunked": true,
+      "received": 131131,
+      "committed": true,
+      "body_seconds": "90",
+      "scoped": true,
+      "sha256": "7fcf7034786dedeb176d25335cd911adcd8a3a0e78fc850968555e2e77fa200c"
+    },
+    {
+      "length": 0,
+      "chunked": true,
+      "received": 131072,
+      "committed": false,
+      "body_seconds": "90",
+      "scoped": true
+    },
+    {
+      "length": 0,
+      "chunked": true,
+      "received": 131072,
+      "committed": false,
+      "body_seconds": "90",
+      "scoped": true
+    },
+    {
+      "length": 2,
+      "chunked": false,
+      "received": 2,
+      "committed": true,
+      "body_seconds": null,
+      "scoped": true,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "before": {
+    "VmHWM": 9256960,
+    "VmRSS": 9256960
+  },
+  "streaming": true,
+  "paused": {
+    "VmHWM": 9334784,
+    "VmRSS": 9334784
+  },
+  "paused_bytes": 16711680,
+  "valid": 200,
+  "trailer": 400,
+  "suspended": 503,
+  "forged": 400,
+  "after": {
+    "VmHWM": 9351168,
+    "VmRSS": 9351168
+  }
+}
