@@ -16,6 +16,7 @@
 #include "object_protocol.h"
 #include "q4t/server/application_payload.h"
 #include "q4t/server/grammar_process.h"
+#include "q4t/server/http_request.h"
 
 namespace q4t::server {
 namespace {
@@ -177,6 +178,8 @@ struct ObjectStore::State {
     Clock::time_point deadline;
     std::atomic<bool> abandoned{false};
     bool mutation = false;
+    // Dispatcher only. Never infer transport health from a worker error code.
+    bool declined_read = false;
     bool started = false;
     bool complete = false;
     ObjectReply reply;
@@ -289,7 +292,7 @@ struct ObjectStore::State {
   }
 
   ObjectReply Exchange(detail::GrammarProcess& process, uint64_t sequence,
-                       const std::string& text, const Job& job) {
+                       const std::string& text, Job& job) {
     Frame request{kVersion, sequence, text.size()}, response;
     const auto cancelled = [&] { return stop.load() || job.abandoned.load(); };
     if (!process.Transfer(&request, sizeof(request), true, job.deadline,
@@ -305,11 +308,45 @@ struct ObjectStore::State {
         response.bytes == 0 || response.bytes > kMaxFrame)
       return Error(503, "object_transport_error", "Invalid object frame",
                    job.mutation);
+    // Once a mutation is sent we need its actual acknowledgement. A read
+    // can be declined locally, but only after consuming the complete frame.
+    const auto budget = !job.mutation && response.bytes > (64U << 10)
+                            ? OptionalMemoryBudget::Service()
+                            : nullptr;
+    const auto decline = [&] {
+      job.declined_read = true;
+      return Error(503, "object_reply_memory_exhausted",
+                   "Insufficient memory to read object data");
+    };
+    std::optional<OptionalMemoryLease> frame, parsed, decoded;
+    if (budget && !frame.emplace(budget).Acquire(response.bytes + 1)) {
+      std::array<char, 16U << 10> scratch;
+      for (size_t left = response.bytes; left;) {
+        const size_t chunk = std::min(left, scratch.size());
+        if (!process.Transfer(scratch.data(), chunk, false, job.deadline,
+                              cancelled))
+          return Error(503, "object_transport_error",
+                       "Incomplete object reply");
+        left -= chunk;
+      }
+      return decline();
+    }
     std::string payload(response.bytes, '\0');
     if (!process.Transfer(payload.data(), payload.size(), false, job.deadline,
                           cancelled))
       return Error(503, "object_transport_error", "Incomplete object reply",
                    job.mutation);
+    if (budget) {
+      // DecodeReply copies the result while the parsed envelope is live.
+      // Use the same shape-sensitive bound for both, including dense arrays.
+      static_assert(kMaxFrame <= kChatBodyBytes);
+      constexpr size_t kValues = 2 * 1024 * 1024;  // object_detail::Parse
+      const HttpBodyBudget workspace(kMaxFrame, *budget,
+                                     HttpBodyBudget::Policy::kApplication);
+      if (!workspace.ReserveJsonWorkspace(payload, kValues, parsed) ||
+          !workspace.ReserveJsonWorkspace(payload, kValues, decoded))
+        return decline();
+    }
     Json value;
     if (!Parse(payload, &value))
       return Error(503, "object_transport_error", "Malformed object reply",
@@ -394,7 +431,7 @@ struct ObjectStore::State {
         }
         if (process && reply.ok()) {
           reply = Exchange(*process, ++sequence, active->wire, *active);
-          if (reply.http_status >= 500) {
+          if (reply.http_status >= 500 && !active->declined_read) {
             process.reset();
             retry_after = Clock::now() +
                           std::chrono::milliseconds(options.restart_backoff_ms);

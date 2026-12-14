@@ -1,0 +1,7 @@
+R08 A07 A08 Q01 Q02. L2. Reserve shared service memory for large
+non-mutating object replies before allocating the frame and before
+parsing it. Drain a declined frame within the current operation deadline.
+Check a dense JSON document, concurrent claims, small records, owner
+isolation, lists, retry and write acknowledgement preservation.
+One private ordinary NVML lease, at most one model launch, 12 API calls,
+10 minutes. No global device changes, outage or release.

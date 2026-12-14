@@ -1,0 +1,105 @@
+[PASS] application_payload_plain_values_remain_exact_without_storage_io
+[PASS] application_payload_over_16mib_exact_bytes_dedup_and_restart
+[PASS] application_payload_reuse_pins_root_across_old_parent_deletion
+[PASS] application_payload_changed_strings_get_new_immutable_snapshots
+[PASS] application_payload_limits_cancel_and_deadline_precede_storage
+[PASS] application_payload_staging_budget_is_shared_across_batch_members
+[PASS] application_payload_reference_paths_are_exact_and_not_request_paths
+[PASS] application_payload_read_bounds_snapshot_by_declared_string_size
+[PASS] application_payload_all_targets_validate_before_any_read
+[PASS] application_payload_scope_corruption_and_expansion_budget_fail_closed
+[PASS] application_payload_unknown_publication_keeps_root_and_blocks_replay
+[PASS] application_payload_actual_unknown_snapshot_write_is_not_replayed
+[PASS] application_payload_root_pin_validates_owner_binding_and_identity
+[PASS] object_application_all_kinds_restore_without_private_manifest
+[PASS] object_application_update_reuses_content_and_preserves_real_nulls
+[PASS] object_application_batch_deduplicates_and_conflicts_remain_atomic
+[PASS] object_application_entire_batch_validates_before_private_io
+[PASS] object_application_expanded_page_budget_preserves_next_cursor
+[PASS] object_application_unknown_parent_preserves_actual_single_and_batch
+[PASS] object_application_long_request_uses_bounded_storage_and_real_quotas
+[PASS] object_store_durable_crud_and_exact_data
+[PASS] object_store_revision_conflicts_prevent_lost_updates
+[PASS] object_store_namespace_and_kind_isolation
+[PASS] object_store_list_order_and_bidirectional_cursors
+[PASS] object_store_quotas_and_delete_reclaim
+[PASS] object_store_byte_limit_does_not_replace_old_revision
+[PASS] object_store_expiration_reclaims_persistent_quota
+[PASS] object_store_private_paths_and_opaque_ids
+  CHECK failed: fs::is_empty(target) && GrammarContinues() (line 274)
+[FAIL] object_store_refuses_symlink_and_shared_directory
+  CHECK failed: GrammarContinues() (line 293)
+[FAIL] object_store_corruption_is_not_missing_or_success
+[PASS] object_store_bulk_erase_verifies_current_bytes_before_commit
+[PASS] object_store_bulk_erase_accepts_valid_older_envelope
+  CHECK failed: Clock::now() - start < 500ms && GrammarContinues() (line 353)
+[FAIL] object_store_fifo_tampering_is_bounded
+[PASS] object_store_directory_lock_is_not_stolen
+  CHECK failed: Ok(Run(store, Request(ObjectOperation::kGet))) && GrammarContinues() (line 383)
+[FAIL] object_store_io_failure_recovers_without_replaying_write
+[PASS] object_store_recovers_incomplete_initial_format
+[PASS] object_store_incomplete_format_preserves_existing_data
+[PASS] object_store_rejects_unknown_initial_format
+[PASS] object_store_format_repair_preserves_unrecognized_staging
+  CHECK failed: store.Health().workers_started == 1 && GrammarContinues() (line 497)
+[FAIL] object_store_timeout_queue_cancellation_and_recovery_budget
+  CHECK failed: GrammarContinues() (line 516)
+[FAIL] object_store_stuck_spawn_retains_one_controller
+  CHECK failed: !failed.ok() && failed.commit_unknown (line 534)
+[FAIL] object_store_lost_receipt_preserves_commit_uncertainty
+object_unavailable: Object controller unavailable
+  CHECK failed: Ok(Run(store, Request())) (line 555)
+[FAIL] object_store_global_bytes_account_across_clients_after_restart
+object_unavailable: Object controller unavailable
+  CHECK failed: Ok(Run(store, large)) (line 572)
+[FAIL] object_store_reduced_limit_preserves_read_delete_access
+object_unavailable: Object controller unavailable
+  CHECK failed: Ok(Run(store, Request())) (line 590)
+[FAIL] object_store_transaction_commits_related_objects_together
+object_unavailable: Object controller unavailable
+  CHECK failed: Ok(Run(store, Request())) (line 616)
+[FAIL] object_store_transaction_conflict_or_quota_changes_nothing
+  CHECK failed: Run(store, Request(ObjectOperation::kGet)).http_status == 404 (line 644)
+[FAIL] object_store_transaction_rejects_duplicate_and_mixed_ownership
+object_unavailable: Object controller unavailable
+  CHECK failed: Ok(result) && result.value.GetArray("data")->array.size() == 1025 (line 658)
+[FAIL] object_store_transaction_handles_large_response_item_sets
+  CHECK failed: store.Health().workers_started == 2 && GrammarContinues() (line 700)
+[FAIL] object_store_transaction_recovers_durable_decision_before_apply
+  CHECK failed: store.Health().workers_started == 2 && GrammarContinues() (line 700)
+[FAIL] object_store_transaction_recovers_partial_file_installation
+  CHECK failed: fs::exists(journal) && GrammarContinues() (line 725)
+[FAIL] object_store_invalid_journal_is_preserved_and_isolated
+[PASS] object_store_nonexpiring_single_object_survives_restart
+  CHECK failed: GrammarContinues() (line 756)
+[FAIL] object_store_error_reporting_allocation_failure_is_isolated
+  CHECK failed: GrammarContinues() (line 794)
+[FAIL] object_controller_repeated_faults_backoff_and_keep_one_owner
+[PASS] object_controller_failed_thread_start_recovers_on_demand
+[PASS] object_controller_stop_during_backoff_releases_only_own_slot
+  idle=1 stop=1 early_notify=0 owner_released=1
+[PASS] object_controller_stop_cannot_miss_idle_wait_transition
+  CHECK failed: store.Health().workers_started == 2 && GrammarContinues() (line 908)
+[FAIL] object_controller_recovery_cannot_reset_worker_spawn_budget
+[PASS] conversation_api_rejects_invalid_wire_contract_before_storage
+[PASS] conversation_api_large_inline_body_round_trips_after_store_restart
+[PASS] conversation_state_unknown_create_exposes_retrievable_identity
+[PASS] conversation_state_crud_restart_and_item_retention
+[PASS] conversation_state_item_identity_ignores_json_object_field_order
+[PASS] conversation_state_pending_tool_and_later_result
+[PASS] conversation_state_client_and_membership_isolation
+[PASS] conversation_state_ordered_pagination_and_membership_delete
+[PASS] conversation_state_invalid_and_conflicting_items_are_atomic
+[PASS] conversation_state_quota_cannot_publish_partial_conversation
+[PASS] conversation_approval_target_projects_legacy_and_checks_conflicts
+[PASS] conversation_state_include_projection_preserves_full_history
+[PASS] conversation_state_omitted_page_matches_explicit_defaults
+[PASS] conversation_state_metadata_and_query_contract
+[PASS] conversation_state_resolves_all_declared_input_variants
+[PASS] conversation_state_resolves_python_logs_only_for_the_item_owner
+[PASS] conversation_state_optional_reference_discriminator_and_scope
+[PASS] conversation_state_rejects_bad_input_before_reference_io
+[PASS] conversation_state_response_cannot_duplicate_membership
+[PASS] conversation_state_screenshot_absence_and_include_contract
+[PASS] conversation_state_large_item_survives_membership_shift_and_restart
+79 tests, 60 passed, 19 failed, 0 skipped

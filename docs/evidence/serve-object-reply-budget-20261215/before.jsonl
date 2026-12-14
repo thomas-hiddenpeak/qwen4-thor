@@ -1,0 +1,13 @@
+{"case":"frame","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"tiny","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":170}
+{"case":"tree","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"plain","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"dense","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196745}
+{"case":"overlap","http":200,"code":"","unknown":false,"observed":540672000,"checks":1,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"foreign","http":404,"code":"object_not_found","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":4}
+{"case":"list","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":393844}
+{"case":"write","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"receipt","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"retry","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196774}
+{"case":"retry_dense","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":196745}
+{"case":"page","http":200,"code":"","unknown":false,"observed":0,"checks":0,"remaining":0,"workers":1,"ready":true,"reply_bytes":590619}
