@@ -520,3 +520,124 @@ test('lookup preserves transport, protocol, in-band and HTTP errors', async () =
   await assert.rejects(readResponseTerminal([], { cursor, retrieveStored() { throw fault; } }), e => e === fault);
   assert.equal(cursor.sequence_number, 1);
 });
+
+function discoveryFixture() {
+  const tool = { type: 'function', name: 'read', defer_loading: true };
+  const request = { input: 'Find a document', tools: [{ type: 'tool_search' }, { ...tool }] };
+  const call = { type: 'tool_search_call', id: 'ts_a', execution: 'server', call_id: null,
+    status: 'completed', arguments: { paths: ['read'] } };
+  const result = { type: 'tool_search_output', id: 'tso_a', execution: 'server',
+    call_id: null, status: 'completed', tools: [tool] };
+  const lookup = { type: 'function_call', id: 'fc_a', call_id: 'c', name: 'read', arguments: '{}' };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [call, result, lookup] };
+  return { request, call, result, tool, lookup, response };
+}
+
+test('deferred activation follows search order and request budget', () => {
+  const { request, call, result, lookup, response } = discoveryFixture();
+  const check = () => readResponseResource(response, { request });
+  assert.equal(check(), response);
+  request.tools.push({ type: 'function', name: 'second', defer_loading: true });
+  const other = { ...call, id: 'ts_b', arguments: { paths: ['second'] } };
+  const second = { ...result, id: 'tso_b', tools: [request.tools.at(-1)] };
+  response.output = [call, other, result, second, lookup];
+  assert.equal(check(), response);
+  request.max_tool_calls = 1;
+  assert.throws(check, ResponseStreamProtocolError);
+  other.status = 'incomplete';
+  response.output.splice(3, 1);
+  assert.equal(check(), response);
+  lookup.name = 'second';
+  assert.throws(check, ResponseStreamProtocolError);
+  response.output = [call, second, result];
+  assert.throws(check, ResponseStreamProtocolError);
+});
+
+test('eager namespace members survive incremental loading', () => {
+  const { request, call, result, tool, lookup, response } = discoveryFixture();
+  const group = { type: 'namespace', name: 'docs', tools: [tool] };
+  request.tools[1] = { ...group, tools: [{ type: 'function', name: 'eager' }, tool] };
+  call.arguments.paths = ['docs.read'];
+  result.tools = [group];
+  lookup.namespace = 'docs';
+  response.output.unshift({ ...lookup, name: 'eager', id: 'fc_0', call_id: 'c_0' });
+  assert.equal(readResponseResource(response, { request }), response);
+  response.output[0].name = 'read';
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('unpaired search input never advances the stream or retrieves a resource', async () => {
+  const { call, result } = discoveryFixture();
+  for (const call_id of ['wrong', null]) {
+    const request = { input: [{ ...call, execution: 'client', call_id: 'a' },
+      { ...result, execution: 'client', call_id }] };
+    const cursor = new ResponseStreamCursor('r', 3);
+    async function* events() { assert.fail('invalid request advanced the stream'); }
+    await assert.rejects(readResponseTerminal(events(), { request, cursor,
+      retrieveStored() { assert.fail('invalid request performed a lookup'); } }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 3);
+  }
+});
+
+test('search checkpoint and request snapshot protect lookup', async () => {
+  const { request, call, result, tool, response } = discoveryFixture();
+  const cursor = new ResponseStreamCursor('r', 0);
+  async function* events() {
+    yield { type: 'response.output_item.added', output_index: 0, sequence_number: 1,
+      item: { ...call, status: 'in_progress', arguments: {} } };
+    yield { type: 'response.output_item.done', output_index: 0, sequence_number: 2, item: call };
+    yield { type: 'response.output_item.added', output_index: 1, sequence_number: 3, item: result };
+    tool.async = true;
+    request.tools[1].async = true;
+  }
+  const options = { request, cursor, retrieveStored: () => response };
+  await assert.rejects(readResponseTerminal(events(), options), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+  delete tool.async;
+  delete request.tools[1].async;
+  assert.equal(await readResponseTerminal([], options), response);
+});
+
+test('ordinary input without tools cannot invent a direct call', () => {
+  const { response, lookup } = discoveryFixture();
+  response.output = [lookup];
+  assert.throws(() => readResponseResource(response, { request: { input: 'Summarize' } }), ResponseStreamProtocolError);
+  for (const request of [undefined, { input: 'Continue', previous_response_id: 'resp_a' }]) {
+    assert.equal(readResponseResource(response, { request }), response);
+  }
+});
+
+test('plain notifications can omit output but cannot project search items', async () => {
+  const { call } = discoveryFixture();
+  const response = { status: 'completed', id: 'r' };
+  const events = [{ type: 'response.completed', response }];
+  assert.equal(await readResponseTerminal(events, { request: { input: 'hello' } }), response);
+  response.output = [call];
+  await assert.rejects(readResponseTerminal(events), ResponseStreamProtocolError);
+});
+
+test('inherited client results cannot be reused or override a later reference', () => {
+  const { result, response, lookup, tool } = discoveryFixture();
+  response.output = [lookup];
+  const item = { ...result, execution: 'client', call_id: 's' };
+  const request = { previous_response_id: 'resp_old', input: [item, { ...item }] };
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  tool.async = true;
+  request.input[1] = { type: 'item_reference', id: 'unknown' };
+  assert.equal(readResponseResource(response, { request }), response);
+  request.input.reverse();
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('disallowed or overlong search is rejected', () => {
+  const { call, response, request } = discoveryFixture();
+  for (const tool_choice of ['none', { type: 'function', name: 'read' },
+    { type: 'allowed_tools', tools: [{ type: 'custom', name: 'other' }] }]) {
+    assert.throws(() => readResponseResource(response, { request: { ...request, tool_choice } }),
+      ResponseStreamProtocolError);
+  }
+  for (const paths of [[], Array(17).fill('read'), ['read', '书'.repeat(86)], ['read', '\udfff']]) {
+    call.arguments.paths = paths;
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+});

@@ -235,6 +235,125 @@ class ResponseCallTests(unittest.TestCase):
         self.assertIs(result['output'][0], self.call)
 
 
+class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.tool = dict(type='function', name='read', defer_loading=True)
+        self.request = dict(input='Find a document', tools=[dict(type='tool_search'), self.tool.copy()])
+        self.call = dict(type='tool_search_call', id='ts_a', execution='server', call_id=None,
+                         status='completed', arguments=dict(paths=['read']))
+        self.result = dict(type='tool_search_output', id='tso_a', execution='server',
+                           call_id=None, status='completed', tools=[self.tool])
+        self.lookup = dict(type='function_call', id='fc_a', call_id='c', name='read', arguments='{}')
+        self.response = dict(object='response', id='r', status='completed',
+                             output=[self.call, self.result, self.lookup])
+
+    def test_deferred_activation_follows_search_order_and_budget(self):
+        check = lambda: read_response_resource(self.response, request=self.request)
+        self.assertIs(check(), self.response)
+        self.request['tools'].append(dict(type='function', name='second', defer_loading=True))
+        other = dict(self.call, id='ts_b', arguments=dict(paths=['second']))
+        result = dict(self.result, id='tso_b', tools=[self.request['tools'][-1]])
+        self.response['output'] = [self.call, other, self.result, result, self.lookup]
+        self.assertIs(check(), self.response)
+        self.request['max_tool_calls'] = 1
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()
+        other['status'] = 'incomplete'
+        self.response['output'].remove(result)
+        self.assertIs(check(), self.response)
+        self.lookup['name'] = 'second'
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()
+        self.response['output'] = [self.call, result, self.result]
+        with self.assertRaises(ResponseStreamProtocolError):
+            check()
+
+    def test_eager_namespace_members_survive_incremental_loading(self):
+        group = dict(type='namespace', name='docs', tools=[self.tool])
+        self.request['tools'][1] = dict(group, tools=[dict(type='function', name='eager'), self.tool])
+        self.call['arguments']['paths'] = ['docs.read']
+        self.result['tools'] = [group]
+        self.lookup['namespace'] = 'docs'
+        self.response['output'].insert(0, dict(self.lookup, name='eager', id='fc_0', call_id='c_0'))
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.response['output'][0]['name'] = 'read'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+
+    async def test_unpaired_input_never_advances_or_retrieves(self):
+        async def fail_stream():
+            self.fail('invalid request advanced the stream')
+            yield
+        def unexpected(_):
+            self.fail('invalid request performed a lookup')
+        for call_id in ('wrong', None):
+            request = dict(input=[dict(self.call, execution='client', call_id='a'),
+                                  dict(self.result, execution='client', call_id=call_id)])
+            cursor = ResponseStreamCursor('r', 3)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([], cursor=cursor, request=request, retrieve_stored=unexpected)
+            with self.assertRaises(ResponseStreamProtocolError):
+                await read_response_terminal_async(fail_stream(), cursor=cursor, request=request,
+                                                   retrieve_stored=unexpected)
+            self.assertEqual(cursor.sequence_number, 3)
+
+    def test_search_checkpoint_and_snapshot_protect_lookup(self):
+        added = dict(self.call, status='in_progress', arguments={})
+        def events():
+            yield dict(type='response.output_item.added', output_index=0, sequence_number=1, item=added)
+            yield dict(type='response.output_item.done', output_index=0, sequence_number=2, item=self.call)
+            yield dict(type='response.output_item.added', output_index=1,
+                       sequence_number=3, item=self.result)
+            self.tool['async'] = True
+            self.request['tools'][1]['async'] = True
+        cursor = ResponseStreamCursor('r', 0)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events(), request=self.request, cursor=cursor,
+                                   retrieve_stored=lambda _: self.response)
+        self.assertEqual(cursor.sequence_number, 0)
+        del self.tool['async'], self.request['tools'][1]['async']
+        self.assertIs(read_response_terminal([], request=self.request, cursor=cursor,
+                                             retrieve_stored=lambda _: self.response), self.response)
+
+    def test_current_input_with_no_tools_cannot_invent_a_direct_call(self):
+        self.response['output'] = [self.lookup]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=dict(input='Summarize'))
+        for request in (None, dict(input='Continue', previous_response_id='resp_a')):
+            self.assertIs(read_response_resource(self.response, request=request), self.response)
+
+    def test_plain_notifications_can_omit_output_but_not_project_search_items(self):
+        item = dict(status='completed', id='r')
+        events = [dict(type='response.completed', response=item)]
+        self.assertIs(read_response_terminal(events, request=dict(input='hello')), item)
+        item['output'] = [self.call]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events)
+
+    def test_inherited_client_result_cannot_be_reused_or_override_a_later_reference(self):
+        self.response['output'] = [self.lookup]
+        result = dict(self.result, execution='client', call_id='s')
+        request = dict(previous_response_id='resp_old', input=[result, result.copy()])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request)
+        self.tool['async'] = True
+        request['input'][1] = dict(type='item_reference', id='unknown')
+        self.assertIs(read_response_resource(self.response, request=request), self.response)
+        request['input'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request)
+
+    def test_disallowed_or_overlong_search_is_rejected(self):
+        for selector in ('none', dict(type='function', name='read'),
+                         dict(type='allowed_tools', tools=[dict(type='custom', name='other')])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=dict(self.request, tool_choice=selector))
+        for paths in ([], ['read'] * 17, ['read', '书' * 86], ['read', '\udfff']):
+            self.call['arguments']['paths'] = paths
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=self.request)
+
+
 class ResponseSpeechTests(unittest.TestCase):
     def setUp(self):
         self.body = {'extra_body': {'q4t_audio': {'format': 'pcm16', 'voice': 'Ryan'}}}

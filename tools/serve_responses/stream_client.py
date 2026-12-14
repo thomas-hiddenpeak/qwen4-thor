@@ -1,6 +1,7 @@
 """Read final resources from OpenAI Responses and Assistants streams."""
 import base64
 import hashlib
+import json
 from collections.abc import Mapping
 
 
@@ -454,58 +455,214 @@ def _call_item(item, response_id):
     return identity, data, _field(item, 'status')
 
 
-def _calls_for(request, suffix=False):
+_SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
+_DISPATCH_TYPES = _CALL_TYPES + _SEARCH_TYPES
+
+
+def _tool_rows(tools, response_id, *, discovered=False):
+    """Snapshot only identities and dispatch rights, never credentials or schemas."""
+    rows = []
+    if not isinstance(tools, (list, tuple)) or len(tools) > 128:
+        raise ResponseStreamProtocolError('Invalid discovery tool list', response_id)
+    for group in tools:
+        namespace = _field(group, 'type') == 'namespace'
+        space = _field(group, 'name') if namespace else None
+        children = _field(group, 'tools') if namespace else [group]
+        if namespace and (not isinstance(space, str) or not space
+                          or not isinstance(children, (list, tuple)) or not children):
+            raise ResponseStreamProtocolError('Invalid discovery namespace', response_id)
+        for tool in children:
+            family = _field(tool, 'type')
+            if family not in ('function', 'custom', 'mcp'):
+                if discovered or namespace:
+                    raise ResponseStreamProtocolError('Unexpected discovered tool type', response_id)
+                continue
+            name = _field(tool, 'server_label' if family == 'mcp' else 'name')
+            callers = _field(tool, 'allowed_callers')
+            if callers is None:
+                callers = ('direct',)
+            asynchronous = _field(tool, 'async')
+            if asynchronous is None:
+                asynchronous = _field(tool, 'async_')
+            deferred = _field(tool, 'defer_loading')
+            if (not isinstance(name, str) or not name or (namespace and family == 'mcp')
+                    or not isinstance(callers, (list, tuple)) or not 1 <= len(callers) <= 2
+                    or any(k not in ('direct', 'programmatic') for k in callers)
+                    or len(set(callers)) != len(callers)
+                    or any(v is not None and type(v) is not bool for v in (asynchronous, deferred))):
+                raise ResponseStreamProtocolError('Invalid discovery declaration', response_id)
+            rows.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
+                         bool(asynchronous), bool(deferred)))
+    return tuple(rows)
+
+
+def _search_item(item, response_id):
+    kind, identifier, execution, call, status = (
+        _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
+    if (not _short_text(identifier, 1024) or execution not in ('server', 'client')
+            or (execution == 'server' and call is not None)
+            or (execution == 'client' and not _short_text(call, 256))):
+        raise ResponseStreamProtocolError('Invalid tool search identity', response_id)
+    if kind == 'tool_search_output':
+        payload = _tool_rows(_field(item, 'tools'), response_id, discovered=True)
+    else:
+        args = _field(item, 'arguments')
+        try:
+            if not isinstance(args, Mapping):
+                raise ValueError
+            payload = json.dumps(dict(args), allow_nan=False, sort_keys=True,
+                                 separators=(',', ':'), ensure_ascii=False)
+            payload.encode()
+        except (TypeError, ValueError, RecursionError):
+            raise ResponseStreamProtocolError('Invalid tool search arguments', response_id) from None
+    return kind, identifier, execution, call, status, payload
+
+
+class _Catalog:
+    """Follow the native eager, additional_tools and completed search order."""
+
+    def __init__(self, request, response_id):
+        inputs = request.get('input')
+        tools = request.get('tools')
+        self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
+            request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
+        if not isinstance(tools, (tuple, list)):
+            tools = ()
+        if isinstance(inputs, (tuple, list)):
+            for item in inputs:
+                kind = _field(item, 'type')
+                if (kind in ('item_reference', 'program', 'compaction')
+                        or (kind is None and not _field(item, 'role'))):
+                    self.closed = False
+        elif inputs is not None and not isinstance(inputs, str):
+            self.closed = False
+        rows = _tool_rows(tools, response_id)
+        self.active = [row for row in rows if not row[-1]]
+        self.deferred = [row for row in rows if row[-1]]
+        self.loaded = set()
+        self.execution = None
+        self.program = False
+        self.direct_only = True
+        self._options(tools)
+        # A projected options object can omit the entire input history.
+        if inputs is None and (not isinstance(request.get('tools'), (tuple, list))
+                               or self.execution or self.deferred):
+            self.closed = False
+        self.blocked = False
+        self.pending = []
+        self.search_count = 0
+        self.max_calls = request.get('max_tool_calls')
+        if isinstance(inputs, (list, tuple)):
+            self._history(inputs, response_id)
+
+    def _options(self, tools):
+        for tool in tools:
+            kind = _field(tool, 'type')
+            if kind == 'tool_search':
+                self.execution = _field(tool, 'execution') or 'server'
+            if kind == 'programmatic_tool_calling':
+                self.program = _field(tool, 'enabled') is not False
+            if kind not in ('namespace', 'function', 'custom'):
+                self.direct_only = False
+
+    def _activate(self, rows):
+        # SameSlot in responses_tool_catalog_history.cpp replaces a function
+        # with a custom tool of the same name, keeping other namespace members.
+        keys = {(name, space) for family, name, space, *_ in rows if family != 'mcp'}
+        self.active = [r for r in self.active if r[1:3] not in keys]
+        self.active.extend(r for r in rows if r[0] != 'mcp')
+        self.loaded.update(keys)
+
+    def _history(self, items, rid):
+        clients, seen, returned = set(), set(), set()
+        servers = 0
+        for item in items:
+            kind = _field(item, 'type')
+            if kind in ('item_reference', 'compaction') or (kind is None and not _field(item, 'role')):
+                # The opaque item may replace a previously known declaration.
+                self.loaded.clear()
+                self.execution = None
+            if kind not in (*_SEARCH_TYPES, 'additional_tools'):
+                continue
+            if kind != 'additional_tools':
+                mode = _field(item, 'execution')
+                server = mode == 'server'
+                call = _field(item, 'call_id')
+                status = _field(item, 'status') or 'completed'
+                if (mode not in (None, 'client', 'server') or (server and call is not None)
+                        or (not server and (not _short_text(call, 256) or call in returned))):
+                    raise ResponseStreamProtocolError('Invalid search history identity', rid)
+                if kind == 'tool_search_call':
+                    if not server:
+                        if call in seen:
+                            raise ResponseStreamProtocolError('Duplicate client search call', rid)
+                        seen.add(call)
+                    if status == 'completed':
+                        if server:
+                            servers += 1
+                        else:
+                            clients.add(call)
+                    continue
+                if self.closed and ((server and not servers) or (not server and call not in clients)):
+                    raise ResponseStreamProtocolError('Orphan search result', rid)
+                if status == 'in_progress':
+                    continue
+                if server:
+                    servers = max(0, servers - 1)
+                else:
+                    clients.discard(call)
+                    returned.add(call)
+                if status != 'completed':
+                    continue
+            tools = _field(item, 'tools')
+            self._activate(_tool_rows(tools, rid))
+            self._options(tools)
+        if self.closed and (clients or servers):
+            raise ResponseStreamProtocolError('Missing search history result', rid)
+
+    def search(self, row, rid):
+        kind, _, execution, _, status, payload = row
+        if self.blocked or ((self.closed or self.execution) and self.execution != execution):
+            raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
+        if kind == 'tool_search_call':
+            if status == 'incomplete':
+                return
+            self.search_count += 1
+            if (status != 'completed' or self.search_count > 64 or
+                    (type(self.max_calls) is int and self.search_count > self.max_calls)):
+                raise ResponseStreamProtocolError('Invalid completed search call', rid)
+            if execution == 'server':
+                args = json.loads(payload)
+                paths = args.get('paths')
+                if (set(args) != {'paths'} or not isinstance(paths, list) or not 1 <= len(paths) <= 16
+                        or any(not _short_text(p, 256) for p in paths)):
+                    raise ResponseStreamProtocolError('Invalid server search paths', rid)
+                self.pending.append(paths)
+            return
+        if execution != 'server' or status != 'completed' or not self.pending:
+            raise ResponseStreamProtocolError('Unpaired tool search output', rid)
+        paths = self.pending.pop(0)
+        if self.closed or self.deferred or self.execution:
+            expected = tuple(r for r in self.deferred if
+                             (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths))
+            if payload != expected:
+                raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
+            self._activate(expected)
+
+
+def _calls_for(request, suffix=False, response_id=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
-    if tools is None and choice is None and not single and not prewarm:
+    plain = tools is None and choice is None and not single and not prewarm
+    if plain and request.get('input') is None:
         return None
-    # A request alone cannot enumerate tools activated by a stored turn,
-    # an item reference or discovery. Explicit direct selectors still apply.
-    closed = isinstance(tools, (list, tuple)) and all(request.get(k) is None for k in (
-        'previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
-    inputs = request.get('input')
-    if isinstance(inputs, (list, tuple)):
-        for item in inputs:
-            kind = _field(item, 'type')
-            if kind in ('item_reference', 'additional_tools', 'tool_search_output', 'tool_search_call',
-                        'program', 'compaction') or (kind is None and not _field(item, 'role')):
-                closed = False
-    elif inputs is not None and not isinstance(inputs, str):
-        closed = False
-    entries = []
-    program = False
-    direct_only = True
-    for group in tools if isinstance(tools, (list, tuple)) else ():
-        kind = _field(group, 'type')
-        program |= kind == 'programmatic_tool_calling' and _field(group, 'enabled') is not False
-        if kind == 'tool_search' or _field(group, 'defer_loading'):
-            closed = False
-        space = _field(group, 'name') if kind == 'namespace' else None
-        children = _field(group, 'tools') if kind == 'namespace' else [group]
-        if not isinstance(children, (list, tuple)):
-            closed = False
-            continue
-        for tool in children:
-            family, name = _field(tool, 'type'), _field(tool, 'name')
-            if _field(tool, 'defer_loading'):
-                closed = False
-            if (family not in ('function', 'custom') or not isinstance(name, str) or not name
-                    or (space is not None and not isinstance(space, str))):
-                direct_only = False
-                continue
-            callers = _field(tool, 'allowed_callers')
-            if callers is None:
-                callers = ('direct',)
-            if not isinstance(callers, (tuple, list)):
-                callers = ()
-            entries.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
-                            _field(tool, 'async') is True or _field(tool, 'async_') is True))
+    catalog = _Catalog(request, response_id)
     selectors = None
     named = _field(choice, 'type') in ('function', 'custom')
     # A hosted action or program can satisfy required without a direct call.
-    required = named or (choice == 'required' and closed and direct_only)
+    required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
     if choice == 'none':
         selectors = ()
     elif named:
@@ -517,11 +674,12 @@ def _calls_for(request, suffix=False):
             _field(t, 'type') in ('function', 'custom') for t in selectors)
     if selectors is not None:
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
-        program &= any(t == 'programmatic_tool_calling' for t, _ in selectors)
+        catalog.program &= any(t == 'programmatic_tool_calling' for t, _ in selectors)
+        catalog.blocked = not any(t == 'tool_search' for t, _ in selectors)
 
     def resolve(family, target):
         # Native ToolSelection prefers global, then qualified, then unique bare names.
-        members = [(n, ns) for t, n, ns, *_ in entries if t == family]
+        members = [(n, ns) for t, n, ns, *_ in catalog.active if t == family]
         for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
                         [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
                         [(n, ns) for n, ns in members if n == target]):
@@ -529,28 +687,28 @@ def _calls_for(request, suffix=False):
                 return (family, *matches[0]) if len(matches) == 1 else None
         return None
 
-    selected = None
-    if closed and selectors is not None:
-        selected = {resolve(family, name) for family, name in selectors
-                    if family in ('function', 'custom')}
-
     def permits(identity, parents):
         kind, _, _, name, space, asynchronous, owner, parent = identity
         family = 'function' if kind == 'function_call' else 'custom'
-        if closed:
-            matches = [row for row in entries if row[:3] == (family, name, space)]
+        if catalog.closed or (name, space) in catalog.loaded:
+            matches = [row for row in catalog.active if row[:3] == (family, name, space)]
             if len(matches) != 1:
                 return False
-            _, _, _, direct, child, declared_async = matches[0]
+            _, _, _, direct, child, declared_async, _ = matches[0]
             if asynchronous != declared_async:
                 return False
             if owner == 'program':
-                return program and child and parent in parents
-            return direct and (selected is None or (family, name, space) in selected)
+                return child and (not catalog.closed or (catalog.program and parent in parents))
+            if not direct:
+                return False
+            if catalog.closed:
+                return selectors is None or any(
+                    t == family and resolve(t, target) == (family, name, space) for t, target in selectors)
         return owner == 'program' or selectors is None or any(
             family == t and (target == name or (space and target == space + '.' + name))
             for t, target in selectors)
-    return _Calls(permits, suffix, single=single or named, required=required, prewarm=prewarm)
+    return _Calls(catalog, permits, suffix, single=single or named, required=required,
+                  prewarm=prewarm, plain=plain)
 
 
 def _refused(output):
@@ -569,7 +727,9 @@ def _refused(output):
 class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
-    def __init__(self, permits, suffix, *, single, required, prewarm):
+    def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain):
+        self.catalog = catalog
+        self.plain = plain
         self.permits = permits
         self.suffix = suffix
         self.single = single
@@ -582,7 +742,7 @@ class _Calls:
         item = _field(event, 'item')
         argument = _ARG_EVENTS.get(kind)
         if not argument and (kind not in ('response.output_item.added', 'response.output_item.done')
-                             or _field(item, 'type') not in _CALL_TYPES):
+                             or _field(item, 'type') not in _DISPATCH_TYPES):
             return False
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512:
@@ -590,7 +750,17 @@ class _Calls:
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
-        if argument:
+        if not argument and _field(item, 'type') in _SEARCH_TYPES:
+            key = 'start' if kind.endswith('.added') else 'done'
+            if (len(row) > 1 and ('search' not in row or key == 'start')):
+                raise ResponseStreamProtocolError('Conflicting discovery event', response_id)
+            search = _search_item(item, response_id)
+            row['search'] = True
+            row[key] = search
+            data = json.dumps(search, ensure_ascii=False, separators=(',', ':'))
+        elif 'search' in row:
+            raise ResponseStreamProtocolError('Tool replaces search event', response_id)
+        elif argument:
             tool, action = argument
             identity = (tool, _field(event, 'item_id'))
             if ('end' in row or row.setdefault('argument', identity) != identity
@@ -641,8 +811,31 @@ class _Calls:
                         parents.add(parent)
                     else:
                         parents.discard(parent)
+            row = self.rows.get(index)
+            if _field(item, 'type') in _SEARCH_TYPES:
+                search = _search_item(item, response_id)
+                kind, identifier, _, call_id, _, _ = search
+                if identifier in ids or (call_id is not None and call_id in call_ids):
+                    raise ResponseStreamProtocolError('Duplicate search identity', response_id)
+                ids.add(identifier)
+                if call_id is not None:
+                    call_ids.add(call_id)
+                if row is not None:
+                    start = (search[:4] + ('in_progress', '{}')
+                             if kind == 'tool_search_call' else search)
+                    if (not row.get('search') or row.get('start', start) != start
+                            or row.get('done', search) != search or ('start' not in row and not self.suffix)
+                            or ('done' not in row and not stored)):
+                        raise ResponseStreamProtocolError('Search events differ from terminal', response_id)
+                    matched.add(index)
+                elif not stored and not self.suffix:
+                    raise ResponseStreamProtocolError('Missing search event', response_id)
+                self.catalog.search(search, response_id)
+                continue
             if _field(item, 'type') not in _CALL_TYPES:
                 continue
+            if row is not None and row.get('search'):
+                raise ResponseStreamProtocolError('Search replaced by tool call', response_id)
             identity, data, status = _call_item(item, response_id)
             _, identifier, call_id, name, _, _, owner, _ = identity
             if not self.permits(identity, parents):
@@ -656,7 +849,6 @@ class _Calls:
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
             ids.add(identifier)
             call_ids.add(call_id)
-            row = self.rows.get(index)
             if row is None and (stored or self.suffix):
                 continue
             if (row is None or ('start' not in row and not self.suffix)
@@ -674,6 +866,8 @@ class _Calls:
             if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
                                     ends='end' in row):
                 raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
+        if self.catalog.pending:
+            raise ResponseStreamProtocolError('Missing server search output', response_id)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
@@ -685,10 +879,12 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
+    output = _field(resource, 'output')
+    dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES for t in output)
+    if calls is not None and calls.plain and not calls.rows and not dispatch:
+        calls = None
     if _field(resource, 'object') != 'response':
-        output = _field(resource, 'output')
-        if (stored or calls is not None or _has_field(resource, 'object')
-                or (isinstance(output, list) and any(_field(t, 'type') in _CALL_TYPES for t in output))):
+        if stored or calls is not None or _has_field(resource, 'object') or dispatch:
             raise ResponseStreamProtocolError('Invalid terminal response object', response_id)
     status = _field(resource, 'status')
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
@@ -711,7 +907,7 @@ def read_response_resource(resource, *, request=None, response_id=None):
     request = _posted(request, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
-                            speech=speech, calls=_calls_for(request), stored=True)
+                            speech=speech, calls=_calls_for(request, response_id=response_id), stored=True)
 
 
 def _valid_sequence(value):
@@ -775,7 +971,7 @@ class _Terminal:
         suffix = cursor is not None and cursor.sequence_number is not None
         self.messages = _Messages(suffix) if request.get('stream') is True else None
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _calls_for(request, suffix)
+        self.calls = _calls_for(request, suffix, self.response_id)
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
