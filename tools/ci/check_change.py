@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.ci import native_relink
 from tools.ci.selected_unit import (
     CHAT_JS_TEST, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
 from tools.serve_protocol.build_probe import PROBE_VARIABLES, temporary_probe
@@ -223,6 +224,33 @@ def links(content):
             if not urlsplit(a or b).scheme and not urlsplit(a or b).netloc and urlsplit(a or b).path}
 
 
+def check_native_parent(row, head, root):
+    # Only the two-executable incremental records describe the direct link.
+    # Failed attempts (first-native.json) remain available for regression.
+    if not isinstance(row, dict) or not {'previous_archive', 'ingress', 'retained'} <= row.keys():
+        return
+    names = git('ls-files', '-z', '--', ':(glob)docs/evidence/*/native.json', root=root)
+    for name in names.split(b'\0'):
+        if not name:
+            continue
+        path = Path(os.fsdecode(name))
+        parent = json.loads(git('show', f'{head}:{path}', root=root))
+        if (isinstance(parent, dict) and parent.get('candidate_engine')
+                and parent['candidate_engine'] == row.get('prior')):
+            if 'ingress' not in parent:
+                # The first dual-target build inherited a single-target archive.
+                native_relink.check_parent(parent, row)
+                return
+            objects = f'{head}:{path.with_name("intermediates.json")}'
+            pins = {}
+            if subprocess.run(['git', 'cat-file', '-e', objects], cwd=root,
+                              stderr=subprocess.DEVNULL).returncode == 0:
+                pins = json.loads(git('show', objects, root=root))
+            native_relink.check(parent, row, pins)
+            return
+    raise ValueError('No matching parent for incremental native link')
+
+
 def check_documents(paths, base, head, root=ROOT):
     for name in paths:
         path = root / name
@@ -230,6 +258,8 @@ def check_documents(paths, base, head, root=ROOT):
             continue
         if name.endswith('.json') and name.startswith('docs/'):
             value = json.loads(path.read_bytes())
+            if name.startswith('docs/evidence/') and path.name == 'native.json':
+                check_native_parent(value, head, root)
             if name == 'docs/serve-master-goals-v2.json':
                 ids = [row['id'] for row in value['tasks']]
                 required = ['G00'] + [f'{prefix}{n:02}' for prefix, count in [('A',12),('N',7),('R',10),('Q',3)]

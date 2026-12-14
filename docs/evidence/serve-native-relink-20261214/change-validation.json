@@ -1,0 +1,30 @@
+{
+  "level": 1,
+  "scope": "Check native incremental input inheritance before a GPU lease. Compare both relinked outputs and retain the failed seed.",
+  "inputs": {
+    "docs/evidence/serve-memory-observation-20261214/intermediates.json": "58e09d976dd0bb6baaeb23eb7c4b06d0560121268cfb96296fe1af7c14865afa",
+    "docs/evidence/serve-memory-observation-20261214/native.json": "d9911f38db31de34ee629ae918faccefa17dace66ba255a5860f60dd62222307",
+    "docs/evidence/serve-sip-recovery-20261214/build.py": "3509ca1ef4aed8f06cf73dabef8a90dc9f8cec6ace56a8361bfe6043d0614bc7",
+    "docs/evidence/serve-sip-recovery-20261214/first-build.py": "c4ad8fa626703af455269e515aee6eb7fc00ea5ff396d6f5f0c7e7a20483f70f",
+    "docs/evidence/serve-sip-recovery-20261214/first-native.json": "ad2f7d8f7cb50811fdf966dfd63c18e38d058175e5a6ac1bf8e9d00a5275b264",
+    "docs/evidence/serve-sip-recovery-20261214/intermediates.json": "e91d71470578c87b90cf48014aaf1371a279a765b4422c99aebe9a8bb7d09fa6",
+    "docs/evidence/serve-sip-recovery-20261214/native.json": "3d0c71c5b38bafe02082ab03fc45858e5c2659f52646d607be6f3c956a6f5aaf",
+    "docs/serve-master-goals-v2.json": "6ff66127728168fdd61fe20511e9b6e6f7dd0f13d85698cbd1b0875660f67606",
+    "tools/ci/check_change.py": "2131534fcde882857cf2890477bd4a19efee4569529299d76f41e2eb1a393705",
+    "tools/ci/native_relink.py": "fa1b6c8cc547dba45b75cfc1bd7c89c7be6c09cdc9bb118e8be668b8c84f5ba2",
+    "tools/ci/test_check_change.py": "964c2f1f489499e218fd6f4ae7ed871e392dc874e7c60a4211ff2b500c4c15f6",
+    "tools/ci/test_native_relink.py": "fb048ad64aa5a3007bb50929506518c4ef2ee58ace67dab03b0ca221eab28eca"
+  },
+  "artifacts": {
+    "docs/evidence/serve-native-relink-20261214/comparison.json": "a6782c332f1f35acb3db6f3b43362eda0aae14c0356588b46c70238a538c6ad9",
+    "docs/evidence/serve-native-relink-20261214/contracts.log": "8de34d604e016d174edb0b6479047fdd08b87e8a86b6f51b8e43120ed441a463",
+    "docs/evidence/serve-native-relink-20261214/current.json": "4b36242ed787e08a3b7fb6de74de65ed1c36d084301b5574fc0f2525eabf070d",
+    "docs/evidence/serve-native-relink-20261214/mixed.json": "aa76bc38c25f1ccaefdfe43b707a0395c239fb5ec272a623c24f1b987cd9bac4",
+    "docs/evidence/serve-native-relink-20261214/replay.log": "1fa19d3198cb8b55990e4b23fd9fa23a8dc902ca864afb6e835a31ce3a055d3a",
+    "docs/evidence/serve-native-relink-20261214/replay.py": "8997f7373b14674c6167de48fb9a0f25a51fc24b8e8c66501610c396afc3d477",
+    "docs/evidence/serve-native-relink-20261214/stale.log": "d0625f038fe6e2a321a46cb75079f842f33fcd0c3ef0a70022d8c6c17f35f674",
+    "docs/evidence/serve-native-relink-20261214/verified-reuse.json": "d8aa3cd769a5f71d637d730e3a7a5b70651a72db12e9cb35ecd6af3f9dbe10f5",
+    "docs/evidence/serve-native-relink-20261214/verify.py": "c60d44678e79f57831af8a54f4e1682b2f1c7c0935e40c0dfed6e318f04896ad"
+  },
+  "verify": "docs/evidence/serve-native-relink-20261214/verify.py"
+}

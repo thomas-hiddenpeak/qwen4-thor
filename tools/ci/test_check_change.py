@@ -27,6 +27,15 @@ class ImpactTests(unittest.TestCase):
         commands, _, needs = gate.select(['docs/STATUS.md', 'docs/serve-master-goals-v2.json'])
         self.assertEqual((commands, needs), ([], {}))
 
+    def test_link_review_selects_candidate_and_keeps_original_failure(self):
+        folder = 'docs/evidence/case/'
+        paths = [folder + 'native.json', folder + 'first-native.json', 'docs/native.json']
+        for i, path in enumerate(paths):
+            self.write(path, json.dumps({'input': i}))
+        with patch.object(gate, 'check_native_parent') as review:
+            gate.check_documents(paths, 'old', 'new', self.root)
+        review.assert_called_once_with({'input': 0}, 'new', self.root)
+
     def test_actual_client_and_mixed_critical_diff(self):
         self.write('tools/examples/test_chat_client.py', '')
         paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
