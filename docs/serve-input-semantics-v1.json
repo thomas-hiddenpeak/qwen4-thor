@@ -167,9 +167,13 @@
     {
       "id": "reasoning-aliases",
       "sources": [
-        "src/server/reasoning_options.cpp"
+        "src/server/reasoning_options.cpp",
+        "src/server/moderation.cpp",
+        "src/server/eval_trajectory.cpp",
+        "src/server/eval_stored_inputs.cpp",
+        "src/server/eval_sampling.cpp"
       ],
-      "contract": "Only assistant may carry reasoning aliases; two string values must agree byte-for-byte. Null alias may defer to the other. Hidden output preserves computation/usage."
+      "contract": "Only an assistant message can carry reasoning aliases. Two strings must agree byte-for-byte. A null alias defers to the other string in the template, moderation records and Evals replay. Equal nonempty aliases contribute once. Frozen Chat files retain their original message binding. A retry retains the saved sampling request. Hidden output preserves computation and usage."
     },
     {
       "id": "historical-arguments",
@@ -742,7 +746,7 @@
     "src/server/completion_plan.cpp": "949f6908057707c0a3892012adf98387429a5a7d73539ffc10038aa5e7ba76d5",
     "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
     "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
-    "src/server/conversation_state.cpp": "edaaea4ba65e4b1b60686a378f7d84af3d266b385e300558a73772c505d95436",
+    "src/server/conversation_state.cpp": "0574f82064738c7a7c2611e07e14519692e9ae576b98baa5939185c690482831",
     "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
     "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
@@ -750,6 +754,9 @@
     "src/server/embedding_metadata.cpp": "ace571f57dcd0b2cc2389ae37f1582eda93835d5dac30881453b9a00932f0490",
     "src/server/embeddings_execution.cpp": "2f79fcedf3c4486fff96837ba528a55cd575ee8a898e011f214dd36c800a9fd6",
     "src/server/embeddings_plan.cpp": "04d1723b63377850f176c878842b93f2e268eefc36ecb9abcb23280c8deff4cd",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "938e822ee11416337770400638a3447d553123fdab7e6f0ae50e7b2c6f740f49",
+    "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
     "src/server/file_expansion.cpp": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
     "src/server/finite_response.cpp": "ce920a476844972506719d688078a3256512024619611d9175cf8b3be38ca7bc",
     "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
@@ -762,7 +769,7 @@
     "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
     "src/server/model_catalog.cpp": "79a0f192eec0e28ff5e9c6613f98101896562eb18cf7df1689feb35ad3191589",
     "src/server/model_preparation.cpp": "aafc482c00248920b6edde2331f84da53b3970d57800b5848dab4ba5098b23ab",
-    "src/server/moderation.cpp": "6cbbf4046419304d592f91a04a128562a74fda85aceeeb7b654042862dd8eafb",
+    "src/server/moderation.cpp": "93c98dd25fdaf4ebd783fabc65eaa25186318c23438018fb6ead3291ae051423",
     "src/server/moderations_execution.cpp": "d06279668f68239ce7dfffbe4f160dbbdbc685a58baefa767016124b0c7034c6",
     "src/server/moderations_plan.cpp": "d61981830fdc2b75a9af372a32be3f875893317e64c13ec3aec70cb8186723ab",
     "src/server/object_retention.cpp": "104455090c03fd50cccddcd69cb1d0c4e3161578ef843428420bde785e8b45cb",
@@ -773,16 +780,16 @@
     "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
     "src/server/prediction.cpp": "7e8ccdf7c44dd5c8245230577d42eb7d4cd17c6e2efcf5534a02e6744815733f",
     "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
-    "src/server/reasoning_options.cpp": "7b6a8114cdc8fe50cb673c648a6be6c8bdbc92b2af48277cd476b907b3f609b2",
+    "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
     "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
     "src/server/responses_api.cpp": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
-    "src/server/responses_execution.cpp": "d47fd6000f30aab423fe163d88c616ca948ff61faa24d03bc7ec5df8d5226a23",
+    "src/server/responses_execution.cpp": "326aa2f826260e37feb40e0a0f9ba2708e5128d28a861e1a7995e2305ebf70bb",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
     "src/server/responses_jobs.cpp": "93c5f29eae80146a804c556c999fe0d09b0f46b388b79bd485f5cc2939890d79",
     "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
     "src/server/responses_plan.cpp": "f7675b49c2b54ff81fa51eb88aaa5c7c7a0f1fe2f66c14e112c2a08f89b7a5ea",
-    "src/server/responses_state.cpp": "ef93044fa6beafa3e86f713b2823c66c22ac83902c86e2f1bbc6979db1d6a4c7",
+    "src/server/responses_state.cpp": "adba8d2546c074692af8801fdcd699c13f322580bc384d543d6fc71b39b94bd4",
     "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
     "src/server/sampling.cpp": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
     "src/server/schema_grammar.cpp": "075d6a282f2fc1cda861e3a0de4de132455af3efa9ed30b67b0ad9a5caf56cf2",
@@ -802,8 +809,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "76eaf9309c5d82a1854db568d2f15112e3596ac71a2a1a725e66cf36ae5e7a01",
-    "tools/examples/js/chat_client.mjs": "dea9d392f948a9612a5cf1343f3c61e656420e40b9ee655292f01dda7a05870c",
+    "tools/examples/chat_client.py": "d55aed8f2777b36ecb91659d4e0295f41e5f5897bb44d6e74b5f561aba44f39e",
+    "tools/examples/js/chat_client.mjs": "bf2ae4ca15303e25c1f1d9e904b8e3c125148ccff2984d1a174e5da5bdac9e5b",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

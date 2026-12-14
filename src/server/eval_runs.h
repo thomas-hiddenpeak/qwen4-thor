@@ -9,6 +9,8 @@ class ResponsesJobs;
 namespace q4t::server::eval_detail {
 struct SamplingOwner;
 bool ReplaysStoredTrajectory(const io::Json& source);
+// Prepare a fresh sample only. A retry reuses its saved request and indexes.
+ObjectReply AlignStoredChatSnapshots(const io::Json& source, io::Json* row);
 std::string RenderRunReport(const io::Json& run);
 void ProjectRun(io::Json* run, std::string_view base);
 ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,

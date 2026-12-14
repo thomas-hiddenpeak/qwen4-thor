@@ -7,6 +7,7 @@
 #include "q4t/server/file_video.h"
 #include "q4t/server/model_catalog.h"
 #include "q4t/server/output_schema.h"
+#include "q4t/server/reasoning_options.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_program.h"
@@ -205,21 +206,26 @@ Status CollectModerationInput(const io::Json& messages,
   if (!messages.IsArray() || messages.array.size() > 4096)
     return Invalid(error, "input", "Invalid actual moderation messages");
   Collector collector;
-  for (const auto& message : messages.array) {
+  for (size_t i = 0; i < messages.array.size(); ++i) {
+    const auto& message = messages.array[i];
     const auto kind = message.GetString("role");
     if (const auto* part = message.Find("content")) {
       auto status = collector.Content(*part, kind);
       if (!status) return ContentFailure(status, error);
     }
-    const char* reasoning =
-        message.Has("reasoning_content") ? "reasoning_content" : "reasoning";
-    for (const auto* name : {"refusal", reasoning}) {
-      if (const auto* part = message.Find(name); part && !part->IsNull()) {
-        if (!part->IsString())
-          return Invalid(error, "input", "Invalid actual message text");
-        auto status = collector.Text(name, part->str);
-        if (!status) return ContentFailure(status, error);
-      }
+    if (const auto* part = message.Find("refusal"); part && !part->IsNull()) {
+      if (!part->IsString())
+        return Invalid(error, "input", "Invalid actual message text");
+      auto status = collector.Text("refusal", part->str);
+      if (!status) return ContentFailure(status, error);
+    }
+    std::string_view reasoning, field;
+    auto resolved =
+        ResolveMessageReasoning(message, i, &reasoning, nullptr, &field);
+    if (!resolved) return Invalid(error, "input", resolved.message());
+    if (!field.empty()) {
+      auto status = collector.Text(field, reasoning);
+      if (!status) return ContentFailure(status, error);
     }
     if (const auto* legacy = message.Find("function_call");
         legacy && !legacy->IsNull()) {

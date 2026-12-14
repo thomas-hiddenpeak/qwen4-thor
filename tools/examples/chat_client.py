@@ -1094,6 +1094,12 @@ def with_json_schema(body, schema, *, name="answer"):
 
 def _assistant_reference(message):
     """Project a validated assistant copy, leaving the original receipt intact."""
+    # Older moderation and Evals readers stop at their preferred key, even
+    # when null. Keep the active spelling and leave conflicts visible.
+    if isinstance(message.get("reasoning"), str) and message.get("reasoning_content") is None:
+        message.pop("reasoning_content", None)
+    elif isinstance(message.get("reasoning_content"), str) and message.get("reasoning") is None:
+        message.pop("reasoning", None)
     if message.get("tool_calls") is None:
         message.pop("tool_calls", None)
     if message.get("audio") is not None:

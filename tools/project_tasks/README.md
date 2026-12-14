@@ -159,6 +159,10 @@ rev780 主包的 `d24cf789` 到发现候选 `0b5a80f2` 已验证主名
 Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与预算。
 [定向回归与范围](../../docs/evidence/serve-response-result-binding-20261214/README.md)
 
+主线 #546 的 18 份任务源码已归档。更新本轮 Python 客户端后，已有任务须先核对
+`plan-migration` 生成的摘要并通过 `apply-migration` 显式升级。升级过程不执行工具。
+已保存的结果继续使用，结果未知的任务保持待确认。 [验证记录](../../docs/evidence/serve-history-alias-projection-20261214/README.md)
+
 ### 双包切换前检查
 
 主包和独立回退包可能使用不同的协议摘要。为只读项目任务准备新版本时，

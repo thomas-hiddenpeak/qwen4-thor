@@ -213,7 +213,8 @@
         "evidence/serve-chat-history-shapes-20261214/README.md",
         "evidence/serve-review-terminal-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-history-alias-projection-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1849,6 +1850,17 @@
       "saved_chat_audio_20261214": {
         "evidence": "evidence/serve-audio-history-client-20261214/README.md",
         "result": "Saved assistant audio is projected to id-only input without altering user audio, assistant text or the original reply."
+      },
+      "history_alias_projection": {
+        "client_level": 1,
+        "service_level": 2,
+        "source": "evidence/serve-history-alias-projection-20261214/change-validation.json",
+        "device": "evidence/serve-history-alias-projection-20261214/device.json",
+        "installed_revision": 782,
+        "installed_pair_has_fix": false,
+        "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
+        "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
+        "native_candidate_grants": 0
       }
     },
     {
@@ -5160,7 +5172,8 @@
         "evidence/serve-response-result-binding-20261214/README.md",
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-history-alias-projection-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -6430,6 +6443,17 @@
       "saved_chat_audio_20261214": {
         "evidence": "evidence/serve-audio-history-client-20261214/README.md",
         "result": "Stored audio readback, earlier tool results, distinct structured choices and stream history verified on recorded responses."
+      },
+      "history_alias_projection": {
+        "client_level": 1,
+        "service_level": 2,
+        "source": "evidence/serve-history-alias-projection-20261214/change-validation.json",
+        "device": "evidence/serve-history-alias-projection-20261214/device.json",
+        "installed_revision": 782,
+        "installed_pair_has_fix": false,
+        "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
+        "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
+        "native_candidate_grants": 0
       }
     },
     {
@@ -11381,7 +11405,8 @@
         "evidence/serve-response-text-replay-20261214/README.md",
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-history-alias-projection-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17144,7 +17169,8 @@
         "evidence/serve-response-text-replay-20261214/README.md",
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-history-alias-projection-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19311,7 +19337,8 @@
         "evidence/serve-response-text-replay-20261214/README.md",
         "evidence/serve-task-pair-continuity-20261214/README.md",
         "evidence/serve-inference-contract-release-20261214/issued.json",
-        "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+        "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+        "evidence/serve-history-alias-projection-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23030,7 +23057,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。私有供应商、R07 的 NVML 不可用冷启动、R08 整个服务的物理内存硬上限、R09 宿主重启、缺少后端的 12 个方法、语音试听及用户执行的 24 小时长稳继续跟踪。 其他具体协议、非重复的客户端和运行状态组合按影响排 L1/L2。35B-A3B 暂缓。",
+  "next": "rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。私有供应商、R07 的 NVML 不可用冷启动、R08 整个服务的物理内存硬上限、R09 宿主重启、缺少后端的 12 个方法、语音试听及用户执行的 24 小时长稳继续跟踪。 其他具体协议、非重复的客户端和运行状态组合按影响排 L1/L2。35B-A3B 暂缓。 如果助手历史同时含有 `reasoning` 和 `reasoning_content`，且其中一个为 `null`，rev782 两份包的审核或 Evals 可能漏掉另一个字段的文本。使用新版源码客户端，或只发送有值的字段。允许不受控调用方直接提交这类历史且依赖审核的部署，需要先升级服务端或在入口验证字段。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30069,7 +30096,8 @@
       "evidence/serve-inference-contract-release-20261214/issued.json",
       "evidence/serve-inference-contract-release-20261214/registration/installed-resource.json",
       "evidence/serve-inference-contract-release-20261214/registration/managed.json",
-      "evidence/serve-inference-contract-release-20261214/registration/conditions.json"
+      "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
+      "evidence/serve-history-alias-projection-20261214/README.md"
     ],
     "frozen_source_commit": "9877cbe4443c8876a8591684ba532e88b7b9b3e7",
     "frozen_source_comparison": "evidence/serve-inference-contract-release-20261214/registration/source-reuse.json",
@@ -30404,7 +30432,20 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [],
+    "conditional_deployment_blockers": [
+      {
+        "condition": "A prebuilt ingress must accept both assistant reasoning aliases, one null, for Chat moderation or Evals replay without a client-side projection.",
+        "source_qualified": "evidence/serve-history-alias-projection-20261214/change-validation.json",
+        "remaining": "Omit the null counterpart or use the updated source reader on rev782. Native prebuilt support requires a grouped release.",
+        "observed_on_revision": 782,
+        "observed_packages": {
+          "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+          "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-history-alias-projection-20261214/host.json"
+      }
+    ],
     "resolved_rev776_conditional_deployment_blockers": [
       {
         "condition": "A prebuilt deployment needs a long foreground tool stream over a short read timeout.",
@@ -30990,6 +31031,17 @@
           "runtime_upgrade": "evidence/serve-task-pair-continuity-20261214/contracts.json",
           "installed_revision": 782,
           "installed_preflight": "evidence/serve-inference-contract-release-20261214/registration/installed-task-transitions.json"
+        },
+        "history_alias_projection": {
+          "client_level": 1,
+          "service_level": 2,
+          "source": "evidence/serve-history-alias-projection-20261214/change-validation.json",
+          "device": "evidence/serve-history-alias-projection-20261214/device.json",
+          "installed_revision": 782,
+          "installed_pair_has_fix": false,
+          "client_upgrade": "evidence/serve-history-alias-projection-20261214/upgrade.json",
+          "native_candidate_protocol": "a377e58a99f408433e134e0e33552f71fff3cc69b547a9494c6cef8e05e9a559",
+          "native_candidate_grants": 0
         }
       }
     },
