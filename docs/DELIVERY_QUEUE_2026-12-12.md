@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**可选电话接入**　[入站中继独立恢复](evidence/serve-sip-recovery-20261214/README.md)已通过源码 L2。rev782 在读取线程创建失败后可能仍报告就绪，信令进程丢失后不能自动接管。需要电话接入持续可用的部署，应随下述第 12 组升级主备服务，不单独发行。更新后的[迁移预演](evidence/serve-sip-recovery-20261214/preview.json)仍有六个方向待签封实包核验。
+
 **十二组交付条件的分发预演**　[冻结输入及命令](evidence/serve-live-distribution-20261214/README.md)已按 L1 核对。每包的 203 个位置仍有 19 处需更新，另行核对可选媒体的三个程序。部署依赖新版媒体保护时，使用该组 v2 计划复核两个角色。复用原生协议及六个迁移方向的预演，实包与受管业务留在同一 L3 窗口。
 
 **冻结后的增量**　[实时连接预留总量](evidence/serve-realtime-headroom-20261214/README.md)已通过 L2。[实时连接与辅助模型的双向准入](evidence/serve-auxiliary-reservations-20261214/README.md)和[加载中途的复核](evidence/serve-asset-transfer-20261214/README.md)也已通过 L2。rev782 对多连接或与按需加载同时发生的内存申请缺少合计复核。[采样期间加载完成的复核](evidence/serve-memory-observation-20261214/README.md)已通过 L2，归入同一项。[CPU 辅助进程默认隐藏 CUDA](evidence/serve-worker-visibility-20261214/README.md)已完成 L2。[三个实时工作进程的地址空间保护](evidence/serve-live-address-space-20261214/README.md)已完成 L2，同组核对两包的可选媒体程序与受管通话。部署依赖这些保护时需先更新随包服务。此项单列在原 11 组之后，纳入下次相关综合发行比对，不追加独立发行。

@@ -6966,7 +6966,8 @@
         "evidence/serve-inference-contract-release-20261214/issued.json",
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-matroska-input-20261214/README.md",
-        "evidence/serve-preflight-binding-20261214/README.md"
+        "evidence/serve-preflight-binding-20261214/README.md",
+        "evidence/serve-sip-recovery-20261214/README.md"
       ],
       "release": null,
       "findings": [
@@ -16134,7 +16135,8 @@
         "evidence/serve-worker-visibility-20261214/README.md",
         "evidence/serve-memory-observation-20261214/README.md",
         "evidence/serve-live-address-space-20261214/README.md",
-        "evidence/serve-live-distribution-20261214/README.md"
+        "evidence/serve-live-distribution-20261214/README.md",
+        "evidence/serve-sip-recovery-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16745,7 +16747,8 @@
         "evidence/serve-tools-stream-release-20261213/issued.json",
         "evidence/serve-host-policy-probe-20261214/README.md",
         "evidence/serve-lease-recovery-marker-20261214/README.md",
-        "evidence/serve-cold-lease-checks-20261214/README.md"
+        "evidence/serve-cold-lease-checks-20261214/README.md",
+        "evidence/serve-sip-recovery-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -17427,7 +17430,8 @@
         "evidence/serve-memory-observation-20261214/README.md",
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-live-address-space-20261214/README.md",
-        "evidence/serve-live-distribution-20261214/README.md"
+        "evidence/serve-live-distribution-20261214/README.md",
+        "evidence/serve-sip-recovery-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19632,7 +19636,8 @@
         "evidence/serve-memory-observation-20261214/README.md",
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-live-address-space-20261214/README.md",
-        "evidence/serve-live-distribution-20261214/README.md"
+        "evidence/serve-live-distribution-20261214/README.md",
+        "evidence/serve-sip-recovery-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30950,6 +30955,11 @@
           "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json",
           "live_worker_limits": "evidence/serve-live-address-space-20261214/change-validation.json",
           "live_distribution": "evidence/serve-live-distribution-20261214/change-validation.json"
+        },
+        "sip_recovery": {
+          "condition": "Incoming SIP must survive reader admission failure and recover lost workers independently.",
+          "source_qualified": "evidence/serve-sip-recovery-20261214/change-validation.json",
+          "remaining": "Qualify packaged recovery of both roles with the same Live worker delivery group."
         }
       }
     ],
@@ -31184,11 +31194,11 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 782,
-      "gate": "Compare the reviewed eleven-condition baseline and the subsequent realtime admission delta to the release tip. Preserve role differences and qualify both actual packages together.",
+      "gate": "Compare all twelve conditions including SIP recovery at the release tip. Preserve role differences and qualify the two actual packages together.",
       "input_review": "evidence/serve-recovery-distribution-20261214/README.md",
       "protocol_preview": {
-        "report": "evidence/serve-memory-observation-20261214/preview.json",
-        "reviewed_input_sha256": "d3b8ed1306009f6437509e5f89c65195a667b5e78c7ddbde793ab98c80570ef1",
+        "report": "evidence/serve-sip-recovery-20261214/preview.json",
+        "reviewed_input_sha256": "dc9f4525bcab4997d1ed862e600aab29e0a4276ef8b26b3e4706ce7585b2a6f2",
         "candidate_packages_verified": false,
         "unreviewed_directions": 6,
         "action": "Recompute for any source delta. Bind to the four actual packages and current registry, then qualify missing directions in a shared lease."
@@ -32169,6 +32179,20 @@
           "protocol_inputs": 1152,
           "unreviewed_transitions": 6,
           "model_starts": 0
+        },
+        "sip_recovery": {
+          "level": 2,
+          "receipt": "evidence/serve-sip-recovery-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "first_start_failure": "evidence/serve-sip-recovery-20261214/first-result.json",
+          "serve_process_starts": 2,
+          "completed_model_loads": 1,
+          "local_carrier_calls": 2,
+          "chats": 2,
+          "model_restarts_during_recovery": 0,
+          "physical_limit": false,
+          "host_boot_tested": false
         }
       }
     },

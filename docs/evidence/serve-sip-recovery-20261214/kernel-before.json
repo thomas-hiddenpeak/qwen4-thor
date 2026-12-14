@@ -1,0 +1,68 @@
+{
+  "version": "before",
+  "samples": [
+    {
+      "phase": "three_tasks",
+      "health": {
+        "configured": 2,
+        "ready": 1,
+        "activation_failures": 1,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "owner_pid": 998773,
+      "tasks": 3,
+      "processes": [
+        [
+          998773,
+          2
+        ],
+        [
+          998775,
+          1
+        ]
+      ],
+      "refused": 1
+    },
+    {
+      "phase": "restored",
+      "health": {
+        "configured": 2,
+        "ready": 1,
+        "activation_failures": 1,
+        "webhooks_delivered": 0,
+        "transfers_answered": 0,
+        "transfers_failed": 0,
+        "transfers_unknown": 0,
+        "webhook_failures": 0
+      },
+      "owner_pid": 998773,
+      "tasks": 3,
+      "processes": [
+        [
+          998773,
+          2
+        ],
+        [
+          998775,
+          1
+        ]
+      ],
+      "refused": 1
+    }
+  ],
+  "owner_exit": 0,
+  "domain": "29e86435-2502-4684-89a9-3f9e019427cf",
+  "removed": true,
+  "memory": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

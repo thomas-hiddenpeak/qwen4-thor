@@ -1,0 +1,7 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+[New Thread 0xffffcb2158c0 (LWP 1005541)]
+serve start failed: Invalid web search deployment policy
+[Thread 0xffffcb2158c0 (LWP 1005541) exited]
+[Inferior 1 (process 1005539) exited with code 01]
+No stack.

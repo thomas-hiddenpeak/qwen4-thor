@@ -36,7 +36,9 @@ ObjectReply OutboundSipCall::Prepare(const OutboundSipRequest& r,
     args.insert(args.begin(), {"--live-worker-exec", "q4t-live-sip", pin});
     program = engine;
   }
-  if (ec || !child_.Start(program, std::move(args)) || !child_.Ready("DIAL/2"))
+  if (ec ||
+      !child_.Start(program, std::move(args), -1, SipChild::Role::kOutbound) ||
+      !child_.Ready("DIAL/2"))
     return Error(503, "sip_worker_unavailable",
                  "Outbound SIP worker unavailable");
   settings_.reserve(8192);

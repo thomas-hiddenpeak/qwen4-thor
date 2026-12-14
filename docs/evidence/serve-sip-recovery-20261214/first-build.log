@@ -1,0 +1,18 @@
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-sip-recovery-20261214/identity
+protocol 9862399a891be2651b2be2023b83dafb2638236519a9fefa8a5e191bc7cb6bdc changed {'src/server/chat_http.cpp': ['012e58d81ae3c22b16b80d158892af1b745c80ef112438fc0d43ba8572bc9d0f', '7c8bfa247a54aebca67831aefcca33b9f07a5a1ec850facdc2221921ea51fd52'], 'src/server/sip_child.cpp': ['aaab40240226665b00eee66e0e82d4efe947abbc14046b5531a6a0ecae237438', '2b5da3e94af1913d38cf9a189a82ecb658bd522b662c3744f1a0084a655d276b'], 'src/server/sip_child.h': ['c312a62da20171d54110e698df8abb39d8c55558d552520e72321ccf2274b2e5', '78b17de3fce8a2111149543c2082f8c64359b030963839aac6462827058038e1'], 'src/server/sip_outbound_call.cpp': ['23918c3f467bbfec29485d427d5a32110ef0ac1f8e26a0086f3d6c6efb559914', '4f0a6b14d630c97837ac2013007a8384f7449cc75876998e39f5ea335eb2f74e'], 'src/server/sip_service.cpp': ['cfc1803ef7d3bb4544ad7b27a5cf1988319fdc34ad68f6dad601a114c83627ee', 'f8298bd92f77fd994b90a4b22d865ad4fbace0aebe0299b11458febde790677b']}
+rebuilding 12
+compiled CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/sip_child.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_live_media.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/sip_outbound_call.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/sip_service.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o
+compiled CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o
+built ecc9adb886cb747c1a6c72eb30816b717851366a55c236f5f3ef2ea8ede9a756

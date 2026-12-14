@@ -8,13 +8,51 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <array>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <mutex>
 #include <thread>
+
+#include "q4t/server/http_connection.h"
 
 namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
+// Each trunk can have a listener and a webhook publisher. Outbound calls
+// cannot consume those slots. -1 denotes an active owner, >0 a child that
+// has not yet exited after SIGKILL. Never spawn a thread during teardown.
+constexpr size_t kIncoming = 2 * kMaxSipTrunks;
+std::mutex slots_mutex;
+std::array<pid_t, kIncoming + kRealtimeConnections> slots{};
+std::atomic<bool> pending_reap{false};
+
+void Sweep() {
+  bool pending = false;
+  for (auto& pid : slots) {
+    if (pid <= 0) continue;
+    const auto result = waitpid(pid, nullptr, WNOHANG);
+    if (result == pid || (result < 0 && errno == ECHILD)) pid = 0;
+    pending |= pid > 0;
+  }
+  pending_reap.store(pending, std::memory_order_relaxed);
+}
+
+int Reserve(SipChild::Role role) {
+  const std::lock_guard lock(slots_mutex);
+  Sweep();
+  const bool dial = role == SipChild::Role::kOutbound;
+  const size_t end = dial ? slots.size() : kIncoming;
+  for (size_t i = dial ? kIncoming : 0; i < end; ++i) {
+    if (!slots[i]) {
+      slots[i] = -1;
+      return static_cast<int>(i);
+    }
+  }
+  return -1;
+}
+
 bool Reaped(pid_t pid, Clock::time_point deadline) {
   do {
     int result = waitpid(pid, nullptr, WNOHANG);
@@ -25,19 +63,38 @@ bool Reaped(pid_t pid, Clock::time_point deadline) {
 }
 }  // namespace
 
-SipChild::~SipChild() {
+SipChild::~SipChild() { Stop(); }
+
+void SipChild::ReapRetired() {
+  if (!pending_reap.load(std::memory_order_relaxed)) return;
+  const std::unique_lock lock(slots_mutex, std::try_to_lock);
+  if (lock.owns_lock()) Sweep();
+}
+
+bool SipChild::Exited() {
+  if (pid_ <= 0) return true;
+  const auto result = waitpid(pid_, nullptr, WNOHANG);
+  if (result != pid_ && !(result < 0 && errno == ECHILD)) return false;
+  pid_ = -1;
+  return true;
+}
+
+bool SipChild::Stop() {
   CloseChannel();
-  if (pid_ <= 0 || Reaped(pid_, Clock::now() + std::chrono::milliseconds(150)))
-    return;
-  kill(pid_, SIGKILL);
-  // A direct child that is still tearing down retains its wait owner, without
-  // extending model shutdown indefinitely.
-  if (!Reaped(pid_, Clock::now() + std::chrono::milliseconds(350))) {
-    std::thread([pid = pid_] {
-      while (waitpid(pid, nullptr, 0) < 0 && errno == EINTR) {
-      }
-    }).detach();
+  if (slot_ < 0) return true;
+  pid_t pending = 0;
+  if (pid_ > 0 &&
+      !Reaped(pid_, Clock::now() + std::chrono::milliseconds(150))) {
+    kill(pid_, SIGKILL);
+    if (!Reaped(pid_, Clock::now() + std::chrono::milliseconds(350)))
+      pending = pid_;
   }
+  const std::lock_guard lock(slots_mutex);
+  slots[slot_] = pending;
+  if (pending) pending_reap.store(true, std::memory_order_relaxed);
+  slot_ = -1;
+  pid_ = -1;
+  return pending == 0;
 }
 
 void SipChild::CloseChannel() {
@@ -53,14 +110,12 @@ bool SipChild::Send(const std::string& message) const {
   return n == static_cast<ssize_t>(message.size());
 }
 
-bool SipChild::Ready(const std::string& expected) {
+bool SipChild::Ready(const std::string& expected, std::stop_token stop) {
   pollfd event{fd_, POLLIN, 0};
   const auto until = Clock::now() + std::chrono::seconds(3);
-  while (Clock::now() < until) {
-    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                        until - Clock::now())
-                        .count();
-    const int result = poll(&event, 1, static_cast<int>(ms));
+  while (!stop.stop_requested() && Clock::now() < until) {
+    const int result = poll(&event, 1, 50);
+    if (!result) continue;
     if (result < 0 && errno == EINTR) continue;
     if (result <= 0) return false;
     char bytes[256];
@@ -73,14 +128,29 @@ bool SipChild::Ready(const std::string& expected) {
 }
 
 bool SipChild::Start(const std::string& program, std::vector<std::string> args,
-                     int webhook_fd) {
-  if (fd_ >= 0 || pid_ >= 0) return false;
+                     int webhook_fd, Role role) {
+  if (slot_ >= 0) return false;
+  struct sigaction disposition {};
+  if (sigaction(SIGCHLD, nullptr, &disposition) ||
+      disposition.sa_handler != SIG_DFL ||
+      (disposition.sa_flags & SA_NOCLDWAIT))
+    return false;
+  std::vector<char*> argv{const_cast<char*>(program.c_str())};
+  for (auto& value : args) argv.push_back(value.data());
+  argv.push_back(nullptr);
+  slot_ = Reserve(role);
+  if (slot_ < 0) return false;
+  const auto failed = [this] {
+    Stop();
+    return false;
+  };
   int pair[2];
-  if (socketpair(AF_UNIX, SOCK_CLOEXEC | SOCK_SEQPACKET, 0, pair)) return false;
+  if (socketpair(AF_UNIX, SOCK_CLOEXEC | SOCK_SEQPACKET, 0, pair))
+    return failed();
   fd_ = pair[0];
   const int child = fcntl(pair[1], F_DUPFD_CLOEXEC, 5);
   close(pair[1]);
-  if (child < 0) return false;
+  if (child < 0) return failed();
   const int hook = webhook_fd < 0 ? -1 : fcntl(webhook_fd, F_DUPFD_CLOEXEC, 5);
   posix_spawn_file_actions_t actions;
   int error = posix_spawn_file_actions_init(&actions);
@@ -93,9 +163,6 @@ bool SipChild::Start(const std::string& program, std::vector<std::string> args,
       error =
           posix_spawn_file_actions_addclosefrom_np(&actions, hook >= 0 ? 5 : 4);
     if (!error) {
-      std::vector<char*> argv{const_cast<char*>(program.c_str())};
-      for (auto& value : args) argv.push_back(value.data());
-      argv.push_back(nullptr);
       char locale[] = "LC_ALL=C", allocator[] = "MALLOC_ARENA_MAX=2";
       char devices[] = "CUDA_VISIBLE_DEVICES=";
       char* env[] = {locale, allocator, devices, nullptr};
@@ -108,6 +175,7 @@ bool SipChild::Start(const std::string& program, std::vector<std::string> args,
   }
   if (hook >= 0) close(hook);
   close(child);
-  return error == 0;
+  if (error) return failed();
+  return true;
 }
 }  // namespace q4t::server

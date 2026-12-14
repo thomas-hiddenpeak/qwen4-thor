@@ -276,6 +276,11 @@ class VoiceContract(unittest.TestCase):
         sip = dict(configured=0, ready=0, activation_failures=1, webhooks_delivered=0,
                    transfers_answered=0, transfers_failed=0, transfers_unknown=0, webhook_failures=0)
         self.assertTrue(validator('sip').is_valid(sip))
+        recovered = dict(sip, configured=2, ready=2, worker_losses=1, recovery_attempts=2)
+        self.assertTrue(validator('sip').is_valid(recovered))
+        for field in ('worker_losses', 'recovery_attempts'):
+            for invalid in (-1, True, None, 1.5):
+                self.assertFalse(validator('sip').is_valid(dict(recovered, **{field: invalid})))
         self.assertFalse(validator('sip').is_valid(dict(sip, ready=9)))
 
     def test_declared_native_health_fields_cover_voice_design(self):

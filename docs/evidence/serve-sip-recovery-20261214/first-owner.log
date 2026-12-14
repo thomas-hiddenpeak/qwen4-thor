@@ -1,0 +1,74 @@
+test_invalid_media_address_releases_reservation_for_reject (tools.serve_live.test_sip_owner.OwnerTest.test_invalid_media_address_releases_reservation_for_reject) ... ok
+test_late_accept_ack_hangs_up_abandoned_media (tools.serve_live.test_sip_owner.OwnerTest.test_late_accept_ack_hangs_up_abandoned_media) ... ok
+test_listener_recovery_retires_old_call_and_never_replays (tools.serve_live.test_sip_owner.OwnerTest.test_listener_recovery_retires_old_call_and_never_replays) ... ERROR
+test_missing_ack_is_unknown_and_duplicate_cannot_resubmit (tools.serve_live.test_sip_owner.OwnerTest.test_missing_ack_is_unknown_and_duplicate_cannot_resubmit) ... ok
+test_publisher_loss_drains_existing_call_before_replacing_pair (tools.serve_live.test_sip_owner.OwnerTest.test_publisher_loss_drains_existing_call_before_replacing_pair) ... ERROR
+test_realtime_only_subscription (tools.serve_live.test_sip_owner.OwnerTest.test_realtime_only_subscription) ... ok
+test_recovery_rejects_replaced_private_configuration (tools.serve_live.test_sip_owner.OwnerTest.test_recovery_rejects_replaced_private_configuration) ... ERROR
+test_repeated_loss_exhausts_only_listener_budget (tools.serve_live.test_sip_owner.OwnerTest.test_repeated_loss_exhausts_only_listener_budget) ... ERROR
+test_scoped_answer_waits_for_ack_and_cleans_up_on_remote_bye (tools.serve_live.test_sip_owner.OwnerTest.test_scoped_answer_waits_for_ack_and_cleans_up_on_remote_bye) ... ok
+test_signed_notice_outlives_activation_and_rejection_waits_for_ack (tools.serve_live.test_sip_owner.OwnerTest.test_signed_notice_outlives_activation_and_rejection_waits_for_ack) ... ok
+test_stop_during_backoff_does_not_wait_for_activation (tools.serve_live.test_sip_owner.OwnerTest.test_stop_during_backoff_does_not_wait_for_activation) ... ERROR
+test_transfer_timeout_late_receipt_and_retry (tools.serve_live.test_sip_owner.OwnerTest.test_transfer_timeout_late_receipt_and_retry) ... ok
+test_two_signed_events_share_one_carrier_disposition (tools.serve_live.test_sip_owner.OwnerTest.test_two_signed_events_share_one_carrier_disposition) ... ok
+test_config_distinguishes_unknown_trace_metrics_and_optional_media_health (tools.serve_protocol.test_voice_contract.VoiceContract.test_config_distinguishes_unknown_trace_metrics_and_optional_media_health) ... ok
+
+======================================================================
+ERROR: test_listener_recovery_retires_old_call_and_never_replays (tools.serve_live.test_sip_owner.OwnerTest.test_listener_recovery_retires_old_call_and_never_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 158, in test_listener_recovery_retires_old_call_and_never_replays
+    self.lose('listener')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 137, in lose
+    pid = self.children()[worker]
+          ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'listener'
+
+======================================================================
+ERROR: test_publisher_loss_drains_existing_call_before_replacing_pair (tools.serve_live.test_sip_owner.OwnerTest.test_publisher_loss_drains_existing_call_before_replacing_pair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 177, in test_publisher_loss_drains_existing_call_before_replacing_pair
+    self.lose('publisher')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 137, in lose
+    pid = self.children()[worker]
+          ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'publisher'
+
+======================================================================
+ERROR: test_recovery_rejects_replaced_private_configuration (tools.serve_live.test_sip_owner.OwnerTest.test_recovery_rejects_replaced_private_configuration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 190, in test_recovery_rejects_replaced_private_configuration
+    self.lose('listener')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 137, in lose
+    pid = self.children()[worker]
+          ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'listener'
+
+======================================================================
+ERROR: test_repeated_loss_exhausts_only_listener_budget (tools.serve_live.test_sip_owner.OwnerTest.test_repeated_loss_exhausts_only_listener_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 196, in test_repeated_loss_exhausts_only_listener_budget
+    self.lose('listener')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 137, in lose
+    pid = self.children()[worker]
+          ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'listener'
+
+======================================================================
+ERROR: test_stop_during_backoff_does_not_wait_for_activation (tools.serve_live.test_sip_owner.OwnerTest.test_stop_during_backoff_does_not_wait_for_activation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 206, in test_stop_during_backoff_does_not_wait_for_activation
+    self.lose('listener')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_live/test_sip_owner.py", line 137, in lose
+    pid = self.children()[worker]
+          ~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'listener'
+
+----------------------------------------------------------------------
+Ran 14 tests in 6.738s
+
+FAILED (errors=5)

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A10、R08、R09、Q01、Q02 已按 L2 验证入站 SIP 中继独立失效、回收与恢复。现有 12 组交付条件中的实时服务组增加中继管理，六个迁移方向仍待签封后的实际程序核验。宿主重启、R07 维护和物理内存总上限继续保留。[实机结果](evidence/serve-sip-recovery-20261214/README.md)
+
 Q01、Q02、R08 已按 12 组交付条件复核可选媒体的分发差异。增量发行工具增加选定三份媒体程序的身份验证，保留旧包与六向迁移验收边界。[预演与校验](evidence/serve-live-distribution-20261214/README.md)
 
 R08、Q01、Q02 已完成 SIP 信令、音频及 WebRTC 单进程地址空间的 L2。保留服务总量和预构建交付要求，未更换 rev782。[限额、拒绝和通话](evidence/serve-live-address-space-20261214/README.md)

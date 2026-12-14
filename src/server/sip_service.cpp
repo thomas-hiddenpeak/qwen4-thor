@@ -31,6 +31,9 @@ namespace {
 using namespace object_detail;
 using Clock = std::chrono::steady_clock;
 struct Config {
+  Config() = default;
+  Config(Config&&) = default;
+  ~Config() { CryptoWipe(&webhook); }
   std::string scope, ip, certs, subject, port, webhook;
   std::string media_local, media_peer;
   bool live = false, realtime = false;
@@ -72,7 +75,8 @@ bool Load(const std::string& file, std::string_view expected,
   CryptoWipe(&raw);
   if (!parsed || !j.IsObject() || j.object.size() != 1) return false;
   auto* list = j.GetArray("trunks");
-  if (!list || list->array.empty() || list->array.size() > 8) return false;
+  if (!list || list->array.empty() || list->array.size() > kMaxSipTrunks)
+    return false;
   std::set<std::pair<std::string, int>> listeners;
   for (const auto& row : list->array) {
     Config c;
@@ -191,30 +195,41 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
   };
 
  public:
-  ~Trunk() {
+  Trunk(const Config& c, std::function<bool(std::string_view)> current_scope)
+      : scope_(c.scope),
+        media_local_(c.media_local),
+        media_peer_(c.media_peer),
+        current_scope_(std::move(current_scope)),
+        live_(c.live),
+        realtime_(c.realtime) {}
+
+  ~Trunk() { Close(); }
+
+  // Only the activation owner starts or retires children. Finish the reader
+  // and invalidate the old calls before reusing either channel.
+  bool Close() {
     reader_.request_stop();
     if (reader_.joinable()) reader_.join();
-    signal_.Send("STOP");
+    if (signal_.Fd() >= 0) signal_.Send("STOP");
+    const bool signal_closed = signal_.Stop();
+    const bool publisher_closed = publisher_.Stop();
+    return signal_closed && publisher_closed;
   }
 
   bool Start(Config* c, const std::filesystem::path& engine,
-             const std::function<bool(std::string_view)>& current_scope,
-             const std::string& worker_sha256) {
-    scope_ = c->scope;
-    media_local_ = c->media_local;
-    media_peer_ = c->media_peer;
-    current_scope_ = current_scope;
-    if (!current_scope_(scope_) || worker_sha256 == "none") return false;
+             const std::string& worker_sha256, std::stop_token stop) {
+    if (stop.stop_requested() || !current_scope_(scope_) ||
+        worker_sha256 == "none")
+      return false;
     std::vector<std::string> args{"3",      c->ip,      c->port,
                                   c->certs, c->subject, scope_};
     if (!c->webhook.empty()) {
       if (!publisher_.Start(engine, {"--sip-webhook-worker",
                                      std::to_string(getpid()), "1073741824"}) ||
-          !publisher_.Send(c->webhook) || !publisher_.Ready("READY " + scope_))
+          !publisher_.Send(c->webhook) ||
+          !publisher_.Ready("READY " + scope_, stop))
         return false;
       args.push_back("4");
-      live_ = c->live;
-      realtime_ = c->realtime;
     }
     CryptoWipe(&c->webhook);
     auto program = engine.parent_path() / "q4t-live-sip";
@@ -223,16 +238,33 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
       args.insert(args.begin(), {"--live-worker-exec", "q4t-live-sip",
                                  worker_sha256});
     }
-    if (!signal_.Start(program, std::move(args), publisher_.Fd()))
+    if (stop.stop_requested() ||
+        !signal_.Start(program, std::move(args), publisher_.Fd()))
       return false;
     publisher_.CloseChannel();
-    if (!signal_.Ready("READY " + c->port)) return false;
-    online_ = true;
-    reader_ = std::jthread([this](std::stop_token stop) { Run(stop); });
+    if (!signal_.Ready("READY " + c->port, stop) || stop.stop_requested() ||
+        !current_scope_(scope_))
+      return false;
+    draining_ = false;
+    finished_ = false;
+    reader_ = std::jthread([this](std::stop_token token) { Run(token); });
     return true;
   }
 
-  bool Online() const { return online_.load(); }
+  bool Online() const { return online_ && !draining_; }
+  bool Failed() {
+    if (finished_) return true;
+    // A publisher serves both event types over one private channel. On
+    // process loss, drain existing dialogs before replacing the pair.
+    if (!(live_ || realtime_) || !publisher_.Exited()) return false;
+    const std::lock_guard lock(mutex_);
+    draining_ = true;
+    return calls_.empty();
+  }
+  void RecordLoss() { ++losses_; }
+  void RecordRetry() { ++retries_; }
+  uint64_t Losses() const { return losses_.load(); }
+  uint64_t Retries() const { return retries_.load(); }
   uint64_t WebhookFailures() const { return webhook_failures_.load(); }
   uint64_t Delivered() const { return delivered_.load(); }
   uint64_t TransfersAnswered() const { return transfers_answered_.load(); }
@@ -507,7 +539,8 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
     if (!word[2].starts_with("live_") || word[2].size() != 37) return;
     std::string id(word[2]);
     if (word[0] == "INCOMING") {
-      if (lf == packet.npos || calls_.size() >= 64 || !current_scope_(scope_)) {
+      if (lf == packet.npos || draining_ || calls_.size() >= 64 ||
+          !current_scope_(scope_)) {
         signal_.Send("REJECT denied " + scope_ + " " + id + " 480");
         return;
       }
@@ -573,7 +606,7 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
       updated_.notify_all();
     }
   }
-  void Run(std::stop_token stop) {
+  void Pump(std::stop_token stop) {
     std::array<char, 66560> buffer;
     auto next_retry = Clock::now();
     while (!stop.stop_requested()) {
@@ -595,14 +628,20 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
       if (size < 0 && (errno == EINTR || errno == EAGAIN)) continue;
       if (size <= 0 || size_t(size) > buffer.size()) break;
       std::lock_guard lock(mutex_);
-      try {
-        Event({buffer.data(), size_t(size)});
-        explicit_bzero(buffer.data(), size);
-      } catch (...) {
-        // Allocation or identity generation failure belongs to this trunk.
-        signal_.Send("STOP");
-        break;
-      }
+      Event({buffer.data(), size_t(size)});
+      explicit_bzero(buffer.data(), size);
+    }
+  }
+
+  void Run(std::stop_token stop) {
+    // A worker handshake alone is insufficient. In particular, EAGAIN from
+    // creating this thread must never publish a ready trunk.
+    online_ = true;
+    try {
+      Pump(stop);
+    } catch (...) {
+      // Allocation or identity generation failure belongs to this trunk.
+      signal_.Send("STOP");
     }
     std::lock_guard lock(mutex_);
     online_ = false;
@@ -614,6 +653,7 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
     }
     calls_.clear();
     updated_.notify_all();
+    finished_ = true;
   }
 
   std::string scope_, media_local_, media_peer_;
@@ -622,7 +662,8 @@ class SipService::Trunk : public std::enable_shared_from_this<Trunk> {
   std::mutex mutex_;
   std::condition_variable updated_;
   Calls calls_;
-  std::atomic<bool> online_{false};
+  std::atomic<bool> online_{false}, draining_{false}, finished_{false};
+  std::atomic<uint64_t> losses_{0}, retries_{0};
   std::atomic<uint64_t> webhook_failures_{0}, delivered_{0};
   std::atomic<uint64_t> transfers_answered_{0}, transfers_failed_{0},
       transfers_unknown_{0};
@@ -650,45 +691,101 @@ void SipService::Start(const std::string& config,
   if (config.empty()) return;
   auto run = [this, config, expected_sha256, worker_sha256,
               current_scope = std::move(current_scope)](std::stop_token stop) {
+    using namespace std::chrono_literals;
+    // Each entry has its own budget. Never replay a call, disposition or
+    // webhook. Only an unchanged, still-authorized listener can be rearmed.
+    struct Entry {
+      std::shared_ptr<Trunk> trunk;
+      Clock::time_point next{}, started{};
+      size_t retries = 0;
+      bool running = false;
+    };
+    constexpr std::array delays{1s, 4s};
+    std::array<Entry, kMaxSipTrunks> entries;
     try {
       std::error_code ec;
-      auto engine = std::filesystem::read_symlink("/proc/self/exe", ec);
+      const auto engine = std::filesystem::read_symlink("/proc/self/exe", ec);
       std::vector<Config> configs;
-      if (ec || !engine.is_absolute() || !Load(config, expected_sha256, &configs)) {
+      std::string digest;
+      if (ec || !engine.is_absolute() ||
+          !Load(config, expected_sha256, &configs, &digest)) {
         ++activation_failures_;
         return;
       }
       configured_ = configs.size();
-      for (auto& entry : configs) {
-        if (stop.stop_requested()) break;
-        auto trunk = std::make_shared<Trunk>();
-        // Make the registry discoverable before its reader can publish the
-        // first incoming event. A subscriber can call HTTP immediately.
-        {
-          std::lock_guard lock(mutex_);
-          trunks_.push_back(trunk);
+      enum class Activation { kStarted, kTransient, kDisabled };
+      const auto activate = [&](size_t i, Entry& entry) {
+        const bool initial = entry.next == Clock::time_point{};
+        auto* c = &configs[i];
+        std::vector<Config> fresh;
+        if (!initial) {
+          ++entry.retries;
+          if (!Load(config, digest, &fresh) || fresh.size() != configs.size())
+            return Activation::kDisabled;
+          c = &fresh[i];
         }
-        if (!trunk->Start(&entry, engine, current_scope, worker_sha256)) {
-          ++activation_failures_;
-          std::lock_guard lock(mutex_);
-          std::erase(trunks_, trunk);
+        if (worker_sha256 == "none" || !current_scope(c->scope))
+          return Activation::kDisabled;
+        if (!entry.trunk) {
+          // Publish the registry entry before the first incoming event.
+          // Only the running reader can set its ready flag.
+          auto pending = std::make_shared<Trunk>(*c, current_scope);
+          const std::lock_guard lock(mutex_);
+          trunks_.push_back(pending);
+          entry.trunk = std::move(pending);
         }
-        CryptoWipe(&entry.webhook);
+        if (!initial) entry.trunk->RecordRetry();
+        return entry.trunk->Start(c, engine, worker_sha256, stop)
+                   ? Activation::kStarted
+                   : Activation::kTransient;
+      };
+      while (!stop.stop_requested()) {
+        for (size_t i = 0; i < configs.size() && !stop.stop_requested(); ++i) {
+          auto& entry = entries[i];
+          const auto now = Clock::now();
+          if (entry.running) {
+            if (!entry.trunk->Failed()) continue;
+            entry.trunk->RecordLoss();
+            if (now - entry.started >= 5min) entry.retries = 0;
+          } else {
+            if (now < entry.next) continue;
+            auto result = Activation::kTransient;
+            try {
+              result = activate(i, entry);
+            } catch (...) {
+              // A failed reader allocation must not skip other trunks.
+            }
+            CryptoWipe(&configs[i].webhook);
+            if (result == Activation::kStarted) {
+              entry.started = Clock::now();
+              entry.running = true;
+              continue;
+            }
+            ++activation_failures_;
+            if (result == Activation::kDisabled) {
+              entry.next = Clock::time_point::max();
+              continue;
+            }
+          }
+          entry.running = false;
+          const bool closed = !entry.trunk || entry.trunk->Close();
+          entry.next = closed && entry.retries < delays.size()
+                           ? Clock::now() + delays[entry.retries]
+                           : Clock::time_point::max();
+        }
+        // Linux sends PDEATHSIG to the publisher on exit of its spawning
+        // thread. Keep one owner for the whole lifetime, including backoff.
+        if (!stop.stop_requested()) std::this_thread::sleep_for(100ms);
       }
     } catch (...) {
       ++activation_failures_;
     }
-    // Linux delivers PDEATHSIG when the thread that spawned the publisher
-    // exits. Keep that thread alive for the entire serving lifetime.
-    std::unique_lock lock(mutex_);
-    if (!trunks_.empty()) {
-      std::condition_variable_any shutdown;
-      shutdown.wait(lock, stop, [] { return false; });
-    }
+    for (auto& entry : entries)
+      if (entry.trunk) entry.trunk->Close();
   };
   try {
     owner_ = std::jthread(std::move(run));
-  } catch (const std::system_error&) {
+  } catch (...) {
     ++activation_failures_;
   }
 }
@@ -696,10 +793,12 @@ void SipService::Start(const std::string& config,
 std::string SipService::HealthJson() const {
   std::lock_guard lock(mutex_);
   int ready = 0;
-  uint64_t failures = 0, delivered = 0;
+  uint64_t failures = 0, delivered = 0, losses = 0, retries = 0;
   uint64_t answered = 0, failed = 0, unknown = 0;
   for (const auto& trunk : trunks_) {
     ready += trunk->Online();
+    losses += trunk->Losses();
+    retries += trunk->Retries();
     failures += trunk->WebhookFailures();
     delivered += trunk->Delivered();
     answered += trunk->TransfersAnswered();
@@ -710,6 +809,8 @@ std::string SipService::HealthJson() const {
       Object({{"configured", Number(configured_)},
               {"ready", Number(ready)},
               {"activation_failures", Number(activation_failures_)},
+              {"worker_losses", Number(losses)},
+              {"recovery_attempts", Number(retries)},
               {"webhooks_delivered", Number(delivered)},
               {"transfers_answered", Number(answered)},
               {"transfers_failed", Number(failed)},
