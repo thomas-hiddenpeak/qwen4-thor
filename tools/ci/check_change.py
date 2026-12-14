@@ -1,5 +1,6 @@
 """Select focused PR contracts from the complete diff of the proposed merge."""
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -11,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.ci.selected_unit import CHAT_JS_TEST
+from tools.ci.selected_unit import CHAT_JS_TEST, pinned_node_sdk
 from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
 
@@ -25,6 +26,20 @@ CHAT_JS_INPUTS = {
     'docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json',
     'docs/evidence/serve-chat-usage-contract-20261211/managed.json',
     'docs/evidence/serve-chat-usage-contract-20261211/managed.http.json.gz',
+}
+BRIDGE_TEST = 'tools/serve_protocol/test_bridge.py'
+CLIENT_RECEIPTS_TEST = 'tools/serve_protocol/test_client_receipts.py'
+CHAT_BRIDGE_INPUTS = {
+    'tools/examples/chat_client.py', 'tools/examples/js/chat_client.mjs',
+    'tools/examples/tool_recovery.py', 'tools/examples/js/node_transport.mjs',
+    'tools/serve_protocol/js_client.py', 'tools/serve_protocol/run_sdk.mjs',
+    'tools/serve_protocol/sdk.mjs', 'tools/serve_protocol/package.json',
+    'tools/serve_protocol/package-lock.json',
+}
+PROJECT_QUERY_INPUTS = {
+    'tools/examples/project_query.py', 'tools/examples/project_records.py',
+    'tools/examples/js/project_profile.mjs', 'tools/serve_protocol/fixture_transport.mjs',
+    'docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json',
 }
 MCP_HISTORY_TEST = 'tools/serve_recovery/test_profile_mcp.py'
 MCP_HISTORY_INPUTS = {
@@ -130,6 +145,12 @@ def select(paths, root=ROOT):
         jobs.add(unit_for('tools/examples/test_chat_client.py'))
     if CHAT_JS_INPUTS.intersection(paths):
         jobs.add(unit_for(CHAT_JS_TEST))
+    if CHAT_BRIDGE_INPUTS.intersection(paths):
+        jobs.update((unit_for(BRIDGE_TEST), unit_for(CLIENT_RECEIPTS_TEST)))
+    if PROJECT_QUERY_INPUTS.intersection(paths):
+        jobs.add(unit_for(BRIDGE_TEST))
+    if 'docs/serve-transport-v1.schema.json' in paths:
+        jobs.add(unit_for(CLIENT_RECEIPTS_TEST))
     for name in paths:
         p = Path(name)
         if name in ITEM_FIXTURES or name in (INVENTORY, INVENTORY_CHECK):
@@ -294,6 +315,20 @@ def verify_receipt(root, name):
     return level, reviewed
 
 
+def run_jobs(jobs):
+    # Reuse one pinned SDK across the selected Chat suites. Keep it out of
+    # unrelated checks, and avoid installing it on documentation-only diffs.
+    sdk_jobs = {unit_for(path) for path in (CHAT_JS_TEST, BRIDGE_TEST, CLIENT_RECEIPTS_TEST)}
+    with ExitStack() as resources:
+        sdk_env = None
+        for command in jobs:
+            if command in sdk_jobs and sdk_env is None:
+                sdk = resources.enter_context(pinned_node_sdk(ROOT / '.q4t-work/serve-protocol-20261103/sdk'))
+                sdk_env = dict(os.environ, Q4T_NODE_SDK_DIR=str(sdk))
+            subprocess.run(command, cwd=ROOT, check=True,
+                           env=sdk_env if command in sdk_jobs else None)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
@@ -345,8 +380,7 @@ def main():
     missing = [f'L{level} {p}' for p, level in needs.items() if covered.get(p, 0) < level]
     if missing:
         raise SystemExit('Add a focused test mapping or a matching validation receipt for: ' + ', '.join(missing))
-    for command in jobs:
-        subprocess.run(command, cwd=ROOT, check=True)
+    run_jobs(jobs)
 
 
 if __name__ == '__main__':

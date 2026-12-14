@@ -1,0 +1,30 @@
+{
+  "level": 1,
+  "scope": "Affected Chat SDK bridge, historical and reviewed journal tests and the PR selector.",
+  "verify": "docs/evidence/serve-client-receipt-binding-20261214/verify.py",
+  "inputs": {
+    "tools/ci/check_change.py": "5695e047d76cf3763d1e5949315a6a519ab8ce0cfdb0799f16de8dfa78c3d6c2",
+    "tools/ci/selected_unit.py": "0410740801a02f61852ffc124e7b269723bfe8fcdbc7387031dbdb290505f840",
+    "tools/ci/test_check_change.py": "4185a5f2140b60379fb161a80f09539e0c02ecc828a4efc123a2847e651af8c7",
+    "tools/examples/chat_client.py": "710dcf858438c1b69e3ae999957658b841ced3bc15c5da75c62da30f6bfe4aee",
+    "tools/examples/js/chat_client.mjs": "f1fbf045156649e5e3c822f1e4e5d4f3678b076c3f41b7a9686675dd4e50771e",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/test_chat_client.py": "a37669061c783c94853a325c4ee617f69a88dd3ec9213bd79477e7c4a5c8db8d",
+    "tools/examples/tool_recovery.py": "cdeb0613814006eea079ff7dee1dc61e537897a06f053144c56a300babb7250a",
+    "tools/serve_protocol/fixture_transport.mjs": "3aa3131e523f864d128efded637d1d7b2bd3205594175849aab2190398998517",
+    "tools/serve_protocol/js_client.py": "bf617b5a49efe1235ccfc84da3aa5593fd4ea8fa716280c59d10123c5c365278",
+    "tools/serve_protocol/package-lock.json": "43bc8635a13863855baf97c43373b62f80b00ff0c59ead02a7a4927f74db3e0c",
+    "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681",
+    "tools/serve_protocol/run_sdk.mjs": "d116f08289cd203bb581664d8f0ec8673917d716dad30f2ae6cc549be0366d56",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_protocol/test_bridge.py": "ce8b67fbf19c072f4fc019cc2eef06c33f08b2b05847118a7c784850e2417954",
+    "tools/serve_protocol/test_client_receipts.py": "3be50f23d981a3195e2db2ca32d436303a89246b679de02123966ad0bb40b737"
+  },
+  "artifacts": {
+    "docs/evidence/serve-client-receipt-binding-20261214/before.log.txt": "d409fc85aaa4b7340e5b2f60290070a43b386994d4ea3c77dd3abd22084f53ec",
+    "docs/evidence/serve-client-receipt-binding-20261214/bridge-before.log.txt": "5f32054567cedddf25d31271731aa165e998e6a3f9cdc837fa8c9fd52b217301",
+    "docs/evidence/serve-client-receipt-binding-20261214/focused.log.txt": "e9bc4f81da4248d2ceeeef74e002adfce6fce9617bb21e28cb70d680e4457495",
+    "docs/evidence/serve-client-receipt-binding-20261214/verify.py": "0317389a9ab18bd58c3a3b6a4a0e4e5e7df7059bed9f5b6c300175483c9b8978"
+  }
+}

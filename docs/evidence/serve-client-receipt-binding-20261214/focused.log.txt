@@ -1,0 +1,12 @@
+test_recovery_requires_review_even_when_wire_and_receipt_agree (test_client_receipts.RecoveryReceipts.test_recovery_requires_review_even_when_wire_and_receipt_agree) ... ok
+test_reviewed_tools_preserve_pending_and_unknown_boundaries (test_client_receipts.RecoveryReceipts.test_reviewed_tools_preserve_pending_and_unknown_boundaries) ... ok
+test_consistent_wire_and_receipt_cannot_authorize_undeclared_tools (test_client_receipts.RecoveryReceipts.test_consistent_wire_and_receipt_cannot_authorize_undeclared_tools) ... ok
+test_exact_schema_crosses_python_node_and_sdk_without_rounding (test_bridge.Bridge.test_exact_schema_crosses_python_node_and_sdk_without_rounding) ... ok
+test_undeclared_tool_result_rejected_without_retry (test_bridge.Bridge.test_undeclared_tool_result_rejected_without_retry) ... ok
+test_bridge_and_journal_coverage_follows_direct_imports (tools.ci.test_check_change.ImpactTests.test_bridge_and_journal_coverage_follows_direct_imports) ... ok
+test_chat_suites_share_one_scoped_sdk_setup (tools.ci.test_check_change.ImpactTests.test_chat_suites_share_one_scoped_sdk_setup) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.397s
+
+OK

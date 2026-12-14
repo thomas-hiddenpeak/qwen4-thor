@@ -4,25 +4,32 @@ from decimal import Decimal
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 import js_client
 from js_client import JsSdkClient, JsSdkError, ROOT
+sys.path.insert(0, str(ROOT))
+from tools.ci.selected_unit import pinned_node_sdk
 from chat_client import ProtocolError, load_json
 import project_query
-from project_records import VALIDATORS
+from project_records import TOOLS, VALIDATORS
 from tool_recovery import inspect_recovery
 
 BASE = ROOT / ".q4t-work/serve-protocol-20261103"
-SDK = BASE / "sdk"
 CAPS = json.loads(json.loads((ROOT / "docs/evidence/serve-preflight-20261103/"
     "execution-final/business/candidate-mtp/capabilities.json").read_text())["raw"])
 REAL_POPEN = subprocess.Popen
 
 
 class Bridge(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        BASE.mkdir(parents=True, exist_ok=True)
+        cls.sdk = cls.enterClassContext(pinned_node_sdk(BASE / "sdk"))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="bridge-", dir=BASE)
         self.addCleanup(self.temporary.cleanup)
@@ -41,7 +48,7 @@ class Bridge(unittest.TestCase):
 
         self.addCleanup(patch.stopall)
         patch.object(js_client.subprocess, "Popen", side_effect=spawn).start()
-        self.client = JsSdkClient("http://127.0.0.1:1", SDK,
+        self.client = JsSdkClient("http://127.0.0.1:1", self.sdk,
             protocol_sha256=CAPS["protocol_source_sha256"], timeout=3)
 
     def mode(self, mode="normal", paths=None):
@@ -140,7 +147,7 @@ class Bridge(unittest.TestCase):
             enum=[9007199254740993, Decimal("1e400"), Decimal("1e-400"),
                   Decimal("0.30000000000000001")])), required=["value"],
             additionalProperties=False)
-        body = dict(model=CAPS["model"], request_id="bridge-exact", stream=False,
+        body = dict(model=CAPS["model"], request_id="bridge-exact", stream=False, tools=TOOLS,
             messages=[dict(role="user", content="Read docs/MODEL.md")],
             response_format=dict(type="json_schema", json_schema=dict(
                 name="exact", strict=True, schema=schema)))
@@ -151,6 +158,15 @@ class Bridge(unittest.TestCase):
         self.assertEqual(actual["response_format"]["json_schema"]["schema"], schema)
         self.assertIn('9007199254740993', raw)
         self.assertNotIn('"1E+400"', raw)
+
+    def test_undeclared_tool_result_rejected_without_retry(self):
+        body = dict(model=CAPS["model"], request_id="bridge-undeclared", stream=False,
+                    messages=[dict(role="user", content="Read docs/MODEL.md")])
+        capture = io.BytesIO()
+        with self.assertRaisesRegex(JsSdkError, "tool outside request selection"):
+            self.client.complete(body, sink=capture.write)
+        self.assertEqual(len(self.submitted()), 1)
+        self.assertEqual(json.loads(capture.getvalue())["choices"][0]["finish_reason"], "tool_calls")
 
 
 class BusinessProfile(unittest.TestCase):
