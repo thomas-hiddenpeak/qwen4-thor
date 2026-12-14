@@ -120,7 +120,8 @@ export class ResponseStreamCursor {
   readonly saw_output: boolean;
 }
 
-/** Pass the original body, including stream, tools, tool_choice, q4t_audio, moderation and cache prewarm. */
+/** Pass the original body, including stream, tools, tool_choice, parallel_tool_calls,
+ * q4t_audio, moderation and cache prewarm. Reuse it on resume and retrieval. */
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;

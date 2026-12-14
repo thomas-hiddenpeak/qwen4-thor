@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Responses 直接工具调用**　源码 L1 已通过，现可对接 rev782。应用在查询和续读时传入原请求，执行前核对成功状态和整批数量。必须依赖随包读取器做这项检查的部署进入下次综合发行。两份包各自的摘要均已核对，未另行构建或登记。[63 组对照](evidence/serve-responses-call-limits-20261214/README.md)。
+
 **工具选择与记录恢复**　Python 和 Node 源码在返回计划前核对原请求，Python 恢复时按保存的请求复核。L1 回放、L2 状态升级已通过。rev782 若允许使用源码客户端，可直接使用新检查。要求随包交付时与其余六项共用下次综合发行。[工具选择与历史记录复核](evidence/serve-chat-selection-20261214/README.md)
 
 **旧式严格函数**　源码 L2 通过。rev782 的客户端可使用现代严格声明。若必须向预构建服务提交 `functions[].strict` 并读取旧回包，需把这一项并入下次综合发行，与其他六项条件性限制共用 L3 窗口。两种路径均可保留旧历史。[严格旧函数与实机回填](evidence/serve-legacy-strict-20261214/README.md)

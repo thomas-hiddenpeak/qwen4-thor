@@ -1,5 +1,7 @@
 # 当前状态（2026-12-14）
 
+Responses 源码读取器现在按原请求核对整份完成结果中的直接工具调用次数，拒绝与成功状态冲突的错误或未完成详情。三条读取路径和六版 SDK 在 63 组回放中一致。rev782 两份随包客户端仍有缺口，使用[新版源码和原请求](evidence/serve-responses-call-limits-20261214/README.md)即可对接现有服务。仅限随包客户端的需求进入下次综合发行。
+
 Chat 输入、采样、工具等 8 个验收驱动可共用一次 CPU 探针构建。Thor 在没有预配路径和 ensurepip 时，55 项选中检查只编译一次、准备一次 Schema 环境，另有 20 项 SDK 读取检查通过。仅影响开发验证。[共享请求探针](evidence/serve-shared-contract-probe-20261214/README.md)
 
 旧函数业务套件可在干净检出中临时构建生产请求探针。独立构建与 Thor 已验候选的 59 条判定逐字节一致。[构建对照](evidence/serve-legacy-parallel-20261214/README.md#合并检查)

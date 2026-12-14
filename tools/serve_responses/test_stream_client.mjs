@@ -104,6 +104,89 @@ test('JSON and lookup reject duplicate tool call IDs', async () => {
     ResponseStreamProtocolError);
 });
 
+test('a conflicting completion never commits or returns a call', async () => {
+  const { response, request, events } = callFixture();
+  for (const change of [{ error: {} }, { incomplete_details: { reason: 'max_output_tokens' } },
+    { object: 'conversation' }, { object: null }]) {
+    const item = { ...response, ...change };
+    const changed = [...events.slice(0, -1), { ...events.at(-1), response: item }];
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(changed, { request, cursor }),
+      error => error instanceof ResponseStreamProtocolError && error.response_id === 'resp_a');
+    assert.equal(cursor.sequence_number, 0);
+    assert.throws(() => readResponseResource(item), ResponseStreamProtocolError);
+    await assert.rejects(readResponseTerminal(events.slice(0, 2), { request, retrieveStored: () => item }),
+      ResponseStreamProtocolError);
+    assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
+  }
+  delete response.object;
+  await assert.rejects(readResponseTerminal(events), /terminal response object/);
+});
+
+test('a saved suffix observes the parallel limit captured before iteration', async () => {
+  const { call, response, events } = callFixture();
+  response.output.push({ ...call, id: 'fc_b', call_id: 'call_b' });
+  const request = { parallel_tool_calls: false };
+  const cursor = new ResponseStreamCursor('resp_a', 4);
+  async function* suffix() {
+    request.parallel_tool_calls = true;
+    yield events.at(-1);
+  }
+  await assert.rejects(readResponseTerminal(suffix(), { request, cursor }), /Multiple direct/);
+  assert.equal(cursor.sequence_number, 4);
+  assert.equal(await readResponseTerminal(suffix(), { request, cursor }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('a named tool is single-use while a required subset allows multiple calls', () => {
+  const { request, call, response } = callFixture();
+  response.output.push({ ...call, id: 'fc_b', call_id: 'call_b' });
+  const named = { ...request, tool_choice: request.tools[0], parallel_tool_calls: true };
+  const subset = { ...request, tool_choice: { type: 'allowed_tools', mode: 'required', tools: request.tools } };
+  assert.throws(() => readResponseResource(response, { request: named }), /Multiple direct/);
+  assert.equal(readResponseResource(response, { request: subset }), response);
+  response.output = [];
+  for (const options of [named, subset]) {
+    assert.throws(() => readResponseResource(response, { request: options }), /Required direct/);
+  }
+});
+
+test('required preserves refusals, prewarm and unsuccessful results', () => {
+  const { request, response } = callFixture();
+  request.tool_choice = 'required';
+  const part = { type: 'refusal', refusal: 'Cannot complete this request.' };
+  const message = { type: 'message', role: 'assistant', content: [part] };
+  const refused = { ...response, output: [{ type: 'reasoning' }, message] };
+  assert.equal(readResponseResource(refused, { request }), refused);
+  for (const change of [{ role: 'user' }, { status: 'incomplete' }, { content: [{ ...part, refusal: ' ' }] },
+    { content: [part, { type: 'output_text', text: 'answer' }] }]) {
+    assert.throws(() => readResponseResource({ ...response, output: [{ ...message, ...change }] }, { request }),
+      /Required direct/);
+  }
+  for (const status of ['incomplete', 'failed', 'cancelled']) {
+    const diagnostic = { ...response, status, output: [] };
+    assert.equal(readResponseResource(diagnostic, { request }), diagnostic);
+  }
+  request.prompt_cache_options = { prewarm: true };
+  const empty = { ...response, output: [] };
+  assert.equal(readResponseResource(empty, { request }), empty);
+  assert.throws(() => readResponseResource(response, { request }), /prewarm/);
+});
+
+test('program children neither consume nor satisfy the direct call limit', () => {
+  const { request, response, call } = callFixture();
+  const child = { ...call, id: 'fc_child', call_id: 'child', caller: { type: 'program', caller_id: 'p' } };
+  response.output.unshift({ type: 'program', call_id: 'p' }, child);
+  const tools = [{ type: 'programmatic_tool_calling' },
+    { ...request.tools[0], allowed_callers: ['programmatic', 'direct'] }];
+  const options = { tools, parallel_tool_calls: false, tool_choice: 'required' };
+  assert.equal(readResponseResource(response, { request: options }), response);
+  response.output.pop();
+  options.previous_response_id = 'resp_old';
+  options.tool_choice = request.tools[0];
+  assert.throws(() => readResponseResource(response, { request: options }), /Required direct/);
+});
+
 test('a caller mutating its selector cannot change the policy of an active stream', async () => {
   const { request, response, events } = callFixture();
   const selector = { type: 'function', name: 'other' };

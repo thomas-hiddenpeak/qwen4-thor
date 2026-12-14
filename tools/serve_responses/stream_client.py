@@ -10,6 +10,10 @@ def _field(value, name):
     return getattr(value, name, None)
 
 
+def _has_field(value, name):
+    return name in value if isinstance(value, Mapping) else hasattr(value, name)
+
+
 class ResponseStreamError(RuntimeError):
     """An in-band API error. The original event retains every wire field."""
 
@@ -108,8 +112,7 @@ def _review(resource, policy, response_id, saw_output=False):
     reports = _field(resource, 'moderation')
     cost = _field(resource, 'q4t_moderation_usage')
     status = _field(resource, 'status')
-    if cost is None and ('q4t_moderation_usage' in resource if isinstance(resource, Mapping)
-                         else hasattr(resource, 'q4t_moderation_usage')):
+    if cost is None and _has_field(resource, 'q4t_moderation_usage'):
         raise ResponseStreamProtocolError('Null moderation usage', response_id)
     # Cancellation and failure may precede either classifier.
     if reports is None and cost is None:
@@ -451,10 +454,12 @@ def _call_item(item, response_id):
     return identity, data, _field(item, 'status')
 
 
-def _call_policy(request):
-    """Snapshot public tool identities before consuming an SDK iterator."""
+def _calls_for(request, suffix=False):
+    """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
-    if tools is None and choice is None:
+    single = request.get('parallel_tool_calls') is False
+    prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
+    if tools is None and choice is None and not single and not prewarm:
         return None
     # A request alone cannot enumerate tools activated by a stored turn,
     # an item reference or discovery. Explicit direct selectors still apply.
@@ -471,6 +476,7 @@ def _call_policy(request):
         closed = False
     entries = []
     program = False
+    direct_only = True
     for group in tools if isinstance(tools, (list, tuple)) else ():
         kind = _field(group, 'type')
         program |= kind == 'programmatic_tool_calling' and _field(group, 'enabled') is not False
@@ -487,6 +493,7 @@ def _call_policy(request):
                 closed = False
             if (family not in ('function', 'custom') or not isinstance(name, str) or not name
                     or (space is not None and not isinstance(space, str))):
+                direct_only = False
                 continue
             callers = _field(tool, 'allowed_callers')
             if callers is None:
@@ -496,13 +503,18 @@ def _call_policy(request):
             entries.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
                             _field(tool, 'async') is True or _field(tool, 'async_') is True))
     selectors = None
+    named = _field(choice, 'type') in ('function', 'custom')
+    # A hosted action or program can satisfy required without a direct call.
+    required = named or (choice == 'required' and closed and direct_only)
     if choice == 'none':
         selectors = ()
-    elif _field(choice, 'type') in ('function', 'custom'):
+    elif named:
         selectors = [choice]
     elif _field(choice, 'type') == 'allowed_tools':
         allowed = _field(choice, 'tools')
         selectors = allowed if isinstance(allowed, (tuple, list)) else ()
+        required = _field(choice, 'mode') == 'required' and all(
+            _field(t, 'type') in ('function', 'custom') for t in selectors)
     if selectors is not None:
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
         program &= any(t == 'programmatic_tool_calling' for t, _ in selectors)
@@ -538,15 +550,31 @@ def _call_policy(request):
         return owner == 'program' or selectors is None or any(
             family == t and (target == name or (space and target == space + '.' + name))
             for t, target in selectors)
-    return permits
+    return _Calls(permits, suffix, single=single or named, required=required, prewarm=prewarm)
+
+
+def _refused(output):
+    """A native refusal may replace a forced call, even after reasoning."""
+    visible = [item for item in output if _field(item, 'type') != 'reasoning']
+    if len(visible) != 1:
+        return False
+    item = visible[0]
+    parts = _field(item, 'content')
+    return (_field(item, 'type') == 'message' and _field(item, 'role') == 'assistant'
+            and _field(item, 'status') in (None, 'completed')
+            and isinstance(parts, list) and len(parts) == 1 and _field(parts[0], 'type') == 'refusal'
+            and isinstance(_field(parts[0], 'refusal'), str) and bool(_field(parts[0], 'refusal').strip()))
 
 
 class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
-    def __init__(self, permits, suffix=False):
+    def __init__(self, permits, suffix, *, single, required, prewarm):
         self.permits = permits
         self.suffix = suffix
+        self.single = single
+        self.required = required
+        self.prewarm = prewarm
         self.rows = {}
         self.size = 0
 
@@ -601,7 +629,10 @@ class _Calls:
         output = _field(resource, 'output')
         if not isinstance(output, list):
             raise ResponseStreamProtocolError('Missing response output', response_id)
+        if self.prewarm and output:
+            raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, call_ids, matched, parents = set(), set(), set(), set()
+        direct = 0
         for index, item in enumerate(output):
             if _field(item, 'type') in ('program', 'program_output'):
                 parent = _field(item, 'call_id')
@@ -613,9 +644,14 @@ class _Calls:
             if _field(item, 'type') not in _CALL_TYPES:
                 continue
             identity, data, status = _call_item(item, response_id)
-            _, identifier, call_id, name, *_ = identity
+            _, identifier, call_id, name, _, _, owner, _ = identity
             if not self.permits(identity, parents):
                 raise ResponseStreamProtocolError('Tool call conflicts with the request', response_id)
+            # Count the full terminal, including items before a saved cursor.
+            if owner == 'direct':
+                direct += 1
+                if self.single and direct > 1:
+                    raise ResponseStreamProtocolError('Multiple direct tool calls forbidden', response_id)
             if identifier in ids or call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
             ids.add(identifier)
@@ -640,22 +676,32 @@ class _Calls:
                 raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
+        if self.required and not self.prewarm and not direct and not _refused(output):
+            raise ResponseStreamProtocolError('Required direct tool call missing', response_id)
 
 
-def _stored_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None):
-    if (not isinstance(response_id, str) or not response_id or
-            _field(resource, 'object') != 'response' or _field(resource, 'id') != response_id):
-        raise ResponseStreamProtocolError('Stored response differs from the streamed resource', response_id)
+def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
+                     messages=None, *, stored):
+    if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
+        raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
+    # Preserve projected stream notifications with no object tag or dispatchable tools.
+    if _field(resource, 'object') != 'response':
+        output = _field(resource, 'output')
+        if (stored or calls is not None or _has_field(resource, 'object')
+                or (isinstance(output, list) and any(_field(t, 'type') in _CALL_TYPES for t in output))):
+            raise ResponseStreamProtocolError('Invalid terminal response object', response_id)
     status = _field(resource, 'status')
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
-        raise ResponseStreamProtocolError('Stored response has no terminal status', response_id)
+        raise ResponseStreamProtocolError('Response has no terminal status', response_id)
+    if status == 'completed' and any(_field(resource, k) is not None
+                                     for k in ('error', 'incomplete_details')):
+        raise ResponseStreamProtocolError('Completed response contains failure details', response_id)
     _review(resource, policy, response_id, saw_output)
     if messages is not None:
-        messages.verify(resource, response_id, stored=True)
+        messages.verify(resource, response_id, stored=stored)
     if calls is not None:
-        calls.verify(resource, response_id, stored=True)
-    return _audio(resource, response_id, speech, stored=True)
+        calls.verify(resource, response_id, stored=stored)
+    return _audio(resource, response_id, speech, stored=stored)
 
 
 def read_response_resource(resource, *, request=None, response_id=None):
@@ -664,10 +710,8 @@ def read_response_resource(resource, *, request=None, response_id=None):
         response_id = _field(resource, 'id')
     request = _posted(request, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
-    permits = _call_policy(request)
-    calls = _Calls(permits) if permits else None
-    return _stored_terminal(resource, response_id, _review_policy(request, response_id),
-                            speech=speech, calls=calls)
+    return _verify_terminal(resource, response_id, _review_policy(request, response_id),
+                            speech=speech, calls=_calls_for(request), stored=True)
 
 
 def _valid_sequence(value):
@@ -731,8 +775,7 @@ class _Terminal:
         suffix = cursor is not None and cursor.sequence_number is not None
         self.messages = _Messages(suffix) if request.get('stream') is True else None
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        permits = _call_policy(request)
-        self.calls = _Calls(permits, suffix) if permits else None
+        self.calls = _calls_for(request, suffix)
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
@@ -786,6 +829,10 @@ class _Terminal:
             if self.response is not None:
                 self.terminal_sequence = sequence
 
+    def verify(self, resource, *, stored):
+        return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
+                                self.speech, self.calls, self.messages, stored=stored)
+
     def finish(self):
         if self.response is None:
             if self.can_retrieve and isinstance(self.response_id, str) and self.response_id:
@@ -793,12 +840,7 @@ class _Terminal:
             raise ResponseStreamProtocolError(
                 'Stream ended before a terminal response', self.response_id)
         # A rejected receipt must leave the terminal eligible for replay.
-        _review(self.response, self.policy, self.response_id, self.saw_output)
-        if self.messages is not None:
-            self.messages.verify(self.response, self.response_id, stored=False)
-        if self.calls is not None:
-            self.calls.verify(self.response, self.response_id, stored=False)
-        _audio(self.response, self.response_id, self.speech, stored=False)
+        self.verify(self.response, stored=False)
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True)
             if self.cursor is not self.checkpoint:
@@ -815,9 +857,7 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
         terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
-        return _stored_terminal(retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls,
-                                terminal.messages)
+        return terminal.verify(retrieve_stored(terminal.response_id), stored=True)
     return resource
 
 
@@ -828,9 +868,7 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
         terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
-        return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id,
-                                terminal.policy, terminal.saw_output, terminal.speech, terminal.calls,
-                                terminal.messages)
+        return terminal.verify(await retrieve_stored(terminal.response_id), stored=True)
     return resource
 
 
