@@ -1,0 +1,64 @@
+{
+  "binaries": {
+    "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+    "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098",
+    "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71"
+  },
+  "sip_tests": 1,
+  "rtc": [
+    {
+      "codec": "OPUS",
+      "payload": 111,
+      "inbound_samples": 28768,
+      "outbound_samples": 28288,
+      "amplitudes": [
+        9001,
+        9018
+      ],
+      "loopback_ice_candidates": 1,
+      "data_messages": 2,
+      "audio_after_data_channel_close": true
+    }
+  ],
+  "workers": [
+    {
+      "pid": 990138,
+      "role": "q4t-live-sip",
+      "samples": 177,
+      "last_limits": [
+        "unlimited",
+        "unlimited"
+      ],
+      "VmPeak": 13500,
+      "VmHWM": 9936,
+      "Threads": 1,
+      "exit": 0
+    },
+    {
+      "pid": 990140,
+      "role": "q4t-sip-media",
+      "samples": 152,
+      "last_limits": [
+        "unlimited",
+        "unlimited"
+      ],
+      "VmPeak": 176316,
+      "VmHWM": 14896,
+      "Threads": 8,
+      "exit": 0
+    },
+    {
+      "pid": 990149,
+      "role": "q4t-live-webrtc",
+      "samples": 497,
+      "last_limits": [
+        "unlimited",
+        "unlimited"
+      ],
+      "VmPeak": 282152,
+      "VmHWM": 27992,
+      "Threads": 17,
+      "exit": 0
+    }
+  ]
+}

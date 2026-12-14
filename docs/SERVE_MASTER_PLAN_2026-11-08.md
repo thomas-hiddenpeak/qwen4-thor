@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08、Q01、Q02 已完成 SIP 信令、音频及 WebRTC 单进程地址空间的 L2。保留服务总量和预构建交付要求，未更换 rev782。[限额、拒绝和通话](evidence/serve-live-address-space-20261214/README.md)
+
 A07、A11、A12、Q01、Q02 完成混合工具额度与流式参数的客户端 L1。18 份真实回包和 416 个中断位置均通过，原包保留，沿用既有 Responses 交付组。[混合工具验收](evidence/serve-hosted-call-budget-20261214/README.md)
 
 R08、Q01、Q02 已核验加载任务归还预留后继续占用内存的情形。相同字节总数不可复用旧读数。源码 L2 通过，沿用原交付组，跨进程物理上限保持待验。[实机对照](evidence/serve-memory-observation-20261214/README.md)

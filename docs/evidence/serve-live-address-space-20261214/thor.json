@@ -1,0 +1,26 @@
+{
+  "arch": "aarch64",
+  "kernel": "6.8.12-1021-tegra",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registered": {
+    "primary": {
+      "engine_manifest": "85fa2f0e7e3ff0d942cc7c55332628e8803bba7e093cfbd93890c1cbc9f0b591",
+      "manifest": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      }
+    },
+    "fallback": {
+      "engine_manifest": "e03c43e6c5e1062e91355a04ba058950199cf1c719f112c763a991960eb852b3",
+      "manifest": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      }
+    }
+  },
+  "revision": 782
+}

@@ -3,6 +3,7 @@
 // O offer, A answer, V authenticated media, D UTF-8 data channel, P mono
 // 24 kHz S16LE, R channel ready, C channel closed, X close, E failure.
 #include "live_webrtc_offer.h"
+#include "live_worker_limits.h"
 
 #include <arpa/inet.h>
 #include <gst/app/gstappsink.h>
@@ -427,6 +428,7 @@ int main(int argc, char** argv) {
   int fd = -1, socktype = 0;
   socklen_t size = sizeof(socktype);
   if (argc != 3) return 2;
+  if (!q4t::service::LimitLiveMediaWorker()) return 1;
   const char* end = argv[1] + std::strlen(argv[1]);
   auto parsed = std::from_chars(argv[1], end, fd);
   sockaddr_storage peer{};
