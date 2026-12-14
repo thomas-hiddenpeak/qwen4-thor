@@ -171,7 +171,7 @@ void Exchange(int socket, bool owner, CUdevice device, size_t bytes,
 
 int main(int argc, char** argv) {
   try {
-    Require(argc == 3, "expected role and socket");
+    Require(argc == 3 || argc == 4, "expected role and socket");
     const bool owner = std::string(argv[1]) == "owner";
     Require(owner || std::string(argv[1]) == "consumer", "invalid role");
     const int socket = std::stoi(argv[2]);
@@ -196,15 +196,29 @@ int main(int argc, char** argv) {
       std::fflush(stdout);
     };
     observe();
-    int step = 0;
-    for (int mib : {128, 128, 128, 128, 16}) {
+    if (argc == 4) {
+      // One transaction per disposable consumer. Both endpoints derive the
+      // allocation size from this fixed test plan, never from an untrusted fd.
+      const std::string plan = argv[3];
+      Require(plan == "refuse" || plan == "guard" || plan == "small",
+              "invalid single-import plan");
+      const size_t bytes = (plan == "small" ? 16ULL : 128ULL) << 20;
       Require(std::getchar() == 'G', "supervisor admission");
-      Exchange(socket, owner, device, static_cast<size_t>(mib) << 20,
-               step++ == 0);
+      const bool discard = !owner && plan != "refuse" && bytes > Available();
+      Exchange(socket, owner, device, bytes, discard);
       observe();
+      observe();  // Consumer exited. The private server is still serving.
+    } else {
+      int step = 0;
+      for (int mib : {128, 128, 128, 128, 16}) {
+        Require(std::getchar() == 'G', "supervisor admission");
+        Exchange(socket, owner, device, static_cast<size_t>(mib) << 20,
+                 step++ == 0);
+        observe();
+      }
+      observe();  // Consumer exited.
+      observe();  // Private server exited.
     }
-    observe();  // Consumer exited.
-    observe();  // Private server exited.
     Require(std::getchar() == 'E', "exit admission");
     return 0;
   } catch (const std::exception& e) {

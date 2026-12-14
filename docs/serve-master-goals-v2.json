@@ -222,7 +222,8 @@
         "evidence/serve-legacy-parallel-20261214/README.md",
         "evidence/serve-shared-contract-probe-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
-        "evidence/serve-client-cancel-20261214/README.md"
+        "evidence/serve-client-cancel-20261214/README.md",
+        "evidence/serve-mps-client-lifetime-20261214/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11497,7 +11498,8 @@
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
-        "evidence/serve-client-cancel-20261214/README.md"
+        "evidence/serve-client-cancel-20261214/README.md",
+        "evidence/serve-mps-client-lifetime-20261214/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16111,7 +16113,8 @@
         "evidence/serve-cold-lease-checks-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
-        "evidence/serve-mps-import-20261214/README.md"
+        "evidence/serve-mps-import-20261214/README.md",
+        "evidence/serve-mps-client-lifetime-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16145,7 +16148,7 @@
       "remaining_required": [
         "Unified physical DRAM/GPU hard boundary: bound client count, host/driver budgets, imported and unaccounted memory plus actual pressure under one aggregate service budget",
         "Cold and pressure composition beyond delivered normal-NVML resource subset",
-        "Prove enforceable reservation before external device-memory import or isolated lifetime, bounded cleanup after a refused import, and core continuity under the same service-wide budget."
+        "Extend the single trusted import case to an enforceable service-wide budget covering concurrent admissions, unknown backing and server/driver allocations. Preserve bounded cleanup on rejection and core continuity under pressure."
       ],
       "managed_live_rev430": "evidence/serve-live-default-20261123/README.md",
       "automation_capacity_handoff": "evidence/serve-agent-automations-20261124/profiles.json",
@@ -17390,7 +17393,8 @@
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
-        "evidence/serve-client-cancel-20261214/README.md"
+        "evidence/serve-client-cancel-20261214/README.md",
+        "evidence/serve-mps-client-lifetime-20261214/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19579,7 +19583,8 @@
         "evidence/serve-pressure-recovery-20261214/README.md",
         "evidence/serve-preflight-binding-20261214/README.md",
         "evidence/serve-promotion-handoff-20261214/README.md",
-        "evidence/serve-client-cancel-20261214/README.md"
+        "evidence/serve-client-cancel-20261214/README.md",
+        "evidence/serve-mps-client-lifetime-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30746,7 +30751,8 @@
         "explicit_cancel": {
           "source_qualified": "evidence/serve-client-cancel-20261214/change-validation.json",
           "readback": "evidence/serve-client-cancel-20261214/thor.json",
-          "remaining": "Bundle the validated Python and Node clients in the existing grouped release when prebuilt explicit cancellation is required. The 202 acknowledgement never proves completion."
+          "remaining": "Bundle the validated Python and Node clients in the existing grouped release when prebuilt explicit cancellation is required. The 202 acknowledgement never proves completion.",
+          "original_streams": "evidence/serve-mps-client-lifetime-20261214/change-validation.json"
         }
       },
       {
@@ -31187,13 +31193,14 @@
           "depends_on": [
             "coverage of server/driver device allocations outside proven client and host accounting",
             "bounded admitted processes and aggregate pressure recovery",
-            "Pre-import enforcement or an isolated importer with proven cleanup after rejection. A refused call alone does not establish release."
+            "Enforceable aggregate reservation before concurrent or untrusted imports, or equivalent isolated cleanup tied to a service-wide physical budget."
           ],
           "estimate": "Half an engineering day for one further allocation-channel test. The complete hard limit depends on enforceable coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
           "source_qualified": "evidence/serve-mps-driver-budget-20261213/change-validation.json",
           "exact_usage_requires": "A cross-domain identity for unique backing. The tested POSIX device inode collides on independent CUDA allocations; a conservative upper bound may overcount shared backing.",
-          "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json"
+          "refused_external_import": "evidence/serve-mps-import-20261214/change-validation.json",
+          "single_import_continuity": "evidence/serve-mps-client-lifetime-20261214/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -31806,6 +31813,22 @@
           "task_states": 4,
           "model_starts": 0,
           "limit": "Scoped offline reply replay. No live cancellation, completion or slot release asserted."
+        },
+        "single_import_continuity": {
+          "level": 2,
+          "receipt": "evidence/serve-mps-client-lifetime-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "model_starts": 1,
+          "chats": 4,
+          "controls": 4,
+          "client_nvml_delta_bytes": {
+            "refuse": 134217728,
+            "guard": 0,
+            "small": 0
+          },
+          "same_model_and_server": true,
+          "physical_ram_limit": false
         }
       }
     },

@@ -7,6 +7,8 @@
 
 Python 的 `client.cancel(request)` 和 Node 的 `await client.cancel(request)` 使用原凭据。两端只接受 HTTP 202、application/json 和 `{"cancel_requested":true}`。请求追踪头用于本次控制请求的关联，不能当作待取消目标的 ID。不要将回执当作清理完成，也不要在响应不确定时自动重发。[回执测试](evidence/serve-client-cancel-20261214/README.md)
 
+[Thor 实机复核](evidence/serve-mps-client-lifetime-20261214/README.md)使用 rev782 主程序与源码客户端。Python 与 Node 各自对已出字的原流发出控制，错误令牌返回 404，原令牌返回 202。原流各收到一次 `explicit_cancel` 与一个末尾 `[DONE]`，后续请求正常完成。
+
 ## 合同
 
 - 请求在等待GPU槽位之前注册，取消状态跟随请求，不依赖它所在队列。
