@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "q4t/server/http_connection.h"
+#include "q4t/server/live_worker.h"
 #include "sip_child.h"
 
 namespace {
@@ -27,8 +28,9 @@ int Tasks() {
   return n;
 }
 
-bool Start(SipChild& child, SipChild::Role role) {
-  return child.Start("/proc/self/exe", {"--hold"}, -1, role) &&
+bool Start(SipChild& child, SipChild::Role role,
+           const q4t::server::LiveWorkerReservation& charge = {}) {
+  return child.Start("/proc/self/exe", {"--hold"}, -1, role, charge) &&
          child.Ready("READY");
 }
 }  // namespace
@@ -47,14 +49,38 @@ int main(int argc, char** argv) {
     return recv(3, &byte, 1, 0) == 0 ? 0 : 1;
   }
   if (argc != 1 || Tasks() != 1) return 2;
+  using q4t::server::OptionalMemoryBudget;
+  using q4t::server::OptionalMemoryLease;
+  constexpr auto pair = q4t::server::kSipSignalingAddressSpace +
+                        q4t::server::kSipWebhookAddressSpace;
+  auto budget = std::make_shared<OptionalMemoryBudget>([](uint64_t bytes) {
+    return bytes <= pair + OptionalMemoryBudget::kMargin;
+  });
   const auto dial = SipChild::Role::kOutbound;
   SipChild spare;
   signal(SIGCHLD, SIG_IGN);
   if (Start(spare, dial)) return 3;
   signal(SIGCHLD, SIG_DFL);
   for (int i = 0; i < 32; ++i)
-    if (spare.Start("/proc/self/missing", {}, -1, dial) || spare.Fd() >= 0)
+    if (spare.Start("/proc/self/missing", {}, -1, dial,
+                    OptionalMemoryLease::ReserveWorkers(budget, pair)) ||
+        spare.Fd() >= 0 || budget->Used())
       return 4;
+
+  auto reservation = OptionalMemoryLease::ReserveWorkers(budget, pair);
+  SipChild publisher;
+  if (!reservation || !Start(spare, SipChild::Role::kListener, reservation) ||
+      !Start(publisher, SipChild::Role::kListener, reservation))
+    return 16;
+  reservation.reset();
+  if (!publisher.Stop() || budget->Used() != pair) return 17;
+  delay = true;
+  if (spare.Stop() || budget->Used() != pair ||
+      OptionalMemoryLease::ReserveWorkers(budget, 1))
+    return 18;
+  delay = false;
+  SipChild::ReapRetired();
+  if (budget->Used()) return 19;
 
   const pid_t other = fork();
   if (!other) _exit(23);

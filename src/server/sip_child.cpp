@@ -14,6 +14,7 @@
 #include <chrono>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 #include "q4t/server/http_connection.h"
 
@@ -25,28 +26,35 @@ using Clock = std::chrono::steady_clock;
 // has not yet exited after SIGKILL. Never spawn a thread during teardown.
 constexpr size_t kIncoming = 2 * kMaxSipTrunks;
 std::mutex slots_mutex;
-std::array<pid_t, kIncoming + kRealtimeConnections> slots{};
+struct Slot {
+  pid_t pid = 0;
+  LiveWorkerReservation reservation;
+};
+std::array<Slot, kIncoming + kRealtimeConnections> slots{};
 std::atomic<bool> pending_reap{false};
 
 void Sweep() {
   bool pending = false;
-  for (auto& pid : slots) {
+  for (auto& [pid, reservation] : slots) {
     if (pid <= 0) continue;
     const auto result = waitpid(pid, nullptr, WNOHANG);
-    if (result == pid || (result < 0 && errno == ECHILD)) pid = 0;
+    if (result == pid || (result < 0 && errno == ECHILD)) {
+      pid = 0;
+      reservation.reset();
+    }
     pending |= pid > 0;
   }
   pending_reap.store(pending, std::memory_order_relaxed);
 }
 
-int Reserve(SipChild::Role role) {
+int Reserve(SipChild::Role role, LiveWorkerReservation reservation) {
   const std::lock_guard lock(slots_mutex);
   Sweep();
   const bool dial = role == SipChild::Role::kOutbound;
   const size_t end = dial ? slots.size() : kIncoming;
   for (size_t i = dial ? kIncoming : 0; i < end; ++i) {
-    if (!slots[i]) {
-      slots[i] = -1;
+    if (!slots[i].pid) {
+      slots[i] = {-1, std::move(reservation)};
       return static_cast<int>(i);
     }
   }
@@ -90,8 +98,12 @@ bool SipChild::Stop() {
       pending = pid_;
   }
   const std::lock_guard lock(slots_mutex);
-  slots[slot_] = pending;
-  if (pending) pending_reap.store(true, std::memory_order_relaxed);
+  slots[slot_].pid = pending;
+  if (pending) {
+    pending_reap.store(true, std::memory_order_relaxed);
+  } else {
+    slots[slot_].reservation.reset();
+  }
   slot_ = -1;
   pid_ = -1;
   return pending == 0;
@@ -128,7 +140,8 @@ bool SipChild::Ready(const std::string& expected, std::stop_token stop) {
 }
 
 bool SipChild::Start(const std::string& program, std::vector<std::string> args,
-                     int webhook_fd, Role role) {
+                     int webhook_fd, Role role,
+                     LiveWorkerReservation reservation) {
   if (slot_ >= 0) return false;
   struct sigaction disposition {};
   if (sigaction(SIGCHLD, nullptr, &disposition) ||
@@ -138,7 +151,7 @@ bool SipChild::Start(const std::string& program, std::vector<std::string> args,
   std::vector<char*> argv{const_cast<char*>(program.c_str())};
   for (auto& value : args) argv.push_back(value.data());
   argv.push_back(nullptr);
-  slot_ = Reserve(role);
+  slot_ = Reserve(role, std::move(reservation));
   if (slot_ < 0) return false;
   const auto failed = [this] {
     Stop();

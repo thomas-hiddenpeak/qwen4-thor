@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "q4t/server/auxiliary_resources.h"
+
 namespace q4t::server {
 
 inline constexpr size_t kMaxSipTrunks = 8;
@@ -19,7 +21,8 @@ class SipChild {
   SipChild(const SipChild&) = delete;
   SipChild& operator=(const SipChild&) = delete;
   bool Start(const std::string& program, std::vector<std::string> args,
-             int webhook_fd = -1, Role role = Role::kListener);
+             int webhook_fd = -1, Role role = Role::kListener,
+             LiveWorkerReservation reservation = {});
   bool Ready(const std::string& expected, std::stop_token stop = {});
   bool Send(const std::string& message) const;
   int Fd() const { return fd_; }

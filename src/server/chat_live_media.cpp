@@ -17,6 +17,7 @@
 #include "q4t/server/live_media_call.h"
 #include "q4t/server/native_crypto.h"
 #include "q4t/server/live_media_process.h"
+#include "q4t/server/live_worker.h"
 #include "q4t/server/live_recording_store.h"
 #include "q4t/server/live_responses_settings.h"
 #include "q4t/server/realtime_shape.h"
@@ -35,7 +36,8 @@ struct ConnectionSlot {
 };
 
 struct MediaOwner {
-  explicit MediaOwner(HttpBodyBudget& budget) : memory(budget) {}
+  MediaOwner(HttpBodyBudget& budget, const LiveWorkerReservation& workers)
+      : memory(budget), process(workers) {}
   ConnectionSlot slot;
   ClientLease permit;
   HttpBodyLease memory;
@@ -409,7 +411,18 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
   if (RejectUnhealthy(fd) ||
       !CheckMemoryAdmission(fd, MemoryCheckpoint::kPrepare))
     return;
-  auto owner = std::make_shared<MediaOwner>(realtime_host_budget_);
+  // A dial can connect before its RTP worker launches. Reserve both before
+  // the first side effect and keep the claim until the last confirmed exit.
+  const auto worker_bytes = kLiveMediaAddressSpace +
+                            (outbound ? kSipSignalingAddressSpace : 0);
+  const auto workers =
+      OptionalMemoryLease::ReserveWorkers(optional_memory_, worker_bytes);
+  if (!workers) {
+    detail::SendError(fd, 503, "Live worker memory unavailable", {},
+                      "memory_pressure");
+    return;
+  }
+  auto owner = std::make_shared<MediaOwner>(realtime_host_budget_, workers);
   const size_t host_bytes =
       (transcription ? kRealtimeSessionHostBytes :
        kRealtimeConversationHostBytes + kRealtimeConversationInputHostBytes) +
@@ -546,7 +559,7 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     owner->id = id;
     owner->rtp_pin = live_worker_pins_.rtp;
     if (const auto reply =
-            owner->outbound->Prepare(dial, live_worker_pins_.sip);
+            owner->outbound->Prepare(dial, live_worker_pins_.sip, workers);
         !reply.ok()) {
       failed(reply);
       return;

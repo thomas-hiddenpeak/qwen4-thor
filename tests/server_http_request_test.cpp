@@ -10,12 +10,14 @@
 #include <barrier>
 #include <chrono>
 #include <limits>
+#include <memory>
 #include <string>
 #include <thread>
 #include <tuple>
 #include <vector>
 
 #include "q4t/server/file_input.h"
+#include "q4t/server/live_worker.h"
 #include "q4t/server/voice_request.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/request_limits.h"
@@ -751,6 +753,57 @@ Q4T_TEST(http_realtime_and_loader_cannot_spend_the_same_headroom) {
   Q4T_CHECK(connected != started && observations == 3);
   Q4T_CHECK(realtime.Used() == (connected ? 4u : 0u));
   Q4T_CHECK(shared.Used() == (connected ? 4u : 6u));
+  return true;
+}
+
+Q4T_TEST(http_live_workers_share_session_and_optional_model_headroom) {
+  using namespace q4t::server;
+  constexpr auto media = kLiveMediaAddressSpace;
+  constexpr auto dial = media + kSipSignalingAddressSpace;
+  constexpr auto margin = OptionalMemoryBudget::kMargin;
+  auto shared = std::make_shared<OptionalMemoryBudget>([](uint64_t bytes) {
+    return bytes <= dial + margin + 64;
+  });
+  HttpBodyBudget realtime(512, *shared);
+  HttpBodyLease connection(realtime);
+  Q4T_CHECK(connection.Acquire(64));
+  Q4T_CHECK(!OptionalMemoryLease::ReserveWorkers(shared, 0));
+  Q4T_CHECK(!OptionalMemoryLease::ReserveWorkers({}, dial));
+  auto workers = OptionalMemoryLease::ReserveWorkers(shared, dial);
+  Q4T_CHECK(workers && shared->Used() == dial + 64);
+  Q4T_CHECK(!connection.GrowTo(65) && realtime.Used() == 64);
+  OptionalMemoryLease loading(*shared);
+  Q4T_CHECK(!loading.AcquireExact(1));
+  auto signaling = workers;
+  workers.reset();
+  Q4T_CHECK(!loading.Acquire(1));
+  signaling.reset();
+  Q4T_CHECK(loading.Acquire(kSipSignalingAddressSpace + 1));
+  Q4T_CHECK(!OptionalMemoryLease::ReserveWorkers(shared, media));
+  Q4T_CHECK(shared->Used() == kSipSignalingAddressSpace + 65);
+  return true;
+}
+
+Q4T_TEST(http_live_worker_and_weight_race_has_one_winner) {
+  using namespace q4t::server;
+  static std::barrier pause(2);
+  static std::atomic<int> samples;
+  samples = 0;
+  auto shared = std::make_shared<OptionalMemoryBudget>([](uint64_t bytes) {
+    if (++samples <= 2) pause.arrive_and_wait();
+    return bytes <= kLiveMediaAddressSpace + OptionalMemoryBudget::kMargin;
+  });
+  LiveWorkerReservation media;
+  OptionalMemoryLease loading(shared);
+  bool loaded = false;
+  std::thread a([&] {
+    media = OptionalMemoryLease::ReserveWorkers(shared, kLiveMediaAddressSpace);
+  });
+  std::thread b([&] { loaded = loading.Acquire(kLiveMediaAddressSpace); });
+  a.join();
+  b.join();
+  Q4T_CHECK(bool(media) != loaded && samples == 3);
+  Q4T_CHECK(shared->Used() == kLiveMediaAddressSpace);
   return true;
 }
 

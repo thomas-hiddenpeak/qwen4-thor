@@ -1,9 +1,16 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
 namespace q4t::server {
+
+// Reserve the address-space ceilings conservatively, independently of the
+// session buffers. The worker limits apply to virtual mappings, not RSS.
+inline constexpr uint64_t kSipSignalingAddressSpace = 256ULL << 20;
+inline constexpr uint64_t kLiveMediaAddressSpace = 512ULL << 20;
+inline constexpr uint64_t kSipWebhookAddressSpace = 1ULL << 30;
 
 inline bool ValidWorkerDigest(std::string_view digest) {
   return digest.size() == 64 &&

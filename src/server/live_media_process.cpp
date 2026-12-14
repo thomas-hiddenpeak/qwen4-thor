@@ -28,17 +28,24 @@ using namespace object_detail;
 // A child stuck in kernel teardown retains its slot until waitpid confirms
 // exit. Only our own direct children can occupy these entries.
 std::mutex slots_mutex;
-std::array<pid_t, 4> slots{};
+struct Slot {
+  pid_t pid = 0;
+  LiveWorkerReservation retired;
+};
+std::array<Slot, 4> slots{};
 std::atomic<bool> pending_reap{false};
 
 // Called under slots_mutex. Sweep all deferred PIDs before choosing a free
 // slot so a low-numbered vacancy cannot mask a later worker indefinitely.
 void Sweep() {
   bool pending = false;
-  for (auto& pid : slots) {
+  for (auto& [pid, retired] : slots) {
     if (pid <= 0) continue;
     const auto result = waitpid(pid, nullptr, WNOHANG);
-    if (result == pid || (result < 0 && errno == ECHILD)) pid = 0;
+    if (result == pid || (result < 0 && errno == ECHILD)) {
+      pid = 0;
+      retired.reset();
+    }
     pending |= pid > 0;
   }
   pending_reap.store(pending, std::memory_order_relaxed);
@@ -48,8 +55,8 @@ int Reserve() {
   std::lock_guard lock(slots_mutex);
   Sweep();
   for (size_t i = 0; i < slots.size(); ++i) {
-    if (slots[i] == 0) {
-      slots[i] = -1;
+    if (slots[i].pid == 0) {
+      slots[i].pid = -1;
       return static_cast<int>(i);
     }
   }
@@ -88,8 +95,11 @@ LiveMediaProcess::~LiveMediaProcess() {
   }
   if (slot_ >= 0) {
     std::lock_guard lock(slots_mutex);
-    slots[slot_] = std::max(0, pid_);
-    if (pid_ > 0) pending_reap.store(true, std::memory_order_relaxed);
+    slots[slot_].pid = std::max(0, pid_);
+    if (pid_ > 0) {
+      slots[slot_].retired = std::move(reservation_);
+      pending_reap.store(true, std::memory_order_relaxed);
+    }
   }
 }
 

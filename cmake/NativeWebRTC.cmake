@@ -16,6 +16,7 @@ if(Q4T_RTC_BASE_FOUND AND Q4T_WEBRTC_INCLUDE_DIR AND Q4T_WEBRTC_LIBRARY)
   set_target_properties(q4t_live_webrtc PROPERTIES OUTPUT_NAME q4t-live-webrtc)
   target_compile_features(q4t_live_webrtc PRIVATE cxx_std_23)
   target_compile_definitions(q4t_live_webrtc PRIVATE GST_USE_UNSTABLE_API)
+  target_include_directories(q4t_live_webrtc PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
   target_include_directories(q4t_live_webrtc SYSTEM PRIVATE ${Q4T_WEBRTC_INCLUDE_DIR})
   target_compile_options(q4t_live_webrtc PRIVATE -Wall -Wextra)
   target_link_libraries(q4t_live_webrtc PRIVATE PkgConfig::Q4T_RTC_BASE
