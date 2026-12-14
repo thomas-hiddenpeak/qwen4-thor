@@ -126,7 +126,20 @@ def cases():
                             ("bad-parameters", [dict(name="read", parameters=3)]),
                             ("unknown-field", [dict(legacy_fn, extra=1)])):
         add("legacy-functions-"+name, dict(base(), functions=functions), False, field="functions")
-    for name, extra in (("parallel", dict(parallel_tool_calls=True)),
+    for name, extra in (("default", {}), ("auto", dict(function_call="auto")),
+                        ("named", dict(function_call=dict(name="read"))),
+                        ("none", dict(function_call="none")),
+                        ("modern-nulls", dict(tools=None, tool_choice=None))):
+        add("legacy-parallel-"+name, dict(base(), functions=[legacy_fn],
+                                         parallel_tool_calls=True, **extra), field="functions")
+    add("legacy-parallel-strict", dict(base(), functions=[dict(legacy_fn, strict=True)],
+        parallel_tool_calls=True, stream=True), field="functions")
+    add("legacy-serial-explicit", dict(base(), functions=[legacy_fn],
+        parallel_tool_calls=False), field="functions")
+    for name, extra in (("parallel-null", dict(parallel_tool_calls=None)),
+                        ("parallel-int", dict(parallel_tool_calls=1)),
+                        ("parallel-string", dict(parallel_tool_calls="true")),
+                        ("parallel-mixed", dict(parallel_tool_calls=True, tools=[])),
                         ("tools", dict(tools=[])), ("choice", dict(tool_choice="auto")),
                         ("required", dict(function_call="required")),
                         ("bad-choice", dict(function_call=dict(name="read", extra=1))),
@@ -146,6 +159,8 @@ def cases():
     legacy_history = dict(messages=[dict(role="assistant", function_call=dict(name="read",arguments="{}")),
         dict(role="function",name="read",content="record")],enable_thinking=False)
     add("legacy-history",legacy_history,field="messages")
+    add("legacy-parallel-history", dict(legacy_history, functions=[legacy_fn],
+        parallel_tool_calls=True), field="messages")
     null_result=deepcopy(legacy_history);null_result["messages"][1]["content"]=None
     add("legacy-history-null-result",null_result,field="messages")
     add("legacy-history-modern-controls",dict(legacy_history,tools=[tool()]),field="messages")

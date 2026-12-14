@@ -1,6 +1,6 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-A01、A04、A12、R10 和 Q01 已核对旧函数的严格声明、显式迁移、工具选择、持久任务派发和多候选恢复。旧函数历史旁的空数组已在源码兼容。仍保留旧式显式并行、其他媒体与业务组合及下次随包交付。具体级别与依赖见[当前队列](DELIVERY_QUEUE_2026-12-12.md)。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
+A01、A04、A12、R10 和 Q01 已核对旧函数的严格声明、显式迁移、工具选择、持久任务派发和多候选恢复。旧函数历史旁的空数组已在源码兼容。旧式声明显式并行已在源码完成 L2，保留其他媒体与业务组合及下次随包交付。[并行函数与真实回填](evidence/serve-legacy-parallel-20261214/README.md)具体级别与依赖见[当前队列](DELIVERY_QUEUE_2026-12-12.md)。[助手历史输入对照](evidence/serve-chat-nested-history-20261214/README.md)
 
 A01、A08、A12、Q01、Q02 · 助手历史的两个推理字段中仅一个有文本时，源码版 Chat、审核和 Evals 现能读到相同内容。Python 与 Node 源码客户端会在下一轮的请求副本里去掉与字符串配对的空字段。如果助手历史同时含有 `reasoning` 和 `reasoning_content`，且其中一个为 `null`，rev782 两份包的审核或 Evals 可能漏掉另一个字段的文本。使用新版源码客户端，或只发送有值的字段。允许不受控调用方直接提交这类历史且依赖审核的部署，需要先升级服务端或在入口验证字段。 [验证记录](evidence/serve-history-alias-projection-20261214/README.md)
 

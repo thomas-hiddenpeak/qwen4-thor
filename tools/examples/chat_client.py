@@ -558,7 +558,8 @@ def validate_tool_selection(request, result):
     require(not legacy or (request.get("tools") is None and request.get("tool_choice") is None),
             "mixed tool controls")
     parallel = request.get("parallel_tool_calls", not legacy)
-    require(type(parallel) is bool and not (parallel and legacy), "invalid tool parallelism")
+    require(type(parallel) is bool, "invalid tool parallelism")
+    legacy_output = legacy and not parallel
 
     def reference(tool):
         require(isinstance(tool, dict), "invalid tool declaration")
@@ -601,7 +602,7 @@ def validate_tool_selection(request, result):
         if finish == "stop":
             require(not required, "missing required tool call")
             continue
-        require(finish == ("function_call" if legacy else "tool_calls"), "wrong tool response dialect")
+        require(finish == ("function_call" if legacy_output else "tool_calls"), "wrong tool response dialect")
         calls = _invocation_calls(message)
         require(parallel or len(calls) == 1, "unexpected parallel tool calls")
         require(all(reference(call) in allowed for call in calls), "tool outside request selection")

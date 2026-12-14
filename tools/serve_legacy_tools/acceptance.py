@@ -196,8 +196,11 @@ class Stage(lifecycle.Stage):
 
     def business(self):
         caps=json.loads((self.out/"capabilities.json").read_text())
+        legacy=caps["chat"]["legacy_tools"]
         require(caps["chat"]["stream_tool_arguments"]=="incremental" and
-            caps["chat"]["legacy_function_call"] and caps["chat"]["legacy_tools"]["parallel"] is False,"tool capability missing")
+            caps["chat"]["legacy_function_call"] and legacy["parallel"] is True and
+            legacy["parallel_default"] is False and legacy["parallel_response"]=="tool_calls" and
+            legacy["parallel_result_role"]=="tool", "tool capability missing")
         self.client.protocol_sha256=caps["protocol_source_sha256"]
         body=self.plan["requests"]["tool"]
         answer=self.sdk_request("tool",body)

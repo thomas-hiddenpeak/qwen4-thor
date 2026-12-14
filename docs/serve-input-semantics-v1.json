@@ -107,7 +107,7 @@
         "src/server/chat_plan.cpp",
         "src/server/chat_response_parser.cpp"
       ],
-      "contract": "Non-null functions/function_call select one function_call with matching finish_reason and incremental name/arguments deltas without tool IDs. The optional functions[].strict extension uses the same grammar and final schema checks as tools[].function.strict. False, null and omission disable strict mode. Non-null modern controls and parallel=true conflict with legacy output. Legacy assistant.function_call requires a contiguous role=function result with a matching name. A null result means empty text. Internal association IDs never appear on the legacy wire. Errors refer to original legacy input paths. Null controls are omission."
+      "contract": "With non-null functions/function_call, omitted or false parallel_tool_calls selects a single ID-free function_call with matching finish_reason and incremental name/arguments deltas. Explicit true selects tool_calls with IDs and matching finish_reason for every tool turn, including a single named call. Return role=tool by tool_call_id. A named choice still selects exactly one call. Non-null tools/tool_choice conflict with legacy controls. The optional functions[].strict extension uses the same grammar and final schema checks as tools[].function.strict. False, null and omission disable strict mode. Legacy assistant.function_call requires a contiguous role=function result with a matching name. A null result means empty text. Internal association IDs never appear on the legacy wire. Errors refer to original legacy input paths. Null functions/function_call are omission."
     },
     {
       "id": "prediction",
@@ -712,7 +712,7 @@
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
-    "src/server/chat_capabilities.cpp": "5b19ff8c8f83ef9692f169c07ed9faa1133585a1769eef50777c8a8d3500bcc7",
+    "src/server/chat_capabilities.cpp": "49e52f22d38f532d97e9c76abaae1cf98936db96b57e74729c5b8823da5ded8b",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175",
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
@@ -763,7 +763,7 @@
     "src/server/http_request.cpp": "1a6f79bd907b6e0bc0dee7fec9be014365a19bdab121a3d4848c54004839c2e6",
     "src/server/http_response.cpp": "0b08d9558a6196c3651bf7fb46613086c653b36f26cd333fa7a9218bdd86610f",
     "src/server/input_contract.cpp": "23234835afe065049c19d68863f338f90b122f6d7682630b640a41e29626ac80",
-    "src/server/legacy_tools.cpp": "439c9c1f58039e6aa35a13958dd0665db685c261ce81440eaa23842d998dac7d",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
     "src/server/media_admission.cpp": "cb8791e4a45118a830b5a094d518886e0cf0f33d88c8683cb4c0ebeea2a18902",
     "src/server/media_cache.cpp": "ad3e2fae8415b04cd2cc233b7aaa61626704433c440675d478e7f69c14253a28",
     "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
@@ -809,8 +809,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "710dcf858438c1b69e3ae999957658b841ced3bc15c5da75c62da30f6bfe4aee",
-    "tools/examples/js/chat_client.mjs": "f1fbf045156649e5e3c822f1e4e5d4f3678b076c3f41b7a9686675dd4e50771e",
+    "tools/examples/chat_client.py": "fcb184ef59501898003d0fdf13babbf4d5e25bc9315f45dc2cd976b2d31788e3",
+    "tools/examples/js/chat_client.mjs": "f6fa1b67952f8c459b67a7368ca48e17e1cd2fc4c71a28d8bc4525379450e89d",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

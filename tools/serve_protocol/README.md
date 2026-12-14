@@ -31,6 +31,11 @@
 C++ 探针覆盖。探针不分词、不编译 grammar、不加载模型；动态预算使用
 真实 `/v1/chat/preflight`，预检也不预留槽位或保证生成成功。
 
+独立探针默认用当前源码生成协议头，仅编译请求规划与解析所需的 CPU
+源码。可用 `--generated` 指定已核对的生产生成目录。旧函数验收套件
+未指定 `Q4T_LEGACY_TOOLS_PROBE` 时，在 `build/` 下临时构建同一探针。
+指定的程序不可用时检查失败，避免错误地切换到其他版本。
+
 ```bash
 python3 -B tools/serve_protocol/build_contract.py --check
 python3 -B tools/serve_protocol/build_probe.py \

@@ -202,6 +202,24 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(state["completed_tool_calls"],1)
         self.assertEqual(state["messages"][-1],dict(role="tool",tool_call_id="custom-a",content="actual"))
 
+    def test_parallel_functions_resume_only_the_missing_id(self):
+        self.legacy_request()
+        self.request["parallel_tool_calls"] = True
+        _, plan = self.planned(dict(MESSAGE, tool_calls=[CALL, dict(CALL, id="second")]))
+        self.assertEqual(self.inspect()["pending_tool_calls"], plan)
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.save("round-00-tool-000-result.json", dict(tool_call_id=CALL["id"], content="A"))
+        self.assertEqual(self.inspect()["pending_tool_calls"], [plan[1]])
+        self.save("round-00-tool-001-started.json", plan[1])
+        self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.save("round-00-tool-001-result.json", dict(tool_call_id="second", content="B"))
+        self.assertEqual(self.inspect()["messages"][-2:], [
+            dict(role="tool", tool_call_id=CALL["id"], content="A"),
+            dict(role="tool", tool_call_id="second", content="B")])
+        (self.directory / "round-00-request.json").unlink()
+        self.save("round-00-request.json", dict(self.request, parallel_tool_calls=False))
+        self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+
     def test_legacy_function_journal_keeps_name_association(self):
         self.legacy_request()
         message=dict(role="assistant",content=None,function_call=dict(name="lookup",arguments='{"key":"x"}'))

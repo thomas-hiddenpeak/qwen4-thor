@@ -408,7 +408,8 @@ export function validateToolSelection(request, result) {
   const legacy = request.functions != null || request.function_call != null;
   requireValue(!legacy || (request.tools == null && request.tool_choice == null), 'mixed tool controls');
   let parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
-  requireValue(typeof parallel === 'boolean' && !(parallel && legacy), 'invalid tool parallelism');
+  requireValue(typeof parallel === 'boolean', 'invalid tool parallelism');
+  const legacyOutput = legacy && !parallel;
 
   function reference(tool) {
     const type = tool?.type;
@@ -446,7 +447,7 @@ export function validateToolSelection(request, result) {
       requireValue(!required, 'missing required tool call');
       continue;
     }
-    requireValue(finish === (legacy ? 'function_call' : 'tool_calls'), 'wrong tool response dialect');
+    requireValue(finish === (legacyOutput ? 'function_call' : 'tool_calls'), 'wrong tool response dialect');
     const calls = invocationCalls(message);
     requireValue(parallel || calls.length === 1, 'unexpected parallel tool calls');
     for (const call of calls) {

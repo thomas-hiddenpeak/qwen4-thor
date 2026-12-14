@@ -1,0 +1,17 @@
+{
+  "version": "7.47.0",
+  "summary": {
+    "named": [
+      "docs/MODEL.md"
+    ],
+    "json": [
+      "docs/MODEL.md",
+      "docs/ARCHITECTURE.md"
+    ],
+    "stream": [
+      "docs/MODEL.md",
+      "docs/ARCHITECTURE.md"
+    ],
+    "answer": "docs/MODEL.md\ndocs/ARCHITECTURE.md"
+  }
+}
