@@ -1,0 +1,14 @@
+test_choice_count_cannot_authorize_missing_or_extra_candidates (test_tool_recovery.RecoveryContracts.test_choice_count_cannot_authorize_missing_or_extra_candidates) ... ok
+test_choice_missing_and_explicit_tool_selection (test_tool_recovery.RecoveryContracts.test_choice_missing_and_explicit_tool_selection) ... ok
+test_choice_receipt_is_invalid_on_a_single_completion (test_tool_recovery.RecoveryContracts.test_choice_receipt_is_invalid_on_a_single_completion) ... ok
+test_choice_tied_to_index_request_and_wire (test_tool_recovery.RecoveryContracts.test_choice_tied_to_index_request_and_wire) ... ok
+test_explicit_final_choice_does_not_authorize_other_candidate (test_tool_recovery.RecoveryContracts.test_explicit_final_choice_does_not_authorize_other_candidate) ... ok
+test_one_wire_choice_cannot_fill_two_or_rounded_count (test_tool_recovery.RecoveryContracts.test_one_wire_choice_cannot_fill_two_or_rounded_count) ... ok
+test_unselected_choices_cannot_have_a_saved_plan (test_tool_recovery.RecoveryContracts.test_unselected_choices_cannot_have_a_saved_plan) ... ok
+test_capture_cannot_rebind_the_submitted_request (test_chat_client.ClientContracts.test_capture_cannot_rebind_the_submitted_request) ... ok
+test_choice_count_defaults_do_not_accept_boolean_or_falsey_counts (test_chat_client.ClientContracts.test_choice_count_defaults_do_not_accept_boolean_or_falsey_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.210s
+
+OK

@@ -1,0 +1,46 @@
+{
+  "sources": {
+    "chat_client.py": "955d448d400638dd96133c33fdb26f47c3a51256963fb9fe8a0ec81f933c2426",
+    "tool_recovery.py": "205cded0efa9a2eb2b7fe2f0d6abb0d2c4367371f69d1e83db8f04415da1aa37"
+  },
+  "results": {
+    "2/1": {
+      "client": "rejected",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "2/2": {
+      "client": "MultiCompletion",
+      "inspected": "'MultiCompletion' object has no attribute 'finish_reason'"
+    },
+    "1/2": {
+      "client": "rejected",
+      "inspected": "'MultiCompletion' object has no attribute 'finish_reason'"
+    },
+    "1/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "None/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "0/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "False/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    },
+    "True/1": {
+      "client": "Completion",
+      "inspected": "TOOLS_PENDING",
+      "pending": 1
+    }
+  }
+}

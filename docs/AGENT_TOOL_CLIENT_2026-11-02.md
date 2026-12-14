@@ -4,6 +4,20 @@
 
 Thor 在 rev754 的主包和独立回退包中都验证了 Chat 工具回填。客户端从助手消息的 `tool_calls` 取得调用 ID 和参数，执行已注册的工具，随后把助手原消息和带同一 `tool_call_id` 的 `role: "tool"` 结果放进下一次请求。流式调用应等到完整终态和 EOF 再执行工具。两份发行包均实际调用项目录音工具，从回填的录音答出“交易”。两次独立的限预算流式请求也收到了完整终态。[发行与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [真实请求与用量](evidence/serve-chat-usage-contract-20261211/managed.json) · [各版 SDK 接入说明](SDK_METHOD_COMPATIBILITY.md)
 
+## Python 多候选日志的写入与恢复
+
+使用 Python 保存多候选工具对话时，先落盘请求、原始响应和完整响应记录。应用按业务决定一个候选，在持有日志写锁期间先保存选择，再处理该候选。下面的 `reply` 是 `ChatClient.complete` 返回的完整多候选结果，`wire` 是同一轮按顺序保存的完整响应字节，`index` 是明确选择的零基索引。
+
+```python
+from tool_recovery import choice_receipt, save_receipt
+
+save_receipt(directory / f"round-{turn:02d}-choice.json",
+             choice_receipt(reply, wire, index))
+selected = reply.select(index)
+```
+
+每轮只能写入一次选择。写入失败时停止该轮处理。若中断发生在选择之前，`inspect_recovery` 返回 `CHOICE_REQUIRED` 和候选总数，保留上一轮历史。随后由原应用核对并持久化选择。没有选择时不能生成计划，工具已启动且结果不明时也不能重试。单候选保持原有流程。[多候选恢复记录](evidence/serve-chat-choice-recovery-20261214/README.md)
+
 ## Node 客户端保存 Chat 原始响应
 
 源码客户端的 `api.chat(request, { signal, sink })` 会按接收顺序把字节交给可选的 `sink`。每次调用收到独立的 `Buffer`，可以保存、修改或转移其所有权。客户端核对 SDK 解析结果、工具参数和 SSE 终态时使用原始字节。完整响应上限为 8 MiB，异步写入变慢时同一上限仍覆盖 SDK 读取。 [客户端实现](../tools/examples/js/chat_client.mjs)

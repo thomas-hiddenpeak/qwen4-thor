@@ -7,6 +7,7 @@ import argparse
 from contextlib import contextmanager
 from dataclasses import asdict
 import fcntl
+from hashlib import sha256
 import io
 from itertools import islice
 import json
@@ -15,17 +16,26 @@ from pathlib import Path
 import tempfile
 
 from chat_client import (
-    CustomToolInvocation, ToolInvocation,
+    CustomToolInvocation, MultiCompletion, ToolInvocation,
     _arguments, _invocation_calls, append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
-    validate_capabilities, validate_moderation_receipt, validate_tool_selection,
+    validate_capabilities, validate_choice_count, validate_moderation_receipt,
+    validate_tool_selection,
 )
 
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_JOURNAL_BYTES = 128 * 1024 * 1024
+
+
+def choice_receipt(completion, wire, index):
+    """Build the writer's explicit selection before planning or committing a turn."""
+    require(isinstance(completion, MultiCompletion) and type(index) is int and
+            0 <= index < len(completion.choices), "invalid saved choice index")
+    return dict(request_id=completion.id, wire_sha256=sha256(wire).hexdigest(),
+                index=index)
 
 
 def save_receipt(path, value):
@@ -97,7 +107,7 @@ def _inspect(directory):
         require(value is not None, "null receipt: " + name)
         return value
 
-    start = read("run-started.json", True)
+    start = read("run-started.json", True, exact_numbers=True)
     require(isinstance(start, dict) and
             supported_receipt_version(start.get("journal_version")),
             "unversioned journals cannot prove recovery boundaries")
@@ -131,12 +141,12 @@ def _inspect(directory):
 
     for turn in range(limit):
         label = f"round-{turn:02d}"
-        request = read(label + "-request.json")
+        request = read(label + "-request.json", exact_numbers=True)
         if request is None:
             return finish("READY_TO_REQUEST", "Recheck capabilities, then use "
                 "a fresh request ID/cancel token with the saved full history.")
         require(caps is not None and isinstance(request, dict) and
-                request.get("messages") == history and
+                same_json_value(request.get("messages"), history) and
                 request.get("model") == start.get("model") and
                 request.get("parse_response") is True and
                 type(request.get("stream")) is bool,
@@ -168,6 +178,7 @@ def _inspect(directory):
         source = io.BytesIO(wire)
         completion = (read_sse(source, require_usage=stream_requires_usage(request))
                       if request["stream"] else read_json(source))
+        validate_choice_count(request, completion)
         validate_moderation_receipt(request, completion)
         validate_tool_selection(request, completion)
         require(completion_matches_receipt(completion, response, start["journal_version"]),
@@ -175,7 +186,20 @@ def _inspect(directory):
         require(completion.id == request.get("request_id") and
                 completion.model == request.get("model"),
                 "saved response identity mismatch")
-        saved_history = read(label + "-history.json")
+        if isinstance(completion, MultiCompletion):
+            choice = read(label + "-choice.json", exact_numbers=True)
+            if choice is None:
+                # finish also rejects any plan, start, result or history already
+                # present without a durable selection.
+                return dict(finish("CHOICE_REQUIRED", "Review the saved choices. "
+                    "Persist one explicit selection before planning or committing "
+                    "this turn. Do not resubmit the request."),
+                    choice_count=len(completion.choices))
+            require(isinstance(choice, dict) and
+                    choice == choice_receipt(completion, wire, choice.get("index")),
+                    "choice does not match saved response")
+            completion = completion.select(choice["index"])
+        saved_history = read(label + "-history.json", exact_numbers=True)
         if completion.finish_reason == "content_filter":
             require(saved_history is None, "filtered turn was committed")
             return finish("CONTENT_FILTERED", "The response was filtered. Keep "
@@ -188,13 +212,13 @@ def _inspect(directory):
                 "tool calls from a length-limited turn.")
         if completion.finish_reason == "stop":
             history = append_final(history, completion)
-            require(saved_history is None or saved_history == history,
+            require(saved_history is None or same_json_value(saved_history, history),
                     "final history mismatch")
-            completed = read("completed.json")
+            completed = read("completed.json", exact_numbers=True)
             if completed is not None:
-                require(saved_history is not None and completed == dict(
+                require(saved_history is not None and same_json_value(completed, dict(
                     requests=requests, tool_calls=completed_tools,
-                    messages=history), "completion receipt mismatch")
+                    messages=history)), "completion receipt mismatch")
             return finish("COMPLETED" if completed else "FINAL_RESPONSE_SAVED",
                           "No replay needed. Task success requires its own "
                           "business check, separate from protocol completion.")
@@ -241,7 +265,7 @@ def _inspect(directory):
                 "explicitly executing only calls that never started.",
                 pending=pending, results=results)
         history = append_tool_results(history, completion, results)
-        require(saved_history is None or saved_history == history,
+        require(saved_history is None or same_json_value(saved_history, history),
                 "tool history mismatch")
         # A missing history receipt is recoverable from complete durable results.
     return finish("REQUEST_BUDGET_EXHAUSTED", "Do not automatically extend the "
