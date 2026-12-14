@@ -301,6 +301,41 @@ def client_source(reclaim):
     return previous
 
 
+def promotion_hook(parts):
+    """Pin the whole decision between journal readiness and error handling.
+
+    The old unconditional return falls *between* two historical hooks.
+    Matching them separately would accept a controller bypassing both clocks.
+    Use the reviewed native decision so the backport cannot drift from it.
+    """
+    before = (
+        "            if not runtime.ready():\n"
+        "                if controller.phase == 'READY':\n"
+        + parts[3][0] +
+        "            pending = state['pending']\n"
+        "            if pending is not None:\n"
+        "                if pending['target'] == self.launch:\n"
+        "                    runtime.confirm(controller.grant['generation'], self.launch)\n"
+        "                    return False\n"
+        "                ledger.require(pending['source'] == self.launch and\n"
+        "                    pending['source_generation'] <= controller.grant['generation'],\n"
+        "                    'pending profile belongs to another model generation')\n"
+        "                return True\n"
+        "            ledger.require(state['selected'] == self.launch,\n"
+        "                           'active model differs from durable profile')\n"
+        + parts[4][0] +
+        "            if controller.phase == 'READY' and self.launch == 'light':\n"
+        "                controller.reason = 'serving_light'\n"
+    )
+    native = Path(__file__).with_name('profile_controller.py').read_bytes()
+    body = native.partition(b'    def switch_ready(self, controller):\n')[2]
+    after = body.partition(b'        try:\n')[2].partition(b'        except Exception:\n')[0]
+    ledger.require(hashlib.sha256(after).hexdigest() ==
+                   'b1714df4b3a95157404f83711ddb2238e028f78f90f5627ffee86079433c3ae6',
+                   'resource promotion hook requires review')
+    return before, after.decode('utf-8')
+
+
 def hooks(name, reclaim):
     parts = PATCHES[name]
     if name != 'profile_controller.py' or not reclaim:
@@ -324,17 +359,14 @@ def hooks(name, reclaim):
         "            if self.launch == 'primary' and pressure:\n"
         "                result = dict(target='light', reason='sustained_memory_pressure')\n"
     )
-    if reclaim is True:
-        replacement += (
-            "            if (result is not None and self.launch == 'light' and resources is not None\n"
-            "                    and not self.resource_pressure.recovered(state['configuration']['recovery_seconds'])):\n"
-            "                result = None\n"
-        )
     init = 'self.resource_pressure = resource_memory.Pressure()'
     ledger.require(all(sum(after.count(fragment) for _,after in parts) == 1
                        for fragment in (init, original)), 'resource pressure hooks require review')
-    return [(before, after.replace(original, replacement).replace(
+    reviewed = [(before, after.replace(original, replacement).replace(
         init, 'self.resource_pressure = resource_memory.ReclaimPressure()')) for before, after in parts]
+    if reclaim is True:
+        return reviewed[:3] + [promotion_hook(parts)] + reviewed[5:]
+    return reviewed
 
 
 def client_variant(package):

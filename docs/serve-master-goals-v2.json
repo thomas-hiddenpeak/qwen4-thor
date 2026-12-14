@@ -15339,7 +15339,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
         "evidence/serve-lease-recovery-marker-20261214/README.md",
-        "evidence/serve-pressure-recovery-20261214/README.md"
+        "evidence/serve-pressure-recovery-20261214/README.md",
+        "evidence/serve-promotion-handoff-20261214/README.md"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -16106,7 +16107,8 @@
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-cold-path-20261214/README.md",
         "evidence/serve-cold-lease-checks-20261214/README.md",
-        "evidence/serve-pressure-recovery-20261214/README.md"
+        "evidence/serve-pressure-recovery-20261214/README.md",
+        "evidence/serve-promotion-handoff-20261214/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -16592,6 +16594,30 @@
         "model_starts": 0,
         "whole_service_physical_limit": false,
         "limit": "CPU cgroup observations and actual coordinator replay up to the proposal. No model switch, automatic restart or device maintenance."
+      },
+      "pending_promotion_20261214": {
+        "level": 2,
+        "receipt": "evidence/serve-promotion-handoff-20261214/change-validation.json",
+        "registered_revision": 782,
+        "prebuilt_unchanged": true,
+        "checks": 34,
+        "kernel_sample_indices": [
+          30,
+          31
+        ],
+        "controlled_seconds": {
+          "prepare": 521,
+          "receipt_and_oom": 522,
+          "installed_drain_request": [
+            522,
+            522
+          ],
+          "candidate_drain_request": 643,
+          "recovery_interval": 120
+        },
+        "confirmed_same_intent": true,
+        "model_starts": 0,
+        "limit": "Real controller loop and durable journal, simulated generation and time. Stops at the planned drain request. No service retirement, aggregate physical memory limit or cold startup qualification."
       }
     },
     {
@@ -19523,7 +19549,8 @@
         "evidence/serve-response-program-binding-20261214/README.md",
         "evidence/serve-matroska-input-20261214/README.md",
         "evidence/serve-pressure-recovery-20261214/README.md",
-        "evidence/serve-preflight-binding-20261214/README.md"
+        "evidence/serve-preflight-binding-20261214/README.md",
+        "evidence/serve-promotion-handoff-20261214/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30776,7 +30803,12 @@
           "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
         },
         "package_status": "observed_on_installed_pair",
-        "readback": "evidence/serve-pressure-recovery-20261214/replay.json"
+        "readback": "evidence/serve-pressure-recovery-20261214/replay.json",
+        "pending_promotion": {
+          "source_qualified": "evidence/serve-promotion-handoff-20261214/change-validation.json",
+          "readback": "evidence/serve-promotion-handoff-20261214/replay.json",
+          "remaining": "Include the post-receipt host and configured memory-domain recheck in the same grouped release. Host-only adaptive profiles also need this controller for fresh host evidence before a planned drain."
+        }
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31697,6 +31729,30 @@
           "task_states": 4,
           "repeated_tool_reads": 0,
           "model_starts": 0
+        },
+        "pending_promotion_recheck": {
+          "level": 2,
+          "receipt": "evidence/serve-promotion-handoff-20261214/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "checks": 34,
+          "kernel_sample_indices": [
+            30,
+            31
+          ],
+          "controlled_seconds": {
+            "prepare": 521,
+            "receipt_and_oom": 522,
+            "installed_drain_request": [
+              522,
+              522
+            ],
+            "candidate_drain_request": 643,
+            "recovery_interval": 120
+          },
+          "confirmed_same_intent": true,
+          "model_starts": 0,
+          "limit": "Real controller loop and durable journal, simulated generation and time. Stops at the planned drain request. No service retirement, aggregate physical memory limit or cold startup qualification."
         }
       }
     },

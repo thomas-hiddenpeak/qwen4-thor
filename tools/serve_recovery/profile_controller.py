@@ -95,26 +95,35 @@ class Profiles:
         """True only AFTER a qualified intent is durably confirmed."""
         runtime = self.selection
         try:
-            if not runtime.ready():
+            ready = runtime.ready()
+            if not ready:
                 if controller.phase == 'READY':
                     controller.reason = runtime.error or 'profile_state_wait'
-                if self.detector is not None: self.detector.reset()
-                self.resource_pressure.reset()
-                return False
+                # Keep observing during an ordinary write. A lost helper or
+                # uncertain journal breaks continuity even if it comes back.
+                if not (self.launch == 'light' and runtime.operation == 'prepare'
+                        and runtime.error == 'profile_commit_wait'):
+                    self.detector = None
+                    self.resource_pressure.reset()
+                    return False
             state = runtime.state
             pending = state['pending']
             if pending is not None:
+                if not ready:
+                    return False
                 if pending['target'] == self.launch:
                     runtime.confirm(controller.grant['generation'], self.launch)
                     return False
                 ledger.require(pending['source'] == self.launch and
                     pending['source_generation'] <= controller.grant['generation'],
                     'pending profile belongs to another model generation')
-                return True
+                if pending['target'] == 'light':
+                    return True
             ledger.require(state['selected'] == self.launch,
                            'active model differs from durable profile')
             if self.detector is None:
                 self.detector = profile_memory.Detector(self.registry, state['configuration'])
+                self.promotion_barrier = None
             now = runtime.nanos()
             resources = getattr(controller, 'resource_memory', None)
             observed = None if resources is None else resources.snapshot()
@@ -131,10 +140,23 @@ class Profiles:
             if (result is not None and self.launch == 'light' and resources is not None
                     and not self.resource_pressure.recovered(state['configuration']['recovery_seconds'])):
                 result = None
-            if result is not None:
-                runtime.prepare(result['target'], result['reason'], controller.grant['generation'])
+            if not ready:
+                return False
             if controller.phase == 'READY' and self.launch == 'light':
                 controller.reason = 'serving_light'
+            if pending is not None:
+                # A durable intent spends budget without reserving RAM.
+                # Both observations must postdate our first read of this
+                # receipt. Keep serving light on the same intent while waiting.
+                if (self.promotion_barrier is None or
+                        self.promotion_barrier[0] != pending['request_id']):
+                    self.promotion_barrier = (pending['request_id'], now)
+                after = self.promotion_barrier[1]
+                return (result is not None and result['target'] == 'primary'
+                        and self.detector.last > after
+                        and (resources is None or self.resource_pressure.last > after))
+            if result is not None:
+                runtime.prepare(result['target'], result['reason'], controller.grant['generation'])
         except Exception:
             runtime.error = 'profile_state_unavailable'
             if self.detector is not None: self.detector.reset()

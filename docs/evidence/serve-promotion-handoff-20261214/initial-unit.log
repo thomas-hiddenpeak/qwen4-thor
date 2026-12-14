@@ -1,0 +1,29 @@
+test_generation_and_confirmation_are_still_distinct_from_drain (tools.serve_recovery.test_profile_controller.HandoffTests.test_generation_and_confirmation_are_still_distinct_from_drain) ... ok
+test_host_only_and_replacement_intent_each_need_a_new_observation (tools.serve_recovery.test_profile_controller.HandoffTests.test_host_only_and_replacement_intent_each_need_a_new_observation) ... ok
+test_new_pressure_during_write_or_after_receipt_restarts_both_clocks (tools.serve_recovery.test_profile_controller.HandoffTests.test_new_pressure_during_write_or_after_receipt_restarts_both_clocks) ... ok
+test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt (tools.serve_recovery.test_profile_controller.HandoffTests.test_short_commit_keeps_streak_but_both_samples_must_postdate_receipt) ... ok
+test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) ...
+  test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) (condition={'domain': None}) ... FAIL
+  test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) (condition={'phase': 'WAIT_DEPENDENCY'}) ... FAIL
+test_worker_loss_erases_credit_without_rewriting_intent (tools.serve_recovery.test_profile_controller.HandoffTests.test_worker_loss_erases_credit_without_rewriting_intent) ... ok
+
+======================================================================
+FAIL: test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) (condition={'domain': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/serve_recovery/test_profile_controller.py", line 87, in test_unknown_pressure_or_readiness_loss_cannot_retire_light
+    self.assertTrue(self.poll(64))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_unknown_pressure_or_readiness_loss_cannot_retire_light (tools.serve_recovery.test_profile_controller.HandoffTests.test_unknown_pressure_or_readiness_loss_cannot_retire_light) (condition={'phase': 'WAIT_DEPENDENCY'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tools/serve_recovery/test_profile_controller.py", line 87, in test_unknown_pressure_or_readiness_loss_cannot_retire_light
+    self.assertTrue(self.poll(64))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.226s
+
+FAILED (failures=2)

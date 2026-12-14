@@ -1,0 +1,16 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "kernel": "6.8.12-1021-tegra",
+  "previous": "664d0d9df3aa549cba3ad9e6019aa01415105427",
+  "previous_controller": "24a39a75cec4042636155031adb54b1a61e676330656496a57e3392bc27e01be",
+  "retained": "ee1d517a9449f4756c4506f32dbfab120f4a0d53",
+  "retained_readers": {
+    "controller.py": "15b518085923ae039afa198907e77baa863ae800ee23d9032d688f3ef2e40725",
+    "profile_controller.py": "528e56fe8642e316d4b5f6daa7d8154fb525a21cf78fb2352cce0ee4c65f9e88",
+    "profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5"
+  },
+  "stored_journal_runs": 3,
+  "gpu_actions": 0,
+  "models": 0
+}
