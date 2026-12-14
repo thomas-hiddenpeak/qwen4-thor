@@ -728,7 +728,8 @@ class ChatServer {
   // In-flight request-thread cap: bounds how many connections may be waiting
   // in the AllocSeqId queue at once, so a connection flood cannot spawn
   // unbounded threads. Excess connections are refused (503) to shed load.
-  HttpBodyBudget body_budget_{kAggregateChatBodyBytes};
+  HttpBodyBudget body_budget_{kAggregateChatBodyBytes, *optional_memory_,
+                              HttpBodyBudget::Policy::kApplication};
   HttpBodyBudget cancel_body_budget_{kCancelBodyBudgetBytes};
   HttpBodyBudget tunnel_body_budget_{17U << 20};
   std::atomic<int> active_chats_{0};

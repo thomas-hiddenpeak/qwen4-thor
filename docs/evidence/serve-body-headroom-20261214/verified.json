@@ -1,0 +1,7 @@
+{
+  "rebuild_direct": [
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o"
+  ],
+  "reuse_direct": {},
+  "files_verified": true
+}

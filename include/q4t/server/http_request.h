@@ -1,6 +1,7 @@
 // Bounded HTTP/1.x request reader shared by the runner and native ingress.
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstddef>
@@ -109,37 +110,57 @@ struct HttpRequestHeaders {
 // Reservation spans reading, parsing, queueing and response completion.
 class HttpBodyBudget {
  public:
+  enum class Policy { kExact, kApplication };
   explicit HttpBodyBudget(size_t limit) : limit_(limit) {}
-  HttpBodyBudget(size_t limit, OptionalMemoryBudget& shared)
-      : limit_(limit), shared_(&shared) {}
-  bool Acquire(size_t bytes) {
+  HttpBodyBudget(size_t limit, OptionalMemoryBudget& shared,
+                 Policy policy = Policy::kExact)
+      : limit_(limit), shared_(&shared), policy_(policy) {}
+  bool Acquire(size_t bytes) { return Reserve(bytes, bytes); }
+  void Release(size_t bytes) { Return(bytes, bytes); }
+  size_t Used() const { return used_.load(); }
+
+ private:
+  friend class HttpBodyLease;
+
+  // Small application requests retain their original byte limit even when
+  // optional memory observation is unavailable. Once a lease crosses 64 KiB,
+  // cover its entire body. Round up to avoid procfs reads for every small
+  // chunk. The local aggregate always counts the exact reservation.
+  size_t Charge(size_t bytes) const {
+    if (!shared_ || policy_ == Policy::kExact) return bytes;
+    if (bytes <= (64U << 10)) return 0;
+    constexpr size_t block = 1U << 20;
+    const size_t extra = (block - bytes % block) % block;
+    return bytes + std::min(extra, limit_ - bytes);
+  }
+
+  bool Reserve(size_t bytes, size_t charge) {
     if (bytes == 0) return true;
     size_t old = used_.load();
     do {
       if (bytes > limit_ || old > limit_ - bytes) return false;
     } while (!used_.compare_exchange_weak(old, old + bytes));
-    if (shared_ && !shared_->Admit(bytes, true)) {
+    if (shared_ && charge && !shared_->Admit(charge, true)) {
       used_.fetch_sub(bytes);
       return false;
     }
     return true;
   }
-  void Release(size_t bytes) {
-    if (shared_ && bytes) shared_->Release(bytes, true);
+  void Return(size_t bytes, size_t charge) {
+    if (shared_ && charge) shared_->Release(charge, true);
     used_.fetch_sub(bytes);
   }
-  size_t Used() const { return used_.load(); }
 
- private:
   const size_t limit_;
   OptionalMemoryBudget* const shared_ = nullptr;
+  const Policy policy_ = Policy::kExact;
   std::atomic<size_t> used_{0};
 };
 
 class HttpBodyLease {
  public:
   explicit HttpBodyLease(HttpBodyBudget& budget) : budget_(&budget) {}
-  ~HttpBodyLease() { budget_->Release(bytes_); }
+  ~HttpBodyLease() { budget_->Return(bytes_, budget_->Charge(bytes_)); }
   HttpBodyLease(const HttpBodyLease&) = delete;
   HttpBodyLease& operator=(const HttpBodyLease&) = delete;
   // Trusted route admission selects a reserved partition before any body work.
@@ -148,13 +169,12 @@ class HttpBodyLease {
     budget_ = &budget;
     return true;
   }
-  bool Acquire(size_t bytes) {
-    if (bytes_ || !budget_->Acquire(bytes)) return false;
-    bytes_ = bytes;
-    return true;
-  }
+  bool Acquire(size_t bytes) { return !bytes_ && GrowTo(bytes); }
   bool GrowTo(size_t bytes) {
-    if (bytes < bytes_ || !budget_->Acquire(bytes - bytes_)) return false;
+    if (bytes < bytes_ || bytes > budget_->limit_) return false;
+    if (!budget_->Reserve(bytes - bytes_,
+                          budget_->Charge(bytes) - budget_->Charge(bytes_)))
+      return false;
     bytes_ = bytes;
     return true;
   }

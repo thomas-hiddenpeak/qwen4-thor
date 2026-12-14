@@ -1,0 +1,199 @@
+{
+  "model_pid": 1081284,
+  "ingress_pid": 1082110,
+  "observations": [
+    {
+      "label": "ready",
+      "ready": 200,
+      "current": 818155520,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20656680960,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "limited",
+      "ready": 200,
+      "current": 818130944,
+      "hard": 25769803776,
+      "limit": 2076446720,
+      "headroom": 1258315776,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "rejected",
+      "ready": 200,
+      "current": 818528256,
+      "hard": 25769803776,
+      "limit": 2076446720,
+      "headroom": 1257918464,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "survived",
+      "ready": 200,
+      "current": 1039671296,
+      "hard": 25769803776,
+      "limit": 2076446720,
+      "headroom": 1036775424,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "restored",
+      "ready": 200,
+      "current": 1039908864,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20434927616,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "held",
+      "ready": 200,
+      "current": 1039896576,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20434939904,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4296015872,
+      "body": 65537,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "aborted",
+      "ready": 200,
+      "current": 1040138240,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20434698240,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    },
+    {
+      "label": "complete",
+      "ready": 200,
+      "current": 1040101376,
+      "hard": 25769803776,
+      "limit": 21474836480,
+      "headroom": 20434735104,
+      "events": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "optional": 4294967296,
+      "body": 0,
+      "started": 0,
+      "reaped": 0,
+      "active": 0,
+      "refused": 0
+    }
+  ],
+  "denied": {
+    "status": 503,
+    "tenant": "alpha",
+    "bytes": 65537
+  },
+  "small": {
+    "status": 200,
+    "tenant": "beta",
+    "bytes": 65536
+  },
+  "retry": {
+    "status": 200,
+    "tenant": "alpha",
+    "bytes": 65537
+  },
+  "status": "PASS",
+  "no_kernel_pressure": true
+}

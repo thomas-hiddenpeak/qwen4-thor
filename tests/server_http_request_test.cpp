@@ -671,6 +671,109 @@ Q4T_TEST(http_preflight_body_uses_shared_chat_reservation) {
   return true;
 }
 
+Q4T_TEST(http_application_body_crosses_small_limit_and_charges_whole_blocks) {
+  using namespace q4t::server;
+  constexpr size_t small = 64U << 10, block = 1U << 20;
+  static uint64_t available;
+  static int samples;
+  available = 0;
+  samples = 0;
+  OptionalMemoryBudget shared([](uint64_t total) {
+    ++samples;
+    return total <= available;
+  });
+  HttpBodyBudget budget(2 * block + 17, shared,
+                        HttpBodyBudget::Policy::kApplication);
+  {
+    HttpBodyLease body(budget);
+    Q4T_CHECK(body.Acquire(small) && !samples && !shared.Used());
+    Q4T_CHECK(!body.GrowTo(small + 1) && samples == 1);
+    Q4T_CHECK(budget.Used() == small && !shared.Used());
+    available = OptionalMemoryBudget::kMargin + block;
+    Q4T_CHECK(body.GrowTo(small + 1) && shared.Used() == block);
+    Q4T_CHECK(budget.Used() == small + 1 && samples == 2);
+    for (size_t size = small + 2; size < block; size += 4093)
+      Q4T_CHECK(body.GrowTo(size));
+    Q4T_CHECK(body.GrowTo(block) && samples == 2);
+    Q4T_CHECK(!body.GrowTo(block + 1) && shared.Used() == block);
+    Q4T_CHECK(budget.Used() == block && samples == 3);
+    available += block + 17;
+    Q4T_CHECK(body.GrowTo(2 * block + 1));
+    Q4T_CHECK(shared.Used() == 2 * block + 17);
+    Q4T_CHECK(!body.GrowTo(std::numeric_limits<size_t>::max()));
+    Q4T_CHECK(!body.GrowTo(0) && !body.Acquire(1));
+  }
+  Q4T_CHECK(!shared.Used() && !budget.Used());
+  return true;
+}
+
+Q4T_TEST(http_application_body_and_worker_share_capacity_in_both_orders) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  OptionalMemoryBudget shared([](uint64_t total) {
+    return total <= OptionalMemoryBudget::kMargin + 2 * block;
+  });
+  HttpBodyBudget budget(kAggregateChatBodyBytes, shared,
+                        HttpBodyBudget::Policy::kApplication);
+  HttpBodyBudget control(kCancelBodyBudgetBytes);
+  {
+    OptionalMemoryLease worker(shared);
+    HttpBodyLease request(budget), plain(budget), cancel(budget);
+    Q4T_CHECK(worker.Acquire(block + 1));
+    Q4T_CHECK(!request.Acquire(block) && !budget.Used());
+    Q4T_CHECK(plain.Acquire(1024));
+    Q4T_CHECK(cancel.SelectBudget(control) && cancel.Acquire(4096));
+    Q4T_CHECK(shared.Used() == block + 1 && budget.Used() == 1024);
+  }
+  {
+    HttpBodyLease request(budget);
+    OptionalMemoryLease worker(shared);
+    Q4T_CHECK(request.Acquire(block));
+    Q4T_CHECK(!worker.Acquire(block + 1) && worker.Acquire(block));
+    Q4T_CHECK(shared.Used() == 2 * block);
+  }
+  Q4T_CHECK(!shared.Used() && !budget.Used() && !control.Used());
+  return true;
+}
+
+Q4T_TEST(http_application_body_denial_precedes_payload_and_continue) {
+  using namespace q4t::server;
+  OptionalMemoryBudget shared([](uint64_t) -> bool { throw std::bad_alloc(); });
+  HttpBodyBudget budget(kAggregateChatBodyBytes, shared,
+                        HttpBodyBudget::Policy::kApplication);
+  for (const bool chunked : {false, true}) {
+    for (const bool streaming : {false, true}) {
+      std::string wire = "POST /v1/chat/completions HTTP/1.1\r\nHost: test\r\n"
+                         "Expect: 100-continue\r\n";
+      wire += chunked ? "Transfer-Encoding: chunked\r\n\r\n10001\r\n"
+                      : "Content-Length: 65537\r\n\r\n";
+      std::string method, path, body;
+      int code = 0, reads = 0, interim = 0, calls = 0;
+      HttpRequestHeaders headers;
+      HttpBodyLease lease(budget);
+      HttpBodyStream stream;
+      stream.max_bytes = stream.reservation_bytes = 1U << 20;
+      stream.consume = [&](auto, auto) { ++calls; return true; };
+      const auto receive = [&](void* buf, size_t len, auto) -> ssize_t {
+        if (++reads != 1 || len < wire.size()) return 0;
+        wire.copy(static_cast<char*>(buf), wire.size());
+        return wire.size();
+      };
+      const auto accept = [&](auto) { ++interim; return true; };
+      Q4T_CHECK(!ReadHttpRequest(-1, &method, &path, &body, 1000, &lease,
+                                &code, &headers, {}, receive, nullptr, accept,
+                                streaming ? &stream : nullptr));
+      Q4T_CHECK(code == 503 && headers.error_code == "body_capacity_exhausted");
+      Q4T_CHECK(headers.failure == HttpReceiveFailure::kBodyCapacity);
+      Q4T_CHECK(!calls && body.empty() && reads == 1);
+      // A buffered chunk's length is unknown before the interim response.
+      Q4T_CHECK(interim == (chunked && !streaming));
+      Q4T_CHECK(!budget.Used() && !shared.Used());
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(http_body_dynamic_aggregate_growth_and_release) {
   using namespace q4t::server;
   static std::atomic<size_t> available;
