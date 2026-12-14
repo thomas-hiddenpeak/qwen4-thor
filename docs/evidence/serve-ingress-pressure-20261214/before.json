@@ -1,0 +1,21 @@
+{
+  "ingress": "a1ce89688566a2747d5437bfad5ebb6b7e1da08480632aadaf7d9fc1005f3282",
+  "backend": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "lane": "data",
+      "scoped": true,
+      "token_matches": true,
+      "authorization_removed": true
+    }
+  ],
+  "pid": 1072092,
+  "stream_status": 200,
+  "first_event": "data: {\"open\":true}",
+  "listener_yields": 0,
+  "stream_tail": "data: [DONE]",
+  "survived_zero": false,
+  "exit": 0,
+  "port_released": true
+}

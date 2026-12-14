@@ -1,0 +1,51 @@
+{
+  "level": 2,
+  "scope": "Retain the native TLS entrypoint under descriptor exhaustion. Check existing SSE, queued TLS, both lanes and rejection with CPU fixtures.",
+  "inputs": {
+    "docs/evidence/serve-http-pressure-20261214/intermediates.json": "1963a72ed4b46dab0cf7950f02feab50d9298f330b8ff316124fde71167980fa",
+    "docs/evidence/serve-http-pressure-20261214/native.json": "57d16c717834f695fa1bab57a72728e2c7ea4acde3bab6b3717802665cf5fa40",
+    "docs/serve-input-semantics-v1.json": "0d90ccc664e3bb080ebc47ec7a0bba0134ee342dfb96d514b5b6c5725238e52f",
+    "docs/serve-master-goals-v2.json": "7d7649931df96d0545fd351a861e4369f238a14bb90ef2e1eb3afb656a88c49e",
+    "include/q4t/server/http_listener.h": "e7b0470de4f4cb4da7c5bcf3bcf2901a742e0c352fdbc59375d854409cf67520",
+    "src/service/ingress_access_admin.cpp": "80c00ad12e223ab427b4e0b4c6b8c1e912ebd08ca7206201c0b5c5bf08e06917",
+    "src/service/ingress_admin.cpp": "766241235bab9d0e84490f72b66938e93fbee88757099ac2731ed6eae7afd1cc",
+    "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
+    "src/service/ingress_main.cpp": "221e7f5847ffe30c0304d09c00a07a901f824ab10bb0798db2eb29065939062c",
+    "src/service/ingress_tls.cpp": "3b6c78c716c9def82aa095788562d532631c9a6eec4ecc43f0cafe9bda1a9048",
+    "src/service/ingress_transport.cpp": "d10f4d4ad1d7ec08fd5db7c65584f80101cd06ccc485e2dc9cd0f70cc377b4d8",
+    "tools/ci/native_relink.py": "da50b17323d0c4962c7686a45418678550cd6b484ff79147b7503fac171d7b10",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/check_inventory.py": "7e75276c18e48303f8be5435c2c675b3962dae216d4830622b9d50689919736c",
+    "tools/serve_audit/inventory.json": "a1125299089dad0f9abdeb7f573583b852a8bbac71d914502d8ebe890c385f8b",
+    "tools/serve_gateway/gateway.py": "8bc325987c1019bd4434d4d38317a987eed6ab640a398996a34c1b821c4f8888",
+    "tools/serve_protocol/build_contract.py": "202636a0457de5ece64f954cb9df584b45e8b6173537f80d19e782dd53d1a6d8",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/native_ingress.py": "485e06a25f1faaf8a049a751194a998b936ae2e5a950e188b1f9c7f7d13f8e27",
+    "tools/serve_reliability/ingress_pressure.py": "340b6ffa10fc7b9bbb7a3453706a0f88bd2c5d9e0058ceb5718d5519e16dd093"
+  },
+  "artifacts": {
+    "docs/evidence/serve-ingress-pressure-20261214/base.txt": "c58c5d5e31a0a9c00c3ad3902674a49eba2ac05824259961ed45b08b3c8e27d7",
+    "docs/evidence/serve-ingress-pressure-20261214/before.json": "795b92bed68ac23b4f4e70c4bc147f8c02e0a7423262c765bb2f2fce44e65911",
+    "docs/evidence/serve-ingress-pressure-20261214/build.log": "3d52ce6a373e435db8465c954f6b800b21608285ebcaad92b0cb2be3993642be",
+    "docs/evidence/serve-ingress-pressure-20261214/build.py": "aebc943555967c18ab42b518f6b7005c0c356ef6818f328fd3cba889d772a650",
+    "docs/evidence/serve-ingress-pressure-20261214/candidate.json": "9369e1c008cbdb106dad6c78bb5fb252bc34eabe2e4e24cc52cc29a7304a827b",
+    "docs/evidence/serve-ingress-pressure-20261214/events.jsonl.gz": "7c6d928afcb77f2293ac765730a06def28305908aa80cc47ec113f5df8fae802",
+    "docs/evidence/serve-ingress-pressure-20261214/first-candidate.json": "25aa5bcdd961c4918330f30b86c7025adff66494d4c1d8da3323c29eea1f4798",
+    "docs/evidence/serve-ingress-pressure-20261214/first-exit.json": "976932177e64ee40abc988918b1444291a1a6437eec2b36034d49cd15a4a02e4",
+    "docs/evidence/serve-ingress-pressure-20261214/fixture.patch.gz": "6d717cb75e948f6bfeb4196df997135ba78a37a144dae677eb7936a4c018cc82",
+    "docs/evidence/serve-ingress-pressure-20261214/ingress.json": "570fb6a2ee2c355b32db365cd1b3cc5384564fbffce35d193469ae2b72d24db5",
+    "docs/evidence/serve-ingress-pressure-20261214/intermediates.json": "41d6503c391c0b21221a884facb0aab71debeba9b28f8b4f4a94bff1e0a6a950",
+    "docs/evidence/serve-ingress-pressure-20261214/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-ingress-pressure-20261214/lease.json": "e441e623f5a3425edf23127766896fb0e0f80e3cc44224a8a76ae251913f2e20",
+    "docs/evidence/serve-ingress-pressure-20261214/nvml-queries.jsonl.gz": "fb97ec1a32ddd46e688bf8caa0b67a3b78e4fbe42eda3353d3b7e83362de4226",
+    "docs/evidence/serve-ingress-pressure-20261214/run.py": "897d672cff9bbbb0a57218005a1668d291697d03607dff3a8ef3969ae32981ec",
+    "docs/evidence/serve-ingress-pressure-20261214/semantics.json": "e8048b8ca0b319d0a665d02c5602319a7348501ba7d4e11e51bb77008daa4cf3",
+    "docs/evidence/serve-ingress-pressure-20261214/verified.json": "4932c83f2cb5bcbed70edb044f0d1953e9598270501f08c5d3f72cb64008903d",
+    "docs/evidence/serve-ingress-pressure-20261214/verify.py": "8430e89b86a3927b8bf8effa84d7ad607a2932d0fea1f3898753c3a5268350fe"
+  },
+  "verify": "docs/evidence/serve-ingress-pressure-20261214/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-ingress-pressure-20261214/lease.json"
+  }
+}

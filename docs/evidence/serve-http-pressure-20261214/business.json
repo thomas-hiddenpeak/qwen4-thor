@@ -1,0 +1,138 @@
+{
+  "model_pid": 1067900,
+  "ingress_pid": 1069049,
+  "observations": [
+    {
+      "label": "before",
+      "limit": 512,
+      "current": 26,
+      "events": {
+        "max": 0
+      },
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "constrained",
+      "limit": 1,
+      "current": 26,
+      "events": {
+        "max": 0
+      },
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "rejected",
+      "limit": 1,
+      "current": 26,
+      "events": {
+        "max": 2
+      },
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "restored",
+      "limit": 512,
+      "current": 26,
+      "events": {
+        "max": 2
+      },
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "label": "complete",
+      "limit": 512,
+      "current": 24,
+      "events": {
+        "max": 2
+      },
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  ],
+  "before": {
+    "connection_rejections": 0,
+    "operations_connection_rejections": 0
+  },
+  "held_before": {
+    "status": 200,
+    "body": {
+      "status": "ready",
+      "live": true,
+      "ready": true
+    },
+    "local_port": 60830
+  },
+  "operations": 503,
+  "held_during": {
+    "status": 200,
+    "body": {
+      "status": "ready",
+      "live": true,
+      "ready": true
+    },
+    "local_port": 60830
+  },
+  "denied": {
+    "status": 503,
+    "content_type": "application/json",
+    "tenant": "alpha"
+  },
+  "held_after": {
+    "status": 200,
+    "body": {
+      "status": "ready",
+      "live": true,
+      "ready": true
+    },
+    "local_port": 60830
+  },
+  "retry": {
+    "status": 200,
+    "content_type": "application/json",
+    "tenant": "alpha"
+  },
+  "stream": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "tenant": "beta"
+  },
+  "after": {
+    "connection_rejections": 1,
+    "operations_connection_rejections": 1
+  },
+  "status": "PASS"
+}

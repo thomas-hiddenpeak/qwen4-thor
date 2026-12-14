@@ -1,0 +1,35 @@
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t][http] trace_id=req-ba54790b4b8ebb736b19bc4c68566786 status=503 error=capacity_exhausted
+[q4t][http-receive] trace_id=req-ba54790b4b8ebb736b19bc4c68566786 reason=connection_capacity status=503 system_error=0
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept under pressure: Too many open files
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept under pressure: Too many open files in system
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept under pressure: No buffer space available
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept under pressure: Cannot allocate memory
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Bad file descriptor
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+PASS errno=11 failures=0
+FAIL errno=24 request
+PASS errno=23 failures=6
+PASS errno=105 failures=6
+PASS errno=12 failures=6
+PASS errno=103 failures=1
+PASS errno=9 failures=1

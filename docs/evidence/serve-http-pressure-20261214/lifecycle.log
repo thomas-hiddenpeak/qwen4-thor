@@ -1,0 +1,23 @@
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[PASS] http_thread_creation_failure_rolls_back
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] operations on port 41147 (host 127.0.0.1)
+[q4t] shutting down: draining in-flight requests...
+[q4t][http] trace_id=req-e435e95f2766b23f63fc2c00c0f09403 status=400 error=invalid_request
+[q4t][http] trace_id=req-685c7a4ba4f051390121b4dbce18df2e status=400 error=invalid_request
+[q4t][http-receive] trace_id=req-e435e95f2766b23f63fc2c00c0f09403 reason=header_eof status=400 system_error=0
+[q4t][http-write] trace_id=req-e435e95f2766b23f63fc2c00c0f09403 reason=peer_closed origin=handler transferred=0 system_error=32 poll_events=0
+[q4t][http-receive] trace_id=req-685c7a4ba4f051390121b4dbce18df2e reason=header_eof status=400 system_error=0
+[q4t][http-write] trace_id=req-685c7a4ba4f051390121b4dbce18df2e reason=peer_closed origin=handler transferred=0 system_error=32 poll_events=0
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] operations on port 32787 (host 127.0.0.1)
+[q4t] accept/thread exception: unexpected lifecycle failure
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[PASS] http_operations_early_fault_and_shutdown_release_both_planes
+[PASS] http_operations_bind_failure_closes_both_unpublished_listeners
+[PASS] http_operations_prepublication_exception_releases_both_sockets
+4 tests, 4 passed, 0 failed, 0 skipped

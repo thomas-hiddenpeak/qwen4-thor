@@ -1,0 +1,39 @@
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept/thread exception: Resource temporarily unavailable
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Too many open files
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Too many open files in system
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: No buffer space available
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Cannot allocate memory
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Software caused connection abort
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] accept failed: Bad file descriptor
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+[q4t] serving on port 0 (host 127.0.0.1, model )
+[q4t] shutting down: draining in-flight requests...
+[q4t] shutdown complete (0 in-flight remaining)
+FAIL errno=11 task shortage must reject only the new connection
+FAIL errno=24 missing or unbounded poll retry
+FAIL errno=23 request
+FAIL errno=105 request
+FAIL errno=12 request
+FAIL errno=103 request
+PASS errno=9 failures=1 poll_errors=0
+PASS errno=22 failures=1 poll_errors=0
