@@ -732,6 +732,51 @@ class MigrationTests(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 migration.semantic_capabilities(value)
 
+    def test_explicit_parallel_legacy_upgrade_preserves_serial_defaults(self):
+        serial = dict(profile='q4t-legacy-functions-v1', definitions='functions',
+                      selection='function_call', history_result_role='function',
+                      parallel=False, stream='incremental', execution='client')
+        parallel = dict(serial, parallel=True, parallel_default=False,
+                        parallel_response='tool_calls', parallel_result_role='tool')
+
+        def chat(tools, **extra):
+            return dict(chat=dict(legacy_tools=tools, **extra))
+
+        for key, value in (('parallel', 1), ('parallel_default', 0),
+                           ('parallel_default', True), ('parallel_response', 'function_call'),
+                           ('parallel_result_role', 'function'), ('stream', 'buffered'),
+                           ('execution', 'server'), ('unreviewed', False)):
+            with self.subTest(key=key, value=value):
+                other = dict(parallel, **{key: value})
+                self.assertFalse(migration.explicit_extension(chat(serial), chat(other)))
+        self.assertFalse(migration.explicit_extension(chat(serial), chat(parallel, more=True)))
+        self.assertFalse(migration.explicit_extension(chat(dict(serial, parallel=0)), chat(parallel)))
+        self.assertFalse(migration.explicit_extension(chat(serial), chat(dict(serial, parallel=True))))
+        self.assertFalse(migration.explicit_extension(chat(parallel), chat(serial)))
+        self.assertTrue(migration.explicit_extension(chat(serial), chat(parallel)))
+
+        def observations(registry, records, tools):
+            reg = copy.deepcopy(registry)
+            values = {name: copy.deepcopy(row['record']) for name, row in records.items()}
+            for record in values.values():
+                record['capabilities'].setdefault('chat', {})['legacy_tools'] = tools
+            return reg, bind_records(reg, values)
+
+        old, first = observations(self.old, self.first, serial)
+        new, second = observations(self.new, self.second, parallel)
+        args = old, new, first, second, self.config, self.config
+        grant = migration.permit(*args, allow_capability_extension=True)
+        self.assertEqual(grant['format'], migration.EXTENSION_FORMAT)
+        self.assertFalse(grant['automatic'])
+        with self.assertRaises(ValueError):
+            migration.permit(*args)
+        with self.assertRaises(ValueError):
+            migration.permit(*args, automatic=True, allow_capability_extension=True)
+        for automatic in (False, True):
+            with self.assertRaises(ValueError):
+                migration.permit(new, old, second, first, self.config, self.config,
+                                 automatic=automatic, allow_capability_extension=True)
+
     def test_empty_model_aliases_preserve_the_previous_recovery_contract(self):
         def declared(aliases):
             registry = copy.deepcopy(self.new)

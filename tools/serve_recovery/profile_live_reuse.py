@@ -2075,6 +2075,48 @@ INTEGRATED_RELEASES = {
             'primary': 'b20ad6516caba7c6c5ddb5d4f2c063647c1c6cfab7bfd12efef4be47eadac400',
             'light': 'd3df49bee306d1dea468ca1166626dc666902c1560c1208031f2da7a8dcf96bc'
         }
+    },
+    'q4t-profile-business-v218': {
+        'parent': 'q4t-profile-business-v216',
+        'runtime_workers': {
+            'q4t-live-sip': '76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299',
+            'q4t-sip-media': '96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899',
+            'q4t-live-webrtc': 'dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd'
+        },
+        'format': 'q4t-runtime-safety-fallback-v1',
+        'label': 'ACCEPT_RUNTIME_SAFETY_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'runtime-safety-fallback.json',
+        'acceptance': '5480088dd7397c9217cc2ba7bf5e864fe9cc1d9f008114a6a0cc057a78310213',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': '15f6c135cdcaf17bcd6f89e9bed07850b2b30e6d7f397763fc86b4d3f3d860b7',
+            'light': 'f0e8970c5ec4ac045d8fa4f6015d5a7e6ebb97050020f8eefe21b92e56043d9c'
+        },
+        'reviewed': {
+            'primary': '5be5165889f3d681368ff57732e7ca039303e59a2d7880a310a94d5b1137dd39',
+            'light': '778dcd228cfa462d4b5f3f7adde2bcb3aa8a4a1fd2ec4195371d14af35aa0f17'
+        }
+    },
+    'q4t-profile-business-v219': {
+        'parent': 'q4t-profile-business-v217',
+        'runtime_workers': {
+            'q4t-live-sip': '76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299',
+            'q4t-sip-media': '96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899',
+            'q4t-live-webrtc': 'dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd'
+        },
+        'format': 'q4t-runtime-safety-primary-v1',
+        'label': 'ACCEPT_RUNTIME_SAFETY_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'runtime-safety-primary.json',
+        'acceptance': 'beac7897c9ffab403c14ae37ec79f6d22ec22629160828bfc396ce261c36c94d',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': '4da83da7d95a96ec2758f78054b1d98f83c714f2782f3900a811725743f9bc6e',
+            'light': '51339d0e1b29ff1ba6bd509b08b6c8444908064e431366488fc3f466adf8f086'
+        },
+        'reviewed': {
+            'primary': 'bc2f776de1e30db678cce83a6b2873e37eee696a6da1a87322f10dca5c899d17',
+            'light': '98649c05f78d2d30fe556b34175cf04c30192955512b0758269a378a499b9d96'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
@@ -3011,6 +3053,29 @@ def layer_file_inputs(previous):
     return dict(previous, native_video=dict(native, active_track_composition={
         'graphics_mode': 'copy', 'layer_order': 'lower-in-front', 'alternate_group': 'lowest-enabled-id',
         'timeline': 'movie', 'background': 'black', 'frozen_conversion': 'q4t.cpu_video_png.v9'}))
+
+
+def legacy_parallel_extension(before, after):
+    """Keep serial replies by default and change only explicit parallel calls."""
+    serial = dict(profile='q4t-legacy-functions-v1', definitions='functions',
+                  selection='function_call', history_result_role='function',
+                  parallel=False, stream='incremental', execution='client')
+    expanded = dict(serial, parallel=True, parallel_default=False,
+                    parallel_response='tool_calls', parallel_result_role='tool')
+    return (type(before) is dict and type(after) is dict and
+            ledger.canonical(before.get('legacy_tools')) == ledger.canonical(serial) and
+            ledger.canonical(after) == ledger.canonical(dict(before, legacy_tools=expanded)))
+
+
+def matroska_extension(before, after):
+    """Preserve the qualified codecs, decoder settings and upload policy."""
+    video = before.get('native_video') if type(before) is dict else None
+    return (type(video) is dict and video.get('profile') == 'q4t-native-video-input-v1'
+            and video.get('input_type') == 'input_file'
+            and video.get('containers') == ['mp4', 'webm', 'mov']
+            and video.get('codecs') == ['h264', 'vp8', 'vp9', 'quicktime-raw-argb', 'hevc', 'av1']
+            and ledger.canonical(after) == ledger.canonical(dict(
+                before, native_video=dict(video, containers=[*video['containers'], 'mkv']))))
 
 
 def software_video_file_inputs(previous):
@@ -4794,6 +4859,15 @@ def _reuse_envelope(value, prior, prior_digest):
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
         release = INTEGRATED_RELEASES.get(value['format'], {})
+        if 'runtime_workers' in release:
+            changed.update(('chat', 'file_inputs'))
+            ledger.require(legacy_parallel_extension(before.get('chat'), after.get('chat')) and
+                           matroska_extension(before.get('file_inputs'), after.get('file_inputs')),
+                           'unreviewed legacy tool or video declaration')
+            workers = dict(profile='q4t-live-workers-v1', files=release['runtime_workers'],
+                           engine_sha256=new['binary_sha256'])
+            ledger.require(value['business']['live']['workers'] == workers,
+                           'unreviewed runtime workers or engine')
         if 'model_aliases' in release:
             ledger.require(added is None and 'model_aliases' not in before and
                            after.get('model_aliases') == release['model_aliases'] == [],

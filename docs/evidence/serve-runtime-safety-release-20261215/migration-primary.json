@@ -1,0 +1,17 @@
+{
+  "role": "primary",
+  "manager": "e90e75030e3b7107e04c40e5c72b4c839c91d530017280efd91958b4866f6a68",
+  "previous": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+  "target": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+  "permit_format": "q4t-profile-migration-permit-v7",
+  "permit_sha256": "3c29354f5c628d390d16fb82ef95cb74c14274618ab71555aa565ddf1ea89dc1",
+  "declined": {
+    "reverse": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "auto_forward": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "auto_reverse": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+  },
+  "peer": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f",
+  "automatic_peer_sha256": "295da63c9eef79e4ee7051d5269086c65ee44a9a0009cbdb900452b85ea43eb1",
+  "malformed_refused": true,
+  "model_starts": 0
+}

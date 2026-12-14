@@ -1,0 +1,14 @@
+{
+  "primary": {
+    "extend": false,
+    "remove": false,
+    "chat": false,
+    "file_inputs": true
+  },
+  "fallback": {
+    "extend": false,
+    "remove": false,
+    "chat": false,
+    "file_inputs": true
+  }
+}

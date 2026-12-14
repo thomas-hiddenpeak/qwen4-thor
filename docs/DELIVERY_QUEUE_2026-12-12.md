@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+本轮综合发行已冻结 12 组需求与 72 份回执，四组容量实测通过。签封和迁移验证与阶段 CI 并行，均通过后才可登记。按上一轮估计，CI 约 40～65 分钟，登记、回读及交接约 55～80 分钟。下表七项独立跟踪。 [容量与迁移证据](evidence/serve-runtime-safety-release-20261215/README.md)
+
 截至 2026-12-15，设备保留[已登记主包和独立回退包 rev782](evidence/serve-inference-contract-release-20261214/issued.json)，服务意图为停止。已验的原生 TLS、Chat、Responses、工具回填和回退范围没有新增常规部署阻塞。主线合入不会替换已登记程序。
 
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
@@ -20,7 +22,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
-预构建客户需要新版能力时，再将[机器可读队列](serve-master-goals-v2.json)的
+本次将[机器可读队列](serve-master-goals-v2.json)的
 `execution_queue.conditional_deployment_blockers` 中 12 组条件集中到一次 L3。
 这些条件包括客户端校验、协议兼容、设备和宿主恢复、MKV、内存保护，
 与表中的 12 个待接后端方法分别跟踪。截至 #623 的[整树差异复核](evidence/serve-release-coverage-20261215/README.md)已核对 71 份回执和 1,721 个结果引用。
