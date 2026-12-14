@@ -1,0 +1,10 @@
+{
+  "tools/examples/chat_client.py": [
+    "1626b77f8195235a6578ea83713ddd0dd366143836e79d39891a1e0401cc9111",
+    "55841e729e3f9c5d5cadb697718af915cd8f712c440c56b5d2b3ed2f6bd43d22"
+  ],
+  "tools/examples/js/chat_client.mjs": [
+    "51961c87d64df855e3597d68fa9b78ab52f549d1ffdb280aee7fb81764462e9b",
+    "7fb6254b3ff43a339ca3279645627b19548448a53f1f3ef0d2761326323eb9e2"
+  ]
+}

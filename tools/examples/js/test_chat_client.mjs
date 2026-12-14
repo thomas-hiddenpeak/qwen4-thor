@@ -694,7 +694,10 @@ test('refusal JSON and streaming SDK preserve history and actual probabilities',
     { ...event({}), choices: [], usage: COUNTS }];
   const left = client(Buffer.from(JSON.stringify(json)));
   const right = client(encode(events), { stream: true });
-  const a = await left.api.chat(request(false)), b = await right.api.chat(request(true));
+  await assert.rejects(client(encode(events), { stream: true }).api.chat(request(true)),
+    /unexpected Chat logprobs/);
+  const a = await left.api.chat({ ...request(false), logprobs: true });
+  const b = await right.api.chat({ ...request(true), logprobs: true });
   assert.deepEqual(a.message, b.message);
   assert.deepEqual(b.logprobs, json.choices[0].logprobs);
   assert.deepEqual(appendFinal([], b), [message]);
@@ -1292,12 +1295,35 @@ test('sampling logprobs survive JSON and interleaved choices SSE', async () => {
   events.push({ ...events[0], choices: [], usage: COUNTS });
   const a = client(Buffer.from(JSON.stringify(value)));
   const b = client(encode(events), { stream: true });
-  const json = await a.api.chat({ ...request(false), n: 2, logprobs: true });
-  const sse = await b.api.chat({ ...request(true), n: 2, logprobs: true });
+  const json = await a.api.chat({ ...request(false), n: 2, logprobs: true, top_logprobs: 1 });
+  const sse = await b.api.chat({ ...request(true), n: 2, logprobs: true, top_logprobs: 1 });
   assert.deepEqual(json.choices, sse.choices);
   assert.deepEqual(json.choices[0].logprobs.content[0].bytes, [228, 184, 173]);
   assert.equal(a.requests.length, 1); assert.equal(b.requests.length, 1);
   assert.throws(() => prepareToolCalls(sse, {})); // Explicit choice selection required.
+});
+
+test('probabilities respect original request, every choice and refusal channel', async () => {
+  const alternative = { token: 'x', logprob: -1, bytes: [120] };
+  const row = { token: 'no', bytes: [110, 111], logprob: -0.5, top_logprobs: [alternative] };
+  const value = jsonResponse({ role: 'assistant', content: null, refusal: 'no' });
+  value.choices[0].logprobs = { content: null, refusal: [row] };
+  const send = async options => {
+    const c = client(Buffer.from(JSON.stringify(value)));
+    try { return await c.api.chat({ ...request(false), ...options }); }
+    finally { assert.equal(c.requests.length, 1); }
+  };
+  const body = { logprobs: true, top_logprobs: 2 };
+  assert.deepEqual((await send(body)).logprobs.refusal, [row]);
+  for (const options of [{}, { logprobs: false }, { logprobs: true },
+    { logprobs: true, top_logprobs: 0 }, { logprobs: 1, top_logprobs: 2 }]) {
+    await assert.rejects(send(options), /logprobs/);
+  }
+  value.choices.push({ ...value.choices[0], index: 1 });
+  for (const invalid of [null, { content: [row], refusal: null }, { content: null, refusal: [] }]) {
+    value.choices[1].logprobs = invalid;
+    await assert.rejects(send({ ...body, n: 2 }), /logprobs/);
+  }
 });
 
 test('sampling rejects duplicate/missing choices and incomplete choice terminals', () => {

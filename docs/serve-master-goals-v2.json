@@ -234,7 +234,8 @@
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
-        "evidence/serve-json-admission-20261215/README.md"
+        "evidence/serve-json-admission-20261215/README.md",
+        "evidence/serve-chat-logprobs-binding-20261215/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2458,7 +2459,8 @@
         "docs/evidence/serve-sampling-20261108/index.json",
         "docs/SERVE_PREDICTION_2026-11-08.md",
         "docs/evidence/serve-prediction-20261108/index.json",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-chat-logprobs-binding-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "d61c98b7abd972c9ac901c14dfb70e40a5dad9d64bc2106f85d62aa199381959",
@@ -11531,7 +11533,8 @@
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-chat-request-credentials-20261214/README.md",
         "evidence/serve-chat-deadline-20261214/README.md",
-        "evidence/serve-chat-audio-binding-20261215/README.md"
+        "evidence/serve-chat-audio-binding-20261215/README.md",
+        "evidence/serve-chat-logprobs-binding-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17486,7 +17489,8 @@
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
-        "evidence/serve-json-admission-20261215/README.md"
+        "evidence/serve-json-admission-20261215/README.md",
+        "evidence/serve-chat-logprobs-binding-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19708,7 +19712,8 @@
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-chat-audio-binding-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
-        "evidence/serve-json-admission-20261215/README.md"
+        "evidence/serve-json-admission-20261215/README.md",
+        "evidence/serve-chat-logprobs-binding-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30903,6 +30908,11 @@
           "source_qualified": "evidence/serve-chat-audio-binding-20261215/change-validation.json",
           "readback": "evidence/serve-chat-audio-binding-20261215/thor.json",
           "remaining": "Both rev782 Python and Node clients accept speech that conflicts with the original request or the selected choice. Update the same client bundles together. Source task upgrades remain explicit."
+        },
+        "chat_logprobs_binding": {
+          "source_qualified": "evidence/serve-chat-logprobs-binding-20261215/change-validation.json",
+          "readback": "evidence/serve-chat-logprobs-binding-20261215/thor.json",
+          "remaining": "Both rev782 Python and Node clients accept probability output inconsistent with the request or returned choice. Update the same client bundles together. Source task upgrades remain explicit."
         }
       },
       {
@@ -31356,14 +31366,14 @@
       },
       "live_distribution": {
         "scope": "For a stage delivering the reviewed media workers, verify both roles against the v2 plan.",
-        "source_commit": "22d05a13ab7660b9b539b598b7783ac6223b9a2b",
-        "plan": "evidence/serve-chat-audio-binding-20261215/plan.json",
-        "plan_sha256": "a077d244a9de00227ef985820de3d095ae87138b8af122dff542dd4ba8f4def4",
+        "source_commit": "7a899596073c64de1fa9b8cf368356465b97e1f0",
+        "plan": "evidence/serve-chat-logprobs-binding-20261215/plan.json",
+        "plan_sha256": "92dd24b4480a802d11b9fd64454c05b679eaa3f363fe081fa64a19f7987ac19b",
         "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
         "device_registered": false,
         "actual_packages_verified": false,
         "subsequent_declaration_changes": "evidence/serve-sip-recovery-20261214/declarations.json",
-        "previous_plan": "evidence/serve-chat-deadline-20261214/plan.json"
+        "previous_plan": "evidence/serve-chat-audio-binding-20261215/plan.json"
       }
     },
     "program_file_citation_acceptance": {
@@ -32585,6 +32595,20 @@
           "body_rejections": 1,
           "parsed_dense_array_lower_bound": 12584704,
           "physical_limit": false
+        },
+        "chat_logprobs_binding": {
+          "client_level": 1,
+          "task_upgrade_level": 2,
+          "receipt": "evidence/serve-chat-logprobs-binding-20261215/change-validation.json",
+          "registered_revision": 782,
+          "prebuilt_unchanged": true,
+          "cases_per_reader": 50,
+          "valid_answers": 8,
+          "invalid_after_read": 42,
+          "invalid_journals": 6,
+          "task_states": 4,
+          "repeated_tool_reads": 0,
+          "model_starts": 0
         }
       }
     },

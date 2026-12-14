@@ -447,6 +447,40 @@ class ClientContracts(unittest.TestCase):
         result = client.read_sse(io.BytesIO(wire))
         self.assertEqual(result.logprobs, dict(content=None, refusal=[row]))
         self.assertEqual(result.message, dict(role='assistant', content=None, refusal='no'))
+        client.validate_logprobs_receipt(dict(logprobs=True, top_logprobs=None), result)
+        for options in ({}, dict(logprobs=False), dict(logprobs=1),
+                        dict(logprobs=True, top_logprobs=False)):
+            with self.assertRaises(client.ProtocolError):
+                client.validate_logprobs_receipt(options, result)
+
+    def test_probability_output_is_bound_to_each_choice_and_original_request(self):
+        api = client.ChatClient("http://127.0.0.1:8080")
+        request = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="hi")],
+                       n=2, logprobs=True, top_logprobs=2)
+        # Raw bytes need not concatenate to the parsed text at a token boundary.
+        row = dict(token="abc!", logprob=-.5, bytes=[97, 98, 99, 33], top_logprobs=[])
+        value = whole(dict(role="assistant", content="abc"), "stop")
+        value["choices"][0]["logprobs"] = dict(content=[row], refusal=None)
+        second = dict(deepcopy(value["choices"][0]), index=1)
+        value["choices"].append(second)
+        for scores in (second["logprobs"], None, dict(content=[], refusal=None),
+                       dict(content=None, refusal=[row])):
+            second["logprobs"] = scores
+            wire = Response(json.dumps(value).encode(), "application/json")
+            with patch.object(api, "_post", return_value=wire) as post:
+                if scores and scores["content"]:
+                    self.assertEqual(len(api.complete(request).choices), 2)
+                else:
+                    with self.assertRaisesRegex(client.ProtocolError, "logprobs"):
+                        api.complete(request)
+                post.assert_called_once()
+        request.update(n=1, stream=True)
+        def capture(_):
+            request.update(logprobs=False, top_logprobs=None)
+        with patch.object(api, "_post", return_value=Response(stream([dict(content="x")], finish="stop"))):
+            with self.assertRaisesRegex(client.ProtocolError, "missing requested Chat logprobs"):
+                api.complete(request, sink=capture)
+        self.assertIs(request["logprobs"], False)
 
     def test_preflight_roundtrip_is_read_only_and_exact(self):
         request = dict(model="m", prompt="q", stream=True)
