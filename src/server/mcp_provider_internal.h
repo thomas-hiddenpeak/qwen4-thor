@@ -22,6 +22,9 @@ struct ProviderRequest {
   bool dropbox_content = false;
   // Only a completed authenticated Drive operation may supply this URI.
   bool google_download = false;
+  // Raw continuation for a Google list request. Escape once after the
+  // adapter's base URL has passed the ordinary origin and size checks.
+  std::string google_page_token{};
 };
 using ProviderFetch =
     std::function<ObjectReply(const ProviderRequest&, io::Json*)>;

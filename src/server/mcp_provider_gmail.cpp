@@ -36,7 +36,7 @@ ObjectReply Catalog(const ProviderFetch& fetch, Json* result) {
           {{"max_results",
             LimitSchema(std::string_view(name) == "search_email_ids" ? 500
                                                                      : 20)},
-           {"next_page_token", TextSchema(8192)},
+           {"next_page_token", TextSchema(kPageTokenBytes)},
            {"include_spam_trash", BoolSchema()}});
       auto required = Array();
       if (std::string_view(name) != "get_recent_emails") {
@@ -141,21 +141,21 @@ ObjectReply Read(std::string_view name, const Json& args,
   int maximum = 0;
   if (!Limit(args, ids_only ? 100 : 10, ids_only ? 500 : 20, &maximum) ||
       !OptionalText(args, "query", 4096) ||
-      !OptionalText(args, "next_page_token", 8192) ||
+      !OptionalText(args, "next_page_token", kPageTokenBytes) ||
       !OptionalBool(args, "include_spam_trash") ||
       (!recent && Text(args, "query").empty()))
     return Invalid();
   std::string url = std::string(kGmail) + "messages";
   Query(&url, "maxResults", std::to_string(maximum));
   if (!recent) Query(&url, "q", Text(args, "query"));
-  if (!Text(args, "next_page_token").empty())
-    Query(&url, "pageToken", Text(args, "next_page_token"));
   Query(&url, "includeSpamTrash",
         args.GetBool("include_spam_trash") ? "true" : "false");
   Json response;
-  auto reply = fetch({url}, &response);
+  ProviderRequest request{std::move(url)};
+  request.google_page_token = Text(args, "next_page_token");
+  auto reply = fetch(request, &response);
   if (!reply.ok()) return reply;
-  reply = Page(response, "messages", maximum, value);
+  reply = Page(response, "messages", maximum, request.google_page_token, value);
   if (!reply.ok()) return reply;
   const auto items = *value->GetArray("messages");
   for (const auto& item : items.array)

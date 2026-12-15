@@ -146,8 +146,10 @@ class ProviderPeer {
     if (!reply.ok()) return reply;
     // Only the test peer replaces the already-validated production URL with
     // a loopback socket. Production has no such override or test environment.
-    file_detail::ParseUrl(
-        "http://127.0.0.1:" + std::to_string(port_) + original.target, &local);
+    if (!file_detail::ParseUrl("http://127.0.0.1:" + std::to_string(port_),
+                               &local))
+      throw std::runtime_error("provider fixture origin");
+    local.target = original.target;
     options.public_networks = false;
     options.allow_http = true;
     options.allowed_networks = {"127.0.0.1/32"};
@@ -292,6 +294,105 @@ Q4T_TEST(mcp_google_gmail_catalog_exact_permissions) {
     Q4T_CHECK(error.IsNull() &&
               result.GetArray("tools")->array.size() == count);
   }
+  return true;
+}
+Q4T_TEST(mcp_google_full_page_token_survives_native_http) {
+  for (const auto& [provider, tool] : {std::pair{kDriveProvider, "search"},
+                                       {kDriveProvider, "list_drives"},
+                                       {kGmailProvider, "search_email_ids"},
+                                       {kProvider, "search_events"}}) {
+    const std::string token = std::string(8184, '+') + "/=&?%# +";
+    std::string encoded;
+    for (int i = 0; i < 8184; ++i) encoded += "%2B";
+    encoded += "%2F%3D%26%3F%25%23%20%2B";
+    ProviderPeer peer({JsonReply(Object({{"nextPageToken", String(token)}})),
+                       JsonReply(Object())},
+                      provider);
+    auto args = Object();
+    if (std::string_view(tool) != "list_drives")
+      Set(&args, "query", String("report & update"));
+    Json result, error;
+    Q4T_CHECK(ProviderCall(provider, tool, args, peer, &result, &error).ok());
+    const auto* page = result.Find("structuredContent");
+    Q4T_CHECK(error.IsNull() && page &&
+              page->GetString("next_page_token") == token);
+    Set(&args, "next_page_token", *page->Find("next_page_token"));
+    Q4T_CHECK(ProviderCall(provider, tool, args, peer, &result, &error).ok());
+    page = result.Find("structuredContent");
+    Q4T_CHECK(error.IsNull() && page && page->Find("next_page_token") &&
+              page->Find("next_page_token")->IsNull());
+    const auto requests = peer.Requests();
+    Q4T_CHECK(requests.size() == 2);
+    const auto end = requests[0].find(" HTTP/1.1");
+    Q4T_CHECK(end != std::string::npos &&
+              requests[1] == requests[0].substr(0, end) + "&pageToken=" +
+                                 encoded + requests[0].substr(end));
+  }
+  return true;
+}
+Q4T_TEST(mcp_provider_rejects_unusable_continuations) {
+  for (const auto& [provider, tool] : {std::pair{kDriveProvider, "list_drives"},
+                                       {kGmailProvider, "get_recent_emails"},
+                                       {kProvider, "search"},
+                                       {"connector_dropbox", "search"}}) {
+    const bool dropbox = std::string_view(provider) == "connector_dropbox";
+    for (const auto& token :
+         {std::string("private\ncursor"), std::string("a\0b", 3),
+          std::string("a\x7f"), std::string(8193, 'x'), std::string("again"),
+          std::string()}) {
+      auto response = dropbox ? Object({{"cursor", String(token)},
+                                        {"matches", Array()},
+                                        {"has_more", Boolean(true)}})
+                              : Object({{"nextPageToken", String(token)}});
+      ProviderPeer peer({JsonReply(response)}, provider);
+      Json result, error;
+      auto args = Object({{"next_page_token", String("again")}});
+      const auto reply =
+          ProviderCall(provider, tool, args, peer, &result, &error);
+      Q4T_CHECK(reply.http_status == 502 &&
+                reply.code == "mcp_provider_response_invalid" &&
+                result.IsNull() && error.IsNull() &&
+                reply.message.find("private") == std::string::npos);
+      if (token != "again") {
+        Set(&args, "next_page_token", String(token));
+        Q4T_CHECK(
+            ProviderCall(provider, tool, args, peer, &result, &error).ok());
+        Q4T_CHECK(result.IsNull() && error.GetInt("code") == -32602);
+      }
+      Q4T_CHECK(peer.Requests().size() == 1);
+    }
+  }
+  return true;
+}
+Q4T_TEST(mcp_google_page_token_keeps_origin_and_wire_limits) {
+  const std::string base = "https://www.googleapis.com/drive/v3/files?q=";
+  const auto full = base + std::string(8192 - base.size(), 'a');
+  Q4T_CHECK(mcp_detail::ProviderOrigin(kDriveProvider, full));
+  Q4T_CHECK(!mcp_detail::ProviderOrigin(kDriveProvider, full + "x"));
+  ProviderPeer peer({}, kDriveProvider);
+  Json value;
+  mcp_detail::ProviderRequest request{base};
+  request.google_page_token = "cursor";
+  for (const auto& url :
+       {base + "x&pageToken=duplicate", base + "x#fragment", full + "x",
+        std::string("https://www.googleapis.com/drive/v3/files/item?alt=media"),
+        std::string("https://oauth2.googleapis.com/tokeninfo?x=1"),
+        std::string(
+            "https://www.googleapis.com/calendar/v3/calendars/a/events?q=x"),
+        std::string("https://other.invalid/drive/v3/files?q=x")}) {
+    request.url = url;
+    Q4T_CHECK(peer.Fetch(request, &value).code == "mcp_provider_target_denied");
+  }
+  request.url = base;
+  request.google_download = request.binary = true;
+  Q4T_CHECK(peer.Fetch(request, &value).code == "mcp_provider_target_denied");
+  request.google_download = request.binary = false;
+  request.google_page_token = std::string(8193, 'a');
+  Q4T_CHECK(peer.Fetch(request, &value).code == "mcp_provider_target_denied");
+  request.url = full;
+  request.google_page_token = std::string(8192, '/');
+  Q4T_CHECK(peer.Fetch(request, &value).code == "remote_http_headers");
+  Q4T_CHECK(peer.Requests().empty());
   return true;
 }
 Q4T_TEST(mcp_google_drive_search_escape_shared_drive_cursor) {
@@ -2079,6 +2180,32 @@ Q4T_TEST(mcp_dropbox_profile_uses_original_account_fields) {
   Q4T_CHECK(
       peer.Requests()[0].starts_with("POST /2/users/get_current_account ") &&
       RequestJson(peer.Requests()[0]).IsNull());
+  return true;
+}
+Q4T_TEST(mcp_dropbox_full_cursor_and_terminal_null) {
+  const std::string token = std::string(8190, 'a') + "\"\\";
+  ProviderPeer peer({JsonReply(Object({{"matches", Array()},
+                                       {"has_more", Boolean(true)},
+                                       {"cursor", String(token)}})),
+                     JsonReply(Object({{"matches", Array()},
+                                       {"has_more", Boolean(false)},
+                                       {"cursor", Json()}}))},
+                    kDropbox);
+  Json result, error;
+  Q4T_CHECK(ProviderCall(kDropbox, "search", Object({{"query", String("Q")}}),
+                         peer, &result, &error)
+                .ok());
+  const auto* page = result.Find("structuredContent");
+  Q4T_CHECK(page && page->GetString("next_page_token") == token);
+  auto args = Object({{"next_page_token", *page->Find("next_page_token")}});
+  Q4T_CHECK(ProviderCall(kDropbox, "search", args, peer, &result, &error).ok());
+  page = result.Find("structuredContent");
+  Q4T_CHECK(page && page->Find("next_page_token") &&
+            page->Find("next_page_token")->IsNull());
+  const auto requests = peer.Requests();
+  Q4T_CHECK(requests.size() == 2 &&
+            requests[1].starts_with("POST /2/files/search/continue_v2 ") &&
+            RequestJson(requests[1]).GetString("cursor") == token);
   return true;
 }
 Q4T_TEST(mcp_dropbox_search_cursor_and_recent_preserve_contract) {

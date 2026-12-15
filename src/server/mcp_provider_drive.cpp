@@ -35,11 +35,12 @@ ObjectReply Catalog(const ProviderFetch& fetch, Json* result) {
   if (metadata) {
     tools.array.push_back(Tool("get_profile", "Read the authorized Drive user",
                                Object(), Array()));
-    auto properties = Object({{"query", TextSchema(4096)},
-                              {"drive_id", TextSchema(1024)},
-                              {"folder_id", TextSchema(1024)},
-                              {"max_results", LimitSchema(1000)},
-                              {"next_page_token", TextSchema(8192)}});
+    auto properties =
+        Object({{"query", TextSchema(4096)},
+                {"drive_id", TextSchema(1024)},
+                {"folder_id", TextSchema(1024)},
+                {"max_results", LimitSchema(1000)},
+                {"next_page_token", TextSchema(kPageTokenBytes)}});
     tools.array.push_back(Tool("search",
                                "Search Drive file content and names; "
                                "query is literal text, not Drive query syntax",
@@ -52,10 +53,11 @@ ObjectReply Catalog(const ProviderFetch& fetch, Json* result) {
                                properties, Array()));
   }
   if (all)
-    tools.array.push_back(Tool("list_drives", "List accessible shared drives",
-                               Object({{"max_results", LimitSchema(100)},
-                                       {"next_page_token", TextSchema(8192)}}),
-                               Array()));
+    tools.array.push_back(
+        Tool("list_drives", "List accessible shared drives",
+             Object({{"max_results", LimitSchema(100)},
+                     {"next_page_token", TextSchema(kPageTokenBytes)}}),
+             Array()));
   if (content)
     tools.array.push_back(
         Tool("fetch",
@@ -203,7 +205,7 @@ ObjectReply Read(std::string_view name, const Json& args,
     return Invalid();
   int maximum = 0;
   if (!Limit(args, 50, drives ? 100 : 1000, &maximum) ||
-      !OptionalText(args, "next_page_token", 8192) ||
+      !OptionalText(args, "next_page_token", kPageTokenBytes) ||
       !OptionalText(args, "query", 4096) ||
       !OptionalText(args, "drive_id", 1024) ||
       !OptionalText(args, "folder_id", 1024))
@@ -214,8 +216,6 @@ ObjectReply Read(std::string_view name, const Json& args,
     return Invalid();
   std::string url = std::string(kDrive) + (drives ? "drives" : "files");
   Query(&url, "pageSize", std::to_string(maximum));
-  if (!Text(args, "next_page_token").empty())
-    Query(&url, "pageToken", Text(args, "next_page_token"));
   if (!drives) {
     std::string query = "trashed = false";
     if (!Text(args, "query").empty())
@@ -234,10 +234,12 @@ ObjectReply Read(std::string_view name, const Json& args,
     Query(&url, "fields", "nextPageToken,drives(id,name,createdTime)");
   }
   Json response;
-  auto reply = fetch({url}, &response);
-  return reply.ok()
-             ? Page(response, drives ? "drives" : "files", maximum, value)
-             : reply;
+  ProviderRequest request{std::move(url)};
+  request.google_page_token = Text(args, "next_page_token");
+  auto reply = fetch(request, &response);
+  if (!reply.ok()) return reply;
+  return Page(response, drives ? "drives" : "files", maximum,
+              request.google_page_token, value);
 }
 }  // namespace
 ObjectReply GoogleDriveProvider(std::string_view method, const Json& params,

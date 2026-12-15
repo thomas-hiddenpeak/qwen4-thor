@@ -1,0 +1,5 @@
+  CHECK failed: ProviderCall(provider, tool, args, peer, &result, &error).ok() (line 322)
+[FAIL] mcp_google_full_page_token_survives_native_http
+  CHECK failed: reply.http_status == 502 && reply.code == "mcp_provider_response_invalid" && result.IsNull() && error.IsNull() && reply.message.find("private") == std::string::npos (line 355)
+[FAIL] mcp_provider_rejects_unusable_continuations
+2 tests, 0 passed, 2 failed, 0 skipped

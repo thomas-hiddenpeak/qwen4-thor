@@ -1,6 +1,5 @@
-#include "mcp_provider_internal.h"
+#include "mcp_provider_common.h"
 
-#include <algorithm>
 #include <set>
 #include <sstream>
 
@@ -10,6 +9,9 @@
 namespace q4t::server::mcp_detail {
 namespace {
 using namespace object_detail;
+using provider_detail::kPageTokenBytes;
+using provider_detail::OptionalText;
+using provider_detail::Text;
 constexpr std::string_view kCalendar =
     "https://www.googleapis.com/calendar/v3/calendars/";
 ObjectReply Invalid() {
@@ -38,19 +40,6 @@ Json Tool(std::string name, std::string description, Json properties,
                                {"additionalProperties", Boolean(false)}})},
        {"annotations", Object({{"readOnlyHint", Boolean(true)},
                                {"destructiveHint", Boolean(false)}})}});
-}
-bool OptionalText(const Json& args, const char* name, size_t limit) {
-  const auto* value = args.Find(name);
-  if (!value || value->IsNull()) return true;
-  return value->IsString() && !value->str.empty() &&
-         value->str.size() <= limit &&
-         std::none_of(value->str.begin(), value->str.end(),
-                      [](unsigned char c) { return c < 0x20 || c == 0x7f; });
-}
-std::string Text(const Json& args, const char* name,
-                 std::string_view fallback = {}) {
-  const auto* value = args.Find(name);
-  return value && value->IsString() ? value->str : std::string(fallback);
 }
 bool Scope(const std::set<std::string>& scopes, std::string_view name) {
   return scopes.contains("https://www.googleapis.com/auth/" +
@@ -85,7 +74,7 @@ ObjectReply Catalog(const ProviderFetch& fetch, Json* result) {
                 {"time_max", TextSchema(128)},
                 {"timezone_str", TextSchema(128)},
                 {"calendar_id", TextSchema(1024)},
-                {"next_page_token", TextSchema(8192)},
+                {"next_page_token", TextSchema(kPageTokenBytes)},
                 {"max_results",
                  Object({{"type", Array({String("integer"), String("null")})},
                          {"minimum", Number(1)},
@@ -142,7 +131,7 @@ ObjectReply Read(std::string_view name, const Json& args,
                                      {"time_max", 128U},
                                      {"timezone_str", 128U},
                                      {"calendar_id", 1024U},
-                                     {"next_page_token", 8192U},
+                                     {"next_page_token", kPageTokenBytes},
                                      {"event_id", 1024U}})
     if (!OptionalText(args, key, maximum)) return Invalid();
   const auto calendar = Text(args, "calendar_id", "primary");
@@ -164,8 +153,6 @@ ObjectReply Read(std::string_view name, const Json& args,
     query.emplace_back("orderBy", "startTime");
     if (!Text(args, "query").empty())
       query.emplace_back("q", Text(args, "query"));
-    if (!Text(args, "next_page_token").empty())
-      query.emplace_back("pageToken", Text(args, "next_page_token"));
     // Validate both bounds before even a timezone metadata request. A valid
     // first bound must not cause I/O when the second bound is malformed.
     for (const auto* input : {"time_min", "time_max"}) {
@@ -211,7 +198,9 @@ ObjectReply Read(std::string_view name, const Json& args,
     url += key + '=' + ProviderEscape(item);
   }
   Json response;
-  auto reply = fetch({url}, &response);
+  ProviderRequest request{std::move(url)};
+  if (search) request.google_page_token = Text(args, "next_page_token");
+  auto reply = fetch(request, &response);
   if (!reply.ok()) return reply;
   if (!response.IsObject()) return Protocol();
   if (search) {
@@ -227,7 +216,7 @@ ObjectReply Read(std::string_view name, const Json& args,
     }
     const auto* token = response.Find("nextPageToken");
     if (token &&
-        (!token->IsString() || token->str.empty() || token->str.size() > 8192))
+        !provider_detail::ValidContinuation(*token, request.google_page_token))
       return Protocol();
     *value = Object({{"events", std::move(events)},
                      {"next_page_token", token ? *token : Json()}});

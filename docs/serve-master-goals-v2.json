@@ -10047,7 +10047,8 @@
         "evidence/serve-matroska-selection-20261215/README.md",
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
-        "evidence/serve-private-record-preflight-20261215/change-validation.json"
+        "evidence/serve-private-record-preflight-20261215/change-validation.json",
+        "evidence/serve-provider-pages-20261215/change-validation.json"
       ],
       "release": null,
       "security_requirements": [
@@ -11620,7 +11621,8 @@
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
         "evidence/serve-private-record-preflight-20261215/change-validation.json",
-        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+        "evidence/serve-provider-pages-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17618,7 +17620,8 @@
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
         "evidence/serve-private-record-preflight-20261215/change-validation.json",
-        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+        "evidence/serve-provider-pages-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -31043,6 +31046,18 @@
         "generation_readback": "evidence/serve-chat-reasoning-controls-20261215/thor.json",
         "generation_qualified": "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
         "remaining": "Use the source Chat clients or ship them together with the Responses readers at the next integrated release."
+      },
+      {
+        "condition": "A prebuilt deployment needs full-length Google page tokens or validation of unusable Google or Dropbox continuations.",
+        "observed_on_revision": 784,
+        "observed_packages": {
+          "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+          "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-provider-pages-20261215/thor.json",
+        "source_qualified": "evidence/serve-provider-pages-20261215/change-validation.json",
+        "remaining": "Include the native adapters in the next integrated pair when requested. Live account permission and record checks can proceed independently."
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31373,7 +31388,8 @@
           ],
           "estimate": "Half an engineering day once configured.",
           "blocks": "Only deployments requiring that private provider.",
-          "local_preflight": "evidence/serve-private-record-preflight-20261215/README.md"
+          "local_preflight": "evidence/serve-private-record-preflight-20261215/README.md",
+          "native_pagination": "evidence/serve-provider-pages-20261215/README.md"
         },
         {
           "task": "R07 cold startup while NVML is unavailable",
@@ -32951,6 +32967,22 @@
           "source_qualified": "evidence/serve-private-record-preflight-20261215/change-validation.json",
           "cases": 10,
           "loopback_gets": 12,
+          "live_accounts": 0,
+          "live_pagination": false,
+          "model_starts": 0,
+          "external_requests": 0
+        },
+        "native_provider_pages": {
+          "tasks": [
+            "A11",
+            "A12",
+            "Q01"
+          ],
+          "level": 2,
+          "scope": "Google list queries and Dropbox continuation validation via native HTTP loopback",
+          "source_qualified": "evidence/serve-provider-pages-20261215/change-validation.json",
+          "original_failures": 2,
+          "tests": 111,
           "live_accounts": 0,
           "live_pagination": false,
           "model_starts": 0,

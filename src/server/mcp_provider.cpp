@@ -9,6 +9,34 @@ namespace q4t::server::mcp_detail {
 namespace {
 using namespace object_detail;
 constexpr uint64_t kProviderResponseBytes = 4U << 20;
+bool GoogleListRequest(std::string_view id, const ProviderRequest& request) {
+  if (request.method != "GET" || request.binary || request.token_query ||
+      request.graph_download || request.google_download ||
+      request.dropbox_content || !request.body.empty() ||
+      !request.headers.empty() ||
+      !provider_detail::ValidPageToken(request.google_page_token))
+    return false;
+  const std::string_view url = request.url;
+  const auto query = url.find('?');
+  if (query == url.npos || url.find('#') != url.npos ||
+      url.find("?pageToken=") != url.npos ||
+      url.find("&pageToken=") != url.npos)
+    return false;
+  const auto path = url.substr(0, query);
+  if (id == "connector_gmail")
+    return path == "https://gmail.googleapis.com/gmail/v1/users/me/messages";
+  if (id == "connector_googledrive")
+    return path == "https://www.googleapis.com/drive/v3/files" ||
+           path == "https://www.googleapis.com/drive/v3/drives";
+  constexpr std::string_view prefix =
+      "https://www.googleapis.com/calendar/v3/calendars/";
+  if (id != "connector_googlecalendar" || !path.starts_with(prefix))
+    return false;
+  const auto calendar = path.substr(prefix.size());
+  const auto slash = calendar.find('/');
+  return slash != calendar.npos && slash > 0 &&
+         calendar.substr(slash) == "/events";
+}
 }  // namespace
 
 bool NativeProvider(std::string_view id) {
@@ -185,6 +213,10 @@ ObjectReply PrepareProviderRequest(const McpEndpoint& endpoint,
     return Error(500, "mcp_provider_invalid", "Invalid provider request state");
   *options = deployment;
   headers->clear();
+  if (!request.google_page_token.empty() &&
+      !GoogleListRequest(endpoint.provider_id, request))
+    return Error(403, "mcp_provider_target_denied",
+                 "Native provider pagination target not permitted");
   if (request.google_download) {
     if (endpoint.provider_id != "connector_googledrive" ||
         request.method != "GET" || !request.binary || request.token_query ||
@@ -232,6 +264,9 @@ ObjectReply PrepareProviderRequest(const McpEndpoint& endpoint,
                  "Native provider target not permitted");
   if (!file_detail::ParseUrl(request.url, url))
     return Error(500, "mcp_provider_invalid", "Invalid provider target");
+  if (!request.google_page_token.empty())
+    provider_detail::Query(&url->target, "pageToken",
+                           request.google_page_token);
   if (endpoint.provider_id == "connector_dropbox") {
     const bool content =
         request.dropbox_content && request.binary && request.method == "GET" &&
