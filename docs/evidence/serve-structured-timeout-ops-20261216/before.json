@@ -1,0 +1,198 @@
+{
+  "files": {
+    "capacity-01/fallback/light/model.log": {
+      "sha256": "0871e2a9dc22bf3fb704aada67b1cce6bcf59729b6332264bac66c0f02dbdf02",
+      "request_ends": {
+        "unknown": 1
+      },
+      "http_errors": {
+        "unknown": 1
+      },
+      "stages": {
+        "decode": 1,
+        "encode": 2,
+        "grammar_compile": 1,
+        "prefill": 1,
+        "response": 2,
+        "slot_admission": 2,
+        "unknown": 1,
+        "validation": 2
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-01/fallback/primary/model.log": {
+      "sha256": "09fa422b2f9c7821390ed0b0be8ce2a76cbeb0266e60ad5d4343a7b4a71a84bb",
+      "request_ends": {
+        "completed": 3,
+        "unknown": 1
+      },
+      "http_errors": {
+        "capacity_exhausted": 4,
+        "unknown": 5
+      },
+      "stages": {
+        "decode": 6,
+        "encode": 13,
+        "grammar_compile": 2,
+        "prefill": 6,
+        "response": 7,
+        "slot_admission": 12,
+        "unknown": 11,
+        "validation": 8
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-01/primary/light/model.log": {
+      "sha256": "b88b6cb50037c8078bda5288d311c3653ab7f27f9ce9b662d28906b22827215f",
+      "request_ends": {
+        "completed": 2
+      },
+      "http_errors": {
+        "unknown": 1
+      },
+      "stages": {
+        "decode": 2,
+        "encode": 5,
+        "grammar_compile": 2,
+        "prefill": 2,
+        "response": 2,
+        "slot_admission": 4,
+        "unknown": 7,
+        "validation": 4
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-01/primary/primary/model.log": {
+      "sha256": "7429d28ed9bf819540c14b1f095581e9b327e3b3a92a114e518757b18f1f439a",
+      "request_ends": {
+        "completed": 3,
+        "unknown": 1
+      },
+      "http_errors": {
+        "capacity_exhausted": 2,
+        "unknown": 2
+      },
+      "stages": {
+        "decode": 6,
+        "encode": 13,
+        "grammar_compile": 2,
+        "prefill": 6,
+        "response": 7,
+        "slot_admission": 12,
+        "unknown": 11,
+        "validation": 8
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-02/fallback/light/model.log": {
+      "sha256": "ceb63e52470be950b818fc7426a7fd712a38c4040f2f7fbf9ae134b796a384b9",
+      "request_ends": {
+        "completed": 2
+      },
+      "http_errors": {
+        "unknown": 1
+      },
+      "stages": {
+        "decode": 2,
+        "encode": 5,
+        "grammar_compile": 2,
+        "prefill": 2,
+        "response": 2,
+        "slot_admission": 4,
+        "unknown": 7,
+        "validation": 4
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-02/fallback/primary/model.log": {
+      "sha256": "dd0028db7e3f95893ab65ff026747af4514846baeae034a7f93af4170c1bb2c0",
+      "request_ends": {
+        "completed": 3,
+        "unknown": 1
+      },
+      "http_errors": {
+        "unknown": 2
+      },
+      "stages": {
+        "decode": 6,
+        "encode": 13,
+        "grammar_compile": 2,
+        "prefill": 6,
+        "response": 7,
+        "slot_admission": 12,
+        "unknown": 11,
+        "validation": 8
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-02/primary/light/model.log": {
+      "sha256": "cf4d30433aaff79d0fcb9e374a75b077a9f81c37f358b6182554ac5c9e9ed31f",
+      "request_ends": {
+        "completed": 2
+      },
+      "http_errors": {
+        "unknown": 1
+      },
+      "stages": {
+        "decode": 2,
+        "encode": 5,
+        "grammar_compile": 2,
+        "prefill": 2,
+        "response": 2,
+        "slot_admission": 4,
+        "unknown": 7,
+        "validation": 4
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    },
+    "capacity-02/primary/primary/model.log": {
+      "sha256": "72d82be62ae0019e53e22aa9f04aad25d1a41e0520e360880d6aa869a44fdbd0",
+      "request_ends": {
+        "completed": 3,
+        "unknown": 1
+      },
+      "http_errors": {
+        "unknown": 2
+      },
+      "stages": {
+        "decode": 6,
+        "encode": 13,
+        "grammar_compile": 2,
+        "prefill": 6,
+        "response": 7,
+        "slot_admission": 12,
+        "unknown": 11,
+        "validation": 8
+      },
+      "end_input_wait_fields": 0,
+      "findings": []
+    }
+  },
+  "request_ends": {
+    "completed": 18,
+    "unknown": 5
+  },
+  "http_errors": {
+    "capacity_exhausted": 6,
+    "unknown": 15
+  },
+  "stages": {
+    "decode": 31,
+    "encode": 69,
+    "grammar_compile": 15,
+    "prefill": 31,
+    "response": 36,
+    "slot_admission": 62,
+    "unknown": 66,
+    "validation": 46
+  },
+  "end_input_wait_fields": 0,
+  "findings_in": []
+}

@@ -12,20 +12,34 @@ from .contracts import ABORTS, RECEIVE, STATES, WRITE, InvalidObservation
 
 MAX_LOG = 2*1024**2
 MAX_EVENTS = 512
-ERRORS = set(ABORTS + RECEIVE + WRITE + STATES) | {
-    'handler_error', 'completed', 'capacity_exhausted', 'queue_capacity_exhausted',
-    'structured_capacity_exhausted', 'constraint_compile_timeout',
-    'constraint_resource_exhausted', 'constraint_worker_failed',
-    'structured_output_incomplete', 'structured_output_invalid',
+STRUCTURED_ERRORS = frozenset({
+    'structured_capacity_exhausted', 'structured_output_incomplete',
+    'structured_output_invalid', 'constraint_compile_failed',
+    'constraint_compile_timeout', 'constraint_step_timeout',
+    'constraint_dependency_unavailable', 'constraint_resource_exhausted',
+    'constraint_worker_failed'})
+ERRORS = set(ABORTS + RECEIVE + WRITE + STATES) | STRUCTURED_ERRORS | {
+    'handler_error', 'completed', 'input_prepared', 'device_memory_failure',
+    'mtp_prepare_failed', 'capacity_exhausted', 'queue_capacity_exhausted',
     'response_parse_failed', 'gpu_unhealthy', 'internal_error',
     'compaction_refused', 'compaction_incomplete', 'compaction_not_reduced',
     'invalid_request', 'invalid_cancellation', 'request_not_found',
     'body_capacity_exhausted', 'observation_capacity_exhausted',
+    'operations_capacity_exhausted', 'object_not_found',
     'invalid_request_id_header'}
 ENUMS = {
     'event': {'begin', 'registered', 'stage', 'admitted', 'end'},
-    'stage': {'validation', 'grammar_compile', 'encode', 'slot_admission',
-              'prefill', 'decode', 'response'},
+    'stage': {
+        'validation', 'encode', 'input_prepare', 'context_prepare', 'media',
+        'structured_admission', 'grammar_compile', 'slot_admission', 'prefill',
+        'decode', 'execute', 'response', 'storage', 'cleanup', 'stream_input',
+        'alignment_tokenization', 'asr_no_speech_score', 'asr_segment_statistics',
+        'audio_decode', 'semantic_turn', 'translation', 'vad',
+        'separator_inference', 'separator_resample', 'separator_restore',
+        'separator_slot_admission', 'separator_track_inspection',
+        'speaker_clustering', 'speaker_embedding', 'speaker_features',
+        'speaker_reference', 'speaker_slot_admission', 'voice_condition_embedding',
+        'voice_condition_features', 'voice_reference_codes', 'voice_slot_admission'},
     'outcome': {'success', 'error', 'cancelled'},
     'checkpoint': {'headers', 'prepare', 'execute'},
     'origin': {'handler', 'heartbeat'},
@@ -34,7 +48,7 @@ ENUMS = {
 INTEGERS = {'instance', 'seq', 'released', 'status', 'system_error', 'poll_events',
             'transferred', 'scheduler_waits'}
 TIMINGS = {'elapsed_ms', 'slot_wait_ms', 'model_lock_ms', 'tokenizer_lock_ms',
-           'scheduler_completion_ms', 'stream_write_ms'}
+           'scheduler_completion_ms', 'stream_write_ms', 'input_wait_ms'}
 IDS = {'id', 'trace_id', 'completion_id'}
 KINDS = {'request', 'http', 'http-receive', 'http-write', 'memory-admission'}
 

@@ -253,12 +253,70 @@ class Identity(Files):
 
 
 class Diagnosis(unittest.TestCase):
-    def snapshot(self, fetch=fixtures.reply, processes=None):
+    def snapshot(self, fetch=fixtures.reply, processes=None, log_path=None):
         protocol=fixtures.configuration()['protocol_source_sha256']
         with patch.object(identity,'release_identity',return_value=dict(binary_sha256='a'*64,protocol_sha256=protocol)), \
              patch.object(identity,'process',side_effect=processes or [instance(),instance()]), \
              patch.object(transport,'get',side_effect=fetch):
-            return diagnose.snapshot(18107,12345,Path('unused'))
+            return diagnose.snapshot(18107,12345,Path('unused'),log_path=log_path)
+
+    def test_log_only_structured_failure_does_not_change_current_health(self):
+        raw = ('[q4t][request] id=PRIVATE event=end stage=response released=1 '
+               'outcome=error reason=constraint_step_timeout input_wait_ms=0.250\n'
+               '[q4t][http] status=503 error=constraint_step_timeout\n')
+        with patch.object(privacy, 'read_log', return_value=dict(
+                privacy.project(raw), state='available')):
+            snap = self.snapshot(log_path=Path('unused'))
+        self.assertEqual(snap['state'], 'HEALTHY')
+        finding, = snap['findings']
+        self.assertEqual(finding['code'], 'structured_errors_in_log_tail')
+        self.assertEqual(finding['severity'], 'information')
+        self.assertFalse(finding['automatic_restart'] or finding['automatic_retry'])
+        self.assertEqual(finding['evidence'], dict(
+            request_ends={'constraint_step_timeout': 1},
+            http_errors={'constraint_step_timeout': 1},
+            current_process_proven=False))
+        self.assertNotIn('PRIVATE', json.dumps(snap))
+
+    def test_structured_errors_remain_visible_when_metrics_are_missing(self):
+        raw = ('[q4t][request] event=end outcome=error reason=constraint_compile_timeout\n'
+               '[q4t][request] event=end outcome=error reason=constraint_step_timeout\n'
+               '[q4t][request] event=end outcome=error reason=constraint_step_timeout\n'
+               '[q4t][http] status=503 error=constraint_dependency_unavailable\n')
+        snap = dict(identity=dict(state='unavailable'), probes={}, metrics=None,
+                    log=dict(privacy.project(raw), state='available'))
+        rows = {row['code']: row for row in diagnose.findings(snap)}
+        self.assertIn('identity_unverified', rows)
+        evidence = rows['structured_errors_in_log_tail']['evidence']
+        self.assertEqual(evidence['request_ends'], dict(
+            constraint_compile_timeout=1, constraint_step_timeout=2))
+        self.assertEqual(evidence['http_errors'], dict(constraint_dependency_unavailable=1))
+        snap['log'] = dict(state='unavailable', error='log_rotated_or_truncated')
+        self.assertIn('log_projection_unavailable', {r['code'] for r in diagnose.findings(snap)})
+
+    def test_capacity_and_lookup_are_distinct_from_grammar_failures(self):
+        log = privacy.project(
+            '[q4t][http] status=404 error=object_not_found\n'
+            '[q4t][http] status=503 error=operations_capacity_exhausted\n'
+            '[q4t][http] status=503 error=observation_capacity_exhausted\n'
+            '[q4t][http] status=503 error=capacity_exhausted\n')
+        self.assertEqual([row['error'] for row in log['events']], [
+            'object_not_found', 'operations_capacity_exhausted',
+            'observation_capacity_exhausted', 'capacity_exhausted'])
+        self.assertIsNone(diagnose.structured_log_errors(log))
+
+    def test_structured_summary_ignores_unrelated_or_ambiguous_lines(self):
+        raw = ('[q4t][request] event=stage outcome=error reason=constraint_step_timeout\n'
+               '[q4t][request] event=end outcome=success reason=constraint_step_timeout\n'
+               '[q4t][request] event=end outcome=error reason=PRIVATE\n'
+               '[q4t][http] status=200 error=constraint_worker_failed\n'
+               '[q4t][http] status=503 error=constraint_worker_failed error=PRIVATE\n'
+               '[q4t][http] status=503 error=PRIVATE\n'
+               '[q4t][http-write] status=503 error=constraint_compile_failed\n')
+        snap = dict(identity=dict(state='verified'), probes={}, metrics=None,
+                    log=dict(privacy.project(raw), state='available'))
+        self.assertEqual(diagnose.findings(snap), [])
+        self.assertNotIn('PRIVATE', json.dumps(snap))
 
     def test_valid_snapshot_and_precise_same_instance_delta(self):
         self.assertEqual(self.snapshot()['state'],'HEALTHY')
@@ -324,6 +382,32 @@ class PrivacyAndRetention(Files):
         self.assertNotEqual(first['events'][0]['id_hash'],second['events'][0]['id_hash'])
         self.assertEqual(first['events'][2]['reason'],'unknown')
         self.assertEqual(first['omitted_lines'],2)
+
+    def test_structured_error_names_and_request_costs_are_projected(self):
+        codes = ('constraint_compile_failed', 'constraint_compile_timeout',
+                 'constraint_step_timeout', 'constraint_dependency_unavailable',
+                 'constraint_resource_exhausted', 'constraint_worker_failed',
+                 'structured_capacity_exhausted', 'structured_output_incomplete',
+                 'structured_output_invalid')
+        raw = '\n'.join('[q4t][request] event=end stage=response outcome=error '
+                        f'reason={code} input_wait_ms=2.375' for code in codes)
+        rows = privacy.project(raw)['events']
+        self.assertEqual([r['reason'] for r in rows], list(codes))
+        self.assertTrue(all(r['input_wait_ms'] == 2.375 for r in rows))
+
+    def test_structured_stages_are_fixed_labels_and_private_values_stay_out(self):
+        labels = ('structured_admission', 'grammar_compile', 'storage', 'media',
+                  'input_prepare', 'cleanup', 'stream_input', 'separator_inference')
+        raw = '\n'.join(f'[q4t][request] event=stage stage={stage}' for stage in labels)
+        raw += ('\n[q4t][request] event=end stage=PRIVATE outcome=error '
+                'reason=constraint_step_timeout_PRIVATE input_wait_ms=nan '
+                'safety_identifier_sha256=PRIVATE payload=PRIVATE')
+        rows = privacy.project(raw)['events']
+        self.assertEqual([r['stage'] for r in rows[:-1]], list(labels))
+        self.assertEqual(rows[-1]['stage'], 'unknown')
+        self.assertEqual(rows[-1]['reason'], 'unknown')
+        self.assertNotIn('input_wait_ms', rows[-1])
+        self.assertNotIn('PRIVATE', json.dumps(rows))
 
     def test_compaction_failure_codes_survive_log_projection(self):
         codes = ('compaction_refused', 'compaction_incomplete', 'compaction_not_reduced')

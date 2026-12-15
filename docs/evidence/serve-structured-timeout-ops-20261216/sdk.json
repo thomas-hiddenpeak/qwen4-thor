@@ -1,0 +1,20 @@
+{
+  "id": "resp_349433b376f277ffadc0074397114a1a",
+  "parent": "call_prog_7eed0523aa69f1ca0072715da89d22a3",
+  "child": "call_p_f774b5de14217eaf9e98bddb5629753c8f682326d65d11436ba6769d",
+  "answer": "MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0",
+  "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+  "citation": "[docs/MODEL.md:L1-L3]",
+  "model_requests": 2,
+  "requests": 4,
+  "events": 51,
+  "final_event": "response.completed",
+  "reason": "completed",
+  "stored_matches": true,
+  "foreign_status": 404,
+  "capacity": "light",
+  "official_python": "2.33.0",
+  "reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+  "stream_reader_sha256": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2",
+  "transport": "https"
+}

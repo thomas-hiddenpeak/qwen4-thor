@@ -1,0 +1,24 @@
+test_allowlist_id_correlation_without_sensitive_payload (tools.serve_ops.test_ops.PrivacyAndRetention.test_allowlist_id_correlation_without_sensitive_payload) ... ok
+test_compaction_failure_codes_survive_log_projection (tools.serve_ops.test_ops.PrivacyAndRetention.test_compaction_failure_codes_survive_log_projection) ... ok
+test_private_immutable_bundle_integrity (tools.serve_ops.test_ops.PrivacyAndRetention.test_private_immutable_bundle_integrity) ... ok
+test_public_permission_extra_file_and_symlink_refused (tools.serve_ops.test_ops.PrivacyAndRetention.test_public_permission_extra_file_and_symlink_refused) ... ok
+test_retention_change_aborts_before_deleting_any_bundle (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_change_aborts_before_deleting_any_bundle) ... ok
+test_retention_dry_run_then_owned_apply_preserves_unknown (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_dry_run_then_owned_apply_preserves_unknown) ... ok
+test_retention_limits_and_root_replacement_refused (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_limits_and_root_replacement_refused) ... ok
+test_rotation_is_unknown (tools.serve_ops.test_ops.PrivacyAndRetention.test_rotation_is_unknown) ... ok
+test_structured_error_names_and_request_costs_are_projected (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_error_names_and_request_costs_are_projected) ... ok
+test_structured_stages_are_fixed_labels_and_private_values_stay_out (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_stages_are_fixed_labels_and_private_values_stay_out) ... ok
+test_tail_truncation_event_limit_and_link_refusal (tools.serve_ops.test_ops.PrivacyAndRetention.test_tail_truncation_event_limit_and_link_refusal) ... ok
+test_gpu_failure_is_critical_and_bad_release_is_unknown (tools.serve_ops.test_ops.Diagnosis.test_gpu_failure_is_critical_and_bad_release_is_unknown) ... ok
+test_log_only_structured_failure_does_not_change_current_health (tools.serve_ops.test_ops.Diagnosis.test_log_only_structured_failure_does_not_change_current_health) ... ok
+test_malformed_capabilities_and_protocol_never_leak (tools.serve_ops.test_ops.Diagnosis.test_malformed_capabilities_and_protocol_never_leak) ... ok
+test_observation_loss_or_changed_process_is_unknown (tools.serve_ops.test_ops.Diagnosis.test_observation_loss_or_changed_process_is_unknown) ... ok
+test_restart_bad_previous_reset_and_stale_never_zero (tools.serve_ops.test_ops.Diagnosis.test_restart_bad_previous_reset_and_stale_never_zero) ... ok
+test_structured_errors_remain_visible_when_metrics_are_missing (tools.serve_ops.test_ops.Diagnosis.test_structured_errors_remain_visible_when_metrics_are_missing) ... ok
+test_structured_summary_ignores_unrelated_or_ambiguous_lines (tools.serve_ops.test_ops.Diagnosis.test_structured_summary_ignores_unrelated_or_ambiguous_lines) ... ok
+test_valid_snapshot_and_precise_same_instance_delta (tools.serve_ops.test_ops.Diagnosis.test_valid_snapshot_and_precise_same_instance_delta) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.045s
+
+OK
