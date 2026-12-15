@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+### 当前独立客户端
+
+[独立客户端](evidence/serve-readers-standalone-20261215/README.md)可以和 rev786 一起使用。Responses 按原请求检查 [MCP 选择与审批](evidence/serve-response-mcp-policy-20261215/README.md)、[调用结果](evidence/serve-response-mcp-result-20261215/README.md)及[推理正文与引用](evidence/serve-response-terminal-20261215/README.md)，出现矛盾时保留已提交的游标。Assistants 核对[消息分片、拒答和文件引用](evidence/serve-assistant-content-20261215/README.md)，保留合法的未完成消息。Python SDK 可能在索引损坏时先抛出 IndexError。读取器保留此异常，调用方应丢弃局部结果。rev786 随包版尚无这些新增校验。
+
 ### Responses 项目查询与结构化结果
 
 Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md)

@@ -18,6 +18,8 @@ rev786 主包与独立回退包已登记，服务按原意图保持停止。四�
 
 **随包限制一 · Responses 和 Assistants 客户端**
 
+可使用[独立客户端归档](evidence/serve-readers-standalone-20261215/README.md)或同提交源码。使用独立目录即可接入，应用可自行固定版本和回退，设备无需重新登记。仅要求由服务包内置新版读取器的部署仍需等待下次 L3。
+
 依赖 [Assistants 消息、拒答和引用核对](evidence/serve-assistant-content-20261215/README.md)的应用使用源码读取器，保留一次 Run 的完整事件。rev786 两包均放过了 20 个被改写的流。已完成 L1，和 Responses 共用同一对文件。前述预演冻结后这两个文件的摘要有更新，封包前按最终提交重算分发计划，维持原有的两组范围。
 
 依赖[推理正文、摘要、文件与网页引用](evidence/serve-response-terminal-20261215/README.md)核验的应用使用源码读取器，传入原始请求及 GET 字段选择。rev786 两包仍可能接受与终态冲突的推理及引用。此项与下述 MCP 客户端共用一次随包验收。

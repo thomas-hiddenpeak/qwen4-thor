@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 独立更新 Responses 和 Assistants 客户端
+
+主线 `f0bdfb599` 提供[独立客户端的生成、核验和导入方式](evidence/serve-readers-standalone-20261215/README.md)。可直接配合 rev786 使用。包内含 Python 和 Node 读取器、类型声明及许可证。六版官方 SDK 的 120 次隔离回放结果与源码相同。本文下方的旧版独立归档保留作历史对照。
+
 ## MCP 工具目录与审批
 
 对于能从请求和目录判断的新直接调用，源码读取器还核对指定服务、可选工具名、允许的调用方和审批条件。审批续接与程序内部调用保留原有语义。[六版 SDK 的选择与审批对照](evidence/serve-response-mcp-policy-20261215/README.md)

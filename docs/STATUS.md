@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+[Responses 与 Assistants 独立客户端](evidence/serve-readers-standalone-20261215/README.md)已可交付。主线 `f0bdfb599` 生成的独立归档在六版 SDK 上通过 120 个隔离回放，包含 60 个异常对照。使用者可固定此客户端并继续用 rev786。设备包、宿主入口和回退版本均未替换。
+
 [Assistants 消息正文与引用](evidence/serve-assistant-content-20261215/README.md)已通过源码 L1。两个读取器各拒绝 20 个旧版误收的原始帧变体。六版 SDK 共 590 次本地回放，保留原有正常和未完成消息。新增异常中有 16 次在 Python SDK 内部提前报错，单列记录。rev786 主备仍使用旧客户端，需此保证时先用源码。本次仅更新预演中的两个客户端文件，与 Responses 同组发行。
 
 [rev786 后两组随包差异](evidence/serve-rev786-handoff-20261215/README.md)已做 L1 预检。通用入口现在逐项比对主备文件、分发计划与分组证明，25 项单测通过，64 个异常登记副本均被拒绝。两包各有 9 个分发成员待更新，Guardian 另需构建。当前协议与接口声明未变，六版 SDK 各补核 73 个 MCP 场景。设备继续使用 rev786，两组共用下一次综合发行，R07 继续暂缓。
