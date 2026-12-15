@@ -35899,6 +35899,18 @@
       "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
       "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
     },
+    "standalone_client_verification": {
+      "level": 1,
+      "guide": "SDK_METHOD_COMPATIBILITY.md#选择和核验客户端",
+      "tool": "tools/ci/client_handoff.py",
+      "contracts": "tools/ci/test_client_handoff.py",
+      "package_record": "execution_queue.chat_responses_client_handoff",
+      "checked_sources": [
+        "2d5038de32e99628219382b1f5e6821e88e75d88",
+        "4365488d29b1aea7ae123adfc633c63ae675b3e8"
+      ],
+      "scope": "Offline committed client sources and archive only. No task migration or device changes."
+    },
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
