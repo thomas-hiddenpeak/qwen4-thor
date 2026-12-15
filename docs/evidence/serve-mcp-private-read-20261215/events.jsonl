@@ -1,0 +1,12 @@
+{"utc": "2026-12-15T06:40:23.045296+00:00", "monotonic": 5506905.562176051, "pid": 1393640, "event": "lease_acquired"}
+{"utc": "2026-12-15T06:40:23.045346+00:00", "monotonic": 5506905.56222318, "pid": 1393640, "event": "cleanup_capabilities", "pidfd": true}
+{"utc": "2026-12-15T06:40:23.116539+00:00", "monotonic": 5506905.633428881, "pid": 1393640, "event": "preflight", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:23.116991+00:00", "monotonic": 5506905.63387321, "pid": 1393640, "event": "child_started", "child_pid": 1393644}
+{"utc": "2026-12-15T06:40:23.133146+00:00", "monotonic": 5506905.650031355, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:24.150011+00:00", "monotonic": 5506906.66690212, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:25.167864+00:00", "monotonic": 5506907.684753074, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:26.184945+00:00", "monotonic": 5506908.701838195, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:27.201895+00:00", "monotonic": 5506909.718785287, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:28.218985+00:00", "monotonic": 5506910.735874323, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:29.235816+00:00", "monotonic": 5506911.752705825, "pid": 1393640, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T06:40:29.296811+00:00", "monotonic": 5506911.813690172, "pid": 1393640, "event": "lease_released", "status": "COMPLETED"}

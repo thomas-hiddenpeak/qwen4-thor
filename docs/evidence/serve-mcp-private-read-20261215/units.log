@@ -1,0 +1,16 @@
+test_allowed_dispatches_are_read_only_and_switch_credentials (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_allowed_dispatches_are_read_only_and_switch_credentials) ... ok
+test_both_anonymous_exchanges_must_reject_before_any_credential (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_both_anonymous_exchanges_must_reject_before_any_credential) ... ok
+test_complete_catalog_is_required_before_read (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_complete_catalog_is_required_before_read) ... ok
+test_frame_rejects_unexpected_permission_and_unknown_outcome (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_frame_rejects_unexpected_permission_and_unknown_outcome) ... ok
+test_native_refusal_is_redacted_and_never_connects (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_native_refusal_is_redacted_and_never_connects) ... ok
+test_no_retry_on_denial_error_or_peer_secret (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_no_retry_on_denial_error_or_peer_secret) ... ok
+test_offline_pins_native_policy_without_network (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_offline_pins_native_policy_without_network) ... ok
+test_policy_target_and_scope_must_match (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_policy_target_and_scope_must_match) ... ok
+test_private_files_digest_pins_and_transport_limits (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_private_files_digest_pins_and_transport_limits) ... ok
+test_two_approvals_cannot_change_targets_or_share_identity (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_two_approvals_cannot_change_targets_or_share_identity) ... ok
+test_uri_body_ambiguity_and_unapproved_content (tools.serve_responses.test_private_mcp_probe.PrivateMcp.test_uri_body_ambiguity_and_unapproved_content) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.034s
+
+OK

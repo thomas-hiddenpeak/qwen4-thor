@@ -10061,7 +10061,8 @@
         "evidence/serve-private-tenant-reads-20261215/change-validation.json",
         "evidence/serve-graph-continue-20261215/change-validation.json",
         "evidence/serve-reader-provider-release-20261215/issued.json",
-        "evidence/serve-reader-provider-release-20261215/registration/conditions.json"
+        "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
+        "evidence/serve-mcp-private-read-20261215/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11641,7 +11642,8 @@
         "evidence/serve-reader-task-continuity-20261215/README.md",
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
-        "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json"
+        "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json",
+        "evidence/serve-mcp-private-read-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17657,7 +17659,8 @@
         "evidence/serve-reader-task-continuity-20261215/README.md",
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
-        "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json"
+        "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json",
+        "evidence/serve-mcp-private-read-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -31399,14 +31402,16 @@
           "level": 2,
           "depends_on": [
             "operator-approved private endpoint, TLS trust and tenant credential",
-            "known read-only record"
+            "known read-only record",
+            "MCP only: approved complete catalog and exact resource URI"
           ],
           "estimate": "Half an engineering day once configured.",
           "blocks": "Only deployments requiring that private provider.",
           "local_preflight": "evidence/serve-private-record-preflight-20261215/README.md",
           "native_pagination": "evidence/serve-provider-pages-20261215/README.md",
           "optional_paired_preflight": "evidence/serve-private-tenant-reads-20261215/README.md",
-          "graph_pagination": "evidence/serve-graph-continue-20261215/README.md"
+          "graph_pagination": "evidence/serve-graph-continue-20261215/README.md",
+          "optional_mcp_preflight": "evidence/serve-mcp-private-read-20261215/README.md"
         },
         {
           "task": "R07 cold startup while NVML is unavailable",
@@ -33113,6 +33118,26 @@
           "installed": false,
           "source": "evidence/serve-archive-scan-20261215/change-validation.json",
           "next": "Include with the next required integrated distribution. No independent package rollout."
+        },
+        "private_mcp_record": {
+          "tasks": [
+            "A11",
+            "A12",
+            "Q01"
+          ],
+          "level": 2,
+          "scope": "Reviewed HTTPS MCP catalog pagination and exact single text resource on the registered primary, loopback only",
+          "observed_revision": 786,
+          "verification": "evidence/serve-mcp-private-read-20261215/change-validation.json",
+          "cases": 17,
+          "unit_tests": 11,
+          "loopback_requests": 170,
+          "resource_operations": 18,
+          "tool_executions": 0,
+          "model_starts": 0,
+          "live_accounts": 0,
+          "external_requests": 0,
+          "remaining": "Real authorized account, record, access boundaries and provider-specific result pagination."
         }
       }
     },

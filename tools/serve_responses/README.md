@@ -366,3 +366,5 @@ in `third_party/licenses/openai-node` and travel with the package.
 ## Private project record preflight
 
 The [operator guide](../../docs/evidence/serve-private-record-preflight-20261215/README.md) describes the optional fixed-URI HTTPS probe. It checks local bindings by default. Only an explicit read can issue one anonymous GET and, after a confirmed 401, one authenticated GET. The result excludes credentials, record text and private digests. Live account permissions and pagination still need provider-specific acceptance.
+
+The [private MCP preflight](../../docs/evidence/serve-mcp-private-read-20261215/README.md) checks a configured HTTPS connector against a reviewed tool catalog and a single text resource per account. An optional second account can detect a response that belongs to the previous tenant. It uses the native worker without loading a model or executing tools. It defaults to offline validation.
