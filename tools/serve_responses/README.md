@@ -157,6 +157,16 @@ with matching selectors.
 
 ## Function and custom tool results
 
+Before dispatch, call `response_client_calls(resource, request=body)` in Python or
+`responseClientCalls(resource, { request: body })` in Node. Function calls carry
+`arguments`, custom calls carry `input`. A second payload field, even when null,
+makes the item ambiguous. The reader also checks the 256-byte UTF-8 limit for
+the call ID, tool name and namespace. Names cannot contain ASCII controls, DEL
+or angle brackets. Omit the optional `async` field or pass a boolean. Python
+SDK models may expose the field as `async_`. Conflicting spellings make a call
+unsafe to dispatch. Pass the original SDK object or the field-preserving JSON.
+Check the application ledger before executing any retrieved call.
+
 Pass the original create body, including `model`, `previous_response_id`
 or `conversation` when used, `input`, `tools`, `tool_choice`,
 `max_tool_calls` and `parallel_tool_calls`, to the source readers. Keep a reusable copy of

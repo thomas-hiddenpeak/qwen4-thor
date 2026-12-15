@@ -722,6 +722,52 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_client_call_payload_and_ids_round_trip_before_dispatch(self):
+        for kind, payload, unexpected in (
+                ('function_call', {'arguments': '{}'}, 'input'),
+                ('custom_tool_call', {'input': '原文'}, 'arguments')):
+            call = dict(type=kind, id='item', call_id='索' * 85 + 'a',
+                        name='查询', namespace='文档', status='completed', **payload)
+            item = lambda **patch: dict(self.response, output=[dict(call, **patch)])
+            self.assertEqual(response_client_calls(item()), [call])
+            for patch in ({unexpected: None}, {unexpected: 'other'}, {'call_id': '索' * 85 + 'ab'},
+                          {'name': 'lookup<tool>'}, {'name': 'a' * 257}, {'namespace': 'doc\x7f'},
+                          {'namespace': '\n'}, {'async': None}, {'async': False, 'async_': True}):
+                with self.subTest(kind=kind, patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(item(**patch))
+
+    def test_sdk_synthetic_optionals_and_python_async_alias(self):
+        for flag in (None, False, True):
+            fields = set(self.call)
+            if flag is not None:
+                fields.add('async_')
+            projected = SimpleNamespace(**self.call, input=None, async_=flag, model_fields_set=fields)
+            request = dict(tools=[dict(type='function', name='lookup', **{'async': bool(flag)})])
+            response = dict(self.response, output=[projected])
+            self.assertEqual(response_client_calls(response, request=request), [projected])
+            if flag is not None:
+                projected.model_extra = {'async_': not flag}
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(response, request=request)
+                projected.model_extra = {}
+            fields.add('input')
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(response, request=request)
+
+    def test_mixed_call_is_rejected_in_each_event_and_lookup(self):
+        for at in (1, 4, 5):
+            events = deepcopy(self.events)
+            item = events[at]['item'] if at != 5 else events[at]['response']['output'][0]
+            item['input'] = 'conflicting'
+            seen = []
+            with self.subTest(at=at), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, request=self.request,
+                                       retrieve_stored=lambda rid: seen.append(rid) or self.response)
+            self.assertEqual(seen, [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:-1], request=self.request, retrieve_stored=lambda rid:
+                                   dict(self.response, output=[dict(self.call, input=None)]))
+
     def test_executable_arguments_are_unambiguous_even_without_request(self):
         for text in ('', '[{}]', 'null', '{"x":NaN}', '{"x":1e1000001}', '{"x":"\\ud800"}',
                      '{"x":{"t":1,"\\u0074":2}}', '{"x":' + '[' * 64 + ']' * 64 + '}',

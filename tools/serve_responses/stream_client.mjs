@@ -765,13 +765,18 @@ function managedCharge(prefix, text, id) {
   return Number(Object.keys(result).length !== 1 || result.error !== 'tool_call_budget_exhausted');
 }
 
+// Match the native ValidInputName contract for resubmitted tool history.
+const toolName = value => shortText(value, 256) && !/[\x00-\x1f\x7f<>]/u.test(value);
+
 function callItem(item, id) {
   const { type, call_id, name, namespace, caller, status } = item;
   const owner = caller == null ? 'direct' : caller.type;
   const parent = caller?.caller_id ?? null;
   const data = type === 'function_call' ? item.arguments : item.input;
-  if (![item.id, call_id, name].every(nonempty) || typeof data !== 'string' ||
-      (namespace != null && !nonempty(namespace)) || (item.async != null && typeof item.async !== 'boolean') ||
+  if (!nonempty(item.id) || !shortText(call_id, 256) || !toolName(name) || typeof data !== 'string' ||
+      Object.hasOwn(item, type === 'function_call' ? 'input' : 'arguments') ||
+      (namespace != null && !toolName(namespace)) || Object.hasOwn(item, 'async_') ||
+      (Object.hasOwn(item, 'async') && typeof item.async !== 'boolean') ||
       !['direct', 'program'].includes(owner) || (owner === 'program' ? !shortText(parent, 256) : parent != null)) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }

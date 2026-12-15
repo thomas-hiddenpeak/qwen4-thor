@@ -546,6 +546,40 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('tool payloads and identities must round-trip before dispatch', () => {
+  const { response } = callFixture();
+  for (const [type, payload, unexpected] of [
+    ['function_call', { arguments: '{}' }, 'input'], ['custom_tool_call', { input: '原文' }, 'arguments'],
+  ]) {
+    const call = { type, id: 'item', call_id: '索'.repeat(85) + 'a',
+      name: '查询', namespace: '文档', status: 'completed', ...payload };
+    const item = patch => ({ ...response, output: [{ ...call, ...patch }] });
+    assert.deepEqual(responseClientCalls(item({})), [call]);
+    for (const patch of [{ [unexpected]: null }, { [unexpected]: 'other' },
+      { call_id: '索'.repeat(85) + 'ab' }, { name: 'lookup<tool>' }, { name: 'a'.repeat(257) },
+      { namespace: 'doc\x7f' }, { namespace: '\n' }, { async: null }, { async: false, async_: true }]) {
+      assert.throws(() => responseClientCalls(item(patch)), ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('mixed payload is rejected at added, done, terminal and recovery', async () => {
+  for (const at of [1, 4, 5]) {
+    const { events, request, response } = callFixture();
+    const item = at === 5 ? events[at].response.output[0] : events[at].item;
+    item.input = 'conflicting';
+    let seen = 0;
+    await assert.rejects(readResponseTerminal(events, { request, retrieveStored() {
+      seen++; return response;
+    } }), ResponseStreamProtocolError);
+    assert.equal(seen, 0);
+  }
+  const { events, request, response, call } = callFixture();
+  await assert.rejects(readResponseTerminal(events.slice(0, -1), {
+    request, retrieveStored: () => ({ ...response, output: [{ ...call, input: null }] }),
+  }), ResponseStreamProtocolError);
+});
+
 test('executable arguments must be an unambiguous object even without a request', () => {
   const { request, call, response } = callFixture();
   for (const text of ['', '[{}]', 'null', '{"x":NaN}', '{"x":1e1000001}', '{"x":"\\ud800"}',
