@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "scope": "Read-only matching of two pairs of sealed service packages against existing capacity evidence.",
+  "verify": "docs/evidence/serve-capacity-reuse-20261215/verify.py",
+  "inputs": {
+    "tools/ci/release_capacity.py": "87be7242d04c3c46fb7f842c592bccbd99792d6fd04a3758d80894c2438d38d0",
+    "tools/ci/test_release_capacity.py": "cc97118c16e40cb4af13bd219f43f3460043c8a6e1abf0e44ebeb2f63bdc78be",
+    "tools/ci/release_conditions.py": "aa9ea1941fb853345ed9de94d3e4380604d0ebb8487768688f0ae7ebe5e8c4f1",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+    "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "docs/evidence/serve-guardian-readers-20261215/registration/packages.json": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+    "docs/evidence/serve-reader-provider-release-20261215/registration/packages.json": "ed463f41b1c253ac2f8a73156d599fbb435ee75fc01c50878da1a8e7f6a3d4a4",
+    "docs/evidence/serve-guardian-readers-20261215/registration/distribution-plan.json": "e7020f01de678cba1a92779744cb419978c5b9ec9f644841d41096ae8761b305",
+    "docs/evidence/serve-reader-provider-release-20261215/issued.json": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "docs/evidence/serve-reader-provider-release-20261215/primary-verification.json": "074b5d17f11b9d52959bb1e7b9506cce7196af304ddbadfdaf05bafbe9238a82",
+    "docs/evidence/serve-reader-provider-release-20261215/fallback-verification.json": "54b69ff79e859fff1c2cfa0d130eb4ba76ddc28a8b6b4ac4dc4b073fe1923ba9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-capacity-reuse-20261215/compared.json": "207a78cb4941b584de229b5808bff68f03a5b2dd06f8f7551536143631715122",
+    "docs/evidence/serve-capacity-reuse-20261215/unit.log": "750ed5de99ca353a0b5ed00c6a43920f47dae523f1cf79e183f7624b071aabbd",
+    "docs/evidence/serve-capacity-reuse-20261215/verify.py": "f7c71951cc1032143cb8736a3ced05d99c46cca95465e5108fa5a71795fb2d8e"
+  }
+}
