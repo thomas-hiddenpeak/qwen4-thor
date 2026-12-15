@@ -204,9 +204,9 @@ python3 -IB tools/ci/release_preflight.py task-transitions \
 该方向有唯一登记并且本地证据摘要匹配。`needs_review` 给出缺口数量和
 逐项原因。命令成功表示生成了报告，使用前仍要检查所需方向。
 
-候选主包 56b2549e 与回退包 3346b22b 可双向显式迁移，rev784 的两个角色均可迁往任一候选。
+rev786 主包 `56b2549e` 与回退包 `3346b22b` 可双向显式迁移。rev784 的两个角色均可迁往任一新包。
 [六个方向的中断与续答](../../docs/evidence/serve-reader-task-continuity-20261215/README.md)只覆盖主模型名下的只读项目任务。
-先核对完整协议摘要。没有从候选写回 rev784 任务的反向许可。服务自动回退不会改写任务库。
+先核对完整协议摘要。没有从 rev786 写回 rev784 任务的反向许可。服务自动回退不会改写任务库。
 
 rev784 主包 `a09010de` 与回退包 `264ab3a4` 之间可双向显式迁移。两份 rev782 任务都可分别迁至任一新包。
 [六次中断与续答](../../docs/evidence/serve-runtime-task-continuity-20261215/README.md)使用相同主名、租户、地址、密钥和 CA。

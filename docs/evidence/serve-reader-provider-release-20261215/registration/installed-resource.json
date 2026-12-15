@@ -1,0 +1,26 @@
+{
+  "model_actions": 0,
+  "issued": {
+    "roles": {
+      "primary": {
+        "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+        "aware": true,
+        "version": 6,
+        "worker": "dbecfdcaa361d1abbe10757c0b91f8e467447e124f48573c94fca7a08ef7e967",
+        "launch_config_sha256": "87476302a1d67fefb536c13a679f025ea9d526e66ad93904b56c3fdecb347544"
+      },
+      "fallback": {
+        "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+        "aware": true,
+        "version": 6,
+        "worker": "dbecfdcaa361d1abbe10757c0b91f8e467447e124f48573c94fca7a08ef7e967",
+        "launch_config_sha256": "391b79ca8e7ea701b26e907969d09da987ed365e09139a64811f1d01342348a9"
+      }
+    },
+    "prepared": true
+  },
+  "empty_domain_removed": true,
+  "unchanged_run_directory": true,
+  "protected_files": 13,
+  "probe_sha256": "6b88f6cfccb5b308c2dcb27bceb32d96936d1911bb8f5c0b74520a23a6c0365d"
+}

@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-reader-provider-release-20261215/registration/issue.py",
+    "worker"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 1381833,
+      "request_id": "5cee22c3136911459cf4fb1737a9bddd",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0023812660947442055
+    },
+    "worker_pid": 1381833,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 3321,
+    "completed_queries": 3321
+  },
+  "finished": {
+    "utc": "2026-12-15T06:21:55.166738+00:00",
+    "monotonic": 5505797.683615399,
+    "pid": 1381831
+  }
+}

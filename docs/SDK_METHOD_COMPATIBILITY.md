@@ -1,5 +1,13 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## rev786 随包能力
+
+两包都更新了 Chat 和 Responses 读取器、Google、Dropbox 和 Graph 翻页以及宿主入口撤权。工具参数、结构化值和用量校验要传入原请求。已安装在包外的受保护宿主入口需按新包重新准备和核验，登记不会改写该副本。
+
+四版 Python 和两版 Node SDK 回放两包的真实项目查询。20 次工具调用、20 次完整流与 20 次断流读回符合预期，100 个参数或计数错误、断流缺终态及无效结构化读回均被拒绝。 [SDK 对照](evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json) · [随包读取器](evidence/serve-reader-provider-release-20261215/registration/packaged-readers.json)
+
+同能力新主备之间允许服务接管。只读项目任务按主模型名和登记协议显式迁移。rev784 两个角色均可迁往 rev786 任一角色，新主备之间可以双向迁移。服务接管不会改写外部 SQLite。不能假定任务可原路写回 rev784。 [迁移矩阵](evidence/serve-reader-task-continuity-20261215/README.md)
+
 ## rev784 随包能力
 
 旧式函数继续默认串行。显式并行沿用 tool_calls 和 tool 回填。两包都验证了 MKV 上传、红蓝画面顺序、输入用量、流式结果和持久读回。外来 EBML 和仅音频文件返回 400，跨租户读回返回 404。Python 随包读取器通过 149 项，Node 6.34.0 与 7.47.0 各通过 177 项。四版 Python 的同步和异步入口及两版 Node 完成 80 次错误或读回回放。另用两包原始报文验证 100 组流式读取，其中完整流和缺失终态后按同 ID 取回各 20 组，另 60 组无恢复的截断、改写和事件缺失均拒绝。这些 SDK 回放未再次请求模型。 [流式回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json) · [客户端合同](evidence/serve-runtime-safety-release-20261215/registration/packaged-readers.json) · [错误回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-error-sdks.json)

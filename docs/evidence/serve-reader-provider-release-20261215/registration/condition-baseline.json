@@ -1,0 +1,50 @@
+[
+  {
+    "condition": "Responses clients",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "sources": [
+      "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json",
+      "docs/evidence/serve-function-arguments-20261215/change-validation.json",
+      "docs/evidence/serve-response-schema-values-20261215/change-validation.json"
+    ]
+  },
+  {
+    "condition": "Chat clients",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "sources": [
+      "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+      "docs/evidence/serve-chat-schema-values-20261215/change-validation.json"
+    ]
+  },
+  {
+    "condition": "native MCP provider pages",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "sources": [
+      "docs/evidence/serve-provider-pages-20261215/change-validation.json",
+      "docs/evidence/serve-graph-continue-20261215/change-validation.json"
+    ]
+  },
+  {
+    "condition": "host launch admission",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "sources": [
+      "docs/evidence/serve-manual-host-admission-20261215/change-validation.json"
+    ]
+  }
+]

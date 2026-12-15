@@ -21,8 +21,32 @@
 
 [主包](primary-verification.json)和[回退包](fallback-verification.json)各拒绝 80 份异常记录，包括修改媒体进程或引擎绑定。首次生成资格时发生布尔字面量格式错误，修正生成器后复用原实测文件。没有追加模型启动。此前提前发起的[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49463441130)已取消，必须使用包含实测资格的管理器提交进行阶段 CI。
 
-[主包迁移](migration-primary.json)与[回退迁移](migration-fallback.json)已在各自随包管理器下验证。同能力服务可双向迁移，拒绝损坏的登记绑定。[实物核验](transitions.json)与预演一致，六个项目任务方向仍须单独审定。登记和用户 24 小时运行不计入此资格。仓库根目录可执行下列只读复核。
+[主包迁移](migration-primary.json)与[回退迁移](migration-fallback.json)已在各自随包管理器下验证。同能力服务可双向迁移，拒绝损坏的登记绑定。[实物核验](transitions.json)与预演一致，下文另列六向实机续答。登记和用户 24 小时运行不计入此资格。仓库根目录可执行下列只读复核。
 
 ~~~bash
 python3 -IB docs/evidence/serve-reader-provider-release-20261215/verify.py
+~~~
+
+## rev786 登记与交接
+
+rev786 主包与独立回退包已登记，服务按原意图保持停止。四组变更共用一次阶段发行。两包的默认与轻量配置共处理 20 个 TLS 请求，两个受管服务在隔离回环上另处理 8 个 HTTP 请求，合计 12 次生成。另用 12 条 TLS Chat 验证了 6 个中断任务，项目资料各读取一次。 [登记](issued.json) · [四组证据](registration/conditions.json) · [交接](registration/operator-readback.json)
+
+两包都更新了 Chat 和 Responses 读取器、Google、Dropbox 和 Graph 翻页以及宿主入口撤权。工具参数、结构化值和用量校验要传入原请求。已安装在包外的受保护宿主入口需按新包重新准备和核验，登记不会改写该副本。
+
+四版 Python 和两版 Node SDK 回放两包的真实项目查询。20 次工具调用、20 次完整流与 20 次断流读回符合预期，100 个参数或计数错误、断流缺终态及无效结构化读回均被拒绝。 [SDK 对照](registration/project-stream-sdks.json) · [随包读取器](registration/packaged-readers.json)
+
+同能力新主备之间允许服务接管。只读项目任务按主模型名和登记协议显式迁移。rev784 两个角色均可迁往 rev786 任一角色，新主备之间可以双向迁移。服务接管不会改写外部 SQLite。不能假定任务可原路写回 rev784。 [迁移矩阵](../serve-reader-task-continuity-20261215/README.md)
+
+[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49465478499) 用时 39.5 分钟，4,363 项合同通过。签封业务与 CI 重叠 7.4 分钟。停止态登记用时 56.3 分钟。从首次容量验证到登记完成共 106.9 分钟。受监护业务和任务迁移合计有 11.0 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 11.2 分钟，发布事务约 26.6 分钟。这些间隔包括校验和进程等待。SDK 流式回放在登记前完成。 [时间依据](registration/registration-intervals.json)
+
+发行声明覆盖 219/231 个范围内方法。真实媒体生成及来源检测的 12 个方法、私有供应商、R07 维护窗口、整服务物理内存硬上限、R09 重启接管、语音试听与 24 小时长稳继续保留。
+
+四组需求按[冻结队列](registration/queue-before.json)逐项关联主备清单和 [8 份来源回执](registration/condition-match.json)。签封时重新核对每包 203 个分发位置，其中 8 个相较前版有变动。验证了两份宿主入口副本的完整性及篡改拒绝，未安装或启动宿主服务。
+
+[两次无损归档](registration/storage-headroom.json)分别处理 1,524 和 656 份已关闭的转储，逐文件核对，抽取 6 份还原，合计净释放约 1.30 GiB。旧包保留。登记过程中未启停模型，13 份受保护文件保持不变。
+
+在仓库根目录复核登记、两包业务和交接记录。
+
+~~~sh
+python3 -IB docs/evidence/serve-reader-provider-release-20261215/registration/verify_handoff.py
 ~~~

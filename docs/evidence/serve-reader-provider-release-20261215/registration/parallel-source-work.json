@@ -1,0 +1,22 @@
+[
+  {
+    "pr": 644,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/644",
+    "commit": "4ad3380787c0939cf9ec070cd7f1d964c588e09b",
+    "merge": "e6756ad28102316c3b3307aa828168c3ec629a94",
+    "merged_at": "2026-12-15T05:16:50Z",
+    "window": "phase_ci",
+    "affected_contracts": "SUCCESS",
+    "level": 2
+  },
+  {
+    "pr": 645,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/645",
+    "commit": "0c30d7894226bf849ec1269b4e3fc7ec6dc39967",
+    "merge": "041f72881719ad216aff65863470f83abec9aeb4",
+    "merged_at": "2026-12-15T05:23:42Z",
+    "window": "phase_ci",
+    "affected_contracts": "SUCCESS",
+    "level": 1
+  }
+]

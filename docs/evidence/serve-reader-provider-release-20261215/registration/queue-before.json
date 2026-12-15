@@ -1,0 +1,58 @@
+[
+  {
+    "condition": "A prebuilt deployment requires the bundled Responses clients to validate token usage, function arguments or structured answer values before returning tool calls or acknowledging a terminal event.",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-responses-usage-reader-20261215/media-before.json",
+    "source_qualified": "evidence/serve-responses-usage-reader-20261215/change-validation.json",
+    "remaining": "Use the source readers or ship both updated readers in the next integrated release when required.",
+    "arguments_readback": "evidence/serve-function-arguments-20261215/bundled.json",
+    "arguments_qualified": "evidence/serve-function-arguments-20261215/change-validation.json",
+    "schema_readback": "evidence/serve-response-schema-values-20261215/bundled.json",
+    "schema_qualified": "evidence/serve-response-schema-values-20261215/change-validation.json"
+  },
+  {
+    "condition": "A prebuilt deployment requires the bundled Chat clients to check argument and answer values, reasoning projection, thinking limits and prediction counts before handoff.",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-chat-schema-values-20261215/thor.json",
+    "source_qualified": "evidence/serve-chat-schema-values-20261215/change-validation.json",
+    "generation_readback": "evidence/serve-chat-reasoning-controls-20261215/thor.json",
+    "generation_qualified": "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+    "remaining": "Use the source Chat clients or ship them together with the Responses readers at the next integrated release."
+  },
+  {
+    "condition": "A prebuilt deployment needs long Google tokens, Google or Dropbox continuation checks, Graph repeated target and search offset checks or Outlook continuation page limits.",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-provider-pages-20261215/thor.json",
+    "source_qualified": "evidence/serve-provider-pages-20261215/change-validation.json",
+    "remaining": "Include the native adapters in the next integrated pair when requested. Live account permission and record checks can proceed independently.",
+    "graph_readback": "evidence/serve-graph-continue-20261215/thor.json",
+    "graph_qualified": "evidence/serve-graph-continue-20261215/change-validation.json"
+  },
+  {
+    "condition": "A prebuilt host installation must reject in-flight native start, enter or ensure across disable and re-enable during dispatch or bootstrap.",
+    "observed_on_revision": 784,
+    "observed_packages": {
+      "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-manual-host-admission-20261215/thor.json",
+    "source_qualified": "evidence/serve-manual-host-admission-20261215/change-validation.json",
+    "remaining": "Update both launch paths and the protected helper in the next integrated release. Check the installed handoff and rollback. Avoid overlapping re-enablement with old pending launches."
+  }
+]
