@@ -206,6 +206,79 @@ test('reasoning summary stays replayable through an asynchronous lookup', async 
   assert.equal(cursor.sequence_number, 10);
 });
 
+test('sandbox uses Unicode offsets and decodes exactly once', async () => {
+  const { events, response } = messageFixture();
+  const marker = 'sandbox:/mnt/data/报告%2F%F0%9F%8C%B1%20%2520.txt';
+  const ref = { type: 'container_file_citation', container_id: 'box', file_id: 'f',
+    filename: '🌱 %20.txt', start_index: 3, end_index: 3 + [...marker].length };
+  const part = response.output[1].content[0];
+  Object.assign(part, { text: '证😀(' + marker + ')', annotations: [ref] });
+  response.output[0] = { type: 'code_interpreter_call', id: 'ci', code: 'pass', outputs: [],
+    container_id: 'box', status: 'completed' };
+  assert.equal(readResponseResource(response), response);
+  const second = marker.replace('%2F', '/');
+  part.text += ' ' + second;
+  const again = { ...ref, start_index: [...part.text].length - [...second].length, end_index: [...part.text].length };
+  part.annotations.push(again);
+  assert.equal(readResponseResource(response), response);
+  for (const patch of [{ file_id: 'other' }, { start_index: 3, end_index: ref.end_index },
+    { container_id: 'missing' }, { filename: '../report' }]) {
+    part.annotations[1] = { ...again, ...patch };
+    assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  }
+  part.annotations = [ref];
+  for (const path of ['%FF', 'broken%', 'broken%1', 'a%0A', '../x', 'a/%2e%2e/x', 'a//b', 'a:b', 'a\\b',
+    'a%00b', 'a%2fb/', 'a b', 'x'.repeat(1025), 'other.txt']) {
+    part.text = '证😀(sandbox:/mnt/data/' + path + ')';
+    ref.end_index = [...part.text].length - 1;
+    ref.filename = path === 'other.txt' ? 'expected.txt' : path.split('/').at(-1) || 'b';
+    assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  }
+  part.text = 'sandbox:/mnt/data/' + '界'.repeat(340) + '.txt';
+  Object.assign(ref, { filename: '界'.repeat(340) + '.txt', start_index: 0, end_index: [...part.text].length });
+  assert.equal(readResponseResource(response), response);
+  part.text += 'x';
+  assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  part.text = part.text.slice(0, -1);
+  const cursor = new ResponseStreamCursor('resp_a');
+  ref.container_id = 'unrelated';
+  await assert.rejects(readResponseTerminal([events[0], { type: 'response.completed', sequence_number: 1, response }],
+    { cursor }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+});
+
+test('container source must precede the message and survive recovery', async () => {
+  const { events, response } = messageFixture();
+  const url = 'sandbox:/mnt/data/report.txt';
+  const ref = { type: 'container_file_citation', container_id: 'box', file_id: 'f',
+    filename: 'report.txt', start_index: 0, end_index: url.length };
+  const message = response.output[1];
+  Object.assign(message.content[0], { text: url, annotations: [ref] });
+  const caller = { type: 'program', caller_id: 'parent' };
+  const call = { type: 'shell_call', id: 'sh', call_id: 'c', caller, status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'container_reference', container_id: 'box' } };
+  const result = { type: 'shell_call_output', id: 'out', call_id: 'c', caller, status: 'completed' };
+  const parent = { type: 'program_output', call_id: 'parent', id: 'po', status: 'completed', result: url };
+  const program = { type: 'program', id: 'p', call_id: 'parent', code: 'text(42)', fingerprint: 'seal' };
+  response.output = [result, parent, message];
+  const request = { input: [program, call] };
+  assert.equal(readResponseResource(response, { request }), response);
+  assert.equal(readResponseResource(response), response);
+  for (const output of [[message, call, result, parent], [call, message], [result, message],
+    [{ ...call, environment: { type: 'local' } }, result, parent, message],
+    [result, { ...parent, call_id: 'other' }, message]]) {
+    assert.throws(() => readResponseResource({ ...response, output }), ResponseStreamProtocolError);
+  }
+  async function* frames() {
+    call.environment.container_id = 'changed';
+    yield events[0];
+  }
+  assert.equal(await readResponseTerminal(frames(), { request, retrieveStored: () => response }), response);
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  message.content.push({ type: 'output_text', text: url, annotations: [{ ...ref, container_id: 'other' }] });
+  assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+});
+
 test('citation URI in terminal stream and retrieval', async () => {
   const { events, request, response } = messageFixture();
   const ref = { type: 'url_citation', url: 'x:' + '界'.repeat(2730), title: '来源', start_index: 1, end_index: 3 };

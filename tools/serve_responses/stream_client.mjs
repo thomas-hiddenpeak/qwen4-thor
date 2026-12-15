@@ -489,6 +489,101 @@ class OutputText {
 }
 
 // Compare each visible message's received interval with its terminal parts.
+const sandboxRoot = 'sandbox:/mnt/data/';
+const sandboxDelimiter = /[)>\x60"' \t\r\n]/;
+
+function checkSandboxLinks(text, annotations, id) {
+  const paths = new Map(), files = new Map();
+  // Move through UTF-16 once. Native offsets count Unicode code points.
+  let point = 0, offset = 0;
+  function advance(end) {
+    while (point < end) {
+      offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+      point++;
+    }
+    return offset;
+  }
+  for (const [kind, [container, file, filename], start, end] of annotations) {
+    if (kind !== 'container_file_citation') continue;
+    if (start < point || end - start > sandboxRoot.length + 3 * 1024) {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation span', id);
+    }
+    const url = text.slice(advance(start), advance(end));
+    if (!url.startsWith(sandboxRoot) || sandboxDelimiter.test(url) ||
+        (offset < text.length && !sandboxDelimiter.test(text[offset]))) {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation URL', id);
+    }
+    let path;
+    try {
+      path = decodeURIComponent(url.slice(sandboxRoot.length));
+    } catch {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation encoding', id);
+    }
+    const parts = path.split('/');
+    const identity = container + '/' + file;
+    if (Buffer.byteLength(path) > 1024 || /[\\:\x00-\x1f\x7f]/.test(path) ||
+        parts.some(p => !p || p === '.' || p === '..') || parts.at(-1) !== filename ||
+        (paths.has(path) && paths.get(path) !== identity) ||
+        (files.has(identity) && files.get(identity) !== path)) {
+      throw new ResponseStreamProtocolError('Container file differs from sandbox URL', id);
+    }
+    paths.set(path, identity);
+    files.set(identity, path);
+  }
+}
+
+function shellSource(item) {
+  const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+  const owner = item.environment?.type === 'container_reference' ? item.environment.container_id : null;
+  return { parent, owner };
+}
+
+function shellHistory(request) {
+  const shells = new Map();
+  for (const row of Array.isArray(request?.input) ? request.input : []) {
+    if (row?.type === 'shell_call' && typeof row.call_id === 'string') shells.set(row.call_id, shellSource(row));
+  }
+  return shells;
+}
+
+function checkContainerOwners(resource, id, history) {
+  if (!['completed', 'incomplete'].includes(resource.status) || !Array.isArray(resource.output)) return;
+  const shells = new Map(history), owners = new Set();
+  const programs = new Set(), projected = new Map(), unknown = new Set();
+  let slots = 0;
+  for (const item of resource.output) {
+    const call = item?.call_id;
+    if (item?.type === 'program' && typeof call === 'string') {
+      programs.add(call);
+    } else if (item?.type === 'shell_call' && typeof call === 'string') {
+      shells.set(call, shellSource(item));
+    } else if (item?.type === 'shell_call_output' && typeof call === 'string' && item.status === 'completed') {
+      const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+      const source = shells.get(call);
+      if (typeof source?.owner === 'string' && source.parent === parent) owners.add(source.owner);
+      else if (!source && shortText(parent, 256) && !programs.has(parent)) {
+        if (!projected.has(parent)) projected.set(parent, new Set());
+        projected.get(parent).add(call);
+      }
+    } else if (item?.type === 'program_output' && typeof call === 'string' && item.status === 'completed') {
+      // A recovered shell result without its input can explain at most one owner.
+      slots += projected.get(call)?.size ?? 0;
+      projected.delete(call);
+    } else if (item?.type === 'code_interpreter_call' && ['completed', 'failed'].includes(item.status)) {
+      if (typeof item.container_id === 'string') owners.add(item.container_id);
+    } else if (item?.type === 'message' && Array.isArray(item.content)) {
+      for (const part of item.content) {
+        for (const ref of Array.isArray(part?.annotations) ? part.annotations : []) {
+          if (ref?.type === 'container_file_citation' && !owners.has(ref.container_id)) {
+            unknown.add(ref.container_id);
+            if (unknown.size > slots) throw new ResponseStreamProtocolError('Unmatched container citation owner', id);
+          }
+        }
+      }
+    }
+  }
+}
+
 class Messages {
   constructor(suffix, probabilities, include, retrievalInclude) {
     this.probabilities = probabilities;
@@ -529,6 +624,12 @@ class Messages {
     if (names.some((s, i) => !s && fields[i] !== 'title')) {
       throw new ResponseStreamProtocolError('Missing annotation identity', id);
     }
+    if (kind === 'container_file_citation') {
+      if (names.slice(0, 2).some(s => s.length > 128 || /[^A-Za-z0-9_-]/.test(s)) ||
+          ['.', '..'].includes(names[2]) || Buffer.byteLength(names[2]) > 1024 || /[\\:/\x00-\x1f\x7f]/.test(names[2])) {
+        throw new ResponseStreamProtocolError('Invalid container file identity', id);
+      }
+    }
     if (kind === 'url_citation') {
       const [url] = names;
       if (Buffer.byteLength(url) > 8192 || !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) || /[\x00-\x20\x7f]/.test(url)) {
@@ -551,7 +652,9 @@ class Messages {
     if (!refs.length) return [];
     // q4t uses Unicode code points. JS string.length counts UTF-16 units.
     const length = codePoints(text);
-    return refs.map(ref => this.annotation(ref, id, length));
+    const annotations = refs.map(ref => this.annotation(ref, id, length));
+    checkSandboxLinks(text, annotations, id);
+    return annotations;
   }
 
   content(item, id) {
@@ -2260,7 +2363,7 @@ function checkTerminalDetails(resource, id) {
   }
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, shells, stored, context,
   format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
@@ -2280,6 +2383,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
   messages?.verify(resource, id, stored);
+  if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
   checkTextStates(resource, id);
   probabilities?.verify(resource, id);
@@ -2298,7 +2402,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context: requestContext(request, responseId), format, structuredText,
+    context: requestContext(request, responseId), format, structuredText, shells: shellHistory(request),
     speech: request?.q4t_audio == null ? null : new Speech(),
     calls: callsFor(request, false, responseId, mcpApprovalRequests), stored: true });
 }
@@ -2416,6 +2520,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
   const context = requestContext(request, responseId);
+  const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
@@ -2495,7 +2600,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     progress ??= 'projected';
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput);
   }
-  const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
+  const checks = { policy, sawOutput, speech, calls, messages, shells, context, format, probabilities };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);

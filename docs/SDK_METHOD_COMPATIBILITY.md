@@ -5,7 +5,7 @@
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev790 主备包](evidence/serve-responses-group-20261215/registration/conditions.json)已含 [Chat 用量明细](evidence/serve-chat-detail-20261215/README.md)、[Responses 流进度](evidence/serve-responses-lifecycle-20261215/README.md)及存储回放保护。两包未包含本轮七组客户端更新，包括[已存 Chat 续聊](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。 |
+| 直接使用设备随包客户端 | [rev790 主备包](evidence/serve-responses-group-20261215/registration/conditions.json)已含 [Chat 用量明细](evidence/serve-chat-detail-20261215/README.md)、[Responses 流进度](evidence/serve-responses-lifecycle-20261215/README.md)及存储回放保护。两包未包含本轮八组客户端更新，包括[容器引用核验](evidence/serve-container-citation-checks-20261216/README.md)和[已存 Chat 续聊](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
@@ -191,6 +191,8 @@ Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。�
 ## 从托管 shell 回答下载文件
 
 [当前源码的实测结果](evidence/serve-shell-file-citations-20261216/README.md)适用于直接和程序内调用。模型回答中的 sandbox 地址匹配同一响应内唯一的已提交助手文件时，读取 output_text.annotations 中的 container_file_citation。实时流会先发 response.output_text.annotation.added。核对终态后使用同一客户的密钥访问 GET /v1/containers/{container_id}/files/{file_id}/content。标识来自引用，不能把回答中的路径当成本机路径。文件随后仍可能被更新或过期。
+
+[独立读取器](evidence/serve-container-citation-checks-20261216/README.md)核对 Unicode 范围、单次解码后的路径、文件名和可见的工具容器。恢复程序时保留原请求的输入前缀，并在读取时传入 request。历史调用与原请求都不可见时，客户端无法核对准确的容器 ID。下载仍需以实际服务端返回的资源和权限为准。
 
 rev790 随包服务缺少 shell 文件引用。旧执行记录缺少文件清单时只回放命令结果，不从当前工作区推断应下载的内容。需要确认历史版本时应保留原下载和摘要。不要为了重建引用重复执行可能产生副作用的命令。
 

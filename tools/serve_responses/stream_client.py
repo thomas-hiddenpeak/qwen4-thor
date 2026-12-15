@@ -577,6 +577,101 @@ class _OutputText:
                    for i, (number, ref, length) in enumerate(self.references, first))
 
 
+_SANDBOX_ROOT = 'sandbox:/mnt/data/'
+_SANDBOX_DELIMITERS = ")>\x60\"' \t\r\n"
+
+
+def _check_sandbox_links(text, annotations, rid):
+    """Bind q4t's container annotations to complete, once-decoded sandbox URLs."""
+    paths, files = {}, {}
+    last = 0
+    for kind, identity, start, end in annotations:
+        if kind != 'container_file_citation':
+            continue
+        # The producer emits these links in text order. Bound work even for
+        # overlapping spans or a very long text containing many references.
+        if (start < last or not text.startswith(_SANDBOX_ROOT, start, end)
+                or end - start > len(_SANDBOX_ROOT) + 3 * 1024
+                or (end < len(text) and text[end] not in _SANDBOX_DELIMITERS)):
+            raise ResponseStreamProtocolError('Invalid sandbox citation span', rid)
+        last = end
+        raw = text[start + len(_SANDBOX_ROOT):end]
+        if any(c in raw for c in _SANDBOX_DELIMITERS) or re.search(r'%(?![0-9A-Fa-f]{2})', raw):
+            raise ResponseStreamProtocolError('Invalid sandbox citation URL', rid)
+        try:
+            path = urllib.parse.unquote(raw, errors='strict')
+        except UnicodeError:
+            raise ResponseStreamProtocolError('Invalid sandbox citation encoding', rid) from None
+        parts = path.split('/')
+        if (len(path.encode()) > 1024 or re.search(r'[\\:\x00-\x1f\x7f]', path)
+                or any(p in ('', '.', '..') for p in parts) or parts[-1] != identity[2]
+                or paths.setdefault(path, identity) != identity or files.setdefault(identity[:2], path) != path):
+            raise ResponseStreamProtocolError('Container file differs from sandbox URL', rid)
+
+
+def _shell_source(item):
+    env = _field(item, 'environment')
+    caller = _field(item, 'caller')
+    parent = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else None
+    owner = _field(env, 'container_id') if _field(env, 'type') == 'container_reference' else None
+    return parent, owner
+
+
+def _shell_history(request):
+    # A resumed program can publish a shell result without repeating its call.
+    items = request.get('input')
+    if not isinstance(items, (list, tuple)):
+        return {}
+    return {_field(row, 'call_id'): _shell_source(row) for row in items
+            if _field(row, 'type') == 'shell_call' and isinstance(_field(row, 'call_id'), str)}
+
+
+def _check_container_owners(resource, rid, history):
+    output = _field(resource, 'output')
+    if not isinstance(output, list) or _field(resource, 'status') not in ('completed', 'incomplete'):
+        return
+    shells = dict(history)
+    owners = set()
+    programs = set()
+    projected = {}
+    unknown = set()
+    slots = 0
+    for item in output:
+        kind = _field(item, 'type')
+        call = _field(item, 'call_id')
+        if kind == 'program' and isinstance(call, str):
+            programs.add(call)
+        elif kind == 'shell_call' and isinstance(call, str):
+            shells[call] = _shell_source(item)
+        elif kind == 'shell_call_output' and isinstance(call, str) and _field(item, 'status') == 'completed':
+            caller = _field(item, 'caller')
+            parent = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else None
+            expected, owner = shells.get(call, (None, None))
+            if isinstance(owner, str) and expected == parent:
+                owners.add(owner)
+            elif call not in shells and _short_text(parent, 256) and parent not in programs:
+                projected.setdefault(parent, set()).add(call)
+        elif kind == 'program_output' and isinstance(call, str) and _field(item, 'status') == 'completed':
+            # A GET without the original shell call cannot identify its
+            # container. Each recovered result can explain at most one owner.
+            slots += len(projected.pop(call, ()))
+        elif kind == 'code_interpreter_call' and _field(item, 'status') in ('completed', 'failed'):
+            owner = _field(item, 'container_id')
+            if isinstance(owner, str):
+                owners.add(owner)
+        elif kind == 'message':
+            parts = _field(item, 'content')
+            for part in parts if isinstance(parts, list) else ():
+                refs = _field(part, 'annotations')
+                for ref in refs if isinstance(refs, list) else ():
+                    if _field(ref, 'type') == 'container_file_citation':
+                        owner = _field(ref, 'container_id')
+                        if owner not in owners:
+                            unknown.add(owner)
+                            if len(unknown) > slots:
+                                raise ResponseStreamProtocolError('Unmatched container citation owner', rid)
+
+
 class _Messages:
     """Compare received message and reasoning intervals with their terminal parts."""
 
@@ -622,6 +717,11 @@ class _Messages:
         names = tuple(self._value(_field(ref, k), rid) for k in fields)
         if any(not s and k != 'title' for k, s in zip(fields, names)):
             raise ResponseStreamProtocolError('Missing annotation identity', rid)
+        if kind == 'container_file_citation':
+            if (not all(re.fullmatch(r'[A-Za-z0-9_-]{1,128}', key) for key in names[:2])
+                    or names[2] in ('.', '..') or len(names[2].encode()) > 1024
+                    or re.search(r'[\\:/\x00-\x1f\x7f]', names[2])):
+                raise ResponseStreamProtocolError('Invalid container file identity', rid)
         if kind == 'url_citation':
             url = names[0]
             if (len(url.encode()) > 8192 or not re.match(r'[A-Za-z][A-Za-z0-9+.-]*:', url)
@@ -644,7 +744,10 @@ class _Messages:
             return ()
         if not isinstance(refs, list) or (refs and _field(part, 'type') != 'output_text'):
             raise ResponseStreamProtocolError('Invalid text annotations', rid)
-        return tuple(self._annotation(ref, rid, len(text)) for ref in refs)
+        annotations = tuple(self._annotation(ref, rid, len(text)) for ref in refs)
+        if annotations:
+            _check_sandbox_links(text, annotations, rid)
+        return annotations
 
     def _content(self, item, rid):
         parts = _field(item, 'content')
@@ -2497,7 +2600,8 @@ def _check_terminal_details(resource, status, rid):
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored, context, answer_format, probabilities, structured_text=False):
+                     messages=None, *, stored, context, answer_format, probabilities, shell_history,
+                     structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context)
@@ -2518,6 +2622,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     _check_projection(resource, response_id)
     if messages is not None:
         messages.verify(resource, response_id, stored=stored)
+        _check_container_owners(resource, response_id, shell_history)
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
     _check_text_states(resource, response_id)
@@ -2544,7 +2649,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=_calls_for(request, response_id=response_id,
                                                             mcp_approval_requests=mcp_approval_requests),
-                            messages=messages, stored=True)
+                            messages=messages, stored=True, shell_history=_shell_history(request))
 
 
 def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
@@ -2662,6 +2767,7 @@ class _Terminal:
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
         self.context = _request_context(request, self.response_id)
+        self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
@@ -2751,7 +2857,7 @@ class _Terminal:
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,
-                                probabilities=self.probabilities)
+                                probabilities=self.probabilities, shell_history=self.shell_history)
 
     def finish(self):
         if self.response is None:
