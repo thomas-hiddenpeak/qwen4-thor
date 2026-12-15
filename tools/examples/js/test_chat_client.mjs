@@ -70,6 +70,42 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
   assert.equal(urls.length, 2);
 });
 
+test('stored media checks sources and cache markers before replay', () => {
+  const { id, pages } = storedTrace();
+  const item = pages[0].first_id;
+  const restore = part => {
+    const row = { id: item, role: 'user', content: null, content_parts: [part] };
+    const page = { object: 'list', first_id: item, last_id: item, data: [row], has_more: false };
+    assert.deepEqual(restoreStoredMessages(id, [page]), [{ role: 'user', content: [part] }]);
+  };
+  const marker = { mode: 'explicit', ttl: '12h' };
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'wav' } };
+  restore({ ...audio, prompt_cache_breakpoint: marker });
+  restore({ type: 'file', file: { file_id: 'f-1', filename: '资料.pdf' } });
+  restore({ type: 'file', file: { file_data: 'data:application/pdf;base64,AAA=' } });
+  for (const file of [{}, { file_id: 'f', file_data: 'AQ==' }, { file_id: 'f', filename: '中'.repeat(342) },
+    { file_id: 'f/1' }, { file_data: 'AAB=' }, { file_data: 'data:x,AQ==' }])
+    assert.throws(() => restore({ type: 'file', file }), ProtocolError);
+  for (const input_audio of [{ format: 'ogg', data: 'AQ==' }, { format: 'mp3', data: 'AB==' },
+    { format: 'wav', data: 'AQ==', extra: null }])
+    assert.throws(() => restore({ type: 'input_audio', input_audio }), ProtocolError);
+  for (const bad of [null, {}, { ...marker, ttl: null }, { ...marker, mode: 'implicit' }])
+    assert.throws(() => restore({ ...audio, prompt_cache_breakpoint: bad }), ProtocolError);
+});
+
+test('audio limit spans stored pages', () => {
+  const { id, pages } = storedTrace();
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  for (const page of pages) page.data = page.data.map(row => ({
+    id: row.id, role: 'user', content: null, content_parts: [audio],
+  }));
+  const last = pages.at(-1).data.at(-1).content_parts;
+  last.push(audio, audio);
+  assert.equal(restoreStoredMessages(id, pages).length, 6);
+  last.push(audio);
+  assert.throws(() => restoreStoredMessages(id, pages), ProtocolError);
+});
+
 test('stored Chat rejects reordered or incomplete pages and unrelated tool results', () => {
   const { id, pages } = storedTrace();
   const read = (data, options) => restoreStoredMessages(id, data, options);
