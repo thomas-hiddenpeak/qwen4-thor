@@ -6,54 +6,11 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-### 已冻结的综合发行
+rev790 已登记，保持原停止意图。主包 `f1aea36cd491`，独立回退包 `2a55f246e7eb`。三组需求共用一次综合发行。两包都包含新版 Chat 与 Responses 读取器，已存流核对工具内容、消息归属和终态，受委派子代理的回答可返回独立 token 概率。 [设备回执](evidence/serve-responses-group-20261215/issued.json) · [三组部署条件](evidence/serve-responses-group-20261215/registration/conditions.json) · [六向续答](evidence/serve-responses-task-continuity-20261216/README.md)
 
-rev788 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-responses-task-continuity-20261216/README.md)。每方向只读一次，服务回退不会迁移任务。
+四个容量组合在同一严格租约完成 28 条 TLS 请求、10 次生成。两份签封服务在隔离回环上另做 8 条请求、4 次生成。另有 12 条 TLS Chat 覆盖六次中断和恢复，实际读取六次。首次资格租约中回退包轻量档曾有一次语法单步超时 503，原配置补验通过，根因尚未确定。
 
-[三组变更的主备资格](evidence/serve-responses-group-20261215/README.md)已通过。冻结 #664 至 #674，主备各自完成默认和轻量档真实工具回填。两次委派生成均核对了子代理及主回答的独立分数。首轮回退包轻量档曾触发结构化解码单步超时，未放宽 2 秒限制，保留原 503。第二轮同一严格租约内四组通过。下一步并行执行完整阶段 CI、托管业务和六向任务接续，登记前仍使用 rev788。
-
-| 有限任务 | 级别与通过条件 | 依赖与预计耗时 |
-|---|---|---|
-| 随包身份与容量 | L1 回放六版 SDK，L2 两种引擎各验两档 | 已完成。三组共用一个发行窗口 |
-| 托管业务 | L2 两包实际启停，分别验证项目查询、SSE、存储和租户隔离 | 已通过。两次启动、四次生成、八个隔离请求 |
-| 存量项目任务 | L2 限定只读工具的六个方向，验证显式迁移、拒绝和实际续答 | 已通过。六个方向在同一严格租约内完成，243.68 秒 |
-| 发行与回退 | L3 精确提交阶段 CI 一次，受保护合入、登记、停止态回读与长稳交接 | CI 与以上两项并行，预留 35 至 65 分钟。登记依赖全部通过、可用空间及旧状态未变，另预留 30 至 60 分钟 |
-
-不发生新故障时，剩余组合预计约 1 至 2 小时。项目查询与续答共用同一台设备，仅设备窗口串行。首轮 503 已列为需跟踪的可靠性风险，不能从一次补验推断故障不再发生。下表外部资源和维护窗口仍独立。35B-A3B 按用户要求暂停。
-
-### 纳入本轮的原部署条件
-
-**多代理分数**　[委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)完成 L2。依赖托管子任务分数的部署需要在下一次 L3 复核两包的委派生成、分数投影与存储回读。复用同一对候选和既有启动，预留约 10 分钟。无需升级当前独立读取器。单助手和不索取分数的使用方不受此部署条件影响。
-
-**当前独立客户端和状态保护**　[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)已完成 L1 客户端与 L2 原生验证。升级独立包约 10 分钟。rev788 尚无这组保护。要求在服务端阻止状态冲突的部署需在下一次 L3 核对写入、重开、查询和续聊。与多代理复核共用下述约 20 分钟窗口，无需单独构建或登记。
-
-**多代理部署**　[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)完成 L1 客户端和 L2 原生验证。应用可独立取包核对，约 10 分钟。rev788 使用子代理耗尽最后一个工具名额后可能混写主回答，依赖此组合的部署须更新原生程序。普通单助手部署不受这个触发条件影响。下一次 L3 和下列回放保护共用主备构建与恢复步骤，候选冻结后在同一窗口预留约 20 分钟核对两包调度、截断、回放及客户端。历史混写记录保留人工核对，不能自动重发。
-
-**原生回放**　[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)完成 L2。需要在服务端阻止冲突内容送达的部署，和工具事件保护共用下一次 L3。冻结候选后增加约半小时核验两份包的正常回放、游标跳过、冲突拒绝和中断前缀，不单独发版。对现有 rev788 继续保留应用端核验。
-
-**引用与归属**　[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)已完成 L1。独立包包含下文的托管函数筛选和 Chat 读取器。可在约 10 分钟内提取并核对，支持项目资料查询中交错出现的文件引用与正文。依赖随包读取器的部署在下一次 L3 核对两份客户端及回退。
-
-**上一版客户端**　[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)完成 L1。应用可直接选用这份独立包，约 10 分钟可完成本地提取和摘要检查。仅需随包提供最新客户端的部署等待综合发行。已完成的 Chat 账本升级证据继续按原身份使用，Responses 读取器更新无需迁移 Chat 账本。合批时核对两份包的读取器和各自回放。
-
-[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)已通过 L2，与下条为同一组原生改动。下次综合发行一并核对托管函数、MCP、Python、Shell 和检索的回放及续读。该项影响需要服务器拦截异常事件的部署。开发和独立客户端更新可继续，设备维持 rev788。
-
-[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已完成源码 L2 和本机六版 SDK 读取。需要服务端在续读前拦截损坏记录的部署需等下一次综合发行。届时与下列两组客户端一起验证，复核原生程序、协议、容量证据适用范围及主备恢复。现有 rev788 及长稳交接不变。
-
-A01、A12 的[媒体历史与文件格式](evidence/serve-chat-media-planning-20261215/README.md)完成 L1 补验。已按实际协议区分可序列化与可进入原生规划的输入。当前版本的 Chat 文件部件传 PDF。内联和上传 ID 均有验证记录，无需等客户端或设备发行。音频转录和后续模型生成不计入此项。
-
-[Chat 的用量明细与工具日志](evidence/serve-chat-detail-20261215/README.md)已通过 L1 客户端回归和 L2 本机私有账本升级。普通应用可直接使用同时含 Chat 与 Responses 的归档。持久任务的迁移依赖完整源码和已核对的旧写入端。仅依赖随包读取器新校验的部署需等待综合发行，届时可与下列客户端核对并行，预留同一约 10 分钟窗口。
-
-**客户端可独立更新。** A07、A12、Q01、Q02 的 [Responses 事件顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)已完成 L1。应用需在异常流中安全处理工具结果时可直接采用新读取器。rev788 两包仍是旧版。仅要求从服务包导入且依赖新校验的场景需等待随包更新。下一次综合发行核对两包文件和六版 SDK 回放，预计增加约 10 分钟，可与设备准备并行，尚未单独排期。
-
-rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)
-
-宿主确认停止后，在途的旧指令不能再把服务改回运行状态。关闭再开启宿主入口也不会恢复旧授权。Guardian 在首次心跳缺失时记录监控降级，健康模型继续运行。部署方如已选择独立受保护的宿主入口，需要按新包重新准备和核验副本。当前未启用宿主启动单元，也未重启宿主。
-
-随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
-
-登记前的 L2 实机短验中，主备各启动一次，共完成 4 次生成和 8 个隔离回环 HTTP 请求。实际读取项目文档并检查工具回填、流式终态、存储一致、跨租户拒绝和正常停止。同角色的引擎、模型、协议、默认和轻量配置均未改变，复用 4 份容量证据。任务接续的两个同角色方向身份未变，四个跨角色方向核对原许可，仍需显式迁移。
-
-rev788 同时交付宿主保护和客户端读取器。已验证的原生接入、工具回填、流式响应和主备接管可用于本机受控部署。下表列出需要另行验收的能力。上方三组候选已进入本轮综合发行。
+登记时 13 份受保护记录保持一致，新增模型启动为 0。两包核对 219/231 个成功响应声明。12 个媒体生成和来源检测方法仍待真实资源，私有供应商、R07、R08、R09、听感和用户长稳继续开放。
 
 除下表七项外，[总任务表](serve-master-goals-v2.json)的 `remaining_required` 还保留了协议与客户端组合。其中 A01 仍需核对其他嵌套消息和运行时投影，A07、A08、A11、A12 保留内建工具、持久化和客户端故障组合。可独立复现的字段差异按 L1 处理，涉及执行、存储和恢复的组合按 L2。它们不阻塞当前已验部署。
 
@@ -119,7 +76,62 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 冻结版本与验收结论
 
-### rev788 当前部署
+### rev790 当前部署
+
+[首轮作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152689976973) 运行 41.7 分钟，主合同在 600 秒处中止，已报告 4,211 项通过。[保留失败记录](evidence/serve-responses-group-20261215/registration/phase-incomplete.json)。原提交与时限均未变。[第二次阶段作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152724307724) 用时 39.6 分钟，4,407 项合同通过。签封业务与 CI 重叠 7.4 分钟。停止态登记用时 46.7 分钟。从合格容量租约开始到登记完成共 141.4 分钟。受监护业务和任务迁移合计有 11.5 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 4.3 分钟，发布事务约 23.7 分钟。这些间隔包括校验和进程等待。SDK 流式回放在登记前完成。 [时间依据](evidence/serve-responses-group-20261215/registration/registration-intervals.json)
+
+主备共核验 406 个随包文件。每包更新五个客户端文件与一个资格读取模块。仅在核对身份与计划后显式迁移旧任务。 [逐项核对](evidence/serve-responses-group-20261215/registration/condition-match.json) · [首次超时](evidence/serve-responses-group-20261215/first-attempt.json)
+
+### rev790 登记前的冻结范围和预计时间
+
+rev788 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-responses-task-continuity-20261216/README.md)。每方向只读一次，服务回退不会迁移任务。
+
+[三组变更的主备资格](evidence/serve-responses-group-20261215/README.md)已通过。冻结 #664 至 #674，主备各自完成默认和轻量档真实工具回填。两次委派生成均核对了子代理及主回答的独立分数。首轮回退包轻量档曾触发结构化解码单步超时，未放宽 2 秒限制，保留原 503。第二轮同一严格租约内四组通过。下一步并行执行完整阶段 CI、托管业务和六向任务接续，登记前仍使用 rev788。
+
+| 有限任务 | 级别与通过条件 | 依赖与预计耗时 |
+|---|---|---|
+| 随包身份与容量 | L1 回放六版 SDK，L2 两种引擎各验两档 | 已完成。三组共用一个发行窗口 |
+| 托管业务 | L2 两包实际启停，分别验证项目查询、SSE、存储和租户隔离 | 已通过。两次启动、四次生成、八个隔离请求 |
+| 存量项目任务 | L2 限定只读工具的六个方向，验证显式迁移、拒绝和实际续答 | 已通过。六个方向在同一严格租约内完成，243.68 秒 |
+| 发行与回退 | L3 精确提交阶段 CI 一次，受保护合入、登记、停止态回读与长稳交接 | CI 与以上两项并行，预留 35 至 65 分钟。登记依赖全部通过、可用空间及旧状态未变，另预留 30 至 60 分钟 |
+
+不发生新故障时，剩余组合预计约 1 至 2 小时。项目查询与续答共用同一台设备，仅设备窗口串行。首轮 503 已列为需跟踪的可靠性风险，不能从一次补验推断故障不再发生。下表外部资源和维护窗口仍独立。35B-A3B 按用户要求暂停。
+
+### rev790 登记前的部署条件
+
+**多代理分数**　[委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)完成 L2。依赖托管子任务分数的部署需要在下一次 L3 复核两包的委派生成、分数投影与存储回读。复用同一对候选和既有启动，预留约 10 分钟。无需升级当前独立读取器。单助手和不索取分数的使用方不受此部署条件影响。
+
+**当前独立客户端和状态保护**　[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)已完成 L1 客户端与 L2 原生验证。升级独立包约 10 分钟。rev788 尚无这组保护。要求在服务端阻止状态冲突的部署需在下一次 L3 核对写入、重开、查询和续聊。与多代理复核共用下述约 20 分钟窗口，无需单独构建或登记。
+
+**多代理部署**　[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)完成 L1 客户端和 L2 原生验证。应用可独立取包核对，约 10 分钟。rev788 使用子代理耗尽最后一个工具名额后可能混写主回答，依赖此组合的部署须更新原生程序。普通单助手部署不受这个触发条件影响。下一次 L3 和下列回放保护共用主备构建与恢复步骤，候选冻结后在同一窗口预留约 20 分钟核对两包调度、截断、回放及客户端。历史混写记录保留人工核对，不能自动重发。
+
+**原生回放**　[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)完成 L2。需要在服务端阻止冲突内容送达的部署，和工具事件保护共用下一次 L3。冻结候选后增加约半小时核验两份包的正常回放、游标跳过、冲突拒绝和中断前缀，不单独发版。对现有 rev788 继续保留应用端核验。
+
+**引用与归属**　[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)已完成 L1。独立包包含下文的托管函数筛选和 Chat 读取器。可在约 10 分钟内提取并核对，支持项目资料查询中交错出现的文件引用与正文。依赖随包读取器的部署在下一次 L3 核对两份客户端及回退。
+
+**上一版客户端**　[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)完成 L1。应用可直接选用这份独立包，约 10 分钟可完成本地提取和摘要检查。仅需随包提供最新客户端的部署等待综合发行。已完成的 Chat 账本升级证据继续按原身份使用，Responses 读取器更新无需迁移 Chat 账本。合批时核对两份包的读取器和各自回放。
+
+[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)已通过 L2，与下条为同一组原生改动。下次综合发行一并核对托管函数、MCP、Python、Shell 和检索的回放及续读。该项影响需要服务器拦截异常事件的部署。开发和独立客户端更新可继续，设备维持 rev788。
+
+[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已完成源码 L2 和本机六版 SDK 读取。需要服务端在续读前拦截损坏记录的部署需等下一次综合发行。届时与下列两组客户端一起验证，复核原生程序、协议、容量证据适用范围及主备恢复。现有 rev788 及长稳交接不变。
+
+A01、A12 的[媒体历史与文件格式](evidence/serve-chat-media-planning-20261215/README.md)完成 L1 补验。已按实际协议区分可序列化与可进入原生规划的输入。当前版本的 Chat 文件部件传 PDF。内联和上传 ID 均有验证记录，无需等客户端或设备发行。音频转录和后续模型生成不计入此项。
+
+[Chat 的用量明细与工具日志](evidence/serve-chat-detail-20261215/README.md)已通过 L1 客户端回归和 L2 本机私有账本升级。普通应用可直接使用同时含 Chat 与 Responses 的归档。持久任务的迁移依赖完整源码和已核对的旧写入端。仅依赖随包读取器新校验的部署需等待综合发行，届时可与下列客户端核对并行，预留同一约 10 分钟窗口。
+
+**客户端可独立更新。** A07、A12、Q01、Q02 的 [Responses 事件顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)已完成 L1。应用需在异常流中安全处理工具结果时可直接采用新读取器。rev788 两包仍是旧版。仅要求从服务包导入且依赖新校验的场景需等待随包更新。下一次综合发行核对两包文件和六版 SDK 回放，预计增加约 10 分钟，可与设备准备并行，尚未单独排期。
+
+rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)
+
+宿主确认停止后，在途的旧指令不能再把服务改回运行状态。关闭再开启宿主入口也不会恢复旧授权。Guardian 在首次心跳缺失时记录监控降级，健康模型继续运行。部署方如已选择独立受保护的宿主入口，需要按新包重新准备和核验副本。当前未启用宿主启动单元，也未重启宿主。
+
+随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
+
+登记前的 L2 实机短验中，主备各启动一次，共完成 4 次生成和 8 个隔离回环 HTTP 请求。实际读取项目文档并检查工具回填、流式终态、存储一致、跨租户拒绝和正常停止。同角色的引擎、模型、协议、默认和轻量配置均未改变，复用 4 份容量证据。任务接续的两个同角色方向身份未变，四个跨角色方向核对原许可，仍需显式迁移。
+
+rev788 同时交付宿主保护和客户端读取器。已验证的原生接入、工具回填、流式响应和主备接管可用于本机受控部署。下表列出需要另行验收的能力。上方三组候选已进入本轮综合发行。
+
+### rev788 历史部署
 
 [本次阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49513871528) 4,363 项公共合同通过，用时 40.0 分钟。实机短验 7.4 分钟，与阶段 CI 重叠 7.4 分钟。停止态维护和登记共 51.6 分钟，分三类各归档一条非保护历史，保留原字节和文件身份。版本选择修订号从 322 升到 323。同角色均无需容量迁移，容量修订号保持 194。
 
@@ -131,7 +143,7 @@ python3 -IB tools/ci/release_conditions.py \
 
 ### rev786 登记时和 rev788 登记前的历史限制
 
-以下两项限制保留供旧包用户查阅。使用 rev788 时参考文首的当前交付说明。
+以下两项限制保留供旧包用户查阅。使用旧包时按对应历史交付记录核对。
 
 rev786 主包与独立回退包已登记，服务按原意图保持停止。四组变更共用一次阶段发行。两包的默认与轻量配置共处理 20 个 TLS 请求，两个受管服务在隔离回环上另处理 8 个 HTTP 请求，合计 12 次生成。另用 12 条 TLS Chat 验证了 6 个中断任务，项目资料各读取一次。 [登记](evidence/serve-reader-provider-release-20261215/issued.json) · [四组证据](evidence/serve-reader-provider-release-20261215/registration/conditions.json) · [交接](evidence/serve-reader-provider-release-20261215/registration/operator-readback.json)
 
@@ -512,26 +524,26 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-rev788 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 13.81 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-guardian-readers-20261215/registration/operator-readback.json) · [归档摘要](evidence/serve-guardian-readers-20261215/issued.json)
+rev790 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 12.64 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-responses-group-20261215/registration/operator-readback.json) · [归档摘要](evidence/serve-responses-group-20261215/issued.json)
 
 在 Thor 上执行只读检查。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-guardian-readers-20261215/guardian-readers-operator-15357e67ae2b/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求。第一小时检查点为 304 个业务请求。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-guardian-readers-20261215/guardian-readers-operator-15357e67ae2b/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 原入口完成并写出通过的报告后，在新版源码根目录运行一次[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat、其中 1,440 次工具回填、另 50 条语音请求、首小时与最终检查点、服务身份和停止清理。已包含[原 Chat 复核](evidence/serve-soak-workload-20261215/README.md)，无需重复。命令只读，不启动模型。24 小时尚未实跑。
 
 ```sh
 python3 -IB tools/serve_soak/native_report.py \
-  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-guardian-readers-20261215/guardian-readers-operator-15357e67ae2b/source/.q4t-work/day-01 \
-  --audit-business-plan-sha256 cdf333e0d701a655d593d3647fedde16d427fa1a2d285d8c7ce9996958343f7b
+  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01 \
+  --audit-business-plan-sha256 bc2db5a91fbab51bf3301d2722108a7b4b157652cdf8da3e66a055ad6ec05f25
 ```
 
 ## 执行规则

@@ -1,0 +1,45 @@
+{
+  "attempt": {
+    "attempt": 1,
+    "conclusion": "failure",
+    "headSha": "be9890505ec296682db4760ad66ebe03a7000b4d",
+    "status": "completed",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308"
+  },
+  "job": {
+    "completed_at": "2026-12-15T16:53:40Z",
+    "conclusion": "failure",
+    "head_sha": "be9890505ec296682db4760ad66ebe03a7000b4d",
+    "html_url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152689976973",
+    "name": "phase-host-contracts",
+    "run_attempt": 1,
+    "started_at": "2026-12-15T16:11:59Z",
+    "steps": [
+      {
+        "completed_at": "2026-12-15T16:35:46Z",
+        "conclusion": "success",
+        "name": "Build with warnings as errors",
+        "started_at": "2026-12-15T16:13:44Z"
+      },
+      {
+        "completed_at": "2026-12-15T16:53:36Z",
+        "conclusion": "failure",
+        "name": "Run all public host contracts",
+        "started_at": "2026-12-15T16:35:46Z"
+      }
+    ]
+  },
+  "failed_step_log_sha256": "e624031577bc02d4631b7605f26882c4df2f368f6fe22a416215cf16f68c2d9e",
+  "partial_suite": {
+    "name": "q4t_public_host_contracts",
+    "timeout_seconds": 600,
+    "observed_seconds": 600.03,
+    "passed_before_timeout": 4211,
+    "last_reported": "vector_multi_store_empty_corpora_rewrite_once_and_reserve_zero",
+    "passed_names_sha256": "8d9ad27d2c7e3cedc155d76297bb99de5321cb050e980682316a5e651510ca59",
+    "passed_ctest_targets": 64,
+    "total_ctest_targets": 65,
+    "accepted": false
+  },
+  "job_seconds": 2501
+}

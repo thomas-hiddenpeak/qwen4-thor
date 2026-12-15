@@ -1,0 +1,44 @@
+[
+  {
+    "condition": "Chat readers and persistent task compatibility",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "sources": [
+      "docs/evidence/serve-chat-detail-20261215/change-validation.json"
+    ]
+  },
+  {
+    "condition": "Responses readers and managed tools",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "sources": [
+      "docs/evidence/serve-responses-lifecycle-20261215/change-validation.json",
+      "docs/evidence/serve-managed-stream-pairs-20261215/change-validation.json",
+      "docs/evidence/serve-client-citation-order-20261215/change-validation.json",
+      "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json",
+      "docs/evidence/serve-message-terminal-20261215/change-validation.json"
+    ]
+  },
+  {
+    "condition": "Responses persistence, replay and delegated generation",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "sources": [
+      "docs/evidence/serve-agent-probabilities-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-integrity-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-builtins-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-content-20261215/change-validation.json",
+      "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json",
+      "docs/evidence/serve-message-terminal-20261215/change-validation.json"
+    ]
+  }
+]

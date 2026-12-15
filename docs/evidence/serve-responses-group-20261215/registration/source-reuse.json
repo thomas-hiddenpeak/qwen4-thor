@@ -1,0 +1,25 @@
+{
+  "client_sources": {
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+    "tools/serve_responses/stream_client.d.mts": "26ddad3c085302c632af01db6f97b95c70915567feff6146b4554f5beba51276",
+    "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+    "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2"
+  },
+  "service_sources": {
+    "tools/serve_recovery/profile_live_reuse.py": "5b2be973274939b501f4dd6420a0318ccb5aea0d78d142b734cb8805159bbbbd"
+  },
+  "source_receipts": {
+    "docs/evidence/serve-agent-probabilities-20261215/change-validation.json": "42a391f300590dee34178d0b7a7e136252a82f649842bf84ff3d9edc42c3d5ca",
+    "docs/evidence/serve-chat-detail-20261215/change-validation.json": "52022a3619f11d190e68a2ff3f3c7aad2736133205460d02077557c5c70d6196",
+    "docs/evidence/serve-client-citation-order-20261215/change-validation.json": "1b00bcfd8b0e761d57243f3af5d8a1213d06dee4118c9320e728f637dd7b495c",
+    "docs/evidence/serve-managed-stream-pairs-20261215/change-validation.json": "f1f9e905d49ad5fcae41977bafb1483a6e881cb191c263eb68c4888146f77067",
+    "docs/evidence/serve-message-terminal-20261215/change-validation.json": "8e94fe5fa04e4ba56ea452992d1bf2595e6c9a961a05fc162bbc448e45c669a5",
+    "docs/evidence/serve-response-replay-builtins-20261215/change-validation.json": "641b2c0e5d292e82682744609b3407e64f93c9dc676868378ecbb228a394cdd5",
+    "docs/evidence/serve-response-replay-content-20261215/change-validation.json": "7945b2589b1fb07ae1c9139d442bec795baa1060b4df51ddac60dce700a73cdf",
+    "docs/evidence/serve-response-replay-integrity-20261215/change-validation.json": "9724d5f427686a126ba7c0ed824b3410cd7d296d27992dd6c0915ec484e7898e",
+    "docs/evidence/serve-responses-lifecycle-20261215/change-validation.json": "6f7dedb566fc5e0f5f441a036d80c8541406152febeb590aa8051d2f6535f489",
+    "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json": "bdf71872f954a3362fc8c13ad7fe469719d945ebae46040170c68b30b502fdb0"
+  },
+  "changed_schema_files": []
+}
