@@ -2,6 +2,24 @@
 
 接入时先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文的单项归档分别记录当时的测试版本。需要检查旧任务时，保留创建任务时使用的源码和原始回包。
 
+## 从已存 Chat 恢复输入历史
+
+使用[本次独立包](evidence/serve-stored-chat-replay-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+
+```python
+messages = api.stored_messages(completion_id, page_size=3, expected_count=6)
+```
+
+```js
+const messages = await api.storedMessages(completionId, {
+  pageSize: 3, expectedCount: 6,
+});
+```
+
+已有原始 JSON 分页时，按升序交给 Python 的 `restore_stored_messages(completion_id, pages, expected_count=6)` 或 Node 的 `restoreStoredMessages(completionId, pages, { expectedCount: 6 })`。使用从头开始的完整 q4t 消息页，保留原始数值精度。只返回输入消息，不会补入这次生成的答案、调用工具或自动提交新请求。续聊时由应用核实并按需追加已生成的回答及后续消息，重新指定所需请求选项。旧任务继续按原账本恢复。
+
+在线读取按升序分页，共用一个网络时限，每页 1 至 100 条。最多还原 4,096 条，累计限 32 MiB，Node 单次 GET 另限 8 MiB。发起新请求时仍适用原请求大小限制。两端按记录 ID 和序号核对行标识，检查内容投影和跨页工具结果。发现异常不会返回部分历史。若服务恰在合法前缀上提前报告结束，只有提供独立的原始消息数才能查出少行。消息标识不能证明内容可信，媒体和文件引用仍需有效授权。
+
 ## Chat 工具回填前的 ID 和名称检查
 
 Python 和 Node 现按原生历史规则检查调用 ID、现代函数名、自定义工具名和旧式函数名。旧版会放行无法回填的调用。新版在工具执行前整批拒绝，错误反馈和恢复也不能绕过检查。

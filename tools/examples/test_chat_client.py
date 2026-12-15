@@ -3,6 +3,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from decimal import Decimal
 from email.message import Message
+import gzip
 import io
 import json
 import os
@@ -80,6 +81,90 @@ class Response(io.BytesIO):
         self.status = status
         self.headers = Message()
         self.headers["Content-Type"] = mime
+
+
+class StoredChatRecovery(unittest.TestCase):
+    @staticmethod
+    def capture():
+        path = (Path(__file__).resolve().parents[2] / "docs/evidence" /
+                "serve-chat-mixed-history-20261212/http.json.gz")
+        rows = json.loads(gzip.decompress(path.read_bytes()))
+        return (rows[3]["path"].split("/")[4], [json.loads(r["body"]) for r in rows[3:5]],
+                rows[1]["request"]["messages"])
+
+    def test_history_matches_original_prompt_and_tool_result(self):
+        cid, pages, source = self.capture()
+        untouched = deepcopy(pages)
+        history = client.restore_stored_messages(cid, pages, expected_count=6)
+        self.assertEqual(history, source)
+        self.assertEqual(client.make_request(history, [])["messages"], source)
+        history[3]["tool_calls"][0]["id"] = "edited"
+        self.assertEqual(pages, untouched)
+
+    def test_cursor_positions_tail_and_tool_association(self):
+        cid, pages, _ = self.capture()
+        for modified in ([], pages[:1], pages[::-1], pages + pages, [pages[0], *pages],
+                         [dict(pages[0], last_id="other"), pages[1]]):
+            with self.assertRaises(client.ProtocolError):
+                client.restore_stored_messages(cid, modified)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages("another", pages)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages(cid, [dict(pages[0], has_more=False)], expected_count=6)
+        for page, index, edit in [(1, 2, dict(tool_call_id="foreign")),
+                                  (0, 1, dict(content="different")), (1, 0, dict(role="tool", name=1)),
+                                  (0, 1, dict(reasoning="x", reasoning_content="y"))]:
+            changed = deepcopy(pages)
+            changed[page]["data"][index].update(edit)
+            with self.assertRaises(client.ProtocolError):
+                client.restore_stored_messages(cid, changed)
+
+    def test_two_gets_one_deadline_and_cumulative_budget(self):
+        cid, pages, original = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/api/v1", api_key="fixture", timeout=10)
+        raw = [json.dumps(p).encode() for p in pages]
+        def replies():
+            return [Response(body, "application/json") for body in raw]
+        with patch.object(agent, "_open", side_effect=replies()) as get, \
+                patch.object(client.time, "monotonic", side_effect=[100, 101, 104]):
+            self.assertEqual(agent.stored_messages(cid, page_size=7), original)
+        self.assertEqual([c.args[1] for c in get.call_args_list], [9, 6])
+        for i, call in enumerate(get.call_args_list):
+            req = call.args[0]
+            self.assertEqual(req.method, "GET")
+            self.assertEqual(req.get_header("Authorization"), "Bearer fixture")
+            path = f"https://q4t.invalid/api/v1/chat/completions/{cid}/messages?order=asc&limit=7"
+            self.assertEqual(req.full_url, path + ("&after=" + pages[0]["last_id"] if i else ""))
+        with patch.object(agent, "_open", side_effect=replies()) as get, \
+                patch.object(client.time, "monotonic", side_effect=[100, 101, 111]):
+            with self.assertRaises(TimeoutError):
+                agent.stored_messages(cid)
+            get.assert_called_once()
+        with patch.object(agent, "_open", side_effect=replies()), \
+                patch.object(client, "MAX_RESPONSE_BYTES", sum(map(len, raw)) - 1):
+            with self.assertRaises(client.ProtocolError):
+                agent.stored_messages(cid)
+
+    def test_invalid_get_and_failed_page_never_return_partial_history(self):
+        cid, pages, _ = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/v1")
+        with patch.object(agent, "_open") as get:
+            for bad, opts in (("../q", {}), (cid, {"page_size": True}), (cid, {"expected_count": 4097})):
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_messages(bad, **opts)
+            get.assert_not_called()
+        body = json.dumps(pages[0]).encode()
+        for reply in (Response(body, status=200), Response(body, "application/json", 201),
+                      Response(b'{"has_more":false,' + body[1:], "application/json")):
+            with patch.object(agent, "_open", return_value=reply) as get:
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_messages(cid)
+                get.assert_called_once()
+        with patch.object(agent, "_open", side_effect=[
+                Response(body, "application/json"), client.RemoteError(404, "gone")]) as get:
+            with self.assertRaises(client.RemoteError):
+                agent.stored_messages(cid)
+            self.assertEqual(get.call_count, 2)
 
 
 class ClientContracts(unittest.TestCase):
