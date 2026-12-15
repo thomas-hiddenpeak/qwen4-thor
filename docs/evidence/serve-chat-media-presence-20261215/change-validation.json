@@ -1,0 +1,24 @@
+{
+  "level": 1,
+  "scope": "Chat media history omission/null and eight nested controls. Both bundled declarations and six in-process SDK request serializers only.",
+  "verify": "docs/evidence/serve-chat-media-presence-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-guardian-readers-20261215/registration/method-surface.json": "3e3a412ccbb8c5f42e72002c72bf66c6c612237fb38f32cd69c56dbc766119be",
+    "docs/evidence/serve-guardian-readers-20261215/registration/packages.json": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+    "docs/serve-openapi-bundle-v1.json": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+    "src/server/file_input.cpp": "068820bb336b73553d954f343df1c0c5eec65ec05923d05127c33f84486673d7",
+    "tests/server_chat_message_profile_test.cpp": "80850cafb3cd362f5a31cc9867e99953ae5f0d1467d2ee2af757f6affca33403"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-media-presence-20261215/README.md": "3e31523c4df1e3562d61f2be828b7c93189954bf1ce6cfac548ed0f96f70dac3",
+    "docs/evidence/serve-chat-media-presence-20261215/capture.json.gz": "c0c774d8f248af4b328f6b93070f1363dbceb3854674de724b08214f8dee038c",
+    "docs/evidence/serve-chat-media-presence-20261215/capture.py": "8f8c536bf61bd5427779639510f31bd285e1fe8a78371e3d52b521fefcc0227f",
+    "docs/evidence/serve-chat-media-presence-20261215/cases.py": "09fb0feffc401fa1ba9ca0cc5da91d1ab2704f90b0ed30d31b0cd5d1209db4e0",
+    "docs/evidence/serve-chat-media-presence-20261215/matrix.csv": "066b4938b3baa57d5c833000836f93bc8b50baa1c78ae76f4432da34d8e5cc4d",
+    "docs/evidence/serve-chat-media-presence-20261215/node_sdk.mjs": "7236b863bef8cdfa3523ed22a08e7cc0f7c5000cf29dc0acb78de3cbff45e491",
+    "docs/evidence/serve-chat-media-presence-20261215/python_sdk.py": "f4c1eb673bd3372a77566632af2902f7d7daaf9c1f9656023f6648df82a5f2fa",
+    "docs/evidence/serve-chat-media-presence-20261215/schema.py": "796a2a642a05d20977387d17d2a479907991a63a37062075f7e907404575b8d0",
+    "docs/evidence/serve-chat-media-presence-20261215/schemas.json": "3e0b064dcaffce3ddd95b0668ad27c497bef39974ee1de89e3373a7d1dc39329",
+    "docs/evidence/serve-chat-media-presence-20261215/verify.py": "17a25604285c48343abdc63a9094128e9f0f091178ecce71204a22d7339f933d"
+  }
+}

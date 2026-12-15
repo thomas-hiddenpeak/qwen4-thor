@@ -18,12 +18,22 @@
 
 预检首次准备时发现接口声明的绝对路径指向旧副本，随后改为已验证的新包输入路径。核对脚本先后错误地把客户端归在通用文件清单、把 13 个客户端全部视为流式读取器。已按包格式分别核对全部客户端和 3 个流式文件。记录修正没有改动推理程序、接口声明内容或通过条件。所有失败均发生在启动模型和改写设备登记以前。
 
+## rev788 登记
+
+[设备回执](issued.json)和[登记步骤](registration/registration-intervals.json)已核对。主备分别沿用原角色的引擎和容量记录，版本选择修订号为 323，容量修订号保持 194。停止意图和客户状态保持不变，登记期间模型启动 0 次，GPU 租约已释放。随包接口另补充了[六版 Chat 媒体历史的序列化检查](../serve-chat-media-presence-20261215/README.md)。
+
 ## 离线复核
 
-在包含证据文件的项目检出目录执行。验证器核对保存的原始流、请求对应关系、SDK 结果、迁移记录、入口和来源摘要，不启用模型、系统服务或维护窗口。
+在包含证据文件的项目检出目录核对登记、停止状态、主备身份、GPU 租约和交接回执。两条命令都不启用模型、系统服务或维护窗口。
 
 ```bash
-python3 -IB docs/evidence/serve-guardian-readers-20261215/verify.py
+python3 -IB docs/evidence/serve-guardian-readers-20261215/registration/verify_issued.py
+```
+
+要重放原实机资格记录，在有完整 Git 历史的检出目录再执行下列命令。脚本将资格提交的输入临时解到 `build/`，执行当时的 `verify.py`，退出时清理临时文件。原验证器直接在新主线上运行会[拒绝变化后的清单](registration/current-tree-refusal.log)。[两次合并的对照](registration/qualification-replay.json)只发现长稳复核脚本的两个摘要变化。
+
+```bash
+python3 -IB docs/evidence/serve-guardian-readers-20261215/registration/verify_qualification.py
 ```
 
 新设备启用自监护时应按实际选择的宿主入口准备并核对受保护副本。旧版独立副本不会因服务包登记自动更新。

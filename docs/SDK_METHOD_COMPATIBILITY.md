@@ -1,5 +1,13 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## rev788 当前随包读取器
+
+随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
+
+图像、音频输入、内联文件与音频回复历史的 [Chat 空值对照](evidence/serve-chat-media-presence-20261215/README.md)覆盖 112 种正常输入和 8 个反例。六版 SDK 的 720 份正文均按预期保留字段。Python 2.8.1、2.33.0 用 extra_body 传入 moderation。文件名不能单独作为来源，请提供 file_id 或 file_data。这里仅核对序列化和声明。
+
+独立归档仍可单独更新。下文提到 rev786 仅表示当时的验证版本。
+
 ## Responses 中断后查询失败
 
 [六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。
