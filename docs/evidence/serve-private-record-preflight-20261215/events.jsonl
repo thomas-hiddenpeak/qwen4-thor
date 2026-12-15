@@ -1,0 +1,9 @@
+{"utc": "2026-12-15T02:10:14.746503+00:00", "monotonic": 5490697.263381843, "pid": 1321305, "event": "lease_acquired"}
+{"utc": "2026-12-15T02:10:14.746552+00:00", "monotonic": 5490697.263429231, "pid": 1321305, "event": "cleanup_capabilities", "pidfd": true}
+{"utc": "2026-12-15T02:10:14.818356+00:00", "monotonic": 5490697.335245729, "pid": 1321305, "event": "preflight", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T02:10:14.818855+00:00", "monotonic": 5490697.335737352, "pid": 1321305, "event": "child_started", "child_pid": 1321309}
+{"utc": "2026-12-15T02:10:14.834987+00:00", "monotonic": 5490697.351871367, "pid": 1321305, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T02:10:15.851770+00:00", "monotonic": 5490698.368657562, "pid": 1321305, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T02:10:16.869512+00:00", "monotonic": 5490699.386399004, "pid": 1321305, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T02:10:17.885872+00:00", "monotonic": 5490700.402753677, "pid": 1321305, "event": "monitor", "conflicts": [], "retired_owned_contexts": [], "unreadable_processes": 0}
+{"utc": "2026-12-15T02:10:17.930132+00:00", "monotonic": 5490700.447009937, "pid": 1321305, "event": "lease_released", "status": "COMPLETED"}

@@ -1,0 +1,147 @@
+{
+  "engine": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9",
+  "package": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+  "reader": "a62feec726b11be3187203d0e030856269072aaa7dbe192032771472ed17adbe",
+  "model_starts": 0,
+  "external_requests": 0,
+  "live_accounts": 0,
+  "cases": {
+    "offline": {
+      "calls": [],
+      "code": 0,
+      "result": {
+        "status": "binding_checked",
+        "automatic_retry": false
+      }
+    },
+    "wrong_scope": {
+      "calls": [],
+      "code": 1,
+      "result": {
+        "status": "preflight_failed",
+        "automatic_retry": false
+      }
+    },
+    "matched": {
+      "calls": [
+        [
+          401,
+          false
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "code": 0,
+      "result": {
+        "status": "record_matched",
+        "automatic_retry": false
+      }
+    },
+    "public": {
+      "calls": [
+        [
+          200,
+          false
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    },
+    "forbidden": {
+      "calls": [
+        [
+          403,
+          false
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    },
+    "redirect": {
+      "calls": [
+        [
+          302,
+          false
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    },
+    "refused": {
+      "calls": [
+        [
+          401,
+          false
+        ],
+        [
+          403,
+          true
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "authorized_read_failed",
+        "automatic_retry": false
+      }
+    },
+    "mismatch": {
+      "calls": [
+        [
+          401,
+          false
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "record_mismatch",
+        "automatic_retry": false
+      }
+    },
+    "echo": {
+      "calls": [
+        [
+          401,
+          false
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "authorized_read_failed",
+        "automatic_retry": false
+      }
+    },
+    "timeout": {
+      "calls": [
+        [
+          401,
+          false
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    }
+  },
+  "private_directory_removed": true
+}

@@ -362,3 +362,7 @@ Release declarations v3 carry the application schema and a self-contained OpenAP
 document. All packaged OpenAPI references are internal; verification does not
 fetch a schema service or need this source tree. SDK-derived type notices remain
 in `third_party/licenses/openai-node` and travel with the package.
+
+## Private project record preflight
+
+The [operator guide](../../docs/evidence/serve-private-record-preflight-20261215/README.md) describes the optional fixed-URI HTTPS probe. It checks local bindings by default. Only an explicit read can issue one anonymous GET and, after a confirmed 401, one authenticated GET. The result excludes credentials, record text and private digests. Live account permissions and pagination still need provider-specific acceptance.

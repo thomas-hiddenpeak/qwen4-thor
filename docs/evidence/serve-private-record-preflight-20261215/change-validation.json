@@ -1,0 +1,38 @@
+{
+  "level": 2,
+  "scope": "Local TLS record preflight through the rev784 native worker. No live supplier account or hosted service acceptance.",
+  "inputs": {
+    "docs/evidence/serve-public-project-provider-20261213/device.py": "022f75677686562e493cc63ca073a5d3daa74cc58a5929297346e971c3c7a0f5",
+    "docs/evidence/serve-public-project-provider-20261213/reader.py": "f148c45af04b54cdc168a01cbbc87a878583daa44a2f3ab47dd758b690079e91",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/packages.json": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c",
+    "include/q4t/server/shell_network.h": "b9e53f4ec62bda0d0b0664267c7ef7b548fe5b589bb2ad3e5e56cd2b84dff084",
+    "src/main.cpp": "39e257b67bbb9f9974b35f7b403a22282df97f16d28e69d092e910b60b672861",
+    "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
+    "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "src/server/shell_network_policy.cpp": "3565f4208a454ddacc490bfecd4f509388c2d57607ba8f4f62751186355e137a",
+    "src/server/shell_resource.cpp": "f907f3a9a54bc6035212983ad8b01567620f7c641a0e8b748dff622353da33cc",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
+    "tools/serve_responses/private_record_probe.py": "a62feec726b11be3187203d0e030856269072aaa7dbe192032771472ed17adbe",
+    "tools/serve_responses/test_private_record_probe.py": "bdef146324a3e6efe4eeb298c9d3ef7d2ca2c8127634600f90d41e299582d569",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-private-record-preflight-20261215/events.jsonl": "75dbfa557db7bc23da6e558fbaa6601a9a883e3c8c5ace479d4aef20321cd69b",
+    "docs/evidence/serve-private-record-preflight-20261215/exit.json": "f72d92d649d080b762ab98b5a6b0786a884fade5721789763307d7b358875484",
+    "docs/evidence/serve-private-record-preflight-20261215/loopback.py": "641e3efbe4c5228069198d852a7f837865b289fb88d4af5f72676289808b34fb",
+    "docs/evidence/serve-private-record-preflight-20261215/nvml-queries.jsonl": "a02a4db4b0fd1e316ad8bd01a9e288401ff4ea121b8f4e7662cc01c5fc0f92cf",
+    "docs/evidence/serve-private-record-preflight-20261215/observed.json": "66d502bda73abf53d0a29ac462a84f3187d29f05a8885aac5087387cb2ef8a05",
+    "docs/evidence/serve-private-record-preflight-20261215/sources.sha256": "47389c7fe37fd6030e7c32536aad0a69e30e2d418c7405288a189892bec0839c",
+    "docs/evidence/serve-private-record-preflight-20261215/units.log": "8883239b7d8ab1a928c1b84b4b6aea11a3113ecd7596a1a4b3d3260c01f7717f",
+    "docs/evidence/serve-private-record-preflight-20261215/verify.py": "c33d7f53dca0a176bf779c7697a7b440b217252456ba2012b0bef6837c6cfe1c"
+  },
+  "verify": "docs/evidence/serve-private-record-preflight-20261215/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-private-record-preflight-20261215/exit.json"
+  }
+}
