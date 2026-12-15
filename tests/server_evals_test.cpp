@@ -630,6 +630,111 @@ Q4T_TEST(
   return true;
 }
 
+std::atomic<uint64_t> sampling_room;
+bool HasSamplingMemory(uint64_t bytes) {
+  return bytes <= OptionalMemoryBudget::kMargin + sampling_room.load();
+}
+
+Q4T_TEST(evals_sampling_claim_admission_precedes_parent_and_child_commit) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  GatewayClientPolicy policy;
+  policy.version = 1;
+  policy.gateway_token = std::string(64, 'a');
+  policy.sha256 = std::string(64, 'b');
+  policy.clients.push_back({"alpha", 2, 1, 4096, 64, 1048576});
+  ClientAdmission clients;
+  Q4T_CHECK(clients.Configure(std::move(policy)));
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.default_max_tokens = 32;
+  auto client = clients.RecoveryIdentity(0);
+  const std::string scope = "client:alpha";
+  StateAccess access{scope, std::chrono::steady_clock::now() + 20s, {}};
+  auto def = Request(objects, "POST", "/v1/evals", kDefinition, scope);
+  Q4T_CHECK(def.ok());
+  const auto path = "/v1/evals/" + def.value.GetString("id") + "/runs";
+  // This column is in the durable row but never substituted into the prompt.
+  constexpr size_t padding = 128 << 10;
+  const std::string body =
+      R"({"data_source":{"type":"completions","model":"cpu",)"
+      R"("input_messages":{"type":"template","template":[{"role":"user",)"
+      R"("content":"Report {{item.count}}"}]},"sampling_params":{)"
+      R"("temperature":0,"reasoning_effort":"none"},"source":{)"
+      R"("type":"file_content","content":[{"item":{"count":157,"note":")" +
+      std::string(padding, 'x') + R"("}}]}}})";
+  auto run = Request(objects, "POST", path, body, scope);
+  Q4T_CHECK(run.ok());
+  const auto id = run.value.GetString("id");
+  const auto get = eval_detail::Read(ObjectKind::kEvalRun, access, id);
+  auto read = [&] { return objects.Execute(get, access.deadline); };
+  std::atomic<int> calls{0};
+  auto execute = [&](auto& job) {
+    ++calls;
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kContent;
+    delta.text = "157";
+    std::string wire;
+    if (!job.run->Append(delta, "null", &wire) ||
+        !job.run->Finish(false, 0, {5, 0, 2, 0}, std::time(nullptr), &wire).ok())
+      throw std::runtime_error("Evaluation sampling fixture");
+  };
+  ResponsesJobsOptions options;
+  sampling_room = padding;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasSamplingMemory);
+  options.input_memory = budget;
+  ResponsesJobs jobs(objects, options, execute);
+  eval_detail::SamplingOwner owner{clients, client, jobs, config};
+  auto advance = [&] {
+    return eval_detail::AdvanceRun(objects, access, read().value, &owner);
+  };
+  Q4T_CHECK(advance().ok());
+  const auto previous = read();
+  Q4T_CHECK(previous.ok() &&
+            !previous.value.Find("data")->Has("pending_response"));
+  {
+    options.max_input_bytes = padding;
+    ResponsesJobs small(objects, options, execute);
+    eval_detail::SamplingOwner limited{clients, client, small, config};
+    auto other = Request(objects, "POST", path, body, scope);
+    Q4T_CHECK(other.ok());
+    const auto other_id = other.value.GetString("id");
+    auto check = eval_detail::Read(ObjectKind::kEvalRun, access, other_id);
+    for (int i = 0; i < 2; ++i) {
+      const auto row = objects.Execute(check, access.deadline);
+      Q4T_CHECK(row.ok() &&
+                eval_detail::AdvanceRun(objects, access, row.value, &limited)
+                    .ok());
+    }
+    auto failed = Request(objects, "GET", path + "/" + other_id, {}, scope);
+    Q4T_CHECK(failed.ok() && failed.value.GetString("status") == "failed" &&
+              failed.value.Find("error") &&
+              failed.value.Find("error")->GetString("code") ==
+                  "eval_sample_too_large");
+    Q4T_CHECK(!small.Health().input_memory_rejections && !small.Health().owned);
+  }
+  auto denied = advance();
+  Q4T_CHECK(denied.http_status == 503 &&
+            denied.code == "background_input_memory_exhausted" &&
+            jobs.Health().input_memory_rejections == 1);
+  Q4T_CHECK(!calls && !jobs.Health().owned && !budget->Used() &&
+            !clients.Usage(0).data_active &&
+            OutputJson(read().value) == OutputJson(previous.value));
+  sampling_room = 8ULL << 20;
+  Q4T_CHECK(advance().http_status == 202);
+  for (int i = 0; jobs.Health().owned && i < 2000; ++i)
+    std::this_thread::sleep_for(1ms);
+  Q4T_CHECK(!jobs.Health().owned && calls == 1);
+  Q4T_CHECK(advance().ok() && advance().ok());
+  auto info = Request(objects, "GET", path + "/" + id, {}, scope);
+  Q4T_CHECK(info.ok() && info.value.GetString("status") == "completed" &&
+            info.value.Find("result_counts")->GetInt("passed") == 1);
+  jobs.RequestStop();
+  jobs.Join();
+  Q4T_CHECK(calls == 1 && !budget->Used() && !clients.Usage(0).data_active);
+  return true;
+}
+
 Q4T_TEST(evals_model_samples_bind_one_worker_and_release_parent_and_child) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

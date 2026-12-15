@@ -272,6 +272,10 @@ size_t ResponsesExecution::RetainedInputBytes(size_t* reservation) const {
                      : 0;
   if (plan_.chatkit_thread_write)
     bytes += json_bytes(plan_.chatkit_thread_write->data);
+  // The Eval claim can retain the dataset, the current row and the
+  // frozen sampling request even for a very short model prompt.
+  if (plan_.eval_sampling_write)
+    bytes += json_bytes(plan_.eval_sampling_write->data);
   if (!plan_.agent_tree.IsNull()) bytes += json_bytes(plan_.agent_tree);
   if (plan_.automation_delivery_write)
     bytes += json_bytes(plan_.automation_delivery_write->data);

@@ -1,0 +1,15 @@
+{
+  "scope": "R08/A08 recheck paired Eval terminal state and final ready/cleanup. Reuse first beta Chat evidence only.",
+  "profile": "rev790 local primary with three source files changed",
+  "model_starts": 1,
+  "eval_runs": 2,
+  "chat": 0,
+  "max_business_http": 91,
+  "runtime_alarm_s": 520,
+  "outer_timeout_s": 595,
+  "actual_service_change": false,
+  "host_reboot": false,
+  "cold_start_without_nvml": false,
+  "performance_claim": false,
+  "first_failure": "KeyError output_text. Use public sample.output[].content, original 157 passed and mutated 158 rejected offline."
+}

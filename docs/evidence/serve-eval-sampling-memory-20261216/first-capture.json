@@ -1,0 +1,304 @@
+{
+  "phase": "cases",
+  "starts": 1,
+  "registered": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+  "engine": "9837ccaa71e1968669c1ce3ff3eee9419431770f41d7780fb48239293a137288",
+  "protocol": "e94788a69c90f70046f3ea566b4338e07af4dd4085695f3653ff8bc8464d90b8",
+  "flags": [
+    "serve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "42393",
+    "--operations-port",
+    "60241",
+    "--model-dir",
+    "/home/rm01/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream",
+    "--max-seq",
+    "1",
+    "--max-prefill",
+    "2048",
+    "--max-len",
+    "8192",
+    "--max-tokens",
+    "256",
+    "--max-inflight-requests",
+    "8",
+    "--max-queued-requests",
+    "3",
+    "--min-available-memory-mib",
+    "2048",
+    "--memory-recovery-margin-mib",
+    "512",
+    "--startup-memory-headroom-mib",
+    "2048",
+    "--mtp",
+    "--mtp-k",
+    "3",
+    "--client-policy-file",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-eval-sampling-memory-20261216/http/policy.json",
+    "--object-store-dir",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-eval-sampling-memory-20261216/http/objects",
+    "--background-max-input-mib",
+    "1"
+  ],
+  "requests": [
+    {
+      "name": "definition.wire",
+      "status": 201,
+      "bytes": 1109,
+      "sha256": "e6ace52f32527357ea5c94a9375343a5ed0fd3a1fe3a3e377a61c0342a8fe095"
+    },
+    {
+      "name": "oversize-create.wire",
+      "status": 201,
+      "bytes": 615287,
+      "sha256": "cf3514e0eacbe2b138e8ef2b385c8a2509041f73aaf4e5f62589c24eeef93516"
+    },
+    {
+      "name": "oversize-0.wire",
+      "status": 200,
+      "bytes": 615287,
+      "sha256": "cf3514e0eacbe2b138e8ef2b385c8a2509041f73aaf4e5f62589c24eeef93516"
+    },
+    {
+      "name": "oversize-1.wire",
+      "status": 200,
+      "bytes": 615434,
+      "sha256": "aab3cb3437c20eed3344841129348eef411ef16d7c14162a53c15f6a2821ad57"
+    },
+    {
+      "name": "oversize-foreign.wire",
+      "status": 404,
+      "bytes": 110,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "name": "oversize-items.wire",
+      "status": 200,
+      "bytes": 71,
+      "sha256": "a353fb8a216989197a8c5b0ab2ec23b3d924b0ef030f982149d1ae83a0680723"
+    },
+    {
+      "name": "beta-chat.wire",
+      "status": 200,
+      "bytes": 335,
+      "sha256": "927d681aa698f78532dd906184706f1bab3fc96fc759814745385356a267bb75"
+    },
+    {
+      "name": "normal-create.wire",
+      "status": 201,
+      "bytes": 99191,
+      "sha256": "be69fc285f729458aeb0d2a1e1079461789eb8cbd76a30a60bc4e2995f7144e2"
+    },
+    {
+      "name": "normal-0.wire",
+      "status": 200,
+      "bytes": 99191,
+      "sha256": "be69fc285f729458aeb0d2a1e1079461789eb8cbd76a30a60bc4e2995f7144e2"
+    },
+    {
+      "name": "normal-1.wire",
+      "status": 200,
+      "bytes": 99250,
+      "sha256": "1360a12d110dbc3de3fc7a3c5c064e10adfbc878286328eb71ebec697e01fc52"
+    },
+    {
+      "name": "normal-2.wire",
+      "status": 200,
+      "bytes": 99379,
+      "sha256": "6e9663d2f299cbede7ebb5dd63051208d05bcb7defdffd0afb004a64c4156c33"
+    },
+    {
+      "name": "normal-foreign.wire",
+      "status": 404,
+      "bytes": 110,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "name": "normal-items.wire",
+      "status": 200,
+      "bytes": 99207,
+      "sha256": "a75c830a3aaa181bbec1ccab69bab873108a57e31815cc012062a22d20522028"
+    }
+  ],
+  "protected_before": 13,
+  "pid": 1594383,
+  "ready": 33.43,
+  "start_jobs": {
+    "state": "ready",
+    "readiness_dependency": false,
+    "owned": 0,
+    "queued": 0,
+    "running": 0,
+    "uncertain": 0,
+    "input_bytes": 0,
+    "input_reserved_bytes": 0,
+    "input_memory_rejections": 0,
+    "rate_waiting": 0,
+    "rate_deferrals": 0,
+    "recovery_configured": true,
+    "recovery_scanned": true,
+    "recovery_pending": 0,
+    "recovered": 0,
+    "interrupted": 0,
+    "automation_errors": 0,
+    "recovery_errors": 0
+  },
+  "start_errors": 0,
+  "observations": [
+    {
+      "label": "oversize-0",
+      "state": "ready",
+      "readiness_dependency": false,
+      "owned": 0,
+      "queued": 0,
+      "running": 0,
+      "uncertain": 0,
+      "input_bytes": 0,
+      "input_reserved_bytes": 0,
+      "input_memory_rejections": 0,
+      "rate_waiting": 0,
+      "rate_deferrals": 0,
+      "recovery_configured": true,
+      "recovery_scanned": true,
+      "recovery_pending": 0,
+      "recovered": 0,
+      "interrupted": 0,
+      "automation_errors": 0,
+      "recovery_errors": 0,
+      "eval_errors": 0
+    },
+    {
+      "label": "oversize-1",
+      "state": "ready",
+      "readiness_dependency": false,
+      "owned": 0,
+      "queued": 0,
+      "running": 0,
+      "uncertain": 0,
+      "input_bytes": 0,
+      "input_reserved_bytes": 0,
+      "input_memory_rejections": 0,
+      "rate_waiting": 0,
+      "rate_deferrals": 0,
+      "recovery_configured": true,
+      "recovery_scanned": true,
+      "recovery_pending": 0,
+      "recovered": 0,
+      "interrupted": 0,
+      "automation_errors": 0,
+      "recovery_errors": 0,
+      "eval_errors": 0
+    },
+    {
+      "label": "normal-0",
+      "state": "ready",
+      "readiness_dependency": false,
+      "owned": 0,
+      "queued": 0,
+      "running": 0,
+      "uncertain": 0,
+      "input_bytes": 0,
+      "input_reserved_bytes": 0,
+      "input_memory_rejections": 0,
+      "rate_waiting": 0,
+      "rate_deferrals": 0,
+      "recovery_configured": true,
+      "recovery_scanned": true,
+      "recovery_pending": 0,
+      "recovered": 0,
+      "interrupted": 0,
+      "automation_errors": 0,
+      "recovery_errors": 0,
+      "eval_errors": 0
+    },
+    {
+      "label": "normal-1",
+      "state": "ready",
+      "readiness_dependency": false,
+      "owned": 0,
+      "queued": 0,
+      "running": 0,
+      "uncertain": 0,
+      "input_bytes": 0,
+      "input_reserved_bytes": 0,
+      "input_memory_rejections": 0,
+      "rate_waiting": 0,
+      "rate_deferrals": 0,
+      "recovery_configured": true,
+      "recovery_scanned": true,
+      "recovery_pending": 0,
+      "recovered": 0,
+      "interrupted": 0,
+      "automation_errors": 0,
+      "recovery_errors": 0,
+      "eval_errors": 0
+    },
+    {
+      "label": "normal-2",
+      "state": "ready",
+      "readiness_dependency": false,
+      "owned": 0,
+      "queued": 0,
+      "running": 0,
+      "uncertain": 0,
+      "input_bytes": 0,
+      "input_reserved_bytes": 0,
+      "input_memory_rejections": 0,
+      "rate_waiting": 0,
+      "rate_deferrals": 0,
+      "recovery_configured": true,
+      "recovery_scanned": true,
+      "recovery_pending": 0,
+      "recovered": 0,
+      "interrupted": 0,
+      "automation_errors": 0,
+      "recovery_errors": 0,
+      "eval_errors": 0
+    }
+  ],
+  "oversize": {
+    "status": "failed",
+    "error": {
+      "code": "eval_sample_too_large",
+      "message": "Evaluation sample exceeds the background input limit"
+    },
+    "results": {
+      "total": 0,
+      "errored": 0,
+      "passed": 0,
+      "failed": 0
+    },
+    "model_usage": null,
+    "outputs": 0
+  },
+  "chat": {
+    "text": "42",
+    "finish": "stop"
+  },
+  "normal": {
+    "status": "completed",
+    "error": null,
+    "results": {
+      "total": 1,
+      "errored": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    "model_usage": [
+      {
+        "model_name": "qwen3.8-flash-next",
+        "invocation_count": 1,
+        "prompt_tokens": 83,
+        "completion_tokens": 4,
+        "total_tokens": 87,
+        "cached_tokens": 0
+      }
+    ],
+    "outputs": 1
+  },
+  "exit": 0,
+  "registered_unchanged": true,
+  "elapsed": 36.08
+}

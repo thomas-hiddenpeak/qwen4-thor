@@ -3219,10 +3219,12 @@
     },
     "GET /v1/evals/{eval_id}/runs/{run_id}": {
       "semantics": "客户范围内创建、查询、取消和删除评估运行，按状态或游标读取逐条评分。",
-      "boundary": "逐行检查并以同一次条件写入提交结果与计数，取消及删除与保存互斥。文件来源固定到创建时的内容。",
+      "boundary": "逐行检查并以同一次条件写入提交结果与计数，取消及删除与保存互斥。文件来源固定到创建时的内容。模型采样把父运行、当前行和冻结输入的保留副本计入后台队列。单条独占仍超限的采样使运行以 eval_sample_too_large 失败，临时共享压力保留原运行等待，创建请求不直接返回此错误。",
       "evidence": [
         "src/server/eval_runs.cpp",
         "src/server/eval_execution.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_jobs.cpp",
         "tests/server_evals_test.cpp"
       ]
     },
@@ -3246,10 +3248,12 @@
     },
     "POST /v1/evals/{eval_id}/runs": {
       "semantics": "客户范围内创建、查询、取消和删除评估运行，按状态或游标读取逐条评分。",
-      "boundary": "逐行检查并以同一次条件写入提交结果与计数，取消及删除与保存互斥。文件来源固定到创建时的内容。",
+      "boundary": "逐行检查并以同一次条件写入提交结果与计数，取消及删除与保存互斥。文件来源固定到创建时的内容。模型采样把父运行、当前行和冻结输入的保留副本计入后台队列。单条独占仍超限的采样使运行以 eval_sample_too_large 失败，临时共享压力保留原运行等待，创建请求不直接返回此错误。",
       "evidence": [
         "src/server/eval_runs.cpp",
         "src/server/eval_execution.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_jobs.cpp",
         "tests/server_evals_test.cpp"
       ]
     },
@@ -4283,7 +4287,7 @@
     "include/q4t/server/responses_api.h": "d8e3a8d4f8f25e3cbd3e5ff06c0bd5f19812488c60396d34e8b60689a664021d",
     "include/q4t/server/responses_compaction.h": "c2c7689541b2552bca9d8b6d4b69696ee058fff1c813352defa94b6c5cbb3add",
     "include/q4t/server/responses_crypto.h": "14cefa29363e4de0aded3d48bb23480261fa16064c09556961257d80e81065a1",
-    "include/q4t/server/responses_execution.h": "7c3c64ae710454c13a7916e09c4eeed13433f08eaf40021fdcf07adab56ade4e",
+    "include/q4t/server/responses_execution.h": "aa28c158c51230b2659304e3f9620a843f469104e09768c5c56b55cc77d3e34e",
     "include/q4t/server/responses_file_search.h": "ea8d3d44355934fe5e70cefb431225c5b79f6c2eb780be202d6030a39b6ab03c",
     "include/q4t/server/responses_input.h": "9c705f2656ad202bc1b1ee4f49ae3bf9c11ea8f6014e084b635ae7b53d039847",
     "include/q4t/server/responses_item_shape.h": "ae805dba624dc7079ec762d754879db31d075ff2ae72b6ce46a1f55fdb81f4d6",
@@ -4965,7 +4969,7 @@
     "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
     "src/server/responses_compaction.cpp": "1ab9d6613fe783371b6d31dd6f59da821885264ef54b0f4167432f8961cc1b92",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
-    "src/server/responses_execution.cpp": "b320a5962927b9a166b107638f0c559e81df322bd79cbaffdd463a543e72d7eb",
+    "src/server/responses_execution.cpp": "d335972282aa09bd7f5b6658b7c809cfe14cff48a35c3bc7a53c84e5db949ab0",
     "src/server/responses_execution_compaction.cpp": "69b511da3cca4fdacb910be7b48a8966611c2b9eb80b8edd6244293283395ad9",
     "src/server/responses_execution_files.cpp": "63b0782b8c243d9708d900fe8c9ce57c31f950cf52e0281520db5aeed80ada7c",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
@@ -4978,7 +4982,7 @@
     "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
     "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
     "src/server/responses_item_shape.cpp": "4cffb0a1d8e032883e887022a502ae2d94e9ea9ecfbd11e7fb88eb88dd7cf760",
-    "src/server/responses_jobs.cpp": "7ef086c476dd754b1d3dcfe8634416459eef5cef88d75d792745d730dd9cce1d",
+    "src/server/responses_jobs.cpp": "cfd637c4714ad9aac0fc79291da7e74e60c1999ffa611c34c8bdd56a7b936b8b",
     "src/server/responses_json.h": "4dcfe61b01c45b882ea670c4c216b1f8f5fa6767fd76c67088f08b56addf6437",
     "src/server/responses_mcp.cpp": "5fa0ce764003189499c5101fce75d20917240d4ef89f0ba71302de4629c22f04",
     "src/server/responses_mcp_binding.cpp": "1c2336a1458e9feb90a4dd7af51f019fcf38ca00771f410f11b69b13a2bfeded",
