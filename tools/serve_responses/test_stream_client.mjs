@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
+  readResponseResource, responseClientCalls, ResponseStreamProtocolError } from './stream_client.mjs';
 
 function usageFixture() {
   return {
@@ -1787,4 +1787,70 @@ test('progress omissions differ from explicit null', async () => {
     events[0].response = { id: 'r', [key]: null };
     await assert.rejects(readResponseTerminal(events, { request }), /context/);
   }
+});
+
+function managedFixture() {
+  const call = { type: 'function_call', id: 'agentskill_1', name: 'read_skill_file_2',
+    call_id: 'c', status: 'completed', arguments: '{"skill":0}' };
+  const receipt = { type: 'function_call_output', id: 'agentskill_2', name: call.name,
+    call_id: 'c', status: 'completed', output: '{"path":"notes"}' };
+  const response = { id: 'r', object: 'response', status: 'completed', output: [call, receipt] };
+  const request = { session: 'test', parallel_tool_calls: false, max_tool_calls: 1 };
+  return { call, receipt, response, request };
+}
+
+test('managed pairs are excluded from client calls even with a matching function name', () => {
+  const { call, receipt, response, request } = managedFixture();
+  const direct = { ...call, id: 'fc_1', call_id: 'client' };
+  const custom = { type: 'custom_tool_call', name: 'edit', id: 'ctc_1', call_id: 'custom', input: 'text' };
+  for (const item of [direct, custom]) {
+    const mixed = { ...response, output: [call, receipt, item] };
+    assert.deepEqual(responseClientCalls(mixed, { request }), [item]);
+    assert.deepEqual(responseClientCalls({ ...mixed, status: 'incomplete' }), []);
+  }
+  assert.deepEqual(responseClientCalls(response, { request }), []);
+  assert.equal(responseClientCalls({ ...response, output: [direct] })[0], direct);
+  assert.throws(() => responseClientCalls(response, { request: { input: 'text', tools: [] } }),
+    ResponseStreamProtocolError);
+});
+
+test('managed pairs require matching ownership, status and canonical skill variants', () => {
+  const { call, receipt, response } = managedFixture();
+  for (const patch of [{ call_id: 'other' }, { id: call.id }, { id: 'agentauto_1' }, { status: 'in_progress' },
+    { caller: { type: 'direct' } }, { name: 'read_skill_file_02' }, { output: '{"x":1,"x":2}' }]) {
+    assert.throws(() => responseClientCalls({ ...response, output: [call, { ...receipt, ...patch }] }),
+      ResponseStreamProtocolError);
+  }
+  for (const output of [[call], [receipt], [receipt, call], [call, receipt, { ...call, id: 'fc_3' }]]) {
+    assert.throws(() => readResponseResource({ ...response, output }), ResponseStreamProtocolError);
+  }
+});
+
+test('managed pairs share the tool budget and cannot substitute for a structured answer', () => {
+  const { call, receipt, response, request } = managedFixture();
+  const next = { ...call, id: 'agentauto_3', name: 'manage_automation', call_id: 'other' };
+  const result = { ...receipt, id: 'agentauto_4', name: 'manage_automation', call_id: 'other' };
+  const both = { ...response, output: [call, receipt, next, result] };
+  assert.throws(() => readResponseResource(both, { request }), /budget/);
+  result.output = '{"error":"tool_call_budget_exhausted"}';
+  assert.deepEqual(responseClientCalls(both, { request }), []);
+  for (const options of [{ text: { format: { type: 'json_object' } } },
+    { tool_choice: { type: 'function', name: call.name } }]) {
+    assert.throws(() => readResponseResource(response, { request: { ...request, ...options } }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('a resumed managed result must match before advancing the cursor', async () => {
+  const { receipt, response, request } = managedFixture();
+  const events = [
+    { type: 'response.output_item.done', sequence_number: 5, output_index: 1, item: { ...receipt, output: '{}' } },
+    { type: 'response.completed', sequence_number: 6, response },
+  ];
+  const cursor = new ResponseStreamCursor('r', 4);
+  await assert.rejects(readResponseTerminal(events, { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 4);
+  events[0].item = receipt;
+  assert.equal(await readResponseTerminal(events, { cursor, request }), response);
+  assert.equal(cursor.sequence_number, 6);
 });

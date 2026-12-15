@@ -754,6 +754,47 @@ _ARG_EVENTS = {
 }
 
 
+# These IDs and names are reserved by the session, automation and subagent
+# writers. An ordinary client function can legitimately share the same name.
+_MANAGED_PREFIXES = ('agentop_root_', 'agentop_child_', 'agentskill_', 'agentauto_')
+
+
+def _managed_prefix(item):
+    if _field(item, 'type') in ('function_call', 'function_call_output'):
+        identifier = _field(item, 'id')
+        if isinstance(identifier, str):
+            return next((p for p in _MANAGED_PREFIXES if identifier.startswith(p)), None)
+
+
+def _managed_snapshot(item, prefix, rid):
+    name, identifier, call = (_field(item, k) for k in ('name', 'id', 'call_id'))
+    kind = _field(item, 'type')
+    payload = _field(item, 'arguments' if kind == 'function_call' else 'output')
+    if prefix == 'agentskill_':
+        variant = re.fullmatch(r'read_skill_file_([1-9][0-9]{0,4})', name) if isinstance(name, str) else None
+        valid = name == 'read_skill_file' or (variant and 2 <= int(variant[1]) <= 65535)
+    elif prefix == 'agentauto_':
+        valid = name == 'manage_automation'
+    else:
+        valid = name in ('multi_agent_close_subagent', 'multi_agent_resume_subagent')
+    if (not valid or not _short_text(identifier, 256) or identifier == prefix or not _short_text(call, 256)
+            or _field(item, 'status') != 'completed' or not isinstance(payload, str)
+            or any(_field(item, key) is not None for key in ('caller', 'namespace', 'async', 'async_'))):
+        raise ResponseStreamProtocolError('Invalid managed function item', rid)
+    return kind, identifier, prefix, name, call, payload
+
+
+def _managed_charge(prefix, text, rid):
+    result = _json_object(text, rid, 'managed result')
+    if prefix.startswith('agentop_'):
+        owner = result.get('owner')
+        if (not _short_text(owner, 256) or (owner == 'root') != (prefix == 'agentop_root_')
+                or not isinstance(result.get('result'), dict)):
+            raise ResponseStreamProtocolError('Invalid managed agent result', rid)
+        result = result['result']
+    return int(result != {'error': 'tool_call_budget_exhausted'})
+
+
 def _call_item(item, response_id):
     kind = _field(item, 'type')
     identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
@@ -1021,9 +1062,9 @@ def _hosted_identity(item, kind, rid):
     return fields
 
 
-def _check_native_budget(output, limit, rid):
+def _check_native_budget(output, limit, rid, managed):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
-    used = 0
+    used = managed
     programs, exhausted, children = set(), set(), set()
     shells, agents = {}, {}
     for item in output:
@@ -1629,8 +1670,9 @@ class _Calls:
         item = _field(event, 'item')
         argument = _ARG_EVENTS.get(kind)
         hosted = _HOSTED_EVENTS.get(kind)
+        managed = _managed_prefix(item)
         if not argument and not hosted and (kind not in ('response.output_item.added', 'response.output_item.done')
-                             or _field(item, 'type') not in _DISPATCH_TYPES):
+                             or (not managed and _field(item, 'type') not in _DISPATCH_TYPES)):
             return False
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512:
@@ -1638,7 +1680,15 @@ class _Calls:
         row = self.rows.setdefault(index, {'parts': []})
         if 'done' in row:
             raise ResponseStreamProtocolError('Event after tool completion', response_id)
-        if hosted:
+        if managed or row.get('managed'):
+            key = 'start' if kind.endswith('.added') else 'done'
+            if (not managed or hosted or argument or
+                    (len(row) > 1 and (not row.get('managed') or key == 'start'))):
+                raise ResponseStreamProtocolError('Conflicting managed function event', response_id)
+            row['managed'] = True
+            row[key] = _managed_snapshot(item, managed, response_id)
+            data = json.dumps(row[key], ensure_ascii=False, separators=(',', ':'))
+        elif hosted:
             if len(row) > 1 and 'snapshot' not in row:
                 raise ResponseStreamProtocolError('Hosted event replaces tool', response_id)
             data = _hosted_event(row, event, *hosted, response_id)
@@ -1711,9 +1761,40 @@ class _Calls:
                 parents.add(parent)
                 call_ids.add(parent)
 
-        direct = 0
+        direct = managed = 0
+        pending = None
         for index, item in enumerate(output):
             row = self.rows.get(index)
+            prefix = _managed_prefix(item)
+            if prefix:
+                snapshot = _managed_snapshot(item, prefix, response_id)
+                kind, identifier, _, name, call_id, data = snapshot
+                if self.catalog.closed or identifier in ids:
+                    raise ResponseStreamProtocolError('Unexpected managed function identity', response_id)
+                ids.add(identifier)
+                if row is not None:
+                    if (not row.get('managed') or row.get('start', snapshot) != snapshot
+                            or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
+                            or ('done' not in row and not stored)):
+                        raise ResponseStreamProtocolError('Managed function differs from terminal', response_id)
+                    matched.add(index)
+                elif not stored and not self.suffix:
+                    raise ResponseStreamProtocolError('Missing managed function event', response_id)
+                # The writer publishes a contiguous pair in one checkpoint.
+                if kind == 'function_call':
+                    if pending or call_id in call_ids:
+                        raise ResponseStreamProtocolError('Duplicate managed function call', response_id)
+                    _json_object(data, response_id, 'managed arguments')
+                    call_ids.add(call_id)
+                    pending = prefix, name, call_id
+                else:
+                    if pending != (prefix, name, call_id):
+                        raise ResponseStreamProtocolError('Unpaired managed function result', response_id)
+                    managed += _managed_charge(prefix, data, response_id)
+                    pending = None
+                continue
+            if pending or (row is not None and row.get('managed')):
+                raise ResponseStreamProtocolError('Missing managed function result', response_id)
             if _field(item, 'type') in _SNAPSHOT_TYPES:
                 snapshot = _snapshot_item(item, response_id)
                 kind, identifier, _, call_id, _, _ = snapshot
@@ -1817,7 +1898,9 @@ class _Calls:
                 raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
         if self.catalog.pending:
             raise ResponseStreamProtocolError('Missing server search output', response_id)
-        _check_native_budget(output, self.catalog.max_calls, response_id)
+        if pending:
+            raise ResponseStreamProtocolError('Missing managed function result', response_id)
+        _check_native_budget(output, self.catalog.max_calls, response_id, managed)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
@@ -2034,7 +2117,7 @@ def _awaits_client(item):
     if kind == 'mcp_approval_request':
         return status is None
     if kind in _CALL_TYPES:
-        return status in (None, 'completed')
+        return not _managed_prefix(item) and status in (None, 'completed')
     if status != 'completed':
         return False
     return (kind in _ACTION_TYPES
@@ -2080,7 +2163,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     _check_context(resource, response_id, context)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')
-    dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES for t in output)
+    dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES or _managed_prefix(t) for t in output)
     if calls is not None and calls.plain and not calls.rows and not dispatch:
         calls = None
     if _field(resource, 'object') != 'response':
@@ -2118,6 +2201,18 @@ def read_response_resource(resource, *, request=None, response_id=None, retrieva
                             answer_format=_answer_format(request, response_id), probabilities=scores,
                             speech=speech, calls=_calls_for(request, response_id=response_id),
                             messages=messages, stored=True)
+
+
+def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None):
+    """Select client function/custom calls. Check the business ledger before executing a replay."""
+    read_response_resource(resource, request=request, response_id=response_id, retrieval_include=retrieval_include)
+    if _field(resource, 'status') != 'completed':
+        return []
+    output = _field(resource, 'output')
+    if not isinstance(output, list):
+        raise ResponseStreamProtocolError('Missing response output', _field(resource, 'id'))
+    return [item for item in output
+            if _field(item, 'type') in _CALL_TYPES and not _managed_prefix(item)]
 
 
 def _valid_sequence(value):

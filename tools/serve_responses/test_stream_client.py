@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
-    read_response_resource, read_response_terminal, read_response_terminal_async)
+    read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls)
 
 
 class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
@@ -1918,3 +1918,62 @@ class StoredTerminalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(OSError) as error:
             await read_response_terminal_async(empty(), cursor=cursor, retrieve_stored=denied)
         self.assertIs(error.exception, fault)
+
+
+class ManagedPairTests(unittest.TestCase):
+    def setUp(self):
+        self.call = dict(type='function_call', id='agentskill_1', name='read_skill_file_2',
+                         call_id='c', status='completed', arguments='{"skill":0}')
+        self.result = dict(type='function_call_output', id='agentskill_2', name=self.call['name'],
+                           call_id='c', status='completed', output='{"path":"notes"}')
+        self.response = dict(object='response', id='r', status='completed', output=[self.call, self.result])
+        self.request = dict(session='test', parallel_tool_calls=False, max_tool_calls=1)
+
+    def test_only_unanswered_client_functions_and_custom_calls_are_selected(self):
+        direct = dict(self.call, id='fc_1', call_id='client')
+        custom = dict(type='custom_tool_call', name='edit', id='ctc_1', call_id='custom', input='text')
+        for item in [direct, custom]:
+            mixed = dict(self.response, output=[self.call, self.result, item])
+            self.assertEqual(response_client_calls(mixed, request=self.request), [item])
+            self.assertEqual(response_client_calls(dict(mixed, status='incomplete')), [])
+        self.assertEqual(response_client_calls(self.response, request=self.request), [])
+        self.assertIs(response_client_calls(dict(self.response, output=[direct]))[0], direct)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response, request=dict(input='text', tools=[]))
+
+    def test_ownership_status_and_canonical_variant_are_required(self):
+        for key, value in [('call_id', 'other'), ('id', self.call['id']), ('id', 'agentauto_1'),
+                           ('status', 'in_progress'), ('caller', dict(type='direct')),
+                           ('name', 'read_skill_file_02'), ('output', '{"x":1,"x":2}')]:
+            with self.subTest(key=key), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(self.response, output=[self.call, dict(self.result, **{key: value})]))
+        for items in [[self.call], [self.result], [self.result, self.call],
+                      [self.call, self.result, dict(self.call, id='fc_3')]]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=items))
+
+    def test_managed_work_counts_against_shared_budget_without_becoming_an_answer(self):
+        call = dict(self.call, id='agentauto_3', name='manage_automation', call_id='other')
+        result = dict(self.result, id='agentauto_4', name='manage_automation', call_id='other')
+        both = dict(self.response, output=[self.call, self.result, call, result])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            read_response_resource(both, request=self.request)
+        result['output'] = '{"error":"tool_call_budget_exhausted"}'
+        self.assertEqual(response_client_calls(both, request=self.request), [])
+        for options in [dict(text=dict(format=dict(type='json_object'))),
+                        dict(tool_choice=dict(type='function', name=self.call['name']))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=dict(self.request, **options))
+
+    def test_suffix_must_match_managed_output_before_advancing(self):
+        events = [dict(type='response.output_item.done', sequence_number=5,
+                       output_index=1, item=dict(self.result)),
+                  dict(type='response.completed', sequence_number=6, response=self.response)]
+        cursor = ResponseStreamCursor('r', 4)
+        events[0]['item']['output'] = '{}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 4)
+        events[0]['item'] = self.result
+        self.assertIs(read_response_terminal(events, cursor=cursor, request=self.request), self.response)
+        self.assertEqual(cursor.sequence_number, 6)
