@@ -10,6 +10,7 @@
 #include <fstream>
 #include <thread>
 
+#include "../src/server/responses_json.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
@@ -768,6 +769,203 @@ Q4T_TEST(responses_api_missing_or_corrupt_event_journal_is_not_reconstructed) {
   Q4T_CHECK(Read(store, "GET", root + "?stream=true").code ==
             "response_state_invalid");
   return true;
+}
+
+namespace {
+using responses_detail::Field;
+using responses_detail::Number;
+using responses_detail::String;
+
+// Force an independent read of the persisted journal. Only the event copy is
+// damaged. The ordinary GET must still expose the original durable result.
+bool CheckJournal(const ObjectStoreOptions& options, const std::string& id,
+                  const Json& original, const Json& events, bool valid) {
+  const auto root = "/v1/responses/" + id;
+  {
+    ObjectStore writer(options);
+    ObjectRequest request;
+    request.scope = Access().scope;
+    request.id = id;
+    auto row = writer.Execute(request, Clock::now() + 5s);
+    Q4T_CHECK(Ok(row));
+    request.expected_revision = row.value.GetInt("revision");
+    request.operation = ObjectOperation::kPut;
+    request.data = *row.value.Find("data");
+    Field(request.data, "events") = events;
+    Q4T_CHECK(Ok(writer.Execute(request, Clock::now() + 5s)));
+  }
+  ObjectStore reader(options);
+  const auto saved = Read(reader, "GET", root);
+  Q4T_CHECK(Ok(saved) && OutputJson(saved.value) == OutputJson(original));
+  const auto last = static_cast<int64_t>(events.array.size()) - 1;
+  for (const auto after : {int64_t{-1}, last - 1, last}) {
+    auto path = root + "?stream=true";
+    if (after >= 0) path += "&starting_after=" + std::to_string(after);
+    ResponsesReplay replay;
+    auto result = Read(reader, "GET", path, &replay);
+    if (valid) {
+      Q4T_CHECK(Ok(result) && replay.terminal && replay.last_sequence == last &&
+                replay.wire.empty() == (last == after));
+    } else {
+      Q4T_CHECK(result.http_status == 503 &&
+                result.code == "response_state_invalid");
+      Q4T_CHECK(replay.wire.empty() && !replay.terminal &&
+                replay.last_sequence == after);
+    }
+  }
+  return true;
+}
+
+bool CheckToolJournal(const auto& mutate, bool valid = false) {
+  Fixture fixture;
+  Json saved, events;
+  std::string id;
+  {
+    ObjectStore store(fixture.options);
+    ResponsesExecution run(store);
+    std::string wire;
+    Q4T_CHECK(Begin(&run, &wire,
+                    R"(,"tools":[{"type":"function","name":"lookup",)"
+                    R"("strict":false,"parameters":{"type":"object"}}])"));
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kTool;
+    delta.call = {0, "call_doc", "lookup", R"({"doc":)"};
+    Q4T_CHECK(run.Append(delta, {}, &wire));
+    delta.tool_start = false;
+    delta.call.arguments = R"("STATUS"})";
+    Q4T_CHECK(run.Append(delta, {}, &wire));
+    Q4T_CHECK(Ok(run.Finish(false, 1, {8, 0, 5, 0}, 43, &wire)));
+    id = run.Id();
+    auto record = ResponsesState(store).ReadRecord(id, Access());
+    auto response = Read(store, "GET", "/v1/responses/" + id);
+    Q4T_CHECK(Ok(record) && Ok(response));
+    saved = std::move(response.value);
+    events = *record.value.GetArray("events");
+  }
+  Q4T_CHECK(events.array.size() > 3);
+  mutate(events.array);
+  return CheckJournal(fixture.options, id, saved, events, valid);
+}
+}  // namespace
+
+Q4T_TEST(responses_replay_binds_arguments_to_stored_tool) {
+  return CheckToolJournal([](auto& events) {
+    auto& response = Field(events.back(), "response");
+    auto& call = Field(response, "output").array.at(0);
+    Field(call, "arguments") = String(R"({"doc":"OTHER"})");
+  });
+}
+
+Q4T_TEST(responses_replay_requires_matching_argument_fragments) {
+  return CheckToolJournal([](auto& events) {
+    for (auto& event : events) {
+      if (event.GetString("type") == "response.function_call_arguments.delta")
+        Field(event, "delta") = String("other");
+    }
+  });
+}
+
+Q4T_TEST(responses_replay_rejects_switched_argument_item) {
+  return CheckToolJournal([](auto& events) {
+    for (auto& event : events) {
+      if (event.GetString("type") == "response.function_call_arguments.done")
+        Field(event, "item_id") = String("fc_other");
+    }
+  });
+}
+
+Q4T_TEST(responses_replay_binds_tool_done_before_terminal) {
+  return CheckToolJournal([](auto& events) {
+    for (auto& event : events) {
+      if (event.GetString("type") == "response.output_item.done")
+        Field(Field(event, "item"), "call_id") = String("call_other");
+    }
+  });
+}
+
+Q4T_TEST(responses_replay_detects_missing_argument_completion) {
+  return CheckToolJournal([](auto& events) {
+    std::erase_if(events, [](const auto& e) {
+      return e.GetString("type") == "response.function_call_arguments.done";
+    });
+    for (size_t i = 0; i < events.size(); ++i)
+      Field(events[i], "sequence_number") = Number(i);
+  });
+}
+
+Q4T_TEST(responses_replay_requires_initial_progress_identity) {
+  return CheckToolJournal([](auto& events) {
+    Field(events.front(), "type") = String("response.output_text.delta");
+    std::erase_if(events.front().object,
+                  [](const auto& field) { return field.first == "response"; });
+  });
+}
+
+Q4T_TEST(responses_replay_checks_progress_before_resume_position) {
+  return CheckToolJournal([](auto& events) {
+    Field(Field(events.at(1), "response"), "id") = String("resp_other");
+  });
+}
+
+Q4T_TEST(responses_replay_cannot_publish_tools_in_initial_progress) {
+  return CheckToolJournal([](auto& events) {
+    Field(Field(events.at(1), "response"), "output") =
+        Field(Field(events.back(), "response"), "output");
+  });
+}
+
+Q4T_TEST(responses_replay_rejects_mismatched_progress_model) {
+  return CheckToolJournal([](auto& events) {
+    Field(Field(events.front(), "response"), "model") = String("other");
+  });
+}
+
+Q4T_TEST(responses_replay_rejects_early_terminal_with_valid_sequence) {
+  return CheckToolJournal([](auto& events) {
+    events.at(1) = events.back();
+    Field(events.at(1), "sequence_number") = Number(1);
+  });
+}
+
+Q4T_TEST(responses_replay_preserves_reordered_terminal_object) {
+  return CheckToolJournal(
+      [](auto& events) {
+        auto& fields = Field(events.back(), "response").object;
+        std::swap(fields.front(), fields.back());
+      },
+      true);
+}
+
+Q4T_TEST(responses_cancelled_journal_cannot_replay_success) {
+  Fixture fixture;
+  Json saved, events;
+  std::string id;
+  {
+    ObjectStore store(fixture.options);
+    ResponsesExecution run(store);
+    ChatPlanConfig config;
+    config.model = "cpu";
+    const auto request =
+        Parse(R"({"input":"cancel","background":true,"stream":true})");
+    std::string wire;
+    Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42, true)));
+    Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartRunning(&wire)) &&
+              Ok(run.Cancel()));
+    id = run.Id();
+    auto record = ResponsesState(store).ReadRecord(id, Access());
+    auto response = Read(store, "GET", "/v1/responses/" + id);
+    Q4T_CHECK(Ok(record) && Ok(response));
+    saved = std::move(response.value);
+    events = *record.value.GetArray("events");
+  }
+  Q4T_CHECK(saved.GetString("status") == "cancelled");
+  Q4T_CHECK(CheckJournal(fixture.options, id, saved, events, true));
+  auto event = events.array.back();
+  Field(event, "type") = String("response.completed");
+  Field(event, "sequence_number") = Number(events.array.size());
+  Field(Field(event, "response"), "status") = String("completed");
+  events.array.push_back(std::move(event));
+  return CheckJournal(fixture.options, id, saved, events, false);
 }
 
 // HTTP/SDK fixture: protocol/state are production code; generated tokens are

@@ -782,7 +782,7 @@
     "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
     "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
     "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
-    "src/server/responses_api.cpp": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
+    "src/server/responses_api.cpp": "f5499ca37ddeb53b8cc5478260a9cad409b248016982f46e12c5c96694c08aa3",
     "src/server/responses_execution.cpp": "b320a5962927b9a166b107638f0c559e81df322bd79cbaffdd463a543e72d7eb",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
     "src/server/responses_jobs.cpp": "7ef086c476dd754b1d3dcfe8634416459eef5cef88d75d792745d730dd9cce1d",

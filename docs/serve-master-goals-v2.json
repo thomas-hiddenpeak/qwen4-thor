@@ -31216,6 +31216,18 @@
     },
     "conditional_deployment_blockers": [
       {
+        "condition": "Deployments requiring native Responses replay to reject stored event conflicts before delivering any tool call, including after a resume cursor.",
+        "observed_on_revision": 788,
+        "observed_packages": {
+          "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+          "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+        },
+        "package_status": "source_matched_to_both_packages_primary_library_replayed",
+        "readback": "evidence/serve-response-replay-integrity-20261215/thor.json",
+        "source_qualified": "evidence/serve-response-replay-integrity-20261215/change-validation.json",
+        "remaining": "Include the native source in both packages at the next integrated release. Recheck stored replay and owner recovery with the installed roles. Keep application-side verification on rev788."
+      },
+      {
         "condition": "Applications must use bundled Responses readers that verify event numbering without an explicit cursor and prevent corrupt progress from triggering tool dispatch or stored lookup.",
         "observed_on_revision": 788,
         "observed_packages": {
@@ -31240,6 +31252,24 @@
         "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
       }
     ],
+    "responses_replay_integrity_20261215": {
+      "tasks": [
+        "A07",
+        "A11",
+        "A12",
+        "Q01",
+        "Q02"
+      ],
+      "level": 2,
+      "state": "source_qualified_native_pair_pending",
+      "prior_regressions": 11,
+      "host_tests": 63,
+      "sdk_versions": 6,
+      "loopback_fixture_requests": 96,
+      "blocked_corrupt_streams": 18,
+      "actual_model_starts": 0,
+      "handoff": "evidence/serve-response-replay-integrity-20261215/README.md"
+    },
     "chat_detail_20261215": {
       "tasks": ["A01", "A12", "Q01", "Q02"],
       "reader_level": 1,

@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已完成源码 L2 和本机六版 SDK 读取。需要服务端在续读前拦截损坏记录的部署需等下一次综合发行。届时与下列两组客户端一起验证，复核原生程序、协议、容量证据适用范围及主备恢复。现有 rev788 及长稳交接不变。
+
 A01、A12 的[媒体历史与文件格式](evidence/serve-chat-media-planning-20261215/README.md)完成 L1 补验。已按实际协议区分可序列化与可进入原生规划的输入。当前版本的 Chat 文件部件传 PDF。内联和上传 ID 均有验证记录，无需等客户端或设备发行。音频转录和后续模型生成不计入此项。
 
 [Chat 的用量明细与工具日志](evidence/serve-chat-detail-20261215/README.md)已通过 L1 客户端回归和 L2 本机私有账本升级。普通应用可直接使用同时含 Chat 与 Responses 的归档。持久任务的迁移依赖完整源码和已核对的旧写入端。仅依赖随包读取器新校验的部署需等待综合发行，届时可与下列客户端核对并行，预留同一约 10 分钟窗口。
