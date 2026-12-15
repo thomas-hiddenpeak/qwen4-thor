@@ -199,8 +199,10 @@ cannot validate transitions in the unseen prefix. A protocol error stops
 the read before any automatic lookup or tool dispatch. Only clean exhaustion
 permits a same-ID lookup. Never resubmit a tool request to repair a stream.
 Fully unnumbered projected notifications retain their limited checks.
-The [standalone readers](../../docs/evidence/serve-responses-lifecycle-20261215/README.md)
-include these checks. The clients bundled in rev788 predate this change.
+Both rev790 packages include the stream progress checks. To use the later
+pre-dispatch safeguards, [build or verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+against the reviewed Git commit. Preserve the original source for existing
+task journals.
 
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.

@@ -1,12 +1,18 @@
 # 官方 SDK 的流式兼容记录
 
+### 工具流接入
+
+请先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文各阶段的包与回执用于核对相应版本。读取器升级后仍需传入原请求，并用业务账本确认工具是否已经执行。
+
+[引用与中断恢复](evidence/serve-client-citation-history-20261216/README.md)覆盖旧投影、缺少原请求和只读回部分事件的场景。若已收到的引用、消息归属或工具标识与最终结果不符，停止派发并保留原响应 ID。未收到的内容仍需通过原始回包和业务证据核实。
+
 ### 委派回答的分数
 
 [委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)验证 Python 与 Node 的完整读取、断点与补查。创建时选择 `message.output_text.logprobs` 或设定正数 `top_logprobs`。读取已存结果时仍须显式选择 include。增量和正文 done 事件省略 token 字节，内容部件和最终消息保留字节。旧服务没有记录的子代理分数无法补出。
 
 ### 完成、截断和诊断片段
 
-[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)提供当前独立包。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。
+[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)记录了终态校验的原始用例。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。
 
 ### 主回答的结构化正文
 
@@ -22,17 +28,17 @@
 
 ### 已存 Responses 的完整流和续读
 
-[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)覆盖六版 SDK 的本机 HTTP 查询与断点续读。若后端在发送前发现正文、引用、语音或其他已存事件冲突，流请求会收到 503 和 response_state_invalid。保留已核验的游标和响应 ID，用普通 GET 及业务账本核实后续动作。设备 rev788 仍需应用侧校验。
+[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)覆盖六版 SDK 的本机 HTTP 查询与断点续读。若后端在发送前发现正文、引用、语音或其他已存事件冲突，流请求会收到 503 和 response_state_invalid。保留已核验的游标和响应 ID，用普通 GET 及业务账本核实后续动作。使用旧版 rev788 时仍需应用侧校验。
 
-[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。设备包仍待合批。
+[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。[rev790 已包含回放校验](evidence/serve-responses-group-20261215/registration/conditions.json)。
 
-[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 两包继续使用下述独立客户端核对流，程序内的拦截须等下一次综合发行。
+[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 两包只能由客户端额外核对。rev790 的服务端会在回放前检查。
 
-### 当前独立客户端
+### rev790 已包含的流进度校验
 
-rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。rev788 主备随包版仍需更新。
+rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。升级前使用 rev788 的客户可单独更新读取器。
 
-### 前一版独立客户端
+### rev786 的独立客户端
 
 [独立客户端](evidence/serve-readers-standalone-20261215/README.md)可以和 rev786 一起使用。Responses 按原请求检查 [MCP 选择与审批](evidence/serve-response-mcp-policy-20261215/README.md)、[调用结果](evidence/serve-response-mcp-result-20261215/README.md)及[推理正文与引用](evidence/serve-response-terminal-20261215/README.md)，出现矛盾时保留已提交的游标。Assistants 核对[消息分片、拒答和文件引用](evidence/serve-assistant-content-20261215/README.md)，保留合法的未完成消息。Python SDK 可能在索引损坏时先抛出 IndexError。读取器保留此异常，调用方应丢弃局部结果。rev786 随包版尚无这些新增校验。
 
@@ -333,7 +339,7 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 
 ## 程序化 Code Interpreter
 
-设备上的 rev768 已提供直接 Code Interpreter、凭据隔离和修复后的工具输入计数。程序化子调用已合入主线，随下一次适用的运行时发行交付。 [设备交付](evidence/serve-container-count-release-20261212/issued.json)
+[rev768](evidence/serve-container-count-release-20261212/issued.json) 提供直接 Code Interpreter、凭据隔离和修复后的工具输入计数。[rev770 主备两包](evidence/serve-python-runtime-release-20261212/issued.json)已交付程序化 Python 子调用。
 
 Node 6.34.0 可在运行时读取这类响应，其 TypeScript 输出联合缺少 `program` 与 `program_output`。源码客户端可从 `tools/serve_responses/stream_client.mjs` 用 `import type` 导入 `ProgramResponse<Response>` 与 `ProgramStreamEvent<ResponseStreamEvent>`，在详情、输出项和终态事件里按标签读取程序及 Python 子调用。Node 7.47.0 可以直接使用其 SDK 原类型。两版严格编译的消费者均读取同一项目内容和 36 帧，四种错误写法均被编译器拒绝。 [消费者](evidence/serve-program-python-sdk-20261212/node-types/consumer.mts) · [逐版结果](evidence/serve-program-python-sdk-20261212/node-types/node.json)
 
