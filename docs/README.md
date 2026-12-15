@@ -1,5 +1,13 @@
 # docs/ — 开发记录文档体系
 
+| 读者 | 从这里开始 |
+|---|---|
+| 初次了解 | [项目用途与平台](../README.md) |
+| 使用与部署 | [运行说明](SERVE_OPERATIONS.md) · [可用范围与待发行项](DELIVERY_QUEUE_2026-12-12.md) |
+| 开发与验证 | [架构](ARCHITECTURE.md) · [验收](EVALUATION.md) |
+| 任务接续 | [Agent 约定](../AGENTS.md) · [当前登记](STATUS.md#当前实际默认) · [任务表](serve-master-goals-v2.json) |
+| 项目决策 | [工程治理](ENGINEERING_GOVERNANCE.md) · [实施与复核](GOVERNANCE_ROLLOUT_2026-12-16.md) |
+
 - [Realtime MCP参数流与执行交接CPU](evidence/serve-realtime-mcp-output-cpu-20261120/README.md)
 
 - [Realtime MCP异步目录与历史隔离CPU](evidence/serve-realtime-mcp-imports-cpu-20261120/README.md)

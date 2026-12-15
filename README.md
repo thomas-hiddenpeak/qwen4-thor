@@ -1,5 +1,7 @@
 # Qwen4-Thor
 
+[部署和验收范围](docs/DELIVERY_QUEUE_2026-12-12.md) · [文档导航](docs/README.md) · [工程治理](docs/ENGINEERING_GOVERNANCE.md)
+
 在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
 [Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
 构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎。
