@@ -7,11 +7,14 @@ The budget covers mappings, not CUDA contexts or physical driver overhead.
 from contextlib import contextmanager, ExitStack
 import fcntl
 import hashlib
+import json
 import os
 from pathlib import Path
 import socket
+import stat
 import subprocess
 import tempfile
+import time
 import weakref
 
 from tools.serve_cuda_quota_integration import vmm_import as probe
@@ -27,12 +30,68 @@ class CapacityError(Exception):
     """A pair cannot fit before either client starts."""
 
 
+@contextmanager
+def _lease_slots(lease, limit):
+    """Serialize independent trusted controllers in this guard's output directory."""
+    probe.check_lease(lease)
+    raw = os.pread(lease, 65537, 0)
+    probe.require(0 < len(raw) <= 65536, 'invalid lease record size')
+    record = json.loads(raw)
+    output = Path(record['output'])
+    probe.require(record['state'] == 'held' and output.is_absolute(),
+                  'inactive mapping lease')
+    flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_RDONLY
+    # Each open has its own flock. Never change the lock or offset on the
+    # inherited GPU lease. The guard creates a fresh directory for each run.
+    directory = os.open(output, flags)
+    try:
+        probe.require(os.fstat(directory).st_uid == os.geteuid(), 'foreign lease output')
+        deadline = time.monotonic() + 1
+        while True:
+            try:
+                fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise CapacityError('mapping ledger busy') from None
+                time.sleep(.005)
+        name = 'vmm-reservations'
+        policy = f'policy-{hashlib.sha256(raw).hexdigest()}-{limit}'
+        created = False
+        try:
+            os.mkdir(name, 0o700, dir_fd=directory)
+            created = True
+        except FileExistsError:
+            pass
+        slots = os.open(name, flags, dir_fd=directory)
+        try:
+            identity = os.fstat(slots)
+            probe.require(identity.st_uid == os.geteuid() and
+                          stat.S_IMODE(identity.st_mode) == 0o700,
+                          'invalid mapping directory')
+            # A crash before the policy marker is complete leaves a closed
+            # ledger. Never reset missing or incompatible state in this run.
+            if created:
+                os.mkdir(policy, 0o700, dir_fd=slots)
+            entries = set(os.listdir(slots))
+            probe.require(policy in entries, 'different mapping lease or limit')
+            entries.remove(policy)
+            probe.require(len(entries) <= limit // CHARGE and
+                          all(k.startswith('pair-') for k in entries), 'invalid mapping ledger')
+            yield slots, entries
+        finally:
+            os.close(slots)
+    finally:
+        os.close(directory)
+
+
 class MappingBudget:
-    """Create once before forking trusted supervisors in one lease.
+    """A local semaphore with an additional lease-wide limit for real pairs.
 
     Each kernel semaphore unit covers both endpoints. Exec'd GPU helpers
     never inherit the counter. A dead controller strands its reservations
-    until the entire group is torn down, even if it dies before launch.
+    until the lease is torn down, even if it dies before launch. An independent
+    controller must use the original limit. Only local tests can omit the lease.
     """
 
     def __init__(self, limit):
@@ -49,7 +108,7 @@ class MappingBudget:
 
     @property
     def used(self):
-        # Diagnostic snapshot only. Admission never relies on a procfs read.
+        # Local snapshot only. Admission never relies on a procfs read.
         info = Path(f'/proc/self/fdinfo/{self._fd}').read_text()
         for line in info.splitlines():
             if line.startswith('eventfd-count:'):
@@ -60,14 +119,22 @@ class MappingBudget:
         raise ValueError('missing mapping count')
 
     @contextmanager
-    def pair(self):
+    def pair(self, *, lease=None):
         owner = os.getpid()
         children = {}
+        token = None
         try:
             os.eventfd_read(self._fd)
         except BlockingIOError as error:
             raise CapacityError('insufficient mapping budget') from error
         try:
+            if lease is not None:
+                with _lease_slots(lease, self.limit) as (slots, entries):
+                    if len(entries) >= self.limit // CHARGE:
+                        raise CapacityError('insufficient mapping budget')
+                    name = 'pair-' + os.urandom(16).hex()
+                    os.mkdir(name, 0o700, dir_fd=slots)
+                    token = name
             yield children
         finally:
             # An inherited context cannot kill its parent's children or
@@ -79,7 +146,16 @@ class MappingBudget:
                     for child in children.values():
                         if child.poll() is None:
                             cleanup.callback(child.kill)
+                if token is not None:
+                    with _lease_slots(lease, self.limit) as (slots, entries):
+                        probe.require(token in entries, 'lost mapping reservation')
+                        os.rmdir(token, dir_fd=slots)
                 os.eventfd_write(self._fd, 1)
+
+    def lease_used(self, lease):
+        """Aggregate snapshot, including reservations stranded by controller exit."""
+        with _lease_slots(lease, self.limit) as (_, entries):
+            return len(entries) * CHARGE
 
 
 @contextmanager
@@ -143,8 +219,8 @@ def hold_pair(*, budget, image, lease, scope, enter, join, private, receipt, out
     base = dict(PATH=os.defpath, LC_ALL='C', CUDA_VISIBLE_DEVICES='0')
     with tempfile.TemporaryDirectory(prefix='q4t-vmm-') as temp, ExitStack() as stack:
         direct = owned_mps.private_environment(temp)
-        with budget.pair() as children:
-            receipt['reserved'] = budget.used
+        with budget.pair(lease=lease) as children:
+            receipt['reserved'] = budget.lease_used(lease)
             clients = receipt['clients'] = {}
             a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
             with a, b:
@@ -173,5 +249,5 @@ def hold_pair(*, budget, image, lease, scope, enter, join, private, receipt, out
             service.validate('small', reader['ready'], clients['owner']['reply'], reader['reply'])
             for role in ('consumer', 'owner'):
                 probe.finish(children[role], clients[role])
-        receipt['after_reap'] = budget.used
+        receipt['after_reap'] = budget.lease_used(lease)
         probe.check_lease(lease)

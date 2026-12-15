@@ -54,9 +54,19 @@ python3 -B tools/evalscope/gpu_exclusive.py --output .q4t-work/quota-pool-replay
 
 ## 固定存储导入诊断
 
-仅在隔离诊断中使用 `vmm_admission.MappingBudget`。单线程监督器应在
-派生可信子控制器前创建一次实例，所有配对共用它。每个配对预留
-32 MiB，内核信号量的描述符在 exec 时关闭。进程退出或回收状态不明时
-保持已借出的额度，必须先确认整个监督树退出才可重新建账。独立创建
-的实例没有共享上限。该工具不进入发行服务，未向模型开放外部存储句柄。
-[实机检查](../../docs/evidence/serve-mps-shared-admission-20261215/README.md)
+仅在隔离诊断中使用 `vmm_admission.MappingBudget`。每个固定配对预留
+32 MiB，生产方和消费方各占 16 MiB。同一监督树可在派生可信控制进程前
+创建一次实例，共用内核信号量。独立启动的控制进程可以各建实例，
+必须使用相同上限并传入同一个有效的 GPU 租约。`hold_pair` 在启动前
+同时申请本地和整个租约的额度。`used` 只报告本地信号量的占用，
+`lease_used(lease)` 包括其他参与进程及尚未确认回收的名额。
+
+守护程序为每个租约新建输出目录。诊断用其中的 `vmm-reservations`
+保存额度和占用标记。仅限可信参与者，运行时不得替换、清理或改写
+该目录。额度不一致、目录异常或等待核账锁超时会阻止新申请。
+两端均确认退出后才退还额度。控制进程意外退出可能留下一笔占用，
+须等租约及其进程全部清理后才能开始下一轮。该工具不进入发行服务，
+未向模型开放外部存储句柄。它无法控制绕开工具的导入或驱动用量。
+[独立启动](../../docs/evidence/serve-mps-lease-admission-20261215/README.md)
+及[共同派生](../../docs/evidence/serve-mps-shared-admission-20261215/README.md)
+分别有 Thor 记录。

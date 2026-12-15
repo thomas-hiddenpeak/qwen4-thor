@@ -16269,7 +16269,8 @@
         "evidence/serve-object-write-budget-20261215/README.md",
         "evidence/serve-mps-shared-admission-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-mps-lease-admission-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17602,7 +17603,8 @@
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-mps-lease-admission-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19847,7 +19849,8 @@
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-mps-lease-admission-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31337,7 +31340,7 @@
           "depends_on": [
             "coverage of server/driver device allocations outside proven client and host accounting",
             "bounded admitted processes and aggregate pressure recovery",
-            "Enforce aggregate reservations before concurrent or untrusted imports, including unrelated controllers, or equivalent isolated cleanup tied to the service-wide physical budget. The shared trusted fork tree only bounds fixed mappings."
+            "Enforce aggregate limits for nonparticipating or untrusted importers and account for driver overhead. Independent trusted controllers using the fixed-pair helper now reserve together under the same lease."
           ],
           "estimate": "Allow half an engineering day to screen a new enforceable allocation channel on the target platform. No finish date for a hard limit without full coverage.",
           "blocks": "Deployments requiring a single hard aggregate physical memory guarantee.",
@@ -31369,7 +31372,8 @@
           "application_payload_restore": "evidence/serve-payload-read-budget-20261215/change-validation.json",
           "object_reply_budget": "evidence/serve-object-reply-budget-20261215/change-validation.json",
           "object_write_budget": "evidence/serve-object-write-budget-20261215/change-validation.json",
-          "shared_import_admission": "evidence/serve-mps-shared-admission-20261215/change-validation.json"
+          "shared_import_admission": "evidence/serve-mps-shared-admission-20261215/change-validation.json",
+          "lease_import_admission": "evidence/serve-mps-lease-admission-20261215/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -32788,6 +32792,21 @@
           "model_starts": 0,
           "distribution": "evidence/serve-function-arguments-20261215/plan.json",
           "source_commit": "1422218b07887e5cb728e0f377133dfbaffd28e2"
+        },
+        "lease_import_admission": {
+          "level": 2,
+          "receipt": "evidence/serve-mps-lease-admission-20261215/change-validation.json",
+          "registered_revision": 784,
+          "prebuilt_unchanged": true,
+          "unit_cases": 21,
+          "accepted_starts": 1,
+          "chats": 2,
+          "independent_interpreters": 2,
+          "completed_pairs": 3,
+          "refused_before_launch": 3,
+          "charged_endpoint_bytes": 67108864,
+          "untrusted_imports_covered": false,
+          "physical_ram_limit": false
         }
       }
     },
