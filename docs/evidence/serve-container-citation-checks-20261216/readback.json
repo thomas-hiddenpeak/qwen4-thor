@@ -1,0 +1,39 @@
+{
+  "previous_commit": "d69e4aaa06c606c74bf6483de5f2521a766456bd",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "0c24ad6d2c8cbd0863a3a16d2170045d0df2e4f9570b9dba65f852cf748c144c",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "48882779cf09b09e84e00272580ba7bf2cce0bd8d3d5b2fc512c7a43bf52337b",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "a3f6b9d7dafca42e59589af5220d0bccbf1a41f6ada944923dc4b81e98472feb",
+    "tools/serve_responses/stream_client.mjs": "0e72a8a00cdc4e1121704df40cc410a0af361165456e62bae01e45ee8d8154e8",
+    "tools/serve_responses/stream_client.py": "2fdab57eb5fe225c95fce4e5971444d77bc5a9449fdea6f7ab6620a3f314dfc0"
+  },
+  "previous_archive_sha256": "392e5fe5c9a48f39b68096e04b807afdaedc83198843ba227e4538ab86b9b8f9",
+  "final_archive_sha256": "2c3837519afc8688d2863cd8149f6e9aa67892d0aeab29c19797dfc5702d723f",
+  "packages": {
+    "primary": {
+      "manifest_sha256": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "client_files": {
+        "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+        "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "client_files": {
+        "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+        "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2"
+      }
+    }
+  },
+  "model_starts": 0,
+  "live_tool_requests": 0,
+  "original_http_sha256": "a44f5b2d7e8bf91691987a918993aea67aec098d2000cef4d0828df6ede9cc86",
+  "sdk_versions": 6,
+  "valid_per_build": 80,
+  "invalid_per_build": 560,
+  "simulated_post_per_build": 320,
+  "simulated_get_per_build": 480
+}

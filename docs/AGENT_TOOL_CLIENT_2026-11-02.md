@@ -4,7 +4,7 @@
 
 ## 从已存 Chat 恢复输入历史
 
-使用[本次独立包](evidence/serve-stored-chat-replay-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-container-citation-checks-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

@@ -169,6 +169,84 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(events, request=self.request, cursor=cursor), response)
         self.assertEqual(cursor.sequence_number, 10)
 
+    async def test_sandbox_uses_unicode_offsets_and_decodes_exactly_once(self):
+        marker = 'sandbox:/mnt/data/报告%2F%F0%9F%8C%B1%20%2520.txt'
+        ref = dict(type='container_file_citation', container_id='box', file_id='f',
+                   filename='🌱 %20.txt', start_index=3, end_index=3 + len(marker))
+        part = self.response['output'][1]['content'][0]
+        part.update(text='证😀(' + marker + ')', annotations=[ref])
+        tool = dict(type='code_interpreter_call', id='ci', code='pass', outputs=[],
+                    container_id='box', status='completed')
+        self.response['output'][0] = tool
+        self.assertIs(read_response_resource(self.response), self.response)
+        # Repeated links can use different encodings but cannot change ID.
+        second = marker.replace('%2F', '/')
+        part['text'] += ' ' + second
+        again = dict(ref, start_index=len(part['text']) - len(second), end_index=len(part['text']))
+        part['annotations'].append(again)
+        self.assertIs(read_response_resource(self.response), self.response)
+        for patch in (dict(file_id='other'), dict(start_index=3, end_index=ref['end_index']),
+                      dict(container_id='missing'), dict(filename='../report')):
+            part['annotations'][1] = dict(again, **patch)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response)
+        part['annotations'] = [ref]
+        for path in ('%FF', 'broken%', 'broken%1', 'a%0A', '../x', 'a/%2e%2e/x', 'a//b', 'a:b', 'a\\b',
+                     'a%00b', 'a%2fb/', 'a b', 'x' * 1025, 'other.txt'):
+            part['text'] = '证😀(sandbox:/mnt/data/' + path + ')'
+            ref['end_index'] = len(part['text']) - 1
+            ref['filename'] = 'expected.txt' if path == 'other.txt' else path.split('/')[-1] or 'b'
+            with self.subTest(path=path), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response)
+        part['text'] = 'sandbox:/mnt/data/' + '界' * 340 + '.txt'
+        ref.update(filename='界' * 340 + '.txt', start_index=0, end_index=len(part['text']))
+        self.assertIs(read_response_resource(self.response), self.response)
+        part['text'] += 'x'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response)
+        part['text'] = part['text'][:-1]
+        cursor = ResponseStreamCursor('resp_a')
+        async def frames():
+            yield self.events[0]
+            yield dict(type='response.completed', sequence_number=1, response=self.response)
+        ref['container_id'] = 'unrelated'
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(frames(), cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_container_source_must_precede_the_message_and_survive_recovery(self):
+        url = 'sandbox:/mnt/data/report.txt'
+        ref = dict(type='container_file_citation', container_id='box', file_id='f',
+                   filename='report.txt', start_index=0, end_index=len(url))
+        message = self.response['output'][1]
+        message['content'][0].update(text=url, annotations=[ref])
+        caller = dict(type='program', caller_id='parent')
+        call = dict(type='shell_call', id='sh', call_id='c', caller=caller, status='completed',
+                    action=dict(commands=['pwd']), environment=dict(type='container_reference', container_id='box'))
+        result = dict(type='shell_call_output', id='out', call_id='c', caller=caller, status='completed')
+        parent = dict(type='program_output', call_id='parent', id='po', status='completed', result=url)
+        program = dict(type='program', id='p', call_id='parent', code='text(42)', fingerprint='seal')
+        self.response['output'] = [result, parent, message]
+        request = dict(input=[program, call])
+        self.assertIs(read_response_resource(self.response, request=request), self.response)
+        self.assertIs(read_response_resource(self.response), self.response)
+        for bad in ([message, call, result, parent], [call, message], [result, message],
+                    [dict(call, environment={'type': 'local'}), result, parent, message],
+                    [result, dict(parent, call_id='other'), message]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=bad))
+        def frames():
+            call['environment']['container_id'] = 'changed'
+            yield self.events[0]
+        self.assertIs(read_response_terminal(frames(), request=request,
+                                             retrieve_stored=lambda _: self.response), self.response)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request)
+        # One omitted call cannot authorize a second, unrelated workspace.
+        message['content'].append(dict(type='output_text', text=url, annotations=[dict(ref, container_id='other')]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response)
+
     def test_citation_uri_in_terminal_stream_and_retrieval(self):
         ref = dict(type='url_citation', title='来源', start_index=1, end_index=3)
         self.events[5]['part']['annotations'] = [ref]
