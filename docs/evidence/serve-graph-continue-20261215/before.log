@@ -1,0 +1,9 @@
+  CHECK failed: reply.http_status == 502 && reply.code == "mcp_provider_response_invalid" && reply.message.find("private") == std::string::npos && result.IsNull() && error.IsNull() (line 2913)
+[FAIL] mcp_graph_repeated_target_cannot_be_resealed_as_a_new_page
+  CHECK failed: oversize ? reply.http_status == 502 && result.IsNull() : reply.ok() && !result.IsNull() (line 2940)
+[FAIL] mcp_graph_outlook_raw_top_already_bounds_the_current_reply
+  CHECK failed: reply.http_status == 502 && result.IsNull() && error.IsNull() (line 2957)
+[FAIL] mcp_graph_outlook_invalid_top_never_issued_or_fetched
+  CHECK failed: reply.http_status == 413 && reply.code == "mcp_provider_capacity" && result.IsNull() (line 2986)
+[FAIL] mcp_graph_search_never_returns_an_unusable_offset
+4 tests, 0 passed, 4 failed, 0 skipped

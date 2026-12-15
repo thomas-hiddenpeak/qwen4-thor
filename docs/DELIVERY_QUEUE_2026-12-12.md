@@ -26,6 +26,8 @@ rev784 主包与独立回退包均已登记，意图为停止。12 组随包需�
 
 [宿主入口撤权](evidence/serve-manual-host-admission-20261215/README.md)在 Thor 临时安装上通过 L2。rev784 主备的调度端和受保护入口尚未包含此修复。使用这些入口时，先等旧的启动或进入请求结束再重新启用。需要允许两者并发的部署应等综合发行同步更新入口，仍可正常执行停止。
 
+[Graph 续页](evidence/serve-graph-continue-20261215/README.md)已通过 Thor 本机 L2。rev784 可能发出重复链接、交付超过声明条数的旧式续页或返回不可用的搜索偏移量。与下面的原生连接器使用同一个发行窗口。
+
 [原生连接器翻页](evidence/serve-provider-pages-20261215/README.md)通过 Thor 回环 L2。rev784 两包还不能保证长 Google 标记的续读，也没有 Google 和 Dropbox 的无效续页检查。依赖这些边界的部署需要下一次综合发行。四条 Google 列表路径和 Dropbox 在本机通过，真实私有账户验证仍在上表。
 
 Chat 源码客户端交出结果前核对显式推理字段、隐藏设置、思考预算和预测用量。Python 与 Node 6.34.0、7.47.0 各通过 9 个原始案例，拒绝 30 份不匹配的副本。工具恢复拒绝 5 份异常日志，4 种旧任务状态经显式迁移后保持不变。rev784 随包读取器仍缺少这项检查。 [报文与恢复对照](evidence/serve-chat-reasoning-controls-20261215/README.md)

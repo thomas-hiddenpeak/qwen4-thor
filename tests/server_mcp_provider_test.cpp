@@ -2881,6 +2881,176 @@ Json GraphCursorPage(std::string cursor = {}, Json item = GraphMessage()) {
   return page;
 }
 }  // namespace
+Q4T_TEST(mcp_graph_repeated_target_cannot_be_resealed_as_a_new_page) {
+  for (const auto& [provider, name, path] :
+       std::vector<std::tuple<std::string, std::string, std::string>>{
+           {kOutlookMail, "list_messages", "/me/messages"},
+           {kOutlookCalendar, "list_events", "/me/calendar/events"},
+           {kTeams, "get_chat_members", "/chats/c1/members"}}) {
+    const auto target = "/v1.0" + path + "?$skiptoken=private%2B%2F%3D";
+    const auto url = "https://graph.microsoft.com" + target;
+    auto args = Object();
+    if (provider == kTeams) Set(&args, "chat_id", String("c1"));
+    for (bool sealed : {true, false}) {
+      const auto authority = sealed ? kCursorAuthority : "";
+      const auto same =
+          sealed ? url : "https://graph.microsoft.com:443" + target;
+      ProviderPeer peer(
+          {JsonReply(GraphCursorPage(url)), JsonReply(GraphCursorPage(same))},
+          provider);
+      Json result, error;
+      Q4T_CHECK(
+          ProviderCall(provider, name, args, peer, &result, &error, authority)
+              .ok() &&
+          error.IsNull());
+      const auto token =
+          result.Find("structuredContent")->GetString("next_page_token");
+      Q4T_CHECK(sealed ? token.starts_with("q4t-graph-1.") : token == url);
+      auto next = args;
+      Set(&next, "next_page_token", String(token));
+      const auto reply =
+          ProviderCall(provider, name, next, peer, &result, &error, authority);
+      Q4T_CHECK(reply.http_status == 502 &&
+                reply.code == "mcp_provider_response_invalid" &&
+                reply.message.find("private") == std::string::npos &&
+                result.IsNull() && error.IsNull());
+      Q4T_CHECK(peer.Requests().size() == 2 &&
+                peer.Requests()[1].starts_with("GET " + target + " HTTP/1.1"));
+    }
+  }
+  return true;
+}
+Q4T_TEST(mcp_graph_outlook_raw_top_already_bounds_the_current_reply) {
+  for (bool calendar : {false, true}) {
+    const auto provider = calendar ? kOutlookCalendar : kOutlookMail;
+    const auto name = calendar ? "list_events" : "list_messages";
+    const std::string path = calendar ? "/me/calendar/events" : "/me/messages";
+    const auto url = "https://graph.microsoft.com/v1.0" + path +
+                     "?%24top=1&$skiptoken=second";
+    for (const auto* authority : {kCursorAuthority, ""}) {
+      for (bool oversize : {true, false}) {
+        auto values = Array({GraphMessage()});
+        if (oversize) values.array.push_back(GraphMessage("extra"));
+        ProviderPeer peer({JsonReply(Object({{"value", values}}))}, provider);
+        Json result, error;
+        const auto reply = ProviderCall(
+            provider, name, Object({{"next_page_token", String(url)}}), peer,
+            &result, &error, authority);
+        Q4T_CHECK(peer.Requests().size() == 1 && error.IsNull());
+        Q4T_CHECK(oversize ? reply.http_status == 502 && result.IsNull()
+                           : reply.ok() && !result.IsNull());
+      }
+    }
+  }
+  return true;
+}
+Q4T_TEST(mcp_graph_outlook_invalid_top_never_issued_or_fetched) {
+  for (const auto* raw : {"0", "1001", "-1", "1x", ""}) {
+    const auto url =
+        "https://graph.microsoft.com/v1.0/me/messages?$skip=1&"
+        "%24top=" +
+        std::string(raw);
+    ProviderPeer upstream({JsonReply(GraphCursorPage(url))}, kOutlookMail);
+    Json result, error;
+    auto reply = ProviderCall(kOutlookMail, "list_messages", Object(), upstream,
+                              &result, &error, kCursorAuthority);
+    Q4T_CHECK(reply.http_status == 502 && result.IsNull() && error.IsNull());
+    ProviderPeer local({}, kOutlookMail);
+    Q4T_CHECK(ProviderCall(kOutlookMail, "list_messages",
+                           Object({{"next_page_token", String(url)}}), local,
+                           &result, &error)
+                  .ok());
+    Q4T_CHECK(local.Requests().empty() && result.IsNull() &&
+              error.GetInt("code") == -32602);
+  }
+  return true;
+}
+Q4T_TEST(mcp_graph_search_never_returns_an_unusable_offset) {
+  for (const auto& [provider, name] :
+       std::vector<std::pair<std::string, std::string>>{
+           {kOutlookCalendar, "search_events"},
+           {kTeams, "search"},
+           {kSharePoint, "search"},
+           {kSharePoint, "list_recent_documents"}}) {
+    for (const auto& [offset, more] :
+         {std::pair{999991, true}, {999990, true}, {1000000, false}}) {
+      ProviderPeer peer({JsonReply(GraphHits(more))}, provider);
+      Json result, error;
+      const auto reply = ProviderCall(provider, name,
+                                      Object({{"query", String("release")},
+                                              {"max_results", Number(10)},
+                                              {"offset", Number(offset)}}),
+                                      peer, &result, &error);
+      Q4T_CHECK(peer.Requests().size() == 1 && error.IsNull());
+      if (offset == 999991) {
+        Q4T_CHECK(reply.http_status == 413 &&
+                  reply.code == "mcp_provider_capacity" && result.IsNull());
+      } else {
+        Q4T_CHECK(reply.ok() && result.Has("structuredContent"));
+        const auto* page = result.Find("structuredContent");
+        Q4T_CHECK(more ? page->GetInt("next_offset") == 1000000
+                       : page->Find("next_offset")->IsNull());
+      }
+    }
+  }
+  return true;
+}
+Q4T_TEST(mcp_graph_empty_page_can_advance_with_exact_opaque_bytes) {
+  const std::string prefix = "/v1.0/me/messages?$skiptoken=";
+  const auto base = "https://graph.microsoft.com" + prefix;
+  auto empty = Object(
+      {{"value", Array()}, {"@odata.nextLink", String(base + "%2B%2F%3D")}});
+  ProviderPeer peer({JsonReply(empty), JsonReply(GraphCursorPage())},
+                    kOutlookMail);
+  auto args = Object({{"next_page_token", String(base + "first%2b%2f%3d")}});
+  Json result, error;
+  Q4T_CHECK(ProviderCall(kOutlookMail, "list_messages", args, peer, &result,
+                         &error, kCursorAuthority)
+                .ok() &&
+            error.IsNull());
+  const auto* page = result.Find("structuredContent");
+  Q4T_CHECK(page && page->GetArray("messages")->array.empty());
+  Set(&args, "next_page_token", String(page->GetString("next_page_token")));
+  Q4T_CHECK(ProviderCall(kOutlookMail, "list_messages", args, peer, &result,
+                         &error, kCursorAuthority)
+                .ok() &&
+            error.IsNull());
+  const auto requests = peer.Requests();
+  Q4T_CHECK(
+      requests.size() == 2 &&
+      requests[0].starts_with("GET " + prefix + "first%2b%2f%3d HTTP/1.1") &&
+      requests[1].starts_with("GET " + prefix + "%2B%2F%3D HTTP/1.1"));
+  Q4T_CHECK(
+      result.Find("structuredContent")->Find("next_page_token")->IsNull());
+  return true;
+}
+Q4T_TEST(mcp_graph_sealed_page_respects_both_limits) {
+  for (int initial : {1, 2}) {
+    const auto url =
+        "https://graph.microsoft.com/v1.0/users/u/messages?"
+        "$skiptoken=second&$top=" +
+        std::to_string(3 - initial);
+    auto page =
+        Object({{"value", Array({GraphMessage(), GraphMessage("second")})}});
+    ProviderPeer peer({JsonReply(GraphCursorPage(url)), JsonReply(page)},
+                      kOutlookMail);
+    Json result, error;
+    Q4T_CHECK(ProviderCall(kOutlookMail, "list_messages",
+                           Object({{"max_results", Number(initial)}}), peer,
+                           &result, &error, kCursorAuthority)
+                  .ok() &&
+              error.IsNull());
+    const auto token =
+        result.Find("structuredContent")->GetString("next_page_token");
+    const auto reply =
+        ProviderCall(kOutlookMail, "list_messages",
+                     Object({{"next_page_token", String(token)}}), peer,
+                     &result, &error, kCursorAuthority);
+    Q4T_CHECK(reply.http_status == 502 && error.IsNull() && result.IsNull() &&
+              peer.Requests().size() == 2);
+  }
+  return true;
+}
 Q4T_TEST(mcp_graph_sealed_cursor_canonical_mail_exact_url_and_metadata) {
   const std::string url =
       "https://graph.microsoft.com/v1.0/users('user-1')/"
