@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A01、A12、Q02 的 Chat 历史与声明
+
+[离线合同与对照](evidence/serve-chat-history-presence-20261216/README.md)已完成 L1。普通声明阻止批内混用标识，配套校验检查结果归属、旧函数配对和原生参数文本。保持服务端原有规则。两包的消息与 OpenAPI 声明待下一次综合发行核对。
+
 ## A07、A12、Q01 的响应失败回执
 
 从实机回包派生 JSON、SSE 和断流后查询的对照，补齐两种读取器对错误、未完成原因和终态时间的相容性检查。原始未知提交事件继续交由应用决策。[独立包与六版 SDK 记录](evidence/serve-response-terminal-diagnostics-20261216/README.md)已通过 L1。随包资格由 Q02 在下次综合发行统一检查。

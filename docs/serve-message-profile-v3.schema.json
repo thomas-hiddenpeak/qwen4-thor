@@ -13,7 +13,8 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/message"
-      }
+      },
+      "x-q4t-tool-results": true
     }
   },
   "$defs": {
@@ -192,6 +193,26 @@
               "maxItems": 128,
               "items": {
                 "$ref": "#/$defs/historyCall"
+              },
+              "if": {
+                "contains": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
+              },
+              "then": {
+                "items": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
               }
             },
             {

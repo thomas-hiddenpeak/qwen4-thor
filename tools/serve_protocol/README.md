@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+在仓库根目录运行 `python3 -IB tools/serve_protocol/build_contract.py --check-semantics` 可单独核对输入规则和来源指纹。声明改动使用 `--check`。开发环境按 `requirements-schema.txt` 安装测试依赖后，可用 `python3 -B -m unittest tools.serve_protocol.test_history_association` 核对同步历史。普通校验器会忽略跨消息关联和无 ID 参数的扩展规则，线上可用原生 Chat 预检。[示例与边界](../../docs/evidence/serve-chat-history-presence-20261216/README.md)
+
 启用 Chat 审核时，Python 和 Node 客户端在返回结果前校验方向、类别、分类用量及请求中的拦截条件。复核历史时需保留原始请求。[原始回包、反例与旧任务](../../docs/evidence/serve-review-terminal-20261214/README.md)
 
 使用受管原生入口时，将 OpenAPI 客户端的服务地址设为实际部署地址，

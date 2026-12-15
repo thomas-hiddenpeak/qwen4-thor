@@ -16,7 +16,8 @@ from tools.serve_protocol import build_contract, cases
 ROOT = build_contract.ROOT
 
 
-def strict_json(raw):
+def strict_json(raw, *, argument_text=False):
+    """Decode a request, or check embedded argument text without numeric coercion."""
     def pairs(items):
         result = {}
         for key, value in items:
@@ -25,20 +26,34 @@ def strict_json(raw):
             result[key] = value
         return result
     def number(text):
+        if len(text) > 16384:
+            raise ValueError("over-budget exact JSON number")
+        if argument_text:
+            # Native history retains the spelling even beyond Decimal's range.
+            return text
         value = Decimal(text)
-        if not value.is_finite() or len(text) > 16384:
+        if not value.is_finite():
             raise ValueError("invalid or over-budget exact JSON number")
         return value
     def invalid(_):
         raise ValueError("nonfinite JSON constant")
     value = json.loads(raw, object_pairs_hook=pairs, parse_float=number, parse_int=number, parse_constant=invalid)
-    def utf8(item):
+    count = 0
+    def utf8(item, depth=0):
+        nonlocal count
+        if argument_text:
+            count += 1  # As in io::ParseJson, keys count towards the limit.
+            if count > 65536 or (depth >= 64 and isinstance(item, (dict, list))):
+                raise ValueError("over-budget argument structure")
         if isinstance(item, str):
             item.encode("utf-8")
         elif isinstance(item, list):
-            for child in item: utf8(child)
+            for child in item:
+                utf8(child, depth + 1)
         elif isinstance(item, dict):
-            for key, child in item.items(): utf8(key); utf8(child)
+            for key, child in item.items():
+                utf8(key, depth + 1)
+                utf8(child, depth + 1)
     utf8(value)
     return value
 
@@ -54,8 +69,90 @@ def utf8_bytes(validator, limit, instance, schema):
         yield ValidationError("UTF-8 byte limit exceeded")
 
 
+def object_text(validator, enabled, instance, schema):
+    """Native unlabelled calls need a mapping, unlike recorded API errors."""
+    if not enabled or not isinstance(instance, str):
+        return
+    try:
+        if (len(instance.encode("utf-8")) <= 16777216 and
+                isinstance(strict_json(instance, argument_text=True), dict)):
+            return
+    except (ValueError, RecursionError):
+        pass
+    yield ValidationError("expected JSON object text within native argument limits")
+
+
+def tool_results(validator, enabled, messages, schema):
+    """Check synchronous Chat history. Per-message schemas check field types."""
+    if not enabled or not isinstance(messages, list):
+        return
+    # None allows native unlabelled results. An empty map closes an identified
+    # batch to any more results until the next non-tool message.
+    pending = None
+    legacy_name = None
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            return
+        role = message.get("role")
+        if legacy_name is not None:
+            if role != "function":
+                yield ValidationError("function result must follow its call", path=[index, "role"])
+                return
+            if message.get("name") != legacy_name:
+                yield ValidationError("function result does not match call", path=[index, "name"])
+                return
+            legacy_name = None
+            pending = {}
+            continue
+        if role == "tool":
+            key = message.get("tool_call_id")
+            if pending is None and "tool_call_id" not in message:
+                continue
+            if pending is None or not isinstance(key, str) or key not in pending:
+                yield ValidationError("expected an outstanding call from the preceding batch",
+                                      path=[index, "tool_call_id"])
+                return
+            del pending[key]
+            continue
+        if pending:
+            break
+        pending = None
+        if role == "function":
+            yield ValidationError("orphan function result", path=[index, "role"])
+            return
+        if role != "assistant":
+            continue
+        legacy = message.get("function_call")
+        if isinstance(legacy, dict):
+            legacy_name = legacy.get("name")
+            continue
+        calls = message.get("tool_calls")
+        if not isinstance(calls, list) or not calls:
+            continue
+        if len(calls) > 128 or not all(isinstance(call, dict) for call in calls):
+            return  # Invalid shape, never allocate an oversized batch.
+        if not any("id" in call for call in calls):
+            continue
+        pending = {}
+        batch = index
+        for slot, call in enumerate(calls):
+            key = call.get("id")
+            if not isinstance(key, str) or key in pending:
+                yield ValidationError("expected a unique ID within the batch",
+                                      path=[batch, "tool_calls", slot, "id"])
+                return
+            pending[key] = slot
+    if pending:
+        yield ValidationError("missing tool result",
+                              path=[batch, "tool_calls", next(iter(pending.values())), "id"])
+    if legacy_name is not None:
+        yield ValidationError("function result missing", path=[len(messages) - 1, "function_call"])
+
+
 Validator = validators.extend(Draft202012Validator,
-    validators={"x-q4t-max-utf8-bytes": utf8_bytes},
+    validators={"x-q4t-max-utf8-bytes": utf8_bytes,
+                "x-q4t-json-object-text": object_text,
+                "x-q4t-tool-results": tool_results},
     type_checker=Draft202012Validator.TYPE_CHECKER.redefine("integer", integer))
 # Referenced resources contain their own $schema. Register the companion
 # profile for this process so evolve() does not silently fall back to the

@@ -258,7 +258,8 @@
         "evidence/serve-responses-group-20261215/registration/conditions.json",
         "evidence/serve-tool-item-metadata-20261216/README.md",
         "evidence/serve-chat-tool-identity-20261216/README.md",
-        "evidence/serve-client-citation-history-20261216/README.md"
+        "evidence/serve-client-citation-history-20261216/README.md",
+        "evidence/serve-chat-history-presence-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1938,7 +1939,8 @@
         "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       },
       "chat_tool_identity_20261216": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
-      "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json"
+      "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json",
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
     },
     {
       "id": "A02",
@@ -11788,7 +11790,8 @@
         "evidence/serve-mcp-approval-correlation-20261216/README.md",
         "evidence/serve-chat-tool-identity-20261216/README.md",
         "evidence/serve-client-citation-history-20261216/README.md",
-        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md",
+        "evidence/serve-chat-history-presence-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14563,7 +14566,8 @@
       "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
       "chat_tool_identity_20261216": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
       "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json",
-      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
+      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
     },
     {
       "id": "N01",
@@ -20197,7 +20201,8 @@
         "evidence/serve-eval-sampling-memory-20261216/README.md",
         "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
         "evidence/serve-client-citation-history-20261216/README.md",
-        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md",
+        "evidence/serve-chat-history-presence-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22973,7 +22978,8 @@
         "binary_sha256": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-guardian-readers-20261215/issued.json"
-      }
+      },
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
     },
     {
       "id": "Q03",
@@ -31404,7 +31410,7 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-tool-history-handoff-20261216/readback.json",
         "source_qualified": "evidence/serve-tool-history-handoff-20261216/change-validation.json",
-        "remaining": "Use standalone readers now. Recheck the bundled copies on both roles together at the next applicable integrated release.",
+        "remaining": "Use standalone readers and the development validator now. Recheck the bundled clients, message and OpenAPI declarations together on both roles at the next applicable integrated release.",
         "metadata_condition": "Require replayable item IDs, caller metadata and status in the same bundled readers.",
         "metadata_readback": "evidence/serve-tool-item-metadata-20261216/readback.json",
         "metadata_source_qualified": "evidence/serve-tool-item-metadata-20261216/change-validation.json",
@@ -31419,7 +31425,10 @@
         "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json",
         "terminal_condition": "Check failure diagnostics and replay cursors on both roles, including projected events and a same-ID GET.",
         "terminal_readback": "evidence/serve-response-terminal-diagnostics-20261216/readback.json",
-        "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
+        "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
+        "history_schema_condition": "Check message and bundled OpenAPI Chat and preflight declarations on both roles. Cross-message checks remain in the development validator and native preflight.",
+        "history_schema_readback": "evidence/serve-chat-history-presence-20261216/readback.json",
+        "history_schema_source_qualified": "evidence/serve-chat-history-presence-20261216/change-validation.json"
       },
       {
         "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending.",
@@ -33938,6 +33947,21 @@
           "final_engine_fault_http": 5,
           "reopen_http": 6,
           "offline_negative_controls": 3,
+          "whole_task_complete": false
+        },
+        "chat_history_association": {
+          "level": 1,
+          "evidence": "evidence/serve-chat-history-presence-20261216/README.md",
+          "verification": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+          "source_qualified_against_revision": 790,
+          "installed": false,
+          "mock_posts": 1074,
+          "histories": 179,
+          "argument_cases": 45,
+          "profiles": 5,
+          "companion_mismatches": 0,
+          "standard_schema_cross_message_misses": 16,
+          "model_starts": 0,
           "whole_task_complete": false
         }
       }

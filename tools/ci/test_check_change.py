@@ -44,8 +44,27 @@ class ImpactTests(unittest.TestCase):
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
-                         (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
+                         (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT,
+                                  gate.SEMANTIC_CHECK]), set(), {}))
         self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
+
+    def test_input_pins_are_checked_without_changing_risk_or_rebuilding(self):
+        source = 'src/server/responses_jobs.cpp'
+        self.write(gate.SEMANTICS, json.dumps({'sources_sha256': {source: 'old'}}))
+        for path, level in ((source, 2), (gate.SEMANTICS, 1)):
+            jobs, _, needs = gate.select([path], self.root)
+            self.assertIn(gate.SEMANTIC_CHECK, jobs)
+            self.assertNotIn(gate.REQUEST_CHECK, jobs)
+            self.assertEqual(needs, {path: level})
+        self.assertEqual(gate.select(['docs/STATUS.md'], self.root)[0], [])
+        for path in (gate.CONTRACT_BUILDER, *gate.CHAT_SCHEMAS):
+            jobs, _, needs = gate.select([path, source], self.root)
+            self.assertIn(gate.REQUEST_CHECK, jobs)
+            self.assertIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+            self.assertNotIn(gate.SEMANTIC_CHECK, jobs)
+            self.assertEqual(needs[source], 2)
+        for source in ('tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py'):
+            self.assertIn(gate.unit_for(gate.HISTORY_SUITE), gate.select([source], self.root)[0])
 
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
