@@ -385,8 +385,11 @@ def _audio(resource, identifier, speech, *, stored):
     return resource
 
 
-_TEXT_EVENTS = {'response.' + kind + '.' + action: (action, kind)
-                for kind in ('output_text', 'refusal') for action in ('delta', 'done')}
+_TEXT_EVENTS = {'response.' + tag + '.' + action: (action, family)
+                for tag, family in (('output_text', 'output_text'), ('refusal', 'refusal'),
+                                    ('reasoning_text', 'reasoning_text'),
+                                    ('reasoning_summary_text', 'summary_text'))
+                for action in ('delta', 'done')}
 
 
 _SCORE_INCLUDE = 'message.output_text.logprobs'
@@ -528,11 +531,14 @@ class _Probabilities:
 
 
 class _Messages:
-    """Compare each visible message's received interval with its terminal parts."""
+    """Compare received message and reasoning intervals with their terminal parts."""
 
-    def __init__(self, suffix, probabilities=None):
+    def __init__(self, suffix, probabilities=None, include=None, retrieval_include=None):
         self.probabilities = probabilities
         self.suffix = suffix
+        selector = 'reasoning.encrypted_content'
+        self.sealed = (selector in (include or ())
+                       and (retrieval_include is None or selector in retrieval_include))
         self.rows = {}
         self.size = 0
 
@@ -547,6 +553,38 @@ class _Messages:
             raise ResponseStreamProtocolError('Message stream capacity exceeded', rid)
         return value
 
+    def _annotation(self, ref, rid, limit=None):
+        kind = _field(ref, 'type')
+        if kind == 'url_citation':
+            fields = ('url', 'title')
+        elif kind == 'container_file_citation':
+            fields = ('container_id', 'file_id', 'filename')
+        elif kind in ('file_citation', 'file_path'):
+            fields = ('file_id', 'filename') if kind == 'file_citation' else ('file_id',)
+        else:
+            raise ResponseStreamProtocolError('Invalid text annotation type', rid)
+        names = tuple(self._value(_field(ref, k), rid) for k in fields)
+        if any(not s and k != 'title' for k, s in zip(fields, names)):
+            raise ResponseStreamProtocolError('Missing annotation identity', rid)
+        if kind in ('file_citation', 'file_path'):
+            start, end = None, _field(ref, 'index')
+        else:
+            start, end = _field(ref, 'start_index'), _field(ref, 'end_index')
+            if not _valid_sequence(start):
+                raise ResponseStreamProtocolError('Invalid annotation start', rid)
+        if (not _valid_sequence(end) or (start is not None and start >= end)
+                or (limit is not None and end > limit)):
+            raise ResponseStreamProtocolError('Invalid annotation range', rid)
+        return kind, names, start, end
+
+    def _annotations(self, part, text, rid):
+        refs = _field(part, 'annotations')
+        if refs is None:
+            return ()
+        if not isinstance(refs, list) or (refs and _field(part, 'type') != 'output_text'):
+            raise ResponseStreamProtocolError('Invalid text annotations', rid)
+        return tuple(self._annotation(ref, rid, len(text)) for ref in refs)
+
     def _content(self, item, rid):
         parts = _field(item, 'content')
         if _field(item, 'role') != 'assistant' or not isinstance(parts, list):
@@ -557,35 +595,73 @@ class _Messages:
             if family not in ('output_text', 'refusal'):
                 raise ResponseStreamProtocolError('Unexpected message part', rid)
             key = 'text' if family == 'output_text' else 'refusal'
-            values.append((family, self._value(_field(part, key), rid)))
+            text = self._value(_field(part, key), rid)
+            values.append((family, text, self._annotations(part, text, rid)))
         return tuple(values)
+
+    def _snapshot(self, item, rid):
+        if _field(item, 'type') == 'message':
+            return 'message', None, None, self._content(item, rid)
+        # Native summaries can have no content array. SDKs may insert None.
+        parts = []
+        for field, family in (('content', 'reasoning_text'), ('summary', 'summary_text')):
+            values = _field(item, field)
+            if field == 'content' and values is None:
+                continue
+            if not isinstance(values, list):
+                raise ResponseStreamProtocolError('Invalid reasoning snapshot', rid)
+            for part in values:
+                if _field(part, 'type') != family:
+                    raise ResponseStreamProtocolError('Invalid reasoning part', rid)
+                parts.append((family, self._value(_field(part, 'text'), rid), ()))
+        opaque = _field(item, 'encrypted_content')
+        if opaque is not None and not self._value(opaque, rid):
+            raise ResponseStreamProtocolError('Empty encrypted reasoning', rid)
+        return 'reasoning', _field(item, 'status'), opaque, tuple(parts)
 
     def accept(self, kind, event, rid):
         item, part = _field(event, 'item'), _field(event, 'part')
         if kind in ('response.output_item.added', 'response.output_item.done'):
-            if _field(item, 'type') != 'message':
+            item_type = _field(item, 'type')
+            if item_type not in ('message', 'reasoning'):
                 return False
             identifier = _field(item, 'id')
             key = ('open' if kind.endswith('.added') else 'close',)
             source = item
-            value = self._content(item, rid)
+            value = self._snapshot(item, rid)
+        elif kind == 'response.output_text.annotation.added':
+            identifier = _field(event, 'item_id')
+            position, number = _field(event, 'content_index'), _field(event, 'annotation_index')
+            if not _valid_sequence(position) or not _valid_sequence(number):
+                raise ResponseStreamProtocolError('Invalid annotation position', rid)
+            key = ('annotation', position, 'output_text', number)
+            value = self._annotation(_field(event, 'annotation'), rid)
+            item_type = 'message'
         else:
             if kind in _TEXT_EVENTS:
                 action, family = _TEXT_EVENTS[kind]
                 source = event
             elif (kind in ('response.content_part.added', 'response.content_part.done')
-                  and _field(part, 'type') in ('output_text', 'refusal')):
+                  and _field(part, 'type') in ('output_text', 'refusal', 'reasoning_text')):
                 action = 'start' if kind.endswith('.added') else 'end'
                 family, source = _field(part, 'type'), part
+            elif kind in ('response.reasoning_summary_part.added', 'response.reasoning_summary_part.done'):
+                if _field(part, 'type') != 'summary_text':
+                    raise ResponseStreamProtocolError('Invalid reasoning summary part', rid)
+                action = 'start' if kind.endswith('.added') else 'end'
+                family, source = 'summary_text', part
             else:
                 return False
+            item_type = 'message' if family in ('output_text', 'refusal') else 'reasoning'
             identifier = _field(event, 'item_id')
-            position = _field(event, 'content_index')
+            position = _field(event, 'summary_index' if family == 'summary_text' else 'content_index')
             if not _valid_sequence(position):
                 raise ResponseStreamProtocolError('Invalid content position', rid)
             key = (action, position, family)
-            field = 'delta' if action == 'delta' else 'text' if family == 'output_text' else 'refusal'
+            field = 'delta' if action == 'delta' else 'refusal' if family == 'refusal' else 'text'
             value = self._value(_field(source, field), rid)
+            if action in ('start', 'end'):
+                value = value, self._annotations(source, value, rid)
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
             raise ResponseStreamProtocolError('Invalid message position or ID', rid)
@@ -593,7 +669,7 @@ class _Messages:
         owner, events = self.rows.setdefault(index, (identifier, []))
         if owner != identifier:
             raise ResponseStreamProtocolError('Message ID changed in stream', rid)
-        if self.probabilities is not None:
+        if item_type == 'message' and key[0] != 'annotation' and self.probabilities is not None:
             self.probabilities.accept(index, key, source, rid)
         if key[0] == 'delta':
             if not events or events[-1][0] != key:
@@ -611,26 +687,46 @@ class _Messages:
             raise ResponseStreamProtocolError('Missing message output', rid)
         seen, matched = set(), set()
         for index, item in enumerate(output):
-            if _field(item, 'type') != 'message':
+            item_type = _field(item, 'type')
+            if item_type not in ('message', 'reasoning'):
+                continue
+            # Older item projections can contain a type-only marker.
+            if (item_type == 'reasoning' and not _progress_has(resource, 'created_at')
+                    and not any(_progress_has(item, k) for k in
+                                ('id', 'content', 'summary', 'status', 'encrypted_content'))):
                 continue
             identifier = _field(item, 'id')
             if not _short_text(identifier, 1024) or identifier in seen:
                 raise ResponseStreamProtocolError('Invalid or repeated message ID', rid)
             seen.add(identifier)
+            snapshot = self._snapshot(item, rid)
+            _, status, opaque, parts = snapshot
+            initial = None
+            if item_type == 'reasoning':
+                if status != 'completed' or not parts:
+                    raise ResponseStreamProtocolError('Invalid completed reasoning', rid)
+                if self.sealed != (opaque is not None):
+                    raise ResponseStreamProtocolError('Unexpected reasoning projection', rid)
+                initial = 'in_progress'
             if index not in self.rows and (self.suffix or stored):
                 continue
             if index not in self.rows or self.rows[index][0] != identifier:
                 raise ResponseStreamProtocolError('Missing or different message', rid)
             matched.add(index)
             events = self.rows[index][1]
-            parts = self._content(item, rid)
-            expected = [(('open',), ())]
-            for n, (family, value) in enumerate(parts):
-                expected.append((('start', n, family), ''))
+            expected = [(('open',), (item_type, initial, None, ()))]
+            positions = [0, 0]  # content_index and summary_index advance independently.
+            for family, value, annotations in parts:
+                slot = int(family == 'summary_text')
+                n = positions[slot]
+                positions[slot] += 1
+                expected.append((('start', n, family), ('', ())))
                 if value:
                     expected.append((('delta', n, family), value))
-                expected.extend(((('done', n, family), value), (('end', n, family), value)))
-            expected.append((('close',), parts))
+                for j, ref in enumerate(annotations):
+                    expected.append((('annotation', n, family, j), ref))
+                expected.extend(((('done', n, family), value), (('end', n, family), (value, annotations))))
+            expected.append((('close',), snapshot))
             offset = next((i for i, (key, _) in enumerate(expected) if key == events[0][0]), -1)
             end = offset + len(events)
             if (offset < 0 or (offset and not self.suffix) or end > len(expected)
@@ -1967,9 +2063,9 @@ def _verify_answer(resource, rid, fmt, calls):
     if echo is not None and _field(echo, 'type') != kind:
         raise ResponseStreamProtocolError('Response format differs from request', rid)
     parts = _Messages(False)._content(messages[0], rid)
-    if any(tag != 'output_text' for tag, _ in parts):
+    if any(tag != 'output_text' for tag, _, _ in parts):
         raise ResponseStreamProtocolError('Structured answer mixed with refusal', rid)
-    text = ''.join(value for _, value in parts)
+    text = ''.join(value for _, value, _ in parts)
     if not _short_text(text, 1024 * 1024) or (projected is not None and projected != text):
         raise ResponseStreamProtocolError('Invalid structured response text', rid)
     value = _json_object(text, rid, exact=schema is not None)
@@ -2014,10 +2110,14 @@ def read_response_resource(resource, *, request=None, response_id=None, retrieva
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
+    messages = None
+    if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
+        messages = _Messages(False, scores, request.get('include'), retrieval_include)
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=_request_context(request, response_id),
                             answer_format=_answer_format(request, response_id), probabilities=scores,
-                            speech=speech, calls=_calls_for(request, response_id=response_id), stored=True)
+                            speech=speech, calls=_calls_for(request, response_id=response_id),
+                            messages=messages, stored=True)
 
 
 def _valid_sequence(value):
@@ -2082,7 +2182,7 @@ class _Terminal:
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
-        self.messages = (_Messages(suffix, self.probabilities)
+        self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else None)
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id)
@@ -2169,7 +2269,7 @@ class _Terminal:
 
 def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None,
                            request=None, retrieval_include=None):
-    """Pass the original request with stream=True to also check visible message text."""
+    """Pass the original request with stream=True to check message and reasoning events."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include)
     for event in events:
         terminal.accept(event)

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A07、A11、A12、Q01、Q02 · [Responses 推理正文、摘要、引用和查询字段](evidence/serve-response-terminal-20261215/README.md)完成源码 L1。六版 SDK 的 JSON、完整流、续读与同 ID 查询均有原始记录与反例。保留未完成诊断，随包交付和 MCP 客户端合组。
+
 R09、Q02 · [首次心跳与失联](evidence/serve-host-runtime-admission-20261215/README.md#监护进程首次心跳和断联)已通过源码 L2。首次报告缺失也按 3 秒期限降级并保持健康业务。宿主入口与监护组合计 64 个不同 CPU 用例，随同一次综合发行复核。
 
 R09、Q02 · [宿主启动意图与撤权](evidence/serve-host-runtime-admission-20261215/README.md)已通过源码 L2。检查覆盖永久降权、后台交接及核心账本写入前的窗口。49 项 CPU 用例通过。rev786 的主备包仍需随下次综合发行更新，包外宿主副本另行准备和核验。保留实际重启接管。
