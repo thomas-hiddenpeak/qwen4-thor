@@ -1,0 +1,89 @@
+{
+  "commit": "6875196062cd6fd0895e431dd0690ffda260d9f0",
+  "affected": [
+    "tools/examples/chat_client.py",
+    "tools/examples/tool_recovery.py",
+    "tools/project_tasks/compatible_runtimes.json",
+    "tools/project_tasks/engine.py"
+  ],
+  "source_digest": "ab44dc5ad0bbe6258b5cb6dabf13178ae2fc4b2a2a2459779436192a29f21ba3",
+  "reader_digest": "3fe49afd854fce2c098f3f0ad4612875a815306940d6738cb01820a3dadcdaa7",
+  "states": {
+    "completed": {
+      "state": "COMPLETED",
+      "outcome": "ANSWERED",
+      "answer": "1: # MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\n2: \n3: > \u5bf9\u76ee\u6807\u6a21\u578b\u7684\u7406\u89e3\u7b14\u8bb0, \u968f\u7814\u8bfb\u6df1\u5165\u6301\u7eed\u66f4\u65b0\u3002 [docs/MODEL.md:L1-L3]",
+      "requests": 2,
+      "tool_attempts": 1,
+      "saved_tool_results": 1,
+      "remaining_requests": 2,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    },
+    "tool_result": {
+      "state": "TOOLS_PENDING",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 1,
+      "saved_tool_results": 1,
+      "remaining_requests": 3,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    },
+    "wire": {
+      "state": "REQUEST_UNKNOWN",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 0,
+      "saved_tool_results": 0,
+      "remaining_requests": 3,
+      "remaining_tools": 8,
+      "automatic_retry": false
+    },
+    "tool_returned": {
+      "state": "TOOL_UNKNOWN",
+      "outcome": null,
+      "answer": null,
+      "requests": 1,
+      "tool_attempts": 1,
+      "saved_tool_results": 0,
+      "remaining_requests": 3,
+      "remaining_tools": 7,
+      "automatic_retry": false
+    }
+  },
+  "checked": {
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  }
+}

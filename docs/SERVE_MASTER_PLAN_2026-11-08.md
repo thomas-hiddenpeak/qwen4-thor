@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12、Q01、Q02 完成 [Chat 生成控制 L1 和本机恢复 L2](evidence/serve-chat-reasoning-controls-20261215/README.md)。每种客户端保留 9 个原始案例并拒绝 30 个错配副本。预构建客户沿用既有客户端综合发行条件。
+
 Q03 的[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)通过 Thor 本机 L2。五份短验的 87 条业务请求、两份独立中文样本与原始记录一致。rev784 原入口和计划保留。24 小时实跑及首小时真实检查点待用户安排。
 
 A11、A12、Q01 业务准备。私有项目资料的[只读预检](evidence/serve-private-record-preflight-20261215/README.md)已在 rev784 原生 HTTPS 读取器上通过本机 L2。10 个场景共 12 次回环 GET，凭据只在确认匿名 401 后发送。预检只报告状态。真实供应商、租户隔离和分页仍待运营环境。

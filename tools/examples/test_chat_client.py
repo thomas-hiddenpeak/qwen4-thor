@@ -758,6 +758,38 @@ class ClientContracts(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 client._usage(invalid)
 
+    def test_generation_receipt_is_bound_to_all_choices_and_allows_optional_usage(self):
+        answer = whole(dict(role="assistant", content="ok"), "stop")
+        answer["choices"].append(dict(index=1, finish_reason="stop",
+            message=dict(role="assistant", content="ok", reasoning="sample")))
+        answer["usage"].update(completion_tokens_details=dict(reasoning_tokens=1),
+            q4t_thinking_budget=dict(limit=0, consumed=0, forced_closure_tokens=1))
+        result = client.read_json(io.BytesIO(json.dumps(answer).encode()))
+        request = dict(n=2, thinking_token_budget=0, reasoning_field="reasoning")
+        client.validate_output_receipts(request, result)
+        for change in (dict(thinking_token_budget=None), dict(thinking_token_budget=False),
+                       dict(thinking_token_budget=1), dict(include_reasoning=False),
+                       dict(reasoning_field="reasoning_content")):
+            with self.subTest(change=change), self.assertRaises(client.ProtocolError):
+                client.validate_output_receipts(dict(request, **change), result)
+        raw = stream([dict(content="ok")], finish="stop")
+        raw = b"".join(ln for ln in raw.splitlines(keepends=True) if b'"usage": {' not in ln)
+        optional = client.read_sse(io.BytesIO(raw), require_usage=False)
+        client.validate_output_receipts(dict(thinking_token_budget=0), optional)
+
+    def test_prediction_usage_is_required_as_a_pair_even_when_both_counts_are_zero(self):
+        value = whole(dict(role="assistant", content="ok"), "stop")
+        request = dict(prediction=dict(type="content", content=""))
+        def parse():
+            return client.read_json(io.BytesIO(json.dumps(value).encode()))
+        with self.assertRaisesRegex(client.ProtocolError, "prediction usage"):
+            client.validate_output_receipts(request, parse())
+        value["usage"]["completion_tokens_details"] = dict(
+            accepted_prediction_tokens=0, rejected_prediction_tokens=0)
+        client.validate_output_receipts(request, parse())
+        with self.assertRaisesRegex(client.ProtocolError, "prediction usage"):
+            client.validate_output_receipts(dict(prediction=None), parse())
+
     def test_fragmented_interleaved_tools_and_unicode(self):
         deltas = [{"content": "前言\n", "reasoning_content": "思"},
             {"reasoning_content": "考\n", "tool_calls": [dict(index=0,

@@ -95,6 +95,28 @@ def wire(value, stream):
 
 
 class ReviewBoundaries(unittest.TestCase):
+    def test_input_block_skips_generation_while_output_block_keeps_budget(self):
+        for stream in (False, True):
+            for direction in ("input", "output"):
+                request = dict(request_id="filter", model=MODEL, thinking_token_budget=0,
+                    moderation=dict(model=MODEL, policy={direction: dict(mode="block")}))
+                value = response(request, finish="content_filter")
+                if direction == "input":
+                    value["usage"] = dict(prompt_tokens=0, completion_tokens=0, total_tokens=0)
+                else:
+                    value["usage"].update(completion_tokens_details=dict(reasoning_tokens=0),
+                        q4t_thinking_budget=dict(limit=0, consumed=0, forced_closure_tokens=0))
+                parse = chat_client.read_sse if stream else chat_client.read_json
+                with self.subTest(stream=stream, direction=direction):
+                    parsed = parse(io.BytesIO(wire(value, stream)))
+                    chat_client.validate_output_receipts(request, parsed)
+                    if direction == "input":
+                        value["usage"].update(completion_tokens=1, total_tokens=1)
+                    else:
+                        del value["usage"]["q4t_thinking_budget"]
+                    with self.assertRaises(chat_client.ProtocolError):
+                        chat_client.validate_output_receipts(request, parse(io.BytesIO(wire(value, stream))))
+
     def test_capture_callback_cannot_unblock_tool_calls(self):
         for stream in (False, True):
             with self.subTest(stream=stream):

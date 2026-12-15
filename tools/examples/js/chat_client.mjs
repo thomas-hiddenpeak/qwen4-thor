@@ -741,9 +741,39 @@ function validateModerationReceipt(request, result) {
         Object.entries(c.message).every(([k, v]) => k === 'role' || v == null || v === '')),
       'output survived moderation block');
       // An input block prevents the output classifier from running.
-      return;
+      return direction;
     }
   }
+}
+
+function validateOutputReceipts(request, result) {
+  const inputBlocked = validateModerationReceipt(request, result) === 'input';
+  validateAudioReceipt(request, result);
+  validateLogprobsReceipt(request, result);
+  validateStructuredReceipt(request, result);
+  const { include_reasoning: include = true, reasoning_field: field } = request;
+  const names = ['reasoning', 'reasoning_content'];
+  requireValue(typeof include === 'boolean' && (field === undefined || names.includes(field)),
+    'invalid reasoning controls');
+  for (const { message } of result.choices ?? [result]) {
+    for (const name of names) {
+      if (message[name] != null) requireValue(include && (field === undefined || field === name),
+        'unexpected Chat reasoning field');
+    }
+  }
+  // A stream can omit usage. Input moderation can finish before generation,
+  // whereas output filtering retains the actual generation counts.
+  const counts = result.usage;
+  if (counts == null) return;
+  if (inputBlocked) requireValue(counts.total_tokens === 0, 'generation usage after input block');
+  const limit = inputBlocked ? null : request.thinking_token_budget ?? null;
+  const actual = counts.q4t_thinking_budget?.limit ?? null;
+  requireValue(limit instanceof ExactJsonNumber ? actual !== null &&
+    decimalIdentity(limit.lexeme) === decimalIdentity(String(actual)) : actual === limit,
+    'Chat thinking budget differs from request');
+  const prediction = !inputBlocked && request.prediction != null;
+  requireValue(Object.hasOwn(counts.completion_tokens_details ?? {}, 'accepted_prediction_tokens') === prediction,
+    'Chat prediction usage differs from request');
 }
 
 function choiceResults(id, model, values, counts, metadata, { requireUsage = true, preserveToolArguments = false } = {}) {
@@ -1524,10 +1554,7 @@ export class ChatClient {
       }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
-      validateModerationReceipt(request, parsed.result);
-      validateAudioReceipt(request, parsed.result);
-      validateLogprobsReceipt(request, parsed.result);
-      validateStructuredReceipt(request, parsed.result);
+      validateOutputReceipts(request, parsed.result);
       validateToolSelection(request, parsed.result, { preserveToolArguments });
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {

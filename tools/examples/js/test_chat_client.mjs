@@ -326,6 +326,35 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+test('thinking limit, visible field and prediction counters belong to the submitted Chat', async () => {
+  const frames = streamEvents();
+  frames[1].choices[0].delta.reasoning = 'sample';
+  frames.at(-1).usage = { ...COUNTS, completion_tokens_details: { reasoning_tokens: 1 },
+    q4t_thinking_budget: { limit: 0, consumed: 0, forced_closure_tokens: 1 } };
+  const body = { ...request(true), thinking_token_budget: 0, reasoning_field: 'reasoning' };
+  const run = req => client(encode(frames), { stream: true }).api.chat(req);
+  assert.ok(await run(body));
+  assert.ok(await run({ ...body, thinking_token_budget: new ExactJsonNumber('0.00') }));
+  for (const change of [{ thinking_token_budget: false }, { thinking_token_budget: 1 },
+    { thinking_token_budget: null }, { include_reasoning: false },
+    { reasoning_field: 'reasoning_content' }]) {
+    await assert.rejects(run({ ...body, ...change }), ProtocolError);
+  }
+  frames.pop();
+  assert.ok(await run({ ...body, stream_options: { include_usage: false } }));
+  await assert.rejects(run({ ...body, stream_options: {}, include_reasoning: false }), ProtocolError);
+
+  const json = jsonResponse();
+  const ask = req => client(Buffer.from(JSON.stringify(json))).api.chat(req);
+  const pred = { ...request(false), max_tokens: 128, prediction: { type: 'content', content: '' } };
+  delete pred.max_completion_tokens;
+  await assert.rejects(ask(pred), ProtocolError);
+  json.usage = { ...COUNTS, completion_tokens_details: { accepted_prediction_tokens: 0,
+    rejected_prediction_tokens: 0 } };
+  assert.ok(await ask(pred));
+  await assert.rejects(ask({ ...pred, prediction: null }), ProtocolError);
+});
+
 test('stream null uses JSON and the parsed request mode is checked before sending', async () => {
   const wire = Buffer.from(JSON.stringify(jsonResponse()));
   const base = request(false);
@@ -1125,7 +1154,9 @@ test('capture writes cannot change the recorded tool call, SSE answer or returne
     const calls = await api.chat(capturedRequest(false), { sink });
     const [call] = prepareToolCalls(calls, { read_project_audio: args => assert.deepEqual(args, {}) });
     assert.equal(call.name, 'read_project_audio');
-    const answer = await api.chat(capturedRequest(true), { sink });
+    const followup = capturedRequest(true);
+    if (role === 'primary') followup.thinking_token_budget = 0;
+    const answer = await api.chat(followup, { sink });
     assert.equal(answer.message.content.trim(), role === 'primary' ? '710003' : '交易');
     for (const bytes of retained) bytes.fill(1);
     assert.deepEqual(calls.raw, Buffer.from(wires[0]));
@@ -1366,8 +1397,13 @@ test('prediction usage survives real SDK JSON/SSE assembly', async () => {
   const sse = parseSseWire(encode(events));
   assert.deepEqual(json.result, sse.result);
   assert.equal(json.result.usage.completion_tokens, 7);
-  const actual = await client(Buffer.from(JSON.stringify(data))).api.chat(request(false));
-  const actualStream = await client(encode(events), { stream: true }).api.chat(request(true));
+  const predicted = stream => {
+    const body = request(stream);
+    delete body.max_completion_tokens;
+    return { ...body, max_tokens: 128, prediction: { type: 'content', content: '中文710000' } };
+  };
+  const actual = await client(Buffer.from(JSON.stringify(data))).api.chat(predicted(false));
+  const actualStream = await client(encode(events), { stream: true }).api.chat(predicted(true));
   assert.deepEqual(actual.usage, counts);
   assert.deepEqual(actualStream.usage, counts);
 });

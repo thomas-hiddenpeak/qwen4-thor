@@ -1,0 +1,637 @@
+{
+  "version": "6.34.0",
+  "results": {
+    "original": {
+      "one-hidden_original": [
+        "ok",
+        1
+      ],
+      "one-hidden_other": [
+        "ok",
+        1
+      ],
+      "one-hidden_null": [
+        "ok",
+        1
+      ],
+      "one-hidden_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_original": [
+        "ok",
+        1
+      ],
+      "sixteen_other": [
+        "ok",
+        1
+      ],
+      "sixteen_null": [
+        "ok",
+        1
+      ],
+      "sixteen_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_hidden": [
+        "ok",
+        1
+      ],
+      "sixteen_alias": [
+        "ok",
+        1
+      ],
+      "project-read_original": [
+        "ok",
+        1
+      ],
+      "project-read_other": [
+        "ok",
+        1
+      ],
+      "project-read_null": [
+        "ok",
+        1
+      ],
+      "project-read_missing": [
+        "ok",
+        1
+      ],
+      "project-read_hidden": [
+        "ok",
+        1
+      ],
+      "project-read_alias": [
+        "ok",
+        1
+      ],
+      "project-answer_original": [
+        "ok",
+        1
+      ],
+      "project-answer_other": [
+        "ok",
+        1
+      ],
+      "project-answer_null": [
+        "ok",
+        1
+      ],
+      "project-answer_missing": [
+        "ok",
+        1
+      ],
+      "zero_original": [
+        "ok",
+        1
+      ],
+      "zero_other": [
+        "ok",
+        1
+      ],
+      "zero_null": [
+        "ok",
+        1
+      ],
+      "zero_missing": [
+        "ok",
+        1
+      ],
+      "zero_hidden": [
+        "ok",
+        1
+      ],
+      "zero_alias": [
+        "ok",
+        1
+      ],
+      "null-budget_original": [
+        "ok",
+        1
+      ],
+      "null-budget_other": [
+        "ok",
+        1
+      ],
+      "null-budget_hidden": [
+        "ok",
+        1
+      ],
+      "null-budget_alias": [
+        "ok",
+        1
+      ],
+      "exact-json_original": [
+        "ok",
+        1
+      ],
+      "exact-json_disabled": [
+        "ok",
+        1
+      ],
+      "exact-json_missing": [
+        "ok",
+        1
+      ],
+      "exact-sse_original": [
+        "ok",
+        1
+      ],
+      "exact-sse_disabled": [
+        "ok",
+        1
+      ],
+      "exact-sse_missing": [
+        "ok",
+        1
+      ],
+      "mismatch_original": [
+        "ok",
+        1
+      ],
+      "mismatch_disabled": [
+        "ok",
+        1
+      ],
+      "mismatch_missing": [
+        "ok",
+        1
+      ]
+    },
+    "primary": {
+      "one-hidden_original": [
+        "ok",
+        1
+      ],
+      "one-hidden_other": [
+        "ok",
+        1
+      ],
+      "one-hidden_null": [
+        "ok",
+        1
+      ],
+      "one-hidden_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_original": [
+        "ok",
+        1
+      ],
+      "sixteen_other": [
+        "ok",
+        1
+      ],
+      "sixteen_null": [
+        "ok",
+        1
+      ],
+      "sixteen_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_hidden": [
+        "ok",
+        1
+      ],
+      "sixteen_alias": [
+        "ok",
+        1
+      ],
+      "project-read_original": [
+        "ok",
+        1
+      ],
+      "project-read_other": [
+        "ok",
+        1
+      ],
+      "project-read_null": [
+        "ok",
+        1
+      ],
+      "project-read_missing": [
+        "ok",
+        1
+      ],
+      "project-read_hidden": [
+        "ok",
+        1
+      ],
+      "project-read_alias": [
+        "ok",
+        1
+      ],
+      "project-answer_original": [
+        "ok",
+        1
+      ],
+      "project-answer_other": [
+        "ok",
+        1
+      ],
+      "project-answer_null": [
+        "ok",
+        1
+      ],
+      "project-answer_missing": [
+        "ok",
+        1
+      ],
+      "zero_original": [
+        "ok",
+        1
+      ],
+      "zero_other": [
+        "ok",
+        1
+      ],
+      "zero_null": [
+        "ok",
+        1
+      ],
+      "zero_missing": [
+        "ok",
+        1
+      ],
+      "zero_hidden": [
+        "ok",
+        1
+      ],
+      "zero_alias": [
+        "ok",
+        1
+      ],
+      "null-budget_original": [
+        "ok",
+        1
+      ],
+      "null-budget_other": [
+        "ok",
+        1
+      ],
+      "null-budget_hidden": [
+        "ok",
+        1
+      ],
+      "null-budget_alias": [
+        "ok",
+        1
+      ],
+      "exact-json_original": [
+        "ok",
+        1
+      ],
+      "exact-json_disabled": [
+        "ok",
+        1
+      ],
+      "exact-json_missing": [
+        "ok",
+        1
+      ],
+      "exact-sse_original": [
+        "ok",
+        1
+      ],
+      "exact-sse_disabled": [
+        "ok",
+        1
+      ],
+      "exact-sse_missing": [
+        "ok",
+        1
+      ],
+      "mismatch_original": [
+        "ok",
+        1
+      ],
+      "mismatch_disabled": [
+        "ok",
+        1
+      ],
+      "mismatch_missing": [
+        "ok",
+        1
+      ]
+    },
+    "fallback": {
+      "one-hidden_original": [
+        "ok",
+        1
+      ],
+      "one-hidden_other": [
+        "ok",
+        1
+      ],
+      "one-hidden_null": [
+        "ok",
+        1
+      ],
+      "one-hidden_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_original": [
+        "ok",
+        1
+      ],
+      "sixteen_other": [
+        "ok",
+        1
+      ],
+      "sixteen_null": [
+        "ok",
+        1
+      ],
+      "sixteen_missing": [
+        "ok",
+        1
+      ],
+      "sixteen_hidden": [
+        "ok",
+        1
+      ],
+      "sixteen_alias": [
+        "ok",
+        1
+      ],
+      "project-read_original": [
+        "ok",
+        1
+      ],
+      "project-read_other": [
+        "ok",
+        1
+      ],
+      "project-read_null": [
+        "ok",
+        1
+      ],
+      "project-read_missing": [
+        "ok",
+        1
+      ],
+      "project-read_hidden": [
+        "ok",
+        1
+      ],
+      "project-read_alias": [
+        "ok",
+        1
+      ],
+      "project-answer_original": [
+        "ok",
+        1
+      ],
+      "project-answer_other": [
+        "ok",
+        1
+      ],
+      "project-answer_null": [
+        "ok",
+        1
+      ],
+      "project-answer_missing": [
+        "ok",
+        1
+      ],
+      "zero_original": [
+        "ok",
+        1
+      ],
+      "zero_other": [
+        "ok",
+        1
+      ],
+      "zero_null": [
+        "ok",
+        1
+      ],
+      "zero_missing": [
+        "ok",
+        1
+      ],
+      "zero_hidden": [
+        "ok",
+        1
+      ],
+      "zero_alias": [
+        "ok",
+        1
+      ],
+      "null-budget_original": [
+        "ok",
+        1
+      ],
+      "null-budget_other": [
+        "ok",
+        1
+      ],
+      "null-budget_hidden": [
+        "ok",
+        1
+      ],
+      "null-budget_alias": [
+        "ok",
+        1
+      ],
+      "exact-json_original": [
+        "ok",
+        1
+      ],
+      "exact-json_disabled": [
+        "ok",
+        1
+      ],
+      "exact-json_missing": [
+        "ok",
+        1
+      ],
+      "exact-sse_original": [
+        "ok",
+        1
+      ],
+      "exact-sse_disabled": [
+        "ok",
+        1
+      ],
+      "exact-sse_missing": [
+        "ok",
+        1
+      ],
+      "mismatch_original": [
+        "ok",
+        1
+      ],
+      "mismatch_disabled": [
+        "ok",
+        1
+      ],
+      "mismatch_missing": [
+        "ok",
+        1
+      ]
+    },
+    "candidate": {
+      "one-hidden_original": [
+        "ok",
+        1
+      ],
+      "one-hidden_other": [
+        "invalid",
+        1
+      ],
+      "one-hidden_null": [
+        "invalid",
+        1
+      ],
+      "one-hidden_missing": [
+        "invalid",
+        1
+      ],
+      "sixteen_original": [
+        "ok",
+        1
+      ],
+      "sixteen_other": [
+        "invalid",
+        1
+      ],
+      "sixteen_null": [
+        "invalid",
+        1
+      ],
+      "sixteen_missing": [
+        "invalid",
+        1
+      ],
+      "sixteen_hidden": [
+        "invalid",
+        1
+      ],
+      "sixteen_alias": [
+        "invalid",
+        1
+      ],
+      "project-read_original": [
+        "ok",
+        1
+      ],
+      "project-read_other": [
+        "invalid",
+        1
+      ],
+      "project-read_null": [
+        "invalid",
+        1
+      ],
+      "project-read_missing": [
+        "invalid",
+        1
+      ],
+      "project-read_hidden": [
+        "invalid",
+        1
+      ],
+      "project-read_alias": [
+        "invalid",
+        1
+      ],
+      "project-answer_original": [
+        "ok",
+        1
+      ],
+      "project-answer_other": [
+        "invalid",
+        1
+      ],
+      "project-answer_null": [
+        "invalid",
+        1
+      ],
+      "project-answer_missing": [
+        "invalid",
+        1
+      ],
+      "zero_original": [
+        "ok",
+        1
+      ],
+      "zero_other": [
+        "invalid",
+        1
+      ],
+      "zero_null": [
+        "invalid",
+        1
+      ],
+      "zero_missing": [
+        "invalid",
+        1
+      ],
+      "zero_hidden": [
+        "invalid",
+        1
+      ],
+      "zero_alias": [
+        "invalid",
+        1
+      ],
+      "null-budget_original": [
+        "ok",
+        1
+      ],
+      "null-budget_other": [
+        "invalid",
+        1
+      ],
+      "null-budget_hidden": [
+        "invalid",
+        1
+      ],
+      "null-budget_alias": [
+        "invalid",
+        1
+      ],
+      "exact-json_original": [
+        "ok",
+        1
+      ],
+      "exact-json_disabled": [
+        "invalid",
+        1
+      ],
+      "exact-json_missing": [
+        "invalid",
+        1
+      ],
+      "exact-sse_original": [
+        "ok",
+        1
+      ],
+      "exact-sse_disabled": [
+        "invalid",
+        1
+      ],
+      "exact-sse_missing": [
+        "invalid",
+        1
+      ],
+      "mismatch_original": [
+        "ok",
+        1
+      ],
+      "mismatch_disabled": [
+        "invalid",
+        1
+      ],
+      "mismatch_missing": [
+        "invalid",
+        1
+      ]
+    }
+  }
+}
