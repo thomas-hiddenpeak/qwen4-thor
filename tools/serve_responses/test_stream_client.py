@@ -1018,6 +1018,71 @@ class HostedCallTests(unittest.TestCase):
                                    retrieve_stored=lambda _: self.response)
         self.assertEqual(cursor.sequence_number, 0)
 
+    def test_mcp_directory_filters_history_and_approval(self):
+        tool = dict(name='read', input_schema=dict(type='object'))
+        listing = dict(type='mcp_list_tools', server_label='docs', id='l', tools=[tool])
+        server = dict(type='mcp', server_label='docs', allowed_tools=dict(tool_names=['read'], read_only=False))
+        self.request.update(input='query', tools=[server])
+        call = dict(type='mcp_call', server_label='docs', id='m', status='completed', name='read', arguments='{}')
+        # Listings do not consume the single call slot. Missing readOnlyHint means false.
+        self.assertIs(self.read(listing, call), self.response)
+        for bad in (dict(listing, tools=[tool, tool]), dict(listing, error='offline'),
+                    dict(listing, tools=[]), dict(listing, server_label='other'),
+                    dict(listing, tools=[dict(tool, input_schema={})]),
+                    dict(listing, tools=[dict(tool, annotations=dict(readOnlyHint=True))]),
+                    dict(listing, tools=[dict(tool, annotations=dict(openWorldHint=1))])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(bad, call)
+        for bad in (call, dict(call, approval_request_id='unknown')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(bad)
+        self.request['input'] = [listing]
+        self.assertIs(self.read(call), self.response)
+        for bad in (dict(call, arguments='[]'), dict(call, arguments='{"x":1,"x":2}')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP arguments'):
+                self.read(bad)
+        self.request['input'] = [dict(type='mcp_approval_response', approval_request_id='a', approve=False)]
+        resumed = dict(call, approval_request_id='a')
+        self.assertIs(self.read(dict(resumed, status='failed')), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval'):
+            self.read(resumed)
+        self.request['input'][0]['approve'] = True
+        self.assertIs(self.read(dict(listing, tools=[]), resumed), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval'):
+            self.read(dict(resumed, approval_request_id='b'))
+
+    def test_mcp_listing_sse_failure_and_immutable_done(self):
+        start = dict(type='mcp_list_tools', id='l', server_label='docs', tools=[])
+        done = dict(start, error='offline')
+        self.response['output'] = [done]
+        events = [dict(type='response.created', response=dict(id='r')),
+                  dict(type='response.output_item.added', item=start),
+                  dict(type='response.mcp_list_tools.in_progress', item_id='l'),
+                  dict(type='response.mcp_list_tools.failed', item_id='l'),
+                  dict(type='response.output_item.done', item=done),
+                  dict(type='response.completed', response=self.response)]
+        for index, event in enumerate(events):
+            event['sequence_number'] = index
+            if 0 < index < 5:
+                event['output_index'] = 0
+        self.assertIs(read_response_terminal(events, request=self.request), self.response)
+        events[3]['type'] = 'response.mcp_list_tools.completed'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'phases'):
+            read_response_terminal(events, request=self.request)
+        del done['error']
+        schema = dict(type='object', properties=dict(name=dict(const=False)))
+        done['tools'] = [dict(name='read', input_schema=schema)]
+
+        def changed():
+            yield from events[:-1]
+            schema['properties']['name']['const'] = 0
+            yield events[-1]
+
+        cursor = ResponseStreamCursor('r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'snapshot'):
+            read_response_terminal(changed(), cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 0)
+
     def test_hosted_input_is_checked_across_fragments_results_and_retrieval(self):
         call = dict(type='mcp_call', id='m', status='completed', server_label='docs',
                     name='list', arguments='{}')

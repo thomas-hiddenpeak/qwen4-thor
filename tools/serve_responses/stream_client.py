@@ -686,7 +686,9 @@ _ACTION_TYPES = ('apply_patch_call', 'local_shell_call')
 _DIRECT_TOOLS = ('function', 'custom', 'apply_patch', 'local_shell')
 _HOSTED_SEARCH = ('file_search_call', 'web_search_call')
 _HOSTED_RUNNING = _HOSTED_SEARCH + ('mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output')
-_HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output')
+_MCP_TYPES = ('mcp_list_tools', 'mcp_approval_request', 'mcp_call')
+_HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_list_tools', 'mcp_approval_request',
+                                   'multi_agent_call', 'multi_agent_call_output')
 _SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
 
@@ -695,6 +697,7 @@ _HOSTED_PHASES = {
     'file_search_call': ('in_progress', 'searching', 'completed'),
     'web_search_call': ('in_progress', 'searching', 'completed'),
     'mcp_call': ('in_progress', 'completed', 'failed'),
+    'mcp_list_tools': ('in_progress', 'completed', 'failed'),
     'code_interpreter_call': ('in_progress', 'interpreting', 'completed'),
 }
 _HOSTED_EVENTS = {'response.' + tool + '.' + step: (tool, step)
@@ -707,7 +710,37 @@ _HOSTED_EVENTS.update({'response.' + tag + '.' + step: (tool, step)
 _HOSTED_EVENTS['response.shell_call_command.added'] = ('shell_call', 'added')
 
 
+def _mcp_directory(item, rid):
+    """Freeze the public listing, including nested schema and annotation values."""
+    error, tools = _field(item, 'error'), _field(item, 'tools')
+    if (not isinstance(tools, list) or len(tools) > 256
+            or (error is not None and (not isinstance(error, str) or tools))):
+        raise ResponseStreamProtocolError('Invalid MCP listing', rid)
+    entries = {}
+    for tool in tools:
+        name, schema = _field(tool, 'name'), _field(tool, 'input_schema')
+        description, hints = _field(tool, 'description'), _field(tool, 'annotations')
+        if (not _short_text(name, 256) or name in entries
+                or not isinstance(schema, Mapping) or schema.get('type') != 'object'
+                or (description is not None and not isinstance(description, str))
+                or (hints is not None and not isinstance(hints, Mapping))):
+            raise ResponseStreamProtocolError('Invalid MCP tool definition', rid)
+        flags = hints or {}
+        for key in ('readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'):
+            if key in flags and type(flags[key]) is not bool:
+                raise ResponseStreamProtocolError('Invalid MCP tool hint', rid)
+        try:
+            definition = json.dumps([schema, description, hints], sort_keys=True, allow_nan=False,
+                                    ensure_ascii=False, separators=(',', ':'))
+        except (TypeError, ValueError, RecursionError):
+            raise ResponseStreamProtocolError('Invalid MCP tool JSON', rid) from None
+        entries[name] = (flags.get('readOnlyHint', False), definition)
+    return error, tuple((name, *entry) for name, entry in entries.items())
+
+
 def _hosted_input(item, kind, rid):
+    if kind == 'mcp_list_tools':
+        return _mcp_directory(item, rid)
     if kind == 'shell_call':
         commands = _field(_field(item, 'action'), 'commands')
         if not isinstance(commands, list) or not all(isinstance(c, str) for c in commands):
@@ -777,6 +810,8 @@ def _verify_hosted(row, snapshot, rid):
         expected.extend((i, 'done', cmd) for i, cmd in enumerate(data))
     elif kind in _HOSTED_SEARCH:
         expected = ['in_progress'] + (['searching', 'completed'] if status == 'completed' else [])
+    elif kind == 'mcp_list_tools':
+        expected = ['in_progress', 'failed' if data[0] is not None else 'completed']
     elif kind in ('mcp_call', 'code_interpreter_call'):
         expected = ['in_progress'] + (['delta'] if 'delta' in seen else []) + ['done']
         if kind == 'mcp_call':
@@ -801,11 +836,14 @@ def _verify_hosted(row, snapshot, rid):
 
 def _hosted_identity(item, kind, rid):
     # Freeze dispatch identities without retaining credentials, logs or result bodies.
-    if kind in ('mcp_call', 'mcp_approval_request'):
-        fields = (_field(item, 'server_label'), _field(item, 'name'))
-        approval = _field(item, 'approval_request_id')
-        if approval is not None:
-            fields += (approval,)
+    if kind in _MCP_TYPES:
+        fields = (_field(item, 'server_label'),)
+        if kind != 'mcp_list_tools':
+            fields += (_field(item, 'name'),)
+        if not all(_short_text(v, 256) for v in fields):
+            raise ResponseStreamProtocolError('Invalid MCP identity', rid)
+        if kind == 'mcp_call' and _field(item, 'approval_request_id') is not None:
+            fields += (_field(item, 'approval_request_id'),)
     elif kind == 'code_interpreter_call':
         fields = (_field(item, 'container_id'),)
     elif kind in ('shell_call', 'shell_call_output'):
@@ -1065,6 +1103,10 @@ class _Catalog:
         self.ended_programs = set()
         self.direct_only = True
         self.actions = {}
+        self.mcp = {}
+        self.prior_directories = {}
+        self.decisions = {}
+        self.has_input = inputs is not None
         self.action_choices = None
         self._options(tools, response_id)
         # A projected options object can omit the entire input history.
@@ -1080,11 +1122,25 @@ class _Catalog:
         self.max_calls = min(64, limit) if limit is not None else 64
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
+        # Sealed programs can continue without redeclaring their MCP servers.
+        self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
     def _options(self, tools, rid):
         declared = set()
         for tool in tools:
             kind = _field(tool, 'type')
+            if kind == 'mcp':
+                label, allowed = _field(tool, 'server_label'), _field(tool, 'allowed_tools')
+                names = allowed if isinstance(allowed, (tuple, list)) else _field(allowed, 'tool_names')
+                read_only = _field(allowed, 'read_only')
+                if (not _short_text(label, 256)
+                        or (allowed is not None and not isinstance(allowed, (tuple, list, Mapping))
+                            and not _has_field(allowed, 'tool_names') and not _has_field(allowed, 'read_only'))
+                        or (read_only is not None and type(read_only) is not bool)
+                        or (names is not None and (not isinstance(names, (tuple, list)) or len(names) > 256
+                                                   or any(not _short_text(v, 256) for v in names)))):
+                    raise ResponseStreamProtocolError('Invalid MCP filter', rid)
+                self.mcp[label] = (None if names is None else frozenset(names), read_only)
             if kind in ('apply_patch', 'local_shell'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
@@ -1102,6 +1158,33 @@ class _Catalog:
                 self.program = _field(tool, 'enabled') is not False
             if kind != 'namespace' and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
+
+    def verify_mcp(self, snapshot, directories, rid):
+        kind, _, _, _, status, (identity, data) = snapshot
+        label = identity[0]
+        if self.mcp_visible and label not in self.mcp:
+            raise ResponseStreamProtocolError('Undeclared MCP server', rid)
+        allowed, read_only = self.mcp.get(label, (None, None))
+        if kind == 'mcp_list_tools':
+            for name, hint, _ in data[1]:
+                if ((allowed is not None and name not in allowed)
+                        or (read_only is not None and read_only != hint)):
+                    raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
+            directories[label] = {entry[0] for entry in data[1]}
+            return
+        _json_object(data, rid, 'MCP arguments')
+        name = identity[1]
+        if allowed is not None and name not in allowed:
+            raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
+        complete = self.mcp_visible and self.has_input
+        if len(identity) == 3:
+            # An approval refers to the original proposal, even after rediscovery.
+            approval = identity[2]
+            if (((complete or self.decisions) and approval not in self.decisions)
+                    or (self.decisions.get(approval) is False and status != 'failed')):
+                raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
+        elif (complete or label in directories) and name not in directories.get(label, ()):
+            raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
 
     def permits_action(self, kind, parent):
         # require_parent already checked that this invocation is still open.
@@ -1132,6 +1215,16 @@ class _Catalog:
         servers = 0
         for item in items:
             kind = _field(item, 'type')
+            if kind == 'mcp_list_tools':
+                label = _field(item, 'server_label')
+                if not _short_text(label, 256):
+                    raise ResponseStreamProtocolError('Invalid MCP history label', rid)
+                self.prior_directories[label] = {row[0] for row in _mcp_directory(item, rid)[1]}
+            elif kind == 'mcp_approval_response':
+                approval = _field(item, 'approval_request_id')
+                if not _short_text(approval, 1024):
+                    raise ResponseStreamProtocolError('Invalid MCP approval identity', rid)
+                self.decisions[approval] = _field(item, 'approve')
             if kind in _PROGRAM_TYPES:
                 _, _, _, call, _, _ = _snapshot_item(item, rid)
                 if call in self.ended_programs or (kind == 'program' and call in self.prior_programs):
@@ -1146,6 +1239,8 @@ class _Catalog:
             if kind in ('item_reference', 'compaction') or (kind is None and not _field(item, 'role')):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
+                self.prior_directories.clear()
+                self.decisions.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
                 continue
@@ -1389,6 +1484,7 @@ class _Calls:
         if self.prewarm and output:
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched = set(), set()
+        directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs
         call_ids = parents | self.catalog.ended_programs
         declared = {_field(t, 'call_id') for t in output
@@ -1408,14 +1504,16 @@ class _Calls:
             if _field(item, 'type') in _SNAPSHOT_TYPES:
                 snapshot = _snapshot_item(item, response_id)
                 kind, identifier, _, call_id, _, _ = snapshot
-                if kind == 'mcp_approval_request':
-                    _json_object(_field(item, 'arguments'), response_id, 'MCP arguments')
+                if kind in _MCP_TYPES:
+                    self.catalog.verify_mcp(snapshot, directories, response_id)
                 if identifier in ids or (kind != 'program_output' and call_id in call_ids):
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 ids.add(identifier)
                 if row is not None:
                     start = snapshot
-                    if kind == 'local_shell_call':
+                    if kind == 'mcp_list_tools':
+                        start = snapshot[:5] + ((snapshot[5][0], (None, ())),)
+                    elif kind == 'local_shell_call':
                         start = snapshot[:4] + ('in_progress', ((), (), None, None, None))
                     elif kind == 'apply_patch_call' and snapshot[2] is None:
                         # Program children are published complete in both events.

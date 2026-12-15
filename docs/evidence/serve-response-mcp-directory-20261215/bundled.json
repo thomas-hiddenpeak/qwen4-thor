@@ -1,0 +1,813 @@
+{
+  "input_sha256": "75734b245ca2fa22795480020628335356299176cee6c49fa98736793c50e8fa",
+  "readers": {
+    "stream_client.py": "a6742b67401da2eee51f8600925a073d65a68af759d927a046066e644ae2c079",
+    "stream_client.mjs": "c1bee693a81441fa321cf01bcd2e1b83b6efd0861453e11756a1e2191a3b8353"
+  },
+  "results": {
+    "node-6.34.0": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    },
+    "node-7.47.0": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    },
+    "python-2.33.0": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    },
+    "python-2.8.1": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    },
+    "python-3.42.1": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    },
+    "python-3.55.1": {
+      "approval": [
+        true,
+        null
+      ],
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "resume_terminal": [
+        true,
+        74
+      ],
+      "recover": [
+        true,
+        5
+      ],
+      "recover_pending": [
+        true,
+        3
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "sse/wrong_phase": [
+        true,
+        74
+      ],
+      "suffix/wrong_phase": [
+        true,
+        74
+      ],
+      "sse/wrong_id": [
+        true,
+        74
+      ],
+      "sse/wrong_index": [
+        true,
+        74
+      ],
+      "sse/start_full": [
+        true,
+        74
+      ],
+      "sse/changed_schema": [
+        true,
+        74
+      ],
+      "recover/changed_schema": [
+        true,
+        5
+      ],
+      "sse/changed_hint": [
+        true,
+        74
+      ],
+      "recover/changed_hint": [
+        true,
+        5
+      ],
+      "sse/changed_label": [
+        true,
+        74
+      ],
+      "sse/duplicate_phase": [
+        true,
+        74
+      ],
+      "sse/missing_done": [
+        true,
+        73
+      ],
+      "sse/no_catalog": [
+        true,
+        70
+      ],
+      "stored/wrong_label": [
+        true,
+        null
+      ],
+      "stored/outside_filter": [
+        true,
+        null
+      ],
+      "stored/duplicate": [
+        true,
+        null
+      ],
+      "stored/failed_with_tools": [
+        true,
+        null
+      ],
+      "stored/unlisted": [
+        true,
+        null
+      ],
+      "stored/wrong_approval_label": [
+        true,
+        null
+      ],
+      "stored/read_only": [
+        true,
+        null
+      ],
+      "stored/unknown_request": [
+        true,
+        null
+      ],
+      "stored/empty_allow": [
+        true,
+        null
+      ],
+      "stored/hint_type": [
+        true,
+        null
+      ]
+    }
+  }
+}

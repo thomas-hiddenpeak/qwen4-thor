@@ -588,7 +588,9 @@ const actionTypes = ['apply_patch_call', 'local_shell_call'];
 const directTools = ['function', 'custom', 'apply_patch', 'local_shell'];
 const hostedSearch = ['file_search_call', 'web_search_call'];
 const hostedRunning = [...hostedSearch, 'mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output'];
-const hostedTypes = [...hostedRunning, 'mcp_approval_request', 'multi_agent_call', 'multi_agent_call_output'];
+const mcpTypes = ['mcp_list_tools', 'mcp_approval_request', 'mcp_call'];
+const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
+  'multi_agent_call', 'multi_agent_call_output'];
 const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actionTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
 
@@ -597,6 +599,7 @@ for (const [tool, steps] of [
   ['file_search_call', ['in_progress', 'searching', 'completed']],
   ['web_search_call', ['in_progress', 'searching', 'completed']],
   ['mcp_call', ['in_progress', 'completed', 'failed']],
+  ['mcp_list_tools', ['in_progress', 'completed', 'failed']],
   ['code_interpreter_call', ['in_progress', 'interpreting', 'completed']],
 ]) {
   for (const step of steps) hostedEvents.set('response.' + tool + '.' + step, [tool, step]);
@@ -607,7 +610,33 @@ for (const [tool, tag] of [['mcp_call', 'mcp_call_arguments'], ['code_interprete
 }
 hostedEvents.set('response.shell_call_command.added', ['shell_call', 'added']);
 
+function mcpDirectory(item, id) {
+  const { tools, error = null } = item;
+  if (!Array.isArray(tools) || tools.length > 256 ||
+      (error != null && (typeof error !== 'string' || tools.length))) {
+    throw new ResponseStreamProtocolError('Invalid MCP listing', id);
+  }
+  const names = new Set();
+  const entries = tools.map(tool => {
+    const { name, input_schema: schema, description = null, annotations = null } = tool ?? {};
+    if (!shortText(name, 256) || names.has(name) || !object(schema) || schema.type !== 'object' ||
+        (description != null && typeof description !== 'string') || (annotations != null && !object(annotations))) {
+      throw new ResponseStreamProtocolError('Invalid MCP tool definition', id);
+    }
+    names.add(name);
+    for (const key of ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint']) {
+      if (annotations && Object.hasOwn(annotations, key) && typeof annotations[key] !== 'boolean') {
+        throw new ResponseStreamProtocolError('Invalid MCP tool hint', id);
+      }
+    }
+    // Do not keep mutable SDK objects in the event snapshot.
+    return [name, annotations?.readOnlyHint ?? false, structuredClone([schema, description, annotations])];
+  });
+  return [error, entries];
+}
+
 function hostedInput(item, id) {
+  if (item.type === 'mcp_list_tools') return mcpDirectory(item, id);
   if (item.type === 'shell_call') {
     const commands = item.action?.commands;
     if (!Array.isArray(commands) || !commands.every(c => typeof c === 'string')) {
@@ -673,6 +702,8 @@ function verifyHosted(row, snapshot, id) {
   } else if (hostedSearch.includes(type)) {
     expected.push('in_progress');
     if (status === 'completed') expected.push('searching', 'completed');
+  } else if (type === 'mcp_list_tools') {
+    expected.push('in_progress', data[0] == null ? 'completed' : 'failed');
   } else if (type === 'mcp_call' || type === 'code_interpreter_call') {
     expected.push('in_progress');
     if (seen.includes('delta')) expected.push('delta');
@@ -699,9 +730,11 @@ function verifyHosted(row, snapshot, id) {
 // Freeze dispatch identities without retaining credentials, logs or result bodies.
 function hostedIdentity(item, id) {
   let fields = [];
-  if (['mcp_call', 'mcp_approval_request'].includes(item.type)) {
-    fields = [item.server_label, item.name];
-    if (item.approval_request_id != null) fields.push(item.approval_request_id);
+  if (mcpTypes.includes(item.type)) {
+    fields = [item.server_label];
+    if (item.type !== 'mcp_list_tools') fields.push(item.name);
+    if (!fields.every(v => shortText(v, 256))) throw new ResponseStreamProtocolError('Invalid MCP identity', id);
+    if (item.type === 'mcp_call' && item.approval_request_id != null) fields.push(item.approval_request_id);
   } else if (item.type === 'code_interpreter_call') {
     fields = [item.container_id];
   } else if (['shell_call', 'shell_call_output'].includes(item.type)) {
@@ -933,6 +966,10 @@ class Catalog {
     this.endedPrograms = new Set();
     this.directOnly = true;
     this.actions = new Map();
+    this.mcp = new Map();
+    this.priorDirectories = new Map();
+    this.decisions = new Map();
+    this.hasInput = input != null;
     this.actionChoices = null;
     this.options(tools, id);
     // A projected options object can omit the entire input history.
@@ -947,10 +984,23 @@ class Catalog {
     }
     this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
+    // Sealed programs can continue without redeclaring their MCP servers.
+    this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
   options(tools, id) {
     const declared = new Set();
     for (const tool of tools) {
+      if (tool?.type === 'mcp') {
+        const { server_label: label, allowed_tools: allowed } = tool;
+        const names = Array.isArray(allowed) ? allowed : allowed?.tool_names;
+        const readOnly = allowed?.read_only;
+        if (!shortText(label, 256) || (allowed != null && !Array.isArray(allowed) && !object(allowed)) ||
+            (readOnly != null && typeof readOnly !== 'boolean') ||
+            (names != null && (!Array.isArray(names) || names.length > 256 || names.some(n => !shortText(n, 256))))) {
+          throw new ResponseStreamProtocolError('Invalid MCP filter', id);
+        }
+        this.mcp.set(label, { allowed: names == null ? null : new Set(names), readOnly });
+      }
       if (['apply_patch', 'local_shell'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
         if (declared.has(tool.type) || !Array.isArray(owners) || !owners.length || owners.length > 2 ||
@@ -965,6 +1015,33 @@ class Catalog {
       if (tool?.type === 'tool_search') this.execution = tool.execution ?? 'server';
       if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
       if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
+    }
+  }
+  verifyMcp(snapshot, directories, id) {
+    const [identity, data] = snapshot.payload;
+    const [label, name, approval] = identity;
+    if (this.mcpVisible && !this.mcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
+    const { allowed, readOnly } = this.mcp.get(label) ?? {};
+    if (snapshot.type === 'mcp_list_tools') {
+      for (const [tool, hint] of data[1]) {
+        if ((allowed && !allowed.has(tool)) || (readOnly != null && readOnly !== hint)) {
+          throw new ResponseStreamProtocolError('MCP listing conflicts with request', id);
+        }
+      }
+      directories.set(label, new Set(data[1].map(entry => entry[0])));
+      return;
+    }
+    jsonObject(data, id, 'MCP arguments');
+    if (allowed && !allowed.has(name)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
+    const complete = this.mcpVisible && this.hasInput;
+    if (approval != null) {
+      // Resumed approvals keep the original proposal even after rediscovery.
+      if (((complete || this.decisions.size) && !this.decisions.has(approval)) ||
+          (this.decisions.get(approval) === false && snapshot.status !== 'failed')) {
+        throw new ResponseStreamProtocolError('MCP approval conflicts with request', id);
+      }
+    } else if ((complete || directories.has(label)) && !directories.get(label)?.has(name)) {
+      throw new ResponseStreamProtocolError('Unlisted MCP tool', id);
     }
   }
   permitsAction(type, parent) {
@@ -991,6 +1068,15 @@ class Catalog {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
     for (const item of input) {
+      if (item?.type === 'mcp_list_tools') {
+        if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
+        this.priorDirectories.set(item.server_label, new Set(mcpDirectory(item, id)[1].map(row => row[0])));
+      } else if (item?.type === 'mcp_approval_response') {
+        if (!shortText(item.approval_request_id, 1024)) {
+          throw new ResponseStreamProtocolError('Invalid MCP approval identity', id);
+        }
+        this.decisions.set(item.approval_request_id, item.approve);
+      }
       if (programTypes.includes(item?.type)) {
         const { type, call } = snapshotItem(item, id);
         if (this.endedPrograms.has(call) || (type === 'program' && this.priorPrograms.has(call))) {
@@ -1008,6 +1094,8 @@ class Catalog {
       if (['item_reference', 'compaction'].includes(item?.type) || (item?.type == null && !item?.role)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
+        this.priorDirectories.clear();
+        this.decisions.clear();
         this.execution = null;
       }
       if (!searchTypes.includes(item?.type) && item?.type !== 'additional_tools') continue;
@@ -1233,6 +1321,7 @@ class Calls {
     }
     if (this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
     const ids = new Set(), parents = new Set(this.catalog.priorPrograms);
+    const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
     const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
     const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
@@ -1258,7 +1347,9 @@ class Calls {
         ids.add(snapshot.id);
         if (row) {
           let start = snapshot;
-          if (item.type === 'local_shell_call') {
+          if (item.type === 'mcp_list_tools') {
+            start = { ...snapshot, payload: [snapshot.payload[0], [null, []]] };
+          } else if (item.type === 'local_shell_call') {
             start = { ...snapshot, status: 'in_progress', payload: [[], {}, null, null, null] };
           } else if (item.type === 'apply_patch_call' && snapshot.parent == null) {
             // Program children are published complete in both events.
@@ -1284,7 +1375,7 @@ class Calls {
         } else if (!stored && !this.suffix) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
-        if (item.type === 'mcp_approval_request') jsonObject(item.arguments, id, 'MCP arguments');
+        if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, id);
         if (actionTypes.includes(item.type)) {
           if (snapshot.parent != null) requireParent(snapshot.parent);
           else direct++;

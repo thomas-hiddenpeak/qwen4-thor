@@ -240,6 +240,15 @@ only compare the part of a stream they receive. On a mismatch, discard the
 pending action and resume using the public cursor. Only the service can
 account for hidden work. Check results, permissions and schemas separately.
 
+For MCP, keep the original request and pass it to the reader on every
+retrieval. The source clients check server labels, allowed names and
+read-only filters. A failed listing must be empty. A fresh proposal must
+use a tool from the visible catalog. An approved continuation can refer to
+an earlier proposal even after a refresh. An explicit denial cannot produce
+a successful call. The reader checks listing events, tool definitions and
+the terminal snapshot before committing the cursor. The read-only hint
+is a filter. The service still decides whether a call is authorized.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,
