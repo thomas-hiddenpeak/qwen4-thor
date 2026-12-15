@@ -20,6 +20,60 @@ from tools.serve_soak import native_report as report
 from tools.serve_soak import native_stage as stage
 
 
+class ShutdownTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = dict(service_id='service-a')
+        self.initial = dict(self.plan, outer_owner_pid=91, outer_supervised=True,
+                            model_generation=1)
+        self.stop = dict(self.plan, outer_pid=91, outer_supervised=True,
+                         stop_requested=True, business_ready=False,
+                         stop_durable=False, cleanup_confirmed=False)
+        self.launcher = dict(self.plan, state='STOPPED', stop_requested=True,
+                             outer_supervised=True, business_ready=False,
+                             stop_durable=True, tree_cleanup_verified=True,
+                             cleanup_confirmed=True)
+        self.ledger = dict(self.plan, desired='STOPPED', generations=dict(model=1),
+                           active=dict(model=None, controller=None, gateway=None))
+        self.records = [self.plan, self.initial, self.stop, self.launcher, self.ledger]
+
+    def test_async_control_reply_needs_separate_final_confirmation(self):
+        report.verify_shutdown(*self.records)
+        self.stop.update(stop_durable=True, cleanup_confirmed=True)
+        report.verify_shutdown(*self.records)
+        for key in ('stop_durable', 'tree_cleanup_verified', 'cleanup_confirmed'):
+            for value in (False, 1):
+                with self.subTest(key=key, value=value), \
+                        mock.patch.dict(self.launcher, {key: value}), \
+                        self.assertRaisesRegex(ValueError, 'durable supervisor'):
+                    report.verify_shutdown(*self.records)
+
+    def test_all_records_belong_to_the_requested_supervisor(self):
+        for row in self.records:
+            with mock.patch.dict(row, service_id='other'), \
+                    self.assertRaisesRegex(ValueError, 'service identity'):
+                report.verify_shutdown(*self.records)
+        for pid in (0, 92, True, '91'):
+            with mock.patch.dict(self.stop, outer_pid=pid), \
+                    self.assertRaisesRegex(ValueError, 'another supervisor'):
+                report.verify_shutdown(*self.records)
+        for row in (self.stop, self.launcher):
+            for change in (dict(business_ready=True), dict(outer_supervised=False),
+                           dict(stop_requested=False)):
+                with mock.patch.dict(row, change), self.assertRaisesRegex(ValueError, 'stop was'):
+                    report.verify_shutdown(*self.records)
+
+    def test_every_role_must_be_inactive_in_the_original_model_generation(self):
+        roles = self.ledger['active']
+        for changes in (dict(active={}), dict(active={'model': None}),
+                        dict(active=dict(roles, unknown=None)),
+                        dict(active=dict(roles, gateway=45)),
+                        dict(desired='RUNNING'), dict(generations={}),
+                        dict(generations=dict(model=True)), dict(generations=dict(model=2))):
+            with self.subTest(changes=changes), mock.patch.dict(self.ledger, changes), \
+                    self.assertRaisesRegex(ValueError, 'stopped ledger'):
+                report.verify_shutdown(*self.records)
+
+
 class PreparationTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))

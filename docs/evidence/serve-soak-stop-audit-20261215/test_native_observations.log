@@ -1,0 +1,16 @@
+test_active_workload_cannot_recover_silently_between_observations (test_native_observations.ObservationTest.test_active_workload_cannot_recover_silently_between_observations) ... ok
+test_ambiguous_observation_cannot_hide_a_loss_of_readiness (test_native_observations.ObservationTest.test_ambiguous_observation_cannot_hide_a_loss_of_readiness) ... ok
+test_body_bound_to_query_summary_and_request (test_native_observations.ObservationTest.test_body_bound_to_query_summary_and_request) ... ok
+test_capture_requires_a_query_for_each_scan (test_native_observations.ObservationTest.test_capture_requires_a_query_for_each_scan) ... ok
+test_identical_model_cannot_supply_another_services_observation (test_native_observations.ObservationTest.test_identical_model_cannot_supply_another_services_observation) ... ok
+test_missing_model_and_nonready_gap (test_native_observations.ObservationTest.test_missing_model_and_nonready_gap) ... ok
+test_monitor_can_requery_after_an_owned_process_exits (test_native_observations.ObservationTest.test_monitor_can_requery_after_an_owned_process_exits) ... ok
+test_reject_duplicate_final_and_regressing_reply_clock (test_native_observations.ObservationTest.test_reject_duplicate_final_and_regressing_reply_clock) ... ok
+test_reused_pid_or_changed_ready_identity (test_native_observations.ObservationTest.test_reused_pid_or_changed_ready_identity) ... ok
+test_truncated_last_record_is_rejected (test_native_observations.ObservationTest.test_truncated_last_record_is_rejected) ... ok
+test_unfinished_or_trailing_queries (test_native_observations.ObservationTest.test_unfinished_or_trailing_queries) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.008s
+
+OK

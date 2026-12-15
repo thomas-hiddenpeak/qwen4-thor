@@ -5411,8 +5411,8 @@
     "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
     "tools/serve_soak/native_audio.py": "e77d29d67a7990658d6ffa788d5f707ac0314a04b9e3e3872fee6d76ffe60b82",
     "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
-    "tools/serve_soak/native_observations.py": "dea99e38f4bed519a06ef6b987795bfe64f82ed4e71fdb3ab3b98a1a16bacb8d",
-    "tools/serve_soak/native_report.py": "41a5f584903e58dd6d0d1493ed40f530192a792f8fb33a5eb06a8d361417f35b",
+    "tools/serve_soak/native_observations.py": "28d242959f851dc00f3025b0e32773ed05a6c231c925f4e0b722066f27d236a8",
+    "tools/serve_soak/native_report.py": "a8304945c3e5f73c4ed1ad5f688a3e13cbd99e61b5dc7b2ec790c0564fd77a7c",
     "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b"
   },
   "mcp_audio_and_worker_review_20261211": {

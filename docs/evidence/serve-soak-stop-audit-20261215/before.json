@@ -1,0 +1,30 @@
+{
+  "probe_source": "41a5f584903e58dd6d0d1493ed40f530192a792f8fb33a5eb06a8d361417f35b",
+  "altered": {
+    "1-stopped-ledger-active": "accepted",
+    "2-stopped-ledger-active": "accepted",
+    "3-stopped-ledger-active": "accepted",
+    "4-stopped-ledger-service_id": "accepted",
+    "5-stopped-ledger-generations.model": "accepted",
+    "6-stopped-ledger-generations.model": "accepted",
+    "7-launcher-result-service_id": "accepted",
+    "8-launcher-result-stop_requested": "accepted",
+    "9-launcher-result-stop_durable": "accepted",
+    "10-launcher-result-stop_durable": "accepted",
+    "11-launcher-result-tree_cleanup_verified": "accepted",
+    "12-launcher-result-business_ready": "accepted",
+    "13-launcher-result-outer_supervised": "accepted",
+    "14-outer-stop-stop_requested": "accepted",
+    "15-outer-stop-business_ready": "accepted",
+    "16-outer-stop-service_id": "accepted",
+    "17-outer-stop-outer_pid": "accepted",
+    "18-outer-stop-outer_pid": "accepted",
+    "19-outer-stop-outer_supervised": "accepted",
+    "20-outer-stop-unsealed": "accepted",
+    "21-status-service_id": "accepted"
+  },
+  "control_restored": true,
+  "runs": [],
+  "model_starts": 0,
+  "hours_run": 0
+}

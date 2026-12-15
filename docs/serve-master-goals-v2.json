@@ -22884,7 +22884,8 @@
         "evidence/serve-soak-business-audit-20261215/README.md",
         "evidence/serve-rev784-combined-20261215/change-validation.json",
         "evidence/serve-reader-provider-release-20261215/issued.json",
-        "evidence/serve-reader-provider-release-20261215/registration/conditions.json"
+        "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
+        "evidence/serve-soak-stop-audit-20261215/change-validation.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -33403,6 +33404,18 @@
           "methods": 60,
           "passed_test_ids": 62,
           "adoption_pids_preserved": 4
+        },
+        "native_soak_shutdown": {
+          "tasks": [
+            "Q03"
+          ],
+          "evidence": "evidence/serve-soak-stop-audit-20261215/change-validation.json",
+          "level": 1,
+          "short_archives": 5,
+          "original_requests": 87,
+          "rejected": 21,
+          "day_executed": false,
+          "model_starts": 0
         }
       }
     },
