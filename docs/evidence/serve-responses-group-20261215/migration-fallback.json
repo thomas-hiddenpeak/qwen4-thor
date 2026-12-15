@@ -1,0 +1,17 @@
+{
+  "role": "fallback",
+  "manager": "e90e75030e3b7107e04c40e5c72b4c839c91d530017280efd91958b4866f6a68",
+  "previous": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+  "target": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+  "permit_format": "q4t-profile-migration-permit-v1",
+  "permit_sha256": "30762439abf3be6eeb095f58c821a6c1b4df0ba031ae638678e1360999f62232",
+  "verified": {
+    "reverse": "6cb623a353e30a0bf5c6632f923be2dc863381e3b48a8676d5b0b5f209a52065",
+    "auto_forward": "d1de711014c68ca11bee31c9ebb60681ffb8cb0599313bc7237b256425fb0d67",
+    "auto_reverse": "4b00220092df78f663fe0ebcef938802ec6b84ccf1e39d517769c73db4217465"
+  },
+  "peer": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+  "automatic_peer_sha256": "f1c37b75001cee568d70154a37152d36d985eccd1ac30413100594822a341d64",
+  "malformed_refused": true,
+  "model_starts": 0
+}

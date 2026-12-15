@@ -1,0 +1,62 @@
+{
+  "primary": {
+    "manifest": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+    "clients": {
+      "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+      "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2",
+      "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+      "tools/serve_responses/stream_client.d.mts": "26ddad3c085302c632af01db6f97b95c70915567feff6146b4554f5beba51276",
+      "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "result": "8fd22c6446f7bf807cb25c1bb420f8771fcddb2aa0e6fbd4e11791bc6273c678",
+    "ref": "8fd22c6446f7bf807cb25c1bb420f8771fcddb2aa0e6fbd4e11791bc6273c678",
+    "sdks": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "completed": 110,
+    "rejected": 80
+  },
+  "fallback": {
+    "manifest": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+    "clients": {
+      "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+      "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+      "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2",
+      "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+      "tools/serve_responses/stream_client.d.mts": "26ddad3c085302c632af01db6f97b95c70915567feff6146b4554f5beba51276",
+      "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "result": "8fd22c6446f7bf807cb25c1bb420f8771fcddb2aa0e6fbd4e11791bc6273c678",
+    "ref": "8fd22c6446f7bf807cb25c1bb420f8771fcddb2aa0e6fbd4e11791bc6273c678",
+    "sdks": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "completed": 110,
+    "rejected": 80
+  }
+}

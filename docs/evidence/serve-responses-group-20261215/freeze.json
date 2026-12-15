@@ -1,0 +1,75 @@
+{
+  "prior": 788,
+  "product_commit": "5dbeb20f517242cf6f55958cf70128ea109cdb77",
+  "review_commit": "5dbeb20f517242cf6f55958cf70128ea109cdb77",
+  "groups": [
+    "Chat readers and persistent task compatibility",
+    "Responses readers and managed tools",
+    "Responses persistence, replay and delegated generation"
+  ],
+  "native": [
+    "include/q4t/server/responses_execution.h",
+    "src/server/chat_generation.cpp",
+    "src/server/chat_model_step.h",
+    "src/server/responses_agent_execution.cpp",
+    "src/server/responses_api.cpp",
+    "src/server/responses_json.h",
+    "src/server/responses_output.cpp",
+    "src/server/responses_state.cpp"
+  ],
+  "tests": [
+    "tests/server_responses_api_test.cpp",
+    "tests/server_responses_execution_test.cpp",
+    "tests/server_responses_state_test.cpp"
+  ],
+  "changes": {
+    "include/q4t/server/responses_execution.h": "7c3c64ae710454c13a7916e09c4eeed13433f08eaf40021fdcf07adab56ade4e",
+    "src/server/chat_generation.cpp": "e56db4f0867397262653ad80b20f9ac335c15c6806426dbb9fdc91f337559c11",
+    "src/server/chat_model_step.h": "babb5862b364db29893da6d9b9b5825fad161a8fe9328773620ea6185c093f9f",
+    "src/server/responses_agent_execution.cpp": "d20862ef555cd919748d877a96a67d67dca90f1b8afd9f018789f6ddff7f69af",
+    "src/server/responses_api.cpp": "34504f1a8b8374179bab69cfd872f5b1fd58e71ac1d46c59975f2366dd8c3a89",
+    "src/server/responses_json.h": "4dcfe61b01c45b882ea670c4c216b1f8f5fa6767fd76c67088f08b56addf6437",
+    "src/server/responses_output.cpp": "eab96631956ef7c88adbf0afd63268a5defa23379f81b9fbede2458e61b14b86",
+    "src/server/responses_state.cpp": "99b80cbbb8a5e40ca181e62e5ca31d87088b1170fbba93522eec497b57b3ab6a"
+  },
+  "expected": {
+    "primary": {
+      "model": "qwen3.8-flash-next",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "protocol_sha256": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850"
+    },
+    "fallback": {
+      "model": "qwen3.8-flash-next",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "protocol_sha256": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0"
+    }
+  },
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  },
+  "workers": {
+    "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
+    "sha256": "c7107cdee716d60f11fcb331cc9642ba68675980be5c315822cbb16b29c2ef94",
+    "files": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+    }
+  },
+  "schemas": [],
+  "receipts": {
+    "docs/evidence/serve-agent-probabilities-20261215/change-validation.json": "42a391f300590dee34178d0b7a7e136252a82f649842bf84ff3d9edc42c3d5ca",
+    "docs/evidence/serve-chat-detail-20261215/change-validation.json": "52022a3619f11d190e68a2ff3f3c7aad2736133205460d02077557c5c70d6196",
+    "docs/evidence/serve-client-citation-order-20261215/change-validation.json": "1b00bcfd8b0e761d57243f3af5d8a1213d06dee4118c9320e728f637dd7b495c",
+    "docs/evidence/serve-managed-stream-pairs-20261215/change-validation.json": "f1f9e905d49ad5fcae41977bafb1483a6e881cb191c263eb68c4888146f77067",
+    "docs/evidence/serve-message-terminal-20261215/change-validation.json": "8e94fe5fa04e4ba56ea452992d1bf2595e6c9a961a05fc162bbc448e45c669a5",
+    "docs/evidence/serve-response-replay-builtins-20261215/change-validation.json": "641b2c0e5d292e82682744609b3407e64f93c9dc676868378ecbb228a394cdd5",
+    "docs/evidence/serve-response-replay-content-20261215/change-validation.json": "7945b2589b1fb07ae1c9139d442bec795baa1060b4df51ddac60dce700a73cdf",
+    "docs/evidence/serve-response-replay-integrity-20261215/change-validation.json": "9724d5f427686a126ba7c0ed824b3410cd7d296d27992dd6c0915ec484e7898e",
+    "docs/evidence/serve-responses-lifecycle-20261215/change-validation.json": "6f7dedb566fc5e0f5f441a036d80c8541406152febeb590aa8051d2f6535f489",
+    "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json": "bdf71872f954a3362fc8c13ad7fe469719d945ebae46040170c68b30b502fdb0"
+  },
+  "preflight": "feb9f7690bb27401f507f29a4deaef9fc48d58b0e06879d8a048e4d92008e462"
+}

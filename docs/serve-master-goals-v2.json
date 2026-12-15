@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -31727,9 +31727,35 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "pair_qualified_pending_managed_and_phase",
       "registered_parent": 788,
-      "gate": "Group prebuilt deployment requirements for the next integrated release."
+      "gate": "Group prebuilt deployment requirements for the next integrated release.",
+      "runtime_commit": "5dbeb20f517242cf6f55958cf70128ea109cdb77",
+      "qualification": "evidence/serve-responses-group-20261215/README.md",
+      "scope": [
+        "Chat readers and persistent task compatibility",
+        "Responses readers and managed tools",
+        "Responses persistence, replay and delegated generation"
+      ],
+      "registration_required_now": true,
+      "capacity": {
+        "model_starts": 4,
+        "public_requests": 28,
+        "generations": 10,
+        "lease_samples": 328
+      },
+      "first_attempt": {
+        "status": "COMMAND_FAILED",
+        "error": "constraint_step_timeout",
+        "evidence": "evidence/serve-responses-group-20261215/first-attempt.json",
+        "root_cause": "unconfirmed"
+      },
+      "pending": [
+        "One exact manager CI and protected merge, in parallel with both managed business checks and explicit project-task migration.",
+        "Six directed transitions on the frozen read-only tool.",
+        "Check retention, publish with rollback and refresh stopped-state handoffs."
+      ],
+      "estimate": "1 to 2 hours without new failures. Independent of the seven resource or operator tracks."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -33785,8 +33811,8 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
-      "next_queue": "bounded_next",
+      "state": "integrated_release_in_progress",
+      "next_queue": "next_integrated_release",
       "last_issued": "evidence/serve-guardian-readers-20261215/issued.json"
     },
     "last_issued_group": {

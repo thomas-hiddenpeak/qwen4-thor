@@ -2151,6 +2151,40 @@ INTEGRATED_RELEASES = {
             'primary': 'bbceddb4f8b915112d9351b73af30206a7fcfaaa7873109c478ee07a880b9b10',
             'light': '0bb4eafa4fd671ac73976ae6135ecc800c3c6e4c4607689ec036e1264f71213c'
         }
+    },
+    'q4t-profile-business-v222': {
+        'parent': 'q4t-profile-business-v220',
+        'retain_workers': True,
+        'format': 'q4t-responses-group-fallback-v1',
+        'label': 'ACCEPT_RESPONSES_GROUP_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'responses-group-fallback.json',
+        'acceptance': 'bc244be47da0d2b4167cfe97684b6d4b34a2e7d61ba254f4dc83bf4d2cb9f4dc',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': 'eb45601c5b9d4396addba68482841db52460d43e0c415a92b5a5f39433e4263f',
+            'light': 'e5e6dbb23062a395ad5a21ec164ab1e0771b897fcc2f1092407422414176e0e7'
+        },
+        'reviewed': {
+            'primary': '6177d8d354fd029ab1448080713ffdb16f85e8aacd81747719b196e4fb5a81f7',
+            'light': 'c5e08d20a4cb718537bf6d633f402271e9b7b1d6bec7914d0916ab341b1f79d4'
+        }
+    },
+    'q4t-profile-business-v223': {
+        'parent': 'q4t-profile-business-v221',
+        'retain_workers': True,
+        'format': 'q4t-responses-group-primary-v1',
+        'label': 'ACCEPT_RESPONSES_GROUP_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'responses-group-primary.json',
+        'acceptance': '55d1b0eb1ab62d9e4583b53e95e146a9865dc1319f5deb132b0491e23bfde79b',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': 'ba22a78da1e7b87269294aaf83a1b5af1a08cf51884b3bd2cd4a2dd31859d487',
+            'light': 'f9341da5c5aae4c251ef9c0c286df39f999cbbd75d13360cb62007b833ccb483'
+        },
+        'reviewed': {
+            'primary': 'cd3087ee356409ed3c174a3049422935f9b866a89b0878e5f6bc27e08a9518d7',
+            'light': 'b829d5dce167cbe543362549d3bdc364f8d9fd1b5f73ae20215b0436daad6243'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
