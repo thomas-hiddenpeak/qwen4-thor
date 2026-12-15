@@ -1,0 +1,160 @@
+{
+  "phase": "captured",
+  "starts": 1,
+  "registered": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+  "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+  "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+  "flags": [
+    "serve",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "35421",
+    "--operations-port",
+    "55953",
+    "--model-dir",
+    "/home/rm01/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream",
+    "--max-seq",
+    "1",
+    "--max-prefill",
+    "2048",
+    "--max-len",
+    "8192",
+    "--max-tokens",
+    "256",
+    "--max-inflight-requests",
+    "8",
+    "--max-queued-requests",
+    "3",
+    "--min-available-memory-mib",
+    "2048",
+    "--memory-recovery-margin-mib",
+    "512",
+    "--startup-memory-headroom-mib",
+    "2048",
+    "--mtp",
+    "--mtp-k",
+    "3",
+    "--client-policy-file",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-probabilities-20261215/trial1/policy.json",
+    "--object-store-dir",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-agent-probabilities-20261215/trial1/objects"
+  ],
+  "requests": [
+    {
+      "name": "include-create.wire",
+      "status": 200,
+      "bytes": 13594,
+      "sha256": "9bba595fa63bfc95f346c961be8769b82bf971de4aeff7eb400546e49fcc1333"
+    },
+    {
+      "name": "include-visible.wire",
+      "status": 200,
+      "bytes": 2983,
+      "sha256": "1606802d2ffba9edb200b675a0ddbe70282fcfc9197cd5c0a9ffed7cf96a3cb1"
+    },
+    {
+      "name": "include-hidden.wire",
+      "status": 200,
+      "bytes": 2674,
+      "sha256": "674e50e20420def500ece2896c6f8d6eb90d9763851f26b80c0fac8ea9ffaa5a"
+    },
+    {
+      "name": "include-stream.wire",
+      "status": 200,
+      "bytes": 13706,
+      "sha256": "d849d94fc935aee237c3c090c1fed1c53b93e0f1e636c98581e2aa2b474f4a5b"
+    },
+    {
+      "name": "include-plain.wire",
+      "status": 200,
+      "bytes": 12394,
+      "sha256": "162c8baf81ae42feb2761d349c3fc69caa55b25e4bbec59355fee3dfbb51e856"
+    },
+    {
+      "name": "include-foreign.wire",
+      "status": 404,
+      "bytes": 110,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "name": "top-create.wire",
+      "status": 200,
+      "bytes": 3532,
+      "sha256": "ce70aa588d2e2e5a0016e3d9fd4cccf075317344012ed2c7457fb1d94c905a8d"
+    },
+    {
+      "name": "top-visible.wire",
+      "status": 200,
+      "bytes": 3532,
+      "sha256": "ce70aa588d2e2e5a0016e3d9fd4cccf075317344012ed2c7457fb1d94c905a8d"
+    },
+    {
+      "name": "top-hidden.wire",
+      "status": 200,
+      "bytes": 2674,
+      "sha256": "81456d850d8a6e01efd74a449a2458a6b4b6831c6ed04c603eea03efcc116a7c"
+    },
+    {
+      "name": "top-stream.wire",
+      "status": 200,
+      "bytes": 16242,
+      "sha256": "12daa693284b6c6f5d414b7395043475d7ead8314bac58a2dac511dec93c6e71"
+    },
+    {
+      "name": "top-plain.wire",
+      "status": 200,
+      "bytes": 12394,
+      "sha256": "831de1f813fe432bf828f091ab968173655edd09eb2b887250d43d8d52687955"
+    },
+    {
+      "name": "top-foreign.wire",
+      "status": 404,
+      "bytes": 110,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    {
+      "name": "ordinary-create.wire",
+      "status": 200,
+      "bytes": 12266,
+      "sha256": "fba1bf46d42ddf33730215d6bae56b800911494ece802cb3bfd203e679989813"
+    },
+    {
+      "name": "ordinary-visible.wire",
+      "status": 200,
+      "bytes": 2674,
+      "sha256": "8d8ed52b0336e9f262e09a087301f3c3376a1c4e11c216c34239330787b936eb"
+    },
+    {
+      "name": "ordinary-hidden.wire",
+      "status": 200,
+      "bytes": 2674,
+      "sha256": "8d8ed52b0336e9f262e09a087301f3c3376a1c4e11c216c34239330787b936eb"
+    },
+    {
+      "name": "ordinary-stream.wire",
+      "status": 200,
+      "bytes": 12266,
+      "sha256": "d707786c970be3261a3f4e22400206be3fd42750175aadd293b391d68e3cd401"
+    },
+    {
+      "name": "ordinary-plain.wire",
+      "status": 200,
+      "bytes": 12266,
+      "sha256": "fe2cbfbb31955fba83f105ec62a35888c38fbcfcf3071059ea1b499d1d03f15e"
+    },
+    {
+      "name": "ordinary-foreign.wire",
+      "status": 404,
+      "bytes": 110,
+      "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    }
+  ],
+  "protected_before": 13,
+  "pid": 1514488,
+  "ready": 33.53,
+  "ready_after": true,
+  "exit": 0,
+  "registered_unchanged": true,
+  "elapsed": 63.32
+}

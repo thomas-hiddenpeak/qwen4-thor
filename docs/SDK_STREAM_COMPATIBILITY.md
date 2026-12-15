@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+### 委派回答的分数
+
+[委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)验证 Python 与 Node 的完整读取、断点与补查。创建时选择 `message.output_text.logprobs` 或设定正数 `top_logprobs`。读取已存结果时仍须显式选择 include。增量和正文 done 事件省略 token 字节，内容部件和最终消息保留字节。旧服务没有记录的子代理分数无法补出。
+
 ### 完成、截断和诊断片段
 
 [Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)提供当前独立包。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。

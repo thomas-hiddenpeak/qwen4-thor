@@ -1,0 +1,43 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    "build/serve-agent-probabilities-20261215/business.py",
+    "/home/rm01/models/dev/qwen4-thor",
+    ".q4t-work/serve-agent-probabilities-20261215/trial1"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 1514485,
+      "request_id": "2bf456fa6757b8f85c42f0ae919c0fd1",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.004946080967783928
+    },
+    "worker_pid": 1514485,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 65,
+    "completed_queries": 65
+  },
+  "finished": {
+    "utc": "2026-12-15T15:30:33.622774+00:00",
+    "monotonic": 5538716.139650936,
+    "pid": 1514483
+  }
+}

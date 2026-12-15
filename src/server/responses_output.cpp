@@ -51,9 +51,7 @@ std::string_view ResponsesFailureCode(std::string_view code) {
   return "server_error";
 }
 
-namespace {
-using namespace responses_detail;
-constexpr size_t kNoCall = std::numeric_limits<size_t>::max();
+namespace responses_detail {
 Status Probabilities(std::string_view json, bool refusal, io::Json* out) {
   *out = Array();
   if (json.empty() || json == "null") return {};
@@ -111,6 +109,11 @@ io::Json EventProbabilities(io::Json probabilities) {
   }
   return probabilities;
 }
+}  // namespace responses_detail
+
+namespace {
+using namespace responses_detail;
+constexpr size_t kNoCall = std::numeric_limits<size_t>::max();
 void ProjectFailure(io::Json& error) {
   const auto code = error.GetString("code");
   const auto public_code = ResponsesFailureCode(code);

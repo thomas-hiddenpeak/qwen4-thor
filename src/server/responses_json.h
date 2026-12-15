@@ -10,6 +10,11 @@
 
 namespace q4t::server::responses_detail {
 using io::Json;
+// Both parent and delegated messages retain selected token bytes. Only the
+// output_text delta and done projections omit those bytes.
+Status Probabilities(std::string_view json, bool refusal, Json* out);
+Json EventProbabilities(Json probabilities);
+
 inline Json String(std::string value) {
   Json result;
   result.type = Json::Type::kString;
