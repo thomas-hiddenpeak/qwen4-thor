@@ -2455,6 +2455,47 @@ def _verify_answer(resource, rid, fmt, calls):
     return text
 
 
+# Public ResponseErrorCode values from ResponsesFailureCode. Native reasons
+# can travel in error.type. In-band error events have their own code space.
+_FAILURE_CODES = frozenset((
+    'server_error', 'rate_limit_exceeded', 'invalid_prompt', 'data_residency_mismatch',
+    'bio_policy', 'misalignment_policy_violation', 'vector_store_timeout', 'invalid_image',
+    'invalid_image_format', 'invalid_base64_image', 'invalid_image_url', 'image_too_large',
+    'image_too_small', 'image_parse_error', 'image_content_policy_violation', 'invalid_image_mode',
+    'image_file_too_large', 'unsupported_image_media_type', 'empty_image_file',
+    'failed_to_download_image', 'image_file_not_found',
+))
+
+
+def _check_terminal_details(resource, status, rid):
+    error = _field(resource, 'error')
+    details = _field(resource, 'incomplete_details')
+    if ((status != 'completed' and _field(resource, 'completed_at') is not None)
+            or (status != 'failed' and error is not None)
+            or (status != 'incomplete' and details is not None)):
+        raise ResponseStreamProtocolError('Conflicting response terminal details', rid)
+    # A projected event may carry only the ID and status. Fields synthesized
+    # by an SDK do not establish that a diagnostic was on the wire.
+    if not any(_progress_has(resource, k) for k in ('error', 'incomplete_details', 'completed_at')):
+        # Some SDKs keep the native store flag only in model_extra on GET.
+        extra = getattr(resource, 'model_extra', None)
+        stored_field = _progress_has(resource, 'store') or (isinstance(extra, Mapping) and 'store' in extra)
+        if not stored_field or not _progress_has(resource, 'created_at'):
+            return
+    if status == 'failed':
+        code, cause = _field(error, 'code'), _field(error, 'type')
+        if (not isinstance(code, str) or code not in _FAILURE_CODES
+                or (cause is not None and (not isinstance(cause, str) or not cause))
+                or ((_field(resource, 'object') == 'response' or _progress_has(error, 'message'))
+                    and not isinstance(_field(error, 'message'), str))):
+            raise ResponseStreamProtocolError('Invalid response failure details', rid)
+    elif status == 'incomplete':
+        fields = _supplied_fields(details, rid, 'incomplete response details')
+        # Assistant prompt exhaustion has an empty object and no output reason.
+        if fields.get('reason') not in (None, 'max_output_tokens', 'content_filter'):
+            raise ResponseStreamProtocolError('Invalid incomplete response reason', rid)
+
+
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
                      messages=None, *, stored, context, answer_format, probabilities, structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
@@ -2471,9 +2512,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     status = _field(resource, 'status')
     if not isinstance(status, str) or status not in _STORED_TERMINALS:
         raise ResponseStreamProtocolError('Response has no terminal status', response_id)
-    if status == 'completed' and any(_field(resource, k) is not None
-                                     for k in ('error', 'incomplete_details')):
-        raise ResponseStreamProtocolError('Completed response contains failure details', response_id)
+    _check_terminal_details(resource, status, response_id)
     _check_usage(resource, response_id)
     _review(resource, policy, response_id, saw_output)
     _check_projection(resource, response_id)
