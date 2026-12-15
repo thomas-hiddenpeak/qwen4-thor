@@ -1,0 +1,30 @@
+{
+  "client_sources": {
+    "tools/examples/chat_client.py": "322f1d479bed4f3cb8323fac94afd602063bc2918204be5a6109796169b9b9b5",
+    "tools/examples/js/chat_client.mjs": "8b114dc047ce1f9f109094c2c1fbc5b664952eeb5ff1764b65e3efd0a12c425a",
+    "tools/serve_responses/stream_client.mjs": "c1bee693a81441fa321cf01bcd2e1b83b6efd0861453e11756a1e2191a3b8353",
+    "tools/serve_responses/stream_client.py": "a6742b67401da2eee51f8600925a073d65a68af759d927a046066e644ae2c079"
+  },
+  "service_sources": {
+    "tools/serve_recovery/device_domain.py": "bf40665b8dbe76cc430b1273019fb4f1fc486728dc8b38065d187001cb14c77c",
+    "tools/serve_recovery/host_entry.py": "493658e4234051a88f21309c87086d5f85e8fd506176d6e6da931f9c2ceb5981",
+    "tools/serve_recovery/host_install.py": "954619b9cf251134a5308ddb9f3336fb5b56721d6c6a83b13a283782bceeb3f0",
+    "tools/serve_recovery/profile_live_reuse.py": "3a3d0ab8a88ee8cf3a32b8aee860bc3a0e46bd17b22d69f164798d0bb06d7884"
+  },
+  "source_receipts": {
+    "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json": "21c4c6aa532469b672c7d310f6622fe7b89ad058cecc9c3d370252d850445559",
+    "docs/evidence/serve-chat-schema-values-20261215/change-validation.json": "1b54fd1cc0dc051d21d53ebb0ac45bd91a59b9b14dc5a1cee56232d8b296f268",
+    "docs/evidence/serve-function-arguments-20261215/change-validation.json": "dfd89f00b562de7cbf18f615818a68413470cf8458d8a8dd4f4fa28a2b034bd9",
+    "docs/evidence/serve-graph-continue-20261215/change-validation.json": "612f536ed6ba3aaae9ce6bb71d4cfc9833bbe10826bdac3abd61a18eb81bca8c",
+    "docs/evidence/serve-manual-host-admission-20261215/change-validation.json": "835c6fea3292d1c420ce613d66953db44680fe8a6afb41bcc2d74e5658f3655e",
+    "docs/evidence/serve-mps-reclaim-20261215/change-validation.json": "f393b1fad6c247a9b4f6eae66a2abefd21fb80de9e095569d9e3d8b8375a4122",
+    "docs/evidence/serve-private-tenant-reads-20261215/change-validation.json": "e33e8afc288724b2da3040dad918bbd231abf233f17977542559ec333bd56005",
+    "docs/evidence/serve-provider-pages-20261215/change-validation.json": "f7b6b91b5f9ee6df0b4bd51efb32a6a636b420a1741078909f61607d29045e7c",
+    "docs/evidence/serve-response-schema-values-20261215/change-validation.json": "9a7e43509439cdeb863edf863c62b0780c1d2f5e0ffc288e1ed6fad53e1d66ae",
+    "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json": "c85dda1281b380243f847703ffd3f4fb4f1a9ae77d2a1b9d6006e267551c8632",
+    "docs/evidence/serve-rev784-combined-20261215/change-validation.json": "e3fa1bffb8874034fd89c018555de30a3bbe39bb52fb9f2b813547821209529d",
+    "docs/evidence/serve-soak-business-audit-20261215/change-validation.json": "07b090c954799c00b69566eccfb5b127b2cb90b59b803b77d67c0d2e322c2242",
+    "docs/evidence/serve-soak-workload-20261215/change-validation.json": "984ac7b204f5d35d0bdb0cb35931efbd6ce0c1c34fc7902a1bc1dad2e815ad16"
+  },
+  "changed_schema_files": []
+}

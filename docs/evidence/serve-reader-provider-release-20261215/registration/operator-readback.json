@@ -1,0 +1,16 @@
+{
+  "publication_revision": 786,
+  "operator_sha256": "7d0eddd44d024cae1a3baeb2f5bdafd424a8dccd2be6604151232eb6b89fea64",
+  "available_bytes": 14153039872,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-reader-provider-release-20261215/paired/primary/bundle",
+      "manifest_sha256": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

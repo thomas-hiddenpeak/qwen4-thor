@@ -1,0 +1,23 @@
+{
+  "source": "2ab3055f12290ba205d63086548df6bff0991a8f",
+  "native_sources": 86,
+  "entries": {
+    "day": {
+      "count": 769,
+      "plan": "90b17fbd989c2d25762c9bd4c12507645c9b7e869963a7ec1511f10726cf05d8",
+      "added": [],
+      "checked": true,
+      "model_actions": 0
+    },
+    "cold": {
+      "count": 765,
+      "plan": "b6355bab95870b82cbefeeb9eaa65abd01c15abffe9b2655b9ab8f485030658f",
+      "added": [],
+      "checked": true,
+      "model_actions": 0
+    }
+  },
+  "source_count": 793,
+  "sources_sha256": "c07dc8698ae70719612b261be4027efd512b9a43391ceee63e6d74e24bfd0880",
+  "missing_from_previous_checkout": []
+}

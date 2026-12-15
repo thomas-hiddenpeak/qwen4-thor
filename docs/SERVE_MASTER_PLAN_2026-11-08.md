@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q01、Q02、Q03 · rev786 主包与独立回退包已登记，服务按原意图保持停止。四组变更共用一次阶段发行。两包的默认与轻量配置共处理 20 个 TLS 请求，两个受管服务在隔离回环上另处理 8 个 HTTP 请求，合计 12 次生成。另用 12 条 TLS Chat 验证了 6 个中断任务，项目资料各读取一次。 [登记](evidence/serve-reader-provider-release-20261215/issued.json) · [四组证据](evidence/serve-reader-provider-release-20261215/registration/conditions.json) · [交接](evidence/serve-reader-provider-release-20261215/registration/operator-readback.json)
+
+发行声明覆盖 219/231 个范围内方法。真实媒体生成及来源检测的 12 个方法、私有供应商、R07 维护窗口、整服务物理内存硬上限、R09 重启接管、语音试听与 24 小时长稳继续保留。 [有限队列和验收级别](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+
 A08、A12、Q01、Q02 · rev784 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-reader-task-continuity-20261215/README.md)
 
 Q01、Q02、Q03 的[四组综合发行](evidence/serve-reader-provider-release-20261215/README.md)已完成候选主备原生 TLS 容量短验。A11 的本机连接器、随包读取器与 R09 的入口修复一起交付。私有租户实测、实际重启、R07 和长稳仍独立保留。

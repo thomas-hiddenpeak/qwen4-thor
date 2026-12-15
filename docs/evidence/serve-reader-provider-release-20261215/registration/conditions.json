@@ -1,0 +1,132 @@
+[
+  {
+    "key": "responses",
+    "condition": "Responses clients",
+    "receipts": [
+      "docs/evidence/serve-function-arguments-20261215/change-validation.json",
+      "docs/evidence/serve-response-schema-values-20261215/change-validation.json",
+      "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [],
+    "clients": [
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/stream_client.mjs"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+        "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+        "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+        "inputs": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+      },
+      "fallback": {
+        "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+        "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+        "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+        "inputs": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+      }
+    }
+  },
+  {
+    "key": "chat",
+    "condition": "Chat clients",
+    "receipts": [
+      "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+      "docs/evidence/serve-chat-schema-values-20261215/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [],
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/js/chat_client.mjs"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+        "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+        "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+        "inputs": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+      },
+      "fallback": {
+        "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+        "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+        "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+        "inputs": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+      }
+    }
+  },
+  {
+    "key": "providers",
+    "condition": "native MCP provider pages",
+    "receipts": [
+      "docs/evidence/serve-graph-continue-20261215/change-validation.json",
+      "docs/evidence/serve-provider-pages-20261215/change-validation.json"
+    ],
+    "changed_native": [
+      "src/server/mcp_provider.cpp",
+      "src/server/mcp_provider_calendar.cpp",
+      "src/server/mcp_provider_common.cpp",
+      "src/server/mcp_provider_common.h",
+      "src/server/mcp_provider_drive.cpp",
+      "src/server/mcp_provider_dropbox.cpp",
+      "src/server/mcp_provider_gmail.cpp",
+      "src/server/mcp_provider_graph.cpp",
+      "src/server/mcp_provider_graph.h",
+      "src/server/mcp_provider_graph_cursor.cpp",
+      "src/server/mcp_provider_internal.h",
+      "src/server/mcp_provider_outlook.cpp",
+      "src/server/mcp_provider_teams.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "clients": [],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+        "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+        "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+        "inputs": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+      },
+      "fallback": {
+        "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+        "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+        "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+        "inputs": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+      }
+    }
+  },
+  {
+    "key": "host_entry",
+    "condition": "host launch admission",
+    "receipts": [
+      "docs/evidence/serve-manual-host-admission-20261215/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [
+      "tools/serve_recovery/host_entry.py",
+      "tools/serve_recovery/host_install.py",
+      "tools/serve_recovery/device_domain.py"
+    ],
+    "clients": [],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+        "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+        "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+        "inputs": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+      },
+      "fallback": {
+        "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+        "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+        "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+        "inputs": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+      }
+    }
+  }
+]

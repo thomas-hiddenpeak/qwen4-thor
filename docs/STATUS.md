@@ -1,5 +1,15 @@
 # 当前状态（2026-12-15）
 
+## rev786 交付
+
+rev786 主包与独立回退包已登记，服务按原意图保持停止。四组变更共用一次阶段发行。两包的默认与轻量配置共处理 20 个 TLS 请求，两个受管服务在隔离回环上另处理 8 个 HTTP 请求，合计 12 次生成。另用 12 条 TLS Chat 验证了 6 个中断任务，项目资料各读取一次。 [登记](evidence/serve-reader-provider-release-20261215/issued.json) · [四组证据](evidence/serve-reader-provider-release-20261215/registration/conditions.json) · [交接](evidence/serve-reader-provider-release-20261215/registration/operator-readback.json)
+
+两包都更新了 Chat 和 Responses 读取器、Google、Dropbox 和 Graph 翻页以及宿主入口撤权。工具参数、结构化值和用量校验要传入原请求。已安装在包外的受保护宿主入口需按新包重新准备和核验，登记不会改写该副本。
+
+发行声明覆盖 219/231 个范围内方法。真实媒体生成及来源检测的 12 个方法、私有供应商、R07 维护窗口、整服务物理内存硬上限、R09 重启接管、语音试听与 24 小时长稳继续保留。 [有限队列和验收级别](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+
+## rev786 登记前的逐项验证记录
+
 [随包差异对表](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)通过 15 项 L1 合同，按来源回执核对需求与主备两份证明，保留共享依赖。rev784 的 12 组历史记录已匹配。本轮 4 组只做了登记前核对。
 
 rev784 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-reader-task-continuity-20261215/README.md)
@@ -3287,13 +3297,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev784**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev784 发行回执](evidence/serve-runtime-safety-release-20261215/issued.json)
+本机登记的发行版本为 **rev786**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev786 发行回执](evidence/serve-reader-provider-release-20261215/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00` |
-| 回退服务包清单 | `bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f` |
-| 默认引擎 | `c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9` |
+| 主服务包清单 | `2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64` |
+| 回退服务包清单 | `1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37` |
+| 默认引擎 | `c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

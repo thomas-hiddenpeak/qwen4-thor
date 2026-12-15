@@ -1,0 +1,62 @@
+{
+  "previous_revision": 784,
+  "roles": {
+    "primary": {
+      "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "inputs": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+    },
+    "fallback": {
+      "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+      "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+      "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+      "inputs": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+    }
+  },
+  "groups": [
+    {
+      "key": "responses",
+      "condition": "A prebuilt deployment requires the bundled Responses clients to validate token usage, function arguments or structured answer values before returning tool calls or acknowledging a terminal event.",
+      "receipts": [
+        "docs/evidence/serve-function-arguments-20261215/change-validation.json",
+        "docs/evidence/serve-response-schema-values-20261215/change-validation.json",
+        "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json"
+      ]
+    },
+    {
+      "key": "chat",
+      "condition": "A prebuilt deployment requires the bundled Chat clients to check argument and answer values, reasoning projection, thinking limits and prediction counts before handoff.",
+      "receipts": [
+        "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+        "docs/evidence/serve-chat-schema-values-20261215/change-validation.json"
+      ]
+    },
+    {
+      "key": "providers",
+      "condition": "A prebuilt deployment needs long Google tokens, Google or Dropbox continuation checks, Graph repeated target and search offset checks or Outlook continuation page limits.",
+      "receipts": [
+        "docs/evidence/serve-graph-continue-20261215/change-validation.json",
+        "docs/evidence/serve-provider-pages-20261215/change-validation.json"
+      ]
+    },
+    {
+      "key": "host_entry",
+      "condition": "A prebuilt host installation must reject in-flight native start, enter or ensure across disable and re-enable during dispatch or bootstrap.",
+      "receipts": [
+        "docs/evidence/serve-manual-host-admission-20261215/change-validation.json"
+      ]
+    }
+  ],
+  "source_receipts": {
+    "docs/evidence/serve-function-arguments-20261215/change-validation.json": "dfd89f00b562de7cbf18f615818a68413470cf8458d8a8dd4f4fa28a2b034bd9",
+    "docs/evidence/serve-response-schema-values-20261215/change-validation.json": "9a7e43509439cdeb863edf863c62b0780c1d2f5e0ffc288e1ed6fad53e1d66ae",
+    "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json": "c85dda1281b380243f847703ffd3f4fb4f1a9ae77d2a1b9d6006e267551c8632",
+    "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json": "21c4c6aa532469b672c7d310f6622fe7b89ad058cecc9c3d370252d850445559",
+    "docs/evidence/serve-chat-schema-values-20261215/change-validation.json": "1b54fd1cc0dc051d21d53ebb0ac45bd91a59b9b14dc5a1cee56232d8b296f268",
+    "docs/evidence/serve-graph-continue-20261215/change-validation.json": "612f536ed6ba3aaae9ce6bb71d4cfc9833bbe10826bdac3abd61a18eb81bca8c",
+    "docs/evidence/serve-provider-pages-20261215/change-validation.json": "f7b6b91b5f9ee6df0b4bd51efb32a6a636b420a1741078909f61607d29045e7c",
+    "docs/evidence/serve-manual-host-admission-20261215/change-validation.json": "835c6fea3292d1c420ce613d66953db44680fe8a6afb41bcc2d74e5658f3655e"
+  },
+  "issued_revision": null
+}
