@@ -22739,7 +22739,8 @@
         "evidence/serve-release-impact-20261215/README.md",
         "evidence/serve-release-coverage-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-soak-business-audit-20261215/README.md"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -23593,6 +23594,21 @@
         "same_path_day_retry": true
       },
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json",
+      "native_soak_business_audit_20261215": {
+        "level": 2,
+        "receipt": "evidence/serve-soak-business-audit-20261215/change-validation.json",
+        "source": "c628bafc0a8dcf64c4dbd8d7d5f39091adf8f7bc",
+        "operator_revision": 784,
+        "retained_operator_unchanged": true,
+        "hours_run": 0,
+        "model_actions": 0,
+        "tests": 46,
+        "prior_short_reports": 5,
+        "short_business_requests": 87,
+        "short_audio_pairs": 6,
+        "separate_qualified_style_samples": 2,
+        "rejected_copies": 12
+      },
       "native_soak_chat_workload_20261215": {
         "level": 2,
         "receipt": "evidence/serve-soak-workload-20261215/change-validation.json",
@@ -31228,7 +31244,8 @@
       "owned_by": "user",
       "hours_run": 0,
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口",
-      "supplemental_chat_audit": "evidence/serve-soak-workload-20261215/README.md"
+      "supplemental_chat_audit": "evidence/serve-soak-workload-20261215/README.md",
+      "supplemental_business_audit": "evidence/serve-soak-business-audit-20261215/README.md"
     },
     "resolved_program_python_deployment_blocker": {
       "publication": 770,
@@ -32788,6 +32805,16 @@
           "model_starts": 0,
           "distribution": "evidence/serve-responses-usage-reader-20261215/plan.json",
           "source_commit": "d2382ea882cf2eb5c18c0acef7eccec470baaf30"
+        },
+        "native_soak_business_audit": {
+          "tasks": [
+            "Q03"
+          ],
+          "evidence": "evidence/serve-soak-business-audit-20261215/change-validation.json",
+          "level": 2,
+          "operator_revision": 784,
+          "day_executed": false,
+          "model_starts": 0
         },
         "native_soak_chat_workload": {
           "tasks": [

@@ -1,0 +1,45 @@
+{
+  "level": 2,
+  "scope": "Thor native soak business, transcript and elapsed-time verification against sealed short runs and rev784 check-only custody",
+  "verify": "docs/evidence/serve-soak-business-audit-20261215/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-soak-business-audit-20261215/thor.json"
+  },
+  "inputs": {
+    "docs/SERVE_MEMORY_STOP_2026-11-03.md": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+    "docs/evidence/serve-pressure-20261103/execution/business/final/final-resources.json": "27666b00d290db9c01b6e678fdb3b7b168b6c3e4406bcee7aee128a2e3c76316",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json": "edf422b87ac61b8b1813cf2e471316b3efff643912956492c3a42603d74b4871",
+    "docs/evidence/serve-soak-workload-20261215/audit.json": "23102cc4f403733d2b81225f2c9a979724b68e0351f70dbd738729abac8f436d",
+    "docs/evidence/serve-soak-workload-20261215/preflight-clean.json": "4262b0768c2846914496e71b290d7faa58c3998e47e97b4837385556fc32483b",
+    "docs/evidence/serve-tts-sampling-20261205/capacities.json": "da7e01546e336ba0f780254039939630f42936dbcf8cb4248d0684599e815c71",
+    "tools/examples/chat_client.py": "b75aa11870407c1515a4900527994d028805de2c1d21ce493565547742e14cb3",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
+    "tools/serve_audit/inventory.json": "cd271190df97c0bfda7eb9fb40d1d339fd50d6b9ed0a782fbae2e9865203a06a",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+    "tools/serve_ops/fixtures.py": "d6971fd53530cf3b52fe5190bc3870db715764e70b1b478f2ac935d0c393f095",
+    "tools/serve_recovery/acceptance.py": "405d4d1f8ff78061738aa973bbad8ffc858f4ffc4feeae601e8715e302f3f4f5",
+    "tools/serve_soak/README.md": "cdebf3ed2e53311162c6b81cebeffa70056f527ed7da2ba4d3c7a8e758e536c3",
+    "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
+    "tools/serve_soak/native_audio.py": "e77d29d67a7990658d6ffa788d5f707ac0314a04b9e3e3872fee6d76ffe60b82",
+    "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
+    "tools/serve_soak/native_observations.py": "dea99e38f4bed519a06ef6b987795bfe64f82ed4e71fdb3ab3b98a1a16bacb8d",
+    "tools/serve_soak/native_report.py": "9fbbe49f4e54cc04238cee5008271dbc3ea42df44153d495228cbae702a205f7",
+    "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b",
+    "tools/serve_soak/test_native_audio.py": "f30d7a684ffaf40325d2c9a31ed89bf23a762e999f7f0b50e9253838c3925176",
+    "tools/serve_soak/test_native_observations.py": "dcdce9a3491be6a94fd590b2485b21925c034b2b2e57868683e41397b97442b6",
+    "tools/serve_soak/test_native_soak.py": "f874ea16545ed7417ea4b16ada61da6a55deb2f0ae1a7a5d8680489562181177"
+  },
+  "artifacts": {
+    "docs/evidence/serve-soak-business-audit-20261215/README.md": "dd65750488288b65529dc60b041ab209208a1c98ae65752d26bec610a8029c86",
+    "docs/evidence/serve-soak-business-audit-20261215/audit.json": "0a7881c77ae7973aaf7a90eee3b9dba3b2f35a39fee05b0ecd52b6a3f830e31b",
+    "docs/evidence/serve-soak-business-audit-20261215/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-soak-business-audit-20261215/original.log": "c5e49e4c9fd263ddec912f661accc80cb7c303352a9b60df742becb0b86dffb8",
+    "docs/evidence/serve-soak-business-audit-20261215/preflight.json": "5abc31fd33930c3c07d076b32e61e8bde76b0659516a64a4b237a3755431a98b",
+    "docs/evidence/serve-soak-business-audit-20261215/targeted.log": "576cf9fc63f46197da576b53f070714bb896b59969b5d9a6380f2246241e74cd",
+    "docs/evidence/serve-soak-business-audit-20261215/thor.json": "c0e2040e6c3701085641e2c2a998ca7f63cbe50f36648548e4be871a03c9db33",
+    "docs/evidence/serve-soak-business-audit-20261215/timeline.json.gz": "8e9271e176b599b55456aad2795f40ffb9b6f65932abda2cc663b59e7e52a75e",
+    "docs/evidence/serve-soak-business-audit-20261215/verify.py": "ebc1724ce4a743440c354c98999fe8bd0898bb915ea8411849a0eaed7619cb2b"
+  }
+}

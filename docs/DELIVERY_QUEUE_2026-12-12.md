@@ -379,12 +379,12 @@ rev784 的计划与操作脚本已只读核对。长稳由用户安排，实跑 
 /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/audio-day.sh run
 ```
 
-原入口完成并写出通过的报告后，在含新版复核工具的源码根目录运行下面的[只读复核](evidence/serve-soak-workload-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat 及其工具回填，不新增请求或启动服务。另 50 条语音请求和完整运行结论仍由原报告核定。当前尚未实跑。
+原入口完成并写出通过的报告后，在新版源码根目录运行一次[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat、其中 1,440 次工具回填、另 50 条语音请求、首小时与最终检查点。已包含[原 Chat 复核](evidence/serve-soak-workload-20261215/README.md)，无需重复。命令只读，不启动模型。24 小时尚未实跑。
 
 ```sh
 python3 -IB tools/serve_soak/native_report.py \
   --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01 \
-  --audit-chat-plan-sha256 99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89
+  --audit-business-plan-sha256 99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89
 ```
 
 ## 执行规则
