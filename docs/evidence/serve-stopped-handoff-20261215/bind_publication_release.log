@@ -1,0 +1,8 @@
+test_output_cannot_overwrite_original_or_existing_other_release (test_bind_publication_release.PublicationBindingTest.test_output_cannot_overwrite_original_or_existing_other_release) ... ok
+test_rebinds_only_target_and_keeps_original_decision (test_bind_publication_release.PublicationBindingTest.test_rebinds_only_target_and_keeps_original_decision) ... ok
+test_wrong_predecessor_and_running_target_cannot_produce_output (test_bind_publication_release.PublicationBindingTest.test_wrong_predecessor_and_running_target_cannot_produce_output) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.012s
+
+OK

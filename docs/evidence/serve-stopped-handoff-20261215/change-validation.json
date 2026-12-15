@@ -1,0 +1,22 @@
+{
+  "level": 1,
+  "scope": "Read-only check before updating delivery documentation. Reject stale selection or active service without modifying either handoff.",
+  "verify": "docs/evidence/serve-stopped-handoff-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-reader-provider-release-20261215/issued.json": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
+    "tools/serve_audit/test_refresh_release_handoff.py": "985d0b7fe73278a514d68739fd9141d4d3d25eb69f4f459b766539040dc36bf3",
+    "tools/serve_audit/test_release_handoff.py": "9fec72dd1d0f28d0e86736d6d04f74a29c76bddba798ea581f2bf5d07857987a",
+    "tools/serve_audit/test_operator_handoff.py": "75b78a0b256cfea57d2b01cf0c28dfe23aecfc97b1f012715bd0900b354f85f2",
+    "tools/serve_audit/test_bind_publication_release.py": "2db44489b0733313d271e81e7c1a400a7a00e423a08a8050d671cbf5e2ea734a"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stopped-handoff-20261215/before.log.gz": "e38861707cd49cf9b4c799069af7610552caa853bea5642789db1ec47a27bbc1",
+    "docs/evidence/serve-stopped-handoff-20261215/bind_publication_release.log": "4c4c4019c306321e5fc1879650e963c8d1537b9f1ae266d7cd41b3e8261d308e",
+    "docs/evidence/serve-stopped-handoff-20261215/observed.json": "e247d5317b811dcf26988a972cc09c48fd058f209b656aaa5498663e77da805c",
+    "docs/evidence/serve-stopped-handoff-20261215/operator_handoff.log": "ce47b2f65c841ab19bd6e9abd072f3df3034530becc1cf410b5761207db46552",
+    "docs/evidence/serve-stopped-handoff-20261215/refresh_release_handoff.log": "079485aeee2d1f4ebb004fd5a3bfe9e3daf2b6c722bd506e9f00c23b9fa1361c",
+    "docs/evidence/serve-stopped-handoff-20261215/release_handoff.log": "58d9c836ed89c0d3fc666127f696980e57f67b3f067fc98af707c67275c0e321",
+    "docs/evidence/serve-stopped-handoff-20261215/verify.py": "ca26cb97803870567471703c3f6505bbfb9d0b9bcc5b08ff7ccd7675c4bf9be8"
+  }
+}

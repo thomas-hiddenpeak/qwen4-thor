@@ -1,0 +1,13 @@
+test_an_executed_cold_campaign_cannot_be_advertised_as_preflight (test_operator_handoff.OperatorHandoffTest.test_an_executed_cold_campaign_cannot_be_advertised_as_preflight) ... ok
+test_both_entries_and_workspace_follow_registered_primary (test_operator_handoff.OperatorHandoffTest.test_both_entries_and_workspace_follow_registered_primary) ... ok
+test_changed_operator_and_new_cold_digest_for_wrong_package (test_operator_handoff.OperatorHandoffTest.test_changed_operator_and_new_cold_digest_for_wrong_package) ... ok
+test_completed_user_run_survives_repeat_refresh_and_revision_change (test_operator_handoff.OperatorHandoffTest.test_completed_user_run_survives_repeat_refresh_and_revision_change) ... ok
+test_disk_space_alone_cannot_certify_the_whole_day_preflight (test_operator_handoff.OperatorHandoffTest.test_disk_space_alone_cannot_certify_the_whole_day_preflight) ... ok
+test_failed_disk_preflight_keeps_the_prepared_day_entry_unchecked (test_operator_handoff.OperatorHandoffTest.test_failed_disk_preflight_keeps_the_prepared_day_entry_unchecked) ... ok
+test_inconsistent_space_receipt_cannot_publish_readiness (test_operator_handoff.OperatorHandoffTest.test_inconsistent_space_receipt_cannot_publish_readiness) ... ok
+test_queue_tracks_verified_plan_source_phase_and_recorded_hours (test_operator_handoff.OperatorHandoffTest.test_queue_tracks_verified_plan_source_phase_and_recorded_hours) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.021s
+
+OK

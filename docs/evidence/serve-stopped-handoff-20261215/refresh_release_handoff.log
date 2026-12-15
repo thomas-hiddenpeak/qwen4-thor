@@ -1,0 +1,14 @@
+test_current_service_and_role_heads_must_match (test_refresh_release_handoff.StoppedHandoffTest.test_current_service_and_role_heads_must_match) ... ok
+test_missing_live_heads (test_refresh_release_handoff.StoppedHandoffTest.test_missing_live_heads) ... ok
+test_omitted_revisions_cannot_force_legacy_check (test_refresh_release_handoff.StoppedHandoffTest.test_omitted_revisions_cannot_force_legacy_check) ... ok
+test_registration_only_observer_can_track_a_running_service (test_refresh_release_handoff.StoppedHandoffTest.test_registration_only_observer_can_track_a_running_service) ... ok
+test_restart_while_computing_handoff (test_refresh_release_handoff.StoppedHandoffTest.test_restart_while_computing_handoff) ... ok
+test_restarted_after_publication (test_refresh_release_handoff.StoppedHandoffTest.test_restarted_after_publication) ... ok
+test_stale_release_files (test_refresh_release_handoff.StoppedHandoffTest.test_stale_release_files) ... ok
+test_stop_still_draining (test_refresh_release_handoff.StoppedHandoffTest.test_stop_still_draining) ... ok
+test_stopped_and_stable (test_refresh_release_handoff.StoppedHandoffTest.test_stopped_and_stable) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.027s
+
+OK
