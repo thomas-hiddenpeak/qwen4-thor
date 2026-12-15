@@ -1,10 +1,25 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
-## rev788 后的应用侧更新
+## 选择和核验客户端
 
-[独立客户端](evidence/serve-chat-detail-20261215/README.md)覆盖 Chat JSON 和 SSE 的用量明细，以及 [Responses 流顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)。若应用据此调用工具，建议从该归档导入，或使用含本次改动的源码。rev788 还未包含这两组修改。
+| 使用场景 | 适用版本 |
+|---|---|
+| 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。隐藏历史中的审批还需调用方保留原提案。 |
+| 直接使用设备随包客户端 | [rev790 主备包](evidence/serve-responses-group-20261215/registration/conditions.json)已含 [Chat 用量明细](evidence/serve-chat-detail-20261215/README.md)、[Responses 流进度](evidence/serve-responses-lifecycle-20261215/README.md)及存储回放保护。两包未包含本轮五组客户端更新。 |
+| 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
-## rev788 当前随包读取器
+在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
+
+```sh
+python3 -IB tools/ci/client_handoff.py --build
+python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-handoff.tar.gz
+```
+
+[核验工具](../tools/ci/client_handoff.py)默认读取运行时的 HEAD 提交，忽略工作区未提交的修改。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
+
+生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
+
+## rev788 的随包基线
 
 随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
 
@@ -20,7 +35,7 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 
 调用方应保留响应 ID 和最后核验的位置，检查当前租户及访问权限。404 本身无法判断对象是否属于其他租户。请勿自动重提可能执行工具的请求。[回放脚本](evidence/serve-response-lookup-errors-20261215/replay.py) · [验证记录](evidence/serve-response-lookup-errors-20261215/change-validation.json)
 
-## 独立更新 Responses 和 Assistants 客户端
+## rev786 的 Responses 和 Assistants 独立客户端
 
 主线 `f0bdfb599` 提供[独立客户端的生成、核验和导入方式](evidence/serve-readers-standalone-20261215/README.md)。可直接配合 rev786 使用。包内含 Python 和 Node 读取器、类型声明及许可证。六版官方 SDK 的 120 次隔离回放结果与源码相同。本文下方的旧版独立归档保留作历史对照。
 
