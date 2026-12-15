@@ -1,0 +1,104 @@
+[
+  {
+    "key": "chat",
+    "condition": "Chat readers and persistent task compatibility",
+    "receipts": [
+      "docs/evidence/serve-chat-detail-20261215/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [],
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/js/chat_client.mjs"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+        "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+        "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+        "inputs": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409"
+      },
+      "fallback": {
+        "manifest": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+        "engine": "b1b652a3be0f51bcc82d0c9d7307b63b356fae64e03da90cff6a8945813517e7",
+        "protocol": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+        "inputs": "fdb30409114e05896952c0454bad1764c832ebb76809b48d8dee08096f4b4019"
+      }
+    }
+  },
+  {
+    "key": "responses",
+    "condition": "Responses readers and managed tools",
+    "receipts": [
+      "docs/evidence/serve-client-citation-order-20261215/change-validation.json",
+      "docs/evidence/serve-managed-stream-pairs-20261215/change-validation.json",
+      "docs/evidence/serve-message-terminal-20261215/change-validation.json",
+      "docs/evidence/serve-responses-lifecycle-20261215/change-validation.json",
+      "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [],
+    "clients": [
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.d.mts"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+        "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+        "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+        "inputs": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409"
+      },
+      "fallback": {
+        "manifest": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+        "engine": "b1b652a3be0f51bcc82d0c9d7307b63b356fae64e03da90cff6a8945813517e7",
+        "protocol": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+        "inputs": "fdb30409114e05896952c0454bad1764c832ebb76809b48d8dee08096f4b4019"
+      }
+    }
+  },
+  {
+    "key": "generation",
+    "condition": "Responses persistence, replay and delegated generation",
+    "receipts": [
+      "docs/evidence/serve-agent-probabilities-20261215/change-validation.json",
+      "docs/evidence/serve-message-terminal-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-builtins-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-content-20261215/change-validation.json",
+      "docs/evidence/serve-response-replay-integrity-20261215/change-validation.json",
+      "docs/evidence/serve-structured-agent-answer-20261215/change-validation.json"
+    ],
+    "changed_native": [
+      "include/q4t/server/responses_execution.h",
+      "src/server/chat_generation.cpp",
+      "src/server/chat_model_step.h",
+      "src/server/responses_agent_execution.cpp",
+      "src/server/responses_api.cpp",
+      "src/server/responses_json.h",
+      "src/server/responses_output.cpp",
+      "src/server/responses_state.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "clients": [],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+        "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+        "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+        "inputs": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409"
+      },
+      "fallback": {
+        "manifest": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+        "engine": "b1b652a3be0f51bcc82d0c9d7307b63b356fae64e03da90cff6a8945813517e7",
+        "protocol": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+        "inputs": "fdb30409114e05896952c0454bad1764c832ebb76809b48d8dee08096f4b4019"
+      }
+    }
+  }
+]

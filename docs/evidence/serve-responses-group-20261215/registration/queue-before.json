@@ -1,0 +1,64 @@
+[
+  {
+    "condition": "Deployments requiring native Responses replay to reject stored event conflicts before delivering any tool call, including after a resume cursor.",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "package_status": "source_matched_to_both_packages_primary_library_replayed",
+    "readback": "evidence/serve-response-replay-integrity-20261215/thor.json",
+    "source_qualified": "evidence/serve-response-replay-integrity-20261215/change-validation.json",
+    "remaining": "Include the native source in both packages at the next integrated release. Recheck stored replay and owner recovery with the installed roles. Keep application-side verification on rev788.",
+    "additional_readback": "evidence/serve-response-replay-builtins-20261215/thor.json",
+    "additional_source_qualified": "evidence/serve-response-replay-builtins-20261215/change-validation.json",
+    "content_condition": "Deployment requires verification of text, refusal, reasoning, citations and audio in stored Responses streams before delivery.",
+    "content_readback": "evidence/serve-response-replay-content-20261215/thor.json",
+    "content_source_qualified": "evidence/serve-response-replay-content-20261215/change-validation.json",
+    "parent_answer_condition": "Native parent continuation after the last agent call requires a new output item after a closed child message.",
+    "parent_answer_readback": "evidence/serve-structured-agent-answer-20261215/thor.json",
+    "parent_answer_source_qualified": "evidence/serve-structured-agent-answer-20261215/change-validation.json",
+    "text_state_condition": "Reject inconsistent terminal message states before commit, lookup, restore and continuation.",
+    "text_state_readback": "evidence/serve-message-terminal-20261215/thor.json",
+    "text_state_source_qualified": "evidence/serve-message-terminal-20261215/change-validation.json",
+    "agent_scores_condition": "Delegated Responses with selected output text probabilities or top candidates.",
+    "agent_scores_observation": "evidence/serve-agent-probabilities-20261215/capture.json",
+    "agent_scores_source_qualified": "evidence/serve-agent-probabilities-20261215/change-validation.json"
+  },
+  {
+    "condition": "Applications must use bundled Responses readers that verify event numbering without an explicit cursor and prevent corrupt progress from triggering tool dispatch or stored lookup.",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-responses-lifecycle-20261215/observed.json.gz",
+    "source_qualified": "evidence/serve-responses-lifecycle-20261215/change-validation.json",
+    "remaining": "Use the verified standalone client now. At the next applicable integrated release verify both bundled readers and replay the same SDK cases.",
+    "managed_condition": "Bundled Responses readers must verify managed agent, skill and automation pairs and separate same-name client functions.",
+    "managed_readback": "evidence/serve-managed-stream-pairs-20261215/manifest.json",
+    "managed_source_qualified": "evidence/serve-managed-stream-pairs-20261215/change-validation.json",
+    "message_condition": "Bundled readers need to accept interleaved citations and check the speaker across all message fragments and recovery.",
+    "message_readback": "evidence/serve-client-citation-order-20261215/manifest.json",
+    "message_source_qualified": "evidence/serve-client-citation-order-20261215/change-validation.json",
+    "parent_answer_condition": "Bundled clients must validate the structured parent answer independently of the SDK aggregate and child refusals.",
+    "parent_answer_readback": "evidence/serve-structured-agent-answer-20261215/manifest.json",
+    "parent_answer_source_qualified": "evidence/serve-structured-agent-answer-20261215/change-validation.json",
+    "text_state_condition": "Bind message state, visible partial text, summary and received probabilities across stream and recovery.",
+    "text_state_readback": "evidence/serve-message-terminal-20261215/manifest.json",
+    "text_state_source_qualified": "evidence/serve-message-terminal-20261215/change-validation.json"
+  },
+  {
+    "condition": "Deployment requires bundled Chat readers to reject invalid token details and unsafe counters before handing off tool calls.",
+    "observed_on_revision": 788,
+    "observed_packages": {
+      "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-chat-detail-20261215/thor.json",
+    "source_qualified": "evidence/serve-chat-detail-20261215/change-validation.json",
+    "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
+  }
+]

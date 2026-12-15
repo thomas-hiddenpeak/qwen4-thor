@@ -1,8 +1,18 @@
 # 当前状态（2026-12-16）
 
+## rev790 登记与交接
+
+rev790 已登记，保持原停止意图。主包 `f1aea36cd491`，独立回退包 `2a55f246e7eb`。三组需求共用一次综合发行。两包都包含新版 Chat 与 Responses 读取器，已存流核对工具内容、消息归属和终态，受委派子代理的回答可返回独立 token 概率。 [设备回执](evidence/serve-responses-group-20261215/issued.json) · [三组部署条件](evidence/serve-responses-group-20261215/registration/conditions.json) · [六向续答](evidence/serve-responses-task-continuity-20261216/README.md)
+
+四个容量组合在同一严格租约完成 28 条 TLS 请求、10 次生成。两份签封服务在隔离回环上另做 8 条请求、4 次生成。另有 12 条 TLS Chat 覆盖六次中断和恢复，实际读取六次。首次资格租约中回退包轻量档曾有一次语法单步超时 503，原配置补验通过，根因尚未确定。
+
+[首轮作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152689976973) 运行 41.7 分钟，主合同在 600 秒处中止，已报告 4,211 项通过。[保留失败记录](evidence/serve-responses-group-20261215/registration/phase-incomplete.json)。原提交与时限均未变。[第二次阶段作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152724307724) 用时 39.6 分钟，4,407 项合同通过。签封业务与 CI 重叠 7.4 分钟。停止态登记用时 46.7 分钟。从合格容量租约开始到登记完成共 141.4 分钟。受监护业务和任务迁移合计有 11.5 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 4.3 分钟，发布事务约 23.7 分钟。这些间隔包括校验和进程等待。SDK 流式回放在登记前完成。 [时间依据](evidence/serve-responses-group-20261215/registration/registration-intervals.json)
+
+登记时 13 份受保护记录保持一致，新增模型启动为 0。两包核对 219/231 个成功响应声明。12 个媒体生成和来源检测方法仍待真实资源，私有供应商、R07、R08、R09、听感和用户长稳继续开放。
+
 rev788 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-responses-task-continuity-20261216/README.md)
 
-## 三组改动合批验收
+## rev790 登记前的主线与验收记录
 
 [三组变更的主备资格](evidence/serve-responses-group-20261215/README.md)已通过。冻结 #664 至 #674，主备各自完成默认和轻量档真实工具回填。两次委派生成均核对了子代理及主回答的独立分数。首轮回退包轻量档曾触发结构化解码单步超时，未放宽 2 秒限制，保留原 503。第二轮同一严格租约内四组通过。下一步并行执行完整阶段 CI、托管业务和六向任务接续，登记前仍使用 rev788。
 
@@ -42,7 +52,7 @@ rev788 两个角色的只读项目任务均可显式迁移到任一新包，新�
 
 读取 Responses 流并据此调用工具的应用请使用[本次独立客户端](evidence/serve-responses-lifecycle-20261215/README.md)。rev788 随包版本在省略续读游标时可接受跳号，在进度损坏后也可能再次查询并返回成功。Python、Node 源码已修复，复用游标会保留验证过的进度。六版 SDK 的 120 次对照保留原结果，510 次异常均拒绝，其中 40 次坏前缀没有再触发 GET。205 项单测通过。设备保持原版本和停止状态，未增加综合发行。
 
-## rev788 交付
+## rev788 历史交付
 
 rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)
 
@@ -3393,13 +3403,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev788**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev788 发行回执](evidence/serve-guardian-readers-20261215/issued.json)
+本机登记的发行版本为 **rev790**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev790 发行回执](evidence/serve-responses-group-20261215/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09` |
-| 回退服务包清单 | `5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0` |
-| 默认引擎 | `c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500` |
+| 主服务包清单 | `f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571` |
+| 回退服务包清单 | `2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6` |
+| 默认引擎 | `92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
