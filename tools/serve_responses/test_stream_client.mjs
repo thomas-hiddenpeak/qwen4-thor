@@ -1400,7 +1400,8 @@ test('MCP directory filters, history and approvals', () => {
   const { request, response, read } = hostedFixture();
   const tool = { name: 'read', input_schema: { type: 'object' } };
   const listing = { type: 'mcp_list_tools', server_label: 'docs', id: 'l', tools: [tool] };
-  request.tools = [{ type: 'mcp', server_label: 'docs', allowed_tools: { tool_names: ['read'], read_only: false } }];
+  request.tools = [{ type: 'mcp', server_label: 'docs', require_approval: 'never',
+    allowed_tools: { tool_names: ['read'], read_only: false } }];
   request.input = 'query';
   const call = { type: 'mcp_call', server_label: 'docs', id: 'm', status: 'completed',
     name: 'read', arguments: '{}', output: 'project record' };
@@ -1427,6 +1428,37 @@ test('MCP directory filters, history and approvals', () => {
   request.input[0].approve = true;
   assert.equal(read({ ...listing, tools: [] }, resumed), response);
   assert.throws(() => read({ ...resumed, approval_request_id: 'b' }), /approval/);
+});
+
+test('MCP selectors and approval precedence preserve program children', () => {
+  const { request, response, read } = hostedFixture();
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const proposal = { type: 'mcp_approval_request', id: 'a', server_label: 'docs', name: 'read', arguments: '{}' };
+  const result = { ...proposal, type: 'mcp_call', id: 'm', status: 'completed', output: 'record' };
+  const server = { type: 'mcp', server_label: 'docs' };
+  const choice = { type: 'mcp', server_label: 'docs' };
+  Object.assign(request, { input: 'query', tools: [server], tool_choice: choice });
+  assert.equal(read(listing, proposal), response);
+  assert.throws(() => read(listing, result), /approval mode/);
+  const rule = { read_only: false, tool_names: ['read'] };
+  server.require_approval = { never: rule };
+  assert.equal(read(listing, result), response);
+  assert.throws(() => read(listing, proposal), /approval mode/);
+  server.require_approval.always = rule;
+  assert.equal(read(listing, proposal), response);
+  for (const selector of ['none', { ...choice, name: 'other' }, { ...choice, server_label: 'other' },
+    { type: 'allowed_tools', mode: 'auto', tools: [{ ...choice, name: 'other' }] }]) {
+    request.tool_choice = selector;
+    assert.throws(() => read(listing, proposal), /selector/);
+  }
+  // The program can tighten approval for its own child.
+  Object.assign(server, { allowed_callers: ['programmatic'], require_approval: 'never' });
+  Object.assign(request, { max_tool_calls: 2, tool_choice: { type: 'programmatic_tool_calling' } });
+  request.tools.push({ type: 'programmatic_tool_calling' });
+  const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
+  assert.equal(read(listing, program, proposal), response);
+  assert.throws(() => read(listing, result), /selector/);
 });
 
 test('MCP listing SSE failure and immutable done snapshot', async () => {

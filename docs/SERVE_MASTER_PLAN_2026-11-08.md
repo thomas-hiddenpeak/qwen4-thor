@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A07、A11、A12、Q01、Q02 · [MCP 工具选择与审批规则](evidence/serve-response-mcp-policy-20261215/README.md)已通过源码 L1。客户端按可见请求核对新直接调用，服务端仍负责执行授权。目录、回执、选择与审批在下一次综合发行并组核对。
+
 A01、A07、A11、A12、Q01、Q02 · [MCP 回执与断流后的错误核对](evidence/serve-response-mcp-result-20261215/README.md)已通过源码 L1。完成帧与存储结果冲突时保留公开游标。首轮两个 HTTP 状态码误收已有投影证据并修复。下一次综合发行与目录校验共用一组主备验证。
 
 A01、A07、A11、A12、Q01、Q02 · 已补齐 [MCP 目录、审批和断流恢复的客户端核对](evidence/serve-response-mcp-directory-20261215/README.md)。六版 SDK 的 L1 回放与单元测试通过。rev786 主备包未更新，使用预构建读取器时仍有此限制。合并源码与发行分别记账。

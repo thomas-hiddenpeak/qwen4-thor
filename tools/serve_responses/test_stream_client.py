@@ -1021,7 +1021,8 @@ class HostedCallTests(unittest.TestCase):
     def test_mcp_directory_filters_history_and_approval(self):
         tool = dict(name='read', input_schema=dict(type='object'))
         listing = dict(type='mcp_list_tools', server_label='docs', id='l', tools=[tool])
-        server = dict(type='mcp', server_label='docs', allowed_tools=dict(tool_names=['read'], read_only=False))
+        server = dict(type='mcp', server_label='docs', require_approval='never',
+                      allowed_tools=dict(tool_names=['read'], read_only=False))
         self.request.update(input='query', tools=[server])
         call = dict(type='mcp_call', server_label='docs', id='m', status='completed',
                     name='read', arguments='{}', output='project record')
@@ -1052,6 +1053,38 @@ class HostedCallTests(unittest.TestCase):
         self.assertIs(self.read(dict(listing, tools=[]), resumed), self.response)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval'):
             self.read(dict(resumed, approval_request_id='b'))
+
+    def test_mcp_selector_approval_and_visible_program(self):
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        proposal = dict(type='mcp_approval_request', id='a', server_label='docs', name='read', arguments='{}')
+        result = dict(proposal, type='mcp_call', id='m', status='completed', output='record')
+        server = dict(type='mcp', server_label='docs')
+        choice = dict(type='mcp', server_label='docs')
+        self.request.update(input='query', tools=[server], tool_choice=choice)
+        self.assertIs(self.read(listing, proposal), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+            self.read(listing, result)
+        rule = dict(read_only=False, tool_names=['read'])
+        server['require_approval'] = dict(never=rule)
+        self.assertIs(self.read(listing, result), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval mode'):
+            self.read(listing, proposal)
+        server['require_approval']['always'] = rule
+        self.assertIs(self.read(listing, proposal), self.response)
+        for selector in ('none', dict(choice, name='other'), dict(choice, server_label='other'),
+                         dict(type='allowed_tools', mode='auto', tools=[dict(choice, name='other')])):
+            self.request['tool_choice'] = selector
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
+                self.read(listing, proposal)
+        # The program owns its child selection. It may tighten the approval mode.
+        server.update(allowed_callers=['programmatic'], require_approval='never')
+        self.request.update(max_tool_calls=2, tool_choice=dict(type='programmatic_tool_calling'))
+        self.request['tools'].append(dict(type='programmatic_tool_calling'))
+        program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
+        self.assertIs(self.read(listing, program, proposal), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
+            self.read(listing, result)
 
     def test_mcp_listing_sse_failure_and_immutable_done(self):
         start = dict(type='mcp_list_tools', id='l', server_label='docs', tools=[])

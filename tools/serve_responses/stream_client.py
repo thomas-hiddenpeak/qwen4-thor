@@ -1131,6 +1131,47 @@ def _snapshot_item(item, response_id):
     return kind, identifier, execution, call, status, payload
 
 
+def _mcp_filter(value, rid, *, allow_list=False):
+    """Freeze only the public name set and read-only choice."""
+    if allow_list and isinstance(value, (tuple, list)):
+        names, flag = value, None
+    else:
+        if (value is not None and not isinstance(value, Mapping)
+                and not _has_field(value, 'tool_names') and not _has_field(value, 'read_only')):
+            raise ResponseStreamProtocolError('Invalid MCP filter', rid)
+        names, flag = _field(value, 'tool_names'), _field(value, 'read_only')
+    if ((flag is not None and type(flag) is not bool)
+            or (names is not None and (not isinstance(names, (tuple, list)) or len(names) > 256
+                                       or any(not _short_text(v, 256) for v in names)))):
+        raise ResponseStreamProtocolError('Invalid MCP filter', rid)
+    allowed = None if names is None else frozenset(names)
+    return lambda name, hint: ((allowed is None or name in allowed)
+                               and (flag is None or hint is None or hint == flag))
+
+
+class _McpPolicy:
+    def __init__(self, tool, rid):
+        self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
+        self.direct = 'direct' in (_field(tool, 'allowed_callers') or ('direct',))
+        mode = _field(tool, 'require_approval')
+        self.always = self.never = None
+        if mode == 'never':
+            self.never = _mcp_filter(None, rid)
+        elif mode not in (None, 'always'):
+            if not isinstance(mode, Mapping) and not any(_has_field(mode, k) for k in ('always', 'never')):
+                raise ResponseStreamProtocolError('Invalid MCP approval mode', rid)
+            if _field(mode, 'always') is not None:
+                self.always = _mcp_filter(_field(mode, 'always'), rid)
+            if _field(mode, 'never') is not None:
+                self.never = _mcp_filter(_field(mode, 'never'), rid)
+
+    def requires_approval(self, name, hint):
+        # ResponsesMcpApprovalRequired gives always priority and defaults to approval.
+        if self.always is not None and self.always(name, hint):
+            return True
+        return self.never is None or not self.never(name, hint)
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
@@ -1162,6 +1203,7 @@ class _Catalog:
         self.direct_only = True
         self.actions = {}
         self.mcp = {}
+        self.mcp_choices = None
         self.prior_directories = {}
         self.decisions = {}
         self.has_input = inputs is not None
@@ -1188,17 +1230,10 @@ class _Catalog:
         for tool in tools:
             kind = _field(tool, 'type')
             if kind == 'mcp':
-                label, allowed = _field(tool, 'server_label'), _field(tool, 'allowed_tools')
-                names = allowed if isinstance(allowed, (tuple, list)) else _field(allowed, 'tool_names')
-                read_only = _field(allowed, 'read_only')
-                if (not _short_text(label, 256)
-                        or (allowed is not None and not isinstance(allowed, (tuple, list, Mapping))
-                            and not _has_field(allowed, 'tool_names') and not _has_field(allowed, 'read_only'))
-                        or (read_only is not None and type(read_only) is not bool)
-                        or (names is not None and (not isinstance(names, (tuple, list)) or len(names) > 256
-                                                   or any(not _short_text(v, 256) for v in names)))):
-                    raise ResponseStreamProtocolError('Invalid MCP filter', rid)
-                self.mcp[label] = (None if names is None else frozenset(names), read_only)
+                label = _field(tool, 'server_label')
+                if not _short_text(label, 256):
+                    raise ResponseStreamProtocolError('Invalid MCP label', rid)
+                self.mcp[label] = _McpPolicy(tool, rid)
             if kind in ('apply_patch', 'local_shell'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
@@ -1217,22 +1252,21 @@ class _Catalog:
             if kind != 'namespace' and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
 
-    def verify_mcp(self, snapshot, directories, rid):
+    def verify_mcp(self, snapshot, directories, parents, rid):
         kind, _, _, _, status, (identity, data) = snapshot
         label = identity[0]
         if self.mcp_visible and label not in self.mcp:
             raise ResponseStreamProtocolError('Undeclared MCP server', rid)
-        allowed, read_only = self.mcp.get(label, (None, None))
+        policy = self.mcp.get(label)
         if kind == 'mcp_list_tools':
             for name, hint, _ in data[1]:
-                if ((allowed is not None and name not in allowed)
-                        or (read_only is not None and read_only != hint)):
+                if policy and not policy.allowed(name, hint):
                     raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
-            directories[label] = {entry[0] for entry in data[1]}
+            directories[label] = {name: hint for name, hint, _ in data[1]}
             return
         _json_object(data, rid, 'MCP arguments')
         name = identity[1]
-        if allowed is not None and name not in allowed:
+        if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
         complete = self.mcp_visible and self.has_input
         if len(identity) == 3:
@@ -1241,8 +1275,25 @@ class _Catalog:
             if (((complete or self.decisions) and approval not in self.decisions)
                     or (self.decisions.get(approval) is False and status != 'failed')):
                 raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
-        elif (complete or label in directories) and name not in directories.get(label, ()):
+            return
+        directory = directories.get(label)
+        if (complete or directory is not None) and name not in (directory or {}):
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
+        hint = directory.get(name) if directory is not None else None
+        if policy and not policy.allowed(name, hint):
+            raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
+        # Program children and resumed approvals are not new direct selections.
+        if parents or not self.mcp_visible:
+            return
+        if ((policy and not policy.direct) or (self.mcp_choices is not None and not any(
+                server == label and tool in (None, name) for server, tool in self.mcp_choices))):
+            raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
+        if policy and hint is not None:
+            required = policy.requires_approval(name, hint)
+            # A prior catalog can still impose a stricter grant.
+            fresh = directory is not self.prior_directories.get(label)
+            if (required or fresh) and required != (kind == 'mcp_approval_request'):
+                raise ResponseStreamProtocolError('MCP approval mode conflicts with request', rid)
 
     def permits_action(self, kind, parent):
         # require_parent already checked that this invocation is still open.
@@ -1277,7 +1328,7 @@ class _Catalog:
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP history label', rid)
-                self.prior_directories[label] = {row[0] for row in _mcp_directory(item, rid)[1]}
+                self.prior_directories[label] = {v[0]: v[1] for v in _mcp_directory(item, rid)[1]}
             elif kind == 'mcp_approval_response':
                 approval = _field(item, 'approval_request_id')
                 if not _short_text(approval, 1024):
@@ -1394,7 +1445,7 @@ def _calls_for(request, suffix=False, response_id=None):
     required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
     if choice == 'none':
         selectors = ()
-    elif named:
+    elif named or _field(choice, 'type') == 'mcp':
         selectors = [choice]
     elif _field(choice, 'type') == 'allowed_tools':
         allowed = _field(choice, 'tools')
@@ -1403,7 +1454,11 @@ def _calls_for(request, suffix=False, response_id=None):
             _field(t, 'type') in _DIRECT_TOOLS for t in selectors)
     elif _field(choice, 'type') is not None:
         catalog.action_choices = ()
+        if _field(choice, 'type') != 'programmatic_tool_calling':
+            catalog.mcp_choices = ()
     if selectors is not None:
+        catalog.mcp_choices = tuple((_field(t, 'server_label'), _field(t, 'name'))
+                                    for t in selectors if _field(t, 'type') == 'mcp')
         selectors = [(_field(t, 'type'), _field(t, 'name')) for t in selectors]
         catalog.action_choices = tuple(t for t, _ in selectors)
         if not any(t == 'programmatic_tool_calling' for t, _ in selectors):
@@ -1567,7 +1622,7 @@ class _Calls:
                 snapshot = _snapshot_item(item, response_id)
                 kind, identifier, _, call_id, _, _ = snapshot
                 if kind in _MCP_TYPES:
-                    self.catalog.verify_mcp(snapshot, directories, response_id)
+                    self.catalog.verify_mcp(snapshot, directories, parents, response_id)
                 if kind == 'mcp_call':
                     receipt = _mcp_receipt(item, response_id)
                     if row is not None and 'done' in row and row.get('receipt') != receipt:
