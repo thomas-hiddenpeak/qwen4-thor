@@ -338,6 +338,41 @@ match, `always` takes precedence over `never`. A decision already supplied
 in the input can resume an earlier call even with `tool_choice: 'none'`.
 The direct selector does not apply to actions owned by an open program.
 
+### Checking an MCP approval result
+
+Use the original create body for the approval turn. Keep the proposal that the
+user reviewed under the same tenant and approval ID. The reader checks proposals
+present in the input automatically. With `previous_response_id` or a conversation,
+pass the exact proposals for this turn as a separate reader option. The option
+is local. Do not add it to the HTTP body or submit the decision again on lookup.
+
+```python
+# proposal is the mcp_approval_request already reviewed by the application.
+options = dict(request=body, mcp_approval_requests=[proposal])
+resource = read_response_terminal(events, cursor=cursor, **options)
+calls = response_client_calls(resource, **options)
+```
+
+```js
+const options = { request: body, mcpApprovalRequests: [proposal] };
+const resource = await readResponseTerminal(events, { ...options, cursor });
+const calls = responseClientCalls(resource, options);
+```
+
+Use the same option for JSON reads, the async Python reader, structured text,
+and replay. Supply one proposal per submitted decision after the last sealed
+compaction. An empty list asserts that no visible decisions are pending.
+The reader freezes the server label, tool name and original argument string
+before iteration. Reformatting JSON changes that string. With only a decision
+and no original proposal, the reader cannot verify the target or arguments.
+
+Each visible decision needs one matching receipt in a completed response,
+except for cache prewarming. Explicit denial must retain its denial error.
+A failed call after approval can have an unknown outcome. Keep the original
+receipt and consult the application's ledger before considering a retry.
+A partial response remains diagnostic. Server-side authorization, actual
+execution and the authenticity of hidden history remain server responsibilities.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,

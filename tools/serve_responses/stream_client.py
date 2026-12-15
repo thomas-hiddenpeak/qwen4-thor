@@ -970,7 +970,7 @@ def _mcp_directory(item, rid):
     return error, tuple((name, *entry) for name, entry in entries.items())
 
 
-def _mcp_receipt(item, rid):
+def _mcp_receipt(item, rid, decision=None):
     """Bind output and error to the call without retaining a second copy of the result."""
     status, output, error = (_field(item, key) for key in ('status', 'output', 'error'))
 
@@ -995,6 +995,7 @@ def _mcp_receipt(item, rid):
         if error is not None or output is not None:
             invalid()
         return None
+    denied = False
     if status == 'completed':
         # The public result may be plain text.
         if error is not None or not isinstance(output, str):
@@ -1013,6 +1014,7 @@ def _mcp_receipt(item, rid):
             if output is None:
                 if not isinstance(content, Mapping):
                     invalid()
+                denied = content.get('code') in ('mcp_approval_denied', 'denied')
             else:
                 # A reported tool failure retains its native result and the same content.
                 native = parsed(output)
@@ -1025,6 +1027,8 @@ def _mcp_receipt(item, rid):
             invalid()
     else:
         invalid()
+    if decision is not None and denied != (not decision):
+        raise ResponseStreamProtocolError('MCP approval differs from receipt', rid)
     return digest([output, error])
 
 
@@ -1404,10 +1408,76 @@ class _McpPolicy:
         return self.never is None or not self.never(name, hint)
 
 
+class _McpApprovals:
+    """Freeze current decisions and any locally available proposals before iteration."""
+
+    def __init__(self, inputs, proposals, rid):
+        self.decisions = {}
+        self.expected = {}
+        items = inputs if isinstance(inputs, (list, tuple)) else ()
+        # RunMcpApprovals only consumes decisions following the last sealed
+        # compaction. A later unresolved item reference cannot erase them.
+        for item in reversed(items):
+            kind = _field(item, 'type')
+            if kind == 'compaction' and _field(item, 'encrypted_content') is not None:
+                break
+            if kind != 'mcp_approval_response':
+                continue
+            key = _field(item, 'approval_request_id')
+            decision = _field(item, 'approve')
+            if (not _short_text(key, 1024) or type(decision) is not bool
+                    or (_progress_has(item, 'request_id') and _field(item, 'request_id') != key)
+                    or key in self.decisions or len(self.decisions) >= 64):
+                raise ResponseStreamProtocolError('Invalid or duplicate MCP approval decision', rid)
+            self.decisions[key] = decision
+        if self.decisions:
+            for item in items:
+                if _field(item, 'type') == 'mcp_approval_request':
+                    key = _field(item, 'id')
+                    if isinstance(key, str) and key in self.decisions:
+                        self._remember(item, rid)
+        if proposals is not None:
+            if not isinstance(proposals, (list, tuple)) or len(proposals) > 64:
+                raise ResponseStreamProtocolError('Invalid MCP approval requests', rid)
+            supplied = set()
+            for item in proposals:
+                key = self._remember(item, rid)
+                if key in supplied:
+                    raise ResponseStreamProtocolError('Duplicate MCP approval request', rid)
+                supplied.add(key)
+            if supplied != self.decisions.keys():
+                raise ResponseStreamProtocolError('MCP approval requests differ from decisions', rid)
+
+    def _remember(self, item, rid):
+        key, text = _field(item, 'id'), _field(item, 'arguments')
+        if (_field(item, 'type') != 'mcp_approval_request' or not _short_text(key, 1024)
+                or key not in self.decisions or not _short_text(text, 1 << 20)):
+            raise ResponseStreamProtocolError('Invalid MCP approval request', rid)
+        _json_object(text, rid, 'MCP arguments')
+        value = _hosted_identity(item, 'mcp_approval_request', rid), text
+        if self.expected.setdefault(key, value) != value:
+            raise ResponseStreamProtocolError('Inconsistent MCP approval requests', rid)
+        return key
+
+    def match(self, identity, text, rid, *, partial=False):
+        # The native approval result echoes the original argument string,
+        # even when rediscovery has since changed the tool directory.
+        if len(identity) != 3:
+            return None
+        key = identity[2]
+        if self.decisions and key not in self.decisions:
+            raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
+        if key in self.expected:
+            target, original = self.expected[key]
+            if identity[:2] != target or not (original.startswith(text) if partial else text == original):
+                raise ResponseStreamProtocolError('MCP approval target or arguments changed', rid)
+        return self.decisions.get(key)
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
-    def __init__(self, request, response_id):
+    def __init__(self, request, response_id, mcp_approval_requests):
         inputs = request.get('input')
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
@@ -1437,7 +1507,7 @@ class _Catalog:
         self.mcp = {}
         self.mcp_choices = None
         self.prior_directories = {}
-        self.decisions = {}
+        self.approvals = _McpApprovals(inputs, mcp_approval_requests, response_id)
         self.has_input = inputs is not None
         self.action_choices = None
         self._options(tools, response_id)
@@ -1485,7 +1555,7 @@ class _Catalog:
                 self.direct_only = False
 
     def verify_mcp(self, snapshot, directories, parents, rid):
-        kind, _, _, _, status, (identity, data) = snapshot
+        kind, identifier, _, _, _, (identity, data) = snapshot
         label = identity[0]
         if self.mcp_visible and label not in self.mcp:
             raise ResponseStreamProtocolError('Undeclared MCP server', rid)
@@ -1501,11 +1571,10 @@ class _Catalog:
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
         complete = self.mcp_visible and self.has_input
+        if kind == 'mcp_approval_request' and identifier in self.approvals.decisions:
+            raise ResponseStreamProtocolError('Repeated MCP approval request', rid)
         if len(identity) == 3:
-            # An approval refers to the original proposal, even after rediscovery.
-            approval = identity[2]
-            if (((complete or self.decisions) and approval not in self.decisions)
-                    or (self.decisions.get(approval) is False and status != 'failed')):
+            if complete and identity[2] not in self.approvals.decisions:
                 raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
             return
         directory = directories.get(label)
@@ -1561,11 +1630,6 @@ class _Catalog:
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP history label', rid)
                 self.prior_directories[label] = {v[0]: v[1] for v in _mcp_directory(item, rid)[1]}
-            elif kind == 'mcp_approval_response':
-                approval = _field(item, 'approval_request_id')
-                if not _short_text(approval, 1024):
-                    raise ResponseStreamProtocolError('Invalid MCP approval identity', rid)
-                self.decisions[approval] = _field(item, 'approve')
             if kind in _PROGRAM_TYPES:
                 _, _, _, call, _, _ = _snapshot_item(item, rid)
                 if call in self.ended_programs or (kind == 'program' and call in self.prior_programs):
@@ -1581,7 +1645,6 @@ class _Catalog:
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
                 self.prior_directories.clear()
-                self.decisions.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
                 continue
@@ -1664,13 +1727,14 @@ class _Catalog:
                 _check_schema_value(value, binding[0], rid, 'Function arguments differ from declaration')
 
 
-def _calls_for(request, suffix=False, response_id=None):
+def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
-    catalog = _Catalog(request, response_id)
+    catalog = _Catalog(request, response_id, mcp_approval_requests)
+    plain = plain and not catalog.approvals.decisions
     selectors = None
     named = _field(choice, 'type') in _DIRECT_TOOLS
     # A hosted action or program can satisfy required without a direct call.
@@ -1788,6 +1852,9 @@ class _Calls:
             if len(row) > 1 and 'snapshot' not in row:
                 raise ResponseStreamProtocolError('Hosted event replaces tool', response_id)
             data = _hosted_event(row, event, *hosted, response_id)
+            if (kind == 'response.mcp_call_arguments.done' and 'start' in row
+                    and row['start'][0] == 'mcp_call'):
+                self.catalog.approvals.match(row['start'][5][0], data, response_id)
         elif not argument and _field(item, 'type') in _SNAPSHOT_TYPES:
             key = 'start' if kind.endswith('.added') else 'done'
             if len(row) > 1 and ('snapshot' not in row or key == 'start'):
@@ -1795,7 +1862,11 @@ class _Calls:
             row['snapshot'] = True
             row[key] = _snapshot_item(item, response_id)
             if _field(item, 'type') == 'mcp_call':
-                receipt = _mcp_receipt(item, response_id)
+                # An interrupted item is diagnostic. The terminal budget check
+                # still forbids unfinished calls on a completed response.
+                partial = key == 'start' or row[key][4] == 'incomplete'
+                decision = self.catalog.approvals.match(*row[key][5], response_id, partial=partial)
+                receipt = _mcp_receipt(item, response_id, decision)
                 if key == 'done':
                     row['receipt'] = receipt
             data = json.dumps(row[key], ensure_ascii=False, separators=(',', ':'))
@@ -1842,7 +1913,7 @@ class _Calls:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
         if self.prewarm and output:
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
-        ids, matched = set(), set()
+        ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs
         call_ids = parents | self.catalog.ended_programs
@@ -1902,7 +1973,13 @@ class _Calls:
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, parents, response_id)
                 if kind == 'mcp_call':
-                    receipt = _mcp_receipt(item, response_id)
+                    decision = self.catalog.approvals.match(*snapshot[5], response_id)
+                    key = _field(item, 'approval_request_id')
+                    if key is not None:
+                        if key in receipts:
+                            raise ResponseStreamProtocolError('Duplicate MCP approval receipt', response_id)
+                        receipts.add(key)
+                    receipt = _mcp_receipt(item, response_id, decision)
                     if row is not None and 'done' in row and row.get('receipt') != receipt:
                         raise ResponseStreamProtocolError('MCP receipt differs from terminal', response_id)
                 if kind != 'program_output' and call_id in call_ids:
@@ -1995,6 +2072,8 @@ class _Calls:
             if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
                                     ends='end' in row):
                 raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
+        if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
+            raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         if self.catalog.pending:
             raise ResponseStreamProtocolError('Missing server search output', response_id)
         if pending:
@@ -2344,7 +2423,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     return answer if structured_text else checked
 
 
-def _read_resource(resource, request, response_id, retrieval_include, *, structured_text):
+def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, *, structured_text):
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
@@ -2358,23 +2437,30 @@ def _read_resource(resource, request, response_id, retrieval_include, *, structu
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=_request_context(request, response_id),
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
-                            speech=speech, calls=_calls_for(request, response_id=response_id),
+                            speech=speech, calls=_calls_for(request, response_id=response_id,
+                                                            mcp_approval_requests=mcp_approval_requests),
                             messages=messages, stored=True)
 
 
-def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None):
+def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
+                           mcp_approval_requests=None):
     """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
-    return _read_resource(resource, request, response_id, retrieval_include, structured_text=False)
+    return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
+                          structured_text=False)
 
 
-def response_structured_text(resource, *, request, response_id=None, retrieval_include=None):
+def response_structured_text(resource, *, request, response_id=None, retrieval_include=None,
+                             mcp_approval_requests=None):
     """Check a structured response and return the parent's original JSON or None for a non-answer."""
-    return _read_resource(resource, request, response_id, retrieval_include, structured_text=True)
+    return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
+                          structured_text=True)
 
 
-def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None):
+def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None,
+                          mcp_approval_requests=None):
     """Select client function/custom calls. Check the business ledger before executing a replay."""
-    read_response_resource(resource, request=request, response_id=response_id, retrieval_include=retrieval_include)
+    read_response_resource(resource, request=request, response_id=response_id, retrieval_include=retrieval_include,
+                           mcp_approval_requests=mcp_approval_requests)
     if _field(resource, 'status') != 'completed':
         return []
     output = _field(resource, 'output')
@@ -2462,7 +2548,7 @@ def _check_progress(kind, resource, rid, previous, saw_output, sequence):
 
 
 class _Terminal:
-    def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include):
+    def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include, mcp_approval_requests):
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
@@ -2479,7 +2565,7 @@ class _Terminal:
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else None)
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _calls_for(request, suffix, self.response_id)
+        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests)
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
@@ -2581,9 +2667,10 @@ class _Terminal:
 
 
 def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None,
-                           request=None, retrieval_include=None):
+                           request=None, retrieval_include=None, mcp_approval_requests=None):
     """Pass the original request with stream=True to check message and reasoning events."""
-    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include)
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
+                         mcp_approval_requests)
     for event in events:
         terminal.accept(event)
     resource = terminal.finish()
@@ -2593,9 +2680,10 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
 
 
 async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None,
-                                       request=None, retrieval_include=None):
+                                       request=None, retrieval_include=None, mcp_approval_requests=None):
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
-    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include)
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
+                         mcp_approval_requests)
     async for event in events:
         terminal.accept(event)
     resource = terminal.finish()
