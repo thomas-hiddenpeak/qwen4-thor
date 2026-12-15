@@ -17630,7 +17630,8 @@
         "evidence/serve-provider-pages-20261215/change-validation.json",
         "evidence/serve-private-tenant-reads-20261215/change-validation.json",
         "evidence/serve-mps-reclaim-20261215/change-validation.json",
-        "evidence/serve-graph-continue-20261215/change-validation.json"
+        "evidence/serve-graph-continue-20261215/change-validation.json",
+        "evidence/serve-rev784-combined-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -22759,7 +22760,8 @@
         "evidence/serve-release-coverage-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
-        "evidence/serve-soak-business-audit-20261215/README.md"
+        "evidence/serve-soak-business-audit-20261215/README.md",
+        "evidence/serve-rev784-combined-20261215/change-validation.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -23649,7 +23651,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "Chat and Responses source readers check declared values. Include the four reader files at the next integrated release when required. Private record preflight is ready for an operator-approved source. rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 继续按实际风险执行 L1 或 L2，不为小改动重新发行。35B-A3B 暂缓。",
+  "next": "rev784 维持已登记停止态。Responses、Chat、连接器和宿主入口共用下一次综合发行准备。按实际部署需求排期，先核验新包、六向任务迁移、宿主入口与回退。私有供应商、R07、R08、R09、12 个媒体与来源方法、语音试听和 24 小时长稳仍按原条件推进。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -31319,7 +31321,26 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 784,
-      "gate": "Group new prebuilt deployment needs into one reviewed stage."
+      "gate": "Group new prebuilt deployment needs into one reviewed stage.",
+      "scope": [
+        "Responses clients",
+        "Chat clients",
+        "native MCP provider pages",
+        "host launch admission"
+      ],
+      "evidence_supplements": [
+        "docs/evidence/serve-mps-reclaim-20261215/change-validation.json",
+        "docs/evidence/serve-private-tenant-reads-20261215/change-validation.json",
+        "docs/evidence/serve-soak-business-audit-20261215/change-validation.json",
+        "docs/evidence/serve-soak-workload-20261215/change-validation.json",
+        "docs/evidence/serve-rev784-combined-20261215/change-validation.json"
+      ],
+      "registration_required_now": false,
+      "pending": [
+        "Recheck both physical candidates, host helper, rollback and package health in one integrated stage.",
+        "Verify and review six directed task transitions against actual signed package identities and resume interrupted Chat tasks."
+      ],
+      "estimate": "Shared stage when a prebuilt deployment needs the changes. Allow one engineering day for the pair and the integrated checks, subject to the build and the exclusive device window."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -33086,6 +33107,19 @@
           "model_starts": 0,
           "original_failures": 4,
           "tests": 50
+        },
+        "native_soak_chat_receipts": {
+          "tasks": [
+            "Q01",
+            "Q03"
+          ],
+          "evidence": "evidence/serve-rev784-combined-20261215/change-validation.json",
+          "level": 1,
+          "operator_revision": 784,
+          "day_executed": false,
+          "model_starts": 0,
+          "negative_copies": 50,
+          "saved_handoffs": 6
         }
       }
     },

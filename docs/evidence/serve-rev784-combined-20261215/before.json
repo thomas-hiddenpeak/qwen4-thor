@@ -1,0 +1,82 @@
+[
+  {
+    "plan": "ec387c27b1cff11d32da06156d97ea4e4ded01d29f75db5ec40f31604d4f0b6d",
+    "results": {
+      "json/budget": "accepted",
+      "json/prediction": "accepted",
+      "sse/budget": "accepted",
+      "sse/prediction": "accepted",
+      "schema/budget": "accepted",
+      "schema/prediction": "accepted",
+      "tool/budget": "accepted",
+      "tool/prediction": "accepted",
+      "answer/budget": "accepted",
+      "answer/prediction": "accepted"
+    },
+    "control": true
+  },
+  {
+    "plan": "c501bc2d52bab8c9e6e5cb6248a397dbe60f73d3507e4497addc2699aae2bcdb",
+    "results": {
+      "json/budget": "accepted",
+      "json/prediction": "accepted",
+      "sse/budget": "accepted",
+      "sse/prediction": "accepted",
+      "schema/budget": "accepted",
+      "schema/prediction": "accepted",
+      "tool/budget": "accepted",
+      "tool/prediction": "accepted",
+      "answer/budget": "accepted",
+      "answer/prediction": "accepted"
+    },
+    "control": true
+  },
+  {
+    "plan": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+    "results": {
+      "json/budget": "accepted",
+      "json/prediction": "accepted",
+      "sse/budget": "accepted",
+      "sse/prediction": "accepted",
+      "schema/budget": "accepted",
+      "schema/prediction": "accepted",
+      "tool/budget": "accepted",
+      "tool/prediction": "accepted",
+      "answer/budget": "accepted",
+      "answer/prediction": "accepted"
+    },
+    "control": true
+  },
+  {
+    "plan": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+    "results": {
+      "json/budget": "accepted",
+      "json/prediction": "accepted",
+      "sse/budget": "accepted",
+      "sse/prediction": "accepted",
+      "schema/budget": "accepted",
+      "schema/prediction": "accepted",
+      "tool/budget": "accepted",
+      "tool/prediction": "accepted",
+      "answer/budget": "accepted",
+      "answer/prediction": "accepted"
+    },
+    "control": true
+  },
+  {
+    "plan": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+    "results": {
+      "json/budget": "accepted",
+      "json/prediction": "accepted",
+      "sse/budget": "accepted",
+      "sse/prediction": "accepted",
+      "schema/budget": "accepted",
+      "schema/prediction": "accepted",
+      "tool/budget": "accepted",
+      "tool/prediction": "accepted",
+      "answer/budget": "accepted",
+      "answer/prediction": "accepted"
+    },
+    "control": true
+  }
+]

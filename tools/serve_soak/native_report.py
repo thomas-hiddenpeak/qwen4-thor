@@ -107,6 +107,19 @@ def verify_retention(lease, logs, *, historical=False):
             'guard capture has incomplete rotations: '+name)
 
 
+def read_chat_wire(wire, request):
+    """Apply the live client's request checks before accepting a saved answer."""
+    # The fixed soak requests always require a usage receipt, including SSE.
+    parse = chat_client.read_sse if request['stream'] else chat_client.read_json
+    result = parse(wire)
+    chat_client.validate_choice_count(request, result)
+    contract.require(result.id == request['request_id'] and
+                     result.model == request['model'], 'wire identity differs')
+    chat_client.validate_output_receipts(request, result)
+    chat_client.validate_tool_selection(request, result)
+    return asdict(result)
+
+
 def chat_cycle(execution, plan, prefix, identifiers, tokens):
     """Bind the recorded requests to the plan, then parse the original wires."""
     digest = plan['sources'][contract.DOCUMENT]
@@ -116,11 +129,8 @@ def chat_cycle(execution, plan, prefix, identifiers, tokens):
         stem = prefix+'-'+label
         request = read(execution/(stem+'-request.json'))
         contract.validate_request(stem, request, expected[label], identifiers, tokens)
-        parse = chat_client.read_sse if expected[label]['stream'] else chat_client.read_json
         with (execution/(stem+'-wire.bin')).open('rb') as wire:
-            parsed = asdict(parse(wire))
-        contract.require(parsed['id'] == request['request_id'] and
-                         parsed['model'] == request['model'], 'wire identity differs')
+            parsed = read_chat_wire(wire, request)
         contract.validate_completion(label, parsed, digest)
         results[label] = parsed
         if label == 'tool':

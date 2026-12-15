@@ -2,6 +2,7 @@
 import copy
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import io
 import json
 import os
 from pathlib import Path
@@ -290,6 +291,54 @@ class ContractTests(unittest.TestCase):
                 contract.validate_completion('json', changed)
         with self.assertRaises(ValueError):
             contract.validate_completion('schema', valid)
+
+
+class RecordedChatTests(unittest.TestCase):
+    def read(self, label, usage, choices=None):
+        body = dict(contract.requests('fixture')[label], request_id='test')
+        common = dict(id='test', model='fixture')
+        if body['stream']:
+            def frame(rows, **fields):
+                event = dict(common, object='chat.completion.chunk', choices=rows, **fields)
+                return b'data: ' + json.dumps(event).encode() + b'\n\n'
+
+            raw = (frame([dict(index=0, delta=dict(role='assistant', content=''),
+                               finish_reason=None)]) +
+                   frame([dict(index=0, delta=dict(content='42'), finish_reason=None)]) +
+                   frame([dict(index=0, delta={}, finish_reason='stop')]) +
+                   frame([], usage=usage) + b'data: [DONE]\n\n')
+        else:
+            if choices is None:
+                choices = [dict(index=0, message=dict(role='assistant', content='42'),
+                                finish_reason='stop')]
+            raw = json.dumps(dict(common, object='chat.completion', choices=choices,
+                                  usage=usage)).encode()
+        return report.read_chat_wire(io.BytesIO(raw), body)
+
+    def test_request_controls_match_usage_even_when_totals_balance(self):
+        base = dict(prompt_tokens=3, completion_tokens=2, total_tokens=5)
+        prediction = dict(base, completion_tokens_details=dict(
+            accepted_prediction_tokens=1, rejected_prediction_tokens=0))
+        thinking = dict(base, completion_tokens_details=dict(reasoning_tokens=1),
+                        q4t_thinking_budget=dict(limit=1, consumed=1, forced_closure_tokens=0))
+        for label in ('json', 'sse'):
+            with self.subTest(label=label):
+                self.assertEqual(self.read(label, base)['message']['content'], '42')
+                with self.assertRaisesRegex(ValueError, 'prediction usage differs'):
+                    self.read(label, prediction)
+                with self.assertRaisesRegex(ValueError, 'thinking budget differs'):
+                    self.read(label, thinking)
+
+    def test_extra_choices_and_undeclared_tools_never_become_results(self):
+        usage = dict(prompt_tokens=3, completion_tokens=2, total_tokens=5)
+        answer = dict(message=dict(role='assistant', content='42'), finish_reason='stop')
+        with self.assertRaisesRegex(ValueError, 'choice count mismatch'):
+            self.read('json', usage, [dict(answer, index=k) for k in range(2)])
+        call = dict(id='call', type='function', function=dict(name='wrong', arguments='{}'))
+        choice = dict(index=0, finish_reason='tool_calls',
+                      message=dict(role='assistant', content=None, tool_calls=[call]))
+        with self.assertRaisesRegex(ValueError, 'tool|function'):
+            self.read('tool', usage, [choice])
 
 
 class PrivateTests(unittest.TestCase):
