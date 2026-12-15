@@ -846,7 +846,195 @@ bool CheckToolJournal(const auto& mutate, bool valid = false) {
   mutate(events.array);
   return CheckJournal(fixture.options, id, saved, events, valid);
 }
+
+// Use the native producer here. Host-managed calls have no argument stream,
+// and an approved MCP continuation may start with all arguments present.
+bool CheckProducedJournal(const auto& produce, const auto& mutate,
+                          bool valid = false, bool interrupted = false) {
+  Fixture fixture;
+  ResponsesOutput output;
+  const std::string id = "resp_native";
+  std::string wire, part;
+  auto options = Parse(R"({"model":"test","tools":[],"tool_choice":"auto"})");
+  Q4T_CHECK(output.Init(options, id, 42, false));
+  Q4T_CHECK(output.Start(&wire));
+  Q4T_CHECK(produce(output, wire));
+  Q4T_CHECK(output.Finish(interrupted, 0, {10, 0, 3, 0}, 43, &part));
+  wire += part;
+  auto events = responses_detail::Array();
+  for (size_t offset = 0; offset < wire.size();) {
+    const auto end = wire.find("\r\n\r\n", offset);
+    const auto data = wire.find("\r\ndata: ", offset);
+    Q4T_CHECK(end != wire.npos && data < end);
+    events.array.push_back(Parse(wire.substr(data + 8, end - data - 8)));
+    offset = end + 4;
+  }
+  Json saved;
+  {
+    ObjectStore store(fixture.options);
+    ObjectRequest put;
+    put.id = id;
+    put.scope = Access().scope;
+    put.operation = ObjectOperation::kPut;
+    put.data = Parse(R"({"request":{"stream":true},"history":[]})");
+    Field(put.data, "response") = output.Snapshot();
+    Field(put.data, "events") = events;
+    Q4T_CHECK(Ok(store.Execute(put, Clock::now() + 5s)));
+    auto result = Read(store, "GET", "/v1/responses/" + id);
+    Q4T_CHECK(Ok(result));
+    saved = std::move(result.value);
+  }
+  mutate(events.array);
+  return CheckJournal(fixture.options, id, saved, events, valid);
+}
+
+bool ProduceManaged(ResponsesOutput& output, std::string& wire) {
+  auto items = Parse(R"([
+    {"type":"function_call","name":"multi_agent_close_subagent",
+     "id":"agentop_root_1","call_id":"call_1","status":"completed",
+     "arguments":"{}"},
+    {"type":"function_call_output","name":"multi_agent_close_subagent",
+     "id":"agentop_root_2","call_id":"call_1","status":"completed",
+     "output":"{}"},
+    {"type":"function_call","name":"read_skill_file",
+     "id":"agentskill_1","call_id":"call_2","status":"completed",
+     "arguments":"{\"skill\":0}"},
+    {"type":"function_call_output","name":"read_skill_file",
+     "id":"agentskill_2","call_id":"call_2","status":"completed",
+     "output":"{}"}])");
+  for (const auto& item : items.array) {
+    std::string part;
+    Q4T_CHECK(output.AppendAgentItem(item, &part));
+    wire += part;
+  }
+  return true;
+}
+
+bool ProduceMcp(ResponsesOutput& output, std::string& wire, bool interrupted) {
+  std::string part;
+  size_t index;
+  auto item = Parse(R"({"type":"mcp_call","id":"mcp_1","server_label":"docs",
+    "name":"read","status":"in_progress","arguments":"{}",
+    "approval_request_id":"mcpr_1","error":null,"output":null})");
+  Q4T_CHECK(output.StartMcpItem(item, &index, &part));
+  wire += part;
+  if (interrupted) return true;
+  Q4T_CHECK(output.CompleteMcpArguments(index, &part));
+  wire += part;
+  Q4T_CHECK(output.CallingMcp(index));
+  Field(item, "output") = String("found");
+  Field(item, "status") = String("completed");
+  Q4T_CHECK(output.CompleteMcpItem(index, item, &part));
+  wire += part;
+  return true;
+}
+
+bool ProduceApproved(ResponsesOutput& output, std::string& wire) {
+  return ProduceMcp(output, wire, false);
+}
+
+bool ProducePython(ResponsesOutput& output, std::string& wire) {
+  std::string part;
+  size_t index;
+  Q4T_CHECK(output.StartPython("cntr_1", "print(42)", &index, &part));
+  wire += part;
+  Q4T_CHECK(output.EndPython(index, "42", false, nullptr, &part));
+  wire += part;
+  return true;
+}
+
+bool ProduceCommands(ResponsesOutput& output, std::string& wire) {
+  std::string part;
+  size_t index;
+  auto call = Parse(R"({"type":"shell_call","id":"sh_1","call_id":"call_1",
+    "environment":{"type":"container_reference","container_id":"cntr_1"},
+    "caller":{"type":"direct"},"action":{"commands":["first","second"],
+    "timeout_ms":null,"max_output_length":null}})");
+  auto result = Parse(R"({"type":"shell_call_output","id":"sho_1",
+    "call_id":"call_1","caller":{"type":"direct"},"output":[],
+    "max_output_length":null})");
+  Q4T_CHECK(output.StartShell(call, result, true, &index, &part));
+  wire += part;
+  const auto row = Parse(R"({"stdout":"AB","stderr":"C",
+    "outcome":{"type":"exit","exit_code":0}})");
+  for (auto fragment :
+       {R"({"stdout":"A","stderr":"C"})", R"({"stdout":"B"})"}) {
+    Q4T_CHECK(output.ShellOutput(index, 0, 2, Parse(fragment), false, &part));
+    wire += part;
+  }
+  // A recovered row can be published atomically, without any data deltas.
+  for (int i : {0, 1}) {
+    Q4T_CHECK(output.ShellOutput(index, i, 2, row, true, &part));
+    wire += part;
+  }
+  Q4T_CHECK(output.EndShell(index, 2, &part));
+  wire += part;
+  return true;
+}
 }  // namespace
+
+Q4T_TEST(responses_replay_managed_function_pairs_are_atomic) {
+  return CheckProducedJournal(ProduceManaged, [](auto&) {}, true);
+}
+
+Q4T_TEST(responses_replay_rejects_changed_managed_call) {
+  return CheckProducedJournal(ProduceManaged, [](auto& events) {
+    Field(Field(events.at(2), "item"), "arguments") = String(R"({"x":1})");
+  });
+}
+
+Q4T_TEST(responses_replay_accepts_approved_mcp_without_delta) {
+  return CheckProducedJournal(ProduceApproved, [](auto&) {}, true);
+}
+
+Q4T_TEST(responses_replay_accepts_interrupted_mcp_without_success) {
+  return CheckProducedJournal(
+      [](auto& output, auto& wire) { return ProduceMcp(output, wire, true); },
+      [](auto&) {}, true, true);
+}
+
+Q4T_TEST(responses_replay_checks_mcp_approval_link) {
+  return CheckProducedJournal(ProduceApproved, [](auto& events) {
+    Field(Field(events.at(2), "item"), "approval_request_id") =
+        String("mcpr_other");
+  });
+}
+
+Q4T_TEST(responses_replay_checks_mcp_arguments_before_receipt) {
+  return CheckProducedJournal(ProduceApproved, [](auto& events) {
+    Field(events.at(4), "arguments") = String(R"({"x":1})");
+  });
+}
+
+Q4T_TEST(responses_replay_cannot_swap_code_interpreter_container) {
+  return CheckProducedJournal(ProducePython, [](auto& events) {
+    Field(Field(events.at(2), "item"), "container_id") = String("cntr_2");
+  });
+}
+
+Q4T_TEST(responses_replay_cannot_swap_interpreter_code) {
+  return CheckProducedJournal(ProducePython, [](auto& events) {
+    Field(events.at(4), "delta") = String("pass");
+  });
+}
+
+Q4T_TEST(responses_replay_keeps_ordered_shell_commands_and_recovered_rows) {
+  return CheckProducedJournal(ProduceCommands, [](auto&) {}, true);
+}
+
+Q4T_TEST(responses_replay_cannot_switch_command_index) {
+  return CheckProducedJournal(ProduceCommands, [](auto& events) {
+    Field(events.at(4), "command_index") = Number(1);
+  });
+}
+
+Q4T_TEST(responses_replay_checks_shell_output_channels) {
+  return CheckProducedJournal(ProduceCommands, [](auto& events) {
+    for (auto& event : events)
+      if (event.GetString("type") == "response.shell_call_output_content.delta")
+        Field(Field(event, "delta"), "stderr") = String("X");
+  });
+}
 
 Q4T_TEST(responses_replay_binds_arguments_to_stored_tool) {
   return CheckToolJournal([](auto& events) {

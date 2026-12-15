@@ -4,6 +4,8 @@
 #include <ctime>
 #include <thread>
 
+#include "agent_session_tool.h"
+#include "agent_subagent_internal.h"
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
 #include "q4t/server/http_response.h"
@@ -115,13 +117,255 @@ bool SameValue(const Json& a, const Json& b) {
 
 bool ClientCall(const Json& item) {
   const auto type = item.GetString("type");
-  return type == "function_call" || type == "custom_tool_call";
+  if (type == "custom_tool_call") return true;
+  // ResponsesOutput::AppendAgentItem publishes the whole managed call
+  // atomically. Only the native writer's reserved identities qualify.
+  return type == "function_call" &&
+         !agent_detail::IsManagedAgentOperation(item) &&
+         !agent_detail::IsManagedSessionToolItem(item);
 }
+
+// Compare each fragment in place. There is no need to accumulate another
+// copy of the interpreter code, MCP input or shell output.
+bool MatchFragment(const Json* text, const Json* part, size_t* offset) {
+  if (!text || !text->IsString() || !part || !part->IsString() ||
+      *offset > text->str.size() ||
+      !std::string_view(text->str).substr(*offset).starts_with(part->str))
+    return false;
+  *offset += part->str.size();
+  return true;
+}
+
+bool IndexIs(const Json& event, const char* key, size_t index) {
+  const auto* value = event.Find(key);
+  return value && IsInputInteger(*value) &&
+         value->AsInt(-1) == static_cast<int64_t>(index);
+}
+
+struct HostedProgress {
+  enum class Stage { kAdded, kRunning, kReady, kExecuting, kReported };
+  Stage stage = Stage::kAdded;
+  size_t bytes = 0;
+  size_t error_bytes = 0;
+  size_t command = 0;
+  size_t commands_done = 0;
+
+  bool Advance(Stage from, Stage to) {
+    if (stage != from) return false;
+    stage = to;
+    return true;
+  }
+
+  bool Start(const Json& frame, const Json& item) {
+    const auto kind = item.GetString("type");
+    if (kind == "message" || kind == "reasoning" || kind == "compaction")
+      return true;
+    auto initial = ResponsesWireValue(item);
+    if (kind == "mcp_call") {
+      // Direct calls can be fragmented. Program calls and resumed approvals
+      // may deliver complete arguments in the opening frame.
+      const auto* prefix = frame.Find("arguments");
+      if (!MatchFragment(item.Find("arguments"), prefix, &bytes) ||
+          Nonnull(frame, "error") || Nonnull(frame, "output"))
+        return false;
+      Set(&initial, "arguments", *prefix);
+      for (auto key : {"error", "output"}) {
+        if (frame.Has(key))
+          Set(&initial, key, Json());
+        else
+          Remove(&initial, key);
+      }
+    } else if (kind == "mcp_list_tools") {
+      Set(&initial, "tools", Array());
+      if (frame.Has("error"))
+        Set(&initial, "error", Json());
+      else
+        Remove(&initial, "error");
+      return SameValue(frame, initial);
+    } else if (kind == "code_interpreter_call") {
+      Set(&initial, "code", Json());
+      Set(&initial, "outputs", Json());
+    } else if (kind == "shell_call") {
+      if (!item.Find("action") || !item.Find("action")->GetArray("commands"))
+        return false;
+      Set(&Field(initial, "action"), "commands", Array());
+    } else if (kind == "shell_call_output") {
+      Set(&initial, "output", Array());
+    } else if (kind == "local_shell_call") {
+      Set(&initial, "action",
+          Object({{"type", String("exec")},
+                  {"command", Array()},
+                  {"env", Object()}}));
+    } else if (kind == "apply_patch_call") {
+      const auto* caller = item.Find("caller");
+      if (caller && caller->GetString("type") == "program")
+        return SameValue(frame, initial);
+    } else if (kind == "file_search_call") {
+      Set(&initial, "queries", Array());
+      Set(&initial, "results", Json());
+    } else if (kind == "web_search_call") {
+      // Sources are acquired between searching and completed. The action
+      // itself must remain the same, including its query or target URL.
+      if (!item.Find("action") || !frame.Find("action")) return false;
+      if (Field(initial, "action").Has("sources")) {
+        if (frame.Find("action")->Has("sources"))
+          Set(&Field(initial, "action"), "sources", Array());
+        else
+          Remove(&Field(initial, "action"), "sources");
+      }
+    } else if (kind == "tool_search_call") {
+      Set(&initial, "arguments", Object());
+    } else {
+      // Program results, approvals, tool catalogs and managed agent pairs
+      // are already complete when added. There are no argument events.
+      return SameValue(ResponsesWireValue(frame), initial);
+    }
+    Set(&initial, "status", String("in_progress"));
+    return SameValue(frame, initial);
+  }
+
+  bool Command(std::string_view step, const Json& event, const Json& item) {
+    const auto& commands = item.Find("action")->GetArray("commands")->array;
+    if (step == "done") {
+      if (stage != Stage::kAdded || command != commands.size() ||
+          commands_done >= command ||
+          !IndexIs(event, "command_index", commands_done))
+        return false;
+      const auto* value = event.Find("command");
+      if (!value || !value->IsString() ||
+          commands[commands_done].str != value->str)
+        return false;
+      ++commands_done;
+      return true;
+    }
+    if (command >= commands.size() || !IndexIs(event, "command_index", command))
+      return false;
+    if (step == "added") {
+      const auto* empty = event.Find("command");
+      return empty && empty->IsString() && empty->str.empty() &&
+             Advance(Stage::kAdded, Stage::kRunning);
+    }
+    const auto* part = event.Find("delta");
+    if (step != "delta" || !part || !part->IsString() ||
+        !commands[command].IsString() || commands[command].str != part->str ||
+        !Advance(Stage::kRunning, Stage::kAdded))
+      return false;
+    ++command;
+    return true;
+  }
+
+  bool ShellResult(std::string_view step, const Json& event, const Json& item) {
+    const auto* rows = item.GetArray("output");
+    if (!rows || !IndexIs(event, "command_index", command)) return false;
+    const auto* row =
+        command < rows->array.size() ? &rows->array[command] : nullptr;
+    if (step == "delta") {
+      const auto* data = event.Find("delta");
+      if (!data || !data->IsObject() || data->object.empty()) return false;
+      for (const auto& [channel, part] : data->object) {
+        if ((channel != "stdout" && channel != "stderr") || !part.IsString() ||
+            part.str.empty())
+          return false;
+        // An unfinished command on cancellation has no stored result row.
+        if (row && !MatchFragment(row->Find(channel), &part,
+                                  channel == "stdout" ? &bytes : &error_bytes))
+          return false;
+      }
+      return row || item.GetString("status") != "completed";
+    }
+    const auto* output = event.GetArray("output");
+    if (step != "done" || !row || !output || output->array.size() != 1 ||
+        !SameValue(output->array.front(), *row))
+      return false;
+    // Recovery can publish a previously committed row with no live deltas.
+    if ((bytes || error_bytes) &&
+        (bytes != row->GetString("stdout").size() ||
+         error_bytes != row->GetString("stderr").size()))
+      return false;
+    ++command;
+    bytes = error_bytes = 0;
+    return true;
+  }
+
+  bool Accept(std::string_view family, std::string_view step, const Json& event,
+              const Json& item) {
+    const auto kind = item.GetString("type");
+    if (family == "shell_call_command")
+      return kind == "shell_call" && !event.Has("item_id") &&
+             Command(step, event, item);
+    if (item.GetString("id").empty() ||
+        event.GetString("item_id") != item.GetString("id"))
+      return false;
+    if (family == "shell_call_output_content")
+      return kind == "shell_call_output" && ShellResult(step, event, item);
+    if (family == "mcp_call_arguments" ||
+        family == "code_interpreter_call_code") {
+      const bool mcp = family == "mcp_call_arguments";
+      if (stage != Stage::kRunning ||
+          kind != (mcp ? "mcp_call" : "code_interpreter_call"))
+        return false;
+      const char* key = mcp ? "arguments" : "code";
+      const auto* data = item.Find(key);
+      if (step == "delta")
+        return MatchFragment(data, event.Find("delta"), &bytes);
+      const auto* done = event.Find(key);
+      return step == "done" && data && data->IsString() && done &&
+             done->IsString() && bytes == data->str.size() &&
+             data->str == done->str && Advance(Stage::kRunning, Stage::kReady);
+    }
+    if (family != kind) return false;
+    if (step == "in_progress") return Advance(Stage::kAdded, Stage::kRunning);
+    const auto status = item.GetString("status");
+    if (kind == "mcp_list_tools" || kind == "mcp_call") {
+      const bool catalog = kind == "mcp_list_tools";
+      const bool failed = catalog ? Nonnull(item, "error") : status == "failed";
+      return (catalog || failed || status == "completed") &&
+             step == (failed ? "failed" : "completed") &&
+             Advance(catalog ? Stage::kRunning : Stage::kReady,
+                     Stage::kReported);
+    }
+    const bool python = kind == "code_interpreter_call";
+    if (step == (python ? "interpreting" : "searching"))
+      return Advance(python ? Stage::kReady : Stage::kRunning,
+                     Stage::kExecuting);
+    return step == "completed" && status == "completed" &&
+           Advance(Stage::kExecuting, Stage::kReported);
+  }
+
+  bool Finished(const Json& item) const {
+    const auto kind = item.GetString("type");
+    const auto status = item.GetString("status");
+    if (kind == "shell_call") {
+      const auto& list = item.Find("action")->GetArray("commands")->array;
+      return stage == Stage::kAdded && command == list.size() &&
+             commands_done == (status == "incomplete" ? 0 : command);
+    }
+    if (kind == "shell_call_output")
+      return item.GetArray("output") &&
+             command == item.GetArray("output")->array.size();
+    if (kind == "mcp_call" && status == "incomplete") {
+      const auto* data = item.Find("arguments");
+      return (stage == Stage::kRunning || stage == Stage::kReady) && data &&
+             data->IsString() && bytes == data->str.size();
+    }
+    if (kind == "code_interpreter_call" && status != "completed")
+      return stage == Stage::kExecuting;
+    if ((kind == "file_search_call" || kind == "web_search_call") &&
+        status != "completed")
+      return stage == Stage::kRunning || stage == Stage::kExecuting;
+    if (kind == "mcp_list_tools" || kind == "mcp_call" ||
+        kind == "code_interpreter_call" || kind == "file_search_call" ||
+        kind == "web_search_call")
+      return stage == Stage::kReported;
+    return true;
+  }
+};
 
 // SDKs can expose arguments.done before the response terminal. Bind each
 // fragment to its durable output without assembling a second argument string.
 struct ItemProgress {
   enum class Phase { kMissing, kOpen, kArgumentsDone, kClosed };
+  HostedProgress hosted;
   Phase phase = Phase::kMissing;
   size_t bytes = 0;
 
@@ -159,14 +403,8 @@ struct ItemProgress {
          event.GetString("name") != call.GetString("name")) ||
         custom != type.starts_with("response.custom_tool_call_input."))
       return false;
-    if (type.ends_with(".delta")) {
-      const auto* part = event.Find("delta");
-      if (!part || !part->IsString() ||
-          !text.substr(bytes).starts_with(part->str))
-        return false;
-      bytes += part->str.size();
-      return true;
-    }
+    if (type.ends_with(".delta"))
+      return MatchFragment(payload, event.Find("delta"), &bytes);
     const auto* final = event.Find(key);
     phase = Phase::kArgumentsDone;
     return bytes == text.size() && final && final->IsString() &&
@@ -179,11 +417,22 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
                       std::vector<ItemProgress>& items) {
   const bool item = type == "response.output_item.added" ||
                     type == "response.output_item.done";
-  if (!item && type != "response.function_call_arguments.delta" &&
-      type != "response.function_call_arguments.done" &&
-      type != "response.custom_tool_call_input.delta" &&
-      type != "response.custom_tool_call_input.done")
-    return true;
+  const auto tag = type.substr(std::string_view("response.").size());
+  const auto separator = tag.find('.');
+  const auto family = tag.substr(0, separator);
+  const bool direct =
+      family == "function_call_arguments" || family == "custom_tool_call_input";
+  const bool hosted =
+      family == "mcp_call" || family == "mcp_list_tools" ||
+      family == "mcp_call_arguments" || family == "code_interpreter_call" ||
+      family == "code_interpreter_call_code" ||
+      family == "shell_call_command" || family == "shell_call_output_content" ||
+      family == "file_search_call" || family == "web_search_call";
+  if (!item && event.Has("item")) return false;
+  if (!item && !direct && !hosted) return family != "output_item";
+  if (separator == tag.npos) return false;
+  const auto step = tag.substr(separator + 1);
+  if (direct && step != "delta" && step != "done") return false;
   const auto* index = event.Find("output_index");
   if (!index || !IsInputInteger(*index) || index->AsInt(-1) < 0 ||
       static_cast<size_t>(index->AsInt()) >= output.size())
@@ -193,6 +442,9 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
   const auto& expected = output[i];
   const auto* frame = event.Find("item");
   if (item && (!frame || !frame->IsObject())) return false;
+  if (hosted)
+    return progress.phase == ItemProgress::Phase::kOpen &&
+           progress.hosted.Accept(family, step, event, expected);
   if (ClientCall(expected)) return progress.AcceptCall(type, event, expected);
   if (!item || frame->GetString("type") != expected.GetString("type") ||
       frame->GetString("id") != expected.GetString("id"))
@@ -200,9 +452,11 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
   if (type == "response.output_item.added") {
     if (progress.phase != ItemProgress::Phase::kMissing) return false;
     progress.phase = ItemProgress::Phase::kOpen;
-    return true;
+    return progress.hosted.Start(*frame, expected);
   }
-  if (progress.phase != ItemProgress::Phase::kOpen) return false;
+  if (progress.phase != ItemProgress::Phase::kOpen ||
+      !progress.hosted.Finished(expected))
+    return false;
   progress.phase = ItemProgress::Phase::kClosed;
   return SameValue(ResponsesWireValue(*frame), ResponsesWireValue(expected));
 }

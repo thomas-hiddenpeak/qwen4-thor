@@ -2,6 +2,8 @@
 
 ## rev788 登记后的应用侧进度
 
+A07、A08、A11、A12、Q01、Q02 · [内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)已完成源码 L2。原生写入器的托管操作与普通客户端调用有不同的参数事件。校验按真实写入路径处理，覆盖持久化、取消、续读、检索及内建执行阶段，保留独立应用核对和下一次综合发行的双包要求。
+
 A07、A11、A12、Q01、Q02 · [Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已通过 L2。原生服务核对存储快照和保留事件，完整流、末帧续读与普通查询在六版 SDK 上验证。旧包回放仍需应用侧保护。主备实包与恢复留到下一次综合发行。
 
 A01、A07、A12、Q01、Q02 · [独立 Chat 与 Responses 客户端](evidence/serve-chat-detail-20261215/README.md)补齐用量明细、[流式进度与续读](evidence/serve-responses-lifecycle-20261215/README.md)。需使用随包版本的部署在下次综合发行复核。持久任务使用完整源码，已在隔离库核对旧写入端的四种状态。
