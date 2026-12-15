@@ -1,5 +1,13 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Responses 中断后查询失败
+
+[六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。
+
+离线回放保留未完整结束的 SSE，去掉最后一帧后按相同 ID 查询一次。四版 Python 均覆盖同步和异步，两版 Node 覆盖异步。20 次查询均收到官方 NotFoundError，保留 object_not_found 和原始错误体。40 次反例分别把错误伪装为成功、或用另一 ID 的合法结果替换，均由协议校验拒绝。未核验的正文不会推进游标，断点保持在序号 1。客户端未重新发起 POST。
+
+调用方应保留响应 ID 和最后核验的位置，检查当前租户及访问权限。404 本身无法判断对象是否属于其他租户。请勿自动重提可能执行工具的请求。[回放脚本](evidence/serve-response-lookup-errors-20261215/replay.py) · [验证记录](evidence/serve-response-lookup-errors-20261215/change-validation.json)
+
 ## 独立更新 Responses 和 Assistants 客户端
 
 主线 `f0bdfb599` 提供[独立客户端的生成、核验和导入方式](evidence/serve-readers-standalone-20261215/README.md)。可直接配合 rev786 使用。包内含 Python 和 Node 读取器、类型声明及许可证。六版官方 SDK 的 120 次隔离回放结果与源码相同。本文下方的旧版独立归档保留作历史对照。
