@@ -255,7 +255,8 @@
         "evidence/serve-chat-media-planning-20261215/change-validation.json",
         "evidence/serve-chat-detail-20261215/change-validation.json",
         "evidence/serve-responses-group-20261215/issued.json",
-        "evidence/serve-responses-group-20261215/registration/conditions.json"
+        "evidence/serve-responses-group-20261215/registration/conditions.json",
+        "evidence/serve-tool-item-metadata-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1919,6 +1920,20 @@
       "legacy_strict_20261214": {
         "level": 2,
         "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
+      },
+      "tool_item_metadata_20261216": {
+        "state": "source_and_standalone_verified",
+        "level": 1,
+        "reader_delivery": "evidence/serve-tool-item-metadata-20261216/README.md",
+        "model_starts": 0,
+        "sdk_transport": "in-process replay",
+        "positive": 130,
+        "rejected": 190,
+        "bad_prefix_without_lookup": 80,
+        "package": "q4t-chat-responses-handoff.tar.gz",
+        "sha256": "d56bdb4e56d42f3fd55a5b2dbeff7105fc25eed7035abe311fc6de5c61c19de0",
+        "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
+        "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       }
     },
     {
@@ -3004,7 +3019,8 @@
         "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
         "evidence/serve-structured-timeout-ops-20261216/README.md",
         "evidence/serve-structured-timeout-ops-20261216/report.json",
-        "evidence/serve-tool-history-handoff-20261216/README.md"
+        "evidence/serve-tool-history-handoff-20261216/README.md",
+        "evidence/serve-tool-item-metadata-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5169,6 +5185,20 @@
         "verified_older_pair": 790,
         "package": "q4t-chat-responses-handoff.tar.gz",
         "sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
+      },
+      "tool_item_metadata_20261216": {
+        "state": "source_and_standalone_verified",
+        "level": 1,
+        "reader_delivery": "evidence/serve-tool-item-metadata-20261216/README.md",
+        "model_starts": 0,
+        "sdk_transport": "in-process replay",
+        "positive": 130,
+        "rejected": 190,
+        "bad_prefix_without_lookup": 80,
+        "package": "q4t-chat-responses-handoff.tar.gz",
+        "sha256": "d56bdb4e56d42f3fd55a5b2dbeff7105fc25eed7035abe311fc6de5c61c19de0",
+        "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
+        "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       }
     },
     {
@@ -11738,7 +11768,8 @@
         "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
         "evidence/serve-structured-timeout-ops-20261216/README.md",
         "evidence/serve-structured-timeout-ops-20261216/report.json",
-        "evidence/serve-tool-history-handoff-20261216/README.md"
+        "evidence/serve-tool-history-handoff-20261216/README.md",
+        "evidence/serve-tool-item-metadata-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14495,6 +14526,20 @@
         "verified_older_pair": 790,
         "package": "q4t-chat-responses-handoff.tar.gz",
         "sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
+      },
+      "tool_item_metadata_20261216": {
+        "state": "source_and_standalone_verified",
+        "level": 1,
+        "reader_delivery": "evidence/serve-tool-item-metadata-20261216/README.md",
+        "model_starts": 0,
+        "sdk_transport": "in-process replay",
+        "positive": 130,
+        "rejected": 190,
+        "bad_prefix_without_lookup": 80,
+        "package": "q4t-chat-responses-handoff.tar.gz",
+        "sha256": "d56bdb4e56d42f3fd55a5b2dbeff7105fc25eed7035abe311fc6de5c61c19de0",
+        "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
+        "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       }
     },
     {
@@ -17803,7 +17848,8 @@
         "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
         "evidence/serve-structured-timeout-ops-20261216/README.md",
         "evidence/serve-structured-timeout-ops-20261216/report.json",
-        "evidence/serve-tool-history-handoff-20261216/README.md"
+        "evidence/serve-tool-history-handoff-20261216/README.md",
+        "evidence/serve-tool-item-metadata-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20113,7 +20159,8 @@
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
         "evidence/serve-host-contract-groups-20261216/README.md",
-        "evidence/serve-tool-history-handoff-20261216/README.md"
+        "evidence/serve-tool-history-handoff-20261216/README.md",
+        "evidence/serve-tool-item-metadata-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31320,7 +31367,10 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-tool-history-handoff-20261216/readback.json",
         "source_qualified": "evidence/serve-tool-history-handoff-20261216/change-validation.json",
-        "remaining": "Use standalone readers now. Recheck the bundled copies on both roles together at the next applicable integrated release."
+        "remaining": "Use standalone readers now. Recheck the bundled copies on both roles together at the next applicable integrated release.",
+        "metadata_condition": "Require replayable item IDs, caller metadata and status in the same bundled readers.",
+        "metadata_readback": "evidence/serve-tool-item-metadata-20261216/readback.json",
+        "metadata_source_qualified": "evidence/serve-tool-item-metadata-20261216/change-validation.json"
       }
     ],
     "delegated_probabilities_20261215": {
@@ -35745,6 +35795,20 @@
       "next": "Run the new dispatch in the next integrated release. No elapsed-time improvement claimed from the targeted fixture."
     },
     "responses_tool_history_handoff": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
+      "reader_delivery": "evidence/serve-tool-item-metadata-20261216/README.md",
+      "model_starts": 0,
+      "sdk_transport": "in-process replay",
+      "positive": 130,
+      "rejected": 190,
+      "bad_prefix_without_lookup": 80,
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "d56bdb4e56d42f3fd55a5b2dbeff7105fc25eed7035abe311fc6de5c61c19de0",
+      "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
+      "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
+    },
+    "responses_tool_history_handoff_previous": {
       "state": "source_and_standalone_verified",
       "level": 1,
       "reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",

@@ -722,6 +722,45 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_tool_item_metadata_must_be_replayable(self):
+        boundary = '项' * 85 + 'a'
+        caller = SimpleNamespace(type='direct', caller_id=None, model_fields_set={'type'})
+        valid = dict(self.call, id=boundary, caller=caller)
+        fields = set(valid) - {'status'}
+        projected = SimpleNamespace(**dict(valid, status=None), model_fields_set=fields)
+        self.assertEqual(response_client_calls(dict(self.response, output=[projected])), [projected])
+        for obj, field in ((caller, 'caller_id'), (projected, 'status')):
+            obj.model_fields_set.add(field)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(self.response, output=[projected]))
+            obj.model_fields_set.remove(field)
+        for patch in (dict(id=boundary + 'b'), dict(status=None),
+                      dict(caller=dict(type='direct', caller_id=None)),
+                      dict(caller=dict(type='direct', extra=True))):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(self.response, output=[dict(self.call, **patch)]))
+
+    def test_item_id_is_distinct_from_call_id_and_unique_across_output(self):
+        message = dict(type='message', role='assistant', status='completed',
+                       content=[dict(type='output_text', text='ok', annotations=[])])
+        for order in (0, 1):
+            output = [self.call]
+            output.insert(order, dict(message, id=self.call['call_id']))
+            self.assertEqual(response_client_calls(dict(self.response, output=output)), [self.call])
+            output[order]['id'] = self.call['id']
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(self.response, output=output))
+
+    def test_oversized_argument_id_does_not_trigger_lookup(self):
+        for index in (2, 3):
+            events = deepcopy(self.events[:index + 1])
+            events[index]['item_id'] = '项' * 86
+            seen = []
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, request=self.request,
+                                       retrieve_stored=lambda rid: seen.append(rid) or self.response)
+            self.assertEqual(seen, [])
+
     def test_client_call_payload_and_ids_round_trip_before_dispatch(self):
         for kind, payload, unexpected in (
                 ('function_call', {'arguments': '{}'}, 'input'),

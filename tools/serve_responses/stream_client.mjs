@@ -773,11 +773,14 @@ function callItem(item, id) {
   const owner = caller == null ? 'direct' : caller.type;
   const parent = caller?.caller_id ?? null;
   const data = type === 'function_call' ? item.arguments : item.input;
-  if (!nonempty(item.id) || !shortText(call_id, 256) || !toolName(name) || typeof data !== 'string' ||
+  if (!shortText(item.id, 256) || !shortText(call_id, 256) || !toolName(name) || typeof data !== 'string' ||
+      (Object.hasOwn(item, 'status') && !['in_progress', 'completed', 'incomplete'].includes(status)) ||
       Object.hasOwn(item, type === 'function_call' ? 'input' : 'arguments') ||
       (namespace != null && !toolName(namespace)) || Object.hasOwn(item, 'async_') ||
       (Object.hasOwn(item, 'async') && typeof item.async !== 'boolean') ||
-      !['direct', 'program'].includes(owner) || (owner === 'program' ? !shortText(parent, 256) : parent != null)) {
+      !['direct', 'program'].includes(owner) ||
+      (owner === 'program' && (!keys(caller, ['type', 'caller_id']) || !shortText(parent, 256))) ||
+      (owner === 'direct' && caller != null && !keys(caller, ['type']))) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }
   return { identity: [type, item.id, call_id, name, namespace ?? null, item.async ?? false, owner, parent],
@@ -1597,7 +1600,8 @@ class Calls {
     } else if (argument) {
       const [tool, action] = argument;
       const identity = [tool, event.item_id];
-      if (row.end != null || (row.argument && !sameFields(row.argument, identity)) || !nonempty(event.item_id)) {
+      if (row.end != null || (row.argument && !sameFields(row.argument, identity)) ||
+          !shortText(event.item_id, 256)) {
         throw new ResponseStreamProtocolError('Conflicting tool argument event', id);
       }
       row.argument = identity;
@@ -1645,15 +1649,19 @@ class Calls {
     };
     let direct = 0, matched = 0, managed = 0, pending = null;
     for (const [index, item] of resource.output.entries()) {
+      // History has a single item ID namespace across messages and tools.
+      if (typeof item?.id === 'string') {
+        if (ids.has(item.id)) throw new ResponseStreamProtocolError('Duplicate output item ID', id);
+        ids.add(item.id);
+      }
       const row = this.rows.get(index);
       const prefix = managedPrefix(item);
       if (prefix) {
         const snapshot = managedSnapshot(item, prefix, id);
-        const [type, identifier, , name, call, data] = snapshot;
-        if (this.catalog.closed || ids.has(identifier)) {
+        const [type, , , name, call, data] = snapshot;
+        if (this.catalog.closed) {
           throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
         }
-        ids.add(identifier);
         if (row) {
           if (!row.managed || !sameFields(row.start ?? snapshot, snapshot) ||
               !sameFields(row.done ?? snapshot, snapshot) || (!row.start && !this.suffix) || (!row.done && !stored)) {
@@ -1681,10 +1689,9 @@ class Calls {
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
         const snapshot = snapshotItem(item, id);
-        if (ids.has(snapshot.id) || (item.type !== 'program_output' && callIds.has(snapshot.call))) {
+        if (item.type !== 'program_output' && callIds.has(snapshot.call)) {
           throw new ResponseStreamProtocolError('Duplicate tool snapshot identity', id);
         }
-        ids.add(snapshot.id);
         if (row) {
           let start = snapshot;
           if (item.type === 'mcp_list_tools') {
@@ -1752,11 +1759,10 @@ class Calls {
       if (owner === 'direct' && ++direct > 1 && this.single) {
         throw new ResponseStreamProtocolError('Multiple direct tool calls forbidden', id);
       }
-      if (ids.has(item.id) || callIds.has(item.call_id) || (status != null && status !== 'completed')) {
+      if (callIds.has(item.call_id) || (status != null && status !== 'completed')) {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
       }
       this.catalog.arguments(identity, data, id);
-      ids.add(item.id);
       callIds.add(item.call_id);
       if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
       if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||

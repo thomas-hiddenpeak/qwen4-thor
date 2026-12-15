@@ -167,6 +167,14 @@ SDK models may expose the field as `async_`. Conflicting spellings make a call
 unsafe to dispatch. Pass the original SDK object or the field-preserving JSON.
 Check the application ledger before executing any retrieved call.
 
+The output item `id` and its argument event `item_id` have the same 256-byte
+UTF-8 limit. Item IDs must be unique across a completed response, including
+messages and tool calls. A call ID identifies the operation independently.
+A missing or null `caller` denotes a direct call. An explicit direct caller
+has only `type`. A program caller also needs its parent `caller_id`.
+A completed call may omit `status`. An explicit null status cannot be
+resubmitted as native input. Preserve which fields the SDK actually received.
+
 Pass the original create body, including `model`, `previous_response_id`
 or `conversation` when used, `input`, `tools`, `tool_choice`,
 `max_tool_calls` and `parallel_tool_calls`, to the source readers. Keep a reusable copy of

@@ -882,8 +882,9 @@ def _call_item(item, response_id):
     kind = _field(item, 'type')
     identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
     namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
-    owner = _field(caller, 'type') if caller is not None else 'direct'
-    parent = _field(caller, 'caller_id')
+    fields = {'type': 'direct'} if caller is None else _supplied_fields(caller, response_id, 'tool caller')
+    owner, parent = fields.get('type'), fields.get('caller_id')
+    status = _field(item, 'status')
     # SDK objects synthesize absent optional fields. Only values actually
     # present on the wire participate in the history contract.
     wire_async = _progress_has(item, 'async')
@@ -897,18 +898,18 @@ def _call_item(item, response_id):
     if wire_async or sdk_async:
         asynchronous = _field(item, 'async' if wire_async else 'async_')
     data = _field(item, 'arguments' if kind == 'function_call' else 'input')
-    if (not isinstance(identifier, str) or not identifier
-            or not _short_text(call_id, 256) or not _tool_name(name)
+    if (not _short_text(identifier, 256) or not _short_text(call_id, 256) or not _tool_name(name)
+            or (_progress_has(item, 'status') and status not in ('in_progress', 'completed', 'incomplete'))
             or not isinstance(data, str)
             or _progress_has(item, 'input' if kind == 'function_call' else 'arguments')
             or (namespace is not None and not _tool_name(namespace))
             or type(asynchronous) is not bool
             or owner not in ('direct', 'program')
-            or (owner == 'program' and not _short_text(parent, 256))
-            or (owner == 'direct' and parent is not None)):
+            or (owner == 'program' and (set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256)))
+            or (owner == 'direct' and set(fields) != {'type'})):
         raise ResponseStreamProtocolError('Invalid tool call identity or payload', response_id)
     identity = (kind, identifier, call_id, name, namespace, bool(asynchronous), owner, parent)
-    return identity, data, _field(item, 'status')
+    return identity, data, status
 
 
 _SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
@@ -1804,7 +1805,7 @@ class _Calls:
             tool, action = argument
             identity = (tool, _field(event, 'item_id'))
             if ('end' in row or row.setdefault('argument', identity) != identity
-                    or not isinstance(identity[1], str) or not identity[1]):
+                    or not _short_text(identity[1], 256)):
                 raise ResponseStreamProtocolError('Conflicting tool argument event', response_id)
             field = 'arguments' if tool == 'function_call' else 'input'
             data = _field(event, 'delta' if action == 'delta' else field)
@@ -1859,14 +1860,19 @@ class _Calls:
         direct = managed = 0
         pending = None
         for index, item in enumerate(output):
+            # History has a single item ID namespace across messages and tools.
+            identifier = _field(item, 'id')
+            if isinstance(identifier, str):
+                if identifier in ids:
+                    raise ResponseStreamProtocolError('Duplicate output item ID', response_id)
+                ids.add(identifier)
             row = self.rows.get(index)
             prefix = _managed_prefix(item)
             if prefix:
                 snapshot = _managed_snapshot(item, prefix, response_id)
-                kind, identifier, _, name, call_id, data = snapshot
-                if self.catalog.closed or identifier in ids:
+                kind, _, _, name, call_id, data = snapshot
+                if self.catalog.closed:
                     raise ResponseStreamProtocolError('Unexpected managed function identity', response_id)
-                ids.add(identifier)
                 if row is not None:
                     if (not row.get('managed') or row.get('start', snapshot) != snapshot
                             or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
@@ -1892,16 +1898,15 @@ class _Calls:
                 raise ResponseStreamProtocolError('Missing managed function result', response_id)
             if _field(item, 'type') in _SNAPSHOT_TYPES:
                 snapshot = _snapshot_item(item, response_id)
-                kind, identifier, _, call_id, _, _ = snapshot
+                kind, _, _, call_id, _, _ = snapshot
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, parents, response_id)
                 if kind == 'mcp_call':
                     receipt = _mcp_receipt(item, response_id)
                     if row is not None and 'done' in row and row.get('receipt') != receipt:
                         raise ResponseStreamProtocolError('MCP receipt differs from terminal', response_id)
-                if identifier in ids or (kind != 'program_output' and call_id in call_ids):
+                if kind != 'program_output' and call_id in call_ids:
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
-                ids.add(identifier)
                 if row is not None:
                     start = snapshot
                     if kind == 'mcp_list_tools':
@@ -1959,7 +1964,7 @@ class _Calls:
             if row is not None and row.get('snapshot'):
                 raise ResponseStreamProtocolError('Snapshot replaced by tool call', response_id)
             identity, data, status = _call_item(item, response_id)
-            _, identifier, call_id, name, _, _, owner, parent = identity
+            _, _, call_id, name, _, _, owner, parent = identity
             if owner == 'program':
                 require_parent(parent)
             if not self.permits(identity, parents):
@@ -1969,10 +1974,9 @@ class _Calls:
                 direct += 1
                 if self.single and direct > 1:
                     raise ResponseStreamProtocolError('Multiple direct tool calls forbidden', response_id)
-            if identifier in ids or call_id in call_ids or status not in (None, 'completed'):
+            if call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
             self.catalog.arguments(identity, data, response_id)
-            ids.add(identifier)
             call_ids.add(call_id)
             if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
                 continue
