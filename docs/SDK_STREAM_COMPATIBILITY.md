@@ -1,8 +1,12 @@
 # 官方 SDK 的流式兼容记录
 
+### 完成、截断和诊断片段
+
+[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)提供当前独立包。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。
+
 ### 主回答的结构化正文
 
-[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)提供当前独立包。SDK 的 output_text 可汇总多位发言者。传回原始结构化请求，Python 用 `response_structured_text(resource, request=body)`，Node 用 `responseStructuredText(resource, { request: body })`。拿到字符串后再按业务数值精度解析。合法无答案轮次返回 None 或 null，协议错误会抛出异常。对截断终态也检查汇总正文。Python 优先检查 SDK 原字段。Node 需要核对取回的原始汇总正文时，使用[原始查询回调](../tools/serve_responses/README.md#visible-answers-and-resumable-streams)。rev788 的旧写入器可能混写历史消息，独立客户端无法恢复已经丢失的边界。
+[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)中的接口继续可用。SDK 的 output_text 可汇总多位发言者。传回原始结构化请求，Python 用 `response_structured_text(resource, request=body)`，Node 用 `responseStructuredText(resource, { request: body })`。拿到字符串后再按业务数值精度解析。合法无答案轮次返回 None 或 null，协议错误会抛出异常。对截断终态也检查汇总正文。Python 优先检查 SDK 原字段。Node 需要核对取回的原始汇总正文时，使用[原始查询回调](../tools/serve_responses/README.md#visible-answers-and-resumable-streams)。rev788 的旧写入器可能混写历史消息，独立客户端无法恢复已经丢失的边界。
 
 ### 交错出现的正文和引用
 

@@ -4998,7 +4998,7 @@
     "src/server/responses_python_execution.cpp": "f5f3663c7497301a88e9374db32b02f9c265e817b75945fa9aba60184cb40ea9",
     "src/server/responses_reasoning.cpp": "d05e3c2d3aead4ee7d2dead0c67c98be562899e55876aac01375dc3a58fed1e9",
     "src/server/responses_shell_execution.cpp": "68a7e917b97b151e2c66f4b63a1a4e50cdb29139129c001e71cecb12ab2a4123",
-    "src/server/responses_state.cpp": "a733c3d685eb694db47c41cca5ef5ffbff9f81cb2e38730aa085ee848377b205",
+    "src/server/responses_state.cpp": "99b80cbbb8a5e40ca181e62e5ca31d87088b1170fbba93522eec497b57b3ab6a",
     "src/server/responses_summary.cpp": "c9ddf70b2de5aae3ba85dfc52885b581d48158f68372d4aae940a9acd375721a",
     "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",

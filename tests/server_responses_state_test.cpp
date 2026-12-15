@@ -155,6 +155,79 @@ Q4T_TEST(responses_websocket_stateless_lineage_is_scoped_and_connection_local) {
   return true;
 }
 
+Q4T_TEST(responses_terminal_rejects_active_or_partial_parent_before_commit) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState state(objects);
+  ResponseStatePlan plan;
+  Q4T_CHECK(Ok(state.Resolve(Envelope(R"({"input":"hello"})"), Access(),
+                             &plan)));
+  Q4T_CHECK(Ok(state.Begin(Snapshot(plan, "in_progress"), Access(), &plan)));
+  auto partial = Answer();
+  Set(&partial.array.front(), "status", String("incomplete"));
+  const auto reject = [&](std::string status, const Json& items) {
+    auto reply = state.Finish(Snapshot(plan, status, items), Parse("[]"),
+                              Access(), &plan);
+    return reply.http_status == 503 && reply.code == "response_state_invalid" &&
+           !plan.finished;
+  };
+  Q4T_CHECK(reject("completed", partial));
+  auto active = Answer();
+  Set(&active.array.front(), "status", String("in_progress"));
+  Q4T_CHECK(reject("incomplete", active));
+  auto reasoning = Parse(R"([{"id":"rs_1","type":"reasoning",
+    "status":"incomplete","summary":[{"type":"summary_text","text":"p"}]}])");
+  Q4T_CHECK(reject("completed", reasoning));
+  Q4T_CHECK(state.Retrieve(plan.id, Access()).value.GetString("status") ==
+            "in_progress");
+  Q4T_CHECK(Ok(state.Finish(Snapshot(plan, "incomplete", partial),
+                            Parse("[]"), Access(), &plan)));
+  Q4T_CHECK(Ok(state.ReadRecord(plan.id, Access())));
+  return true;
+}
+
+Q4T_TEST(responses_terminal_blocks_inconsistent_parent_on_read_and_reuse) {
+  Fixture f;
+  std::string id;
+  {
+    ObjectStore objects(f.options);
+    ResponsesState state(objects);
+    ResponseStatePlan plan;
+    Q4T_CHECK(Ok(state.Resolve(Envelope(R"({"input":"hello"})"), Access(),
+                               &plan)));
+    Q4T_CHECK(Ok(state.Begin(Snapshot(plan, "in_progress"), Access(), &plan)));
+    id = plan.id;
+    auto stored = state.ReadRecord(id, Access());
+    Q4T_CHECK(Ok(stored));
+    auto output = Answer();
+    Set(&output.array.front(), "status", String("incomplete"));
+    Set(&stored.value, "response", Snapshot(plan, "completed", output));
+    ObjectRequest put;
+    put.operation = ObjectOperation::kPut;
+    put.kind = ObjectKind::kResponse;
+    put.scope = Access().scope;
+    put.id = id;
+    put.expected_revision = plan.response_revision;
+    put.data = std::move(stored.value);
+    Q4T_CHECK(Ok(objects.Execute(put, Clock::now() + 5s)));
+  }
+  ObjectStore objects(f.options);
+  ResponsesState state(objects);
+  auto next = Envelope(R"({"input":"follow up"})");
+  next.previous_response_id = id;
+  ResponseStatePlan plan;
+  Q4T_CHECK(state.ReadRecord(id, Access("client:b")).http_status == 404);
+  Q4T_CHECK(state.ReadRecord(id, Access()).code == "response_state_invalid");
+  Q4T_CHECK(state.Retrieve(id, Access()).code == "response_state_invalid");
+  Q4T_CHECK(state.LoadPlan(id, Access(), &plan).code ==
+            "response_state_invalid");
+  Q4T_CHECK(state.Resolve(next, Access(), &plan).code ==
+            "response_state_invalid");
+  Q4T_CHECK(Ok(state.Erase(id, Access())));
+  Q4T_CHECK(state.Retrieve(id, Access()).http_status == 404);
+  return true;
+}
+
 Q4T_TEST(responses_state_checkpoints_require_scope_and_current_revision) {
   Fixture f;
   ObjectStore objects(f.options);

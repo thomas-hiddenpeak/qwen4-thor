@@ -47,6 +47,29 @@ bool Terminal(const Json& response) {
          status == "failed" || status == "cancelled";
 }
 
+// A child may run out of tokens before its parent answers. Completed and
+// budget-limited responses close all text items, including those from a
+// child. A cancellation or failure can retain a live diagnostic prefix.
+bool ConsistentTextStates(const Json& response) {
+  const auto status = response.GetString("status");
+  if (status != "completed" && status != "incomplete") return true;
+  const auto* output = response.GetArray("output");
+  if (!output) return false;
+  for (const auto& item : output->array) {
+    const auto type = item.GetString("type");
+    if (type != "message" && type != "reasoning") continue;
+    const auto* agent = item.Find("agent");
+    if (agent && agent->GetString("agent_name").empty()) return false;
+    const auto state = item.GetString("status");
+    if (state == "completed") continue;
+    if (state != "incomplete") return false;
+    if (status == "completed" &&
+        !(type == "message" && agent_detail::IsChildAgentOutput(item)))
+      return false;
+  }
+  return true;
+}
+
 // Agent and browser clients return a function result by call ID. Recover its
 // parent only from the owning session's authenticated previous response.
 void BindApplicationProgramResults(const std::vector<Json>& output,
@@ -642,6 +665,7 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
     const auto* history = data ? data->GetArray("history") : nullptr;
     const auto* response = data ? data->Find("response") : nullptr;
     if (!history || !response || !response->GetArray("output") ||
+        !ConsistentTextStates(*response) ||
         response->GetString("id") != envelope.previous_response_id)
       return StateError("Previous response has inconsistent history");
     if (!Terminal(*response))
@@ -843,7 +867,7 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
       !response->GetArray("output") || !data->GetArray("history") ||
       !data->GetArray("own_input") || !data->GetArray("events") ||
       !data->Find("request") || !data->Find("request")->IsObject() ||
-      stored.value.GetInt("revision") < 1)
+      stored.value.GetInt("revision") < 1 || !ConsistentTextStates(*response))
     return StateError("Stored response cannot restore execution state");
   plan->id = id;
   plan->scope = access.scope;
@@ -1213,7 +1237,8 @@ ObjectReply ResponsesState::Finish(const Json& snapshot, const Json& events,
                  "Response state belongs to another client");
   if (plan->finished || snapshot.GetString("id") != plan->id ||
       !Terminal(snapshot) || !snapshot.GetArray("output") ||
-      !events.IsArray() || (plan->store && plan->response_revision <= 0))
+      !ConsistentTextStates(snapshot) || !events.IsArray() ||
+      (plan->store && plan->response_revision <= 0))
     return StateError("Invalid terminal response state");
   for (const auto& item : snapshot.GetArray("output")->array)
     if (!Shape(ResponsesPublicValue(item), ResponsesItemShape::kOutput,
@@ -1417,6 +1442,8 @@ ObjectReply ResponsesState::Retrieve(std::string id, const StateAccess& access,
   auto stored = Get(ObjectKind::kResponse, id, access);
   auto result = Data(stored, "response");
   if (!result.ok()) return result;
+  if (!ConsistentTextStates(result.value))
+    return StateError("Stored response has inconsistent text item states");
   if (chatkit_item_times) {
     const auto* times = stored.value.Find("data")->Find("chatkit_item_times");
     *chatkit_item_times = times ? *times : Json{};
@@ -1434,6 +1461,8 @@ ObjectReply ResponsesState::ReadRecord(const std::string& id,
       !response->GetArray("output") || !data->GetArray("history") ||
       !data->GetArray("events"))
     return StateError("Stored response is missing required state");
+  if (!ConsistentTextStates(*response))
+    return StateError("Stored response has inconsistent text item states");
   auto record = *data;
   CleanStoredContainerTools(record);
   result.value = std::move(record);
