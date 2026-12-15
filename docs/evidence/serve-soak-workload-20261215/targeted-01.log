@@ -1,0 +1,65 @@
+test_ambiguous_schema_answer_and_tool_arguments_are_rejected (tools.serve_soak.test_native_soak.ContractTests.test_ambiguous_schema_answer_and_tool_arguments_are_rejected) ... ok
+test_answer_must_preserve_the_original_prompt_and_full_call (tools.serve_soak.test_native_soak.ContractTests.test_answer_must_preserve_the_original_prompt_and_full_call) ... ok
+test_check_rejects_changed_workload_before_any_package_access (tools.serve_soak.test_native_soak.ContractTests.test_check_rejects_changed_workload_before_any_package_access) ... ok
+test_checkpoint_requires_real_time_and_all_cycles (tools.serve_soak.test_native_soak.ContractTests.test_checkpoint_requires_real_time_and_all_cycles) ... ok
+test_completion_rejects_truncation_wrong_quality_and_extra_tool (tools.serve_soak.test_native_soak.ContractTests.test_completion_rejects_truncation_wrong_quality_and_extra_tool) ... ok
+test_only_fresh_driver_credentials_can_vary_between_rounds (tools.serve_soak.test_native_soak.ContractTests.test_only_fresh_driver_credentials_can_vary_between_rounds) ... ok
+test_plan_cannot_silently_raise_limits_or_replay (tools.serve_soak.test_native_soak.ContractTests.test_plan_cannot_silently_raise_limits_or_replay) ... ok
+test_profile_preserves_duration_owner_and_exact_model_work (tools.serve_soak.test_native_soak.ContractTests.test_profile_preserves_duration_owner_and_exact_model_work) ... ok
+test_resource_growth_checks_only_original_process_quantities (tools.serve_soak.test_native_soak.ContractTests.test_resource_growth_checks_only_original_process_quantities) ... ok
+test_tool_continuation_binds_actual_bytes_and_original_call (tools.serve_soak.test_native_soak.ContractTests.test_tool_continuation_binds_actual_bytes_and_original_call) ... ok
+test_unexpected_or_duplicate_tool_is_never_executed (tools.serve_soak.test_native_soak.ContractTests.test_unexpected_or_duplicate_tool_is_never_executed) ... ok
+test_workload_keeps_json_sse_schema_and_actual_tool (tools.serve_soak.test_native_soak.ContractTests.test_workload_keeps_json_sse_schema_and_actual_tool) ... ok
+test_failed_handoff_preserves_state_and_retry_publishes_plan_last (tools.serve_soak.test_native_soak.PreparationTests.test_failed_handoff_preserves_state_and_retry_publishes_plan_last) ... ok
+test_project_document_is_checked_before_allocating_service_state (tools.serve_soak.test_native_soak.PreparationTests.test_project_document_is_checked_before_allocating_service_state) ... ok
+test_budget_charges_before_work_and_refuses_another_start (tools.serve_soak.test_native_soak.PrivateTests.test_budget_charges_before_work_and_refuses_another_start) ... ok
+test_budget_event_tail_is_bounded_without_resetting_counts (tools.serve_soak.test_native_soak.PrivateTests.test_budget_event_tail_is_bounded_without_resetting_counts) ... ok
+test_duplicate_plan_or_record_field_cannot_hide_another_value (tools.serve_soak.test_native_soak.PrivateTests.test_duplicate_plan_or_record_field_cannot_hide_another_value) ... ok
+test_evidence_boundary_rejects_links_and_parent_traversal (tools.serve_soak.test_native_soak.PrivateTests.test_evidence_boundary_rejects_links_and_parent_traversal) ... ok
+test_fresh_native_entry_does_not_preload_checkout_production (tools.serve_soak.test_native_soak.PrivateTests.test_fresh_native_entry_does_not_preload_checkout_production) ... ok
+test_guard_error_reaps_only_its_actual_cpu_child (tools.serve_soak.test_native_soak.PrivateTests.test_guard_error_reaps_only_its_actual_cpu_child) ... ok
+test_metrics_use_operations_listener_and_reject_unusable_snapshot (tools.serve_soak.test_native_soak.PrivateTests.test_metrics_use_operations_listener_and_reject_unusable_snapshot) ... ERROR
+test_native_stage_selects_the_collectors_rotation_size (tools.serve_soak.test_native_soak.PrivateTests.test_native_stage_selects_the_collectors_rotation_size) ... ok
+test_original_wire_seal_detects_mutation (tools.serve_soak.test_native_soak.PrivateTests.test_original_wire_seal_detects_mutation) ... ok
+test_retention_report_requires_both_complete_archive_chains (tools.serve_soak.test_native_soak.PrivateTests.test_retention_report_requires_both_complete_archive_chains) ... ok
+test_run_with_insufficient_space_preserves_an_unused_plan (tools.serve_soak.test_native_soak.PrivateTests.test_run_with_insufficient_space_preserves_an_unused_plan) ... ok
+test_space_check_rejects_short_and_day_below_the_exact_reserve (tools.serve_soak.test_native_soak.PrivateTests.test_space_check_rejects_short_and_day_below_the_exact_reserve) ... ok
+test_supplemental_audit_requires_pinned_plan_and_complete_evidence (tools.serve_soak.test_native_soak.PrivateTests.test_supplemental_audit_requires_pinned_plan_and_complete_evidence) ... ok
+test_a_different_transcript_fails_with_original_speech_and_reply_retained (tools.serve_soak.test_native_audio.AudioSoak.test_a_different_transcript_fails_with_original_speech_and_reply_retained) ... ok
+test_asr_receives_the_complete_speech_and_wire_can_be_reverified (tools.serve_soak.test_native_audio.AudioSoak.test_asr_receives_the_complete_speech_and_wire_can_be_reverified) ... ok
+test_asr_upload_uses_a_valid_multipart_boundary (tools.serve_soak.test_native_audio.AudioSoak.test_asr_upload_uses_a_valid_multipart_boundary) ... ok
+test_day_includes_warmup_hour_checkpoints_and_final_hour (tools.serve_soak.test_native_audio.AudioSoak.test_day_includes_warmup_hour_checkpoints_and_final_hour) ... ok
+test_sampled_styles_alternate_without_changing_the_budget (tools.serve_soak.test_native_audio.AudioSoak.test_sampled_styles_alternate_without_changing_the_budget) ... ok
+test_sampled_wave_request_matches_original_sdk_bytes_after_plan_serialization (tools.serve_soak.test_native_audio.AudioSoak.test_sampled_wave_request_matches_original_sdk_bytes_after_plan_serialization) ... ok
+test_short_plan_rejects_changed_cycles_and_text_only_downgrade (tools.serve_soak.test_native_audio.AudioSoak.test_short_plan_rejects_changed_cycles_and_text_only_downgrade) ... ok
+test_body_bound_to_query_summary_and_request (tools.serve_soak.test_native_observations.ObservationTest.test_body_bound_to_query_summary_and_request) ... ok
+test_capture_requires_a_query_for_each_scan (tools.serve_soak.test_native_observations.ObservationTest.test_capture_requires_a_query_for_each_scan) ... ok
+test_missing_model_and_nonready_gap (tools.serve_soak.test_native_observations.ObservationTest.test_missing_model_and_nonready_gap) ... ok
+test_monitor_can_requery_after_an_owned_process_exits (tools.serve_soak.test_native_observations.ObservationTest.test_monitor_can_requery_after_an_owned_process_exits) ... ok
+test_reject_duplicate_final_and_regressing_reply_clock (tools.serve_soak.test_native_observations.ObservationTest.test_reject_duplicate_final_and_regressing_reply_clock) ... ok
+test_reused_pid_or_changed_ready_identity (tools.serve_soak.test_native_observations.ObservationTest.test_reused_pid_or_changed_ready_identity) ... ok
+test_truncated_last_record_is_rejected (tools.serve_soak.test_native_observations.ObservationTest.test_truncated_last_record_is_rejected) ... ok
+test_unfinished_or_trailing_queries (tools.serve_soak.test_native_observations.ObservationTest.test_unfinished_or_trailing_queries) ... ok
+
+======================================================================
+ERROR: test_metrics_use_operations_listener_and_reject_unusable_snapshot (tools.serve_soak.test_native_soak.PrivateTests.test_metrics_use_operations_listener_and_reject_unusable_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_soak/test_native_soak.py", line 331, in test_metrics_use_operations_listener_and_reject_unusable_snapshot
+    values = fixtures.metrics(version=5)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_ops/fixtures.py", line 11, in metrics
+    values = json.loads((ARCHIVE/'final/final-resources.json').read_text())['metrics']
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-pressure-20261103/execution/business/final/final-resources.json'
+
+----------------------------------------------------------------------
+Ran 42 tests in 1.717s
+
+FAILED (errors=1)

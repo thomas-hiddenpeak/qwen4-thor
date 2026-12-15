@@ -23570,7 +23570,22 @@
         "day_planned_audio_pairs": 25,
         "same_path_day_retry": true
       },
-      "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
+      "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json",
+      "native_soak_chat_workload_20261215": {
+        "level": 2,
+        "receipt": "evidence/serve-soak-workload-20261215/change-validation.json",
+        "source": "c06fc6ee5c6fd53db1f8d965f13b133fdd833ece",
+        "operator_revision": 784,
+        "retained_operator_unchanged": true,
+        "hours_run": 0,
+        "model_actions": 0,
+        "tests": 42,
+        "altered_plans_rejected": 5,
+        "prior_short_reports": 5,
+        "original_chat_wires": 75,
+        "tool_continuations": 15,
+        "rejected_chat_copies": 150
+      }
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
@@ -31171,7 +31186,8 @@
       "plan_sha256": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
       "owned_by": "user",
       "hours_run": 0,
-      "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
+      "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口",
+      "supplemental_chat_audit": "evidence/serve-soak-workload-20261215/README.md"
     },
     "resolved_program_python_deployment_blocker": {
       "publication": 770,
@@ -32729,6 +32745,16 @@
           "model_starts": 0,
           "distribution": "evidence/serve-responses-usage-reader-20261215/plan.json",
           "source_commit": "d2382ea882cf2eb5c18c0acef7eccec470baaf30"
+        },
+        "native_soak_chat_workload": {
+          "tasks": [
+            "Q03"
+          ],
+          "evidence": "evidence/serve-soak-workload-20261215/change-validation.json",
+          "level": 2,
+          "operator_revision": 784,
+          "day_executed": false,
+          "model_starts": 0
         }
       }
     },

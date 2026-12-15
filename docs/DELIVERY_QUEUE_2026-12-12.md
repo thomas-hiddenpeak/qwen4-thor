@@ -373,7 +373,7 @@ rev784 的计划与操作脚本已只读核对。长稳由用户安排，实跑 
 /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/audio-day.sh run
 ```
 
-原入口完成并写出通过的报告后，在含新版复核工具的源码根目录运行下面的只读命令。它按本次登记的计划摘要核对 7,200 条 Chat 及其工具回填，不新增请求或启动服务。另 50 条语音请求和完整运行结论仍由原报告核定。当前尚未实跑。
+原入口完成并写出通过的报告后，在含新版复核工具的源码根目录运行下面的[只读复核](evidence/serve-soak-workload-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat 及其工具回填，不新增请求或启动服务。另 50 条语音请求和完整运行结论仍由原报告核定。当前尚未实跑。
 
 ```sh
 python3 -IB tools/serve_soak/native_report.py \

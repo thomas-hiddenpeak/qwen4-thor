@@ -1,0 +1,6 @@
+test_metrics_use_operations_listener_and_reject_unusable_snapshot (tools.serve_soak.test_native_soak.PrivateTests.test_metrics_use_operations_listener_and_reject_unusable_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.508s
+
+OK
