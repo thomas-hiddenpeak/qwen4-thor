@@ -259,7 +259,8 @@
         "evidence/serve-tool-item-metadata-20261216/README.md",
         "evidence/serve-chat-tool-identity-20261216/README.md",
         "evidence/serve-client-citation-history-20261216/README.md",
-        "evidence/serve-chat-history-presence-20261216/README.md"
+        "evidence/serve-chat-history-presence-20261216/README.md",
+        "evidence/serve-stored-chat-association-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1940,7 +1941,8 @@
       },
       "chat_tool_identity_20261216": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
       "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json",
-      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+      "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json"
     },
     {
       "id": "A02",
@@ -11791,7 +11793,8 @@
         "evidence/serve-chat-tool-identity-20261216/README.md",
         "evidence/serve-client-citation-history-20261216/README.md",
         "evidence/serve-response-terminal-diagnostics-20261216/README.md",
-        "evidence/serve-chat-history-presence-20261216/README.md"
+        "evidence/serve-chat-history-presence-20261216/README.md",
+        "evidence/serve-stored-chat-association-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14567,7 +14570,8 @@
       "chat_tool_identity_20261216": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
       "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json",
       "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
-      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+      "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json"
     },
     {
       "id": "N01",
@@ -20202,7 +20206,8 @@
         "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
         "evidence/serve-client-citation-history-20261216/README.md",
         "evidence/serve-response-terminal-diagnostics-20261216/README.md",
-        "evidence/serve-chat-history-presence-20261216/README.md"
+        "evidence/serve-chat-history-presence-20261216/README.md",
+        "evidence/serve-stored-chat-association-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -22979,7 +22984,8 @@
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-guardian-readers-20261215/issued.json"
       },
-      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json"
+      "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+      "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json"
     },
     {
       "id": "Q03",
@@ -31410,7 +31416,7 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-tool-history-handoff-20261216/readback.json",
         "source_qualified": "evidence/serve-tool-history-handoff-20261216/change-validation.json",
-        "remaining": "Use standalone readers and the development validator now. Recheck the bundled clients, message and OpenAPI declarations together on both roles at the next applicable integrated release.",
+        "remaining": "Use standalone readers and the development validator now. Recheck the bundled clients, message, application and OpenAPI declarations together on both roles at the next applicable integrated release.",
         "metadata_condition": "Require replayable item IDs, caller metadata and status in the same bundled readers.",
         "metadata_readback": "evidence/serve-tool-item-metadata-20261216/readback.json",
         "metadata_source_qualified": "evidence/serve-tool-item-metadata-20261216/change-validation.json",
@@ -31428,7 +31434,10 @@
         "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
         "history_schema_condition": "Check message and bundled OpenAPI Chat and preflight declarations on both roles. Cross-message checks remain in the development validator and native preflight.",
         "history_schema_readback": "evidence/serve-chat-history-presence-20261216/readback.json",
-        "history_schema_source_qualified": "evidence/serve-chat-history-presence-20261216/change-validation.json"
+        "history_schema_source_qualified": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+        "stored_history_condition": "Check both application declarations and their OpenAPI copies, including split result pages, same-batch IDs and unused legacy companion lists.",
+        "stored_history_readback": "evidence/serve-stored-chat-association-20261216/readback.json",
+        "stored_history_source_qualified": "evidence/serve-stored-chat-association-20261216/change-validation.json"
       },
       {
         "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending.",
@@ -33961,6 +33970,18 @@
           "profiles": 5,
           "companion_mismatches": 0,
           "standard_schema_cross_message_misses": 16,
+          "model_starts": 0,
+          "whole_task_complete": false
+        },
+        "stored_chat_association": {
+          "level": 1,
+          "evidence": "evidence/serve-stored-chat-association-20261216/README.md",
+          "verification": "evidence/serve-stored-chat-association-20261216/change-validation.json",
+          "source_qualified_against_revision": 790,
+          "installed": false,
+          "shared_definitions": 35,
+          "changed_definitions": 2,
+          "reused_http_pages": 2,
           "model_starts": 0,
           "whole_task_complete": false
         }

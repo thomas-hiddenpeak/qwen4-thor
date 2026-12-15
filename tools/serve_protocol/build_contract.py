@@ -41,6 +41,12 @@ def when(condition, consequence):
     return {"if": condition, "then": consequence}
 
 
+def legacy_tool_exclusion():
+    """Ignore an unused modern list, but never admit two active dialects."""
+    return when(present("function_call", dict(type="object")),
+                dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0)))))
+
+
 def text_name(limit=256):
     return dict(type="string", minLength=1, maxLength=limit,
                 pattern=r"^[^\u0000-\u001f\u007f<>]+$",
@@ -165,8 +171,7 @@ def chat_schema():
                         present("function_call", dict(type="object"))])])}]),
             dict(required=["content"],
                  properties=dict(content=dict(type=["string", "array"])))),
-        when(present("function_call", dict(type="object")),
-            dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0))))),
+        legacy_tool_exclusion(),
         when(present("role", dict(const="function")),
             dict(required=["name", "content"], properties=dict(
                 name=safe, content=dict(type=["string", "null"])),
@@ -1035,6 +1040,29 @@ def runtime_routes(spec):
     return declared
 
 
+def sync_stored_chat(path, check):
+    """Keep the application projection between request and OpenAPI publication."""
+    from tools.serve_chat_storage.build_contract import definitions
+    from tools.serve_responses.build_contract import application_document
+
+    document = json.loads(path.read_bytes())
+    stored = definitions()
+    changed = sorted(key for key, value in stored.items() if document["$defs"].get(key) != value)
+    if not changed:
+        return
+    if check:
+        raise ValueError("stale stored Chat definitions: " + ", ".join(changed))
+
+    # Never replace unrelated application edits or silently change SDK graphs.
+    # The canonical publisher must produce exactly the intended projection.
+    graph = ROOT / "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json"
+    generated = application_document(graph)
+    document["$defs"].update(stored)
+    if document != generated:
+        raise ValueError("review application schema and pinned type graph before updating Chat")
+    publish(path, generated, False)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     mode = ap.add_mutually_exclusive_group()
@@ -1054,6 +1082,7 @@ def main():
     publish(ROOT / "docs/serve-vision-request-v1.schema.json", vision_schema(), args.check)
     publish(ROOT / "docs/serve-message-profile-v3.schema.json", message_schema(), args.check)
     publish(ROOT / "docs/serve-input-semantics-v1.json", semantics(), args.check)
+    sync_stored_chat(ROOT / "docs/serve-application-v1.schema.json", args.check)
     spec = openapi()
     declared = runtime_routes(spec)
     assert declared == set(inventory["routes"]), declared ^ set(inventory["routes"])

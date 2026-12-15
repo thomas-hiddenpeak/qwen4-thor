@@ -2,6 +2,8 @@
 
 ## A01、A12、Q02 的 Chat 历史与声明
 
+[已存历史与分页](evidence/serve-stored-chat-association-20261216/README.md)补齐从视觉消息到应用声明和内嵌 OpenAPI 的同步检查。两页真实回包按原指纹复用，登记版本的声明仍待统一更新。
+
 [离线合同与对照](evidence/serve-chat-history-presence-20261216/README.md)已完成 L1。普通声明阻止批内混用标识，配套校验检查结果归属、旧函数配对和原生参数文本。保持服务端原有规则。两包的消息与 OpenAPI 声明待下一次综合发行核对。
 
 ## A07、A12、Q01 的响应失败回执

@@ -8,7 +8,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **可部署范围**　rev790 的原生 TLS、分客户密钥、Chat 与 Responses、项目工具回填和同机回退已验。使用这些路径可以继续开发和受控部署。服务保持停止，未代用户启动常驻实例。以下七项只影响表中对应保证。要求随包内置新版客户端与声明，或依赖后台内存与存储确认修复的部署，另有以下两项合批条件。
 
-**客户端与声明**　[Chat 历史合同](evidence/serve-chat-history-presence-20261216/README.md)已完成 L1，可直接使用源码中的配套校验。普通 schema 仍需原生预检来核对跨消息的结果归属。rev790 消息和 OpenAPI 声明均为旧版，在下次综合发行与下列客户端一并核对。独立客户端包保持八个文件，未加入开发校验依赖。
+**客户端与声明**　[Chat 历史合同](evidence/serve-chat-history-presence-20261216/README.md)已完成 L1，可直接使用源码中的配套校验。普通 schema 仍需原生预检来核对跨消息的结果归属。[已存消息的两页回放](evidence/serve-stored-chat-association-20261216/README.md)也通过 L1。rev790 消息、应用和 OpenAPI 声明均为旧版，在下次综合发行与下列客户端一并核对。独立客户端包保持八个文件，未加入开发校验依赖。
 
 **独立客户端**　可按[客户端核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)从已审提交生成或只读核对独立包。从[失败回执与续读记录](evidence/serve-response-terminal-diagnostics-20261216/README.md)定位当前独立包，更新 Python 和 Node 预计 10 分钟。矛盾终态会被拒绝，游标仍可续读。保留[引用与历史恢复](evidence/serve-client-citation-history-20261216/README.md)检查。Python 和 Node 读取器在工具派发前检查引用地址。Chat 校验历史分段的字符范围，Responses 对缺少原请求的消息也核对已收到的引用和存储结果。Python 的只读恢复工具同时检查初始历史和每轮回执。继续覆盖[Chat 工具调用标识](evidence/serve-chat-tool-identity-20261216/README.md)。同一包包含 Responses 的[审批回执](evidence/serve-mcp-approval-correlation-20261216/README.md)、[输出项和调用方](evidence/serve-tool-item-metadata-20261216/README.md)、[载荷和异步标记](evidence/serve-tool-history-handoff-20261216/README.md)检查。通过 ID 续接审批且需要检查提案内容时，应用要保留已核实的原提案。L1 已通过。要求内置新版的客户依赖下一次综合发行，一起核对两个角色的 Python、Node 和 TypeScript 文件。
 
