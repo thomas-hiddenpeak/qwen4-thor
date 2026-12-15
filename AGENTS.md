@@ -82,18 +82,24 @@ Qwen3.8-Flash-Next (qwen4_exp) 的原生推理引擎,
 
 按[有限交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)执行。L1 局部字段、协议和客户端只做相关单元及合同回归；L2 推理、资源、状态与恢复改动做针对性实机组合；L3 在阶段综合发行集中完成完整 CI、主回退双包和设备登记。2026-10-20 的发行收尾授权适用于正式发行，不要求每个子任务换包。等待 CI 或设备时继续独立源码及验收准备。所有未完成项继续保留于总台账。
 
+[接续与交接命令](docs/GOVERNANCE_ROLLOUT_2026-12-16.md)可核对提交、现场与待处理动作。
+Serve 接续可执行 `python3 -IB tools/ci/serve_handoff.py --check`，未指定部署目录时仅读取 Git。
+
 ## 快速上手
+
+已部署机器上的 `build/q4t` 可能是受管理的发布链接。开发构建使用独立目录。
 
 ```bash
 # 构建 (要求: CMake >= 4.0 [pip 装 4.4.3] + g++-14 [apt]; C++23 host+device)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
-cmake --build build --parallel
+cmake --build .q4t-work/dev-build --parallel
 
 # 运行（默认开启 MTP k=3；--no-mtp 回退普通 decode；评估参数与顺序见
 # docs/EVALUATION.md）
-./build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
+python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
+  ./.q4t-work/dev-build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
 默认草稿使用完整head；`--mtp-subset-head DIR`显式选择65536行BF16
