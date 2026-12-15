@@ -1,0 +1,31 @@
+{
+  "level": 1,
+  "scope": "Host CTest dispatch, isolated native fixtures and exact registry coverage, without changes to the engine or deployed package.",
+  "verify": "docs/evidence/serve-host-contract-groups-20261216/verify.py",
+  "inputs": {
+    "tools/ci/host_registry.py": "b6dc009db9b8ae571f78ff2ba2262b0134366775aa50793240a110a754c0311a",
+    "tools/ci/test_host_registry.py": "f16d753349420c30cd826fa81cfc7f6cf3046edd9e0a0199b64ea2db5040ff14",
+    "tests/host/CMakeLists.txt": "cf99d20eeca16964c5cb5914878b1bc6d29a92511fbdfdb3f429106b675a4a73",
+    "include/q4t/test.h": "f05dbdf42ade9bf49b657fee973be8905b8f4d48e01d4e3480ce04221edee9ac",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_batch_input_test.cpp": "24c4941031b3f1e94f291e10d7ca83d40f929d4be4738daa1c042efa76a3ad20",
+    "tests/io_json_test.cpp": "71f9e4ea6b4574be7f73c6463b786db94d421a19429a43873aa181bacc57927f",
+    ".github/workflows/host-checks.yml": "7e2060cd890c4ccb047cdfa9aeafcf28b12f425584d8ca69e8a41420cfa293d1",
+    "docs/evidence/serve-responses-group-20261215/registration/phase-incomplete.json": "15a70a04a6c143ec05bc122db9ec678b2503166403ba85509a77ae9b3804a1c5",
+    "docs/evidence/serve-responses-group-20261215/issued.json": "b88ddce75f8eeaefb38d760062965e479d306e7e18c931a69c395eaa9b677f2c",
+    "docs/evidence/serve-guardian-readers-20261215/issued.json": "cc80e9de8600e5e6da23f46ba9821c51f64dfe615f616a270e501c859c1829c6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-host-contract-groups-20261216/README.md": "d859ec3027cb82062ede2dde3150b563c57247e50ebbb41b7eacd5a4cdcc0d72",
+    "docs/evidence/serve-host-contract-groups-20261216/build.json": "5af6937740e157989ca415dede453efd044f282bf6e7675c611d3f643cef0a93",
+    "docs/evidence/serve-host-contract-groups-20261216/configuration.json": "a9492b8acb942dcbdfabc9538e709522aa65c212ab4b419b7fc95647a447cfb4",
+    "docs/evidence/serve-host-contract-groups-20261216/native.log": "788ac6c02808162ec5df2ccac8df61619641af6c2ab3cac519f8032743e8c069",
+    "docs/evidence/serve-host-contract-groups-20261216/previous-timing.json.gz": "86e5a73729603c5aa6aa9c92b33f8094d5cbef461ca9cfb242e1b2bc2a20e5ac",
+    "docs/evidence/serve-host-contract-groups-20261216/registry.txt": "fde42e30c5974329776bee579c015d15ba300ddfc4b5f412e6eeb6d2d45c5e87",
+    "docs/evidence/serve-host-contract-groups-20261216/rerun-timing.json.gz": "a7d8ee1cd556712a53d81ef92787e1ce2fbfe3c4adc54543bce434772d66b48c",
+    "docs/evidence/serve-host-contract-groups-20261216/test.log": "14e7d084312605867561dbdb45d060b1044bee2a4b5f61bd422d14d48db2d9c4",
+    "docs/evidence/serve-host-contract-groups-20261216/timeout-timing.json.gz": "0186d2961ffd4b257135e51a881f4565f5a109929a8f8fb07d5918b8b94a8e1b",
+    "docs/evidence/serve-host-contract-groups-20261216/timing.json": "8ac5ccff151af187c0b96d477c7026884e918e12607b86059c15e89e83d62946",
+    "docs/evidence/serve-host-contract-groups-20261216/verify.py": "b7cba1afbd9d3e4551e017ce8d50c6977e4fb333432e126ba5cefdd65ada5af9"
+  }
+}

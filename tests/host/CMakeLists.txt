@@ -114,8 +114,13 @@ add_test(NAME q4t_guardian_process_contracts
   COMMAND q4t_guardian_process_tests)
 set_tests_properties(q4t_guardian_process_contracts PROPERTIES
   TIMEOUT 60 ENVIRONMENT "Q4T_TEST_OUTPUT_DIR=${guardian_output}")
-# Run the complete public registry, strictly: no filters or allowed skips.
-add_test(NAME q4t_public_host_contracts COMMAND q4t_host_tests)
+# Both processes must account for the complete native registry under the
+# existing shared 600 s deadline. No filtering, retries or allowed skips.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME q4t_public_host_contracts
+  COMMAND ${Python3_EXECUTABLE} -IB
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/ci/host_registry.py
+    $<TARGET_FILE:q4t_host_tests>)
 set(host_output "${CMAKE_CURRENT_BINARY_DIR}/public-host-tests")
 file(MAKE_DIRECTORY "${host_output}")
 set_tests_properties(q4t_public_host_contracts PROPERTIES TIMEOUT 600
@@ -126,7 +131,6 @@ add_executable(q4t_router_trace_check ../../tools/trace/router_trace_check.cpp
   ../../src/trace/router_trace.cpp)
 target_include_directories(q4t_router_trace_check PRIVATE ../../include)
 target_compile_options(q4t_router_trace_check PRIVATE -Wall -Wextra -Werror)
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
 if(Q4T_ENABLE_NATIVE_TLS)
   set(duplex_output "${CMAKE_CURRENT_BINARY_DIR}/duplex-tests")
   file(MAKE_DIRECTORY "${duplex_output}")

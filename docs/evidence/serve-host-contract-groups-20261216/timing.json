@@ -1,0 +1,50 @@
+{
+  "previous": {
+    "count": 4363,
+    "groups": {
+      "batch": {
+        "cases": 224,
+        "observed_spacing_seconds": 157.66
+      },
+      "other": {
+        "cases": 4139,
+        "observed_spacing_seconds": 261.357
+      }
+    },
+    "log_sha256": "cc9f2905271b7be54c1caf62502aacea3cb525076efca0b9d171aa7758270ea7",
+    "complete": true,
+    "duration": 419.017
+  },
+  "timeout": {
+    "count": 4211,
+    "groups": {
+      "batch": {
+        "cases": 224,
+        "observed_spacing_seconds": 251.113
+      },
+      "other": {
+        "cases": 3987,
+        "observed_spacing_seconds": 348.208
+      }
+    },
+    "log_sha256": "e624031577bc02d4631b7605f26882c4df2f368f6fe22a416215cf16f68c2d9e",
+    "complete": false,
+    "duration": 599.321
+  },
+  "rerun": {
+    "count": 4407,
+    "groups": {
+      "batch": {
+        "cases": 224,
+        "observed_spacing_seconds": 150.101
+      },
+      "other": {
+        "cases": 4183,
+        "observed_spacing_seconds": 267.202
+      }
+    },
+    "log_sha256": "c4f6e16672e4fb43006fb9a8c591a952e13b3e4edab19de5c278622f1e07f56f",
+    "complete": true,
+    "duration": 417.303
+  }
+}

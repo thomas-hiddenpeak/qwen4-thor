@@ -1,0 +1,10 @@
+test_ambiguous_registry_stops_before_launch (tools.ci.test_host_registry.HostRegistry.test_ambiguous_registry_stops_before_launch) ... ok
+test_concurrent_processes_produce_one_exact_summary (tools.ci.test_host_registry.HostRegistry.test_concurrent_processes_produce_one_exact_summary) ... ok
+test_full_registry_once_in_original_order_per_group (tools.ci.test_host_registry.HostRegistry.test_full_registry_once_in_original_order_per_group) ... ok
+test_process_failing_after_last_verdict_cannot_pass (tools.ci.test_host_registry.HostRegistry.test_process_failing_after_last_verdict_cannot_pass) ... ok
+test_wrong_missing_duplicate_or_skipped_results_are_rejected (tools.ci.test_host_registry.HostRegistry.test_wrong_missing_duplicate_or_skipped_results_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.244s
+
+OK

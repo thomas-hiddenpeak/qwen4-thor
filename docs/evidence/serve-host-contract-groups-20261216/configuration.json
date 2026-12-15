@@ -1,0 +1,14 @@
+{
+  "name": "q4t_public_host_contracts",
+  "command": [
+    "python3.13",
+    "-IB",
+    "input/tools/ci/host_registry.py",
+    "setup/q4t_host_tests"
+  ],
+  "timeout": 600.0,
+  "environment": [
+    "Q4T_TEST_OUTPUT_DIR=<build>/setup/public-host-tests",
+    "TMPDIR=<build>/setup/public-host-tests"
+  ]
+}
