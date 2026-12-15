@@ -93,6 +93,9 @@ class ResponsesExecution {
                             const io::Json* credential_source = nullptr);
   ObjectReply BindChatKitThread(ObjectRequest mutation);
   ObjectReply BindEvalSampling(ObjectRequest mutation);
+  bool HasEvalSamplingClaim() const {
+    return plan_.eval_sampling_write.has_value();
+  }
   ObjectReply BindAssistantRun(std::string thread_id, std::string run_id,
                                std::vector<ObjectRequest> writes);
   bool GenerationReady() const { return generation_ready_; }

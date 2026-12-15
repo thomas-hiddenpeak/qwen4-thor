@@ -1,0 +1,42 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "roles": {
+    "primary": {
+      "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "manifest": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+      "sources": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409"
+    },
+    "fallback": {
+      "engine": "b1b652a3be0f51bcc82d0c9d7307b63b356fae64e03da90cff6a8945813517e7",
+      "manifest": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "protocol": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+      "sources": "fdb30409114e05896952c0454bad1764c832ebb76809b48d8dee08096f4b4019"
+    }
+  },
+  "cleanup": {
+    "first": {
+      "pid": 1594383,
+      "model_gone": true,
+      "monitor_gone": true,
+      "policy_removed": true,
+      "ports_closed": true
+    },
+    "retry": {
+      "pid": 1596548,
+      "model_gone": true,
+      "monitor_gone": true,
+      "policy_removed": true,
+      "ports_closed": true
+    },
+    "final": {
+      "pid": 1600328,
+      "model_gone": true,
+      "monitor_gone": true,
+      "policy_removed": true,
+      "ports_closed": true
+    }
+  },
+  "exclusive_released": true
+}

@@ -349,6 +349,12 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
     if (state_->jobs.contains(key))
       return Error(409, "background_already_owned",
                    "Response already has an owner");
+    // The Eval dispatcher retries queue pressure. A new sample that
+    // cannot fit even an empty queue needs a terminal result instead.
+    if (job->bytes > state_->options.max_input_bytes &&
+        job->run->HasEvalSamplingClaim())
+      return Error(413, "eval_sample_too_large",
+                   "Evaluation sample exceeds the background input limit");
     size_t client_count = 0;
     for (const auto& [_, existing] : state_->jobs)
       client_count += existing->run->Scope() == scope;

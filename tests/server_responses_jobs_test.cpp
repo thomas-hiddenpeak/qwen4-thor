@@ -2944,6 +2944,34 @@ Q4T_TEST(responses_jobs_count_client_and_input_limits_are_real_admission) {
   return true;
 }
 
+Q4T_TEST(responses_jobs_recovered_chatkit_tree_counts_without_thread_write) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto id = Interrupted(objects);
+  const auto access = Access();
+  EditRecord(objects, id, access.scope, [](Json& row) {
+    Set(&row, "chatkit_thread_id", object_detail::String("cthr_recovered"));
+  });
+  ResponsesExecution empty(objects);
+  Q4T_CHECK(Ok(empty.RestoreQueued(id, Config(), access)));
+  size_t base = 0;
+  const auto bytes = empty.RetainedInputBytes(&base);
+
+  // The queue can retain a prior child history without a new thread write.
+  auto tree = Parse(R"([{"messages":[]}])");
+  Field(&tree.array.front(), "messages")
+      ->array.push_back(object_detail::String(std::string(65536, 'x')));
+  EditRecord(objects, id, access.scope,
+             [&](Json& row) { Set(&row, "agent_tree", tree); });
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.RestoreQueued(id, Config(), access)));
+  size_t reserved = 0;
+  Q4T_CHECK(resumed.RetainedInputBytes(&reserved) ==
+            bytes + OutputJson(tree).size());
+  Q4T_CHECK(reserved >= base + OutputJson(tree).size());
+  return true;
+}
+
 Q4T_TEST(responses_jobs_retained_json_counts_escapes_and_spare_capacity) {
   std::string special = "中文\"\\/";
   for (char c = 0; c < 32; ++c) special.push_back(c);
