@@ -59,7 +59,9 @@ class PrivateRecord(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = probe.main(self.argv + (['--read'] if read else []))
-        self.assertEqual(code, 0 if expected in ('binding_checked','record_matched') else 1)
+        success = ('binding_checked', 'record_matched', 'tenant_bindings_checked',
+                   'tenant_records_matched')
+        self.assertEqual(code, 0 if expected in success else 1)
         self.assertEqual(json.loads(out.getvalue()), dict(status=expected, automatic_retry=False))
         self.assertEqual(err.getvalue(), '')
 
@@ -67,6 +69,64 @@ class PrivateRecord(unittest.TestCase):
         self.run_probe('binding_checked', read=False)
         self.native.assert_called_once()
         self.reader.assert_not_called()
+
+    def pair(self):
+        self.policy['scopes'].append('client:bob')
+        self.write('policy', json.dumps(self.policy).encode())
+        self.review['policy_sha256'] = digest(self.policy_path.read_bytes())
+        self.write('review', json.dumps(self.review).encode())
+        peer = dict(self.review, scope='client:bob', bearer='second-secret',
+                    record_sha256=digest(b'second-payload'))
+        path = self.write('peer', json.dumps(peer).encode())
+        self.argv += ['--peer-review', str(path)]
+        return peer
+
+    def test_two_reviews_are_offline_and_share_one_native_binding(self):
+        self.pair()
+        self.run_probe('tenant_bindings_checked', read=False)
+        self.native.assert_called_once()
+        self.reader.assert_not_called()
+
+    def test_peer_cannot_change_target_trust_or_reuse_an_identity(self):
+        peer = self.pair()
+        for field in ('policy_sha256', 'engine_sha256', 'ca_sha256', 'scope',
+                      'bearer', 'record_sha256'):
+            value = digest(b'changed') if peer[field] == self.review[field] else self.review[field]
+            self.write('peer', json.dumps({**peer, field: value}).encode())
+            self.run_probe('preflight_failed')
+        for changes in (dict(scope='client:unknown'), dict(scope=None), dict(bearer='a\nb'),
+                        dict(endpoint='https://other.invalid/')):
+            self.write('peer', json.dumps(dict(peer, **changes)).encode())
+            self.run_probe('preflight_failed')
+        self.write('peer', json.dumps(peer).encode()).chmod(0o640)
+        self.run_probe('preflight_failed')
+        self.native.assert_not_called()
+        self.reader.assert_not_called()
+
+    def test_paired_reads_check_both_directions_and_final_anonymous_access(self):
+        peer = self.pair()
+        a = dict(status=200, value='private-payload')
+        b = dict(status=200, value='second-payload')
+        calls = ['', self.review['bearer'], peer['bearer'], self.review['bearer'], '']
+        for replies, state in [
+                ([DENIAL, a, b, a, DENIAL], 'tenant_records_matched'),
+                ([a], 'anonymous_denial_unconfirmed'),
+                ([DENIAL, b], 'tenant_record_crossover'),
+                ([DENIAL, a, a], 'tenant_record_crossover'),
+                ([DENIAL, a, b, b], 'tenant_record_crossover'),
+                ([DENIAL, a, DENIAL], 'authorized_read_failed'),
+                ([DENIAL, a, b, a, a], 'final_anonymous_denial_unconfirmed'),
+                ([DENIAL, a, b, a, dict(status=502)], 'final_anonymous_denial_unconfirmed'),
+                ([DENIAL, dict(status=200, value=peer['bearer'])], 'invalid_record'),
+                ([DENIAL, a, dict(status=200, value=self.review['bearer'])], 'invalid_record'),
+                ([DENIAL, a, dict(status=200, value='unexpected')], 'record_mismatch')]:
+            self.reader.reset_mock()
+            self.reader.side_effect = replies
+            self.run_probe(state)
+            seen = self.reader.call_args_list
+            self.assertEqual([c.args[3] for c in seen], calls[:len(replies)])
+            for call in seen:
+                self.assertEqual(call.args[1:3], (b'fixture-ca', self.policy))
 
     def test_only_confirmed_anonymous_rejection_allows_one_authenticated_read(self):
         self.reader.side_effect = [DENIAL, dict(status=200, code='', value='private-payload')]

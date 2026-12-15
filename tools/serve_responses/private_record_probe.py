@@ -1,7 +1,8 @@
-"""Opt-in, one-record check for a private hosted shell HTTPS source.
+"""Opt-in checks for a fixed private hosted shell HTTPS source.
 
 Run only with the operator's private review and trusted engine. The default
-checks the binding offline. --read makes at most two GETs without model access.
+checks bindings offline. --read makes at most two GETs, or five when a second
+tenant review is supplied for the same endpoint. No model access.
 No source text, URL, credential, file identity or private digest is reported.
 """
 import argparse
@@ -41,7 +42,7 @@ def parse(raw):
                       parse_constant=lambda _: check(False))
 
 
-def binding(binary, policy_path, review_path):
+def load_review(review_path):
     review = parse(client_policy.read_private(review_path))
     check(type(review) is dict and review.keys() == {
         'version', 'scope', 'bearer', 'engine_sha256', 'ca_sha256',
@@ -51,10 +52,25 @@ def binding(binary, policy_path, review_path):
         check(type(review[key]) is str and re.fullmatch('[0-9a-f]{64}', review[key]))
     token = review['bearer']
     check(type(token) is str and re.fullmatch('[!-~]{1,4096}', token))
+    check(type(review['scope']) is str and review['scope'])
+    return review
+
+
+def binding(binary, policy_path, review_path, peer_path=None):
+    review = load_review(review_path)
+    reviews = [review]
+    if peer_path is not None:
+        peer = load_review(peer_path)
+        # A second review cannot introduce a different origin or trust root.
+        for key in ('policy_sha256', 'ca_sha256', 'engine_sha256'):
+            check(peer[key] == review[key])
+        for key in ('scope', 'bearer', 'record_sha256'):
+            check(peer[key] != review[key])
+        reviews.append(peer)
     raw = client_policy.read_private(policy_path)
     check(hashlib.sha256(raw).hexdigest() == review['policy_sha256'])
     policy = parse(raw)
-    check(review['scope'] in policy['scopes'])
+    check(all(item['scope'] in policy['scopes'] for item in reviews))
     options = policy['fetch']
     check(options['allow_http'] is False and options['max_redirects'] == 0 and
           type(options['timeout_ms']) is int and 0 < options['timeout_ms'] <= 10000)
@@ -69,7 +85,7 @@ def binding(binary, policy_path, review_path):
     # hash of exactly the bytes it parsed. Only these bytes feed the reader.
     image = Path('/proc') / str(os.getpid()) / 'fd' / str(binary.fileno())
     package.shell_network_policy_binding(image, policy_path, raw)
-    return review, policy, trust
+    return reviews, policy, trust
 
 
 def receive(channel, size, end):
@@ -132,27 +148,47 @@ def read_once(binary, trust, policy, bearer):
     return reply
 
 
+def anonymous_denied(reply):
+    # Only upstream 401 sets this marker. A generic 502 could be a TLS
+    # failure, a redirect or another HTTP status.
+    return (reply.get('status') == 502 and reply.get('code') == 'shell_resource_failed'
+            and type(reply.get('value')) is dict and
+            reply['value'].get('suppress_automatic_retry') is True)
+
+
+def check_record(reply, expected, reviews):
+    if reply.get('status') != 200 or reply.get('code') or type(reply.get('value')) is not str:
+        return 'authorized_read_failed'
+    body = reply['value'].encode()
+    if not body or len(body) > 65536 or any(item['bearer'].encode() in body for item in reviews):
+        return 'invalid_record'
+    digest = hashlib.sha256(body).hexdigest()
+    if not hmac.compare_digest(digest, expected['record_sha256']):
+        if any(hmac.compare_digest(digest, item['record_sha256']) for item in reviews):
+            return 'tenant_record_crossover'
+        return 'record_mismatch'
+    return None
+
+
 def probe(args):
     with open(args.engine, 'rb', opener=lambda p, f: os.open(p, f | os.O_NONBLOCK)) as binary:
         check(stat.S_ISREG(os.fstat(binary.fileno()).st_mode))
-        review, policy, trust = binding(binary, args.policy, args.review)
+        reviews, policy, trust = binding(binary, args.policy, args.review, args.peer_review)
+        paired = len(reviews) == 2
         if not args.read:
-            return 'binding_checked'
-        # A generic 502 can be DNS, TLS, a redirect or a different HTTP error.
-        # Only upstream 401 sets this native, non-retryable rejection marker.
-        public = read_once(binary, trust, policy, '')
-        if not (public.get('status') == 502 and public.get('code') == 'shell_resource_failed'
-                and type(public.get('value')) is dict and
-                public['value'].get('suppress_automatic_retry') is True):
+            return 'tenant_bindings_checked' if paired else 'binding_checked'
+        if not anonymous_denied(read_once(binary, trust, policy, '')):
             return 'anonymous_denial_unconfirmed'
-        result = read_once(binary, trust, policy, review['bearer'])
-        if result.get('status') != 200 or result.get('code') or type(result.get('value')) is not str:
-            return 'authorized_read_failed'
-        body = result['value'].encode()
-        if not body or len(body) > 65536 or review['bearer'].encode() in body:
-            return 'invalid_record'
-        if not hmac.compare_digest(hashlib.sha256(body).hexdigest(), review['record_sha256']):
-            return 'record_mismatch'
+        # Re-read A after B to detect a stale response in either direction.
+        for review in (reviews + reviews[:1] if paired else reviews):
+            result = read_once(binary, trust, policy, review['bearer'])
+            failure = check_record(result, review, reviews)
+            if failure:
+                return failure
+        if paired:
+            if not anonymous_denied(read_once(binary, trust, policy, '')):
+                return 'final_anonymous_denial_unconfirmed'
+            return 'tenant_records_matched'
         return 'record_matched'
 
 
@@ -160,6 +196,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ('engine', 'policy', 'review'):
         parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--peer-review', type=Path,
+                        help='second approved tenant review for the same fixed URL (five GETs with --read)')
     parser.add_argument('--read', action='store_true', help='perform the reviewed private source check')
     args = parser.parse_args(argv)
     try:
@@ -168,7 +206,8 @@ def main(argv=None):
         # Never print exceptions from private file, URI, TLS or reply parsing.
         result = 'preflight_failed'
     print(json.dumps(dict(status=result, automatic_retry=False)))
-    return 0 if result in ('binding_checked', 'record_matched') else 1
+    return 0 if result in ('binding_checked', 'record_matched',
+                           'tenant_bindings_checked', 'tenant_records_matched') else 1
 
 
 if __name__ == '__main__':

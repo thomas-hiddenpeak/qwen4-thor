@@ -1,0 +1,17 @@
+test_default_is_offline_and_uses_native_policy (tools.serve_responses.test_private_record_probe.PrivateRecord.test_default_is_offline_and_uses_native_policy) ... ok
+test_failed_read_and_secret_echo_are_not_success_or_diagnostics (tools.serve_responses.test_private_record_probe.PrivateRecord.test_failed_read_and_secret_echo_are_not_success_or_diagnostics) ... ok
+test_native_refusal_and_invalid_replies_dont_print_untrusted_text (tools.serve_responses.test_private_record_probe.PrivateRecord.test_native_refusal_and_invalid_replies_dont_print_untrusted_text) ... ok
+test_only_confirmed_anonymous_rejection_allows_one_authenticated_read (tools.serve_responses.test_private_record_probe.PrivateRecord.test_only_confirmed_anonymous_rejection_allows_one_authenticated_read) ... ok
+test_paired_reads_check_both_directions_and_final_anonymous_access (tools.serve_responses.test_private_record_probe.PrivateRecord.test_paired_reads_check_both_directions_and_final_anonymous_access) ... ok
+test_peer_cannot_change_target_trust_or_reuse_an_identity (tools.serve_responses.test_private_record_probe.PrivateRecord.test_peer_cannot_change_target_trust_or_reuse_an_identity) ... ok
+test_policy_never_relaxes_transport_or_timeout (tools.serve_responses.test_private_record_probe.PrivateRecord.test_policy_never_relaxes_transport_or_timeout) ... ok
+test_private_files_require_original_regular_file_and_unique_keys (tools.serve_responses.test_private_record_probe.PrivateRecord.test_private_files_require_original_regular_file_and_unique_keys) ... ok
+test_public_generic_failure_and_nonboolean_do_not_send_bearer (tools.serve_responses.test_private_record_probe.PrivateRecord.test_public_generic_failure_and_nonboolean_do_not_send_bearer) ... ok
+test_source_changes_unapproved_scope_and_unknown_fields_fail_before_exec (tools.serve_responses.test_private_record_probe.PrivateRecord.test_source_changes_unapproved_scope_and_unknown_fields_fail_before_exec) ... ok
+test_two_reviews_are_offline_and_share_one_native_binding (tools.serve_responses.test_private_record_probe.PrivateRecord.test_two_reviews_are_offline_and_share_one_native_binding) ... ok
+test_worker_short_reply_and_deadline (tools.serve_responses.test_private_record_probe.PrivateRecord.test_worker_short_reply_and_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.031s
+
+OK

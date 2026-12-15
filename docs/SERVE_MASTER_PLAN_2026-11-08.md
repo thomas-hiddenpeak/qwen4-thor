@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A11、A12、Q01 的[双租户只读预检](evidence/serve-private-tenant-reads-20261215/README.md)通过 Thor 本机 L2。两个合成账号分别读取真实发行与回归记录。两个方向的串读、最终匿名可读、重定向及回显其他凭据均未通过预检。保留真实租户业务验收。
+
 A11、A12、Q01 的[原生连接器翻页](evidence/serve-provider-pages-20261215/README.md)通过 Thor 本机 L2，复现两项原版失败后 111 项通过。通用 URL 和 HTTP 预算保持不变。rev784 尚未包含这项改动，真实账户权限与内容验收继续保留。
 
 A01、A12、Q01、Q02 完成 [Chat 生成控制 L1 和本机恢复 L2](evidence/serve-chat-reasoning-controls-20261215/README.md)。每种客户端保留 9 个原始案例并拒绝 30 个错配副本。预构建客户沿用既有客户端综合发行条件。

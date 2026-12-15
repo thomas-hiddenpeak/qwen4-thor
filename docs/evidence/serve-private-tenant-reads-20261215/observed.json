@@ -1,0 +1,228 @@
+{
+  "engine": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9",
+  "package": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+  "reader": "cadf53c36bde2124e574b870096e1b660241ecef09fa11afa230d9181ac721dd",
+  "model_starts": 0,
+  "external_requests": 0,
+  "live_accounts": 0,
+  "records": {
+    "a": "64bad014205b6df58f308c755a8763af823e828855e70663de93e18d60b63f80",
+    "b": "a706ac6c8b9484e7b2d705897b59efb6d3a839eecedd462ef2dcde1d21a80897"
+  },
+  "cases": {
+    "offline": {
+      "calls": [],
+      "code": 0,
+      "result": {
+        "status": "tenant_bindings_checked",
+        "automatic_retry": false
+      }
+    },
+    "wrong_scope": {
+      "calls": [],
+      "code": 1,
+      "result": {
+        "status": "preflight_failed",
+        "automatic_retry": false
+      }
+    },
+    "single": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ]
+      ],
+      "code": 0,
+      "result": {
+        "status": "record_matched",
+        "automatic_retry": false
+      }
+    },
+    "paired": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          200
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          null,
+          401
+        ]
+      ],
+      "code": 0,
+      "result": {
+        "status": "tenant_records_matched",
+        "automatic_retry": false
+      }
+    },
+    "shared_public": {
+      "calls": [
+        [
+          null,
+          200
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    },
+    "cached_a": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          200
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "tenant_record_crossover",
+        "automatic_retry": false
+      }
+    },
+    "cached_b": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          200
+        ],
+        [
+          "a",
+          200
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "tenant_record_crossover",
+        "automatic_retry": false
+      }
+    },
+    "lost_denial": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          200
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          null,
+          200
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "final_anonymous_denial_unconfirmed",
+        "automatic_retry": false
+      }
+    },
+    "denied_b": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          403
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "authorized_read_failed",
+        "automatic_retry": false
+      }
+    },
+    "redirect_b": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          302
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "authorized_read_failed",
+        "automatic_retry": false
+      }
+    },
+    "other_token": {
+      "calls": [
+        [
+          null,
+          401
+        ],
+        [
+          "a",
+          200
+        ],
+        [
+          "b",
+          200
+        ]
+      ],
+      "code": 1,
+      "result": {
+        "status": "invalid_record",
+        "automatic_retry": false
+      }
+    }
+  },
+  "private_directory_removed": true
+}
