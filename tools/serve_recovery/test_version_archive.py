@@ -9,14 +9,32 @@ import unittest
 from unittest import mock
 import uuid
 
-from tools.serve_recovery import deployment, publication, publication_files
-from tools.serve_recovery import test_publication, test_version_registration
+from tools.serve_recovery import deployment, profile_evidence, profile_live_reuse
+from tools.serve_recovery import publication, publication_files, version_contract
+from tools.serve_recovery import test_profile_deployment, test_publication, test_version_registration
 from tools.serve_recovery import version_archive as archive
 from tools.serve_recovery import version_registration, version_store
 
 
 class ArchiveTests(unittest.TestCase):
     def setUp(self):
+        # Every synthetic version in one fixture must contend on its own
+        # real file lock, even while a different service holds the device.
+        case = test_profile_deployment.DeploymentTests
+        prepare = case.prepare
+
+        def private_package(fixture, *args, **kwargs):
+            package, _ = prepare(fixture, *args, **kwargs)
+            lease = fixture.fixture.directory/'cpu-lease.lock'
+            return package, test_publication.private_lease(package, lease)
+
+        output = os.environ.get('Q4T_TEST_OUTPUT_DIR', str(
+            test_publication.test_native_bundle.ROOT/'.q4t-work/version-archive-cpu'))
+        with (mock.patch.dict(os.environ, Q4T_TEST_OUTPUT_DIR=output),
+              mock.patch.object(case, 'prepare', private_package)):
+            self._setup_packages()
+
+    def _setup_packages(self):
         self.base = test_version_registration.RegistrationTests()
         self.base.setUp(); self.addCleanup(self.base.doCleanups)
         self.base.install()
@@ -53,6 +71,88 @@ class ArchiveTests(unittest.TestCase):
 
     def prepare(self):
         return archive.prepare(self.state, self.output, [self.retired])
+
+    def test_only_locked_enumeration_shares_history(self):
+        entry = {'history': ['shared record']}
+        digest = profile_live_reuse.record_hash(entry)
+        payload = version_contract.payload
+        verify_file = archive.verify_file
+        seen, checks = [], []
+
+        def observe(*args, **kwargs):
+            result = payload(*args, **kwargs)
+            if profile_evidence._maintenance_live_records.get() is not None:
+                seen.append(profile_evidence.live_record_verified(digest))
+            profile_evidence._validate_live_record(entry)
+            return result
+
+        def fresh_file(*args, **kwargs):
+            self.assertIsNone(profile_evidence._maintenance_live_records.get())
+            checks.append(args[0])
+            return verify_file(*args, **kwargs)
+
+        def verify_scan(minimum):
+            self.assertGreaterEqual(len(seen), minimum)
+            self.assertEqual(seen, [False] + [True] * (len(seen) - 1))
+            self.assertIsNone(profile_evidence._maintenance_live_records.get())
+            self.assertFalse(profile_evidence.live_record_verified(digest))
+            seen.clear()
+
+        with (mock.patch.object(version_contract, 'payload', observe),
+              mock.patch.object(profile_live_reuse, 'validate'),
+              mock.patch.object(archive, 'verify_file', fresh_file)):
+            plan = self.prepare()
+            verify_scan(4)
+            self.assertEqual(checks, [self.source])
+            for restore in (False, True):
+                checks.clear()
+                archive.apply(plan['plan'], plan['sha256'], restore=restore)
+                verify_scan(2 if restore else 4)
+                self.assertEqual(len(checks), 2)
+                self.assertNotEqual(checks[0], checks[1])
+
+    def test_changed_history_during_scan_cannot_inherit_approval(self):
+        payload = version_contract.payload
+        value = dict(history=['original'])
+        validated = []
+
+        def read(*args, **kwargs):
+            result = payload(*args, **kwargs)
+            if profile_evidence._maintenance_live_records.get() is not None:
+                profile_evidence._validate_live_record(value)
+                value['history'][0] = 'changed'
+            return result
+
+        def validate(record, **kwargs):
+            validated.append(record['history'][0])
+            if validated[-1] == 'changed':
+                raise ValueError('changed historical evidence')
+
+        with (mock.patch.object(version_contract, 'payload', read),
+              mock.patch.object(profile_live_reuse, 'validate', validate)):
+            for _ in range(2):
+                value['history'][0] = 'original'
+                with self.assertRaisesRegex(ValueError, 'changed historical evidence'):
+                    self.prepare()
+                self.assertTrue(self.source.exists())
+                self.assertFalse(self.output.exists())
+                self.assertIsNone(profile_evidence._maintenance_live_records.get())
+        self.assertEqual(validated, ['original', 'changed'] * 2)
+
+    def test_pre_scope_plan_remains_reversible_but_unknown_source_is_rejected(self):
+        plan = Path(self.prepare()['plan'])
+        data = json.loads(plan.read_bytes())
+        old = 'c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e'
+        plan.write_text(json.dumps(dict(data, source_sha256='0' * 64)))
+        with self.assertRaisesRegex(ValueError, 'plan/source identity'):
+            archive.apply(plan, archive.engine.sha(plan))
+        self.assertTrue(self.source.exists())
+        plan.write_text(json.dumps(dict(data, source_sha256=old)))
+        digest = archive.engine.sha(plan)
+        before = self.source.read_bytes()
+        self.assertEqual(archive.apply(plan, digest)['status'], 'RETIRED')
+        self.assertEqual(archive.apply(plan, digest, restore=True)['status'], 'RESTORED')
+        self.assertEqual(before, self.source.read_bytes())
 
     def test_archive_replay_restore_keeps_consumed_predecessor_and_current_state(self):
         before, raw = self.preserved(), self.source.read_bytes()
@@ -147,6 +247,7 @@ class ArchiveTests(unittest.TestCase):
         plan = self.prepare()
         lease = archive.publication.publication.bundle.verify(
             self.desc['package'], self.desc['manifest_sha256'])['lock_path']
+        self.assertEqual(Path(lease), self.fixture.directory/'cpu-lease.lock')
         with open(lease, 'a+') as held:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
             with self.assertRaises((BlockingIOError, ValueError, RuntimeError)):

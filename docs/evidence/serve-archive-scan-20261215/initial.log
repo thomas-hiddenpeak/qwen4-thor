@@ -1,0 +1,340 @@
+test_archive_replay_restore_keeps_consumed_predecessor_and_current_state (tools.serve_recovery.test_version_archive.ArchiveTests.test_archive_replay_restore_keeps_consumed_predecessor_and_current_state) ... ERROR
+test_changed_history_during_scan_cannot_inherit_approval (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_history_during_scan_cannot_inherit_approval) ... ERROR
+test_changed_plan_bytes_collision_or_unsafe_destination_are_rejected (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_plan_bytes_collision_or_unsafe_destination_are_rejected) ... ERROR
+test_changed_publication_or_policy_rejects_stale_plan (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_publication_or_policy_rejects_stale_plan) ... ERROR
+test_current_cycle_and_retained_publication_roots_are_protected (tools.serve_recovery.test_version_archive.ArchiveTests.test_current_cycle_and_retained_publication_roots_are_protected) ... ERROR
+test_interrupted_rename_resumes_and_fsyncs_without_reset (tools.serve_recovery.test_version_archive.ArchiveTests.test_interrupted_rename_resumes_and_fsyncs_without_reset) ... ERROR
+test_lease_and_version_writer_competition_do_not_move_files (tools.serve_recovery.test_version_archive.ArchiveTests.test_lease_and_version_writer_competition_do_not_move_files) ... ERROR
+test_only_locked_enumeration_shares_history (tools.serve_recovery.test_version_archive.ArchiveTests.test_only_locked_enumeration_shares_history) ... ERROR
+test_pending_registration_or_active_reference_prevents_movement (tools.serve_recovery.test_version_archive.ArchiveTests.test_pending_registration_or_active_reference_prevents_movement) ... ERROR
+test_pre_scope_plan_remains_reversible_but_unknown_source_is_rejected (tools.serve_recovery.test_version_archive.ArchiveTests.test_pre_scope_plan_remains_reversible_but_unknown_source_is_rejected) ... ERROR
+test_restore_respects_active_capacity_and_does_not_delete_evidence (tools.serve_recovery.test_version_archive.ArchiveTests.test_restore_respects_active_capacity_and_does_not_delete_evidence) ... ERROR
+test_changed_plan_hash_rejected_by_public_command (tools.serve_recovery.test_maintenance.MaintenanceTests.test_changed_plan_hash_rejected_by_public_command) ... ok
+test_cli_generation_status_plan_archive_restore_preserves_state (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_generation_status_plan_archive_restore_preserves_state) ... ok
+test_cli_intent_status_plan_archive_restore_preserves_state (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_intent_status_plan_archive_restore_preserves_state) ... ok
+test_cli_reports_full_retention_pool_without_echoing_other_errors (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_reports_full_retention_pool_without_echoing_other_errors) ... ok
+test_cli_version_status_plan_archive_restore_preserves_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_version_status_plan_archive_restore_preserves_consumed_budget) ... ERROR
+test_failed_query_and_nested_inquiry_do_not_export_verified_records (tools.serve_recovery.test_maintenance.MaintenanceTests.test_failed_query_and_nested_inquiry_do_not_export_verified_records) ... ok
+test_historical_generation_plan_restores_without_rewriting_evidence (tools.serve_recovery.test_maintenance.MaintenanceTests.test_historical_generation_plan_restores_without_rewriting_evidence) ... ok
+test_historical_intent_plan_restores_without_rewriting_evidence (tools.serve_recovery.test_maintenance.MaintenanceTests.test_historical_intent_plan_restores_without_rewriting_evidence) ... ok
+test_historical_version_plan_restores_without_rewriting_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_historical_version_plan_restores_without_rewriting_consumed_budget) ... ERROR
+test_only_one_status_shares_history_between_actual_registration_reads (tools.serve_recovery.test_maintenance.MaintenanceTests.test_only_one_status_shares_history_between_actual_registration_reads) ... ERROR
+test_partial_intent_and_unfinished_registration_are_reported_as_failure (tools.serve_recovery.test_maintenance.MaintenanceTests.test_partial_intent_and_unfinished_registration_are_reported_as_failure) ... ERROR
+test_plan_for_another_state_or_kind_cannot_move_files (tools.serve_recovery.test_maintenance.MaintenanceTests.test_plan_for_another_state_or_kind_cannot_move_files) ... ok
+test_query_and_apply_respect_actual_gpu_and_publication_locks (tools.serve_recovery.test_maintenance.MaintenanceTests.test_query_and_apply_respect_actual_gpu_and_publication_locks) ... ok
+test_relocated_v20_imports_and_exposes_all_public_commands (tools.serve_recovery.test_maintenance.MaintenanceTests.test_relocated_v20_imports_and_exposes_all_public_commands) ... ok
+test_selected_deployment_changed_between_capture_and_lock_is_rejected (tools.serve_recovery.test_maintenance.MaintenanceTests.test_selected_deployment_changed_between_capture_and_lock_is_rejected) ... ok
+test_source_bound_old_plan_is_not_resigned_or_silently_upgraded (tools.serve_recovery.test_maintenance.MaintenanceTests.test_source_bound_old_plan_is_not_resigned_or_silently_upgraded) ... ok
+test_status_candidates_still_require_reference_and_protection_checks (tools.serve_recovery.test_maintenance.MaintenanceTests.test_status_candidates_still_require_reference_and_protection_checks) ... ok
+test_wrong_package_or_digest_rejects_before_planning (tools.serve_recovery.test_maintenance.MaintenanceTests.test_wrong_package_or_digest_rejects_before_planning) ... ok
+test_only_stable_immediate_predecessor_can_supply_the_offline_cycle (tools.serve_recovery.test_maintenance.PublishedRootMaintenance.test_only_stable_immediate_predecessor_can_supply_the_offline_cycle) ... ok
+test_changed_missing_or_partial_checkpoint_does_not_reuse_older_seed (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_changed_missing_or_partial_checkpoint_does_not_reuse_older_seed) ... ERROR
+test_interrupted_marker_and_snapshot_movement_resumes_same_plan (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_interrupted_marker_and_snapshot_movement_resumes_same_plan) ... ERROR
+test_latest_transfer_protection_and_unrelated_state_cannot_replenish_history (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_latest_transfer_protection_and_unrelated_state_cannot_replenish_history) ... ERROR
+test_registration_and_last_consumed_state_archive_and_restore_together (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_registration_and_last_consumed_state_archive_and_restore_together) ... ERROR
+test_reserve_retirement_restores_original_files_and_consumed_cycle (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_reserve_retirement_restores_original_files_and_consumed_cycle) ... ERROR
+
+======================================================================
+ERROR: test_archive_replay_restore_keeps_consumed_predecessor_and_current_state (tools.serve_recovery.test_version_archive.ArchiveTests.test_archive_replay_restore_keeps_consumed_predecessor_and_current_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_changed_history_during_scan_cannot_inherit_approval (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_history_during_scan_cannot_inherit_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_changed_plan_bytes_collision_or_unsafe_destination_are_rejected (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_plan_bytes_collision_or_unsafe_destination_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_changed_publication_or_policy_rejects_stale_plan (tools.serve_recovery.test_version_archive.ArchiveTests.test_changed_publication_or_policy_rejects_stale_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_current_cycle_and_retained_publication_roots_are_protected (tools.serve_recovery.test_version_archive.ArchiveTests.test_current_cycle_and_retained_publication_roots_are_protected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_interrupted_rename_resumes_and_fsyncs_without_reset (tools.serve_recovery.test_version_archive.ArchiveTests.test_interrupted_rename_resumes_and_fsyncs_without_reset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_lease_and_version_writer_competition_do_not_move_files (tools.serve_recovery.test_version_archive.ArchiveTests.test_lease_and_version_writer_competition_do_not_move_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_only_locked_enumeration_shares_history (tools.serve_recovery.test_version_archive.ArchiveTests.test_only_locked_enumeration_shares_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_pending_registration_or_active_reference_prevents_movement (tools.serve_recovery.test_version_archive.ArchiveTests.test_pending_registration_or_active_reference_prevents_movement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_pre_scope_plan_remains_reversible_but_unknown_source_is_rejected (tools.serve_recovery.test_version_archive.ArchiveTests.test_pre_scope_plan_remains_reversible_but_unknown_source_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_restore_respects_active_capacity_and_does_not_delete_evidence (tools.serve_recovery.test_version_archive.ArchiveTests.test_restore_respects_active_capacity_and_does_not_delete_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_cli_version_status_plan_archive_restore_preserves_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_version_status_plan_archive_restore_preserves_consumed_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 146, in test_cli_version_status_plan_archive_restore_preserves_consumed_budget
+    self.round_trip('versions')
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 92, in round_trip
+    self.fixture(kind)
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 60, in fixture
+    f.setUp()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_historical_version_plan_restores_without_rewriting_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_historical_version_plan_restores_without_rewriting_consumed_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 348, in test_historical_version_plan_restores_without_rewriting_consumed_budget
+    self.legacy_round_trip('versions')
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 317, in legacy_round_trip
+    self.fixture(kind)
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 60, in fixture
+    f.setUp()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_only_one_status_shares_history_between_actual_registration_reads (tools.serve_recovery.test_maintenance.MaintenanceTests.test_only_one_status_shares_history_between_actual_registration_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 149, in test_only_one_status_shares_history_between_actual_registration_reads
+    self.fixture('versions')
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 60, in fixture
+    f.setUp()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_partial_intent_and_unfinished_registration_are_reported_as_failure (tools.serve_recovery.test_maintenance.MaintenanceTests.test_partial_intent_and_unfinished_registration_are_reported_as_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 258, in test_partial_intent_and_unfinished_registration_are_reported_as_failure
+    self.fixture('versions')
+  File "$CHECKOUT/tools/serve_recovery/test_maintenance.py", line 60, in fixture
+    f.setUp()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_changed_missing_or_partial_checkpoint_does_not_reuse_older_seed (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_changed_missing_or_partial_checkpoint_does_not_reuse_older_seed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_root_checkpoint_archive.py", line 16, in setUp
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_interrupted_marker_and_snapshot_movement_resumes_same_plan (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_interrupted_marker_and_snapshot_movement_resumes_same_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_root_checkpoint_archive.py", line 16, in setUp
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_latest_transfer_protection_and_unrelated_state_cannot_replenish_history (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_latest_transfer_protection_and_unrelated_state_cannot_replenish_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_root_checkpoint_archive.py", line 16, in setUp
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_registration_and_last_consumed_state_archive_and_restore_together (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_registration_and_last_consumed_state_archive_and_restore_together)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_root_checkpoint_archive.py", line 16, in setUp
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+======================================================================
+ERROR: test_reserve_retirement_restores_original_files_and_consumed_cycle (tools.serve_recovery.test_root_checkpoint_archive.CheckpointArchiveTests.test_reserve_retirement_restores_original_files_and_consumed_cycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/tools/serve_recovery/test_root_checkpoint_archive.py", line 16, in setUp
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/after/test_version_archive.py", line 42, in setUp
+    publication.execute(self.state, request_id=str(uuid.uuid4()), root=self.root,
+  File "$CHECKOUT/tools/serve_recovery/publication.py", line 274, in execute
+    lease = service.acquire_lease(manifest['lock_path']);locks.callback(os.close,lease)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/tools/serve_recovery/service.py", line 135, in acquire_lease
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+----------------------------------------------------------------------
+Ran 35 tests in 51.741s
+
+FAILED (errors=20)
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/suite.py", line 20, in <module>
+    assert result.wasSuccessful() and result.testsRun>=1 and not result.skipped
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

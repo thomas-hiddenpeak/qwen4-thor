@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02、R09 · 停止态维护源码在一次版本池读取或一次部署比对内复用已核验的相同历史。四份登记的隔离扫描从 99.725 秒降到 33.884 秒，真实主包比对从 92.814 秒降到 24.568 秒。文件、当前容量和迁移许可仍逐项核对。单次主机观察不能推算完整发行耗时。rev786 主备沿用原管理器，源码改动留待下一次有实际部署需求的综合发行。 [现场对照和边界](evidence/serve-archive-scan-20261215/README.md)
+
 Q01、Q02、Q03 · rev786 主包与独立回退包已登记，服务按原意图保持停止。四组变更共用一次阶段发行。两包的默认与轻量配置共处理 20 个 TLS 请求，两个受管服务在隔离回环上另处理 8 个 HTTP 请求，合计 12 次生成。另用 12 条 TLS Chat 验证了 6 个中断任务，项目资料各读取一次。 [登记](evidence/serve-reader-provider-release-20261215/issued.json) · [四组证据](evidence/serve-reader-provider-release-20261215/registration/conditions.json) · [交接](evidence/serve-reader-provider-release-20261215/registration/operator-readback.json)
 
 发行声明覆盖 219/231 个范围内方法。真实媒体生成及来源检测的 12 个方法、私有供应商、R07 维护窗口、整服务物理内存硬上限、R09 重启接管、语音试听与 24 小时长稳继续保留。 [有限队列和验收级别](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)

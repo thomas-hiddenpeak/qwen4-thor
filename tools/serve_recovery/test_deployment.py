@@ -1,12 +1,13 @@
 """STOPPED deployment CPU transactions; synthetic engine, real files and locks."""
 import contextlib
 import copy
-import importlib.util
+import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import shutil
+import types
 import unittest
 import uuid
 from unittest import mock
@@ -14,11 +15,73 @@ from unittest import mock
 from tools.serve_host import native
 from tools.serve_recovery import access_policy, access_store, bundle, deployment as d
 from tools.serve_recovery import ledger, quota_policy, quota_store, retention, service, store, usage_store
+from tools.serve_recovery import profile_evidence, profile_live_reuse, profile_manager
 from tools.serve_recovery import test_native_bundle, test_usage_store
 
 
 def save(path, value):
     path.write_bytes(ledger.canonical(value));path.chmod(0o600)
+
+
+class TargetHistoryTests(unittest.TestCase):
+    def compare(self, second, *, migration=None):
+        record = dict(history=['same'])
+        first = dict(package='/before', manifest_sha256='a')
+        last = dict(package='/after', manifest_sha256='b')
+        core = dict(model_dir='/model', settings={})
+        calls = []
+
+        def read(package, digest):
+            calls.append((package, digest))
+            profile_evidence._validate_live_record(record if package == '/before' else second)
+            return dict(ingress_mode='native', version=11, repository='/repo',
+                        lock_path='/lock', engine_manifest_sha256='sha',
+                        files={'source/tools/serve_recovery/deployment.py': 'sha'})
+
+        def review(*args, **kwargs):
+            profile_evidence._validate_live_record(record if migration is None else migration)
+
+        history = mock.Mock()
+        history.verify.side_effect = read
+        with (mock.patch.object(bundle, 'verify', side_effect=read) as target,
+              mock.patch.object(bundle.engine, 'verify', return_value=core) as cores,
+              mock.patch.object(profile_manager, 'compatible', side_effect=review) as reviews):
+            d.check_target(first, last, history=history)
+            self.assertEqual(calls, [('/before', 'a'), ('/after', 'b')])
+            history.verify.assert_called_once_with('/before', 'a')
+            target.assert_called_once_with('/after', 'b')
+            self.assertEqual(cores.call_count, 2)
+            reviews.assert_called_once()
+            self.assertFalse(profile_evidence.live_record_verified(profile_live_reuse.record_hash(record)))
+
+    def test_comparison_rechecks_each_package_and_forgets_history(self):
+        with mock.patch.object(profile_live_reuse, 'validate') as validate:
+            for index in (1, 2):
+                self.compare(dict(history=['same']))
+                self.assertEqual(validate.call_count, index)
+
+    def test_changed_migration_record_is_checked_even_when_both_manifests_pass(self):
+        def validate(value, **kwargs):
+            if value['history'] != ['same']:
+                raise ValueError('invalid migration history')
+
+        with mock.patch.object(profile_live_reuse, 'validate', side_effect=validate) as walk:
+            with self.assertRaisesRegex(ValueError, 'invalid migration history'):
+                self.compare(dict(history=['same']), migration=dict(history=['changed']))
+            self.assertEqual(walk.call_count, 2)
+            self.assertIsNone(profile_evidence._verified_live_records.get())
+
+    def test_changed_target_and_failed_comparison_do_not_reuse_approval(self):
+        def validate(value, **kwargs):
+            if value['history'] != ['same']:
+                raise ValueError('invalid second history')
+
+        with mock.patch.object(profile_live_reuse, 'validate', side_effect=validate) as walk:
+            with self.assertRaisesRegex(ValueError, 'invalid second history'):
+                self.compare(dict(history=['changed']))
+            self.assertEqual(walk.call_count, 2)
+            self.compare(dict(history=['same']))
+            self.assertEqual(walk.call_count, 3)
 
 
 class EmbeddingTargetTests(unittest.TestCase):
@@ -305,10 +368,15 @@ class DeploymentTests(unittest.TestCase):
                 with retention.claim(self.state):pass
 
     def test_actual_retained_legacy_store_cannot_grant_after_upgrade(self):
-        path = os.environ.get('Q4T_LEGACY_STORE_SOURCE')
-        if path is None:self.skipTest('requires explicitly pinned pre-deployment store source')
-        spec = importlib.util.spec_from_file_location('q4t_old_store_cpu', path)
-        old = importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+        # Retain the actual last store before deployment support (153aa795e).
+        fixture = Path(__file__).parent/'testdata/deployment-store-153aa795e.py.txt'
+        path = Path(os.environ.get('Q4T_LEGACY_STORE_SOURCE', fixture))
+        source = path.read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(),
+            '0eef06d1a10b4ef0911f671e0378ae3849caeabeaabbbe296981a2e4291e59ee')
+        # Execute exactly the bytes we checked, even with an external fixture.
+        old = types.ModuleType('q4t_old_store_cpu')
+        exec(compile(source, str(path), 'exec', dont_inherit=True), vars(old))
         with old.Store(self.state, self.sid):pass
         before = self.core();self.switch()
         with self.assertRaises(ValueError):old.Store(self.state, self.sid)

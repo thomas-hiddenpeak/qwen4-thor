@@ -13,7 +13,7 @@ import uuid
 
 from tools.serve_recovery import access_manager, access_policy, access_store, bundle
 from tools.serve_recovery import deployment_policy as policy, ledger, quota_manager, quota_store
-from tools.serve_recovery import store, usage_policy, usage_store
+from tools.serve_recovery import profile_evidence, store, usage_policy, usage_store
 from tools.serve_service import package as engine
 
 
@@ -60,7 +60,10 @@ def ready(state, desc, *, read_bundle=None):
                        'deployment needs resume')
 
 
+@profile_evidence.qualification_scope()
 def check_target(current, target, *, history=None):
+    # Both package reads and the migration review check current observations.
+    # Share only pure history, and discard it before any deployment write.
     read_previous = history.verify if history else bundle.verify
     old = read_previous(current['package'], current['manifest_sha256'])
     new = bundle.verify(target['package'], target['manifest_sha256'])

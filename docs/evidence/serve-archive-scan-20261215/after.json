@@ -1,0 +1,62 @@
+{
+  "scan": "after",
+  "source": "4012bf65d0607d841b100ad40b696e2418925620cb3edc7816324c5ca7e34915",
+  "registers": "18b8f9657ba829d6216d066729d53100d125f227a1bd6c55a55100b5fced37e5",
+  "seconds": 33.884,
+  "counts": {
+    "package": 12,
+    "program_binding": 12,
+    "capacity": 24,
+    "history": 324
+  },
+  "traversals": [
+    {
+      "revision": 302,
+      "counts": {
+        "package": 3,
+        "program_binding": 3,
+        "capacity": 6,
+        "history": 320
+      },
+      "seconds": 24.511
+    },
+    {
+      "revision": 301,
+      "counts": {
+        "package": 3,
+        "program_binding": 3,
+        "capacity": 6
+      },
+      "seconds": 2.995
+    },
+    {
+      "revision": 300,
+      "counts": {
+        "package": 3,
+        "program_binding": 3,
+        "capacity": 6
+      },
+      "seconds": 3.024
+    },
+    {
+      "revision": 303,
+      "counts": {
+        "package": 3,
+        "program_binding": 3,
+        "capacity": 6,
+        "history": 4
+      },
+      "seconds": 3.347
+    }
+  ],
+  "results": {
+    "429f9405-364e-4a07-9187-0c6dbcf8fa89": "a7be496e6ec9ca74c56ed95861b8b60e941652b7cf2987877eec0bcea100aa35",
+    "ea1bf543-a98b-4e65-9151-ef4879c64052": "74096dcd6435c39438315b476101f56fedc18a46c1bbd4c0fff839ddf2ae0852",
+    "2d71d4aa-373c-4392-868c-70b450b3a3f6": "9def394d2958b6753c394f4d42384e757f75aeec2da9420bc233c47097015b57",
+    "33532551-8a99-4d7e-b36e-d558d7409633": "7aacac94f524fa360a3a198e2ef3c3d4cf61f6e230fe5a09ba678ade0d710e94"
+  },
+  "returned_original_values": true,
+  "files_unchanged": true,
+  "scope_closed": true,
+  "model_actions": 0
+}

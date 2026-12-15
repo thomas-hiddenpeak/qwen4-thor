@@ -1,0 +1,9 @@
+test_only_locked_enumeration_shares_history (tools.serve_recovery.test_version_archive.ArchiveTests.test_only_locked_enumeration_shares_history) ... ok
+test_interrupted_rename_resumes_and_fsyncs_without_reset (tools.serve_recovery.test_version_archive.ArchiveTests.test_interrupted_rename_resumes_and_fsyncs_without_reset) ... ok
+test_cli_version_status_plan_archive_restore_preserves_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_version_status_plan_archive_restore_preserves_consumed_budget) ... ok
+test_descriptor_and_publication_interruptions_resume_original_migration (tools.serve_recovery.test_profile_deployment.DeploymentTests.test_descriptor_and_publication_interruptions_resume_original_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 12.233s
+
+OK

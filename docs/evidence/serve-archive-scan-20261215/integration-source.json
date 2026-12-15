@@ -1,0 +1,10 @@
+{
+  "tree": "041f72881719ad216aff65863470f83abec9aeb4",
+  "changed": {
+    "deployment.py": "76e14e96eab4697a98d227fe50f8287bdc5340e9923a6c03e4b64e0626c8cef3",
+    "test_deployment.py": "2671b2cde3f34c61277ed3db67060256e48ccfb05c258911b2efaa89c4e24144",
+    "version_archive.py": "4012bf65d0607d841b100ad40b696e2418925620cb3edc7816324c5ca7e34915",
+    "test_version_archive.py": "e9d2f211bfffb4f82780ebf6e25c1810972427600d4ecc913cfa0426cdb2e2c7"
+  },
+  "fixture": "c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e.py.txt"
+}

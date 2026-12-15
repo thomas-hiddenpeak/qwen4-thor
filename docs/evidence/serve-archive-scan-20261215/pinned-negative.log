@@ -1,0 +1,17 @@
+test_actual_retained_legacy_store_cannot_grant_after_upgrade (tools.serve_recovery.test_deployment.DeploymentTests.test_actual_retained_legacy_store_cannot_grant_after_upgrade) ... FAIL
+
+======================================================================
+FAIL: test_actual_retained_legacy_store_cannot_grant_after_upgrade (tools.serve_recovery.test_deployment.DeploymentTests.test_actual_retained_legacy_store_cannot_grant_after_upgrade)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_deployment.py", line 375, in test_actual_retained_legacy_store_cannot_grant_after_upgrade
+    self.assertEqual(hashlib.sha256(source).hexdigest(),
+AssertionError: '5896e99084ce1f678fd2f874a8e6043020892639be8d1f466196e2effe5a6fbd' != '0eef06d1a10b4ef0911f671e0378ae3849caeabeaabbbe296981a2e4291e59ee'
+- 5896e99084ce1f678fd2f874a8e6043020892639be8d1f466196e2effe5a6fbd
++ 0eef06d1a10b4ef0911f671e0378ae3849caeabeaabbbe296981a2e4291e59ee
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.079s
+
+FAILED (failures=1)

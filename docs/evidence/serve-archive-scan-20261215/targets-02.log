@@ -1,0 +1,6 @@
+test_actual_retained_legacy_store_cannot_grant_after_upgrade (tools.serve_recovery.test_deployment.DeploymentTests.test_actual_retained_legacy_store_cannot_grant_after_upgrade) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.209s
+
+OK

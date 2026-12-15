@@ -1,0 +1,8 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "active_state_used": false,
+  "model_actions": 0,
+  "stage": "offline historical registry scan and CPU archive filesystem contracts",
+  "inputs": "d8ace3b9f1333c0c339d536e6f4d1e64ffb95397122a30a1ecaced11e753760f"
+}
