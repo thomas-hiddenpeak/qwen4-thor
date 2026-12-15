@@ -2227,6 +2227,39 @@ function verifyAnswer(resource, id, format, calls) {
   return text;
 }
 
+// Public ResponseErrorCode values from ResponsesFailureCode. Native reasons
+// can travel in error.type. In-band error events have their own code space.
+const failureCodes = new Set([
+  'server_error', 'rate_limit_exceeded', 'invalid_prompt', 'data_residency_mismatch',
+  'bio_policy', 'misalignment_policy_violation', 'vector_store_timeout', 'invalid_image',
+  'invalid_image_format', 'invalid_base64_image', 'invalid_image_url', 'image_too_large',
+  'image_too_small', 'image_parse_error', 'image_content_policy_violation', 'invalid_image_mode',
+  'image_file_too_large', 'unsupported_image_media_type', 'empty_image_file',
+  'failed_to_download_image', 'image_file_not_found',
+]);
+
+function checkTerminalDetails(resource, id) {
+  const { status, error, incomplete_details: details } = resource;
+  if ((status !== 'completed' && resource.completed_at != null) ||
+      (status !== 'failed' && error != null) || (status !== 'incomplete' && details != null)) {
+    throw new ResponseStreamProtocolError('Conflicting response terminal details', id);
+  }
+  // A projected event may carry only the ID and status.
+  const native = Object.hasOwn(resource, 'created_at') && Object.hasOwn(resource, 'store');
+  if (!native && !['error', 'incomplete_details', 'completed_at'].some(key => Object.hasOwn(resource, key))) return;
+  if (status === 'failed') {
+    if (!object(error) || !failureCodes.has(error.code) || (error.type != null && !nonempty(error.type)) ||
+        ((resource.object === 'response' || Object.hasOwn(error, 'message')) && typeof error.message !== 'string')) {
+      throw new ResponseStreamProtocolError('Invalid response failure details', id);
+    }
+  } else if (status === 'incomplete') {
+    // Assistant prompt exhaustion has an empty object and no output reason.
+    if (!object(details) || (details.reason != null && !['max_output_tokens', 'content_filter'].includes(details.reason))) {
+      throw new ResponseStreamProtocolError('Invalid incomplete response details', id);
+    }
+  }
+}
+
 function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
   format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
@@ -2242,9 +2275,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   if (!storedTerminals.has(resource.status)) {
     throw new ResponseStreamProtocolError('Response has no terminal status', id);
   }
-  if (resource.status === 'completed' && (resource.error != null || resource.incomplete_details != null)) {
-    throw new ResponseStreamProtocolError('Completed response contains failure details', id);
-  }
+  checkTerminalDetails(resource, id);
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);

@@ -8,6 +8,8 @@
 
 ### Responses 写入未确认
 
+[独立读取器](evidence/serve-response-terminal-diagnostics-20261216/README.md)会在推进终态游标前检查错误码、消息、未完成原因及互斥字段。收到矛盾回包时，保留响应 ID 和最后核验的游标，向同一客户的原存储查询。精简事件可能缺少诊断，不能据此推断操作成功。
+
 收到 `object_commit_unknown` 时，保存原响应 ID 和工具账本，通过同一客户读取原对象，避免再次创建任务或派发工具。前台流在写入结果未知时可返回 `error`。后台创建成功后，读取可能返回 HTTP 200 且 `status=failed`。执行中断的公开字段是 `error.code=server_error` 和 `error.type=background_execution_interrupted`。已经提交的成功结果仍可读回。[主线候选的故障与读回记录](evidence/serve-response-reconcile-memory-20261216/README.md)保留了 rev790 尚未包含的检查点诊断修复。
 
 ### 委派回答的分数

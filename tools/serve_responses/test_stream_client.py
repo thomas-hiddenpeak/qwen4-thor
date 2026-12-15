@@ -2332,6 +2332,96 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cursor.response_id, 'resp_a')
 
 
+class TerminalDiagnosticTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.error = dict(code='server_error', type='background_execution_interrupted',
+                          message='Execution owner ended')
+        self.failed = dict(id='r', object='response', status='failed', output=[], error=self.error,
+                           completed_at=None, incomplete_details=None, usage=None)
+
+    def test_terminal_diagnostics_keep_public_causes_and_projections(self):
+        for code, cause in [('server_error', 'background_execution_interrupted'),
+                            ('server_error', 'original'), ('invalid_prompt', 'context_length_exceeded'),
+                            ('rate_limit_exceeded', 'client_tpm_exhausted'), ('image_file_not_found', None)]:
+            error = dict(code=code, message='detail')
+            if cause:
+                error['type'] = cause
+            resource = dict(self.failed, error=error)
+            self.assertIs(read_response_resource(resource), resource)
+            self.assertEqual(response_client_calls(resource), [])
+        projected = dict(id='r', status='failed', error=dict(code='server_error'))
+        self.assertIs(read_response_terminal([dict(type='response.failed', response=projected)]), projected)
+        sdk = SimpleNamespace(id='r', object='response', status='failed', output=[],
+                              model_fields_set={'id', 'object', 'status', 'output'},
+                              error=None, completed_at=None, incomplete_details=None)
+        self.assertIs(read_response_resource(sdk), sdk)
+        for details in ({}, {'reason': 'max_output_tokens'}, {'reason': 'content_filter'}):
+            resource = dict(id='r', object='response', status='incomplete', output=[],
+                            error=None, incomplete_details=details)
+            self.assertIs(read_response_resource(resource), resource)
+
+    def test_terminal_diagnostics_reject_contradictions_before_dispatch(self):
+        bad = [dict(error=None), dict(error=[]), dict(error={}), dict(status='cancelled'),
+               dict(completed_at=1), dict(incomplete_details={}), dict(status='incomplete'),
+               dict(status='cancelled', error=None, incomplete_details={})]
+        for change in (dict(code='background_execution_interrupted'), dict(code=[]), dict(type=3),
+                       dict(type=''), dict(message=False), dict(message=None)):
+            bad.append(dict(error=dict(self.error, **change)))
+        missing = dict(self.failed)
+        del missing['error']
+        stripped = dict(id='r', object='response', status='failed', output=[], store=True, created_at=1)
+        for item in [missing, stripped, dict(self.failed, error=dict(code='server_error')),
+                     *[dict(self.failed, **patch) for patch in bad]]:
+            with self.subTest(item=item):
+                with self.assertRaises(ResponseStreamProtocolError) as raised:
+                    response_client_calls(item)
+                self.assertEqual(raised.exception.response_id, 'r')
+        for details in (None, [], 'reason', {'reason': 'length'}, {'reason': False}):
+            with self.subTest(details=details), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(id='r', object='response', status='incomplete',
+                                            output=[], error=None, incomplete_details=details))
+
+    def test_terminal_diagnostics_store_in_sdk_extras(self):
+        for store in (True, False):
+            response = SimpleNamespace(id='r', object='response', status='failed', output=[],
+                                       created_at=10, model_extra={'store': store},
+                                       model_fields_set={'id', 'object', 'status', 'created_at', 'output'},
+                                       completed_at=None, error=None, incomplete_details=None)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(response)
+            response.model_fields_set.add('error')
+            response.error = SimpleNamespace(**self.error)
+            self.assertIs(read_response_resource(response), response)
+
+    async def test_terminal_diagnostics_preserve_cursor_and_unknown_event(self):
+        cursor = ResponseStreamCursor('r', 2)
+        calls = []
+
+        async def lookup(identifier):
+            calls.append(identifier)
+            return dict(self.failed, error=None)
+
+        async def emit(*events):
+            for event in events:
+                yield event
+
+        bad = dict(type='response.failed', sequence_number=3, response=dict(self.failed, error=None))
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(emit(bad), cursor=cursor, retrieve_stored=lookup)
+        self.assertEqual((cursor.sequence_number, calls), (2, []))
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(emit(), cursor=cursor, retrieve_stored=lookup)
+        self.assertEqual((cursor.sequence_number, calls), (2, ['r']))
+        unknown = dict(type='error', code='object_commit_unknown', message='Read r', sequence_number=3)
+        with self.assertRaises(ResponseStreamError) as caught:
+            await read_response_terminal_async(emit(unknown), cursor=cursor, retrieve_stored=lookup)
+        self.assertIs(caught.exception.event, unknown)
+        self.assertEqual((caught.exception.response_id, cursor.sequence_number, calls), ('r', 2, ['r']))
+        good = dict(bad, response=self.failed)
+        self.assertIs(read_response_terminal([good], cursor=cursor), self.failed)
+        self.assertEqual(cursor.sequence_number, 3)
+
+
 class StoredTerminalTests(unittest.IsolatedAsyncioTestCase):
     def test_known_id_is_queried_once_and_only_events_advance_the_cursor(self):
         for status in ('cancelled', 'failed', 'completed', 'incomplete'):

@@ -4,6 +4,68 @@ import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError } from './stream_client.mjs';
 
+function failedFixture() {
+  return { id: 'r', object: 'response', status: 'failed', output: [], usage: null,
+    error: { code: 'server_error', type: 'background_execution_interrupted', message: 'Execution owner ended' },
+    completed_at: null, incomplete_details: null };
+}
+
+test('terminal diagnostics keep public causes and projections', async () => {
+  for (const [code, type] of [['server_error', 'background_execution_interrupted'],
+    ['server_error', 'original'], ['invalid_prompt', 'context_length_exceeded'],
+    ['rate_limit_exceeded', 'client_tpm_exhausted'], ['image_file_not_found']]) {
+    const error = { code, message: 'detail', ...(type && { type }) };
+    const resource = { ...failedFixture(), error };
+    assert.equal(readResponseResource(resource), resource);
+    assert.deepEqual(responseClientCalls(resource), []);
+  }
+  const response = { id: 'r', status: 'failed', error: { code: 'server_error' } };
+  assert.equal(await readResponseTerminal([{ type: 'response.failed', response }]), response);
+  for (const incomplete_details of [{}, { reason: 'max_output_tokens' }, { reason: 'content_filter' }]) {
+    const resource = { id: 'r', object: 'response', status: 'incomplete', output: [], error: null, incomplete_details };
+    assert.equal(readResponseResource(resource), resource);
+  }
+});
+
+test('terminal diagnostics reject contradictions before dispatch', () => {
+  const source = failedFixture();
+  const missing = failedFixture();
+  delete missing.error;
+  const bad = [{ error: null }, { error: [] }, { error: {} }, { status: 'cancelled' },
+    { completed_at: 1 }, { incomplete_details: {} }, { status: 'incomplete' },
+    { status: 'cancelled', error: null, incomplete_details: {} }];
+  for (const patch of [{ code: 'background_execution_interrupted' }, { code: [] }, { type: 3 },
+    { type: '' }, { message: false }, { message: null }]) bad.push({ error: { ...source.error, ...patch } });
+  const stripped = { id: 'r', object: 'response', status: 'failed', output: [], store: true, created_at: 1 };
+  for (const resource of [missing, stripped, { ...source, error: { code: 'server_error' } },
+    ...bad.map(patch => ({ ...source, ...patch }))]) {
+    assert.throws(() => responseClientCalls(resource),
+      err => err instanceof ResponseStreamProtocolError && err.response_id === 'r');
+  }
+  for (const incomplete_details of [null, [], 'reason', { reason: 'length' }, { reason: false }]) {
+    assert.throws(() => readResponseResource({ id: 'r', object: 'response', status: 'incomplete',
+      output: [], error: null, incomplete_details }), ResponseStreamProtocolError);
+  }
+});
+
+test('terminal diagnostics preserve cursor and unknown event', async () => {
+  const cursor = new ResponseStreamCursor('r', 2);
+  const calls = [];
+  const opts = { cursor, retrieveStored: async id => { calls.push(id); return { ...failedFixture(), error: null }; } };
+  const event = { type: 'response.failed', sequence_number: 3, response: { ...failedFixture(), error: null } };
+  await assert.rejects(readResponseTerminal([event], opts), ResponseStreamProtocolError);
+  assert.deepEqual([cursor.sequence_number, calls], [2, []]);
+  await assert.rejects(readResponseTerminal([], opts), ResponseStreamProtocolError);
+  assert.deepEqual([cursor.sequence_number, calls], [2, ['r']]);
+  const unknown = { type: 'error', code: 'object_commit_unknown', message: 'Read r', sequence_number: 3 };
+  await assert.rejects(readResponseTerminal([unknown], opts),
+    err => err instanceof ResponseStreamError && err.event === unknown && err.response_id === 'r');
+  assert.deepEqual([cursor.sequence_number, calls], [2, ['r']]);
+  const response = failedFixture();
+  assert.equal(await readResponseTerminal([{ ...event, response }], opts), response);
+  assert.equal(cursor.sequence_number, 3);
+});
+
 function usageFixture() {
   return {
     object: 'response', id: 'r', status: 'completed', created_at: 1,

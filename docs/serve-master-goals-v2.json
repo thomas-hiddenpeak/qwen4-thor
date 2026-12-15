@@ -3027,7 +3027,8 @@
         "evidence/serve-structured-timeout-ops-20261216/report.json",
         "evidence/serve-tool-history-handoff-20261216/README.md",
         "evidence/serve-tool-item-metadata-20261216/README.md",
-        "evidence/serve-mcp-approval-correlation-20261216/README.md"
+        "evidence/serve-mcp-approval-correlation-20261216/README.md",
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5208,7 +5209,8 @@
         "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       },
       "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
-      "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
+      "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
+      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
     },
     {
       "id": "A08",
@@ -11785,7 +11787,8 @@
         "evidence/serve-tool-item-metadata-20261216/README.md",
         "evidence/serve-mcp-approval-correlation-20261216/README.md",
         "evidence/serve-chat-tool-identity-20261216/README.md",
-        "evidence/serve-client-citation-history-20261216/README.md"
+        "evidence/serve-client-citation-history-20261216/README.md",
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14559,7 +14562,8 @@
       },
       "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
       "chat_tool_identity_20261216": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
-      "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json"
+      "citation_projection_20261216": "evidence/serve-client-citation-history-20261216/change-validation.json",
+      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
     },
     {
       "id": "N01",
@@ -17874,7 +17878,8 @@
         "evidence/serve-tool-item-metadata-20261216/README.md",
         "evidence/serve-mcp-approval-correlation-20261216/README.md",
         "evidence/serve-chat-tool-identity-20261216/README.md",
-        "evidence/serve-client-citation-history-20261216/README.md"
+        "evidence/serve-client-citation-history-20261216/README.md",
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20191,7 +20196,8 @@
         "evidence/serve-chat-tool-identity-20261216/README.md",
         "evidence/serve-eval-sampling-memory-20261216/README.md",
         "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
-        "evidence/serve-client-citation-history-20261216/README.md"
+        "evidence/serve-client-citation-history-20261216/README.md",
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31410,7 +31416,10 @@
         "chat_identity_source_qualified": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
         "citation_condition": "Validate citation URIs and retained annotations before tool dispatch, continuation and recovery on both roles.",
         "citation_readback": "evidence/serve-client-citation-history-20261216/readback.json",
-        "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json"
+        "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json",
+        "terminal_condition": "Check failure diagnostics and replay cursors on both roles, including projected events and a same-ID GET.",
+        "terminal_readback": "evidence/serve-response-terminal-diagnostics-20261216/readback.json",
+        "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
       },
       {
         "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending.",
@@ -35935,6 +35944,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-response-terminal-diagnostics-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-client-citation-history-20261216/README.md",
+      "prior_sha256": "df0053004b4987318e8033da3db3a12a6e3b8815a93ebfb2fb092507c1e0bf6f",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "e8095a6e6a1a85b88a180c210bcfb92330a1af4aef3658fb5bd9def4b91a3b20",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "responses_sdk_retained": 190,
+      "responses_sdk_rejected": 320,
+      "python_targeted_recheck": 24,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-client-citation-history-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-chat-tool-identity-20261216/README.md",
       "prior_sha256": "b9beadb9c8c7a94e3a9036ba77c06f9d6a53ac82bcd3609c83e95d9269a0d641",
@@ -35948,21 +35972,6 @@
       "chat_rejected": 180,
       "responses_sdk_retained": 80,
       "responses_sdk_rejected": 260,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-chat-tool-identity-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-mcp-approval-correlation-20261216/README.md",
-      "prior_sha256": "87461997d35db85bba68c350c78e1f9e4d15fcbf3e65b13d1e67dd3d0508d631",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "b9beadb9c8c7a94e3a9036ba77c06f9d6a53ac82bcd3609c83e95d9269a0d641",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "native_history_cases": 78,
-      "retained": 60,
-      "rejected": 174,
       "installed": false
     }
   }
