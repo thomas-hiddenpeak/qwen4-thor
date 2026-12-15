@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+Responses 源码读取器在交出工具调用或提交游标前核对词元总数、缓存读写和推理用量。六版 SDK 各保留 20 个正常对照，拒绝 200 个异常副本，35 个历史案例逐项一致。rev784 的原始计数正确，随包读取器仍接受异常副本。 [用量与工具回放](evidence/serve-responses-usage-reader-20261215/README.md)
+
 ## rev784 交付
 
 rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。 [发行](evidence/serve-runtime-safety-release-20261215/issued.json) · [12 组证据](evidence/serve-runtime-safety-release-20261215/registration/conditions.json) · [交接](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json)
