@@ -1,0 +1,56 @@
+{
+  "level": 2,
+  "inputs": {
+    "docs/evidence/serve-runtime-safety-release-20261215/issued.json": "64bad014205b6df58f308c755a8763af823e828855e70663de93e18d60b63f80",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/packages.json": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c",
+    "tools/serve_audit/inventory.json": "3284352fb027f89d5d6a026d472faf332a0ccf93fa9e295cb641db797672f54e",
+    "tools/serve_recovery/cold_authority.py": "d0ba56e5e402d4bc72521da8308cbee0ddfb812b8cd953cd2d310fec3602cfc0",
+    "tools/serve_recovery/cold_host.py": "7cd677c8b22dddae424c20a8871605c8bc33fe816ab9f686e5fb33b4668287c1",
+    "tools/serve_recovery/device_domain.py": "bf40665b8dbe76cc430b1273019fb4f1fc486728dc8b38065d187001cb14c77c",
+    "tools/serve_recovery/host_artifact.py": "692efb1e560dbc1cb4ffde9d37a00a59357611bdbcd79737bc47eb595249cb6e",
+    "tools/serve_recovery/host_entry.py": "493658e4234051a88f21309c87086d5f85e8fd506176d6e6da931f9c2ceb5981",
+    "tools/serve_recovery/host_handoff.py": "0d88e5d81c07a23d441ad5c2e9afbaca6fca4f7cc6cd68c1158a00d3be9f9431",
+    "tools/serve_recovery/host_install.py": "954619b9cf251134a5308ddb9f3336fb5b56721d6c6a83b13a283782bceeb3f0",
+    "tools/serve_recovery/host_systemd.py": "6eb36be100f0e01117bb4ad1a140e3c506a6e6130a4eb78eac90ab463de0fc31",
+    "tools/serve_recovery/outer_daemon.py": "87aabdf77883e7b51c8bf19c2934957ae3e307c57658021690f90b9809fe83b3",
+    "tools/serve_recovery/outer_manager.py": "2bfbfbded703c03e46c0de93a9b1c81a644344e5624e2b64d93abbd3a6b431ae",
+    "tools/serve_recovery/outer_runtime.py": "896c769fd2393b4ec031966b0576a224f76dec109d1e1dd1a5950ded8022b5a8",
+    "tools/serve_recovery/resource_install.py": "aba10096486af383c546be07b4356ccaa702e6c037e63fb42426bbdd1b2a07b7",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_recovery/resource_launch.py": "87c545ac01484ec785141611cf30470a8d633d5942afd4176e7342829aa608cf",
+    "tools/serve_recovery/test_cold_entry.py": "8ad4f3ce9556b5eabe7e9eb1c22c921ea1a08aa19d92c8434b38c12e8eb172ed",
+    "tools/serve_recovery/test_cold_issuer.py": "7466a9f0bc6eded3e6d04377f818a706993ec5fb97202101bc608928e0f75c62",
+    "tools/serve_recovery/test_host_entry.py": "aac2713d03ebd26040ef356ab91cb023979124afe90de490f33b5bb041ce266b",
+    "tools/serve_recovery/test_host_install.py": "b4b1b0c451f3a36a533ae9faab70e328ddea5395e2ec23bcef675b7b13ae1fdf",
+    "tools/serve_recovery/test_host_systemd_live.py": "0c4491c5d88bdc6d19cab971ab96f0a49ac9f9ce457a0092e8b6892f036b0eda",
+    "tools/serve_recovery/test_host_trigger_admission.py": "a1bf995d67ab454e6d7a9ec7215bbf798a357b20b6b79f3cc3f1dbb357cd30fc",
+    "tools/serve_recovery/test_native_bundle.py": "7aaf9914cf244dd35e46ed5a4fbcab75c0f32e25097a601e027210921c07b0d6",
+    "tools/serve_recovery/test_resource_install.py": "075055088ce4345b311a84303fb32bb33d5e9083de6911fd01721492fadb411a",
+    "tools/serve_recovery/test_device_domain.py": "39c9e960a86e258c5b086fa6c9ea46aaa994708c43765fb28cb4542fa32b19c4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-manual-host-admission-20261215/README.md": "a8d6b4eb85869cca3b0c16126652587468e3e439c8417b17480d65c8aedceca6",
+    "docs/evidence/serve-manual-host-admission-20261215/bound.log": "ac376472596c3bd0efee845c3184734f9b31433e99754c6b58ae0e21cd794fcb",
+    "docs/evidence/serve-manual-host-admission-20261215/bound_dispatch.py": "5800f4d985be1b1af978983d1acc907bc1b292460742e38c0ef8d1a4f8a8fbb9",
+    "docs/evidence/serve-manual-host-admission-20261215/device-dispatch.json": "902a2dfa93b70e7a84fada06f93ca4f17c2bd3674cf5cbc8e1e695b36c87949f",
+    "docs/evidence/serve-manual-host-admission-20261215/device-domain.log": "07cdc79a3b1b64a4954976dcc5947180e39c954aecf8a0e335ae5d24063fe141",
+    "docs/evidence/serve-manual-host-admission-20261215/host-admission.log": "68cc21d0175f084edace9cdae52d0fb874b701004e53ea063270c2da5a72d2f4",
+    "docs/evidence/serve-manual-host-admission-20261215/host-controls.log": "07a11e040c6ca0c983c632c7c7481eaa451a222dbe2fa53d5be8333f58470b1d",
+    "docs/evidence/serve-manual-host-admission-20261215/host-unit.log": "dea8f989014621e0acbabe480f7a2a66d6aea4368dc383d0eb5d4d5fb5a2c875",
+    "docs/evidence/serve-manual-host-admission-20261215/interleavings.tar.gz": "3e42e1196e76b2284abf5e7d4818195118a9b483221fb2fbb8dbf73d4b21258a",
+    "docs/evidence/serve-manual-host-admission-20261215/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-manual-host-admission-20261215/missing-build.log": "6d1c5f400f96e8b02bd2aeb8c0d566e148756bc7f0ab46d49b675b68ee02e319",
+    "docs/evidence/serve-manual-host-admission-20261215/thor.json": "6f798bcd018e53354b0692b03d7c760ff4ab33f9b6151aaaf386d1331a33be09",
+    "docs/evidence/serve-manual-host-admission-20261215/verify.py": "b06387d58dd0012965450cdccf2d5b0a61619d434d5f6b7baf7c2509cc3705a7"
+  },
+  "verify": "docs/evidence/serve-manual-host-admission-20261215/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-manual-host-admission-20261215/thor.json"
+  },
+  "host_unittest": {
+    "tools/serve_recovery/test_host_trigger_admission.py": "docs/evidence/serve-manual-host-admission-20261215/host-admission.log",
+    "tools/serve_recovery/test_host_install.py": "docs/evidence/serve-manual-host-admission-20261215/host-controls.log",
+    "tools/serve_recovery/test_device_domain.py": "docs/evidence/serve-manual-host-admission-20261215/device-domain.log"
+  }
+}

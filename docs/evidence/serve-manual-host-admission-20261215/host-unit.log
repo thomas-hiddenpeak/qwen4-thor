@@ -1,0 +1,10 @@
+test_pending_ensure_rechecks_intent_and_grant_after_bootstrap (test_host_entry.EnsureTests.test_pending_ensure_rechecks_intent_and_grant_after_bootstrap) ... ok
+test_only_runtime_lock_conflict_reports_an_owner (test_host_entry.ProbeTests.test_only_runtime_lock_conflict_reports_an_owner) ... ok
+test_preserve_pending_reconciliation_without_activation (test_host_entry.ProbeTests.test_preserve_pending_reconciliation_without_activation) ... ok
+test_protected_core_or_outer_has_no_admission (test_host_entry.ProbeTests.test_protected_core_or_outer_has_no_admission) ... ok
+test_revoked_and_rearmed_policies_retire_old_probe (test_host_entry.ProbeTests.test_revoked_and_rearmed_policies_retire_old_probe) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.007s
+
+OK

@@ -1,0 +1,13 @@
+test_rearm_retires_pending_manual_start_while_stopped (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_rearm_retires_pending_manual_start_while_stopped) ... ok
+test_rearm_retires_pending_manual_enter_while_running (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_rearm_retires_pending_manual_enter_while_running) ... ok
+test_native_start_preserves_admission_across_protected_exec (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_native_start_preserves_admission_across_protected_exec) ... ok
+test_native_ensure_preserves_admission_across_protected_exec (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_native_ensure_preserves_admission_across_protected_exec) ... ok
+test_disable_retires_pending_manual_start (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_disable_retires_pending_manual_start) ... ok
+test_native_rearm_retires_pending_ensure (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_native_rearm_retires_pending_ensure) ... ok
+test_native_disable_with_helper_in_flight (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_native_disable_with_helper_in_flight) ... ok
+test_native_ensure_without_a_trigger (tools.serve_recovery.test_host_trigger_admission.AdmissionTests.test_native_ensure_without_a_trigger) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 18.588s
+
+OK

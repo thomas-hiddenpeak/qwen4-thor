@@ -1,0 +1,30 @@
+{
+  "operation": "enter",
+  "revision": [
+    2,
+    4
+  ],
+  "lease": "private CPU fixture",
+  "returncode": 1,
+  "reply": {
+    "status": "NO_ACTION",
+    "reason": "host_changed",
+    "model_actions": false
+  },
+  "unchanged": {
+    "client-access.json": "087e75a926a5fca95476735f0996f0295fd64e13705e06ff50db15df4289ff9d",
+    "initialization.json": "78d1ac10c6ff45e78d65445cbb79af400a4d877b09e0ebb4519f4c02f680037a",
+    "service.json": "becfa914254f548857109dbb16578c700a61304afbd73458e75aec73fe88e191",
+    "client-limits.json": "a81e1cd1fe9fd13213eee8de8312c505f3e9080b117105a27f01e4334b5ba820",
+    "ledger.json": "cbccb18454b95a75179abf0c4103cba74101f3b8dda08a8ece92fa5ed17661b7",
+    "outer-initialization.json": "7a96f3044181dd9c5e4b04a9515f3d00acce1c7820b9c90233d80a25d9daa9a6",
+    "outer-recovery.json": "b2133a85dc5cea1f05c71b353278d0c907972cdaa3df1f2bb4818d4e56c7a032",
+    "service-deployment.json": "aac8a3422c4b17e051a7b9aca442c508364fd420aeebb6ffaf25b61937391340",
+    "client-usage.json": "39fae4b50c5aadbaa352b6d83004849e7ac9d91226991a9608314aff3ad907ea",
+    "client-usage/policy.json": "ed5d2b6420b89c14f2551e4f100c362c69cdc67e52e3f71696284d80ffff5867",
+    "service-deployment/policy.json": "a9696dd96dcad828e9d05fac98e4bcdefff7764c1710c0d104646ad8db7f52fb",
+    "client-limits/policy.json": "2bee215b453785e27b81695b67fb603937878b727eba06050607e8e19559c035",
+    "client-access/policy.json": "1dda562e840921fca035f84a5880a6f6171ef12e7f2ec7255c6845c6739e608f",
+    "outer-recovery/policy.json": "97907d8f42c485f11c0011bc74fef0652afa489e92050994d64b1141916c4e04"
+  }
+}

@@ -469,6 +469,7 @@ def enter(directory, lease_fd, lease_path, manifest_sha256, command, *,
                     value['artifact']['manifest_sha256'] == manifest_sha256,
                     'device entry differs from the selected protected host')
                 env = host_install.entry_environment(value, lease_fd=lease_fd, lease_path=lease_path)
+                env[host_install.ENTRY_SELECTION] = host_install.entry_selection(value)
                 argv = [value['artifact']['python']['path'], '-I', '-B',
                     str(root/'tools/serve_recovery/host_entry.py'), '--start' if activate else '--enter',
                     '--directory', str(host_directory)]
