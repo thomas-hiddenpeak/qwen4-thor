@@ -20080,7 +20080,8 @@
         "evidence/serve-responses-lifecycle-20261215/change-validation.json",
         "evidence/serve-responses-task-continuity-20261216/README.md",
         "evidence/serve-responses-group-20261215/issued.json",
-        "evidence/serve-responses-group-20261215/registration/conditions.json"
+        "evidence/serve-responses-group-20261215/registration/conditions.json",
+        "evidence/serve-host-contract-groups-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35688,6 +35689,15 @@
       "deadline_ms": 2000,
       "reader_delivery": "source",
       "next": "On a new occurrence, distinguish time spent sending the token, matching, replying and waiting for CPU. Preserve the original HTTP 503."
+    },
+    "phase_host_contracts": {
+      "state": "targeted_native_and_dispatch_checks_passed",
+      "level": 1,
+      "source": "tools/ci/host_registry.py",
+      "evidence": "evidence/serve-host-contract-groups-20261216/README.md",
+      "first_timeout": "evidence/serve-responses-group-20261215/registration/phase-incomplete.json",
+      "mandatory": "Exact full public registry, no skips or duplicates, within the unchanged 600 second CTest deadline.",
+      "next": "Run the new dispatch in the next integrated release. No elapsed-time improvement claimed from the targeted fixture."
     }
   }
 }

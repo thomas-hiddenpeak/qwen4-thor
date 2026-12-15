@@ -1,0 +1,24 @@
+{
+  "sources": {
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tests/server_batch_input_test.cpp": "24c4941031b3f1e94f291e10d7ca83d40f929d4be4738daa1c042efa76a3ad20",
+    "tests/io_json_test.cpp": "71f9e4ea6b4574be7f73c6463b786db94d421a19429a43873aa181bacc57927f"
+  },
+  "libs": {
+    "libq4t_server.a": "a45adbc7d918ddffd23b56a0a24a835112060a5d4e01756ae3ddc239abbe5b53",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+    "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "binary": "1efcaee9a729792b132877aae81d61d93c834dc51d0a3fe2151497bc65fe8582"
+}
