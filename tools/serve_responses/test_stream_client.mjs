@@ -1396,6 +1396,70 @@ test('limit is pinned before iteration and retrieval holds the public cursor', a
   assert.equal(cursor.sequence_number, 0);
 });
 
+test('MCP directory filters, history and approvals', () => {
+  const { request, response, read } = hostedFixture();
+  const tool = { name: 'read', input_schema: { type: 'object' } };
+  const listing = { type: 'mcp_list_tools', server_label: 'docs', id: 'l', tools: [tool] };
+  request.tools = [{ type: 'mcp', server_label: 'docs', allowed_tools: { tool_names: ['read'], read_only: false } }];
+  request.input = 'query';
+  const call = { type: 'mcp_call', server_label: 'docs', id: 'm', status: 'completed', name: 'read', arguments: '{}' };
+  // Listings are free and missing readOnlyHint means false.
+  assert.equal(read(listing, call), response);
+  for (const bad of [
+    { tools: [tool, tool] }, { error: 'offline' }, { tools: [] }, { server_label: 'other' },
+    { tools: [{ ...tool, input_schema: {} }] }, { tools: [{ ...tool, annotations: { readOnlyHint: true } }] },
+    { tools: [{ ...tool, annotations: { openWorldHint: 1 } }] },
+  ]) assert.throws(() => read({ ...listing, ...bad }, call), ResponseStreamProtocolError);
+  for (const bad of [call, { ...call, approval_request_id: 'unknown' }]) {
+    assert.throws(() => read(bad), ResponseStreamProtocolError);
+  }
+  request.input = [listing];
+  assert.equal(read(call), response);
+  for (const args of ['[]', '{"x":1,"x":2}']) {
+    assert.throws(() => read({ ...call, arguments: args }), /MCP arguments/);
+  }
+  request.input = [{ type: 'mcp_approval_response', approval_request_id: 'a', approve: false }];
+  const resumed = { ...call, approval_request_id: 'a' };
+  assert.equal(read({ ...resumed, status: 'failed' }), response);
+  assert.throws(() => read(resumed), /approval/);
+  request.input[0].approve = true;
+  assert.equal(read({ ...listing, tools: [] }, resumed), response);
+  assert.throws(() => read({ ...resumed, approval_request_id: 'b' }), /approval/);
+});
+
+test('MCP listing SSE failure and immutable done snapshot', async () => {
+  const { request, response } = hostedFixture();
+  const start = { type: 'mcp_list_tools', id: 'l', server_label: 'docs', tools: [] };
+  const done = { ...start, error: 'offline' };
+  response.output = [done];
+  const events = [
+    { type: 'response.created', response: { id: 'r' } },
+    { type: 'response.output_item.added', item: start },
+    { type: 'response.mcp_list_tools.in_progress', item_id: 'l' },
+    { type: 'response.mcp_list_tools.failed', item_id: 'l' },
+    { type: 'response.output_item.done', item: done },
+    { type: 'response.completed', response },
+  ];
+  events.forEach((event, index) => {
+    event.sequence_number = index;
+    if (index > 0 && index < 5) event.output_index = 0;
+  });
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  events[3].type = 'response.mcp_list_tools.completed';
+  await assert.rejects(readResponseTerminal(events, { request }), /phases/);
+  delete done.error;
+  const schema = { type: 'object', properties: { name: { const: false } } };
+  done.tools = [{ name: 'read', input_schema: schema }];
+  function* changed() {
+    yield* events.slice(0, -1);
+    schema.properties.name.const = 0;
+    yield events.at(-1);
+  }
+  const cursor = new ResponseStreamCursor('r');
+  await assert.rejects(readResponseTerminal(changed(), { cursor, request }), /snapshot/);
+  assert.equal(cursor.sequence_number, 0);
+});
+
 test('hosted input is checked across fragments, results and retrieval', async () => {
   const { request, response } = hostedFixture();
   const call = { type: 'mcp_call', id: 'm', status: 'completed', server_label: 'docs', name: 'list', arguments: '{}' };

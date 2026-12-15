@@ -12,6 +12,8 @@ rev786 主包与独立回退包已登记，服务按原意图保持停止。四�
 
 这四组随包差异已解决。对本机原生 TLS、主模型工具回填、流式和同能力主备接管，当前没有新增部署阻塞。下表保留七项独立工作。仍缺真实后端的 12 个方法单独计数。
 
+**新增一项有条件的随包限制。** 依赖 MCP 目录与审批一致性校验的客户端可立即使用[源码读取器](evidence/serve-response-mcp-directory-20261215/README.md)，传入原请求。L1 已通过，rev786 两包仍会放过目录和终态不一致的回包。仅要求随包提供此保证的部署需要等待。下一次综合发行时一并核对主备读取器和六版 SDK，预计增加半小时以内的回放与记录时间，无需单独构建或启动模型。
+
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
 |---|---|---|
 | 私有供应商项目资料 | L2，本租户只读、拒绝、分页和记录内容。仅影响该供应商接入 | [固定 HTTPS](evidence/serve-private-record-preflight-20261215/README.md)、[双租户](evidence/serve-private-tenant-reads-20261215/README.md)和[私有 MCP 目录与资源](evidence/serve-mcp-private-read-20261215/README.md)已在本机核对。真实接入需获准地址、TLS 信任、账号及稳定记录，MCP 另需经审核的目录。准备后约半个工作日。[公开路径](evidence/serve-public-project-provider-20261213/README.md) |

@@ -1,0 +1,34 @@
+{
+  "level": 1,
+  "scope": "Responses MCP catalog identity, tool selection and visible approval decisions in JSON, SSE, resume and interrupted retrieval",
+  "verify": "docs/evidence/serve-response-mcp-directory-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-mcp-business-20261116/business.tar.gz": "62bd724e02e159a5123b85341b32447030767d7dc40f5aefea63e830f2d7a68e",
+    "docs/evidence/serve-reader-provider-release-20261215/issued.json": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "docs/evidence/serve-reader-provider-release-20261215/registration/packages.json": "ed463f41b1c253ac2f8a73156d599fbb435ee75fc01c50878da1a8e7f6a3d4a4",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.mjs": "77faa12c92b3172bc81ba56681bd4b5098fdfe9cc9d9a8963c296803c1d16bec",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.py": "16fb918aa8fb6f9398200f0e328644f074a9d773488c11274f41393094edc09f",
+    "docs/evidence/serve-responses-usage-reader-20261215/replay.py": "889f7b9c28a26189aad98757185de522ed6a5004d6ee015223c2e7a243d9a265",
+    "docs/evidence/serve-runtime-safety-release-20261215/managed_mkv.py": "15515e4a03c76a59d20bcf10ae2299cc2378947c76694ae0898c29d6a51473fd",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/mkv_error_matrix.py": "3f01aba13f356cb830b967fb09922046cd857151c5bf6ea2041980c2cfd4e45d",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/mkv_stream_matrix.py": "d7aff15166130cc046d8061c2a2547d2de3d18294b36ad42f9af175ce940b02d",
+    "src/server/responses_mcp.cpp": "5fa0ce764003189499c5101fce75d20917240d4ef89f0ba71302de4629c22f04",
+    "src/server/responses_mcp_execution.cpp": "034ea15bc5acfbf05853ee88ef014a32e6011b3786441d898277e8f14b805600",
+    "src/server/responses_mcp_output.cpp": "bfa34595df96c00a98fc0322077796604cd86c6934adf2ddeeae525dbdbc76de",
+    "src/server/responses_mcp_preparation.cpp": "00439e0eef874c4b08060d5532169e6696fd882e152bcfca71a0c72356ff35dd",
+    "src/server/responses_mcp_state.cpp": "900a04857cda988de4da5b7bdc8aba3a48af3c67e5d7acca6aee6712ca4dccdc",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "20fc9033b018651b993bbc46380eef09f42305d23c41fe70bf851a99cba7c3ee",
+    "tools/serve_responses/stream_client.py": "f503a291623cc3ec7a444290c663b04c60529e7b84186ee6247395f19a9f1e33",
+    "tools/serve_responses/test_stream_client.mjs": "c8fc60a07a7bea5c89219e0f3f3a25000c322e950f4e0ad965067736fb4fda48",
+    "tools/serve_responses/test_stream_client.py": "ff8b1b016ad7d94edd7f75575e9c7659ca86f18398d14b7f2bcd7f911c155620"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-mcp-directory-20261215/bundled.json": "90e4f2172d54761f8ad1f4610c4a03e78c0fb3d8c17d43d399eef2a9d138f3e8",
+    "docs/evidence/serve-response-mcp-directory-20261215/current.json": "bf3f3d60b6e9d400da3f86e1490cd848ed7c725d34140da23a9c035a0e7b0942",
+    "docs/evidence/serve-response-mcp-directory-20261215/node.txt": "4044899d240ff6834c2e1c88a6a196c048c93600f9dadebdd715a94d6d1959d4",
+    "docs/evidence/serve-response-mcp-directory-20261215/python.txt": "8aabccc00295a6a9a113738b68f47a42d9dd20b7b78ed02d2600e6f34b6e03b6",
+    "docs/evidence/serve-response-mcp-directory-20261215/replay.py": "bfa744865092e4623bb365647cd825fc3b65240dc89bd31f6bd5f536b0ee03dc",
+    "docs/evidence/serve-response-mcp-directory-20261215/verify.py": "68e5b9f386dbcadca69e77e03269f84ed9e73dce98a96cc7bda7c541a4ddfe19"
+  }
+}
