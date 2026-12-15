@@ -62,6 +62,23 @@ Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工
 
 局部变更执行 L1，运行时及恢复风险走 L2，阶段发行集中执行 L3。源码工作和迁移预演可以与构建、CI 并行。实机续答需要四包实际身份与设备租约。登记依赖签封业务、合并保护、阶段 CI、受保护状态复核和可回退方案。长稳另行排期。
 
+### 随包差异的核对
+
+签封后、登记前，用[只读核对工具](../tools/ci/release_conditions.py)将当前队列与两包证据对齐。
+给出上一版的发行回执和候选的 registration 目录。未给出新发行回执时，结果的 issued_revision 为空。
+各组以完整的来源回执集合匹配，可共享个别依赖。重复覆盖、遗漏、摘要改变、主备角色或协议错配都会报错。
+工具不更改队列。仍需逐项核对实际业务结果、登记和在机身份。
+
+登记后再加上本次发行回执。若队列已更新，使用冻结的原始清单。以下命令复核 rev784 当次的 12 组、65 份来源回执，无需 GPU。
+
+~~~sh
+prior=docs/evidence/serve-inference-contract-release-20261214
+stage=docs/evidence/serve-runtime-safety-release-20261215
+python3 -IB tools/ci/release_conditions.py \
+  --previous "$prior/issued.json" --registration "$stage/registration" \
+  --conditions "$stage/registration/condition-baseline.json" --issued "$stage/issued.json"
+~~~
+
 ## 冻结版本与验收结论
 
 ### rev784 当前部署
