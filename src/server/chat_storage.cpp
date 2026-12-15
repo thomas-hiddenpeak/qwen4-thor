@@ -2,13 +2,17 @@
 
 #include <algorithm>
 #include <ctime>
+#include <optional>
+#include <span>
 
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_file_inputs.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/responses_execution.h"
 
 namespace q4t::server {
 namespace {
@@ -44,11 +48,15 @@ Json Page(Json values, bool more) {
   auto last = values.array.empty()
                   ? Json()
                   : String(values.array.back().GetString("id"));
-  return Object({{"object", String("list")},
-                 {"data", std::move(values)},
-                 {"first_id", std::move(first)},
-                 {"last_id", std::move(last)},
-                 {"has_more", Boolean(more)}});
+  // A JSON initializer list copies every element, including both versions
+  // of the media. Move the array into the envelope instead.
+  auto page = Object({{"object", String("list")},
+                      {"data", Json()},
+                      {"first_id", std::move(first)},
+                      {"last_id", std::move(last)},
+                      {"has_more", Boolean(more)}});
+  Set(&page, "data", std::move(values));
+  return page;
 }
 // Raw image bytes were validated at admission. Recognize their base64 magic
 // prefixes to expose a usable data URI without decoding or fetching at read.
@@ -88,28 +96,62 @@ Json StoredText(const Json& parts) {
   return has_text ? String(std::move(text)) : Json();
 }
 
+const Json* RefusalPart(const Json& part, bool assistant) {
+  if (!assistant || part.GetString("type") != "refusal") return nullptr;
+  const auto* value = part.Find("refusal");
+  return value && value->IsString() ? value : nullptr;
+}
+
+bool NeedsProjection(const Json& parts, bool assistant) {
+  return std::any_of(
+      parts.array.begin(), parts.array.end(), [assistant](const Json& part) {
+        return RefusalPart(part, assistant) || NeedsPartProjection(part);
+      });
+}
+
+// A short object IPC reply can grow past the small-read exemption when
+// we keep the original parts alongside their SDK-compatible projection.
+// Count only the requested slice, before making any of those copies.
+bool ReservePage(std::span<const Json> rows, OptionalMemoryLease& lease) {
+  // List envelope and two bounded message IDs. The source is a single
+  // object-store frame (<=64 MiB), with at most 100 rows in this slice.
+  uint64_t wire = 384, tree = rows.size() * sizeof(Json);
+  for (const auto& row : rows) {
+    const auto raw = MeasureInputJson(row);
+    wire += raw.encoded + 1;
+    tree += raw.capacity;
+    const auto* parts = row.GetArray("content_parts");
+    if (!parts ||
+        !NeedsProjection(*parts, row.GetString("role") == "assistant"))
+      continue;
+    const auto copy = MeasureInputJson(*parts);
+    // Retain the original and budget the visible parts, including an
+    // image wrapper and an optional data URI prefix per expanded frame.
+    size_t entries = 0;
+    for (const auto& part : parts->array) {
+      const auto* frames = part.GetArray("video_frames");
+      entries += frames ? frames->array.size() : 1;
+    }
+    wire += copy.encoded + 64 + 96 * entries;
+    tree += copy.capacity + (entries * 8 + 4) * sizeof(Json);
+  }
+  // Allow for escaping, string growth, nested serialization temporaries
+  // and the fixed-length HTTP response. This is an admission estimate.
+  return wire <= (64U << 10) || lease.Acquire(tree + 6 * wire);
+}
+
 // Project on read so existing records keep their IDs and original disk bytes.
 // A video has no stored-message wire type. Its frames appear in source order;
 // original_content_parts retains grouping, timestamps and source spellings.
 Json PublicStoredMessage(Json message) {
   const auto* parts = message.GetArray("content_parts");
-  if (!parts) return message;
   const bool assistant = message.GetString("role") == "assistant";
-  const auto refusal_part = [assistant](const Json& part) -> const Json* {
-    if (!assistant || part.GetString("type") != "refusal") return nullptr;
-    const auto* value = part.Find("refusal");
-    return value && value->IsString() ? value : nullptr;
-  };
-  if (std::none_of(parts->array.begin(), parts->array.end(),
-                   [&](const Json& part) {
-                     return refusal_part(part) || NeedsPartProjection(part);
-                   }))
-    return message;
+  if (!parts || !NeedsProjection(*parts, assistant)) return message;
   auto original = std::move(Field(message, "content_parts"));
   auto projected = Array();
   Json refusals;
   for (const auto& part : original.array) {
-    if (const auto* value = refusal_part(part)) {
+    if (const auto* value = RefusalPart(part, assistant)) {
       refusals.type = Json::Type::kString;
       refusals.str += value->str;
       continue;
@@ -390,7 +432,8 @@ ObjectReply StoredChats::List(const ChatListOptions& options,
 }
 ObjectReply StoredChats::Messages(const std::string& id,
                                   const ChatListOptions& options,
-                                  const StateAccess& access) {
+                                  const StateAccess& access,
+                                  OptionalMemoryLease* page_memory) {
   if (!ValidOptions(options, true))
     return Invalid("Invalid list options", "query");
   auto result = Read(id, access);
@@ -407,12 +450,22 @@ ObjectReply StoredChats::Messages(const std::string& id,
       return Invalid("Message cursor not in this completion", "after");
     ++index;
   }
+  auto selected = std::span(messages.array).subspan(index);
+  selected = selected.first(std::min<size_t>(options.limit, selected.size()));
+  std::optional<OptionalMemoryLease> local;
+  if (!page_memory) {
+    if (auto budget = OptionalMemoryBudget::Service())
+      page_memory = &local.emplace(budget);
+  }
+  if (page_memory && !ReservePage(selected, *page_memory))
+    return Error(503, "chat_page_memory_exhausted",
+                 "Insufficient memory to prepare stored messages");
   Json page = Array();
-  for (; index < messages.array.size() &&
-         page.array.size() < static_cast<size_t>(options.limit);
-       ++index)
-    page.array.push_back(PublicStoredMessage(std::move(messages.array[index])));
-  return Result(Page(std::move(page), index < messages.array.size()));
+  page.array.reserve(selected.size());
+  for (auto& row : selected)
+    page.array.push_back(PublicStoredMessage(std::move(row)));
+  const bool more = index + selected.size() < messages.array.size();
+  return Result(Page(std::move(page), more));
 }
 
 ObjectReply FinalizeStoredChat(ObjectStore* objects, const Json& request,
@@ -440,7 +493,8 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,
                                     const std::string& body,
-                                    const StateAccess& access) {
+                                    const StateAccess& access,
+                                    OptionalMemoryLease* page_memory) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsStoredChatTarget(path))
@@ -485,7 +539,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   }
   StoredChats chats(objects);
   if (collection) return chats.List(options, access);
-  if (messages) return chats.Messages(id, options, access);
+  if (messages) return chats.Messages(id, options, access, page_memory);
   if (method == "GET") return chats.Retrieve(id, access);
   if (method == "DELETE") return chats.Erase(id, access);
   Json request;
