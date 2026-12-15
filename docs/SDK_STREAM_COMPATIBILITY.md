@@ -2,6 +2,8 @@
 
 ### 已存 Responses 的完整流和续读
 
+[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。设备包仍待合批。
+
 [Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 两包继续使用下述独立客户端核对流，程序内的拦截须等下一次综合发行。
 
 ### 当前独立客户端
