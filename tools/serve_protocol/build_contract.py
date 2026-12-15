@@ -143,7 +143,8 @@ def chat_schema():
         annotations=nullable(dict(type="array", items=citation)),
         function_call=nullable(legacy_call),
         reasoning=dict(type=["string", "null"]), reasoning_content=dict(type=["string", "null"]),
-        tool_calls=nullable(dict(type="array", maxItems=128, items=ref("historyCall"))),
+        tool_calls=nullable(dict(type="array", maxItems=128, items=ref("historyCall"),
+            **when(dict(contains=present("id")), dict(items=present("id"))))),
         tool_call_id=dict(type="string", minLength=1, maxLength=256,
                           **{"x-q4t-max-utf8-bytes": 256})), ("role",))
     message["allOf"] = [
@@ -232,7 +233,8 @@ def chat_schema():
     properties = dict(
         model=dict(type="string", **{"x-q4t-registered-model-or-alias": True}),
         prompt=dict(type="string", minLength=1),
-        messages=dict(type="array", minItems=1, items=ref("message")),
+        messages=dict(type="array", minItems=1, items=ref("message"),
+                      **{"x-q4t-tool-results": True}),
         modalities=nullable(dict(type="array", minItems=1, maxItems=2,
             uniqueItems=True, items=dict(enum=["text", "audio"]))),
         audio=nullable(obj(dict(voice=speech_voice_schema(),
@@ -359,7 +361,8 @@ def chat_schema():
             model_omitted="effective served model", output_omitted_or_null="effective configured output default",
             deadline_omitted="effective configured request deadline",
             exact_decimal_data=True, finite_numeric_controls=True,
-            duplicate_keys="reject at every JSON object, including historical argument text")})
+            duplicate_keys="reject in JSON objects and unlabelled native argument mappings. "
+                           "Identified and legacy API calls retain rejected argument text as data.")})
     return result
 
 
@@ -578,8 +581,12 @@ def semantics():
          "A retry retains the saved sampling request. Hidden output preserves computation and usage."),
         ("historical-arguments", ["src/server/chat_tool_history.cpp", "src/server/chat_template.cpp"],
          "Identified API history and deprecated function_call preserve argument strings, including rejected input. Decodable objects use the native mapping when it preserves parameter types. Identified flat-XML history whose parameter types would collapse uses the JSON-quoted original arguments. Other strings are carried verbatim in a JSON-quoted assistant history record associated with the tool result. Unidentified native forms still require a mapping. Argument keys are JSON data, not function identifiers. Exact decimals, arbitrary keys and null/string identity survive rendering, with JSON wrapper and escaped markers when native XML is ambiguous. No silent parameter dropping."),
-        ("historical-batches", ["src/server/chat_tool_history.cpp"],
-         "Any ID in a batch requires all nested calls to have valid unique IDs and type=function. Exactly one contiguous result for every ID; no orphan/duplicate/missing/mixed IDs. Text results may reorder. Unlabelled native legacy has distinct preserved rules; IDs are unique per batch, not globally."),
+        ("historical-batches", ["src/server/chat_tool_history.cpp", "src/server/legacy_tools.cpp"],
+         "In Chat, any ID in a batch requires valid unique IDs on all function and custom calls. "
+         "Exactly one result per ID must follow in a contiguous group, in any order. "
+         "IDs may repeat in later batches. Unlabelled native calls allow multiple unlabelled results. "
+         "A legacy function_call requires an immediate function result with the same name. "
+         "The x-q4t-tool-results companion checks these associations across messages."),
         ("tool-definitions", ["src/server/input_contract.cpp", "src/server/output_constraints.cpp"],
          "Function names unique. allowed_tools references declared unique names, filters template and grammar, and is checked again on actual output; required needs a nonempty subset, auto may be empty. Incremental tool fragments are provisional until successful whole-response terminal and EOF. Auto/raw parameter schemas advisory, but parameters/properties must be objects. A named choice must exist when compiling tool arguments; none mode removes tools and intentionally does not compile their argument schemas."),
         ("constraint-combinations", ["src/server/output_constraints.cpp", "src/server/text_stop.cpp"],
@@ -1030,8 +1037,14 @@ def runtime_routes(spec):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--check", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--check-semantics", action="store_true",
+                      help="Check only the source-bound input rules")
     args = ap.parse_args()
+    if args.check_semantics:
+        publish(ROOT / "docs/serve-input-semantics-v1.json", semantics(), True)
+        return
     schema = chat_schema()
     inventory = json.loads((ROOT / "tools/serve_audit/inventory.json").read_text())
     assert set(schema["properties"]) == set(inventory["fields"]), "uncatalogued field"

@@ -186,9 +186,10 @@
     {
       "id": "historical-batches",
       "sources": [
-        "src/server/chat_tool_history.cpp"
+        "src/server/chat_tool_history.cpp",
+        "src/server/legacy_tools.cpp"
       ],
-      "contract": "Any ID in a batch requires all nested calls to have valid unique IDs and type=function. Exactly one contiguous result for every ID; no orphan/duplicate/missing/mixed IDs. Text results may reorder. Unlabelled native legacy has distinct preserved rules; IDs are unique per batch, not globally."
+      "contract": "In Chat, any ID in a batch requires valid unique IDs on all function and custom calls. Exactly one result per ID must follow in a contiguous group, in any order. IDs may repeat in later batches. Unlabelled native calls allow multiple unlabelled results. A legacy function_call requires an immediate function result with the same name. The x-q4t-tool-results companion checks these associations across messages."
     },
     {
       "id": "tool-definitions",
@@ -718,7 +719,7 @@
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
     "src/server/chat_embeddings.cpp": "2210c8e0d5429bf2ff0a8ca05bacc425af220a13ac61c383bf0f86fcc9630a69",
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
-    "src/server/chat_generation.cpp": "e56db4f0867397262653ad80b20f9ac335c15c6806426dbb9fdc91f337559c11",
+    "src/server/chat_generation.cpp": "a565ed5ff196a2f5930df3721a3ecf3aa9727056654df45846cdf56ba606ea64",
     "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
     "src/server/chat_http.cpp": "8a3b75d21c12508643e5fdaabfa1114306847ba4e2d82d8cf2bb8d00ac970034",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
@@ -783,9 +784,9 @@
     "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
     "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
     "src/server/responses_api.cpp": "34504f1a8b8374179bab69cfd872f5b1fd58e71ac1d46c59975f2366dd8c3a89",
-    "src/server/responses_execution.cpp": "b320a5962927b9a166b107638f0c559e81df322bd79cbaffdd463a543e72d7eb",
+    "src/server/responses_execution.cpp": "a6573f514492b0bf700dafd30e210c05581c0049f235a59ab3b4ff98fd4033b8",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
-    "src/server/responses_jobs.cpp": "7ef086c476dd754b1d3dcfe8634416459eef5cef88d75d792745d730dd9cce1d",
+    "src/server/responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4",
     "src/server/responses_output.cpp": "eab96631956ef7c88adbf0afd63268a5defa23379f81b9fbede2458e61b14b86",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
     "src/server/responses_plan.cpp": "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a",
@@ -809,8 +810,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
-    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+    "tools/examples/chat_client.py": "ed3c785675b0fb0351f9c0a29a67c9d7512b35ccbca8454ed5c9a3a85ccbc16c",
+    "tools/examples/js/chat_client.mjs": "4708713c72bdc23a52723e5b603f60b73bb09d8b95456481805fa41c1ad9fef7",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

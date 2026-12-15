@@ -56,6 +56,13 @@ POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
 INVENTORY = 'tools/serve_audit/inventory.json'
 INVENTORY_CHECK = 'tools/serve_audit/check_inventory.py'
 INVENTORY_CONTRACT = ('python3', '-IB', INVENTORY_CHECK, '--self-check')
+SEMANTICS = 'docs/serve-input-semantics-v1.json'
+CONTRACT_BUILDER = 'tools/serve_protocol/build_contract.py'
+SEMANTIC_CHECK = ('python3', '-IB', CONTRACT_BUILDER, '--check-semantics')
+REQUEST_CHECK = ('python3', '-IB', CONTRACT_BUILDER, '--check')
+CHAT_SCHEMAS = {'docs/serve-chat-request-v1.schema.json', 'docs/serve-vision-request-v1.schema.json',
+                'docs/serve-message-profile-v3.schema.json', 'docs/serve-openapi-bundle-v1.json'}
+HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
 PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
 PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
                 'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
@@ -141,6 +148,13 @@ def affects_inventory(paths, root):
                                 for row in inventory[group].values())
 
 
+def affects_semantics(paths, root):
+    if SEMANTICS in paths:
+        return True
+    manifest = root / SEMANTICS
+    return manifest.is_file() and bool(json.loads(manifest.read_bytes())['sources_sha256'].keys() & paths)
+
+
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if 'tools/serve_recovery/cold_authority.py' in paths:
@@ -152,6 +166,15 @@ def select(paths, root=ROOT):
         jobs.update(unit_for(path) for path in PROBE_VARIABLES)
     if affects_inventory(set(paths), root):
         jobs.add(INVENTORY_CONTRACT)
+    if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
+        jobs.add(REQUEST_CHECK)
+        jobs.add(unit_for(HISTORY_SUITE))
+    elif affects_semantics(set(paths), root):
+        # A reviewed implementation can change without touching its generated
+        # fingerprints. This cheap check supplements the original risk level.
+        jobs.add(SEMANTIC_CHECK)
+    if {'tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py'}.intersection(paths):
+        jobs.add(unit_for(HISTORY_SUITE))
     if (ITEM_FIXTURES | ITEM_SOURCES).intersection(paths):
         jobs.add(ITEM_CONTRACT)
     if PREFLIGHT_AUDIO_WIRE in paths:

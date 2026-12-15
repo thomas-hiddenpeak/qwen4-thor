@@ -98,7 +98,7 @@ def cases():
     for label, change in (("missing",lambda r:r["messages"].pop()),
         ("wrong-id",lambda r:r["messages"][1].update(tool_call_id="x"))):
         row=deepcopy(custom_history);change(row)
-        add("custom-history-"+label,row,False,semantic=True,field="messages")
+        add("custom-history-"+label,row,False,field="messages")
     row=deepcopy(custom_history);row["messages"][0]["tool_calls"][0]["custom"]["input"]={}
     add("custom-history-bad-input",row,False,field="messages")
 
@@ -168,7 +168,7 @@ def cases():
         ("orphan",lambda r:r["messages"].pop(0)),
         ("missing",lambda r:r["messages"].pop())):
         row=deepcopy(legacy_history);modify(row)
-        add("legacy-history-"+label,row,False,semantic=True,field="messages")
+        add("legacy-history-"+label,row,False,field="messages")
     # A rejected argument string can be quoted in history for correction.
     # It is never a newly executable tool plan.
     for name, args, accepted in (("bad-json", "[1]", True), ("array", [1], False)):
@@ -375,28 +375,29 @@ def cases():
     add("reason-on-user", dict(messages=[dict(role="user", content="q", reasoning=None)]), False)
     add("history-reordered", history())
     changed = history(); changed["messages"].pop()
-    add("history-missing-result", changed, False, semantic=True)
+    add("history-missing-result", changed, False)
     changed = history(); changed["messages"][2]["tool_call_id"] = "a"
-    add("history-duplicate-result", changed, False, semantic=True)
+    add("history-duplicate-result", changed, False)
     changed = history(); changed["messages"][2]["tool_call_id"] = "foreign"
-    add("history-foreign-result", changed, False, semantic=True)
+    add("history-foreign-result", changed, False)
     changed = history(); changed["messages"][1]["tool_calls"][1]["id"] = "a"
-    add("history-duplicate-call", changed, False, semantic=True)
+    add("history-duplicate-call", changed, False)
     changed = history(); del changed["messages"][1]["tool_calls"][1]["id"]
-    add("history-mixed-ids", changed, False, semantic=True)
+    add("history-mixed-ids", changed, False)
     changed = history(); del changed["messages"][1]["tool_calls"][1]["type"]
-    add("history-id-missing-type", changed, False, semantic=True)
+    add("history-id-missing-type", changed, False)
     changed = history(); changed["messages"][2]["content"] = None
     add("history-null-result", changed, False)
     changed = history(); changed["messages"] += deepcopy(changed["messages"][1:])
     add("history-id-reused-next-batch", changed)
-    for arguments, accepted in (("{}", True), ({}, True), ("[]", False),
-        ('{"a":1,"a":2}', False), ('{"bad<name":1}', True), (None, False)):
+    # These calls carry IDs. Rejected argument strings must survive as text.
+    for arguments, accepted in (("{}", True), ({}, True), ("[]", True),
+        ('{"a":1,"a":2}', True), ('{"bad<name":1}', True), (None, False)):
         changed = history(); changed["messages"][1]["tool_calls"][0]["function"]["arguments"] = arguments
-        add("history-args-"+str(len(rows)), changed, accepted, semantic=not accepted)
+        add("history-args-"+str(len(rows)), changed, accepted)
     add("legacy-flat-history", dict(messages=[*base()["messages"], dict(role="assistant",
         tool_calls=[dict(name="read", arguments={})]), dict(role="tool", content="result")]))
-    add("orphan-tool-id", dict(messages=[*base()["messages"], dict(role="tool", content="x", tool_call_id="a")]), False, semantic=True)
+    add("orphan-tool-id", dict(messages=[*base()["messages"], dict(role="tool", content="x", tool_call_id="a")]), False)
     add("tools-duplicate-names", dict(base(), tools=[tool(), tool()]), False, semantic=True)
     add("tools-unicode-name", dict(base(), tools=[tool("函"*85)]))
     add("tools-name-byte-overflow", dict(base(), tools=[tool("函"*86)]), False)

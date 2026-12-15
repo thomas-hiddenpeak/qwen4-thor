@@ -14,7 +14,8 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/message"
-      }
+      },
+      "x-q4t-tool-results": true
     },
     "modalities": {
       "anyOf": [
@@ -1365,6 +1366,26 @@
               "maxItems": 128,
               "items": {
                 "$ref": "#/$defs/historyCall"
+              },
+              "if": {
+                "contains": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
+              },
+              "then": {
+                "items": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
               }
             },
             {
@@ -3713,6 +3734,6 @@
     "deadline_omitted": "effective configured request deadline",
     "exact_decimal_data": true,
     "finite_numeric_controls": true,
-    "duplicate_keys": "reject at every JSON object, including historical argument text"
+    "duplicate_keys": "reject in JSON objects and unlabelled native argument mappings. Identified and legacy API calls retain rejected argument text as data."
   }
 }
