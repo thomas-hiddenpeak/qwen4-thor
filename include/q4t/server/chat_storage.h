@@ -4,6 +4,8 @@
 
 namespace q4t::server {
 
+class OptionalMemoryLease;
+
 struct ChatStorageOptions {
   bool store = false;
   bool has_metadata = false;
@@ -41,7 +43,8 @@ class StoredChats {
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply List(const ChatListOptions& options, const StateAccess& access);
   ObjectReply Messages(const std::string& id, const ChatListOptions& options,
-                       const StateAccess& access);
+                       const StateAccess& access,
+                       OptionalMemoryLease* page_memory = nullptr);
 
  private:
   ObjectReply Read(const std::string& id, const StateAccess& access);
@@ -53,10 +56,12 @@ ObjectReply FinalizeStoredChat(ObjectStore* objects, const io::Json& request,
                                const std::string& response,
                                const StateAccess& access,
                                const io::Json& input_snapshots = {});
+// HTTP callers retain the page reservation through encoding and transmission.
 ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,
                                     const std::string& body,
-                                    const StateAccess& access);
+                                    const StateAccess& access,
+                                    OptionalMemoryLease* page_memory = nullptr);
 
 }  // namespace q4t::server

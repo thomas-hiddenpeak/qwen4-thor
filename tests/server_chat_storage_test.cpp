@@ -9,6 +9,7 @@
 
 #include "q4t/server/application_routes.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_choices.h"
 #include "q4t/server/chat_moderation.h"
@@ -352,6 +353,104 @@ Q4T_TEST(chat_storage_projects_native_parts_without_losing_media_or_text) {
   Q4T_CHECK(items[3].Find("prompt_cache_breakpoint")->GetString("mode") ==
             "explicit");
   Q4T_CHECK(items[4].GetString("text") == "乙");
+  return true;
+}
+
+Q4T_TEST(chat_storage_admits_selected_page_before_expanding_refusals) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto input = Input();
+  const std::string text(38 * 1024, 'x');
+  Set(&input, "messages",
+      Parse(R"([{"role":"user","content":"first"},
+                {"role":"assistant","content":[{"type":"refusal","refusal":")" +
+            text + R"("}]},{"role":"user","content":"last"}])"));
+  Q4T_CHECK(Ok(StoredChats(objects).Save(input, Output(), Access())));
+  const auto stored = ReadRecord(objects, "chatcmpl_test");
+  Q4T_CHECK(Ok(stored) && OutputJson(stored.value).size() < 65536);
+  const std::string path = "/v1/chat/completions/chatcmpl_test/messages";
+  static thread_local uint64_t available;
+  static thread_local int observations;
+  available = 0;
+  observations = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) {
+    ++observations;
+    return bytes <= available;
+  });
+  const auto get = [&](std::string suffix, OptionalMemoryLease& lease) {
+    return HandleStoredChatRequest(objects, "GET", path + suffix, "", Access(),
+                                   &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get("?limit=1", small);
+  const auto last = get("?limit=1&order=desc", small);
+  Q4T_CHECK(Ok(first) && Ok(last) && first.value.GetBool("has_more") &&
+            last.value.GetBool("has_more"));
+  Q4T_CHECK(first.value.GetArray("data")->array[0].GetString("content") ==
+            "first");
+  Q4T_CHECK(last.value.GetArray("data")->array[0].GetString("content") ==
+            "last");
+  Q4T_CHECK(get("?after=unknown", small).http_status == 400);
+  Q4T_CHECK(!observations && !budget.Used());
+  const auto next = "?limit=1&after=" + first.value.GetString("last_id");
+  const auto denied = get(next, small);
+  Q4T_CHECK(denied.http_status == 503 && !denied.commit_unknown &&
+            denied.code == "chat_page_memory_exhausted" &&
+            denied.value.IsNull() && observations == 1 && !budget.Used());
+  uint64_t held = 0;
+  std::string original;
+  {
+    available = 4ULL << 30;
+    OptionalMemoryLease active(budget);
+    const auto accepted = get(next, active);
+    Q4T_CHECK(Ok(accepted));
+    original = OutputJson(accepted.value);
+    held = budget.Used();
+    Q4T_CHECK(original.size() > 65536 && held >= original.size());
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(get(next, competing).code == "chat_page_memory_exhausted");
+    Q4T_CHECK(budget.Used() == held);
+  }
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease recovered(budget);
+  const auto retried = get(next, recovered);
+  Q4T_CHECK(Ok(retried) && OutputJson(retried.value) == original &&
+            budget.Used() == held);
+  Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").value.GetInt("revision") ==
+            stored.value.GetInt("revision"));
+  return true;
+}
+
+Q4T_TEST(chat_storage_charges_video_frames_and_aggregate_escaped_text) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  auto input = Input();
+  const std::string frame(19 * 1024, 'A');
+  Set(&input, "messages",
+      Parse(R"([{"role":"user","content":[{"video_frames":["/9j/)" + frame +
+            R"(","/9j/)" + frame + R"("]}]}])"));
+  Q4T_CHECK(Ok(chats.Save(input, Output("video"), Access())));
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease lease(budget);
+  Q4T_CHECK(chats.Messages("video", {}, Access(), &lease).code ==
+            "chat_page_memory_exhausted");
+  const std::string escaped(9 * 1024, '\n');
+  auto history = Parse(R"([{"role":"assistant","content":[
+      {"type":"refusal","refusal":""}]}])");
+  Set(&history.array[0], "content",
+      Parse(R"([{"type":"refusal","refusal":)" + OutputJson(String(escaped)) +
+            "}]"));
+  history.array.push_back(history.array.front());
+  Set(&input, "messages", std::move(history));
+  Q4T_CHECK(Ok(chats.Save(input, Output("aggregate"), Access())));
+  ChatListOptions one;
+  one.limit = 1;
+  Q4T_CHECK(Ok(chats.Messages("aggregate", one, Access(), &lease)));
+  Q4T_CHECK(chats.Messages("aggregate", {}, Access(), &lease).code ==
+            "chat_page_memory_exhausted");
+  Q4T_CHECK(!budget.Used());
   return true;
 }
 

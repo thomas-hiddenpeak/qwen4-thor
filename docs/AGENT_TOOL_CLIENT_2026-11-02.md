@@ -20,6 +20,8 @@ const messages = await api.storedMessages(completionId, {
 
 在线读取按升序分页，共用一个网络时限，每页 1 至 100 条。最多还原 4,096 条，累计限 32 MiB，Node 单次 GET 另限 8 MiB。发起新请求时仍适用原请求大小限制。两端按记录 ID 和序号核对行标识，检查内容投影和跨页工具结果。发现异常不会返回部分历史。若服务恰在合法前缀上提前报告结束，只有提供独立的原始消息数才能查出少行。消息标识不能证明内容可信，媒体和文件引用仍需有效授权。
 
+读取时收到 `503 chat_page_memory_exhausted` 表示当前页展开余量不足。保留原始 completion_id，待余量恢复后再调用读取入口。可缩小每页条数。若是 `object_reply_memory_exhausted`，存储帧可能在分页前就已超过可用余量。两种情况都不要重发原 Chat 或工具操作。见[实机续聊及中断回放](evidence/serve-chat-page-memory-20261216/README.md)。rev790 尚未包含展开检查。
+
 ## Chat 工具回填前的 ID 和名称检查
 
 Python 和 Node 现按原生历史规则检查调用 ID、现代函数名、自定义工具名和旧式函数名。旧版会放行无法回填的调用。新版在工具执行前整批拒绝，错误反馈和恢复也不能绕过检查。
