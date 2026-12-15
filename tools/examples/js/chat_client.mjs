@@ -235,6 +235,22 @@ function usage(value, choiceCount = 1) {
   return clone(value);
 }
 
+function toolId(value) {
+  text(value, 'missing tool ID', true);
+  requireValue(Buffer.byteLength(value) <= 256, 'tool ID exceeds 256 bytes');
+  return value;
+}
+
+// Modern function names follow ValidInputName. Legacy and custom names are narrower.
+function toolName(value, kind) {
+  text(value, 'missing tool name', true);
+  if (kind === 'function')
+    requireValue(Buffer.byteLength(value) <= 256 && !/[\x00-\x1f\x7f<>]/.test(value), 'invalid function name');
+  else
+    requireValue(value.length <= 64 && !/[^A-Za-z0-9_-]/.test(value), 'invalid ' + kind + ' name');
+  return value;
+}
+
 function argumentText(raw) {
   return text(raw, 'arguments must be JSON text');
 }
@@ -314,17 +330,17 @@ function message(value, checkArguments = argumentsObject) {
   if (value.function_call != null) {
     requireValue(!calls.length, 'mixed call dialects');
     fields(value.function_call, ['name', 'arguments']);
-    text(value.function_call.name, 'missing function name', true);
+    toolName(value.function_call.name, 'legacy');
     checkArguments(value.function_call.arguments);
   }
   for (const call of calls) {
     requireValue(['function', 'custom'].includes(call?.type), 'invalid tool type');
     const kind = call.type, key = kind === 'custom' ? 'input' : 'arguments';
     fields(call, ['id', 'type', kind]);
-    requireValue(!ids.has(text(call.id, 'missing tool ID', true)), 'duplicate tool ID');
+    requireValue(!ids.has(toolId(call.id)), 'duplicate tool ID');
     ids.add(call.id);
     fields(call[kind], ['name', key]);
-    text(call[kind].name, 'missing tool name', true);
+    toolName(call[kind].name, kind);
     if (kind === 'custom') text(call.custom.input, 'custom input must be text');
     else checkArguments(call.function.arguments);
   }
@@ -422,7 +438,7 @@ export function validateToolSelection(request, result, { preserveToolArguments =
   function reference(tool) {
     const type = tool?.type;
     requireValue(['function', 'custom'].includes(type) && object(tool[type]), 'invalid tool type');
-    return [text(tool[type].name, 'invalid tool name', true), type];
+    return [toolName(tool[type].name, legacy ? 'legacy' : type), type];
   }
   const definitions = (legacy ? request.functions : request.tools) ?? [];
   requireValue(Array.isArray(definitions), 'invalid tool declarations');
@@ -933,7 +949,7 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       requireValue(object(tool) && integer(tool.index) && tool.index <= calls.length, 'invalid tool index');
       if (tool.index === calls.length) {
         requireValue(calls.length < MAX_TOOL_CALLS && ['function', 'custom'].includes(tool.type), 'invalid tool type/count');
-        const id = text(tool.id, 'missing tool ID', true), kind = tool.type;
+        const id = toolId(tool.id), kind = tool.type;
         requireValue(!calls.some(c => c.id === id), 'duplicate tool ID');
         text(tool[kind]?.name, 'missing initial tool name', true);
         calls.push({ id, type: kind, [kind]: { name: '', [kind === 'custom' ? 'input' : 'arguments']: '' } });
@@ -946,7 +962,9 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       if (!Object.hasOwn(tool, kind)) continue;
       const part = tool[kind];
       fields(part, ['name', key]);
-      for (const field of ['name', key]) if (Object.hasOwn(part, field)) call[kind][field] += text(part[field], 'invalid tool delta');
+      if (Object.hasOwn(part, 'name'))
+        call[kind].name = toolName(call[kind].name + text(part.name, 'invalid tool delta'), kind);
+      if (Object.hasOwn(part, key)) call[kind][key] += text(part[key], 'invalid tool delta');
     }
     if (delta.function_call != null) {
       requireValue(!calls.length, 'mixed call dialects');
@@ -954,6 +972,7 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       state.functionCall ??= { name: '', arguments: '' };
       for (const key of ['name', 'arguments']) if (Object.hasOwn(delta.function_call, key))
         state.functionCall[key] += text(delta.function_call[key], 'invalid legacy function delta');
+      if (state.functionCall.name) toolName(state.functionCall.name, 'legacy');
     }
     if (choice.finish_reason != null) {
       requireValue(['stop', 'length', 'tool_calls', 'function_call', 'content_filter'].includes(choice.finish_reason), 'unsupported finish reason');

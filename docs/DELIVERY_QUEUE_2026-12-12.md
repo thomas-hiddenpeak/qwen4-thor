@@ -8,7 +8,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **可部署范围**　rev790 的原生 TLS、分客户密钥、Chat 与 Responses、项目工具回填和同机回退已验。使用这些路径可以继续开发和受控部署。服务保持停止，未代用户启动常驻实例。以下七项只影响表中对应保证。需要服务包内置新版客户端的部署另有一项合批条件。
 
-**独立客户端**　Responses 读取器把 MCP 审批决定与回执一一核对。输入含原提案时自动检查服务器、工具和参数原文。通过 `previous_response_id` 续接时，应用可把已核实的原提案单独传给读取器。缺少提案时只能核对可见决定与结果。拒绝执行、工具失败和结果未知分开处理。 [独立包与审批示例](evidence/serve-mcp-approval-correlation-20261216/README.md) 新包同时包含[输出项和调用方](evidence/serve-tool-item-metadata-20261216/README.md)与[载荷、名称和异步标记](evidence/serve-tool-history-handoff-20261216/README.md)检查。L1 已通过。替换独立包预计 10 分钟，启用原提案核对需保留上一轮已确认的审批项。要求内置新版的客户依赖下一次综合发行，届时一起核对两包的 Python、Node 和 TypeScript 文件。
+**独立客户端**　从[当前独立包](evidence/serve-chat-tool-identity-20261216/README.md)更新 Python 和 Node，预计 10 分钟。Python 和 Node 现按原生历史规则检查调用 ID、现代函数名、自定义工具名和旧式函数名。旧版会放行无法回填的调用。新版在工具执行前整批拒绝，错误反馈和恢复也不能绕过检查。同一包包含 Responses 的[审批回执](evidence/serve-mcp-approval-correlation-20261216/README.md)、[输出项和调用方](evidence/serve-tool-item-metadata-20261216/README.md)、[载荷和异步标记](evidence/serve-tool-history-handoff-20261216/README.md)检查。通过 ID 续接审批且需要检查提案内容时，应用要保留已核实的原提案。L1 已通过。要求内置新版的客户依赖下一次综合发行，一起核对两个角色的 Python、Node 和 TypeScript 文件。
 
 **故障跟踪**　离线诊断可以区分语法编译超时与解码单步超时。8 份历史日志中仅首轮回退包轻量档命中单步超时。该包实机注入同类故障后，首个请求返回 503，原模型继续完成新的工具请求和流式回填。三个语法子进程都已回收。原始偶发超时的原因仍待定位。 [诊断与同进程恢复](evidence/serve-structured-timeout-ops-20261216/README.md) 运维读取为 L1，同进程恢复为 L2，均已通过。复发时先保存同一实例的阶段、子进程和请求证据，预计半天初判。无需单独发版。
 

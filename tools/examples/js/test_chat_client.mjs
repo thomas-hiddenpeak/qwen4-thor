@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
 import { ChatClient, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
-  prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
+  validateToolSelection, prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
 const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
@@ -982,6 +982,60 @@ test('tool result text parts and legacy null use the original call association',
   for (const values of [{}, { read: parts }, { read: undefined }, { read: null, extra: null }])
     assert.throws(() => appendToolResults([], legacy, values), ProtocolError);
 });
+
+test('Chat tool identity matches history for all three dialects', () => {
+  const edge = '界'.repeat(85) + 'A';
+  for (const [kind, name] of [['function', edge], ['custom', 'c'.repeat(64)], ['legacy', 'l-'.repeat(32)]]) {
+    const legacy = kind === 'legacy', finish = legacy ? 'function_call' : 'tool_calls';
+    const payload = { name, ...(kind === 'custom' ? { input: '' } : { arguments: '{}' }) };
+    const call = { id: edge, type: kind, [kind]: payload };
+    const message = { role: 'assistant', content: null,
+      ...(legacy ? { function_call: payload } : { tool_calls: [call] }) };
+    const read = () => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(message, finish)))).result;
+    const result = read(), key = legacy ? name : edge, validators = { [name]: () => {} };
+    assert.equal(prepareToolCalls(result, validators, validators)[0].call_id, key);
+    assert.deepEqual(appendToolResults([], result, { [key]: 'ok' })[0], message);
+
+    function frames(end) {
+      const first = { ...payload, name: name.slice(0, -1) }, last = { name: name.slice(-1) + end };
+      const parts = legacy ? [{ function_call: first }, { function_call: last }] :
+        [{ tool_calls: [{ ...call, index: 0, [kind]: first }] }, { tool_calls: [{ index: 0, [kind]: last }] }];
+      return encode([event({ role: 'assistant' }), ...parts.map(p => event(p)),
+        event({}, finish), streamEvents().at(-1)]);
+    }
+    assert.deepEqual(parseSseWire(frames('')).result.message, message);
+    for (const end of ['x', '\n', '<'])
+      assert.throws(() => parseSseWire(frames(end), { preserveToolArguments: true }), ProtocolError);
+    for (const bad of [name + 'a', 'a\n', 'a<', 'b>', 'a\x7f', kind === 'function' ? 'a\x00' : '界']) {
+      payload.name = bad;
+      assert.throws(read, ProtocolError);
+    }
+    payload.name = name;
+    if (!legacy) {
+      call.id += 'a';
+      assert.throws(read, ProtocolError);
+      assert.throws(() => parseSseWire(frames('')), ProtocolError);
+    }
+  }
+});
+
+test('Chat tool identity precedes dispatch and feedback', () => {
+  const result = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(toolMessage(), 'tool_calls')))).result;
+  const id = '🧰'.repeat(64) + 'x';
+  result.message.tool_calls[1].id = id;
+  let checked = 0;
+  assert.throws(() => prepareToolCalls(result, { read() { checked++; } }), ProtocolError);
+  assert.equal(checked, 0);
+  for (const append of [appendToolResults, appendToolErrors])
+    assert.throws(() => append([], result, { a: 'ok', [id]: 'ok' }), ProtocolError);
+  const name = 'search.records';
+  result.message.tool_calls.splice(1);
+  result.message.tool_calls[0].function.name = name;
+  validateToolSelection({ tools: [{ type: 'function', function: { name } }] }, result);
+  assert.throws(() => validateToolSelection({ functions: [{ name }], parallel_tool_calls: true }, result),
+    ProtocolError);
+});
+
 
 test('JSON and SSE preserve invalid argument text for feedback with dispatch disabled', async () => {
   const msg = toolMessage(), opts = { preserveToolArguments: true };
