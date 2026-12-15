@@ -1,0 +1,56 @@
+test_resource_bound_public_entry_uses_protected_host_and_original_lease (tools.serve_recovery.test_cold_entry.EntryTests.test_resource_bound_public_entry_uses_protected_host_and_original_lease) ... ERROR
+test_public_host_start_activates_only_explicitly_and_stop_keeps_zero_roles (tools.serve_recovery.test_cold_entry.EntryTests.test_public_host_start_activates_only_explicitly_and_stop_keeps_zero_roles) ... ERROR
+test_host_entry_rejects_bad_fd_and_wrong_owner_without_weak_fallback (tools.serve_recovery.test_cold_entry.EntryTests.test_host_entry_rejects_bad_fd_and_wrong_owner_without_weak_fallback) ... ERROR
+
+======================================================================
+ERROR: test_resource_bound_public_entry_uses_protected_host_and_original_lease (tools.serve_recovery.test_cold_entry.EntryTests.test_resource_bound_public_entry_uses_protected_host_and_original_lease)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_entry.py", line 21, in setUp
+    super().setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_issuer.py", line 137, in setUp
+    ROOT/'.q4t-work/device-detach-build/q4t-device-control')).resolve(strict=True)
+                                                              ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1242, in resolve
+    s = self._flavour.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 432, in realpath
+  File "<frozen posixpath>", line 476, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/device-detach-build'
+
+======================================================================
+ERROR: test_public_host_start_activates_only_explicitly_and_stop_keeps_zero_roles (tools.serve_recovery.test_cold_entry.EntryTests.test_public_host_start_activates_only_explicitly_and_stop_keeps_zero_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_entry.py", line 21, in setUp
+    super().setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_issuer.py", line 137, in setUp
+    ROOT/'.q4t-work/device-detach-build/q4t-device-control')).resolve(strict=True)
+                                                              ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1242, in resolve
+    s = self._flavour.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 432, in realpath
+  File "<frozen posixpath>", line 476, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/device-detach-build'
+
+======================================================================
+ERROR: test_host_entry_rejects_bad_fd_and_wrong_owner_without_weak_fallback (tools.serve_recovery.test_cold_entry.EntryTests.test_host_entry_rejects_bad_fd_and_wrong_owner_without_weak_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_entry.py", line 21, in setUp
+    super().setUp()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_cold_issuer.py", line 137, in setUp
+    ROOT/'.q4t-work/device-detach-build/q4t-device-control')).resolve(strict=True)
+                                                              ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1242, in resolve
+    s = self._flavour.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 432, in realpath
+  File "<frozen posixpath>", line 476, in _joinrealpath
+FileNotFoundError: [Errno 2] No such file or directory: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/device-detach-build'
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.657s
+
+FAILED (errors=3)

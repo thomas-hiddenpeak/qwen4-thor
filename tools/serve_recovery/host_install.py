@@ -18,6 +18,7 @@ from tools.serve_recovery import ledger, resource_install as resources, resource
 FORMAT = 'q4t-native-host-installation-v1'
 PRIVATE = 'host.json'
 PUBLIC = 'host-entry.json'
+ENTRY_SELECTION = 'Q4T_HOST_ENTRY_SELECTION'
 
 
 def validate(value):
@@ -284,6 +285,10 @@ def remove(directory):
         return dict(removed=True, history_retained=True, resource_installation_retained=True)
 
 
+def entry_selection(value):
+    return f"{value['installation_id']}:{value['revision']}"
+
+
 def entry(directory, *, operation='enter', daemon=False):
     ledger.require(os.geteuid() == 0 and operation in ('enter', 'start', 'ensure', 'stop'),
                    'explicit privileged host entry required')
@@ -300,6 +305,10 @@ def entry(directory, *, operation='enter', daemon=False):
         if daemon: command.append('--daemon')
         # After exec only the protected source can perform privileged entry.
         env = environment() if operation == 'stop' else entry_environment(value)
+        if operation != 'stop':
+            # A restriction on this dispatch only. The installed helper still
+            # checks all live authorities and can also be invoked directly.
+            env[ENTRY_SELECTION] = entry_selection(value)
         os.execve(command[0], command, env)
 
 

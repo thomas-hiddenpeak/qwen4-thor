@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R09、Q02 的[宿主入口撤权](evidence/serve-manual-host-admission-20261215/README.md)通过 Thor 本机 L2。在原生调度和引导两个窗口复核安装身份与授权版本，显式停止保持可用。随包调度端与受保护副本待综合发行更新。真实重启和冷启动组合仍保留。
+
 A11、A12、Q01 的[双租户只读预检](evidence/serve-private-tenant-reads-20261215/README.md)通过 Thor 本机 L2。两个合成账号分别读取真实发行与回归记录。两个方向的串读、最终匿名可读、重定向及回显其他凭据均未通过预检。保留真实租户业务验收。
 
 A11、A12、Q01 的[原生连接器翻页](evidence/serve-provider-pages-20261215/README.md)通过 Thor 本机 L2，复现两项原版失败后 111 项通过。通用 URL 和 HTTP 预算保持不变。rev784 尚未包含这项改动，真实账户权限与内容验收继续保留。

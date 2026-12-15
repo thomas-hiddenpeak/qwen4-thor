@@ -1,0 +1,8 @@
+test_explicit_stop_remains_available_when_host_entry_disabled (tools.serve_recovery.test_host_install.HostTests.test_explicit_stop_remains_available_when_host_entry_disabled) ... ok
+test_installed_root_entry_permanently_drops_uid_and_keeps_stopped_zero_gpu (tools.serve_recovery.test_host_install.HostTests.test_installed_root_entry_permanently_drops_uid_and_keeps_stopped_zero_gpu) ... ok
+test_installed_daemon_resume_keeps_original_stopped_and_zero_starts (tools.serve_recovery.test_host_install.HostTests.test_installed_daemon_resume_keeps_original_stopped_and_zero_starts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.346s
+
+OK

@@ -67,16 +67,27 @@ def probe(directory, checked):
         return dict(result, resume_needed=True, reason='entry_absent')
 
 
-def no_action(reason):
+def no_action(reason, *, rejected=False):
     print(json.dumps(dict(status='NO_ACTION', reason=reason, model_actions=False)))
-    return 0
+    return 1 if rejected else 0
+
+
+def stale_entry(operation, current):
+    # A periodic ensure may harmlessly do nothing. A manual caller must know
+    # that its requested start or entry did not take place.
+    return no_action('host_changed' if current['enabled'] else 'host_disabled',
+                     rejected=operation != 'ensure')
 
 
 def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
     ledger.require(os.geteuid() == 0, 'host entry requires explicit root invocation')
     checked = None; activate = operation == 'start'
+    dispatched = os.environ.pop(host.ENTRY_SELECTION, None)
     with host.exclusive(directory) as directory:
         value = host.load(directory)
+        if (operation != 'stop' and dispatched is not None and
+                dispatched != host.entry_selection(value)):
+            return stale_entry(operation, value)
         ledger.require(value['phase'] in ('ready', 'revoking') and
             (operation in ('stop', 'ensure') or value['phase'] == 'ready' and value['enabled']),
             'host entry is disabled or not ready')
@@ -116,10 +127,10 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
         if operation != 'stop':
             from tools.serve_recovery import host_handoff
             ledger.require(host.public(directory) == current, 'host private/public authority differs')
-            # An ensure admitted before disable/re-enable cannot consume the new
+            # An invocation admitted before disable/re-enable cannot consume the new
             # grant. Keep the admission lock through resource entry.
-            if operation == 'ensure' and current['revision'] != value['revision']:
-                return no_action('host_changed' if current['enabled'] else 'host_disabled')
+            if current['revision'] != value['revision']:
+                return stale_entry(operation, current)
             ledger.require(current['phase'] == 'ready' and current['enabled'],
                            'host entry was disabled during issuer setup')
             host_handoff.require_admission(directory, current)

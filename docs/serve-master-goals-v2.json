@@ -16900,7 +16900,8 @@
         "evidence/serve-media-retirement-20261214/README.md",
         "evidence/serve-live-worker-memory-20261214/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-manual-host-admission-20261215/change-validation.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -19873,7 +19874,8 @@
         "evidence/serve-mps-lease-admission-20261215/README.md",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
-        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+        "evidence/serve-manual-host-admission-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31061,6 +31063,18 @@
         "readback": "evidence/serve-provider-pages-20261215/thor.json",
         "source_qualified": "evidence/serve-provider-pages-20261215/change-validation.json",
         "remaining": "Include the native adapters in the next integrated pair when requested. Live account permission and record checks can proceed independently."
+      },
+      {
+        "condition": "A prebuilt host installation must reject in-flight native start, enter or ensure across disable and re-enable during dispatch or bootstrap.",
+        "observed_on_revision": 784,
+        "observed_packages": {
+          "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+          "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-manual-host-admission-20261215/thor.json",
+        "source_qualified": "evidence/serve-manual-host-admission-20261215/change-validation.json",
+        "remaining": "Update both launch paths and the protected helper in the next integrated release. Check the installed handoff and rollback. Avoid overlapping re-enablement with old pending launches."
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31454,7 +31468,8 @@
           ],
           "estimate": "Size the host takeover once the entry point and window are known.",
           "blocks": "Deployments requiring this host takeover composition.",
-          "qualified_optional_trigger_removal": "evidence/serve-host-trigger-removal-20261213/README.md"
+          "qualified_optional_trigger_removal": "evidence/serve-host-trigger-removal-20261213/README.md",
+          "native_admission": "evidence/serve-manual-host-admission-20261215/README.md"
         },
         {
           "task": "Twelve generation/provenance methods and their dependent Batch/events",
@@ -33009,6 +33024,23 @@
           "live_pagination": false,
           "model_starts": 0,
           "external_requests": 0
+        },
+        "manual_host_admission": {
+          "tasks": [
+            "R09",
+            "Q02"
+          ],
+          "level": 2,
+          "scope": "Recheck native host selection across dispatch and bootstrap, using temporary CPU installations.",
+          "source_qualified": "evidence/serve-manual-host-admission-20261215/change-validation.json",
+          "prior_stale_admissions": 4,
+          "admission_tests": 8,
+          "stale_rejected": 7,
+          "valid_admitted": 4,
+          "private_cpu_lease_dispatch_rejected": 1,
+          "supporting_tests": 11,
+          "host_reboot": false,
+          "model_starts": 0
         }
       }
     },
