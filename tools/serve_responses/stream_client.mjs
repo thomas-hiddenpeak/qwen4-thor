@@ -2174,8 +2174,101 @@ class AssistantSteps {
   }
 }
 
+function assistantAnnotation(ref) {
+  const {type, start_index: start, end_index: end, text} = ref ?? {};
+  if (!['file_citation', 'file_path'].includes(type) || !validSequence(start)
+      || !validSequence(end) || typeof text !== 'string' || end - start !== [...text].length) {
+    throw new Error('Invalid Assistant file annotation');
+  }
+  const id = assistantId(ref[type]?.file_id);
+  if (type === 'file_citation' && text.startsWith('[file:') && text !== '[file:' + id + ']') {
+    throw new Error('Assistant citation differs from its file marker');
+  }
+  return {type, id, start, end, text};
+}
+
+function assistantPart(part, type) {
+  if (type === 'text') return [part.text?.value, part.text?.annotations];
+  if (type === 'refusal') return [part.refusal, []];
+  if (type === 'image_file' || type === 'image_url') {
+    const image = part[type];
+    if (image?.detail != null && !['auto', 'low', 'high'].includes(image.detail)) {
+      throw new Error('Invalid Assistant image detail');
+    }
+    return [type === 'image_file' ? image?.file_id : image?.url, [], image?.detail];
+  }
+  throw new Error('Invalid Assistant content type');
+}
+
+// Keep immutable values. SDK iterators can update their own snapshots as they advance.
+class AssistantContent {
+  parts = new Map();
+
+  append(delta) {
+    if ((delta.role != null && delta.role !== 'assistant')
+        || (delta.content != null && !Array.isArray(delta.content))) {
+      throw new Error('Invalid Assistant message delta');
+    }
+    for (const part of delta.content ?? []) {
+      const {index, type} = part ?? {};
+      if (!validSequence(index)) throw new Error('Invalid Assistant content index');
+      const [value, annotations, detail] = assistantPart(part, type);
+      if (!this.parts.has(index)) this.parts.set(index, {type, chunks: [], refs: new Map()});
+      const slot = this.parts.get(index);
+      if (slot.type !== type) throw new Error('Conflicting Assistant content types');
+      if (detail != null) {
+        if (slot.detail != null && slot.detail !== detail) throw new Error('Conflicting Assistant image detail');
+        slot.detail = detail;
+      }
+      if ((annotations != null && !Array.isArray(annotations))
+          || (value != null && typeof value !== 'string')) {
+        throw new Error('Invalid Assistant message fragment');
+      }
+      if (value) slot.chunks.push(value);
+      for (const ref of annotations ?? []) {
+        if (!validSequence(ref?.index) || slot.refs.has(ref.index)) {
+          throw new Error('Invalid Assistant annotation index');
+        }
+        slot.refs.set(ref.index, assistantAnnotation(ref));
+      }
+    }
+  }
+
+  verify(message) {
+    const parts = message.content;
+    if (!Array.isArray(parts) || [...this.parts.keys()].some(index => index >= parts.length)) {
+      throw new Error('Missing Assistant message content');
+    }
+    for (const [index, part] of parts.entries()) {
+      const type = part?.type;
+      const slot = this.parts.get(index) ?? {type, chunks: [], refs: new Map()};
+      if (slot.type !== type) throw new Error('Assistant message content type changed');
+      const [value, annotations, detail] = assistantPart(part, type);
+      if ((type === 'image_file' || type === 'image_url')
+          && (!value || (slot.detail != null && slot.detail !== detail))) {
+        throw new Error('Assistant image differs from stream');
+      }
+      if (typeof value !== 'string' || value !== slot.chunks.join('')) {
+        throw new Error('Assistant message differs from streamed content');
+      }
+      if (!Array.isArray(annotations) || annotations.length !== slot.refs.size) {
+        throw new Error('Missing or extra Assistant annotations');
+      }
+      const points = annotations.length ? [...value] : [];
+      for (const [i, ref] of annotations.entries()) {
+        const entry = assistantAnnotation(ref);
+        if (!isDeepStrictEqual(slot.refs.get(i), entry) || entry.end > points.length
+            || points.slice(entry.start, entry.end).join('') !== entry.text) {
+          throw new Error('Assistant annotation differs from stream or text');
+        }
+      }
+    }
+  }
+}
+
 /** Check one SDK Run leg, optionally binding original IDs and submitted results. */
 export async function readAssistantMessages(events, {threadId, runId, assistantId: bot, toolOutputs} = {}) {
+  const content = new Map();
   const byId = new Map();
   let ended = false;
   if (threadId != null) assistantId(threadId);
@@ -2206,13 +2299,27 @@ export async function readAssistantMessages(events, {threadId, runId, assistantI
       if (event !== 'thread.run.step.delta') owner(data);
       steps.accept(event, data);
     } else if (messageEvents.has(event)) {
-      if (event !== 'thread.message.delta') owner(data);
+      const native = data?.object != null;
+      if (event !== 'thread.message.delta') {
+        owner(data);
+        if ((native || data.role != null) && data.role !== 'assistant') {
+          throw new Error('Invalid Assistant message role');
+        }
+      }
       const id = assistantId(data?.id);
       if (byId.get(id)) throw new Error('Event after the final Assistant message');
       if (event === 'thread.message.completed' || event === 'thread.message.incomplete') {
         if (event !== 'thread.message.' + data.status) throw new Error('Assistant message and event status differ');
+        if (native && !content.has(id)) content.set(id, new AssistantContent());
         byId.set(id, data);
       } else {
+        if (native && event === 'thread.message.delta' && data.delta == null) {
+          throw new Error('Missing Assistant message delta');
+        }
+        if (event !== 'thread.message.delta' || data.delta != null) {
+          if (!content.has(id)) content.set(id, new AssistantContent());
+          if (event === 'thread.message.delta') content.get(id).append(data.delta);
+        }
         byId.set(id, null);
       }
     }
@@ -2222,6 +2329,7 @@ export async function readAssistantMessages(events, {threadId, runId, assistantI
     if (!message) throw new Error('Stream ended before the final Assistant message');
     owner(message);
     assistantId(message.id, key);
+    content.get(key)?.verify(message);
   }
   const links = new Set(steps.messages.values());
   if (steps.messages.size && (steps.messages.size !== byId.size || links.size !== byId.size

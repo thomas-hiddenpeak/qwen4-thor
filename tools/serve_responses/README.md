@@ -333,6 +333,16 @@ inside these helpers. Without request arguments the checks are limited to
 consistency within the stream. Match the requested tool policy and validate
 arguments against your own function schema before dispatch.
 
+For a complete q4t stream leg, the readers match text and refusal fragments
+to each final message by message ID and content index. They also check file
+citations and paths against the streamed file ID, label and Unicode character
+range. Image URL and file references are compared without fetching content.
+Keep the original SDK events in order, including annotation-only deltas.
+An inconsistent stream raises Python `ValueError` or Node `Error`. SDK errors
+propagate unchanged. In particular, an invalid final content index may cause
+the Python SDK to raise `IndexError` before yielding the message. Discard the
+partial result if iteration fails.
+
 ## Spoken Responses
 
 A client can request a spoken copy of the final assistant message when

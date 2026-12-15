@@ -1,0 +1,19 @@
+✔ Assistant file paths use Unicode positions and snapshots survive SDK mutation (3.300349ms)
+✔ Assistant fragments stay with their message and part across interleaving (0.817567ms)
+✔ Assistant readers reject invalid positions and repeated annotation indices (1.321516ms)
+✔ Assistant native message content cannot be silently dropped or malformed (0.635021ms)
+✔ Assistant SDK image references are compared without fetching them (0.627976ms)
+✔ Assistants return zero or more original messages in first-seen order (0.200016ms)
+✔ truncated streams, duplicate terminals and cross-run or cross-thread messages fail (1.409107ms)
+✔ interleaved Assistant function arguments bind to their original step (1.389432ms)
+✔ Assistant output text is frozen and must settle once per submitted ID (0.690179ms)
+✔ an Assistants error retains the original SDK event and payload (0.33208ms)
+✔ a late Assistants transport error propagates with its identity (0.247165ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.163141

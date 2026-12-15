@@ -1396,6 +1396,91 @@ class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
     incomplete = dict(event='thread.message.incomplete', data=first)
     completed = dict(event='thread.message.completed', data=second)
 
+    def annotated(self):
+        ref = dict(type='file_path', start_index=1, end_index=3, text='图📁',
+                   file_path=dict(file_id='file_out'))
+        def fragment(*parts):
+            return dict(event='thread.message.delta', data=dict(
+                id='one', object='thread.message.delta', delta=dict(content=list(parts))))
+        text = dict(type='text', text=dict(value='😀图📁', annotations=[ref]))
+        refusal = dict(type='refusal', refusal='no')
+        end = dict(self.first, role='assistant', object='thread.message', content=[text, refusal])
+        return [fragment(dict(index=0, type='text', text=dict(value='😀'))),
+                fragment(dict(index=1, **refusal), dict(index=0, type='text', text=dict(value='图📁'))),
+                fragment(dict(index=0, type='text', text=dict(annotations=[dict(deepcopy(ref), index=0)]))),
+                dict(self.incomplete, data=end), self.run_cancelled]
+
+    async def test_unicode_file_path_and_refusal_are_bound_before_sdk_mutation(self):
+        events = self.annotated()
+
+        async def stream():
+            for frame in events:
+                yield frame
+                if frame is events[2]:
+                    part = frame['data']['delta']['content'][0]
+                    part['text']['annotations'][0]['file_path']['file_id'] = 'changed'
+
+        self.assertIs((await read_assistant_messages_async(stream()))[0], events[-2]['data'])
+        with self.assertRaisesRegex(ValueError, 'Assistant annotation'):
+            read_assistant_messages(events)
+
+    def test_message_fragments_are_scoped_by_message_and_part(self):
+        events = self.annotated()
+        other = deepcopy(events)
+        for frame in other[:-1]:
+            frame['data']['id'] = 'two'
+        other[0]['data']['delta']['content'][0]['text']['value'] = 'x'
+        other[-2]['data']['content'][0]['text']['value'] = 'x图📁'
+        mixed = [events[0], *other[:-1], *events[1:]]
+        self.assertEqual(read_assistant_messages(mixed), [events[-2]['data'], other[-2]['data']])
+        first, second = events[0]['data'], other[0]['data']
+        first['delta'], second['delta'] = second['delta'], first['delta']
+        with self.assertRaisesRegex(ValueError, 'Assistant message'):
+            read_assistant_messages(mixed)
+
+    def test_bad_positions_or_duplicate_annotations_do_not_grow_sparse_lists(self):
+        for pos in (True, -1, 2**53, 2**53 - 1, '0', None):
+            for part in (0, 2):
+                events = self.annotated()
+                target = events[part]['data']['delta']['content'][0]
+                if part == 2:
+                    target = target['text']['annotations'][0]
+                target['index'] = pos
+                with self.subTest(pos=pos, part=part), self.assertRaisesRegex(ValueError, 'Assistant'):
+                    read_assistant_messages(events)
+        events = self.annotated()
+        with self.assertRaisesRegex(ValueError, 'Assistant annotation index'):
+            read_assistant_messages([*events[:3], *events[2:]])
+
+    def test_invalid_native_message_and_delta_shapes(self):
+        for patch in (dict(delta=None), dict(delta=dict(role='user')),
+                      dict(delta=dict(content='bad')), dict(delta=dict(content=[{}])),
+                      dict(delta=dict(content=[dict(index=0, type='text', text=dict(value=2))]))):
+            events = self.annotated()
+            events[0]['data'].update(patch)
+            with self.assertRaisesRegex(ValueError, 'Assistant'):
+                read_assistant_messages(events)
+        events = self.annotated()
+        with self.assertRaisesRegex(ValueError, 'Assistant message'):
+            read_assistant_messages(events[-2:])
+        events[-2]['data']['content'] = [dict(type='text', text=dict(value='', annotations=[]))]
+        self.assertEqual(read_assistant_messages(events[-2:]), [events[-2]['data']])
+
+    def test_image_references_are_compared_without_fetching_them(self):
+        for kind, field in (('image_file', 'file_id'), ('image_url', 'url')):
+            identity = 'file_a' if kind == 'image_file' else 'https://example.invalid/a'
+            image = {field: identity, 'detail': 'low'}
+            delta = dict(index=0, type=kind, **{kind: image.copy()})
+            start = dict(event='thread.message.delta',
+                         data=dict(id='one', delta=dict(content=[delta])))
+            end = dict(self.first, content=[dict(type=kind, **{kind: image})])
+            events = [start, dict(self.incomplete, data=end), self.run_cancelled]
+            self.assertEqual(read_assistant_messages(events), [end])
+            for key, value in ((field, 'different'), ('detail', 'auto')):
+                with self.subTest(kind=kind, key=key), self.assertRaisesRegex(ValueError, 'Assistant'):
+                    delta[kind] = dict(image, **{key: value})
+                    read_assistant_messages(events)
+
     async def test_interleaved_messages_keep_their_objects_and_first_seen_order(self):
         events = [self.delta, self.completed, self.incomplete, self.run_cancelled]
 

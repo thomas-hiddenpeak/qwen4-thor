@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A08、A12、Q01、Q02 · [Assistants 流式正文、拒答和文件引用](evidence/serve-assistant-content-20261215/README.md)完成 L1，覆盖工具回填、文件检索、取消和未完成消息。六版 SDK 分开记录读取器与 SDK 自身的错误。此项纳入既有客户端交付组，设备继续使用 rev786。
+
 Q02 · [rev786 后随包差异预检](evidence/serve-rev786-handoff-20261215/README.md)完成 L1。两包的客户端和管理文件从分组证明核到分发计划，保留按包业务与登记核验。两组共用下一次 L3，当前未更换在机版本。七项独立工作仍见[有限队列](DELIVERY_QUEUE_2026-12-12.md)。
 
 R09、Q02 · [宿主派发时的自恢复策略版本](evidence/serve-host-policy-handoff-20261215/README.md)已完成源码 L2。旧请求不能借用重新启用后的策略，策略读取不替代完整包校验。主备和受保护入口仍需随综合发行更新，真实宿主重启待窗口。
