@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
-import { ChatClient, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
+import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
   validateToolSelection, prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
@@ -39,6 +39,73 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+function storedTrace() {
+  const path = new URL('../../../docs/evidence/serve-chat-mixed-history-20261212/http.json.gz', import.meta.url);
+  const rows = JSON.parse(gunzipSync(readFileSync(path)));
+  return { id: rows[3].path.split('/')[4], pages: rows.slice(3, 5).map(r => JSON.parse(r.body)),
+    source: rows[1].request.messages };
+}
+
+test('stored Chat recovers exact input, including interleaved refusal and completed tool call', async () => {
+  const { id, pages, source } = storedTrace();
+  const original = structuredClone(pages);
+  const history = restoreStoredMessages(id, pages, { expectedCount: 6 });
+  assert.deepEqual(makeRequest(history).messages, source);
+  history[3].tool_calls[0].id = 'edited';
+  assert.deepEqual(pages, original);
+  const urls = [];
+  const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/api/v1', apiKey: 'fixture',
+    fetchImpl: async (url, init) => {
+      const i = urls.length;
+      urls.push(url);
+      assert.equal(init.method, 'GET');
+      assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer fixture');
+      const path = new URL(url);
+      assert.equal(path.pathname, '/api/v1/chat/completions/' + id + '/messages');
+      assert.deepEqual(Object.fromEntries(path.searchParams), { order: 'asc', limit: '7',
+        ...(i ? { after: pages[0].last_id } : {}) });
+      return Response.json(pages[i]);
+    } });
+  assert.deepEqual(await api.storedMessages(id, { pageSize: 7 }), source);
+  assert.equal(urls.length, 2);
+});
+
+test('stored Chat rejects reordered or incomplete pages and unrelated tool results', () => {
+  const { id, pages } = storedTrace();
+  const read = (data, options) => restoreStoredMessages(id, data, options);
+  for (const invalid of [[], [pages[0]], pages.toReversed(), [...pages, ...pages], [pages[0], ...pages],
+    [{ ...pages[0], first_id: 'foreign' }, pages[1]]]) assert.throws(() => read(invalid), ProtocolError);
+  assert.throws(() => restoreStoredMessages('another', pages), ProtocolError);
+  assert.throws(() => read([{ ...pages[0], has_more: false }], { expectedCount: 6 }), ProtocolError);
+  for (const [page, index, edit] of [[1, 2, { tool_call_id: 'orphan' }], [0, 1, { content: 'changed' }],
+    [0, 1, { name: 7 }], [0, 1, { reasoning: 'x', reasoning_content: 'y' }]]) {
+    const changed = structuredClone(pages);
+    Object.assign(changed[page].data[index], edit);
+    assert.throws(() => read(changed), ProtocolError);
+  }
+});
+
+test('stored Chat failures and cancellation never return a partial page or retry', async () => {
+  const { id, pages } = storedTrace();
+  const body = JSON.stringify(pages[0]);
+  let attempts = 0;
+  const api = new ChatClient(OpenAI, { fetchImpl: async () => {
+    if (++attempts === 1) return Response.json(pages[0]);
+    return Response.json({ error: { message: 'gone' } }, { status: 404 });
+  } });
+  for (const [key, options] of [['../x', {}], [id, { pageSize: false }], [id, { expectedCount: 4097 }]])
+    await assert.rejects(api.storedMessages(key, options), ProtocolError);
+  await assert.rejects(api.storedMessages(id, { signal: AbortSignal.abort() }));
+  assert.equal(attempts, 0);
+  await assert.rejects(api.storedMessages(id), { status: 404 });
+  assert.equal(attempts, 2);
+  for (const reply of [Response.json(pages[0], { status: 201 }), new Response(body),
+    new Response('{"has_more":false,' + body.slice(1), { headers: { 'content-type': 'application/json' } })]) {
+    const wrong = new ChatClient(OpenAI, { fetchImpl: async () => reply });
+    await assert.rejects(wrong.storedMessages(id), ProtocolError);
+  }
+});
+
 test('citation URI must survive tool dispatch, feedback and split SSE', () => {
   const limit = 'x:' + '界'.repeat(2730);
   const ref = { url: limit, title: '', start_index: 1, end_index: 2 };

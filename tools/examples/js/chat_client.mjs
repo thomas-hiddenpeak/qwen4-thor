@@ -1,5 +1,5 @@
 // Node consumer for Q4T's parsed text profile. The caller executes tools.
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { nodeFetch } from './node_transport.mjs';
 
@@ -1219,6 +1219,219 @@ function checkStreamOptions({ stream, stream_options: options }) {
   requireValue(Object.values(options).every(v => typeof v === 'boolean'), 'invalid stream options');
 }
 
+function storedImage(image, frame = false) {
+  const result = typeof image === 'string' ? { url: image } : image;
+  fields(result, ['url', 'detail']);
+  const details = frame ? ['auto'] : ['auto', 'low', 'high', 'original'];
+  requireValue(result.detail === undefined || details.includes(result.detail), 'invalid stored image detail');
+  const url = text(result?.url, 'invalid stored image URL', true);
+  for (const [prefix, mime] of [['iVBORw0KGgo', 'png'], ['/9j/', 'jpeg'], ['R0lGOD', 'gif'], ['UklGR', 'webp']]) {
+    if (url.startsWith(prefix)) return { ...result, url: 'data:image/' + mime + ';base64,' + url };
+  }
+  return result;
+}
+
+// Reverse PublicStoredMessage only after checking its public projection.
+function storedContent(row) {
+  const parts = row.content_parts, source = row.original_content_parts ?? parts;
+  delete row.content_parts;
+  delete row.original_content_parts;
+  if (source === null) {
+    requireValue(typeof row.content === 'string' ||
+      (row.content === null && ['assistant', 'function'].includes(row.role)), 'missing stored content');
+    return;
+  }
+  requireValue(Array.isArray(source) && source.length, 'invalid stored parts');
+  const projected = [], texts = [], refusals = [];
+  for (const part of source) {
+    requireValue(object(part), 'invalid stored content part');
+    if (part.type === 'refusal') {
+      fields(part, ['type', 'refusal']);
+      requireValue(row.role === 'assistant', 'invalid stored refusal role');
+      refusals.push(text(part.refusal, 'invalid stored refusal'));
+    } else if (Object.hasOwn(part, 'text')) {
+      fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
+      requireValue(part.type === undefined || part.type === 'text', 'invalid stored text part');
+      texts.push(text(part.text, 'invalid stored text'));
+      projected.push({ ...part, type: 'text' });
+    } else {
+      requireValue(row.role === 'user', 'media requires a user message');
+      if (Object.hasOwn(part, 'video_frames')) {
+        fields(part, ['type', 'video_frames', 'video_timestamps', 'detail', 'prompt_cache_breakpoint']);
+        requireValue((part.type === undefined || part.type === 'video_frames') &&
+          (part.detail === undefined || ['auto', 'low', 'high'].includes(part.detail)) &&
+          Array.isArray(part.video_frames) && part.video_frames.length >= 2 && part.video_frames.length <= 32,
+        'invalid stored frames');
+        const times = part.video_timestamps;
+        if (times !== undefined) {
+          requireValue(Array.isArray(times) && times.length === part.video_frames.length, 'invalid frame count');
+          let previous = -1;
+          for (const t of times) {
+            requireValue(numeric(t) && Number(t) >= 0 && Number(t) <= 86400 && Number(t) > previous,
+              'invalid stored frame timestamp');
+            previous = Number(t);
+          }
+        }
+        for (const frame of part.video_frames) projected.push({ type: 'image_url', image_url: storedImage(frame, true) });
+        if (Object.hasOwn(part, 'prompt_cache_breakpoint'))
+          projected.at(-1).prompt_cache_breakpoint = part.prompt_cache_breakpoint;
+      } else if (Object.hasOwn(part, 'image_url')) {
+        fields(part, ['type', 'image_url', 'prompt_cache_breakpoint']);
+        requireValue(part.type === undefined || part.type === 'image_url', 'invalid stored image part');
+        projected.push({ ...part, type: 'image_url', image_url: storedImage(part.image_url) });
+      } else {
+        requireValue(['file', 'input_audio'].includes(part.type) && object(part[part.type]), 'invalid stored media');
+        fields(part, ['type', part.type, 'prompt_cache_breakpoint']);
+        projected.push(part);
+      }
+    }
+  }
+  requireValue(isDeepStrictEqual(parts, projected.length ? projected : null) &&
+    row.content === (texts.length ? texts.join('') : null), 'stored content projection mismatch');
+  if (refusals.length) {
+    text(row.refusal, 'missing stored refusal');
+    // Retain an independent explanation but avoid repeating synthesized text.
+    if (row.refusal === refusals.join('')) delete row.refusal;
+  }
+  row.content = source;
+}
+
+function storedCallId(call) {
+  requireValue(object(call), 'invalid stored tool call');
+  const identified = Object.hasOwn(call, 'id');
+  if (call.type === 'custom') {
+    fields(call, ['type', 'custom', 'id']);
+    fields(call.custom, ['name', 'input']);
+    toolName(call.custom.name, 'custom');
+    text(call.custom.input, 'invalid stored custom input');
+    return toolId(call.id);
+  }
+  requireValue(call.type === 'function' || (!identified && call.type === undefined), 'invalid stored call type');
+  const nested = Object.hasOwn(call, 'function');
+  requireValue(!identified || nested, 'invalid stored function shape');
+  fields(call, nested ? ['id', 'type', 'function'] : ['type', 'name', 'arguments']);
+  const fn = nested ? call.function : call;
+  if (nested) fields(fn, ['name', 'arguments']);
+  toolName(fn.name, 'function');
+  if (!object(fn.arguments) || numeric(fn.arguments)) {
+    // Previously rejected API arguments are data, never an execution plan.
+    if (identified) argumentText(fn.arguments);
+    else argumentsObject(fn.arguments);
+  }
+  return identified ? toolId(call.id) : null;
+}
+
+function checkStoredTurns(messages) {
+  let pending = null, legacy = null;
+  for (const msg of messages) {
+    if (legacy !== null) {
+      requireValue(msg.role === 'function' && msg.name === legacy, 'missing or mismatched legacy result');
+      pending = new Set(); legacy = null;
+      continue;
+    }
+    if (msg.role === 'tool') {
+      if (pending === null) requireValue(!Object.hasOwn(msg, 'tool_call_id'), 'orphan stored result');
+      else requireValue(pending.delete(toolId(msg.tool_call_id)), 'unexpected stored tool result');
+      continue;
+    }
+    requireValue(!pending?.size && msg.role !== 'function', 'incomplete stored tool batch');
+    pending = null;
+    if (msg.role !== 'assistant') continue;
+    const calls = msg.tool_calls, fn = msg.function_call;
+    requireValue(calls == null || (Array.isArray(calls) && calls.length <= MAX_TOOL_CALLS), 'invalid stored call list');
+    if (fn != null) {
+      requireValue(!calls?.length, 'mixed stored tool dialects');
+      fields(fn, ['name', 'arguments']);
+      legacy = toolName(fn.name, 'legacy');
+      argumentText(fn.arguments);
+    } else if (calls?.length) {
+      const ids = new Set(calls.map(storedCallId));
+      if (!ids.has(null) || ids.size !== 1) {
+        requireValue(!ids.has(null) && ids.size === calls.length, 'mixed or repeated stored IDs');
+        pending = ids;
+      }
+    }
+  }
+  requireValue(!pending?.size && legacy === null, 'missing stored tool results');
+}
+
+class StoredMessages {
+  constructor(completionId, expectedCount) {
+    requireValue(typeof completionId === 'string' && completionId.length >= 1 && completionId.length <= 128 &&
+      !/[^A-Za-z0-9_-]/.test(completionId), 'invalid stored completion ID');
+    requireValue(expectedCount === undefined || (integer(expectedCount) && expectedCount >= 1 && expectedCount <= 4096),
+      'invalid expected message count');
+    this.completionId = completionId;
+    this.expected = expectedCount;
+    this.messages = [];
+    this.more = true;
+  }
+
+  add(page, limit = 100) {
+    fields(page, ['object', 'data', 'first_id', 'last_id', 'has_more']);
+    requireValue(this.more && page.object === 'list' && typeof page.has_more === 'boolean',
+      'invalid stored Chat page');
+    const rows = page.data, max = this.expected ?? 4096;
+    requireValue(Array.isArray(rows) && rows.length && rows.length <= limit &&
+      this.messages.length + rows.length <= max && page.first_id === rows[0]?.id &&
+      page.last_id === rows.at(-1)?.id, 'inconsistent stored Chat page');
+    for (const row of rows) {
+      const id = createHash('sha256').update(this.completionId + ':' + this.messages.length).digest('hex');
+      requireValue(row?.id === 'chatmsg_' + id, 'wrong stored Chat completion or position');
+      fields(row, ['id', 'role', 'name', 'content', 'content_parts', 'original_content_parts',
+        'audio', 'refusal', 'annotations', 'reasoning', 'reasoning_content',
+        'tool_calls', 'function_call', 'tool_call_id']);
+      requireValue(['system', 'developer', 'user', 'assistant', 'tool', 'function'].includes(row.role) &&
+        Object.hasOwn(row, 'content') && Object.hasOwn(row, 'content_parts') &&
+        row.original_content_parts !== null && (row.role === 'tool' || !Object.hasOwn(row, 'tool_call_id')) &&
+        (row.role === 'assistant' || !['tool_calls', 'function_call', 'refusal', 'reasoning', 'reasoning_content']
+          .some(key => Object.hasOwn(row, key))), 'invalid stored message role or parts');
+      const msg = clone(row);
+      delete msg.id;
+      if (msg.name == null) delete msg.name;
+      else requireValue(Buffer.byteLength(text(msg.name, 'invalid stored name')) <= 4096,
+        'stored name exceeds byte limit');
+      for (const key of ['reasoning', 'reasoning_content', 'refusal']) {
+        if (msg[key] != null) text(msg[key], 'invalid stored assistant text');
+      }
+      requireValue(msg.reasoning == null || msg.reasoning_content == null ||
+        msg.reasoning === msg.reasoning_content, 'conflicting stored reasoning');
+      if (msg.audio != null) {
+        fields(msg.audio, ['id']);
+        requireValue(msg.role === 'assistant' && Object.hasOwn(msg.audio, 'id'), 'invalid stored audio reference');
+      }
+      if (msg.role === 'function') requireValue(msg.content_parts === null &&
+        !['original_content_parts', 'audio', 'annotations'].some(key => Object.hasOwn(msg, key)),
+      'invalid stored legacy result');
+      storedContent(msg);
+      projectSavedHistory([msg]);
+      this.messages.push(msg);
+    }
+    this.more = page.has_more;
+    this.after = page.last_id;
+    requireValue(!this.more || this.messages.length < max, 'unexpected next page');
+  }
+
+  finish() {
+    requireValue(!this.more && (this.expected === undefined || this.messages.length === this.expected),
+      'incomplete stored Chat history');
+    checkStoredTurns(this.messages);
+    return this.messages;
+  }
+}
+
+// Input pages in ascending order. The generated reply is a separate resource.
+export function restoreStoredMessages(completionId, pages, { expectedCount } = {}) {
+  const history = new StoredMessages(completionId, expectedCount);
+  let remaining = 32 * 1024 * 1024;
+  for (const page of pages) {
+    remaining -= Buffer.byteLength(JSON.stringify(clone(page)));
+    requireValue(remaining >= 0, 'stored Chat history exceeds byte limit');
+    history.add(page);
+  }
+  return history.finish();
+}
+
 export function makeRequest(messages, options = {}, { jsonSchema, schemaName = 'answer' } = {}) {
   requireValue(Array.isArray(messages) && messages.length, 'messages are required');
   requireValue(!(Object.hasOwn(options, 'max_tokens') && Object.hasOwn(options, 'max_completion_tokens')),
@@ -1505,6 +1718,29 @@ export class ChatClient {
     } finally {
       clearTimeout(timer); signal?.removeEventListener('abort', abort);
     }
+  }
+
+  async storedMessages(completionId, { pageSize = 100, expectedCount, signal } = {}) {
+    const history = new StoredMessages(completionId, expectedCount);
+    requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
+    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
+    let remaining = 32 * 1024 * 1024;
+    while (history.more) {
+      total.throwIfAborted();
+      const query = { order: 'asc', limit: pageSize };
+      if (history.after !== undefined) query.after = history.after;
+      const response = await this.transaction((sdk, abort) =>
+        sdk.chat.completions.messages.list(completionId, query, { signal: abort, maxRetries: 0 }),
+      { signal: total }, Math.min(remaining, MAX_RESPONSE_BYTES), 'application/json');
+      remaining -= response.raw.length;
+      const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
+      const page = parseJson(source, { exactNumbers: true });
+      // SDK numbers may be rounded. Preserve exact decimals from the wire.
+      requireValue(isDeepStrictEqual(response.value.body, JSON.parse(source)), 'SDK/wire stored Chat page differs');
+      history.add(page, pageSize);
+    }
+    return history.finish();
   }
 
   async models(options) {

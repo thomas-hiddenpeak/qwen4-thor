@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
+import hashlib
 import io
 import json
 import math
@@ -1649,6 +1650,232 @@ def _project_saved_history(history):
     return history
 
 
+def _stored_image(image, *, frame=False):
+    result = {"url": image} if isinstance(image, str) else image
+    details = ("auto",) if frame else ("auto", "low", "high", "original")
+    require(isinstance(result, dict) and set(result) <= {"url", "detail"}
+            and result.get("detail", "auto") in details, "invalid stored image")
+    url = _text(result.get("url"), "invalid stored image URL", True)
+    for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
+                         ("R0lGOD", "gif"), ("UklGR", "webp")):
+        if url.startswith(prefix):
+            return dict(result, url=f"data:image/{mime};base64,{url}")
+    return result
+
+
+def _stored_content(row):
+    """Reverse PublicStoredMessage only after checking the visible projection."""
+    parts = row.pop("content_parts")
+    source = row.pop("original_content_parts", parts)
+    if source is None:
+        require(parts is None and (isinstance(row["content"], str) or
+                row["content"] is None and row["role"] in ("assistant", "function")),
+                "missing stored message content")
+        return
+    require(isinstance(source, list) and source, "invalid stored parts")
+    projected, texts, refusals = [], [], []
+    for part in source:
+        require(isinstance(part, dict), "invalid stored content part")
+        kind = part.get("type")
+        require("type" not in part or isinstance(kind, str), "invalid stored part type")
+        if kind == "refusal":
+            require(row["role"] == "assistant" and set(part) == {"type", "refusal"},
+                    "invalid stored refusal")
+            refusals.append(_text(part["refusal"], "invalid stored refusal"))
+        elif "text" in part:
+            require(kind in (None, "text") and set(part) <= {"type", "text", "prompt_cache_breakpoint"},
+                    "invalid stored text part")
+            texts.append(_text(part["text"], "invalid stored text"))
+            projected.append(dict(part, type="text"))
+        else:
+            require(row["role"] == "user", "media requires a user message")
+            allowed = {"type", "prompt_cache_breakpoint"}
+            if "video_frames" in part:
+                frames = part["video_frames"]
+                require(kind in (None, "video_frames") and isinstance(frames, list)
+                        and 2 <= len(frames) <= 32 and part.get("detail", "auto") in ("auto", "low", "high")
+                        and set(part) <= allowed | {"video_frames", "video_timestamps", "detail"},
+                        "invalid stored frames")
+                if "video_timestamps" in part:
+                    times = part["video_timestamps"]
+                    require(isinstance(times, list) and len(times) == len(frames), "invalid frame count")
+                    previous = -1
+                    for t in times:
+                        require(type(t) in (int, float, Decimal) and 0 <= t <= 86400 and
+                                float(t) > previous, "invalid stored frame timestamp")
+                        previous = float(t)
+                projected.extend(dict(type="image_url", image_url=_stored_image(frame, frame=True))
+                                 for frame in frames)
+                if "prompt_cache_breakpoint" in part:
+                    projected[-1]["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
+            elif "image_url" in part:
+                require(kind in (None, "image_url") and set(part) <= allowed | {"image_url"},
+                        "invalid stored image part")
+                projected.append(dict(part, type="image_url", image_url=_stored_image(part["image_url"])))
+            else:
+                require(kind in ("file", "input_audio") and isinstance(part.get(kind), dict)
+                        and set(part) <= allowed | {kind},
+                        "invalid stored media part")
+                projected.append(part)
+    require(same_json_value(parts, projected or None) and
+            row["content"] == ("".join(texts) if texts else None),
+            "stored content projection mismatch")
+    if refusals:
+        require(isinstance(row.get("refusal"), str), "missing stored refusal")
+        # A distinct top-level explanation coexists with the original parts.
+        if row["refusal"] == "".join(refusals):
+            del row["refusal"]
+    row["content"] = source
+
+
+def _stored_call_id(call):
+    require(isinstance(call, dict), "invalid stored tool call")
+    identified = "id" in call
+    kind = call.get("type", None if identified else "function")
+    if kind == "custom":
+        payload = call.get(kind)
+        require(set(call) == {"type", "id", "custom"} and isinstance(payload, dict)
+                and set(payload) == {"name", "input"}, "invalid stored custom call")
+        _tool_name(payload["name"], kind)
+        _text(payload["input"], "invalid stored custom input")
+    else:
+        require(kind == "function" and (not identified or "function" in call),
+                "invalid stored function call")
+        if "function" in call:
+            payload = call["function"]
+            require(set(call) <= {"id", "type", "function"} and isinstance(payload, dict)
+                    and set(payload) == {"name", "arguments"}, "invalid stored function")
+        else:
+            require(set(call) <= {"name", "arguments", "type"}, "invalid flat function")
+            payload = call
+        _tool_name(payload.get("name"), kind)
+        args = payload.get("arguments")
+        if not isinstance(args, dict):
+            # Rejected API arguments are historical data. Never prepare a tool here.
+            if identified:
+                _argument_text(args)
+            else:
+                _arguments(args)
+    return _tool_id(call["id"]) if identified else None
+
+
+def _check_stored_turns(messages):
+    pending = legacy = None
+    for msg in messages:
+        role = msg["role"]
+        if legacy is not None:
+            require(role == "function" and msg.get("name") == legacy,
+                    "missing or mismatched legacy result")
+            pending, legacy = set(), None
+            continue
+        if role == "tool":
+            if pending is None:
+                require("tool_call_id" not in msg, "orphan stored result")
+            else:
+                key = _tool_id(msg.get("tool_call_id"))
+                require(key in pending, "unexpected stored tool result")
+                pending.remove(key)
+            continue
+        require(not pending and role != "function", "incomplete stored tool batch")
+        pending = None
+        if role != "assistant":
+            continue
+        calls = msg.get("tool_calls")
+        require(calls is None or isinstance(calls, list) and len(calls) <= MAX_TOOL_CALLS,
+                "invalid stored call list")
+        fn = msg.get("function_call")
+        if fn is not None:
+            require(not calls and isinstance(fn, dict) and set(fn) == {"name", "arguments"},
+                    "invalid stored legacy call")
+            legacy = _tool_name(fn["name"], "legacy")
+            _argument_text(fn["arguments"])
+        elif calls:
+            ids = {_stored_call_id(call) for call in calls}
+            if ids != {None}:
+                require(None not in ids and len(ids) == len(calls), "mixed or repeated stored IDs")
+                pending = ids
+    require(not pending and legacy is None, "missing stored tool results")
+
+
+class _StoredMessages:
+    def __init__(self, completion_id, expected_count):
+        require(isinstance(completion_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", completion_id),
+                "invalid stored completion ID")
+        require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
+                "invalid expected message count")
+        self.completion_id = completion_id
+        self.expected = expected_count
+        self.messages = []
+        self.more = True
+        self.after = None
+
+    def add(self, page, limit=100):
+        require(self.more and isinstance(page, dict) and page.get("object") == "list"
+                and set(page) == {"object", "data", "first_id", "last_id", "has_more"}
+                and type(page["has_more"]) is bool, "invalid stored Chat page")
+        rows = page["data"]
+        require(isinstance(rows, list) and 1 <= len(rows) <= limit and
+                len(self.messages) + len(rows) <= (self.expected or 4096) and
+                all(isinstance(r, dict) for r in rows) and
+                (page["first_id"], page["last_id"]) == (rows[0].get("id"), rows[-1].get("id")),
+                "inconsistent stored Chat page")
+        for row in rows:
+            key = f"{self.completion_id}:{len(self.messages)}".encode()
+            require(row.get("id") == "chatmsg_" + hashlib.sha256(key).hexdigest(),
+                    "wrong stored Chat completion or position")
+            require({"role", "content", "content_parts"} <= row.keys() and row.keys() <= {
+                "id", "role", "name", "content", "content_parts", "original_content_parts",
+                "audio", "refusal", "annotations", "reasoning", "reasoning_content",
+                "tool_calls", "function_call", "tool_call_id"}, "unexpected stored message fields")
+            role = row["role"]
+            require(role in ("system", "developer", "user", "assistant", "tool", "function")
+                    and (role == "tool" or "tool_call_id" not in row)
+                    and ("original_content_parts" not in row or row["original_content_parts"] is not None)
+                    and (role == "assistant" or not {"tool_calls", "function_call", "refusal",
+                                                    "reasoning", "reasoning_content"}.intersection(row)),
+                    "invalid stored message role or parts")
+            msg = deepcopy(row)
+            del msg["id"]
+            if msg.get("name") is None:
+                msg.pop("name", None)
+            else:
+                name = _text(msg["name"], "invalid stored name")
+                require(len(name.encode()) <= 4096, "stored name exceeds byte limit")
+            for key in ("reasoning", "reasoning_content", "refusal"):
+                if msg.get(key) is not None:
+                    _text(msg[key], "invalid stored assistant text")
+            require(msg.get("reasoning") is None or msg.get("reasoning_content") is None
+                    or msg["reasoning"] == msg["reasoning_content"], "conflicting stored reasoning")
+            if msg.get("audio") is not None:
+                require(role == "assistant" and isinstance(msg["audio"], dict)
+                        and set(msg["audio"]) == {"id"}, "invalid stored audio reference")
+            if role == "function":
+                require(row["content_parts"] is None and "original_content_parts" not in row
+                        and "audio" not in row and "annotations" not in row, "invalid stored legacy result")
+            _stored_content(msg)
+            _project_saved_history([msg])
+            self.messages.append(msg)
+        self.more, self.after = page["has_more"], page["last_id"]
+        require(not self.more or len(self.messages) < (self.expected or 4096), "unexpected next page")
+
+    def finish(self):
+        require(not self.more and (self.expected is None or len(self.messages) == self.expected),
+                "incomplete stored Chat history")
+        _check_stored_turns(self.messages)
+        return self.messages
+
+
+def restore_stored_messages(completion_id, pages, *, expected_count=None):
+    """Restore complete ascending q4t input pages. Never append or execute the generated reply."""
+    history = _StoredMessages(completion_id, expected_count)
+    remaining = MAX_RESPONSE_BYTES
+    for page in pages:
+        require(remaining > 0, "stored Chat history exceeds byte limit")
+        remaining -= len(dump_json(page, max_bytes=remaining).encode())
+        history.add(page)
+    return history.finish()
+
+
 def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                  thinking=False, max_tokens=512, timeout_ms=DEFAULT_REQUEST_TIMEOUT_MS,
                  session_id=None, reasoning_field=None, include_reasoning=None,
@@ -1870,6 +2097,39 @@ class ChatClient:
             if isinstance(error.reason, TimeoutError):
                 raise TimeoutError("request network deadline") from error
             raise
+
+    def stored_messages(self, completion_id, *, page_size=100, expected_count=None):
+        """Read one completion's original inputs with a single total GET deadline."""
+        history = _StoredMessages(completion_id, expected_count)
+        require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        path = f"{self.base}/chat/completions/{completion_id}/messages"
+        remaining = MAX_RESPONSE_BYTES
+        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        while history.more:
+            query = dict(order="asc", limit=page_size)
+            if history.after is not None:
+                query["after"] = history.after
+            request = urllib.request.Request(path + "?" + urllib.parse.urlencode(query),
+                                             headers=headers, method="GET")
+            require(remaining > 0, "stored Chat history exceeds byte limit")
+            timeout = deadline - time.monotonic()
+            if timeout <= 0:
+                raise TimeoutError("stored Chat network deadline")
+            with self._open(request, timeout) as response:
+                require(response.status == 200 and response.headers.get_content_type() == "application/json",
+                        "unexpected stored Chat response")
+                raw = response.read(remaining + 1)
+                remaining -= len(raw)
+                require(remaining >= 0, "stored Chat history exceeds byte limit")
+                page = load_json(raw, exact_numbers=True)
+                # Apply the same depth, node and string limits as offline replay
+                # before making copies of potentially nested tool arguments.
+                dump_json(page, max_bytes=MAX_RESPONSE_BYTES)
+                history.add(page, page_size)
+        return history.finish()
 
     def capabilities(self, *, model="qwen3.8-flash-next", protocol_sha256=None,
                      template_sha256=None):
