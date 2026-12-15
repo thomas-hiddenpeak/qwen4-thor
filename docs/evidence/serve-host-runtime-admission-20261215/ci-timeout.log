@@ -1,0 +1,13 @@
+ERROR: test_observation_timeout_only_degrades_then_recovers_same_core (test_outer_daemon.DaemonTests.test_observation_timeout_only_degrades_then_recovers_same_core)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/qwen4-thor/qwen4-thor/tools/serve_recovery/test_outer_runtime.py", line 314, in test_observation_timeout_only_degrades_then_recovers_same_core
+    self.wait(lambda: control.request(self.sid, 'status')['outer_owner_lost'], seconds=5)
+  File "/home/runner/work/qwen4-thor/qwen4-thor/tools/serve_recovery/test_outer_runtime.py", line 157, in wait
+    raise TimeoutError('bounded CPU outer scenario did not reach expected state')
+TimeoutError: bounded CPU outer scenario did not reach expected state
+
+----------------------------------------------------------------------
+Ran 19 tests in 92.230s
+
+FAILED (errors=1)

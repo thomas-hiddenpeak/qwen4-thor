@@ -17,7 +17,8 @@ def cases(name, total, result):
     text = (HERE / (name + '.log')).read_text()
     rows = re.findall(r'^test_\w+ \(([\w.]+)\) \.\.\. (ok|FAIL|ERROR)$', text, re.M)
     assert len(rows) == len(dict(rows)) == total
-    assert re.search(rf'^Ran {total} tests in [\d.]+s$', text, re.M)
+    noun = 'test' if total == 1 else 'tests'
+    assert re.search(rf'^Ran {total} {noun} in [\d.]+s$', text, re.M)
     assert text.strip().endswith(result)
     return {label: {test for test, actual in rows if actual == label}
             for label in ('ok', 'FAIL', 'ERROR')}, text
@@ -68,7 +69,45 @@ retry, _ = cases('reboot', 8, 'OK')
 assert output.count('PermissionError: [Errno 13]') == 8
 assert len(support['ok']) == 15 and retry['ok'] == support['ERROR']
 assert all('.test_outer_reboot.' in t for t in retry['ok'])
-assert len(passed | transfer['ok'] | support['ok'] | retry['ok']) == 49
+host_cases = passed | transfer['ok'] | support['ok'] | retry['ok']
+assert len(host_cases) == 49
 inventory = read('inventory.json')
 assert inventory['inventory_current'] and not inventory['errors'] and inventory['mutation_checks'] == 41
-print('49 distinct CPU cases, including 14 runtime interleavings. rev786 pair unchanged.')
+
+guardian = read('guardian.json')
+assert guardian['installed_pair_guardian'] == device['fixture_guardian'] != guardian['candidate']
+assert all(guardian[k] == 0 for k in ('systemd_units_installed', 'model_starts',
+                                     'temporary_installs_remaining', 'temporary_resources_remaining'))
+assert '-Werror' in guardian['flags'] and 'src/service/guardian_main.cpp' in guardian['inputs']
+assert read('guardian-inventory.json') == inventory
+assert 'TimeoutError:' in (HERE / 'ci-timeout.log').read_text()
+old, detail = cases('guardian-before', 2, 'FAILED (errors=1)')
+assert 'TimeoutError:' in detail
+failure, = old['ERROR']
+assert failure.endswith('.test_missing_first_observation_degrades_then_recovers_same_core')
+extra = set()
+for label, total in [('heartbeat', 2), ('boundaries', 3), ('observations', 19), ('native-live', 1)]:
+    result, _ = cases(label, total, 'OK')
+    assert len(result['ok']) == total and not extra & result['ok']
+    extra.update(result['ok'])
+assert old['ERROR'] | old['ok'] <= extra
+assert len(host_cases | extra) == 64
+assert len(extra & host_cases) == 10
+
+# Ensure moving the common fixture did not drop a distinct test.
+all_names = set()
+for file, cls, original in [('runtime', 'RuntimeTests', 12), ('daemon', 'DaemonTests', 7)]:
+    source = ROOT / ('tools/serve_recovery/test_outer_' + file + '.py')
+    tree = ast.parse(source.read_bytes())
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    if file == 'runtime':
+        assert not any(getattr(n, 'name', '').startswith('test_')
+                       for n in classes['RuntimeFixture'].body)
+    assert ast.unparse(classes[cls].bases[0]).split('.')[-1] == 'RuntimeFixture'
+    names = {node.name for node in classes[cls].body
+             if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')}
+    assert len(guardian['before'][file]) == original and set(guardian['before'][file]) <= names
+    assert not names & all_names
+    all_names.update(names)
+assert len(all_names) == 21
+print('64 distinct CPU cases including 14 interleavings. All previous outer tests retained.')

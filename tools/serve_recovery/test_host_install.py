@@ -70,7 +70,8 @@ def prepare(path, *, native=False, cold=False, entry_observer='', runtime_observ
     fixture.base['python'] = dict(path=str(Path(sys.executable).resolve()),
                                  sha256=bundle.engine.sha(Path(sys.executable).resolve()))
     if native:
-        shutil.copyfile(ROOT/'.q4t-work/guardian-build/q4t-guardian', fixture.guardian)
+        binary = os.environ.get('Q4T_GUARDIAN_BINARY', ROOT/'.q4t-work/guardian-build/q4t-guardian')
+        shutil.copyfile(binary, fixture.guardian)
         build = json.loads(fixture.build.read_text())
         build['guardian_sha256'] = bundle.engine.sha(fixture.guardian)
         fixture.save(fixture.build, build)
@@ -165,8 +166,11 @@ class HostTests(fixtures.InstallationTests):
         self.sid = result['service_id']; super().initialize()
 
     def helper(self, operation):
+        env = host.environment()
+        if operation == 'prepare-native' and 'Q4T_GUARDIAN_BINARY' in os.environ:
+            env['Q4T_GUARDIAN_BINARY'] = os.environ['Q4T_GUARDIAN_BINARY']
         result = subprocess.run([sys.executable, '-I', '-B', __file__, '--helper', str(self.path), operation],
-            user=self.uid, group=self.gid, extra_groups=[], env=host.environment(),
+            user=self.uid, group=self.gid, extra_groups=[], env=env,
             capture_output=True, text=True, timeout=8)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout) if result.stdout else None

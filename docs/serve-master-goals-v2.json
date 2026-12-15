@@ -23715,7 +23715,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev784 维持已登记停止态。Responses、Chat、连接器和宿主入口共用下一次综合发行准备。按实际部署需求排期，先核验新包、六向任务迁移、宿主入口与回退。私有供应商、R07、R08、R09、12 个媒体与来源方法、语音试听和 24 小时长稳仍按原条件推进。35B-A3B 暂缓。",
+  "next": "以 execution_queue.registered_baseline 和 registration 核对实际交付，按 bounded_next 并行推进。conditional_deployment_blockers 中的随包差异按实际需求合批，资格、迁移与回退在综合发行时验证。保留私有供应商、R07、R08、R09、12 个媒体与来源方法、语音试听和用户执行的 24 小时长稳。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -31117,7 +31117,7 @@
         "policy_readback": "evidence/serve-response-mcp-policy-20261215/bundled.json"
       },
       {
-        "condition": "A prebuilt host entry needs to cancel pending native requests after a host stop or revocation across UID drop, daemon creation or entry to the core writer.",
+        "condition": "A prebuilt deployment relies on cancelling pending host startup after stop or revocation, or on reporting a missing first heartbeat under outer supervision.",
         "observed_on_revision": 786,
         "observed_packages": {
           "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
@@ -31126,7 +31126,8 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-host-runtime-admission-20261215/thor.json",
         "source_qualified": "evidence/serve-host-runtime-admission-20261215/change-validation.json",
-        "remaining": "Serialize host startup and stop on rev786. At the next integrated release qualify both packages and refresh the protected host copy and optional trigger before relying on cancellation."
+        "remaining": "Serialize host start and stop on rev786. Qualify both packages including Guardian and the protected entry with the optional timer at the next integrated release.",
+        "guardian_readback": "evidence/serve-host-runtime-admission-20261215/guardian.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -33268,8 +33269,10 @@
           "runtime_interleavings": 14,
           "rejected": 11,
           "valid_controls": 3,
-          "distinct_cpu_cases": 49,
-          "tests_retried_after_fixture_directory_setup": 8
+          "distinct_cpu_cases": 64,
+          "tests_retried_after_fixture_directory_setup": 8,
+          "guardian_cases": 25,
+          "first_heartbeat_deadline_ms": 3000
         }
       }
     },

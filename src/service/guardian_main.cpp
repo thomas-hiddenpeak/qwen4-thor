@@ -491,6 +491,10 @@ class Guardian {
   }
 
   int Run() {
+    // Start the observation deadline when control becomes available. A live
+    // launcher can stall before its first heartbeat. Keep its age unknown
+    // until we actually accept one.
+    if (config_.outer_instance_fd >= 0) outer_heartbeat_at_ = Now();
     for (;;) {
       pollfd descriptors[3]{{listener_.Get(), POLLIN, 0},
                             {controller_socket_.Get(), POLLIN, 0},
@@ -863,10 +867,12 @@ class Guardian {
     gateway_gate_.Freeze();
   }
   void CheckOuter(int64_t now) {
-    if (!outer_attached_) return;
+    if (config_.outer_instance_fd < 0) return;
+    if (now - outer_heartbeat_at_ >= 3 * kSecond) outer_owner_lost_ = true;
+    if (!outer_attached_ || outer_owner_lost_) return;
     bool exited = false;
     if (!s::ProcessExited(outer_observer_.pidfd.Get(), &exited).ok() ||
-        exited || now - outer_heartbeat_at_ >= 3 * kSecond)
+        exited)
       outer_owner_lost_ = true;
   }
   bool ObserveOuter(pid_t peer, int64_t now, bool adopt) {

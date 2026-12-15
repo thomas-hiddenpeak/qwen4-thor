@@ -56,7 +56,8 @@ def worker(path, *, daemon_config=None):
             raise OSError('injected auxiliary loop error')
         return original_tick(runtime)
     def observation(*a, **kw):
-        if args['mode'] == 'observation-error' and (state/'inject').exists():
+        if (args['mode'] == 'observation-error' and (state/'inject').exists() or
+                args['mode'] == 'no-first-observation' and not (state/'allow-observation').exists()):
             raise TimeoutError('injected auxiliary observation timeout')
         return original_observation(*a, **kw)
     with ExitStack() as patches:
@@ -80,7 +81,7 @@ def worker(path, *, daemon_config=None):
             raise
 
 
-class RuntimeTests(unittest.TestCase):
+class RuntimeFixture(unittest.TestCase):
     command = test_lifecycle.LifecycleTests.command
 
     @classmethod
@@ -99,23 +100,6 @@ class RuntimeTests(unittest.TestCase):
         subprocess.run(['cmake', '--build', target, '--target', 'q4t_guardian', '--parallel', '4'],
                        check=True)
         cls.enterClassContext(mock.patch.object(test_runtime, 'BINARY', target/'q4t-guardian'))
-
-    def test_plain_service_launch_cannot_bypass_unresolved_outer_attempt(self):
-        from tools.serve_recovery import outer_instance
-        import uuid
-        with store.Store(self.state, self.sid) as core:
-            core.transact(dict(id=str(uuid.uuid4()), expected_revision=core.state['revision'],
-                               operation='desired', args=dict(state='RUNNING')))
-        with outer_instance.Instance(self.state, self.sid) as instance, outer_tree.Tree() as tree:
-            binding = outer_manager.ready(self.state, self.desc)
-            outer_store.commit_once(binding, 'request', dict(core=self.core(), ticket=str(uuid.uuid4()),
-                manifest_sha256=self.digest, cleanup_verified=True, identity_valid=True,
-                custody=tree.binding(instance)))
-        before = self.core(); policy = self.policy()
-        with mock.patch.object(service, 'acquire_lease', side_effect=AssertionError('GPU forbidden')):
-            with self.assertRaisesRegex(ValueError, 'unresolved outer attempt'):
-                service.launch(self.package, self.digest, self.state)
-        self.assertEqual(self.core(), before); self.assertEqual(self.policy(), policy)
 
     def setUp(self):
         self.fixture = test_native_bundle.BundleTests(); self.fixture.setUp()
@@ -182,6 +166,25 @@ class RuntimeTests(unittest.TestCase):
         fd = os.open(self.state/'guardian.lock', os.O_RDWR)
         try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         finally: os.close(fd)
+
+
+class RuntimeTests(RuntimeFixture):
+    def test_plain_service_launch_cannot_bypass_unresolved_outer_attempt(self):
+        from tools.serve_recovery import outer_instance
+        import uuid
+        with store.Store(self.state, self.sid) as core:
+            core.transact(dict(id=str(uuid.uuid4()), expected_revision=core.state['revision'],
+                               operation='desired', args=dict(state='RUNNING')))
+        with outer_instance.Instance(self.state, self.sid) as instance, outer_tree.Tree() as tree:
+            binding = outer_manager.ready(self.state, self.desc)
+            outer_store.commit_once(binding, 'request', dict(core=self.core(), ticket=str(uuid.uuid4()),
+                manifest_sha256=self.digest, cleanup_verified=True, identity_valid=True,
+                custody=tree.binding(instance)))
+        before = self.core(); policy = self.policy()
+        with mock.patch.object(service, 'acquire_lease', side_effect=AssertionError('GPU forbidden')):
+            with self.assertRaisesRegex(ValueError, 'unresolved outer attempt'):
+                service.launch(self.package, self.digest, self.state)
+        self.assertEqual(self.core(), before); self.assertEqual(self.policy(), policy)
 
     def test_stopped_resume_and_disabled_activation_never_create_roles_or_take_gpu(self):
         before = self.core()
@@ -309,13 +312,53 @@ class RuntimeTests(unittest.TestCase):
                 self.assertFalse(any(self.core()['active'].values()))
 
     def test_observation_timeout_only_degrades_then_recovers_same_core(self):
-        self.start('observation-error'); first = self.ready(); original = self.core()
-        (self.state/'inject').touch()
+        self.observation_timeout(first_missing=False)
+
+    def test_missing_first_observation_degrades_then_recovers_same_core(self):
+        self.observation_timeout(first_missing=True)
+
+    def test_standalone_guardian_has_no_outer_deadline(self):
+        standalone = test_runtime.Service(self.fixture.directory, models=True, gateway=True)
+        self.addCleanup(standalone.close)
+        first = standalone.wait(lambda status: status['business_ready'])
+        deadline = time.monotonic() + 3.1
+        after = standalone.wait(lambda _: time.monotonic() >= deadline, timeout=5)
+        self.assertTrue(after['business_ready'])
+        self.assertEqual(after['model_pid'], first['model_pid'])
+        self.assertFalse(after['outer_supervised'] or after['outer_owner_lost'])
+        self.assertIsNone(after['outer_heartbeat_age_ms'])
+        self.assertTrue(standalone.stop()['cleanup_confirmed'])
+
+    def observation_timeout(self, *, first_missing):
+        self.start('no-first-observation' if first_missing else 'observation-error')
+        first = self.ready()
+        original = self.core()
+        def attached():
+            status = control.request(self.sid, 'status')
+            if status['outer_heartbeat_age_ms'] is not None and not status['outer_owner_lost']:
+                return status
+        if first_missing:
+            self.assertIsNone(first['outer_heartbeat_age_ms'])
+        else:
+            # Business readiness and the first accepted heartbeat are independent.
+            self.wait(attached)
+            (self.state/'inject').touch()
         self.wait(lambda: control.request(self.sid, 'status')['outer_owner_lost'], seconds=5)
-        value = control.request(self.sid, 'status'); self.assertTrue(value['business_ready'])
-        self.assertEqual(value['model_pid'], first['model_pid']); self.assertEqual(self.core(), original)
-        (self.state/'inject').unlink()
-        self.wait(lambda: not control.request(self.sid, 'status')['outer_owner_lost'])
+        lost = control.request(self.sid, 'status')
+        self.assertEqual(lost['state'], 'READY_DEGRADED')
+        if first_missing:
+            self.assertIsNone(lost['outer_heartbeat_age_ms'])
+            (self.state/'allow-observation').touch()
+        else:
+            self.assertGreaterEqual(lost['outer_heartbeat_age_ms'], 3000)
+            (self.state/'inject').unlink()
+        restored = self.wait(attached)
+        for status in (lost, restored):
+            self.assertTrue(status['business_ready'])
+            self.assertFalse(status['stop_requested'])
+            for key in ('guardian_pid', 'controller_pid', 'model_pid', 'model_generation', 'gateway_pid'):
+                self.assertEqual(status[key], first[key])
+        self.assertEqual(self.core(), original)
         self.assertEqual(self.policy()['total'], 1)
         self.assertTrue(control.request(self.sid, 'stop', timeout=4)['cleanup_confirmed']); self.finish()
 

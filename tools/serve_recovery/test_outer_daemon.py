@@ -44,7 +44,7 @@ def child(path, config):
         test_outer_runtime.worker(path, daemon_config=config)
 
 
-class DaemonTests(test_outer_runtime.RuntimeTests):
+class DaemonTests(test_outer_runtime.RuntimeFixture):
     def config(self, mode='normal', activate=True):
         path = self.state/('daemon-'+mode+'.json')
         path.write_text(json.dumps(dict(state=str(self.state), package=str(self.package),
