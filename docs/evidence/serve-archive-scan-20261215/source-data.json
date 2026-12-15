@@ -1,0 +1,55 @@
+{
+  "records": [
+    {
+      "source": "serve-tools-stream-release-20261213",
+      "plan": "e7bffdbe34f0c63aa00a87c912118f7a17e0f592379e566dc02433833e946fae",
+      "receipt": "35fa08e3aab9b70f39736b85aa0a3e97ce21f9df9f19494ffa6a046359912ab7",
+      "cycle": "2d71d4aa-373c-4392-868c-70b450b3a3f6",
+      "input": "c264cd64faf6f02c43f471843b7d39b89532fbfe84974c54f97b820046c84c5a",
+      "revision": 300,
+      "role_manifests": {
+        "fallback": "1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1",
+        "primary": "4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3"
+      }
+    },
+    {
+      "source": "serve-observer-mov-release-20261213",
+      "plan": "90729b5b01dcfa60a46176ca7ba5ddc615534ba2036fc3b836fdb70c848f4413",
+      "receipt": "a9fc7706423368359fc6d49eed7c9442a7f357e0e88570e1c0895ca713cffc69",
+      "cycle": "ea1bf543-a98b-4e65-9151-ef4879c64052",
+      "input": "23e10f1c17baab291f176515a1580c2557fdf7ec573441987bbcd7a565f43b21",
+      "revision": 301,
+      "role_manifests": {
+        "fallback": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+        "primary": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889"
+      }
+    },
+    {
+      "source": "serve-inference-contract-release-20261214",
+      "plan": "f5f4475b43445a9923233161a4e7809613059d95119e34571730bc10796df05d",
+      "receipt": "246f475b256720316b81720711b3086093cca05637465d81bff15f326f5d0653",
+      "cycle": "429f9405-364e-4a07-9187-0c6dbcf8fa89",
+      "input": "0a47efdafa66be6a89a9f39aadd8ae37e3cecdb37d30ecb69c92c86a3971fedf",
+      "revision": 302,
+      "role_manifests": {
+        "fallback": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+        "primary": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918"
+      }
+    },
+    {
+      "source": "serve-runtime-safety-release-20261215",
+      "plan": "4bb93f6c59ec7df0caad1fc900538c6c8477e71f49e6539f4930069569dda4b2",
+      "receipt": "aacf6ccb2224892617d917f438339e50f5ddbb6dd1cec0275b24db9f8b08b5b0",
+      "cycle": "33532551-8a99-4d7e-b36e-d558d7409633",
+      "input": "45735aaa5f74582684e2089f95aea11d755eb0fc97c9924f0714b56abc09347f",
+      "revision": 303,
+      "role_manifests": {
+        "fallback": "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+        "primary": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08"
+      }
+    }
+  ],
+  "history": "d8ace3b9f1333c0c339d536e6f4d1e64ffb95397122a30a1ecaced11e753760f",
+  "before": "c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e",
+  "after": "4012bf65d0607d841b100ad40b696e2418925620cb3edc7816324c5ca7e34915"
+}

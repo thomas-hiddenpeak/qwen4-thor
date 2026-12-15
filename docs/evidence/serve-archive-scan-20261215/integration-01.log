@@ -1,0 +1,144 @@
+test_only_locked_enumeration_shares_history (tools.serve_recovery.test_version_archive.ArchiveTests.test_only_locked_enumeration_shares_history) ... ERROR
+test_interrupted_rename_resumes_and_fsyncs_without_reset (tools.serve_recovery.test_version_archive.ArchiveTests.test_interrupted_rename_resumes_and_fsyncs_without_reset) ... ERROR
+test_cli_version_status_plan_archive_restore_preserves_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_version_status_plan_archive_restore_preserves_consumed_budget) ... ERROR
+test_descriptor_and_publication_interruptions_resume_original_migration (tools.serve_recovery.test_profile_deployment.DeploymentTests.test_descriptor_and_publication_interruptions_resume_original_migration) ... ERROR
+
+======================================================================
+ERROR: test_only_locked_enumeration_shares_history (tools.serve_recovery.test_version_archive.ArchiveTests.test_only_locked_enumeration_shares_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 35, in setUp
+    self._setup_packages()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 39, in _setup_packages
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_registration.py", line 19, in setUp
+    self.base.setUp();self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 28, in setUp
+    self.old, self.old_sha = self.prepare('old', legacy=True)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 27, in private_package
+    package, _ = prepare(fixture, *args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 51, in prepare
+    path, registry, records = test_profile_integration.evidence_files(self.fixture)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_integration.py", line 29, in evidence_files
+    reference = test_profile_contract.ProfileContractTests(); reference.setUp()
+                                                              ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_contract.py", line 17, in setUp
+    self.config = json.loads((root/'config-1.json').read_text())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '$CHECKOUT/build/serve-archive-scan-20261215/isolated/docs/evidence/serve-native-embedding-business-20261111/config-1.json'
+
+======================================================================
+ERROR: test_interrupted_rename_resumes_and_fsyncs_without_reset (tools.serve_recovery.test_version_archive.ArchiveTests.test_interrupted_rename_resumes_and_fsyncs_without_reset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 35, in setUp
+    self._setup_packages()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 39, in _setup_packages
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_registration.py", line 19, in setUp
+    self.base.setUp();self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 28, in setUp
+    self.old, self.old_sha = self.prepare('old', legacy=True)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 27, in private_package
+    package, _ = prepare(fixture, *args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 51, in prepare
+    path, registry, records = test_profile_integration.evidence_files(self.fixture)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_integration.py", line 29, in evidence_files
+    reference = test_profile_contract.ProfileContractTests(); reference.setUp()
+                                                              ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_contract.py", line 17, in setUp
+    self.config = json.loads((root/'config-1.json').read_text())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '$CHECKOUT/build/serve-archive-scan-20261215/isolated/docs/evidence/serve-native-embedding-business-20261111/config-1.json'
+
+======================================================================
+ERROR: test_cli_version_status_plan_archive_restore_preserves_consumed_budget (tools.serve_recovery.test_maintenance.MaintenanceTests.test_cli_version_status_plan_archive_restore_preserves_consumed_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_maintenance.py", line 146, in test_cli_version_status_plan_archive_restore_preserves_consumed_budget
+    self.round_trip('versions')
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_maintenance.py", line 92, in round_trip
+    self.fixture(kind)
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_maintenance.py", line 60, in fixture
+    f.setUp()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 35, in setUp
+    self._setup_packages()
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 39, in _setup_packages
+    self.base.setUp(); self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_registration.py", line 19, in setUp
+    self.base.setUp();self.addCleanup(self.base.doCleanups)
+    ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 28, in setUp
+    self.old, self.old_sha = self.prepare('old', legacy=True)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_version_archive.py", line 27, in private_package
+    package, _ = prepare(fixture, *args, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 51, in prepare
+    path, registry, records = test_profile_integration.evidence_files(self.fixture)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_integration.py", line 29, in evidence_files
+    reference = test_profile_contract.ProfileContractTests(); reference.setUp()
+                                                              ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_contract.py", line 17, in setUp
+    self.config = json.loads((root/'config-1.json').read_text())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '$CHECKOUT/build/serve-archive-scan-20261215/isolated/docs/evidence/serve-native-embedding-business-20261111/config-1.json'
+
+======================================================================
+ERROR: test_descriptor_and_publication_interruptions_resume_original_migration (tools.serve_recovery.test_profile_deployment.DeploymentTests.test_descriptor_and_publication_interruptions_resume_original_migration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 28, in setUp
+    self.old, self.old_sha = self.prepare('old', legacy=True)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_deployment.py", line 51, in prepare
+    path, registry, records = test_profile_integration.evidence_files(self.fixture)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_integration.py", line 29, in evidence_files
+    reference = test_profile_contract.ProfileContractTests(); reference.setUp()
+                                                              ^^^^^^^^^^^^^^^^^
+  File "$CHECKOUT/build/serve-archive-scan-20261215/isolated/tools/serve_recovery/test_profile_contract.py", line 17, in setUp
+    self.config = json.loads((root/'config-1.json').read_text())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '$CHECKOUT/build/serve-archive-scan-20261215/isolated/docs/evidence/serve-native-embedding-business-20261111/config-1.json'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.018s
+
+FAILED (errors=4)

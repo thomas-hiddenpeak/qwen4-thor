@@ -1,0 +1,54 @@
+{
+  "source": "934cd5980ffd5ceadc1db1b4399f06a816d304430bd0e551a7d20d0b3ba6e533",
+  "label": "after",
+  "inputs": {
+    "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00": {
+      "manifest.json": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "profile-primary.json": "bc2f776de1e30db678cce83a6b2873e37eee696a6da1a87322f10dca5c899d17",
+      "profile-light.json": "98649c05f78d2d30fe556b34175cf04c30192955512b0758269a378a499b9d96",
+      "engine/manifest.json": "ef73c11b878887a6fbb1463ca2dfe72a5ed9fa0e50344133208d49d1394b44c3",
+      "engine/q4t": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9"
+    },
+    "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64": {
+      "manifest.json": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "profile-primary.json": "bbceddb4f8b915112d9351b73af30206a7fcfaaa7873109c478ee07a880b9b10",
+      "profile-light.json": "0bb4eafa4fd671ac73976ae6135ecc800c3c6e4c4607689ec036e1264f71213c",
+      "engine/manifest.json": "e13986a83fb66ffc2503feab47a93c567564814a732b2ca8e6e741f084bd42bf",
+      "engine/q4t": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500"
+    }
+  },
+  "seconds": 69.248,
+  "details": [
+    {
+      "manifest": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "seconds": 23.077,
+      "counts": {
+        "program_binding": 1,
+        "capacity": 2,
+        "history": 328
+      }
+    },
+    {
+      "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "seconds": 0.808,
+      "counts": {
+        "program_binding": 1,
+        "capacity": 2,
+        "history": 2
+      }
+    }
+  ],
+  "results": [
+    "b2a83d268f8af79ffe6922a654f13ab25f8eea698c482e1daf9324c4ae7ba9ea",
+    "e9e34d3ddf18778469bdbbc4aa24fac5374d00b5dd272bb59c3c0d28578f297b"
+  ],
+  "counts": {
+    "program_binding": 2,
+    "capacity": 4,
+    "history": 988
+  },
+  "model_actions": 0,
+  "scope_closed": true,
+  "files_unchanged": true,
+  "accepted": true
+}

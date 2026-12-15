@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 from tools.serve_host import native
-from tools.serve_recovery import access_store, bundle, ledger
+from tools.serve_recovery import access_store, bundle, ledger, profile_evidence
 from tools.serve_recovery import publication_archive as publication
 from tools.serve_recovery import publication_files as files
 from tools.serve_recovery import version_registration as registration
@@ -29,6 +29,8 @@ LEGACY_PLAN_SOURCES = frozenset((
     '0467795ed3a1422e1cd57c1afd22923c60288583e37477294cd9fb6f9363825e',
     '40610c3d30b67f370ce20e4e17beb107f86be69eac953795a1dac9ee52139c08',
     '69b93cd61c58b8d5955c4035f779ef547298a696914d90260bc46ac1ddca08cd',
+    # Previous plan format and file selection are unchanged.
+    'c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e',
 ))
 
 
@@ -75,6 +77,13 @@ def entries(state, binding, selected, *, read_bundle=None):
             'uncommitted or misnamed version registration')
         result[cycle] = (path, value)
     return result
+
+
+def _archive_entries(state, binding, selected, *, read_bundle):
+    # Call only under locked(). Never carry the read-only history set into
+    # selection, the second file checks, a rename or the next transaction.
+    with profile_evidence.maintenance_query_scope():
+        return entries(state, binding, selected, read_bundle=read_bundle)
 
 
 def protected(state, desc, current, selected, records):
@@ -182,7 +191,7 @@ def prepare(state, output, cycles, *, authority=None, read_bundle=None):
             not output.is_relative_to(state) and
             not output.is_relative_to(Path(current['root'])/files.DIRECTORY) and
             not os.path.lexists(output), 'new private archive directory required')
-        records = entries(state, binding, selected, read_bundle=read_bundle)
+        records = _archive_entries(state, binding, selected, read_bundle=read_bundle)
         ledger.require(not protected(state, desc, current, selected, records).intersection(cycles),
                        'current or retained root registration cannot be archived')
         rows = []
@@ -236,7 +245,7 @@ def apply(path, expected, *, restore=False, authority=None, read_bundle=None):
             receipt = native.private_json(archive/'retired.json')
             ledger.require(receipt.get('plan_sha256') == expected and
                 receipt.get('status') == 'RETIRED', 'completed archive required before restore')
-        records = entries(state, binding, selected, read_bundle=read_bundle)
+        records = _archive_entries(state, binding, selected, read_bundle=read_bundle)
         keep = protected(state, desc, current, selected, records)
         moves, seen, saved_records = [], set(), {}
         pools = {}
