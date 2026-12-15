@@ -19685,6 +19685,25 @@
     },
     {
       "id": "Q02",
+      "rev786_prebuilt_review": {
+        "level": 1,
+        "source_qualified": "evidence/serve-rev786-handoff-20261215/change-validation.json",
+        "source_commit": "f1c4e66281c009983dedafae11f074eaa009124e",
+        "registered_revision": 786,
+        "changed_files_per_role": 9,
+        "guardian_rebuild_required": true,
+        "protocol_changes": 0,
+        "new_migration_grants": 0,
+        "declaration_changes": 0,
+        "source_groups": 2,
+        "unit_tests": 25,
+        "invalid_records_rejected": 64,
+        "replayed_sdks": 6,
+        "mcp_cases_per_sdk": 73,
+        "candidate_packages_built": false,
+        "model_starts": 0,
+        "installed": false
+      },
       "async_pool_qualification_20261202": {
         "default_recovery_after_startup_floor_fix": "evidence/serve-observed-startup-floor-20261202/default-recovery.json",
         "explicit_pool_model_recovery": "evidence/serve-observed-startup-floor-20261202/recovery.json",
@@ -31377,6 +31396,14 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 786,
+      "review": "evidence/serve-rev786-handoff-20261215/README.md",
+      "evidence_supplements": [
+        "docs/evidence/serve-archive-scan-20261215/change-validation.json",
+        "docs/evidence/serve-mcp-private-read-20261215/change-validation.json",
+        "docs/evidence/serve-reader-provider-release-20261215/change-validation.json",
+        "docs/evidence/serve-reader-task-continuity-20261215/change-validation.json",
+        "docs/evidence/serve-rev786-handoff-20261215/change-validation.json"
+      ],
       "gate": "Group new prebuilt deployment needs into one reviewed stage."
     },
     "program_file_citation_acceptance": {

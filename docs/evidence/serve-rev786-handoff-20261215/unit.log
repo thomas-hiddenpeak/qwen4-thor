@@ -1,0 +1,30 @@
+test_agreement_between_packages_cannot_override_frozen_plan (tools.ci.test_release_conditions.ConditionTests.test_agreement_between_packages_cannot_override_frozen_plan) ... ok
+test_alias_for_pinned_receipt (tools.ci.test_release_conditions.ConditionTests.test_alias_for_pinned_receipt) ... ok
+test_ambiguity_or_duplicate (tools.ci.test_release_conditions.ConditionTests.test_ambiguity_or_duplicate) ... ok
+test_bad_scope_type (tools.ci.test_release_conditions.ConditionTests.test_bad_scope_type) ... ok
+test_changed_receipt (tools.ci.test_release_conditions.ConditionTests.test_changed_receipt) ... ok
+test_corrupt_binding (tools.ci.test_release_conditions.ConditionTests.test_corrupt_binding) ... ok
+test_distribution_changes_are_a_mapping (tools.ci.test_release_conditions.ConditionTests.test_distribution_changes_are_a_mapping) ... ok
+test_each_package_must_contain_the_scoped_files (tools.ci.test_release_conditions.ConditionTests.test_each_package_must_contain_the_scoped_files) ... ok
+test_extra_proof (tools.ci.test_release_conditions.ConditionTests.test_extra_proof) ... ok
+test_incomplete_issuance (tools.ci.test_release_conditions.ConditionTests.test_incomplete_issuance) ... ok
+test_invalid_hash_even_if_consistent (tools.ci.test_release_conditions.ConditionTests.test_invalid_hash_even_if_consistent) ... ok
+test_invalid_member_claims (tools.ci.test_release_conditions.ConditionTests.test_invalid_member_claims) ... ok
+test_missing_or_foreign_distribution (tools.ci.test_release_conditions.ConditionTests.test_missing_or_foreign_distribution) ... ok
+test_no_disguised_receipt_only_records (tools.ci.test_release_conditions.ConditionTests.test_no_disguised_receipt_only_records) ... ok
+test_no_partial_or_missing_scope (tools.ci.test_release_conditions.ConditionTests.test_no_partial_or_missing_scope) ... ok
+test_order_labels_and_shared_evidence (tools.ci.test_release_conditions.ConditionTests.test_order_labels_and_shared_evidence) ... ok
+test_partial_group (tools.ci.test_release_conditions.ConditionTests.test_partial_group) ... ok
+test_same_proof_assigned_twice (tools.ci.test_release_conditions.ConditionTests.test_same_proof_assigned_twice) ... ok
+test_shared_unchanged_client_and_updated_service (tools.ci.test_release_conditions.ConditionTests.test_shared_unchanged_client_and_updated_service) ... ok
+test_stale_requirement (tools.ci.test_release_conditions.ConditionTests.test_stale_requirement) ... ok
+test_swapped_parent (tools.ci.test_release_conditions.ConditionTests.test_swapped_parent) ... ok
+test_unbound_package_record (tools.ci.test_release_conditions.ConditionTests.test_unbound_package_record) ... ok
+test_unbound_source_record (tools.ci.test_release_conditions.ConditionTests.test_unbound_source_record) ... ok
+test_uncovered_item (tools.ci.test_release_conditions.ConditionTests.test_uncovered_item) ... ok
+test_wrong_issued_pair_or_parent (tools.ci.test_release_conditions.ConditionTests.test_wrong_issued_pair_or_parent) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.042s
+
+OK
