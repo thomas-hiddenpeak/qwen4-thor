@@ -133,6 +133,14 @@ export interface ResponseReadOptions {
   request?: object;
   /** Effective GET selectors when reading a stored projection. Pass [] for a redacted lookup. */
   retrievalInclude?: readonly string[];
+  /** Local copies of the proposals for this turn's MCP approval decisions. Never posted. */
+  mcpApprovalRequests?: readonly {
+    type: 'mcp_approval_request';
+    id: string;
+    server_label: string;
+    name: string;
+    arguments: string;
+  }[];
 }
 
 export interface ResponseReviewUsage {

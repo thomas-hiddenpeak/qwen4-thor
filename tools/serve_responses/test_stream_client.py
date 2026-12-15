@@ -1276,6 +1276,142 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
                 read_response_resource(self.response, request=self.request)
 
 
+class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.proposal = dict(type='mcp_approval_request', server_label='project', name='read',
+                             id='a', arguments='{"line":1}')
+        self.decision = dict(type='mcp_approval_response', approval_request_id='a', approve=True)
+        self.request = dict(input=[self.proposal, self.decision], tools=[dict(type='mcp', server_label='project')],
+                            tool_choice='none')
+        self.call = dict(self.proposal, type='mcp_call', id='m', approval_request_id='a',
+                         status='completed', output='record')
+        self.response = dict(object='response', id='r', status='completed', output=[self.call])
+
+    def read(self, *items):
+        return read_response_resource(dict(self.response, output=list(items)), request=self.request)
+
+    def test_resumed_call_requires_the_original_proposal_and_one_receipt(self):
+        self.read(self.call)
+        for patch in (dict(name='other'), dict(arguments='{"line":2}'), dict(arguments='{"line": 1}'),
+                      dict(status='incomplete', output=None), dict(status='in_progress', output=None)):
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                self.read(dict(self.call, **patch))
+        self.request['tools'].append(dict(type='mcp', server_label='other'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(dict(self.call, server_label='other'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(self.call, dict(self.call, id='copy'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        # A sealed program can omit tools. An empty projection cannot confirm a decision.
+        self.request = dict(previous_response_id='prev', input=[self.decision])
+        self.response['previous_response_id'] = 'prev'
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.read(self.call)
+        read_response_resource(dict(self.response, status='failed', output=[]), request=self.request)
+        self.request['prompt_cache_options'] = dict(prewarm=True)
+        self.read()
+
+    def test_decisions_are_unambiguous_and_only_live_after_the_compaction_seal(self):
+        for patch in (dict(approve=1), dict(approve='false'), dict(approve=None),
+                      dict(request_id='other'), dict(request_id=None)):
+            self.request['input'] = [dict(self.decision, **patch)]
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                self.read(self.call)
+        self.request['input'] = [self.decision, dict(self.decision, request_id='a')]
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(self.call)
+        seal = dict(type='compaction', encrypted_content='sealed', id='s')
+        self.request['input'] = [self.proposal, self.decision, seal]
+        self.read()
+        self.request['input'].extend([dict(self.decision, request_id='a'), dict(type='item_reference', id='hidden')])
+        self.read(self.call)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_decisions_match_by_id_and_denial_is_not_a_transport_failure(self):
+        self.request['input'].append(dict(self.decision, approval_request_id='b', approve=False))
+        denial = dict(type='mcp_tool_execution_error', content=dict(code='mcp_approval_denied'))
+        denied = dict(self.call, id='n', status='failed', output=None, approval_request_id='b', error=denial)
+        self.read(denied, self.call)
+        self.read(self.call, dict(denied, error='{"type":"mcp_tool_execution_error","content":{"code":"denied"}}'))
+        for error in (dict(type='http_error', code=503, message='offline'),
+                      dict(denial, content=dict(code='mcp_result_unknown'))):
+            self.read(dict(self.call, status='failed', output=None, error=error), denied)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(self.call, dict(denied, error=error))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(dict(self.call, status='failed', output=None, error=denial), denied)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(self.call)
+
+    def test_interrupted_approval_is_diagnostic_and_an_invalid_argument_end_prevents_lookup(self):
+        partial = dict(self.call, status='incomplete', output=None)
+        response = dict(self.response, status='incomplete', output=[partial])
+        events = [
+            dict(type='response.created', response=dict(id='r')),
+            dict(type='response.output_item.added', output_index=0, item=dict(partial, status='in_progress')),
+            dict(type='response.mcp_call.in_progress', output_index=0, item_id='m'),
+            dict(type='response.mcp_call_arguments.done', output_index=0, item_id='m', arguments=partial['arguments']),
+            dict(type='response.output_item.done', output_index=0, item=partial),
+            dict(type='response.incomplete', response=response)]
+        for n, event in enumerate(events):
+            event['sequence_number'] = n
+        self.assertIs(read_response_terminal(events, request=self.request), response)
+        self.assertEqual(response_client_calls(response, request=self.request), [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(partial)
+        events[3]['arguments'] = '{"line":2}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events[:4], request=self.request,
+                                   retrieve_stored=lambda _: self.fail('unexpected GET'))
+
+    def test_proposals_for_stored_context_are_reader_options_only(self):
+        body = dict(previous_response_id='prev', input=[self.decision])
+        saved = dict(self.response, previous_response_id='prev')
+        options = dict(request=body, mcp_approval_requests=[SimpleNamespace(**self.proposal)])
+        self.assertIs(read_response_resource(saved, **options), saved)
+        self.assertEqual(response_client_calls(saved, **options), [])
+        for proposals in ([], [self.proposal, self.proposal], [self.call],
+                          [dict(self.proposal, id='stale')], [dict(self.proposal, arguments='[]')],
+                          [dict(self.proposal, name='other')]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(saved, request=body, mcp_approval_requests=proposals)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request,
+                                   mcp_approval_requests=[dict(self.proposal, server_label='other')])
+
+    async def test_lookup_freezes_decisions_and_rejects_bad_stream_before_get(self):
+        self.request['input'] = [self.decision]
+        self.request['previous_response_id'] = self.response['previous_response_id'] = 'prev'
+        cursor = ResponseStreamCursor()
+        event = dict(type='response.created', sequence_number=0, response=dict(id='r'))
+        options = dict(request=self.request, cursor=cursor, mcp_approval_requests=[self.proposal])
+
+        async def stream():
+            yield event
+
+        async def swapped(rid):
+            self.proposal['arguments'] = self.call['arguments'] = '{"line":2}'
+            return self.response
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(stream(), retrieve_stored=swapped, **options)
+        self.assertEqual(cursor.sequence_number, 0)
+        change = dict(type='response.output_item.added', output_index=0, sequence_number=1,
+                      item=dict(self.call, name='other', status='in_progress', output=None))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([change], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.request['input'] = [self.proposal, self.decision]
+
+        def lookup(rid):
+            self.decision['approve'] = False
+            return self.response
+
+        self.assertIs(read_response_terminal([], retrieve_stored=lookup, **options), self.response)
+
 class HostedCallTests(unittest.TestCase):
     def setUp(self):
         self.file = dict(type='file_search_call', id='fs_a', status='completed')

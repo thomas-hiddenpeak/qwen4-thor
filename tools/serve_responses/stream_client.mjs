@@ -840,7 +840,7 @@ function mcpDirectory(item, id) {
   return [error, entries];
 }
 
-function mcpReceipt(item, id) {
+function mcpReceipt(item, id, decision) {
   const { status, output = null } = item;
   let error = item.error ?? null;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
@@ -854,6 +854,7 @@ function mcpReceipt(item, id) {
     if (error != null || output != null) invalid();
     return null;
   }
+  let denied = false;
   if (status === 'completed') {
     // A successful public result may be plain text.
     if (error != null || typeof output !== 'string') invalid();
@@ -866,6 +867,7 @@ function mcpReceipt(item, id) {
     } else if (error.type === 'mcp_tool_execution_error') {
       if (output == null) {
         if (!object(error.content)) invalid();
+        denied = ['mcp_approval_denied', 'denied'].includes(error.content.code);
       } else {
         // A known tool-reported failure preserves the native result as well.
         const native = parsed(output);
@@ -875,6 +877,9 @@ function mcpReceipt(item, id) {
       }
     } else invalid();
   } else invalid();
+  if (decision != null && denied !== !decision) {
+    throw new ResponseStreamProtocolError('MCP approval differs from receipt', id);
+  }
   // Keep a digest instead of retaining a second copy of a potentially large result.
   const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
   try {
@@ -1221,9 +1226,79 @@ class McpPolicy {
   }
 }
 
+// Freeze current decisions and any locally available proposals before iteration.
+class McpApprovals {
+  constructor(input, proposals, id) {
+    this.decisions = new Map();
+    this.expected = new Map();
+    const items = Array.isArray(input) ? input : [];
+    // Only decisions after the last sealed compaction trigger approval work.
+    // A later unresolved item reference cannot erase a visible decision.
+    for (let i = items.length - 1; i >= 0; --i) {
+      const item = items[i];
+      if (item?.type === 'compaction' && item.encrypted_content != null) break;
+      if (item?.type !== 'mcp_approval_response') continue;
+      const key = item.approval_request_id;
+      if (!shortText(key, 1024) || typeof item.approve !== 'boolean' ||
+          (Object.hasOwn(item, 'request_id') && item.request_id !== key) ||
+          this.decisions.has(key) || this.decisions.size >= 64) {
+        throw new ResponseStreamProtocolError('Invalid or duplicate MCP approval decision', id);
+      }
+      this.decisions.set(key, item.approve);
+    }
+    if (this.decisions.size) {
+      for (const item of items) {
+        if (item?.type === 'mcp_approval_request' && this.decisions.has(item.id)) this.remember(item, id);
+      }
+    }
+    if (proposals != null) {
+      if (!Array.isArray(proposals) || proposals.length > 64) {
+        throw new ResponseStreamProtocolError('Invalid MCP approval requests', id);
+      }
+      const supplied = new Set();
+      for (const item of proposals) {
+        const key = this.remember(item, id);
+        if (supplied.has(key)) throw new ResponseStreamProtocolError('Duplicate MCP approval request', id);
+        supplied.add(key);
+      }
+      if (supplied.size !== this.decisions.size) {
+        throw new ResponseStreamProtocolError('MCP approval requests differ from decisions', id);
+      }
+    }
+  }
+  remember(item, id) {
+    if (item?.type !== 'mcp_approval_request' || !this.decisions.has(item.id) ||
+        !shortText(item.arguments, 1 << 20)) {
+      throw new ResponseStreamProtocolError('Invalid MCP approval request', id);
+    }
+    jsonObject(item.arguments, id, 'MCP arguments');
+    const value = [hostedIdentity(item, id), item.arguments];
+    if (this.expected.has(item.id) && !isDeepStrictEqual(this.expected.get(item.id), value)) {
+      throw new ResponseStreamProtocolError('Inconsistent MCP approval requests', id);
+    }
+    this.expected.set(item.id, value);
+    return item.id;
+  }
+  match([identity, text], id, partial = false) {
+    // Native approval results echo the original arguments even after rediscovery.
+    const key = identity[2];
+    if (key == null) return;
+    if (this.decisions.size && !this.decisions.has(key)) {
+      throw new ResponseStreamProtocolError('MCP approval conflicts with request', id);
+    }
+    if (this.expected.has(key)) {
+      const [target, original] = this.expected.get(key);
+      if (!sameFields(identity.slice(0, 2), target) || !(partial ? original.startsWith(text) : text === original)) {
+        throw new ResponseStreamProtocolError('MCP approval target or arguments changed', id);
+      }
+    }
+    return this.decisions.get(key);
+  }
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
-  constructor(request, id) {
+  constructor(request, id, mcpApprovalRequests) {
     const { input } = request;
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
@@ -1247,7 +1322,7 @@ class Catalog {
     this.mcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
-    this.decisions = new Map();
+    this.approvals = new McpApprovals(input, mcpApprovalRequests, id);
     this.hasInput = input != null;
     this.actionChoices = null;
     this.options(tools, id);
@@ -1306,10 +1381,11 @@ class Catalog {
     jsonObject(data, id, 'MCP arguments');
     if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
     const complete = this.mcpVisible && this.hasInput;
+    if (snapshot.type === 'mcp_approval_request' && this.approvals.decisions.has(snapshot.id)) {
+      throw new ResponseStreamProtocolError('Repeated MCP approval request', id);
+    }
     if (approval != null) {
-      // Resumed approvals keep the original proposal even after rediscovery.
-      if (((complete || this.decisions.size) && !this.decisions.has(approval)) ||
-          (this.decisions.get(approval) === false && snapshot.status !== 'failed')) {
+      if (complete && !this.approvals.decisions.has(approval)) {
         throw new ResponseStreamProtocolError('MCP approval conflicts with request', id);
       }
       return;
@@ -1362,11 +1438,6 @@ class Catalog {
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
         this.priorDirectories.set(item.server_label, new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag])));
-      } else if (item?.type === 'mcp_approval_response') {
-        if (!shortText(item.approval_request_id, 1024)) {
-          throw new ResponseStreamProtocolError('Invalid MCP approval identity', id);
-        }
-        this.decisions.set(item.approval_request_id, item.approve);
       }
       if (programTypes.includes(item?.type)) {
         const { type, call } = snapshotItem(item, id);
@@ -1386,7 +1457,6 @@ class Catalog {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
         this.priorDirectories.clear();
-        this.decisions.clear();
         this.execution = null;
       }
       if (!searchTypes.includes(item?.type) && item?.type !== 'additional_tools') continue;
@@ -1475,12 +1545,13 @@ class Catalog {
   }
 }
 
-function callsFor(request, suffix = false, id) {
+function callsFor(request, suffix = false, id, mcpApprovalRequests) {
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  const plain = tools == null && choice == null && !single && !prewarm && request?.max_tool_calls == null;
-  const catalog = new Catalog(request ?? {}, id);
+  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests);
+  const plain = tools == null && choice == null && !single && !prewarm &&
+    request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   let selectors = null;
   const named = directTools.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
@@ -1583,6 +1654,9 @@ class Calls {
     } else if (hosted) {
       if (previous && !row.snapshot) throw new ResponseStreamProtocolError('Hosted event replaces tool', id);
       data = hostedEvent(row, event, ...hosted, id);
+      if (kind === 'response.mcp_call_arguments.done' && row.start?.type === 'mcp_call') {
+        this.catalog.approvals.match([row.start.payload[0], data], id);
+      }
     } else if (!argument && snapshotTypes.includes(event.item?.type)) {
       const key = kind.endsWith('.added') ? 'start' : 'done';
       if (previous && (!row.snapshot || key === 'start')) {
@@ -1591,7 +1665,11 @@ class Calls {
       row.snapshot = true;
       row[key] = snapshotItem(event.item, id);
       if (event.item.type === 'mcp_call') {
-        const receipt = mcpReceipt(event.item, id);
+        // Interrupted items remain diagnostic. Completed responses still
+        // reject unfinished calls in checkNativeBudget.
+        const partial = key === 'start' || row[key].status === 'incomplete';
+        const decision = this.catalog.approvals.match(row[key].payload, id, partial);
+        const receipt = mcpReceipt(event.item, id, decision);
         if (key === 'done') row.receipt = receipt;
       }
       data = JSON.stringify(row[key]);
@@ -1632,7 +1710,7 @@ class Calls {
       throw new ResponseStreamProtocolError('Invalid response output', id);
     }
     if (this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
-    const ids = new Set(), parents = new Set(this.catalog.priorPrograms);
+    const ids = new Set(), receipts = new Set(), parents = new Set(this.catalog.priorPrograms);
     const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
     const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
@@ -1724,7 +1802,13 @@ class Calls {
         }
         if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, parents, id);
         if (item.type === 'mcp_call') {
-          const receipt = mcpReceipt(item, id);
+          const decision = this.catalog.approvals.match(snapshot.payload, id);
+          const key = item.approval_request_id;
+          if (key != null) {
+            if (receipts.has(key)) throw new ResponseStreamProtocolError('Duplicate MCP approval receipt', id);
+            receipts.add(key);
+          }
+          const receipt = mcpReceipt(item, id, decision);
           if (row?.done && row.receipt !== receipt) {
             throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
           }
@@ -1779,6 +1863,11 @@ class Calls {
       }
       if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null)) {
         throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
+      }
+    }
+    if (!this.prewarm) {
+      for (const key of this.catalog.approvals.decisions.keys()) {
+        if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
@@ -2105,7 +2194,8 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   return structuredText ? answer ?? null : checked;
 }
 
-function readResource(resource, { request, responseId = resource?.id, retrievalInclude } = {}, structuredText) {
+function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
+  mcpApprovalRequests } = {}, structuredText) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
@@ -2115,7 +2205,8 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     ? new Messages(false, probabilities, request.include, retrievalInclude) : null;
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format, structuredText,
-    speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
+    speech: request?.q4t_audio == null ? null : new Speech(),
+    calls: callsFor(request, false, responseId, mcpApprovalRequests), stored: true });
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
@@ -2225,7 +2316,8 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
-export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request, retrievalInclude } = {}) {
+export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
+  retrievalInclude, mcpApprovalRequests } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
@@ -2238,7 +2330,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
