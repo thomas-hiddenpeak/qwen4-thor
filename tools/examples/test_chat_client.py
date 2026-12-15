@@ -101,6 +101,48 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_stored_media_checks_sources_and_cache_markers_before_replay(self):
+        cid, pages, _ = self.capture()
+        item = pages[0]["first_id"]
+
+        def restore(part):
+            row = dict(role="user", id=item, content=None, content_parts=[part])
+            page = dict(object="list", first_id=item, last_id=item, data=[row], has_more=False)
+            self.assertEqual(client.restore_stored_messages(cid, [page]),
+                             [dict(role="user", content=[part])])
+
+        marker = dict(mode="explicit", ttl="12h")
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="wav"))
+        restore(dict(audio, prompt_cache_breakpoint=marker))
+        restore(dict(type="file", file=dict(file_id="f-1", filename="资料.pdf")))
+        restore(dict(type="file", file=dict(file_data="data:application/pdf;base64,AAA=")))
+        for value in ({}, dict(file_id="f", file_data="AQ=="), dict(file_id="f", filename="中"*342),
+                      dict(file_id="f/1"), dict(file_data="AAB="), dict(file_data="data:x,AQ==")):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(type="file", file=value))
+        for data in (dict(format="ogg", data="AQ=="), dict(format="mp3", data="AB=="),
+                     dict(format="wav", data="AQ==", extra=None)):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(type="input_audio", input_audio=data))
+        for bad in (None, {}, dict(marker, ttl=None), dict(marker, mode="implicit")):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(audio, prompt_cache_breakpoint=bad))
+
+    def test_audio_limit_spans_stored_pages(self):
+        cid, pages, _ = self.capture()
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        for page in pages:
+            for row in page["data"]:
+                key = row["id"]
+                row.clear()
+                row.update(id=key, role="user", content=None, content_parts=[audio])
+        last = pages[-1]["data"][-1]["content_parts"]
+        last.extend([audio, audio])
+        self.assertEqual(len(client.restore_stored_messages(cid, pages)), 6)
+        last.append(audio)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages(cid, pages)
+
     def test_cursor_positions_tail_and_tool_association(self):
         cid, pages, _ = self.capture()
         for modified in ([], pages[:1], pages[::-1], pages + pages, [pages[0], *pages],

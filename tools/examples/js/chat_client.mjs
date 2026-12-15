@@ -1106,6 +1106,16 @@ function toolTurnMessage(result, checkArguments) {
   return msg;
 }
 
+function cacheBreakpoint(part) {
+  if (!Object.hasOwn(part, 'prompt_cache_breakpoint')) return;
+  const marker = part.prompt_cache_breakpoint;
+  fields(marker, ['mode', 'ttl']);
+  // Only text parts can omit the type in the native cache planner.
+  requireValue((Object.hasOwn(part, 'type') || Object.hasOwn(part, 'text')) &&
+    marker.mode === 'explicit' && (!Object.hasOwn(marker, 'ttl') || ['30m', '12h'].includes(marker.ttl)),
+  'invalid cache breakpoint');
+}
+
 function toolResultContent(value, legacy) {
   if (legacy && value === null) return null;
   if (legacy || typeof value === 'string') return text(value, 'expected a text tool result');
@@ -1114,13 +1124,7 @@ function toolResultContent(value, legacy) {
     fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
     requireValue(part.type === 'text', 'expected a text part in tool result');
     text(part.text, 'invalid tool result text');
-    if (Object.hasOwn(part, 'prompt_cache_breakpoint')) {
-      const marker = part.prompt_cache_breakpoint;
-      fields(marker, ['mode', 'ttl']);
-      requireValue(marker.mode === 'explicit' &&
-        (!Object.hasOwn(marker, 'ttl') || ['30m', '12h'].includes(marker.ttl)),
-      'invalid tool result cache breakpoint');
-    }
+    cacheBreakpoint(part);
   }
   return clone(value);
 }
@@ -1231,6 +1235,37 @@ function storedImage(image, frame = false) {
   return result;
 }
 
+function storedBase64(data) {
+  // Check unused bits without decoding a second copy of the attachment.
+  requireValue(data.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(data), 'invalid stored media base64');
+  if (data.endsWith('==')) requireValue('AQgw'.includes(data.at(-3)), 'invalid stored media padding');
+  else if (data.endsWith('=')) requireValue('AEIMQUYcgkosw048'.includes(data.at(-2)), 'invalid stored media padding');
+}
+
+function storedFile(value) {
+  fields(value, ['file_data', 'file_id', 'filename']);
+  const byId = Object.hasOwn(value, 'file_id');
+  requireValue(byId !== Object.hasOwn(value, 'file_data'), 'expected one stored file source');
+  if (Object.hasOwn(value, 'filename')) {
+    const name = text(value.filename, 'invalid stored filename', true);
+    requireValue(Buffer.byteLength(name) <= 1024 && !/[\x00-\x1f\x7f]/.test(name), 'invalid stored filename');
+  }
+  if (byId) {
+    requireValue(typeof value.file_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value.file_id),
+      'invalid stored file ID');
+    return;
+  }
+  let data = text(value.file_data, 'invalid stored file data');
+  if (data.startsWith('data:')) {
+    const comma = data.indexOf(',');
+    requireValue(comma >= 0 && comma <= 320, 'invalid stored file URI');
+    const header = /^([a-z0-9+.-]+\/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64$/i.exec(data.slice(5, comma));
+    requireValue(header && header[1].length <= 255, 'invalid stored file media type');
+    data = data.slice(comma + 1);
+  }
+  storedBase64(data);
+}
+
 // Reverse PublicStoredMessage only after checking its public projection.
 function storedContent(row) {
   const parts = row.content_parts, source = row.original_content_parts ?? parts;
@@ -1239,12 +1274,14 @@ function storedContent(row) {
   if (source === null) {
     requireValue(typeof row.content === 'string' ||
       (row.content === null && ['assistant', 'function'].includes(row.role)), 'missing stored content');
-    return;
+    return 0;
   }
   requireValue(Array.isArray(source) && source.length, 'invalid stored parts');
   const projected = [], texts = [], refusals = [];
+  let audioParts = 0;
   for (const part of source) {
     requireValue(object(part), 'invalid stored content part');
+    cacheBreakpoint(part);
     if (part.type === 'refusal') {
       fields(part, ['type', 'refusal']);
       requireValue(row.role === 'assistant', 'invalid stored refusal role');
@@ -1282,6 +1319,13 @@ function storedContent(row) {
       } else {
         requireValue(['file', 'input_audio'].includes(part.type) && object(part[part.type]), 'invalid stored media');
         fields(part, ['type', part.type, 'prompt_cache_breakpoint']);
+        if (part.type === 'file') storedFile(part.file);
+        else {
+          fields(part.input_audio, ['format', 'data']);
+          requireValue(['wav', 'mp3'].includes(part.input_audio.format), 'invalid stored audio format');
+          storedBase64(text(part.input_audio.data, 'missing stored audio data', true));
+          audioParts++;
+        }
         projected.push(part);
       }
     }
@@ -1294,6 +1338,7 @@ function storedContent(row) {
     if (row.refusal === refusals.join('')) delete row.refusal;
   }
   row.content = source;
+  return audioParts;
 }
 
 function storedCallId(call) {
@@ -1364,6 +1409,7 @@ class StoredMessages {
     this.completionId = completionId;
     this.expected = expectedCount;
     this.messages = [];
+    this.audioParts = 0;
     this.more = true;
   }
 
@@ -1403,7 +1449,8 @@ class StoredMessages {
       if (msg.role === 'function') requireValue(msg.content_parts === null &&
         !['original_content_parts', 'audio', 'annotations'].some(key => Object.hasOwn(msg, key)),
       'invalid stored legacy result');
-      storedContent(msg);
+      this.audioParts += storedContent(msg);
+      requireValue(this.audioParts <= 8, 'too many stored audio parts');
       projectSavedHistory([msg]);
       this.messages.push(msg);
     }

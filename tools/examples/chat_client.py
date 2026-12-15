@@ -1663,6 +1663,50 @@ def _stored_image(image, *, frame=False):
     return result
 
 
+def _cache_breakpoint(part):
+    if "prompt_cache_breakpoint" not in part:
+        return
+    marker = part["prompt_cache_breakpoint"]
+    # The native cache planner infers a missing type for text only.
+    require(("type" in part or "text" in part) and
+            isinstance(marker, dict) and marker.get("mode") == "explicit" and
+            marker.keys() <= {"mode", "ttl"} and marker.get("ttl", "30m") in ("30m", "12h"),
+            "invalid cache breakpoint")
+
+
+def _stored_base64(data):
+    # Standard alphabet, final padding only, and zero unused bits. Avoid
+    # materializing another decoded copy of an entire media attachment.
+    require(len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", data),
+            "invalid stored media base64")
+    if data.endswith("=="):
+        require(data[-3] in "AQgw", "invalid stored media padding")
+    elif data.endswith("="):
+        require(data[-2] in "AEIMQUYcgkosw048", "invalid stored media padding")
+
+
+def _stored_file(value):
+    require(value.keys() <= {"file_data", "file_id", "filename"} and
+            ("file_id" in value) != ("file_data" in value), "expected one stored file source")
+    if "filename" in value:
+        name = _text(value["filename"], "invalid stored filename", True)
+        require(len(name.encode()) <= 1024 and not re.search(r"[\x00-\x1f\x7f]", name),
+                "invalid stored filename")
+    if "file_id" in value:
+        require(isinstance(value["file_id"], str) and
+                re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value["file_id"]), "invalid stored file ID")
+        return
+    data = _text(value["file_data"], "invalid stored file data")
+    if data.startswith("data:"):
+        comma = data.find(",", 5, 321)
+        require(comma >= 0, "invalid stored file URI")
+        header = re.fullmatch(r"([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64",
+                              data[5:comma], re.ASCII | re.IGNORECASE)
+        require(header and len(header[1]) <= 255, "invalid stored file media type")
+        data = data[comma+1:]
+    _stored_base64(data)
+
+
 def _stored_content(row):
     """Reverse PublicStoredMessage only after checking the visible projection."""
     parts = row.pop("content_parts")
@@ -1671,13 +1715,15 @@ def _stored_content(row):
         require(parts is None and (isinstance(row["content"], str) or
                 row["content"] is None and row["role"] in ("assistant", "function")),
                 "missing stored message content")
-        return
+        return 0
+    audio_parts = 0
     require(isinstance(source, list) and source, "invalid stored parts")
     projected, texts, refusals = [], [], []
     for part in source:
         require(isinstance(part, dict), "invalid stored content part")
         kind = part.get("type")
         require("type" not in part or isinstance(kind, str), "invalid stored part type")
+        _cache_breakpoint(part)
         if kind == "refusal":
             require(row["role"] == "assistant" and set(part) == {"type", "refusal"},
                     "invalid stored refusal")
@@ -1716,6 +1762,14 @@ def _stored_content(row):
                 require(kind in ("file", "input_audio") and isinstance(part.get(kind), dict)
                         and set(part) <= allowed | {kind},
                         "invalid stored media part")
+                if kind == "file":
+                    _stored_file(part[kind])
+                else:
+                    audio = part[kind]
+                    require(set(audio) == {"format", "data"} and audio["format"] in ("wav", "mp3"),
+                            "invalid stored audio format")
+                    _stored_base64(_text(audio["data"], "missing stored audio data", True))
+                    audio_parts += 1
                 projected.append(part)
     require(same_json_value(parts, projected or None) and
             row["content"] == ("".join(texts) if texts else None),
@@ -1726,6 +1780,7 @@ def _stored_content(row):
         if row["refusal"] == "".join(refusals):
             del row["refusal"]
     row["content"] = source
+    return audio_parts
 
 
 def _stored_call_id(call):
@@ -1806,6 +1861,7 @@ class _StoredMessages:
         self.completion_id = completion_id
         self.expected = expected_count
         self.messages = []
+        self.audio_parts = 0
         self.more = True
         self.after = None
 
@@ -1852,7 +1908,8 @@ class _StoredMessages:
             if role == "function":
                 require(row["content_parts"] is None and "original_content_parts" not in row
                         and "audio" not in row and "annotations" not in row, "invalid stored legacy result")
-            _stored_content(msg)
+            self.audio_parts += _stored_content(msg)
+            require(self.audio_parts <= 8, "too many stored audio parts")
             _project_saved_history([msg])
             self.messages.append(msg)
         self.more, self.after = page["has_more"], page["last_id"]
@@ -2378,12 +2435,7 @@ def tool_result_content(value, *, legacy=False):
                 part.keys() <= {"type", "text", "prompt_cache_breakpoint"},
                 "expected a text part in tool result")
         _text(part.get("text"), "invalid tool result text")
-        if "prompt_cache_breakpoint" in part:
-            marker = part["prompt_cache_breakpoint"]
-            require(isinstance(marker, dict) and marker.get("mode") == "explicit" and
-                    marker.keys() <= {"mode", "ttl"} and
-                    marker.get("ttl", "30m") in ("30m", "12h"),
-                    "invalid tool result cache breakpoint")
+        _cache_breakpoint(part)
     return deepcopy(value)
 
 
