@@ -17,7 +17,8 @@ import tempfile
 
 from chat_client import (
     CustomToolInvocation, MultiCompletion, ToolInvocation,
-    _arguments, _invocation_calls, _omit_empty_legacy_calls, append_final, append_tool_results,
+    _annotations, _arguments, _invocation_calls, _omit_empty_legacy_calls,
+    append_final, append_tool_results,
     completion_matches_receipt, dump_json, load_json, read_json, read_sse,
     require, same_json_value, stream_requires_usage, supported_receipt_version, tool_result_content,
     validate_capabilities, validate_choice_count, validate_output_receipts,
@@ -85,7 +86,13 @@ def _history(messages):
     # history copies. The raw response and its receipt must still match exactly.
     if isinstance(messages, list):
         for message in messages:
-            if isinstance(message, dict) and message.get("role") == "assistant":
+            if not isinstance(message, dict):
+                continue
+            # Earlier turns can precede the journal's first response receipt.
+            if message.get("annotations") is not None:
+                require(message.get("role") == "assistant", "citations require an assistant")
+                _annotations(message["annotations"], message.get("content"))
+            if message.get("role") == "assistant":
                 _omit_empty_legacy_calls(message)
     return messages
 

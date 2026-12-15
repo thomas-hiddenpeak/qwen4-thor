@@ -261,20 +261,37 @@ function argumentsObject(raw) {
   return result;
 }
 
+function citationLength(content) {
+  // Count original Unicode characters once, including refusal parts.
+  let length = 0;
+  function count(value) {
+    for (const _ of text(value, 'invalid citation text')) length++;
+  }
+  if (typeof content === 'string') count(content);
+  else {
+    requireValue(Array.isArray(content) && content.length, 'citation needs message content');
+    for (const part of content) count(part?.type === 'refusal' ? part.refusal : part?.text);
+  }
+  return length;
+}
+
 function annotations(value, content) {
   requireValue(Array.isArray(value) && value.length <= 4096, 'invalid annotation list');
+  const length = value.length ? citationLength(content) : 0;
   for (const annotation of value) {
     fields(annotation, ['type', 'url_citation']);
     requireValue(annotation.type === 'url_citation', 'invalid annotation');
     const citation = annotation.url_citation;
     fields(citation, ['url', 'title', 'start_index', 'end_index']);
-    text(citation.url, 'missing citation URL', true);
+    // Match McpResourceUri for historical data. Never resolve the URI.
+    const url = text(citation.url, 'missing citation URL', true);
+    requireValue(Buffer.byteLength(url) <= 8192 && /^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) &&
+      !/[\x00-\x20\x7f]/.test(url), 'invalid citation URI');
     text(citation.title, 'invalid citation title');
     requireValue(integer(citation.start_index) && integer(citation.end_index) &&
-      typeof content === 'string' && citation.start_index <= citation.end_index &&
-      citation.end_index <= [...content].length, 'citation offsets outside generated text');
+      citation.start_index <= citation.end_index && citation.end_index <= length,
+    'citation offsets outside original text');
   }
-  return clone(value);
 }
 
 function audioIdentity(key, value) {
@@ -1061,6 +1078,10 @@ function assistantReference(msg) {
 // Operate on a private copy. Validate saved replies before dropping their data.
 function projectSavedHistory(history) {
   for (const msg of history) {
+    if (msg?.annotations != null) {
+      requireValue(msg.role === 'assistant', 'citations require an assistant');
+      annotations(msg.annotations, msg.content);
+    }
     if (msg?.role !== 'assistant') continue;
     const { audio } = msg;
     if (audio != null) {

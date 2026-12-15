@@ -275,9 +275,23 @@ def _usage(value, choice_count=1):
     return deepcopy(value)
 
 
+def _citation_length(content):
+    # Offsets refer to original characters, before template formatting.
+    if isinstance(content, str):
+        return len(_text(content, "invalid citation content"))
+    require(isinstance(content, list) and content, "citation needs message content")
+    length = 0
+    for part in content:
+        require(isinstance(part, dict), "invalid citation content part")
+        key = "refusal" if part.get("type") == "refusal" else "text"
+        length += len(_text(part.get(key), "invalid citation text"))
+    return length
+
+
 def _annotations(value, content):
     require(isinstance(value, list) and len(value) <= 4096,
             "invalid annotation list")
+    length = _citation_length(content) if value else 0
     for annotation in value:
         require(isinstance(annotation, dict) and
                 set(annotation) == {"type", "url_citation"} and
@@ -285,13 +299,15 @@ def _annotations(value, content):
         citation = annotation["url_citation"]
         require(isinstance(citation, dict) and set(citation) ==
                 {"url", "title", "start_index", "end_index"}, "invalid URL citation")
-        _text(citation["url"], "missing citation URL", True)
+        # Match McpResourceUri for historical data. Never resolve the URI.
+        url = _text(citation["url"], "missing citation URL", True)
+        require(len(url.encode("utf-8")) <= 8192 and
+                re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", url) and
+                not re.search(r"[\x00-\x20\x7f]", url), "invalid citation URI")
         _text(citation["title"], "invalid citation title")
         start, end = citation["start_index"], citation["end_index"]
         require(type(start) is int and type(end) is int and
-                isinstance(content, str) and 0 <= start <= end <= len(content),
-                "citation offsets outside generated text")
-    return deepcopy(value)
+                0 <= start <= end <= length, "citation offsets outside original text")
 
 
 def _audio_identity(key, value):
@@ -1615,7 +1631,12 @@ def _assistant_reference(message):
 def _project_saved_history(history):
     """Normalize a private copy of prior replies or already projected inputs."""
     for message in history:
-        if not isinstance(message, dict) or message.get("role") != "assistant":
+        if not isinstance(message, dict):
+            continue
+        if message.get("annotations") is not None:
+            require(message.get("role") == "assistant", "citations require an assistant")
+            _annotations(message["annotations"], message.get("content"))
+        if message.get("role") != "assistant":
             continue
         audio = message.get("audio")
         if audio is not None:

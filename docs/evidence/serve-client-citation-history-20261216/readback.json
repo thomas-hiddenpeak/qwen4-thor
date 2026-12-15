@@ -1,0 +1,40 @@
+{
+  "previous_commit": "4365488d29b1aea7ae123adfc633c63ae675b3e8",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "ed3c785675b0fb0351f9c0a29a67c9d7512b35ccbca8454ed5c9a3a85ccbc16c",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "4708713c72bdc23a52723e5b603f60b73bb09d8b95456481805fa41c1ad9fef7",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "a3f6b9d7dafca42e59589af5220d0bccbf1a41f6ada944923dc4b81e98472feb",
+    "tools/serve_responses/stream_client.mjs": "c33496112a2b6e4e03b656cd79ed65ecdd830984fbe55e8d4871dab0957590ff",
+    "tools/serve_responses/stream_client.py": "d9d892466c7757d84126851d913b3665022a6cfdcadb7401f172d3bb11e3694a"
+  },
+  "previous_archive_sha256": "b9beadb9c8c7a94e3a9036ba77c06f9d6a53ac82bcd3609c83e95d9269a0d641",
+  "final_archive_sha256": "df0053004b4987318e8033da3db3a12a6e3b8815a93ebfb2fb092507c1e0bf6f",
+  "packages": {
+    "primary": {
+      "manifest_sha256": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "client_files": {
+        "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+        "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+        "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+        "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "client_files": {
+        "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+        "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+        "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+        "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2"
+      }
+    }
+  },
+  "model_starts": 0,
+  "live_tool_requests": 0,
+  "native_executable_sha256": "f82453faee731ffa4552986b4cb93390103fea6bfe243c2704967000ef3f102a",
+  "native_build_command": "TMPDIR=\"$w\" g++-14 -std=c++23 -Wall -Wextra -Werror -Iinclude -ffunction-sections -fdata-sections \"$w/history.cpp\" src/io/json.cpp src/server/{legacy_tools,chat_tool_history,input_contract,custom_tools,http_response,chat_template,chat_audio_output,mcp_content,reasoning_options,output_schema,prompt_cache_policy}.cpp -Wl,--gc-sections -o \"$w/history\"",
+  "first_fixture_sha256": "7ba8767e93fc5025dd1ef6ddff6e694150f5febaec627c9de2dc64d325eeff46"
+}

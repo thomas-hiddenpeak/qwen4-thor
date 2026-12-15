@@ -169,6 +169,82 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(read_response_terminal(events, request=self.request, cursor=cursor), response)
         self.assertEqual(cursor.sequence_number, 10)
 
+    def test_citation_uri_in_terminal_stream_and_retrieval(self):
+        ref = dict(type='url_citation', title='来源', start_index=1, end_index=3)
+        self.events[5]['part']['annotations'] = [ref]
+        self.response['output'][1]['content'][0]['annotations'] = [ref]
+        self.events.insert(4, dict(type='response.output_text.annotation.added', item_id='msg_a',
+                                   output_index=1, content_index=0, annotation_index=0, annotation=ref))
+        for number, event in enumerate(self.events):
+            event['sequence_number'] = number
+        ref['url'] = 'x:' + '界' * 2730
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for bad in (ref['url'] + 'a', '../docs', 'x:y\n', 'a_b:c', '1x:a', 'x:\x7f'):
+            ref['url'] = bad
+            with self.subTest(bad=bad[:15]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(self.events, request=self.request)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(self.response, request=self.request)
+                cursor = ResponseStreamCursor('resp_a', 3)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([self.events[4]], request=self.request, cursor=cursor,
+                                           retrieve_stored=lambda _: self.response)
+                self.assertEqual(cursor.sequence_number, 3)
+
+    async def test_projected_citations_bind_position_owner_and_stored_text(self):
+        ref = dict(type='url_citation', url='https://q4t.invalid/a', title='原文',
+                   start_index=1, end_index=3)
+        part = self.response['output'][1]['content'][0]
+        part['annotations'] = [ref]
+        self.events[5]['part']['annotations'] = [ref]
+        notice = dict(type='response.output_text.annotation.added', output_index=1,
+                      content_index=0, annotation_index=0, item_id='msg_a',
+                      annotation=deepcopy(ref), sequence_number=4)
+        self.events.insert(4, notice)
+        for seq, event in enumerate(self.events):
+            event['sequence_number'] = seq
+        self.assertIs(read_response_terminal(self.events), self.response)
+        self.assertIs(read_response_resource(self.response), self.response)
+        for patch in (dict(item_id='msg_b'), dict(output_index=0), dict(content_index=1),
+                      dict(annotation_index=2**40), dict(annotation_index=True),
+                      dict(annotation=dict(ref, url='doc:other')), dict(annotation=dict(ref, title='changed'))):
+            cursor = ResponseStreamCursor('resp_a', 3)
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([dict(notice, **patch)], cursor=cursor,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 3)
+        saved = deepcopy(self.response)
+        saved['output'][1]['content'][0]['annotations'] = []
+        cursor = ResponseStreamCursor('resp_a', 3)
+
+        async def prefix():
+            yield notice
+
+        async def lookup(_):
+            return saved
+
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(prefix(), cursor=cursor, retrieve_stored=lookup)
+        self.assertEqual(cursor.sequence_number, 3)
+        for index in (6, len(self.events) - 2):
+            events = deepcopy(self.events)
+            events[index] = deepcopy(events[index])
+            frame = events[index]
+            content = frame['part'] if 'part' in frame else frame['item']['content'][0]
+            content['annotations'][0]['title'] = 'changed'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events)
+        ref['end_index'] = 4
+        for status in ('completed', 'incomplete'):
+            for request in (None, self.request):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(self.response, status=status), request=request)
+        ref.update(end_index=3, url='relative')
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response)
+
     def test_multiple_annotations_count_unicode_code_points(self):
         path = dict(type='file_path', file_id='f1', index=1)
         url = dict(type='url_citation', url='https://q4t.invalid/', title='资料', start_index=1, end_index=3)

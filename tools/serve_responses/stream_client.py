@@ -622,6 +622,11 @@ class _Messages:
         names = tuple(self._value(_field(ref, k), rid) for k in fields)
         if any(not s and k != 'title' for k, s in zip(fields, names)):
             raise ResponseStreamProtocolError('Missing annotation identity', rid)
+        if kind == 'url_citation':
+            url = names[0]
+            if (len(url.encode()) > 8192 or not re.match(r'[A-Za-z][A-Za-z0-9+.-]*:', url)
+                    or re.search(r'[\x00-\x20\x7f]', url)):
+                raise ResponseStreamProtocolError('Invalid citation URI', rid)
         if kind in ('file_citation', 'file_path'):
             start, end = None, _field(ref, 'index')
         else:
@@ -753,7 +758,7 @@ class _Messages:
         # closes every visible text item before publishing the terminal.
         prefix = stored or (partial and not _progress_has(resource, 'created_at'))
         if partial and prefix and not self.rows:
-            return
+            return _ProjectedAnnotations(False).verify(resource, rid, stored=stored)
         output = _field(resource, 'output')
         if not isinstance(output, list):
             raise ResponseStreamProtocolError('Missing message output', rid)
@@ -822,6 +827,67 @@ class _Messages:
                 raise ResponseStreamProtocolError('Stream differs from message text', rid)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Message missing from terminal', rid)
+
+
+class _ProjectedAnnotations(_Messages):
+    """Check supplied citations even when the full message stream is unavailable."""
+
+    def _parts(self, parts, rid):
+        if isinstance(parts, list):
+            for n, part in enumerate(parts):
+                refs = _field(part, 'annotations')
+                if refs is None or refs == []:
+                    continue
+                text = self._value(_field(part, 'text'), rid)
+                yield n, self._annotations(part, text, rid)
+
+    def accept(self, kind, event, rid):
+        index = _field(event, 'output_index')
+        position = _field(event, 'content_index')
+        owner = _field(event, 'item_id')
+        if kind == 'response.output_text.annotation.added':
+            number = _field(event, 'annotation_index')
+            ref = self._annotation(_field(event, 'annotation'), rid)
+            pairs = [(position, number, ref)]
+        elif kind in ('response.content_part.added', 'response.content_part.done'):
+            pairs = ((position, n, ref) for _, refs in self._parts([_field(event, 'part')], rid)
+                     for n, ref in enumerate(refs))
+        elif kind in ('response.output_item.added', 'response.output_item.done'):
+            item = _field(event, 'item')
+            if _field(item, 'type') != 'message':
+                return False
+            owner = _field(item, 'id')
+            pairs = ((p, n, ref) for p, refs in self._parts(_field(item, 'content'), rid)
+                     for n, ref in enumerate(refs))
+        else:
+            return False
+        for part, number, ref in pairs:
+            if (not _valid_sequence(index) or index >= 512 or not _valid_sequence(part)
+                    or not _valid_sequence(number) or not _short_text(owner, 1024)):
+                raise ResponseStreamProtocolError('Invalid projected citation position', rid)
+            value = (self._value(owner, rid), ref)
+            key = (index, part, number)
+            if self.rows.setdefault(key, value) != value:
+                raise ResponseStreamProtocolError('Conflicting projected citations', rid)
+        return bool(self.rows)
+
+    def verify(self, resource, rid, *, stored):
+        if _field(resource, 'status') not in ('completed', 'incomplete'):
+            return
+        output = _field(resource, 'output')
+        matched = 0
+        for i, item in enumerate(output if isinstance(output, list) else ()):
+            if _field(item, 'type') != 'message':
+                continue
+            for p, refs in self._parts(_field(item, 'content'), rid):
+                for n, ref in enumerate(refs):
+                    expected = self.rows.get((i, p, n))
+                    if expected is not None:
+                        if expected != (_field(item, 'id'), ref):
+                            raise ResponseStreamProtocolError('Projected citation changed', rid)
+                        matched += 1
+        if matched != len(self.rows):
+            raise ResponseStreamProtocolError('Projected citation missing from terminal', rid)
 
 
 _CALL_TYPES = ('function_call', 'custom_tool_call')
@@ -2431,7 +2497,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     if structured_text and fmt is None:
         raise ResponseStreamProtocolError('Original structured text format required', response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
-    messages = None
+    messages = _ProjectedAnnotations(False)
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
         messages = _Messages(False, scores, request.get('include'), retrieval_include)
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
@@ -2563,7 +2629,7 @@ class _Terminal:
         suffix = cursor is not None and cursor.sequence_number is not None
         self.progress = cursor._progress if suffix else None
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
-                         if request.get('stream') is True else None)
+                         if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests)
         self.saw_output = cursor.saw_output if cursor is not None else False
