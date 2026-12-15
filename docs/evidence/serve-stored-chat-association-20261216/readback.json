@@ -1,0 +1,39 @@
+{
+  "base": "436a2527ef3272e84c7a1cea63d4ac8163285b44",
+  "revision": 790,
+  "installed": false,
+  "paths": {
+    "application": "serve-application-v1.schema.json",
+    "openapi": "serve-openapi-bundle-v1.json"
+  },
+  "changed": {
+    "chat_input_message": {
+      "before": "c5b5410c7ffd32419a2806170da60b10f85a07a4c5d87da63292aed1e9ed7e7d",
+      "after": "f7de20394078136144d721278d7d922926eb2a15cfb82d2320261d038c23abcd"
+    },
+    "stored_chat_message": {
+      "before": "330215e625f7545d10f2229ffafc49c6bfc688f8d773e38e1ff5f558f24e111d",
+      "after": "534b79c54017637770a209d60fa092a71eec53295808512aaf608ac80e3c803e"
+    }
+  },
+  "qualified": {
+    "application": "20aa3236bd97d3c79ccd0ef0fca4cca2e7cf6aeb572b5c10fe535d3abc4a7b6b",
+    "openapi": "8fb3ee04e0a6e1d8f7dd86892c95d38fc5fe54aabc5fc30043a8de4f4dfa771a"
+  },
+  "packages": {
+    "primary": {
+      "manifest_sha256": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "schemas": {
+        "application": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+        "openapi": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "schemas": {
+        "application": "7c5351ac4b24732a8dd3fd72a1c3c40af98bb96ad772b93c71fbdacd6b2e82fd",
+        "openapi": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60"
+      }
+    }
+  }
+}

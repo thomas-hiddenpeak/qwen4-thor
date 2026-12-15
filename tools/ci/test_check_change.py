@@ -66,6 +66,17 @@ class ImpactTests(unittest.TestCase):
         for source in ('tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py'):
             self.assertIn(gate.unit_for(gate.HISTORY_SUITE), gate.select([source], self.root)[0])
 
+    def test_stored_chat_selects_both_sides_of_the_generated_dependency(self):
+        for source in gate.STORED_HISTORY_SOURCES:
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertIn(gate.REQUEST_CHECK, jobs)
+                self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+                self.assertEqual(needs[source], 1)
+        jobs, _, _ = gate.select(['docs/serve-chat-request-v1.schema.json'], self.root)
+        self.assertNotIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+        self.assertIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
                    'tools.serve_recovery.test_profile_mcp.BindingGuard')
@@ -160,7 +171,8 @@ class ImpactTests(unittest.TestCase):
             self.assertIn(bridge, jobs)
             self.assertNotIn(receipts, jobs)
         jobs, _, _ = gate.select(['docs/serve-transport-v1.schema.json'], self.root)
-        self.assertEqual(jobs, [receipts])
+        self.assertCountEqual(jobs, [receipts, gate.unit_for(gate.STORED_HISTORY_SUITE),
+                                     gate.REQUEST_CHECK])
         for path in ['docs/STATUS.md', 'tools/examples/vision_query.py', 'src/runtime/scheduler.cpp']:
             jobs, _, _ = gate.select([path], self.root)
             self.assertTrue({bridge, receipts}.isdisjoint(jobs))

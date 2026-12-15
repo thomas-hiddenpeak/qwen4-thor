@@ -13,6 +13,8 @@ def metadata():
 
 
 def definitions():
+    from tools.serve_protocol.build_contract import legacy_tool_exclusion
+
     def rewrite(value):
         if isinstance(value, dict):
             return {key: child.replace('#/$defs/', '#/$defs/chat_')
@@ -74,6 +76,8 @@ def definitions():
     props['original_content_parts'] = dict(type='array', minItems=1, items=dict(
         oneOf=[ref('chat_input_'+name) for name in (*parts, 'videoPart', 'refusalPart')]))
     stored = obj(props, ('id', 'role', 'content', 'content_parts'))
+    # A page may split calls from results. Only enforce rules local to a row.
+    stored['allOf'] = [legacy_tool_exclusion()]
     refusal = ref('chat_input_refusalPart')
     stored['if'] = dict(required=['original_content_parts'], properties=dict(
         original_content_parts=dict(contains=refusal)))

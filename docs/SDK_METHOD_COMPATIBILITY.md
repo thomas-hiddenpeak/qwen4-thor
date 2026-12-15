@@ -200,6 +200,8 @@ Node 7.47.0 和 Python 2.33.0 已在 Thor 原生 TLS 上交叉创建 Upload、�
 
 ## Chat 助手历史中的正文与拒答
 
+读取已存历史时，一页可能在工具调用之后结束，下一页才有结果。按升序收齐相关消息后再做跨消息检查。单条助手消息仍须满足批内 ID 和新旧工具格式的约束。[已存消息声明与分页对照](evidence/serve-stored-chat-association-20261216/README.md)
+
 Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传入 `text` 和 `refusal`。源码版按输入顺序渲染，保留标注偏移。历史音频的转录与现有整段话、正文或拒答相同时只送入模型一次。已登记的 rev762 仍只接受单独的拒答片段，使用交错历史需要包含此修复的服务。 [构建与官方类型身份](evidence/serve-chat-mixed-history-20261212/build.json) · [原生对照](evidence/serve-chat-mixed-history-20261212/cpu.json)
 
 使用 `store: true` 后，`GET /v1/chat/completions/{id}/messages` 的 `content` 返回按序拼接的正文，`refusal` 返回原显式字段，未传该字段时返回按序拼接的拒答。标准 `content_parts` 提供受支持的正文片段，仅含拒答时为 `null`。需要恢复原始交错次序的客户端可读取扩展字段 `original_content_parts`。Node 7.47.0 在 Thor 原生 TLS 上验证了工具回填、JSON、SSE 和两页历史。 [原始 HTTP 回包](evidence/serve-chat-mixed-history-20261212/http.json.gz) · [逐字段校验](evidence/serve-chat-mixed-history-20261212/verify.py)

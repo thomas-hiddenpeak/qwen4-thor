@@ -63,6 +63,13 @@ REQUEST_CHECK = ('python3', '-IB', CONTRACT_BUILDER, '--check')
 CHAT_SCHEMAS = {'docs/serve-chat-request-v1.schema.json', 'docs/serve-vision-request-v1.schema.json',
                 'docs/serve-message-profile-v3.schema.json', 'docs/serve-openapi-bundle-v1.json'}
 HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
+STORED_HISTORY_SUITE = 'tools/serve_protocol/test_stored_history.py'
+STORED_HISTORY_SOURCES = {
+    CONTRACT_BUILDER, 'tools/serve_chat_storage/build_contract.py',
+    'tools/serve_responses/build_contract.py', 'docs/serve-application-v1.schema.json',
+    'docs/serve-openapi-bundle-v1.json', 'docs/serve-transport-v1.schema.json',
+    'docs/serve-vision-request-v1.schema.json',
+}
 PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
 PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
                 'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
@@ -167,8 +174,11 @@ def select(paths, root=ROOT):
     if affects_inventory(set(paths), root):
         jobs.add(INVENTORY_CONTRACT)
     if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
-        jobs.add(REQUEST_CHECK)
         jobs.add(unit_for(HISTORY_SUITE))
+    if STORED_HISTORY_SOURCES.intersection(paths):
+        jobs.add(unit_for(STORED_HISTORY_SUITE))
+    if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):
+        jobs.add(REQUEST_CHECK)
     elif affects_semantics(set(paths), root):
         # A reviewed implementation can change without touching its generated
         # fingerprints. This cheap check supplements the original risk level.

@@ -1232,14 +1232,20 @@ def standalone_openapi(spec):
     return bundled
 
 
+def application_document(types):
+    """Build the complete application document from one exact type graph."""
+    raw = types.read_bytes()
+    result = schema(json.loads(raw))
+    result['x-q4t']['type_graph_sha256'] = hashlib.sha256(raw).hexdigest()
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--types', type=Path, required=True)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    graph = json.loads(args.types.read_text())
-    result = schema(graph)
-    result['x-q4t']['type_graph_sha256'] = hashlib.sha256(args.types.read_bytes()).hexdigest()
+    result = application_document(args.types)
     destination = ROOT/'docs/serve-application-v1.schema.json'
     data = json.dumps(result, ensure_ascii=False, indent=2)+'\n'
     if args.check:

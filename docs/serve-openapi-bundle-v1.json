@@ -104045,6 +104045,26 @@
                     "maxItems": 128,
                     "items": {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_input_historyCall"
+                    },
+                    "if": {
+                      "contains": {
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {}
+                        }
+                      }
+                    },
+                    "then": {
+                      "items": {
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {}
+                        }
+                      }
                     }
                   },
                   {
@@ -104332,7 +104352,15 @@
                 "then": {
                   "properties": {
                     "tool_calls": {
-                      "type": "null"
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -105131,6 +105159,26 @@
                     "maxItems": 128,
                     "items": {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_input_historyCall"
+                    },
+                    "if": {
+                      "contains": {
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {}
+                        }
+                      }
+                    },
+                    "then": {
+                      "items": {
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {}
+                        }
+                      }
                     }
                   },
                   {
@@ -105243,6 +105291,35 @@
               "content_parts"
             ],
             "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "function_call"
+                  ],
+                  "properties": {
+                    "function_call": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tool_calls": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
             "if": {
               "required": [
                 "original_content_parts"

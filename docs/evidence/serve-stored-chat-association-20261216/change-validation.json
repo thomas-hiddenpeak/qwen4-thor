@@ -1,0 +1,34 @@
+{
+  "level": 1,
+  "inputs": {
+    "docs/evidence/serve-chat-history-presence-20261216/readback.json": "1cb89da5530edd69b9909566d589c9ee939c0bbd89cbdea963ffbb001f223d5c",
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "docs/evidence/serve-responses-group-20261215/registration/packages.json": "1e81a1b17e39f0c26fc1782ebda862c892bac3a44f0b0dd3883db1b23ce5b1b0",
+    "docs/serve-application-v1.schema.json": "20aa3236bd97d3c79ccd0ef0fca4cca2e7cf6aeb572b5c10fe535d3abc4a7b6b",
+    "docs/serve-openapi-bundle-v1.json": "8fb3ee04e0a6e1d8f7dd86892c95d38fc5fe54aabc5fc30043a8de4f4dfa771a",
+    "docs/serve-transport-v1.schema.json": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+    "docs/serve-vision-request-v1.schema.json": "8d7c8492e5d80094bb79d1ba7b7d8a447de176a86ea925efd6f48b891fb6b394",
+    "src/server/chat_storage.cpp": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a",
+    "src/server/chat_tool_history.cpp": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "tools/ci/check_change.py": "d5ad2605701ddfcedb340f45f6ad5b8c2098f8910e0a6398f4eff59ba0e74501",
+    "tools/ci/test_check_change.py": "d82468306c48650539399f4a200668078cc7a290fe92f55fb6ac868b43900f8e",
+    "tools/serve_chat_storage/build_contract.py": "cadbcbafff99796d9d5f82d8dc9dffd2c9d448d76fddffa8b4b546c7a20ba8f3",
+    "tools/serve_chat_storage/test_contract.py": "3f023e7368937f67f38fd202b92cae0efe0394e47a61116ce6a4cf0048e7cb6a",
+    "tools/serve_protocol/build_contract.py": "c03bbe3b45a3f1da933023e19db5bf41ac959bdf535bf9bf88c3331ca89b95a7",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_history_association.py": "1e47bcc741d18ec4c7f19faf3f806a6653ca71b83d8126675eff0f2d11222e54",
+    "tools/serve_protocol/test_stored_history.py": "9e6e030110a377311572c7cd06d7a62da3f5f6ba1dc23bd573c90c0099e69496",
+    "tools/serve_responses/build_contract.py": "798643a706dbe07ec4bdcb58454eacb89e3cfd114867e58f235c23c69e22c5d9",
+    "tools/serve_responses/test_mcp_tunnel_contract.py": "884c59946c9f850428f22bb9a80c9f7cd7c0f10bd7dd0ef0e00ee90f64285a77"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-chat-association-20261216/README.md": "ffea35feb177c972735996d3cc920f7c6b0c773b3ae3f1e422a7536437d256e6",
+    "docs/evidence/serve-stored-chat-association-20261216/checks.json.gz": "397ace47fc1040af7788c2ff12ff1bdbf7232f3cc89c7786a0907074a922c363",
+    "docs/evidence/serve-stored-chat-association-20261216/readback.json": "a0eaf508095d5705109eacd6bd4947890822c5b0c9038febdfa2a3048759602e",
+    "docs/evidence/serve-stored-chat-association-20261216/verify.py": "a560b3e26a2b755b92f3629a234954f0cd5c741017f2ebe22faaf8a85adda0ec"
+  },
+  "verify": "docs/evidence/serve-stored-chat-association-20261216/verify.py"
+}
