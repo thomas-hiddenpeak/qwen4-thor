@@ -1,0 +1,37 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "time": "2026-12-15T17:05:35.514781+08:00",
+  "base": "c17658208066e6eb4cd7b892dd1e7fc7c33202b9",
+  "registered_revision": 786,
+  "installed": {
+    "primary": {
+      "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "source": {
+        "tools/serve_recovery/host_entry.py": "493658e4234051a88f21309c87086d5f85e8fd506176d6e6da931f9c2ceb5981",
+        "tools/serve_recovery/host_install.py": "954619b9cf251134a5308ddb9f3336fb5b56721d6c6a83b13a283782bceeb3f0"
+      }
+    },
+    "fallback": {
+      "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+      "source": {
+        "tools/serve_recovery/host_entry.py": "493658e4234051a88f21309c87086d5f85e8fd506176d6e6da931f9c2ceb5981",
+        "tools/serve_recovery/host_install.py": "954619b9cf251134a5308ddb9f3336fb5b56721d6c6a83b13a283782bceeb3f0"
+      }
+    }
+  },
+  "model_starts": 0,
+  "systemd_units_installed": 0,
+  "host_reboot": false,
+  "global_gpu_filter": false,
+  "previous_sources": {
+    "tools/serve_recovery/host_entry.py": "2274ccb10c4360548300233dc0ccc30816c8c72022a63cbeb6e724003cbfdf11",
+    "tools/serve_recovery/host_install.py": "2226203eb6b3239b21e0718e4f32702e35a76e2f5afad95b9cfd85d5b7d57aab",
+    "tools/serve_recovery/test_resource_install.py": "075055088ce4345b311a84303fb32bb33d5e9083de6911fd01721492fadb411a"
+  },
+  "fixture_guardian": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+  "temporary_resources_remaining": 0,
+  "temporary_installs_remaining": 0,
+  "desired": "STOPPED",
+  "active_roles": 0
+}

@@ -19,6 +19,8 @@ FORMAT = 'q4t-native-host-installation-v1'
 PRIVATE = 'host.json'
 PUBLIC = 'host-entry.json'
 ENTRY_SELECTION = 'Q4T_HOST_ENTRY_SELECTION'
+ENTRY_OUTER_REVISION = 'Q4T_HOST_OUTER_REVISION'
+PIN_OUTER_ONLY = 'Q4T_HOST_PIN_OUTER_ONLY'
 
 
 def validate(value):
@@ -129,21 +131,29 @@ def entry_environment(value, *, lease_fd=None, lease_path=None):
     return env
 
 
-def check_runtime(directory, value, *, probe=False):
+def check_runtime(directory, value, *, probe=False, pin_only=False):
     """Run the protected verifier after dropping UID, never import package code."""
+    ledger.require(not (pin_only and probe), 'a policy pin cannot probe the service')
     artifact.verify(directory, value['artifact'])
     script = Path(directory)/'source/tools/serve_recovery/host_entry.py'
+    env = environment()
+    # Older protected helpers ignore this hint and do the full check.
+    if pin_only: env[PIN_OUTER_ONLY] = '1'
     result = subprocess.run([value['artifact']['python']['path'], '-I', '-B', str(script),
         '--probe' if probe else '--check', '--directory', str(directory)], user=value['runtime_uid'],
-        group=value['runtime_gid'], extra_groups=[], env=environment(),
+        group=value['runtime_gid'], extra_groups=[], env=env,
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
     ledger.require(result.returncode == 0 and len(result.stdout) <= 16384,
                    'unprivileged host runtime verification failed')
     checked = store.decode(result.stdout)
     ledger.require(checked.get('service_id') == value['service_id'] and
         checked.get('manifest_sha256') == value['artifact']['manifest_sha256'] and
-        checked.get('runtime_uid') == value['runtime_uid'] and checked.get('checked') is True,
+        checked.get('runtime_uid') == value['runtime_uid'] and
+        (checked.get('checked') is True or pin_only and checked.get('policy_only') is True),
         'host runtime verification receipt differs')
+    if pin_only:
+        ledger.require(type(checked.get('outer_revision')) is int and checked['outer_revision'] >= 0 and
+                       type(checked.get('outer_enabled')) is bool, 'invalid host dispatch policy')
     if probe:
         ledger.require(type(checked.get('resume_needed')) is bool and
             type(checked.get('entry_owned')) is bool and checked.get('model_actions') is False,
@@ -341,6 +351,11 @@ def entry(directory, *, operation='enter', daemon=False):
             # A restriction on this dispatch only. The installed helper still
             # checks all live authorities and can also be invoked directly.
             env[ENTRY_SELECTION] = entry_selection(value)
+            if value['phase'] == 'ready' and value['enabled']:
+                # The outer policy has a separate writer. Pin its grant before
+                # exec, reading the service state only as the runtime UID.
+                checked = check_runtime(directory, value, pin_only=True)
+                env[ENTRY_OUTER_REVISION] = str(checked['outer_revision'])
         os.execve(command[0], command, env)
 
 

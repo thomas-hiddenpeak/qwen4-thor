@@ -1,0 +1,27 @@
+test_outer_rearm_retires_direct_manual_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_direct_manual_enter) ... FAIL
+test_outer_rearm_retires_already_dispatched_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_already_dispatched_start) ... FAIL
+
+======================================================================
+FAIL: test_outer_rearm_retires_direct_manual_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_direct_manual_enter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 536, in test_outer_rearm_retires_direct_manual_enter
+    self.run_case('runtime', 'outer', operation='enter', direct=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 490, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': '742eeffb-3596-4e90-89ad-b006fe28a2fe', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+======================================================================
+FAIL: test_outer_rearm_retires_already_dispatched_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_already_dispatched_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 539, in test_outer_rearm_retires_already_dispatched_start
+    self.run_case('dispatch', 'outer')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 490, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': 'd111c033-faf9-46f2-9878-50cd2809d7f8', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.001s
+
+FAILED (failures=2)

@@ -29,6 +29,15 @@ from tools.serve_recovery import test_native_bundle, test_resource_install as fi
 # Only the synthetic package sees this checkpoint. Observe actual intent
 # after outer admission, then stop before any service launch or GPU lease.
 RUNTIME_OBSERVER = '''
+if os.geteuid() == 0 and {'--start', '--enter', '--ensure'}.intersection(sys.argv):
+    import socket
+    cpu_socket = Path(sys.argv[sys.argv.index('--directory')+1])/'admin'/'dispatch.sock'
+    if cpu_socket.exists():
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+            client.settimeout(12)
+            client.connect(str(cpu_socket))
+            client.sendall(b'dispatch')
+            if client.recv(32) != b'continue': raise RuntimeError('test cancelled')
 if os.geteuid() != 0 and {'--runtime', '--config'}.intersection(sys.argv):
     import socket
     from tools.serve_recovery import outer_runtime as cpu_outer
@@ -400,7 +409,7 @@ class RuntimeAdmissionTests(unittest.TestCase):
         host_systemd.configure(fixture.host, enabled=True)
         return host_systemd
 
-    def run_case(self, stage, action, *, operation='start', daemon=False):
+    def run_case(self, stage, action, *, operation='start', daemon=False, direct=False):
         fixture = HostTests()
         self.addCleanup(lambda: self.assertTrue(fixture.doCleanups()))
         fixture.prepare_mode = 'prepare-runtime-admission'
@@ -409,10 +418,14 @@ class RuntimeAdmissionTests(unittest.TestCase):
         host.configure(fixture.host, enabled=True)
         if operation == 'ensure' or operation == 'enter' and action != 'flip':
             fixture.helper('running')
-        path = fixture.parent/'checkpoint.sock'
+        path = (fixture.host/'admin'/'dispatch.sock' if stage == 'dispatch'
+                else fixture.parent/'checkpoint.sock')
         case = dict(stage=stage, socket=str(path), flip=action == 'flip')
         (fixture.path/'case.json').write_text(json.dumps(case))
         command = [sys.executable, '-IB', __file__, '--entry', str(fixture.host), operation]
+        if direct:
+            command = [sys.executable, '-IB', str(fixture.host/'source/tools/serve_recovery/host_entry.py'),
+                       '--'+operation, '--directory', str(fixture.host)]
         if daemon: command.append('--daemon')
         if action in ('timer', 'withdraw', 'retain'):
             timer = self.timer(fixture)
@@ -423,7 +436,8 @@ class RuntimeAdmissionTests(unittest.TestCase):
             listener.settimeout(8)
             listener.bind(str(path))
             path.chmod(0o600)
-            os.chown(path, fixture.uid, fixture.gid)
+            identity = (0, os.getegid()) if stage == 'dispatch' else (fixture.uid, fixture.gid)
+            os.chown(path, *identity)
             listener.listen()
             process = subprocess.Popen(command, env=host.environment(), stdout=subprocess.PIPE,
                                        stderr=subprocess.PIPE)
@@ -433,7 +447,7 @@ class RuntimeAdmissionTests(unittest.TestCase):
                 peer.settimeout(3)
                 pid, uid, gid = struct.unpack('3i', peer.getsockopt(
                     socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-                self.assertEqual((uid, gid), (fixture.uid, fixture.gid))
+                self.assertEqual((uid, gid), identity)
                 self.assertEqual(pid != process.pid, stage == 'daemon' or
                                  stage == 'core' and (daemon or operation == 'ensure'))
                 self.assertEqual(peer.recv(32), stage.encode())
@@ -511,6 +525,21 @@ class RuntimeAdmissionTests(unittest.TestCase):
 
     def test_outer_policy_rearm_retires_automatic_ensure(self):
         self.run_case('core', 'outer', operation='ensure')
+
+    def test_outer_rearm_before_runtime_check_retires_manual_start(self):
+        self.run_case('runtime', 'outer')
+
+    def test_outer_rearm_before_runtime_check_retires_daemon_enter(self):
+        self.run_case('runtime', 'outer', operation='enter', daemon=True)
+
+    def test_outer_rearm_retires_direct_manual_enter(self):
+        self.run_case('runtime', 'outer', operation='enter', direct=True)
+
+    def test_outer_rearm_retires_already_dispatched_start(self):
+        self.run_case('dispatch', 'outer')
+
+    def test_outer_rearm_retires_already_dispatched_ensure(self):
+        self.run_case('dispatch', 'outer', operation='ensure')
 
     def test_timer_withdrawal_retires_the_pending_ensure(self):
         self.run_case('core', 'withdraw', operation='ensure')

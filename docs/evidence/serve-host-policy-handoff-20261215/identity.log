@@ -1,0 +1,8 @@
+test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_resource_install.InstallationTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity) ... ok
+test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity) ... ok
+test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged (tools.serve_recovery.test_resource_install.InstallationTests.test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.173s
+
+OK

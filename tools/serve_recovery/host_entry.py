@@ -19,20 +19,26 @@ def no_new_privileges():
     ledger.require(libc.prctl(38, 1, 0, 0, 0) == 0, 'host entry requires no_new_privs')
 
 
-def check(directory):
+def check(directory, *, pin_only=False):
     value = host.public(directory)
     ledger.require(os.getresuid() == (value['runtime_uid'],)*3 and
         os.getresgid() == (value['runtime_gid'],)*3, 'host runtime identity differs')
     artifact.verify(directory, value['artifact'])
     state = Path(value['state']); chosen = value['artifact']
     with deployment.claim(state, shared=True):
-        desc = outer_manager.selected(state, chosen['package'], chosen['manifest_sha256'])
-        ledger.require(desc['service_id'] == value['service_id'], 'host service identity differs')
-        outer_manager.ready(state, desc)
+        # A pre-dispatch pin only restricts the later full admission. Do
+        # not replace the original package verifier or mask its diagnostics.
+        desc = value
+        if not pin_only:
+            desc = outer_manager.selected(state, chosen['package'], chosen['manifest_sha256'])
+            ledger.require(desc['service_id'] == value['service_id'], 'host service identity differs')
+            outer_manager.ready(state, desc)
         policy = lifecycle.read_family(state, desc, outer_store.Store)
-    return dict(checked=True, service_id=value['service_id'], runtime_uid=os.geteuid(),
-                manifest_sha256=chosen['manifest_sha256'], outer_enabled=policy['enabled'],
-                outer_revision=policy['revision'])
+    result = dict(checked=not pin_only, service_id=value['service_id'], runtime_uid=os.geteuid(),
+                  manifest_sha256=chosen['manifest_sha256'], outer_enabled=policy['enabled'],
+                  outer_revision=policy['revision'])
+    if pin_only: result['policy_only'] = True
+    return result
 
 
 def probe(directory, checked):
@@ -81,9 +87,11 @@ def stale_entry(operation, current):
 
 def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
     ledger.require(os.geteuid() == 0, 'host entry requires explicit root invocation')
-    checked = None; activate = operation == 'start'
+    automatic = operation == 'ensure'
+    activate = operation == 'start'
     cancellation_uncertain = False
     dispatched = os.environ.pop(host.ENTRY_SELECTION, None)
+    dispatched_policy = os.environ.pop(host.ENTRY_OUTER_REVISION, None)
     with host.exclusive(directory) as directory:
         value = host.load(directory)
         if (operation != 'stop' and dispatched is not None and
@@ -116,13 +124,27 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
             trigger = host_systemd.load(directory, value)
             if trigger['phase'] != 'registered' or not trigger['enabled']:
                 return no_action('trigger_disabled')
-        if operation == 'ensure':
+        if operation != 'stop':
             if value['phase'] != 'ready' or not value['enabled']:
                 return no_action('host_disabled')
-            checked = host.check_runtime(directory, value, probe=True)
-            if not checked['resume_needed'] and not checked['entry_owned']:
-                print(json.dumps(dict(checked, status='NO_ACTION'), sort_keys=True)); return 0
-        if operation != 'stop': host.check_resource(value, renew=True)
+            # Direct invocations have no dispatcher. Pin their original policy
+            # before bootstrap and the permanent privilege drop as well.
+            if automatic:
+                checked = host.check_runtime(directory, value, probe=True)
+                revision = str(checked['outer_revision'])
+                if dispatched_policy is not None and dispatched_policy != revision:
+                    return no_action('outer_changed' if checked['outer_enabled'] else 'outer_disabled')
+                if not checked['resume_needed'] and not checked['entry_owned']:
+                    print(json.dumps(dict(checked, status='NO_ACTION'), sort_keys=True)); return 0
+            elif dispatched is not None and dispatched_policy is not None:
+                # This cannot grant entry. The dropped runtime must match it
+                # against the live policy before forking or opening a writer.
+                ledger.require(dispatched_policy.isascii() and dispatched_policy.isdecimal() and
+                               len(dispatched_policy) <= 20, 'invalid dispatched policy revision')
+                revision = dispatched_policy
+            else:
+                revision = str(host.check_runtime(directory, value, pin_only=True)['outer_revision'])
+            host.check_resource(value, renew=True)
     # Bootstrap owns no service tree, and no host admin lock crosses exec/fork.
     # Existing healthy roots can regain an issuer without acquiring their lock.
     from tools.serve_recovery import cold_client, cold_host
@@ -168,9 +190,9 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
         if daemon: command.append('--daemon')
         if activate: command.append('--activate')
         if operation == 'enter':
-            command.extend(['--selection', host.entry_selection(current)])
-            if checked is not None:
-                command.extend(['--outer-revision', str(checked['outer_revision'])])
+            command.extend(['--selection', host.entry_selection(current),
+                            '--outer-revision', revision])
+            if automatic: command.append('--automatic')
             if systemd_trigger:
                 command.extend(['--trigger-revision', str(trigger['revision'])])
             host.check_resource(current, renew=True)
@@ -199,13 +221,16 @@ def main(argv=None):
     parser.add_argument('--activate', action='store_true')
     parser.add_argument('--selection')
     parser.add_argument('--outer-revision', type=int)
+    parser.add_argument('--automatic', action='store_true')
     parser.add_argument('--trigger-revision', type=int)
     parser.add_argument('--cancellation-uncertain', action='store_true')
     parser.add_argument('--systemd-trigger', action='store_true')
     args = parser.parse_args(argv)
     ledger.require(not args.activate or args.runtime, 'activation flag requires the checked runtime entry')
-    automatic = args.outer_revision is not None
+    automatic = args.automatic
     ledger.require(args.runtime == (args.selection is not None) and
+        args.runtime == (args.outer_revision is not None) and
+        (not args.runtime or args.outer_revision >= 0) and
         (not automatic or args.runtime and args.daemon and not args.activate) and
         (args.trigger_revision is None or automatic) and
         (not args.cancellation_uncertain or args.runtime_stop), 'invalid host runtime restriction')
@@ -214,7 +239,8 @@ def main(argv=None):
                           'start' if args.start else 'enter',
                           daemon=args.daemon, systemd_trigger=args.systemd_trigger)
     ledger.require(not args.systemd_trigger, 'systemd trigger requires privileged ensure')
-    no_new_privileges(); checked = check(args.directory)
+    no_new_privileges()
+    checked = check(args.directory, pin_only=args.check and os.environ.get(host.PIN_OUTER_ONLY) == '1')
     if args.check or args.probe:
         print(json.dumps(probe(args.directory, checked) if args.probe else checked, sort_keys=True)); return 0
     value = host.public(args.directory); chosen = value['artifact']; state = Path(value['state'])
@@ -226,7 +252,7 @@ def main(argv=None):
             return 1
         return result
     admission = dict(directory=str(args.directory), selection=args.selection, activate=args.activate,
-        outer_revision=args.outer_revision if automatic else checked['outer_revision'],
+        outer_revision=args.outer_revision,
         trigger_revision=args.trigger_revision)
     if args.selection != host.entry_selection(value) or not value['enabled']:
         return stale_entry('ensure' if automatic else 'enter', value)
