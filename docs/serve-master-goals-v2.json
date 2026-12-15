@@ -31216,8 +31216,33 @@
         "readback": "evidence/serve-responses-lifecycle-20261215/observed.json.gz",
         "source_qualified": "evidence/serve-responses-lifecycle-20261215/change-validation.json",
         "remaining": "Use the verified standalone client now. At the next applicable integrated release verify both bundled readers and replay the same SDK cases."
+      },
+      {
+        "condition": "Deployment requires bundled Chat readers to reject invalid token details and unsafe counters before handing off tool calls.",
+        "observed_on_revision": 788,
+        "observed_packages": {
+          "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+          "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-chat-detail-20261215/thor.json",
+        "source_qualified": "evidence/serve-chat-detail-20261215/change-validation.json",
+        "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
       }
     ],
+    "chat_detail_20261215": {
+      "tasks": ["A01", "A12", "Q01", "Q02"],
+      "reader_level": 1,
+      "migration_level": 2,
+      "state": "standalone_and_task_upgrade_qualified_bundled_pending",
+      "legitimate_per_reader": 18,
+      "invalid_per_reader": 38,
+      "journals": 20,
+      "prior_writer": "80a1ea9e6d13a3630baa1d9ef4971eb4171ec393",
+      "task_states": 4,
+      "models_started": 0,
+      "handoff": "evidence/serve-chat-detail-20261215/README.md"
+    },
     "responses_lifecycle_20261215": {
       "tasks": ["A07", "A12", "Q01", "Q02"],
       "level": 1,

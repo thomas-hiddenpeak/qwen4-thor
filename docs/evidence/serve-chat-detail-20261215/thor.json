@@ -1,0 +1,31 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "time": "2026-12-15T20:13:59.911516+08:00",
+  "registered_revision": 788,
+  "packages": {
+    "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+    "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+  },
+  "shipped": {
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/chat_client.py": "322f1d479bed4f3cb8323fac94afd602063bc2918204be5a6109796169b9b9b5",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/chat_client.mjs": "8b114dc047ce1f9f109094c2c1fbc5b664952eeb5ff1764b65e3efd0a12c425a"
+  },
+  "archive": "6191ddec9634bedb4781662bbb8f2df0130dde53ac1148831338dbce6ab6c139",
+  "standalone": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/serve_responses/stream_client.mjs": "96cdf50d7d876f00f816b2235a62e486adab8f4832ac1f4142aa595c1544546c",
+    "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+    "tools/serve_responses/stream_client.py": "a273834b3291e6c247130877ce3f2b92bfb0076f1359625dbd8264e9ddec0355",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+  },
+  "model_starts": 0,
+  "live_requests": 0,
+  "original_stores_modified": 0,
+  "private_stores": true
+}

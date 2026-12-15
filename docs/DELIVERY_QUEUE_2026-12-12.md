@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+[Chat 的用量明细与工具日志](evidence/serve-chat-detail-20261215/README.md)已通过 L1 客户端回归和 L2 本机私有账本升级。普通应用可直接使用同时含 Chat 与 Responses 的归档。持久任务的迁移依赖完整源码和已核对的旧写入端。仅依赖随包读取器新校验的部署需等待综合发行，届时可与下列客户端核对并行，预留同一约 10 分钟窗口。
+
 **客户端可独立更新。** A07、A12、Q01、Q02 的 [Responses 事件顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)已完成 L1。应用需在异常流中安全处理工具结果时可直接采用新读取器。rev788 两包仍是旧版。仅要求从服务包导入且依赖新校验的场景需等待随包更新。下一次综合发行核对两包文件和六版 SDK 回放，预计增加约 10 分钟，可与设备准备并行，尚未单独排期。
 
 rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)
