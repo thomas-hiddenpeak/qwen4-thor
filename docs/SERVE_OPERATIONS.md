@@ -64,6 +64,21 @@ reset 都输出 unavailable，不能补零、跨重启拼接或加总重叠事�
 快照不是原子操作；有界日志尾部与抓取间隔可能错过短事件。诊断报告
 不能证明物理内存峰值、完整任务成功率或长期无泄漏。
 
+### 结构化解码错误
+
+传入服务日志后，`structured_errors_in_log_tail` 会单列请求结束原因
+`request_ends` 和 HTTP 错误 `http_errors`。一次失败可能同时出现在两处，
+不能相加。即使指标抓取失败，这条提示也会保留。日志可能跨进程，
+`current_process_proven=false`，提示本身不改变健康结论，也不触发重试或重启。
+
+`constraint_compile_timeout` 指准备阶段超时，`constraint_step_timeout`
+指解码单步超时。遇到后者，请保存请求的阶段顺序、结束耗时、槽位释放、
+语法子进程启动与回收计数，核实同一模型的就绪状态和后续请求。
+不要重放可能已产生工具副作用的原请求。没有出现在采集窗口内的故障
+仍可能发生过。日志保留和隐私边界见下文。
+
+[实际故障与受控注入](evidence/serve-structured-timeout-ops-20261216/README.md)
+
 ## 配置监控
 
 [Prometheus 示例](../deploy/serve-ops/prometheus.example.yml)与

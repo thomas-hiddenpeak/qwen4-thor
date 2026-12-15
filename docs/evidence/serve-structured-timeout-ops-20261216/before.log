@@ -1,0 +1,95 @@
+test_allowlist_id_correlation_without_sensitive_payload (tools.serve_ops.test_ops.PrivacyAndRetention.test_allowlist_id_correlation_without_sensitive_payload) ... ok
+test_compaction_failure_codes_survive_log_projection (tools.serve_ops.test_ops.PrivacyAndRetention.test_compaction_failure_codes_survive_log_projection) ... ok
+test_private_immutable_bundle_integrity (tools.serve_ops.test_ops.PrivacyAndRetention.test_private_immutable_bundle_integrity) ... ok
+test_public_permission_extra_file_and_symlink_refused (tools.serve_ops.test_ops.PrivacyAndRetention.test_public_permission_extra_file_and_symlink_refused) ... ok
+test_retention_change_aborts_before_deleting_any_bundle (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_change_aborts_before_deleting_any_bundle) ... ok
+test_retention_dry_run_then_owned_apply_preserves_unknown (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_dry_run_then_owned_apply_preserves_unknown) ... ok
+test_retention_limits_and_root_replacement_refused (tools.serve_ops.test_ops.PrivacyAndRetention.test_retention_limits_and_root_replacement_refused) ... ok
+test_rotation_is_unknown (tools.serve_ops.test_ops.PrivacyAndRetention.test_rotation_is_unknown) ... ok
+test_structured_error_names_and_request_costs_are_projected (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_error_names_and_request_costs_are_projected) ... FAIL
+test_structured_stages_are_fixed_labels_and_private_values_stay_out (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_stages_are_fixed_labels_and_private_values_stay_out) ... FAIL
+test_tail_truncation_event_limit_and_link_refusal (tools.serve_ops.test_ops.PrivacyAndRetention.test_tail_truncation_event_limit_and_link_refusal) ... ok
+test_gpu_failure_is_critical_and_bad_release_is_unknown (tools.serve_ops.test_ops.Diagnosis.test_gpu_failure_is_critical_and_bad_release_is_unknown) ... ok
+test_log_only_structured_failure_does_not_change_current_health (tools.serve_ops.test_ops.Diagnosis.test_log_only_structured_failure_does_not_change_current_health) ... ERROR
+test_malformed_capabilities_and_protocol_never_leak (tools.serve_ops.test_ops.Diagnosis.test_malformed_capabilities_and_protocol_never_leak) ... ok
+test_observation_loss_or_changed_process_is_unknown (tools.serve_ops.test_ops.Diagnosis.test_observation_loss_or_changed_process_is_unknown) ... ok
+test_restart_bad_previous_reset_and_stale_never_zero (tools.serve_ops.test_ops.Diagnosis.test_restart_bad_previous_reset_and_stale_never_zero) ... ok
+test_structured_errors_remain_visible_when_metrics_are_missing (tools.serve_ops.test_ops.Diagnosis.test_structured_errors_remain_visible_when_metrics_are_missing) ... ERROR
+test_structured_summary_ignores_unrelated_or_ambiguous_lines (tools.serve_ops.test_ops.Diagnosis.test_structured_summary_ignores_unrelated_or_ambiguous_lines) ... ok
+test_valid_snapshot_and_precise_same_instance_delta (tools.serve_ops.test_ops.Diagnosis.test_valid_snapshot_and_precise_same_instance_delta) ... ok
+
+======================================================================
+ERROR: test_log_only_structured_failure_does_not_change_current_health (tools.serve_ops.test_ops.Diagnosis.test_log_only_structured_failure_does_not_change_current_health)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-structured-timeout-ops-20261216/input/tools/serve_ops/test_ops.py", line 271, in test_log_only_structured_failure_does_not_change_current_health
+    finding, = snap['findings']
+    ^^^^^^^^
+ValueError: not enough values to unpack (expected 1, got 0)
+
+======================================================================
+ERROR: test_structured_errors_remain_visible_when_metrics_are_missing (tools.serve_ops.test_ops.Diagnosis.test_structured_errors_remain_visible_when_metrics_are_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-structured-timeout-ops-20261216/input/tools/serve_ops/test_ops.py", line 290, in test_structured_errors_remain_visible_when_metrics_are_missing
+    evidence = rows['structured_errors_in_log_tail']['evidence']
+               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'structured_errors_in_log_tail'
+
+======================================================================
+FAIL: test_structured_error_names_and_request_costs_are_projected (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_error_names_and_request_costs_are_projected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-structured-timeout-ops-20261216/input/tools/serve_ops/test_ops.py", line 384, in test_structured_error_names_and_request_costs_are_projected
+    self.assertEqual([r['reason'] for r in rows], list(codes))
+AssertionError: Lists differ: ['unknown', 'constraint_compile_timeout', '[170 chars]lid'] != ['constraint_compile_failed', 'constraint_c[230 chars]lid']
+
+First differing element 0:
+'unknown'
+'constraint_compile_failed'
+
+- ['unknown',
++ ['constraint_compile_failed',
+   'constraint_compile_timeout',
+-  'unknown',
+-  'unknown',
++  'constraint_step_timeout',
++  'constraint_dependency_unavailable',
+   'constraint_resource_exhausted',
+   'constraint_worker_failed',
+   'structured_capacity_exhausted',
+   'structured_output_incomplete',
+   'structured_output_invalid']
+
+======================================================================
+FAIL: test_structured_stages_are_fixed_labels_and_private_values_stay_out (tools.serve_ops.test_ops.PrivacyAndRetention.test_structured_stages_are_fixed_labels_and_private_values_stay_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-structured-timeout-ops-20261216/input/tools/serve_ops/test_ops.py", line 395, in test_structured_stages_are_fixed_labels_and_private_values_stay_out
+    self.assertEqual([r['stage'] for r in rows[:-1]], list(labels))
+AssertionError: Lists differ: ['unknown', 'grammar_compile', 'unknown', '[48 chars]own'] != ['structured_admission', 'grammar_compile',[82 chars]nce']
+
+First differing element 0:
+'unknown'
+'structured_admission'
+
+- ['unknown',
++ ['structured_admission',
+   'grammar_compile',
+-  'unknown',
+-  'unknown',
+-  'unknown',
+-  'unknown',
+-  'unknown',
+-  'unknown']
++  'storage',
++  'media',
++  'input_prepare',
++  'cleanup',
++  'stream_input',
++  'separator_inference']
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.049s
+
+FAILED (failures=2, errors=2)

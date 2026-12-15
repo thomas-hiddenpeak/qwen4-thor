@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## 结构化解码超时的隔离与诊断
+
+离线诊断可以区分语法编译超时与解码单步超时。8 份历史日志中仅首轮回退包轻量档命中单步超时。该包实机注入同类故障后，首个请求返回 503，原模型继续完成新的工具请求和流式回填。三个语法子进程都已回收。原始偶发超时的原因仍待定位。 [诊断与同进程恢复](evidence/serve-structured-timeout-ops-20261216/README.md)
+
 ## rev790 登记与交接
 
 rev790 已登记，保持原停止意图。主包 `f1aea36cd491`，独立回退包 `2a55f246e7eb`。三组需求共用一次综合发行。两包都包含新版 Chat 与 Responses 读取器，已存流核对工具内容、消息归属和终态，受委派子代理的回答可返回独立 token 概率。 [设备回执](evidence/serve-responses-group-20261215/issued.json) · [三组部署条件](evidence/serve-responses-group-20261215/registration/conditions.json) · [六向续答](evidence/serve-responses-task-continuity-20261216/README.md)

@@ -49,6 +49,24 @@ def compare(previous, current):
     return result
 
 
+def structured_log_errors(log):
+    """Count retained event types separately. The log can span service restarts."""
+    ends, http = {}, {}
+    for row in log['events']:
+        if (row['kind'] == 'request' and row.get('event') == 'end'
+                and row.get('outcome') == 'error'):
+            counts, code = ends, row.get('reason')
+        elif row['kind'] == 'http' and 400 <= row.get('status', 0) < 600:
+            counts, code = http, row.get('error')
+        else:
+            continue
+        if code in privacy.STRUCTURED_ERRORS:
+            counts[code] = counts.get(code, 0) + 1
+    if ends or http:
+        return dict(request_ends=ends, http_errors=http, current_process_proven=False)
+    return None
+
+
 def findings(report):
     result = []
     def add(code, severity, evidence):
@@ -59,6 +77,13 @@ def findings(report):
     for path, observation in report['probes'].items():
         if observation.get('error'):
             add('endpoint_observation_failed', 'unknown', dict(route=path, error=observation['error']))
+    log = report.get('log', {})
+    if log.get('error'):
+        add('log_projection_unavailable', 'unknown', log['error'])
+    elif log.get('state') == 'available':
+        evidence = structured_log_errors(log)
+        if evidence:
+            add('structured_errors_in_log_tail', 'information', evidence)
     metrics = report.get('metrics')
     if not metrics:
         return result
@@ -76,8 +101,6 @@ def findings(report):
     proc = report['identity'].get('process', {})
     if proc.get('listener_scope') == 'wildcard':
         add('wildcard_backend_listener', 'warning', 'local listener ownership; ingress not audited')
-    if report.get('log', {}).get('error'):
-        add('log_projection_unavailable', 'unknown', report['log']['error'])
     interval = report['comparison']
     if interval['state'] == 'available':
         changed = interval['counters']

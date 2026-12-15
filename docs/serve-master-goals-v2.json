@@ -3001,7 +3001,9 @@
         "evidence/serve-responses-lifecycle-20261215/change-validation.json",
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
-        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json"
+        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
+        "evidence/serve-structured-timeout-ops-20261216/README.md",
+        "evidence/serve-structured-timeout-ops-20261216/report.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11718,7 +11720,9 @@
         "evidence/serve-responses-task-continuity-20261216/README.md",
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
-        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json"
+        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
+        "evidence/serve-structured-timeout-ops-20261216/README.md",
+        "evidence/serve-structured-timeout-ops-20261216/report.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15161,7 +15165,9 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-program-python-owner-20261212/README.md",
         "evidence/serve-observer-thread-capacity-20261213/README.md",
-        "evidence/serve-observer-mov-release-20261213/issued.json"
+        "evidence/serve-observer-mov-release-20261213/issued.json",
+        "evidence/serve-structured-timeout-ops-20261216/README.md",
+        "evidence/serve-structured-timeout-ops-20261216/report.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -15406,7 +15412,9 @@
         "evidence/serve-grammar-reap-20261108/business-01/result.json",
         "evidence/serve-grammar-reap-20261108/delivery-02/result.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-guardian-readers-20261215/issued.json"
+        "evidence/serve-guardian-readers-20261215/issued.json",
+        "evidence/serve-structured-timeout-ops-20261216/README.md",
+        "evidence/serve-structured-timeout-ops-20261216/report.json"
       ],
       "release": {
         "engine_sha256": "c6285915be1dda92601b268c869e6645eb967689a408f4a2619984acfbd9ca20",
@@ -17762,7 +17770,9 @@
         "evidence/serve-responses-task-continuity-20261216/README.md",
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
-        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json"
+        "evidence/serve-responses-group-20261215/registration/project-stream-sdks.json",
+        "evidence/serve-structured-timeout-ops-20261216/README.md",
+        "evidence/serve-structured-timeout-ops-20261216/report.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -35668,7 +35678,16 @@
     "structured_timeout_followup": {
       "state": "root_cause_open",
       "evidence": "evidence/serve-responses-group-20261215/first-attempt.json",
-      "gate": "Maintain the 2000 ms deadline and explicit 503. Preserve failures and check service continuity on a targeted reproduction."
+      "gate": "Maintain the 2000 ms deadline and explicit 503. Preserve failures and check service continuity on a targeted reproduction.",
+      "diagnostic_projection": "evidence/serve-structured-timeout-ops-20261216/after.json",
+      "controlled_recovery": "evidence/serve-structured-timeout-ops-20261216/report.json",
+      "same_model_preserved": true,
+      "application_retry": false,
+      "affected_role": "fallback/light",
+      "natural_cause_confirmed": false,
+      "deadline_ms": 2000,
+      "reader_delivery": "source",
+      "next": "On a new occurrence, distinguish time spent sending the token, matching, replying and waiting for CPU. Preserve the original HTTP 503."
     }
   }
 }
