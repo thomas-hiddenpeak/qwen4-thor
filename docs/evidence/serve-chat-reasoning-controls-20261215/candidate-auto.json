@@ -1,0 +1,26 @@
+{
+  "project-read_original": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "project-read_other": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "project-read_null": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "project-read_missing": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "project-read_hidden": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "project-read_alias": [
+    "RECORDS_INVALID",
+    0
+  ]
+}

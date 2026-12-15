@@ -243,7 +243,8 @@
         "evidence/serve-responses-probability-reader-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
-        "evidence/serve-chat-schema-values-20261215/change-validation.json"
+        "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11618,7 +11619,8 @@
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
-        "evidence/serve-private-record-preflight-20261215/change-validation.json"
+        "evidence/serve-private-record-preflight-20261215/change-validation.json",
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17615,7 +17617,8 @@
         "evidence/serve-mps-lease-admission-20261215/README.md",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
-        "evidence/serve-private-record-preflight-20261215/change-validation.json"
+        "evidence/serve-private-record-preflight-20261215/change-validation.json",
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19863,7 +19866,8 @@
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-mps-lease-admission-20261215/README.md",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
-        "evidence/serve-chat-schema-values-20261215/change-validation.json"
+        "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "evidence/serve-chat-reasoning-controls-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31027,7 +31031,7 @@
         "schema_qualified": "evidence/serve-response-schema-values-20261215/change-validation.json"
       },
       {
-        "condition": "A prebuilt deployment requires the bundled Chat clients to check declared argument and structured answer values before handoff.",
+        "condition": "A prebuilt deployment requires the bundled Chat clients to check argument and answer values, reasoning projection, thinking limits and prediction counts before handoff.",
         "observed_on_revision": 784,
         "observed_packages": {
           "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
@@ -31036,6 +31040,8 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-chat-schema-values-20261215/thor.json",
         "source_qualified": "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "generation_readback": "evidence/serve-chat-reasoning-controls-20261215/thor.json",
+        "generation_qualified": "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
         "remaining": "Use the source Chat clients or ship them together with the Responses readers at the next integrated release."
       }
     ],
@@ -32884,6 +32890,26 @@
           "model_starts": 0,
           "distribution": "evidence/serve-response-schema-values-20261215/plan.json",
           "source_commit": "9111d31ccab092f72cd0ed7a166d1e5da33a1b0a"
+        },
+        "chat_reasoning_controls_reader": {
+          "tasks": [
+            "A01",
+            "A12",
+            "Q01",
+            "Q02"
+          ],
+          "level": 1,
+          "local_migration_level": 2,
+          "scope": "Chat reasoning visibility, thinking limits and prediction usage before caller handoff and tool recovery",
+          "registered_revision": 784,
+          "source_qualified": "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
+          "readback": "evidence/serve-chat-reasoning-controls-20261215/thor.json",
+          "controls_per_reader": 9,
+          "rejected_per_reader": 30,
+          "admitted_tool_journals": 1,
+          "rejected_mismatched_tool_journals": 5,
+          "migrated_states": 4,
+          "model_starts": 0
         },
         "chat_schema_values_reader": {
           "tasks": [

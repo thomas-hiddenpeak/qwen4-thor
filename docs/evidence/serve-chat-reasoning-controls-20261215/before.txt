@@ -1,0 +1,8 @@
+one-hidden ['ok', 1] altered ['ok', 1] usage? (True, False) reasoning? (False, False)
+sixteen ['ok', 1] altered ['ok', 1] usage? (True, False) reasoning? (True, False)
+project-read ['ok', 1] altered ['ok', 1] usage? (True, False) reasoning? (True, False)
+project-answer ['ok', 1] altered ['ok', 1] usage? (True, False) reasoning? (False, False)
+zero ['ok', 1] altered ['ok', 1] usage? (True, False) reasoning? (True, False)
+null-budget ['ok', 1] altered ['ok', 1] usage? (False, False) reasoning? (False, True)
+exact-json ['ok', 1] altered ['ok', 1] usage? (False, True) reasoning? (False, False)
+exact-sse ['ok', 1] altered ['ok', 1] usage? (False, True) reasoning? (False, False)
