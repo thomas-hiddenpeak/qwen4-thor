@@ -247,7 +247,8 @@
         "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2982,7 +2983,8 @@
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -10065,7 +10067,8 @@
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-mcp-private-read-20261215/README.md",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11647,7 +11650,8 @@
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json",
         "evidence/serve-mcp-private-read-20261215/README.md",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17665,7 +17669,8 @@
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-reader-provider-release-20261215/registration/project-stream-sdks.json",
         "evidence/serve-mcp-private-read-20261215/README.md",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19922,7 +19927,8 @@
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-archive-scan-20261215/README.md",
-        "evidence/serve-response-mcp-directory-20261215/README.md"
+        "evidence/serve-response-mcp-directory-20261215/README.md",
+        "evidence/serve-response-mcp-result-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31087,7 +31093,7 @@
     },
     "conditional_deployment_blockers": [
       {
-        "condition": "Deployment requires bundled Responses clients to check MCP listings, visible approvals and tool proposals before exposing a result or acknowledging completion.",
+        "condition": "Deployment requires the bundled Responses clients to verify MCP listings, visible approvals, proposed tools and execution receipts before accepting a response or advancing the cursor.",
         "observed_on_revision": 786,
         "observed_packages": {
           "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
@@ -31096,7 +31102,9 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-response-mcp-directory-20261215/bundled.json",
         "source_qualified": "evidence/serve-response-mcp-directory-20261215/change-validation.json",
-        "remaining": "Use the source readers with original request context or include both readers and replay the SDK cases at the next integrated release."
+        "remaining": "Use the source readers with original request context or include both readers and replay the SDK cases at the next integrated release.",
+        "result_qualified": "evidence/serve-response-mcp-result-20261215/change-validation.json",
+        "result_readback": "evidence/serve-response-mcp-result-20261215/bundled.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -33178,6 +33186,28 @@
           "python_tests": 92,
           "node_tests": 87,
           "scope": "Match visible MCP listings, calls and approval decisions to the original Responses request, stream and retrieved terminal."
+        },
+        "responses_mcp_receipt": {
+          "tasks": [
+            "A01",
+            "A07",
+            "A11",
+            "A12",
+            "Q01",
+            "Q02"
+          ],
+          "level": 1,
+          "verification": "evidence/serve-response-mcp-result-20261215/change-validation.json",
+          "registered_revision": 786,
+          "prebuilt_unchanged": true,
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "controls_per_sdk": 15,
+          "refusals_per_sdk": 25,
+          "python_tests": 93,
+          "node_tests": 88,
+          "first_pass_misses": 2,
+          "scope": "Bind visible MCP output and error to terminal and retrieved receipts. Retain the original SDK object and do not retry unknown outcomes."
         }
       }
     },

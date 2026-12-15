@@ -1,0 +1,981 @@
+{
+  "input_sha256": "d436f51bf979dae8d935fbf1630ced8ea95c2813fb5b8ce83b632f5f5afa3feb",
+  "readers": {
+    "stream_client.py": "f503a291623cc3ec7a444290c663b04c60529e7b84186ee6247395f19a9f1e33",
+    "stream_client.mjs": "20fc9033b018651b993bbc46380eef09f42305d23c41fe70bf851a99cba7c3ee"
+  },
+  "results": {
+    "node-6.34.0": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    },
+    "node-7.47.0": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    },
+    "python-2.33.0": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    },
+    "python-2.8.1": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    },
+    "python-3.42.1": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    },
+    "python-3.55.1": {
+      "approved": [
+        true,
+        null
+      ],
+      "denied": [
+        true,
+        null
+      ],
+      "lost-tool-receipt": [
+        true,
+        null
+      ],
+      "direct": [
+        true,
+        null
+      ],
+      "complete": [
+        true,
+        74
+      ],
+      "resume": [
+        true,
+        74
+      ],
+      "lookup": [
+        true,
+        1
+      ],
+      "pending": [
+        true,
+        1
+      ],
+      "plain": [
+        true,
+        null
+      ],
+      "legacy": [
+        true,
+        null
+      ],
+      "mcp_protocol_error": [
+        true,
+        null
+      ],
+      "http_error": [
+        true,
+        null
+      ],
+      "reported": [
+        true,
+        null
+      ],
+      "reported_legacy": [
+        true,
+        null
+      ],
+      "sse/wrong_output": [
+        true,
+        74
+      ],
+      "resume/wrong_output": [
+        true,
+        74
+      ],
+      "sse/missing_output": [
+        true,
+        74
+      ],
+      "resume/missing_output": [
+        true,
+        74
+      ],
+      "sse/early_output": [
+        true,
+        74
+      ],
+      "sse/early_error": [
+        true,
+        74
+      ],
+      "sse/terminal_change": [
+        true,
+        74
+      ],
+      "lookup/terminal_change": [
+        true,
+        1
+      ],
+      "reported_stream": [
+        true,
+        74
+      ],
+      "sse/changed_failure_result": [
+        true,
+        74
+      ],
+      "lookup/changed_failure_result": [
+        true,
+        1
+      ],
+      "sse/changed_error": [
+        true,
+        74
+      ],
+      "lookup/changed_error": [
+        true,
+        1
+      ],
+      "stored/missing": [
+        true,
+        null
+      ],
+      "stored/non_string": [
+        true,
+        null
+      ],
+      "stored/success_error": [
+        true,
+        null
+      ],
+      "stored/failed_no_error": [
+        true,
+        null
+      ],
+      "stored/unknown_kind": [
+        true,
+        null
+      ],
+      "stored/duplicate_field": [
+        true,
+        null
+      ],
+      "stored/bad_status": [
+        true,
+        null
+      ],
+      "stored/denied_output": [
+        true,
+        null
+      ],
+      "stored/inconsistent_content": [
+        true,
+        null
+      ],
+      "stored/invalid_flag": [
+        true,
+        null
+      ],
+      "stored/not_error": [
+        true,
+        null
+      ],
+      "stored/wrong_structured": [
+        true,
+        null
+      ],
+      "stored/wrong_type": [
+        true,
+        null
+      ]
+    }
+  }
+}

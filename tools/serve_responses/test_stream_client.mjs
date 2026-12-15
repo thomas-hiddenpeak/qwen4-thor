@@ -1402,7 +1402,8 @@ test('MCP directory filters, history and approvals', () => {
   const listing = { type: 'mcp_list_tools', server_label: 'docs', id: 'l', tools: [tool] };
   request.tools = [{ type: 'mcp', server_label: 'docs', allowed_tools: { tool_names: ['read'], read_only: false } }];
   request.input = 'query';
-  const call = { type: 'mcp_call', server_label: 'docs', id: 'm', status: 'completed', name: 'read', arguments: '{}' };
+  const call = { type: 'mcp_call', server_label: 'docs', id: 'm', status: 'completed',
+    name: 'read', arguments: '{}', output: 'project record' };
   // Listings are free and missing readOnlyHint means false.
   assert.equal(read(listing, call), response);
   for (const bad of [
@@ -1420,7 +1421,8 @@ test('MCP directory filters, history and approvals', () => {
   }
   request.input = [{ type: 'mcp_approval_response', approval_request_id: 'a', approve: false }];
   const resumed = { ...call, approval_request_id: 'a' };
-  assert.equal(read({ ...resumed, status: 'failed' }), response);
+  const refusal = { type: 'mcp_tool_execution_error', content: { code: 'denied' } };
+  assert.equal(read({ ...resumed, status: 'failed', output: null, error: refusal }), response);
   assert.throws(() => read(resumed), /approval/);
   request.input[0].approve = true;
   assert.equal(read({ ...listing, tools: [] }, resumed), response);
@@ -1460,13 +1462,29 @@ test('MCP listing SSE failure and immutable done snapshot', async () => {
   assert.equal(cursor.sequence_number, 0);
 });
 
+test('MCP receipts keep a known failure distinct from a lost result', () => {
+  const { response, read } = hostedFixture();
+  const call = { type: 'mcp_call', id: 'm', server_label: 'docs', status: 'failed', name: 'list', arguments: '{}' };
+  const error = { type: 'mcp_tool_execution_error', content: [{ type: 'text', text: 'missing' }] };
+  const output = JSON.stringify({ content: error.content, isError: true });
+  assert.equal(read({ ...call, output, error }), response);
+  const lost = { type: 'mcp_tool_execution_error', content: { code: 'mcp_result_unknown' } };
+  assert.equal(read({ ...call, error: lost }), response);
+  for (const bad of [
+    { output, error: lost }, { error }, { output: output.replace('missing', 'found'), error },
+    { status: 'completed', output: 'ok', error: lost }, { status: 'completed' }, { error: 'not json' },
+    { error: { type: 'http_error', code: 1, message: 'invalid' } },
+  ]) assert.throws(() => read({ ...call, ...bad }), /MCP receipt/);
+});
+
 test('hosted input is checked across fragments, results and retrieval', async () => {
   const { request, response } = hostedFixture();
-  const call = { type: 'mcp_call', id: 'm', status: 'completed', server_label: 'docs', name: 'list', arguments: '{}' };
+  const call = { type: 'mcp_call', id: 'm', status: 'completed', server_label: 'docs',
+    name: 'list', arguments: '{}', output: 'project record' };
   response.output = [call];
   const events = [
     { type: 'response.created', response: { id: 'r' } },
-    { type: 'response.output_item.added', item: { ...call, status: 'in_progress', arguments: '' } },
+    { type: 'response.output_item.added', item: { ...call, status: 'in_progress', arguments: '', output: null } },
     { type: 'response.mcp_call.in_progress', item_id: 'm' },
     { type: 'response.mcp_call_arguments.delta', item_id: 'm', delta: '{}' },
     { type: 'response.mcp_call_arguments.done', item_id: 'm', arguments: '{}' },
@@ -1479,6 +1497,22 @@ test('hosted input is checked across fragments, results and retrieval', async ()
     if (index > 0 && index < 7) event.output_index = 0;
   });
   assert.equal(await readResponseTerminal(events, { request }), response);
+  events[6].item.output = 'different record';
+  for (const stream of [events, events.slice(0, 7)]) {
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(stream, { cursor, request, retrieveStored: () => response }), /MCP receipt/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  events[6].item.output = call.output;
+  // A diagnostic can change even without an output body.
+  const failed = structuredClone(events);
+  failed[5].type = 'response.mcp_call.failed';
+  const error = { type: 'http_error', code: 503, message: 'not available' };
+  Object.assign(failed[6].item, { status: 'failed', output: null, error });
+  failed[7].response.output[0] = structuredClone(failed[6].item);
+  assert.equal(await readResponseTerminal(failed, { request }), failed[7].response);
+  error.message = 'other error';
+  await assert.rejects(readResponseTerminal(failed, { request }), /MCP receipt/);
   events[3].delta = '[]';
   for (const stream of [events, events.slice(0, 4)]) {
     const cursor = new ResponseStreamCursor('r');
