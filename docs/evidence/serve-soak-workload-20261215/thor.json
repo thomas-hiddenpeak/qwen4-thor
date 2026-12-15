@@ -1,0 +1,7 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "at": "2026-12-15T08:45:46.545914+08:00",
+  "kernel": "6.8.12-1021-tegra",
+  "free": 13001367552
+}

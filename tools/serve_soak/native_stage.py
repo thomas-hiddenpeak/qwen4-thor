@@ -130,6 +130,7 @@ def prepare(args):
         package_reused_unchanged=True, default_changed=False)
     if native_commit is not None:
         plan['native_source_commit'] = native_commit
+    CONTRACT.validate_plan(plan)
     initialize_plan(out, plan, service, engine)
     print(json.dumps(dict(plan=str(out/'plan.json'), model_actions=0,
                           package=receipt, profile=args.profile)))
@@ -417,7 +418,8 @@ def main():
         prepare(args)
         return 0
     path = args.plan.resolve(strict=True)
-    plan = json.loads(path.read_text())
+    from tools.examples import chat_client
+    plan = chat_client.load_json(path.read_bytes())
     check(plan)
     if args.mode == 'check':
         # Verify the capture/report import path with the actual sealed

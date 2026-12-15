@@ -2,6 +2,9 @@
 import copy
 import hashlib
 import json
+import re
+
+from tools.examples import chat_client
 
 DOCUMENT = 'docs/SERVE_MEMORY_STOP_2026-11-03.md'
 PROFILES = {
@@ -55,11 +58,23 @@ def validate_plan(plan):
                      (type(ref['styles']) is list and len(ref['styles']) == 2)),
                 'incorrect audio references for this soak plan')
     expected = configuration(plan['profile'], audio=audio)
-    require(all(plan.get(k) == v for k, v in expected.items()),
+    require(all(same_record(plan.get(k), v) for k, v in expected.items()),
             'frozen soak contract changed')
     require(plan.get('automatic_request_replay') is False and
             plan.get('day_run_owner') == 'user', 'soak execution owner differs')
+    workload = plan.get('requests')
+    require(isinstance(workload, dict) and isinstance(workload.get('json'), dict),
+            'missing native Chat workload')
+    model = workload['json'].get('model')
+    require(isinstance(model, str) and model.strip() and
+            same_record(workload, requests(model)), 'native Chat workload changed')
     return expected
+
+
+def same_record(actual, expected):
+    # Local driver records have fixed JSON types, including false versus 0.
+    return json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(
+        expected, sort_keys=True, allow_nan=False)
 
 
 def requests(model):
@@ -88,13 +103,25 @@ def requests(model):
 
 
 def answer_request(tool_request, message, content):
+    digest = hashlib.sha256(content).hexdigest()
+    request, reply = continuation(tool_request, message, digest)
+    return request, reply, digest
+
+
+def continuation(tool_request, message, digest):
+    require(isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest),
+            'invalid project digest')
     calls = message.get('tool_calls')
     require(type(calls) is list and len(calls) == 1 and
+            isinstance(calls[0], dict) and
             calls[0].get('type') == 'function' and
-            calls[0]['function']['name'] == 'project_document' and
-            json.loads(calls[0]['function']['arguments']) == dict(path=DOCUMENT),
+            isinstance(calls[0].get('id'), str) and calls[0]['id'] and
+            isinstance(calls[0].get('function'), dict) and
+            calls[0]['function'].get('name') == 'project_document' and
+            isinstance(calls[0]['function'].get('arguments'), str) and
+            chat_client.load_json(calls[0]['function']['arguments']) ==
+            dict(path=DOCUMENT),
             'actual project tool call differs')
-    digest = hashlib.sha256(content).hexdigest()
     result = dict(path=DOCUMENT, sha256=digest, answer=digest[:12])
     reply = dict(role='tool', tool_call_id=calls[0]['id'],
                  content=json.dumps(result))
@@ -102,7 +129,23 @@ def answer_request(tool_request, message, content):
     request.update(tool_choice='none', stream=True,
                    stream_options=dict(include_usage=True))
     request['messages'] += [message, reply]
-    return request, reply, digest
+    return request, reply
+
+
+def validate_request(label, recorded, expected, identifiers, tokens):
+    """The driver adds only a fresh request ID and cancellation credential."""
+    require(isinstance(recorded, dict), 'missing Chat request')
+    body = recorded.copy()
+    identifier = body.pop('request_id', None)
+    token = body.pop('cancel_token', None)
+    require(isinstance(identifier, str) and
+            re.fullmatch('native-soak-[0-9a-f]{32}', identifier) and
+            identifier not in identifiers and isinstance(token, str) and
+            re.fullmatch('[0-9a-f]{64}', token) and token not in tokens,
+            'invalid or reused soak request identity')
+    require(same_record(body, expected), 'Chat request differs from plan: ' + label)
+    identifiers.add(identifier)
+    tokens.add(token)
 
 
 def validate_completion(label, completion, digest=None):
@@ -115,7 +158,8 @@ def validate_completion(label, completion, digest=None):
             'unexpected completion terminal')
     text = message.get('content', '').strip()
     if label == 'schema':
-        require(json.loads(text) == dict(answer=42), 'structured answer differs')
+        require(chat_client.load_json(text, exact_numbers=True) == dict(answer=42),
+                'structured answer differs')
     else:
         require(text == (digest[:12] if label == 'answer' else '42'),
                 'actual business answer differs')

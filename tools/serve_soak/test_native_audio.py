@@ -25,6 +25,7 @@ class AudioSoak(unittest.TestCase):
     def test_short_plan_rejects_changed_cycles_and_text_only_downgrade(self):
         plan = dict(contract.configuration('short', audio=True), version=2,
                     scenario='native_soak_audio_short', audio_roundtrip={},
+                    requests=contract.requests('model'),
                     automatic_request_replay=False, day_run_owner='user')
         self.assertEqual(contract.validate_plan(plan)['limits']['chats'], 20)
         for mutation in [dict(audio_cycles=[1]), dict(scenario='native_soak_short'),
@@ -35,6 +36,7 @@ class AudioSoak(unittest.TestCase):
     def test_sampled_styles_alternate_without_changing_the_budget(self):
         plan = dict(contract.configuration('day', audio=True), version=3,
                     scenario='native_soak_audio_day', audio_roundtrip={'styles': ['fast', 'slow']},
+                    requests=contract.requests('model'),
                     automatic_request_replay=False, day_run_owner='user')
         config = contract.validate_plan(plan)
         self.assertEqual([audio.reference_for(plan, i) for i in (1, 60, 120, 1440)],

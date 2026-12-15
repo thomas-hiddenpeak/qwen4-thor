@@ -89,6 +89,7 @@ class PreparationTests(unittest.TestCase):
 class ContractTests(unittest.TestCase):
     def plan(self, profile='short'):
         return dict(version=1, scenario='native_soak_'+profile,
+            requests=contract.requests('fixture'),
             **contract.configuration(profile), automatic_request_replay=False,
             day_run_owner='user')
 
@@ -112,6 +113,70 @@ class ContractTests(unittest.TestCase):
             else: plan['seconds'] = 1
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 contract.validate_plan(plan)
+
+    def test_check_rejects_changed_workload_before_any_package_access(self):
+        for label, change in (
+            ('json', {'temperature': False}), ('json', {'model': 'other'}),
+            ('sse', {'stream': False}), ('sse', {'stream_options': {}}),
+            ('schema', {'response_format': {'type': 'json_object'}}),
+            ('tool', {'tool_choice': 'auto'}), ('tool', {'max_completion_tokens': 129}),
+            ('tool', {'parallel_tool_calls': 0}), ('tool', {'tools': []}),
+            ('json', {'extra': 1}),
+        ):
+            plan = self.plan('day')
+            plan['requests'][label].update(change)
+            with self.subTest(change=change), self.assertRaisesRegex(
+                    ValueError, 'Chat workload changed'):
+                stage.check(plan)
+        plan = self.plan()
+        del plan['requests']
+        with self.assertRaisesRegex(ValueError, 'missing native Chat workload'):
+            stage.check(plan)
+
+    def test_only_fresh_driver_credentials_can_vary_between_rounds(self):
+        expected = contract.requests('fixture')['json']
+        seen, tokens = set(), set()
+        valid = dict(expected, request_id='native-soak-'+'1'*32, cancel_token='2'*64)
+        contract.validate_request('json', valid, expected, seen, tokens)
+        fresh = dict(valid, request_id='native-soak-'+'3'*32, cancel_token='4'*64)
+        for change in (dict(cancel_token=valid['cancel_token']),
+                       dict(request_id=valid['request_id']), dict(cancel_token=''),
+                       dict(request_id='x'), dict(enable_thinking=0),
+                       dict(messages=[]), dict(stream=True), dict(seed=0)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                contract.validate_request('json', dict(fresh, **change), expected, seen, tokens)
+        contract.validate_request('json', fresh, expected, seen, tokens)
+        self.assertEqual(len(seen), 2)
+        self.assertEqual(len(tokens), 2)
+
+    def test_ambiguous_schema_answer_and_tool_arguments_are_rejected(self):
+        for text in ('{"answer":0,"answer":42}', '{"answer":42.00000000000000001}'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                contract.validate_completion('schema', dict(
+                    message=dict(content=text), finish_reason='stop'))
+        message = self.message()
+        message['tool_calls'][0]['function']['arguments'] = (
+            '{"path":"other","path":' + json.dumps(contract.DOCUMENT) + '}')
+        with self.assertRaises(ValueError):
+            contract.answer_request(contract.requests('fixture')['tool'], message, b'data')
+
+    def test_answer_must_preserve_the_original_prompt_and_full_call(self):
+        original = contract.requests('fixture')['tool']
+        expected, reply = contract.continuation(original, self.message(), 'a'*64)
+        self.assertEqual(reply['tool_call_id'], 'call-a')
+        for change in ('prefix', 'tool_call_id', 'content', 'extra', 'choice'):
+            body = copy.deepcopy(expected)
+            if change == 'prefix':
+                body['messages'][0]['content'] = 'Changed task'
+            elif change == 'extra':
+                body['messages'].insert(0, original['messages'][0])
+            elif change == 'choice':
+                body['tool_choice'] = 'auto'
+            else:
+                body['messages'][-1][change] = 'different'
+            body.update(request_id='native-soak-'+'1'*32, cancel_token='2'*64)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                contract.validate_request('answer', body, expected, set(), set())
 
     def test_checkpoint_requires_real_time_and_all_cycles(self):
         for profile, cycles, elapsed, final in (
@@ -190,7 +255,9 @@ class ContractTests(unittest.TestCase):
 
 class PrivateTests(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(dir=stage.ROOT/'.q4t-work')
+        root = stage.ROOT/'.q4t-work'
+        root.mkdir(mode=0o700, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(dir=root)
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name)
 
@@ -347,6 +414,24 @@ class PrivateTests(unittest.TestCase):
         self.assertEqual(report.verify_seal(self.path), sealed)
         (self.path/'execution/response-wire.bin').write_bytes(b'changed wire')
         with self.assertRaises(ValueError): report.verify_seal(self.path)
+
+    def test_supplemental_audit_requires_pinned_plan_and_complete_evidence(self):
+        self.fixture()
+        plan = dict(version=1, scenario='native_soak_short',
+            **contract.configuration('short'), requests=contract.requests('model'),
+            automatic_request_replay=False, day_run_owner='user', output=str(self.path))
+        (self.path/'plan.json').write_text(json.dumps(plan))
+        digest = report.seal(self.path)['files']['plan.json']
+        with self.assertRaisesRegex(ValueError, 'unexpected native soak plan digest'):
+            report.audit_chat(self.path, '0'*64)
+        with self.assertRaisesRegex(ValueError, 'records missing'):
+            report.audit_chat(self.path, digest)
+
+    def test_duplicate_plan_or_record_field_cannot_hide_another_value(self):
+        path = self.path/'request.json'
+        path.write_text('{"stream":false,"stream":true}')
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+            report.read(path)
 
     def test_evidence_boundary_rejects_links_and_parent_traversal(self):
         self.fixture()

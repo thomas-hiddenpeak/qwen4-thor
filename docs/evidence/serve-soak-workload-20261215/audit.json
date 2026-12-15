@@ -1,0 +1,77 @@
+{
+  "negative_plans": {
+    "no_schema": {
+      "old_validate_plan": "accepted",
+      "check": 1,
+      "error": "ValueError: native Chat workload changed"
+    },
+    "no_stream": {
+      "old_validate_plan": "accepted",
+      "check": 1,
+      "error": "ValueError: native Chat workload changed"
+    },
+    "tool_optional": {
+      "old_validate_plan": "accepted",
+      "check": 1,
+      "error": "ValueError: native Chat workload changed"
+    },
+    "no_requests": {
+      "old_validate_plan": "accepted",
+      "check": 1,
+      "error": "ValueError: missing native Chat workload"
+    },
+    "bool_as_number": {
+      "old_validate_plan": "accepted",
+      "check": 1,
+      "error": "ValueError: native Chat workload changed"
+    }
+  },
+  "source_sha256": "94bf0c199143f642301adedcb91f8df611fbe6f571e9b6a98613f08b479d5cd7",
+  "short": [
+    {
+      "scope": "recorded Chat requests, response wires and tool continuations",
+      "plan_sha256": "ec387c27b1cff11d32da06156d97ea4e4ded01d29f75db5ec40f31604d4f0b6d",
+      "cycles": 3,
+      "chat_requests": 15,
+      "new_model_actions": 0,
+      "seal_sha256": "7702fb76a44b7e3277cc583c816f419185daae07b6365b631250603e709bf12d",
+      "verified_sha256": "d84f34fd4c6685965dde2dec2b56706ad81ab5f2b110c52e376b1378e183f871"
+    },
+    {
+      "scope": "recorded Chat requests, response wires and tool continuations",
+      "plan_sha256": "c501bc2d52bab8c9e6e5cb6248a397dbe60f73d3507e4497addc2699aae2bcdb",
+      "cycles": 3,
+      "chat_requests": 15,
+      "new_model_actions": 0,
+      "seal_sha256": "aa0ef92012516953fb8ba1c7f2d5b61197c2a2b2551021d9055877fd1adc59a3",
+      "verified_sha256": "684976bff64e9bc0be458af31737e0849160a44478978909dc6248a2bd23b4a1"
+    },
+    {
+      "scope": "recorded Chat requests, response wires and tool continuations",
+      "plan_sha256": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+      "cycles": 3,
+      "chat_requests": 15,
+      "new_model_actions": 0,
+      "seal_sha256": "82b34bcdd4773667ae25b8c81e752ce8aad58b5d7448ac39aae7a00c8a6065ce",
+      "verified_sha256": "8640053350f1ff686716e9d953b55215801c274e4fc9e6419e0a0714e31f9350"
+    },
+    {
+      "scope": "recorded Chat requests, response wires and tool continuations",
+      "plan_sha256": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+      "cycles": 3,
+      "chat_requests": 15,
+      "new_model_actions": 0,
+      "seal_sha256": "b90761537116e914e9809208a9d8ded597972dbbadc1a91d5218f892cfbe7b33",
+      "verified_sha256": "2bff6f76c37ddea530bda5a24a1a54fce9880e24670a0e7cb5e6c04c6155b206"
+    },
+    {
+      "scope": "recorded Chat requests, response wires and tool continuations",
+      "plan_sha256": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+      "cycles": 3,
+      "chat_requests": 15,
+      "new_model_actions": 0,
+      "seal_sha256": "fb78e47703c601ef90f7c492fa84fb1abc778ba1a5fb441b5768172cc1db02a6",
+      "verified_sha256": "79a8508856f690a2cfdc63ad3c0df807c8bf31c5224b590ab62cedc0506a5eb0"
+    }
+  ]
+}

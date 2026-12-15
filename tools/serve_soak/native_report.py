@@ -2,7 +2,6 @@
 import argparse
 from dataclasses import asdict
 import hashlib
-import io
 import json
 from pathlib import Path
 import sys
@@ -18,7 +17,7 @@ from tools.serve_soak import native_observations
 
 
 def read(path):
-    return json.loads(Path(path).read_text())
+    return chat_client.load_json(Path(path).read_bytes())
 
 
 def sha(path):
@@ -97,6 +96,57 @@ def verify_retention(lease, logs):
             'guard capture has incomplete rotations: '+name)
 
 
+def chat_cycle(execution, plan, prefix, identifiers, tokens):
+    """Bind the recorded requests to the plan, then parse the original wires."""
+    digest = plan['sources'][contract.DOCUMENT]
+    expected = plan['requests'].copy()
+    results = {}
+    for label in contract.LABELS:
+        stem = prefix+'-'+label
+        request = read(execution/(stem+'-request.json'))
+        contract.validate_request(stem, request, expected[label], identifiers, tokens)
+        parse = chat_client.read_sse if expected[label]['stream'] else chat_client.read_json
+        with (execution/(stem+'-wire.bin')).open('rb') as wire:
+            parsed = asdict(parse(wire))
+        contract.require(parsed['id'] == request['request_id'] and
+                         parsed['model'] == request['model'], 'wire identity differs')
+        contract.validate_completion(label, parsed, digest)
+        results[label] = parsed
+        if label == 'tool':
+            expected['answer'], reply = contract.continuation(
+                expected['tool'], parsed['message'], digest)
+            receipt = read(execution/(stem+'-executed.json'))
+            contract.require(contract.same_record(receipt, dict(executions=1,
+                source=dict(path=contract.DOCUMENT, sha256=digest), reply=reply)),
+                'actual tool execution differs')
+    return results
+
+
+def audit_chat(output, plan_sha256):
+    """Supplement a completed frozen run without replacing its original report."""
+    output = Path(output).resolve(strict=True)
+    sealed = verify_seal(output)
+    contract.require(sealed['files'].get('plan.json') == plan_sha256,
+                     'unexpected native soak plan digest')
+    plan = read(output/'plan.json')
+    config = contract.validate_plan(plan)
+    contract.require(Path(plan['output']) == output, 'evidence plan path changed')
+    require_records(plan, sealed)
+    original = read(output/'verified.json')
+    contract.require(original['status'] == 'PASS_NATIVE_'+plan['profile'].upper()+'_SOAK'
+                     and original['package'] == plan['package'] and
+                     original['cycles'] == config['cycles'] and
+                     original['business_requests'] ==
+                     contract.business_count(config, config['cycles']),
+                     'original native soak verification required')
+    identifiers, tokens = set(), set()
+    for number in range(1, config['cycles']+1):
+        chat_cycle(output/'execution', plan, f'cycle-{number:04d}', identifiers, tokens)
+    return dict(scope='recorded Chat requests, response wires and tool continuations',
+                plan_sha256=plan_sha256, cycles=config['cycles'],
+                chat_requests=len(identifiers), new_model_actions=0)
+
+
 def check(output):
     output = Path(output).resolve(strict=True)
     sealed = verify_seal(output)
@@ -153,42 +203,16 @@ def check(output):
         'original native service did not stop')
     initial = read(output/'execution/initial-ready.json')
     guard['nvml'] = native_observations.verify(output, lease, initial)
-    identifiers, rows = set(), []
-    digest = plan['sources'][contract.DOCUMENT]
+    identifiers, tokens, rows = set(), set(), []
     for number in range(1, config['cycles']+1):
         prefix = 'cycle-'+str(number).zfill(4)
-        completions, requests = {}, {}
-        for label in contract.LABELS:
+        completions = chat_cycle(output/'execution', plan, prefix, identifiers, tokens)
+        for label, parsed in completions.items():
             stem = prefix+'-'+label
-            request = read(output/'execution'/(stem+'-request.json'))
             response = read(output/'execution'/(stem+'-response.json'))
-            wire_path = output/'execution'/(stem+'-wire.bin')
-            contract.require(str(wire_path.relative_to(output)) in sealed['files'],
-                             'completion wire is not sealed')
             contract.require(response['status'] == 200 and
-                request['request_id'] not in identifiers, 'request failed or replayed')
-            identifiers.add(request['request_id'])
-            wire = io.BytesIO(wire_path.read_bytes())
-            parsed = asdict((chat_client.read_sse if request['stream'] else
-                             chat_client.read_json)(wire))
-            contract.require(parsed == response['value'] and
-                parsed['id'] == request['request_id'] and
-                parsed['model'] == request['model'], 'wire or identity differs')
-            contract.validate_completion(label, parsed, digest)
-            completions[label], requests[label] = parsed, request
-        tool = read(output/'execution'/(prefix+'-tool-executed.json'))
-        calls = completions['tool']['message']['tool_calls']
-        contract.require(tool['executions'] == 1 and len(calls) == 1 and
-            calls[0]['function']['name'] == 'project_document' and
-            json.loads(calls[0]['function']['arguments']) ==
-            dict(path=contract.DOCUMENT) and
-            tool['source'] == dict(path=contract.DOCUMENT, sha256=digest) and
-            tool['reply']['tool_call_id'] == calls[0]['id'] and
-            json.loads(tool['reply']['content']) == dict(path=contract.DOCUMENT,
-                sha256=digest, answer=digest[:12]) and
-            requests['answer']['messages'][-2:] ==
-            [completions['tool']['message'], tool['reply']],
-            'actual tool execution or continuation differs')
+                             contract.same_record(parsed, response['value']),
+                             'request failed or saved response differs from wire')
         if number in plan.get('audio_cycles', ()):
             from tools.serve_soak import native_audio
             native_audio.verify(native_audio.reference_for(plan, number), output/'execution'/prefix)
@@ -237,5 +261,9 @@ def check(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--audit-chat-plan-sha256', metavar='SHA256',
+                        help='supplemental Chat audit of an already verified run')
     args = parser.parse_args()
-    print(json.dumps(check(args.output), ensure_ascii=False, indent=2))
+    result = (check(args.output) if args.audit_chat_plan_sha256 is None else
+              audit_chat(args.output, args.audit_chat_plan_sha256))
+    print(json.dumps(result, ensure_ascii=False, indent=2))

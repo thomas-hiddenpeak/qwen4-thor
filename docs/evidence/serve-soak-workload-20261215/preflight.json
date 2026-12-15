@@ -1,0 +1,28 @@
+{
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/paired/primary/bundle",
+      "manifest_sha256": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  },
+  "original_plan": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
+  "original_operator": "7718f8abd17f3606baf55690bf09fd699d0e59b4e7eca4e58548bf903ab7f5a2",
+  "original_handoff_unchanged": true,
+  "check_only_copy": "d835ce8a5ce86bfd3dd9332c1695c7e1fdb41d6a27a696e59392df2b5939b4a3",
+  "source": "c06fc6ee5c6fd53db1f8d965f13b133fdd833ece",
+  "changed_sources": {
+    "tools/serve_soak/README.md": "7e2254fb7f6a892a2f65bac75615a6948bb885f1dabcc55c25a7a75636c087bd",
+    "tools/serve_soak/native_contract.py": "6c9ecb81df41f1e2b6035f13fefbfb57219743ba70555d5969d8fca55eb52b87",
+    "tools/serve_soak/native_report.py": "2472057d41a2542db3ec75e8d0a3fbc3b046b7555c59a83cd16327fcc375150c",
+    "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b",
+    "tools/serve_soak/test_native_audio.py": "a8c58473305c1985989f5da4e9b58c0f30982da3423434a7a825606a6a1c8cf6",
+    "tools/serve_soak/test_native_soak.py": "60cd8101d7c78b50d48336cd14b8248fbfb792b0f5caf86062f0600b991fde01"
+  },
+  "source_count": 769,
+  "protected_checked": 4,
+  "exit_code": 0,
+  "mode": "check"
+}

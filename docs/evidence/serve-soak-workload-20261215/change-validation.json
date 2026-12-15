@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Thor native soak check-only entry and offline comparison of planned and recorded Chat, including project tool continuations",
+  "verify": "docs/evidence/serve-soak-workload-20261215/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-soak-workload-20261215/thor.json"
+  },
+  "inputs": {
+    "tools/serve_soak/README.md": "7e2254fb7f6a892a2f65bac75615a6948bb885f1dabcc55c25a7a75636c087bd",
+    "tools/serve_soak/native_contract.py": "6c9ecb81df41f1e2b6035f13fefbfb57219743ba70555d5969d8fca55eb52b87",
+    "tools/serve_soak/native_report.py": "2472057d41a2542db3ec75e8d0a3fbc3b046b7555c59a83cd16327fcc375150c",
+    "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b",
+    "tools/serve_soak/test_native_audio.py": "a8c58473305c1985989f5da4e9b58c0f30982da3423434a7a825606a6a1c8cf6",
+    "tools/serve_soak/test_native_soak.py": "3f95bb08f0dd9d9e908dab24cb4c3c1e0972a2eaccce96fa5cd3d771f78de0c2",
+    "tools/examples/chat_client.py": "a3829a46c30defdf3e368e052e139202574e7ddf0c601dd8b09bb17e0019e833",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
+    "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
+    "tools/serve_soak/test_native_observations.py": "3de42c2dcce8f9109df94f76728e7731be7826dc90b4830bc53dde7d8a6ba554",
+    "tools/serve_ops/fixtures.py": "d6971fd53530cf3b52fe5190bc3870db715764e70b1b478f2ac935d0c393f095",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+    "tools/serve_recovery/acceptance.py": "405d4d1f8ff78061738aa973bbad8ffc858f4ffc4feeae601e8715e302f3f4f5",
+    "docs/SERVE_MEMORY_STOP_2026-11-03.md": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+    "docs/evidence/serve-pressure-20261103/execution/business/final/final-resources.json": "27666b00d290db9c01b6e678fdb3b7b168b6c3e4406bcee7aee128a2e3c76316",
+    "docs/evidence/serve-tts-sampling-20261205/capacities.json": "da7e01546e336ba0f780254039939630f42936dbcf8cb4248d0684599e815c71",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json": "edf422b87ac61b8b1813cf2e471316b3efff643912956492c3a42603d74b4871"
+  },
+  "artifacts": {
+    "docs/evidence/serve-soak-workload-20261215/audit.json": "23102cc4f403733d2b81225f2c9a979724b68e0351f70dbd738729abac8f436d",
+    "docs/evidence/serve-soak-workload-20261215/clean-current.log": "547467c2ba550d76e9e7595151d3a62d71c0435fb8d9b706864553830e8cf9fe",
+    "docs/evidence/serve-soak-workload-20261215/clean-original.log.gz": "91b74a329fe4493d610e617cea286253de9ba563db4af54fb16270ed8a253e09",
+    "docs/evidence/serve-soak-workload-20261215/preflight-clean.json": "4262b0768c2846914496e71b290d7faa58c3998e47e97b4837385556fc32483b",
+    "docs/evidence/serve-soak-workload-20261215/preflight.json": "8d2867a1ea4f521f42fd66475d6f77ce872138fae8b36653e1fc6454985377a6",
+    "docs/evidence/serve-soak-workload-20261215/records.json.gz": "d2f9e9800b929ca9bbcdc92db4e6d08b0e2137a7338fb3eeb3d0bce2ce1941ee",
+    "docs/evidence/serve-soak-workload-20261215/targeted-01.log": "36b4e6e6c0bd91b193ca1f3f93be23a983e35d00b952a3f94265f870deb926e7",
+    "docs/evidence/serve-soak-workload-20261215/targeted-02.log": "1c3d99a960cdf688c30de0dde1a8a5bdfe5c448654e5cb3b4a5af416278617bc",
+    "docs/evidence/serve-soak-workload-20261215/thor.json": "cc25bb2ede5c7152923723c57ade8e8412ac6b72d6c1fbe0d029f7a132700cc2",
+    "docs/evidence/serve-soak-workload-20261215/verify.py": "a9731bb38c941e17c128a52ce39ff5f069ab98835ab04fc18dcc6497f4fc8898"
+  }
+}
