@@ -1,0 +1,128 @@
+test_pending_ensure_rechecks_intent_and_grant_after_bootstrap (tools.serve_recovery.test_host_entry.EnsureTests.test_pending_ensure_rechecks_intent_and_grant_after_bootstrap) ... ok
+test_only_runtime_lock_conflict_reports_an_owner (tools.serve_recovery.test_host_entry.ProbeTests.test_only_runtime_lock_conflict_reports_an_owner) ... ok
+test_preserve_pending_reconciliation_without_activation (tools.serve_recovery.test_host_entry.ProbeTests.test_preserve_pending_reconciliation_without_activation) ... ok
+test_protected_core_or_outer_has_no_admission (tools.serve_recovery.test_host_entry.ProbeTests.test_protected_core_or_outer_has_no_admission) ... ok
+test_revoked_and_rearmed_policies_retire_old_probe (tools.serve_recovery.test_host_entry.ProbeTests.test_revoked_and_rearmed_policies_retire_old_probe) ... ok
+test_another_boot_continues_the_exact_existing_cleanup_checkpoint (tools.serve_recovery.test_outer_reboot.RebootTests.test_another_boot_continues_the_exact_existing_cleanup_checkpoint) ... ERROR
+test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets (tools.serve_recovery.test_outer_reboot.RebootTests.test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets) ... ERROR
+test_current_boot_slots_are_not_retired_as_old_processes (tools.serve_recovery.test_outer_reboot.RebootTests.test_current_boot_slots_are_not_retired_as_old_processes) ... ERROR
+test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget (tools.serve_recovery.test_outer_reboot.RebootTests.test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget) ... ERROR
+test_original_boot_slots_retire_without_clearing_stop_faults_or_charges (tools.serve_recovery.test_outer_reboot.RebootTests.test_original_boot_slots_retire_without_clearing_stop_faults_or_charges) ... ERROR
+test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop (tools.serve_recovery.test_outer_reboot.RebootTests.test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop) ... ERROR
+test_same_boot_cannot_be_substituted_for_actual_tree_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_same_boot_cannot_be_substituted_for_actual_tree_proof) ... ERROR
+test_unrecorded_birth_after_clock_advance_requires_another_actual_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_unrecorded_birth_after_clock_advance_requires_another_actual_proof) ... ERROR
+test_stopped_resume_and_disabled_activation_never_create_roles_or_take_gpu (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_stopped_resume_and_disabled_activation_never_create_roles_or_take_gpu) ... ok
+test_operator_stop_between_roots_prevents_the_next_start (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_operator_stop_between_roots_prevents_the_next_start) ... ok
+test_stop_waits_for_durable_intent_even_when_tree_is_already_empty (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_stop_waits_for_durable_intent_even_when_tree_is_already_empty) ... ok
+test_ready_daemon_survives_launcher_exit_in_its_own_session (tools.serve_recovery.test_outer_daemon.DaemonTests.test_ready_daemon_survives_launcher_exit_in_its_own_session) ... ok
+test_lost_startup_reply_times_out_without_stopping_healthy_core (tools.serve_recovery.test_outer_daemon.DaemonTests.test_lost_startup_reply_times_out_without_stopping_healthy_core) ... ok
+test_launcher_death_before_receipt_does_not_stop_independent_daemon (tools.serve_recovery.test_outer_daemon.DaemonTests.test_launcher_death_before_receipt_does_not_stop_independent_daemon) ... ok
+test_second_daemon_cannot_replace_live_outer_or_charge_another_attempt (tools.serve_recovery.test_outer_daemon.DaemonTests.test_second_daemon_cannot_replace_live_outer_or_charge_another_attempt) ... ok
+test_daemon_resume_keeps_stopped_intent_and_creates_no_roles (tools.serve_recovery.test_outer_daemon.DaemonTests.test_daemon_resume_keeps_stopped_intent_and_creates_no_roles) ... ok
+test_unified_cli_respects_enable_and_never_downgrades_incomplete_policy (tools.serve_recovery.test_outer_daemon.DaemonTests.test_unified_cli_respects_enable_and_never_downgrades_incomplete_policy) ... ok
+test_inherited_capabilities_validate_all_original_fds_before_duplication (tools.serve_recovery.test_outer_daemon.DaemonTests.test_inherited_capabilities_validate_all_original_fds_before_duplication) ... ok
+
+======================================================================
+ERROR: test_another_boot_continues_the_exact_existing_cleanup_checkpoint (tools.serve_recovery.test_outer_reboot.RebootTests.test_another_boot_continues_the_exact_existing_cleanup_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 20, in test_another_boot_continues_the_exact_existing_cleanup_checkpoint
+    self.setup_state(); middle = ledger.Stamp(str(uuid.uuid4()), self.now.monotonic_ns)
+    ^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets (tools.serve_recovery.test_outer_reboot.RebootTests.test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 131, in test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets
+    self.setup_state()
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_current_boot_slots_are_not_retired_as_old_processes (tools.serve_recovery.test_outer_reboot.RebootTests.test_current_boot_slots_are_not_retired_as_old_processes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 87, in test_current_boot_slots_are_not_retired_as_old_processes
+    self.setup_state(current_slots=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget (tools.serve_recovery.test_outer_reboot.RebootTests.test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 118, in test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget
+    self.setup_state();original=outer_store.Store.transact
+    ^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_original_boot_slots_retire_without_clearing_stop_faults_or_charges (tools.serve_recovery.test_outer_reboot.RebootTests.test_original_boot_slots_retire_without_clearing_stop_faults_or_charges)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 74, in test_original_boot_slots_retire_without_clearing_stop_faults_or_charges
+    self.setup_state();result=self.reboot();self.preserve()
+    ^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop (tools.serve_recovery.test_outer_reboot.RebootTests.test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 102, in test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop
+    self.setup_state(stopped=False);original=os.replace
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_same_boot_cannot_be_substituted_for_actual_tree_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_same_boot_cannot_be_substituted_for_actual_tree_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 81, in test_same_boot_cannot_be_substituted_for_actual_tree_proof
+    self.setup_state(same_boot=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+======================================================================
+ERROR: test_unrecorded_birth_after_clock_advance_requires_another_actual_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_unrecorded_birth_after_clock_advance_requires_another_actual_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 93, in test_unrecorded_birth_after_clock_advance_requires_another_actual_proof
+    self.setup_state(stopped=False)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_reboot.py", line 30, in setup_state
+    base.mkdir(mode=0o700,parents=True,exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+PermissionError: [Errno 13] Permission denied: '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-outer-recovery-20261112/reboot-fixtures'
+
+----------------------------------------------------------------------
+Ran 23 tests in 14.379s
+
+FAILED (errors=8)

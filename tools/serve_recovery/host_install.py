@@ -61,16 +61,20 @@ def load(directory):
 
 def publish(directory, value):
     # This receipt contains only IDs, paths and source hashes, never client keys.
-    path = Path(directory)/PUBLIC; temporary = path.with_name(PUBLIC+'.pending')
+    publish_record(Path(directory)/PUBLIC, validate(value))
+
+
+def publish_record(path, value):
+    temporary = path.with_name(path.name+'.pending')
     fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
     try:
         info = os.fstat(fd)
         ledger.require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and info.st_nlink == 1 and
                        not info.st_mode & 0o022, 'host publication must remain root-owned')
-        os.ftruncate(fd, 0); store.Store.write_all(fd, ledger.canonical(validate(value)))
+        os.ftruncate(fd, 0); store.Store.write_all(fd, ledger.canonical(value))
         os.fchmod(fd, 0o644); os.fsync(fd)
     finally: os.close(fd)
-    os.replace(temporary, path); artifact.fsync_directory(directory)
+    os.replace(temporary, path); artifact.fsync_directory(path.parent)
 
 
 def public(directory):
@@ -289,6 +293,28 @@ def entry_selection(value):
     return f"{value['installation_id']}:{value['revision']}"
 
 
+def runtime_rejection(admission, state, package, digest, service_id, policy):
+    """An optional restriction on one entry, never a grant or a live watchdog."""
+    directory = Path(admission['directory'])
+    current = public(directory)
+    reason = None
+    if current['phase'] != 'ready' or not current['enabled']:
+        reason = 'host_disabled'
+    elif (entry_selection(current) != admission['selection'] or current['service_id'] != service_id or
+          current['state'] != str(state) or current['artifact']['package'] != str(package) or
+          current['artifact']['manifest_sha256'] != digest):
+        reason = 'host_changed'
+    elif not policy['enabled']:
+        reason = 'outer_disabled'
+    elif policy['revision'] != admission['outer_revision']:
+        reason = 'outer_changed'
+    elif admission['trigger_revision'] is not None:
+        from tools.serve_recovery import host_systemd
+        reason = host_systemd.runtime_rejection(directory, current, admission['trigger_revision'])
+    if reason is None: return None
+    return dict(status='NO_ACTION', reason=reason, model_actions=False, business_ready=False)
+
+
 def entry(directory, *, operation='enter', daemon=False):
     ledger.require(os.geteuid() == 0 and operation in ('enter', 'start', 'ensure', 'stop'),
                    'explicit privileged host entry required')
@@ -298,7 +324,13 @@ def entry(directory, *, operation='enter', daemon=False):
             (operation in ('stop', 'ensure') or value['phase'] == 'ready' and value['enabled']),
             'host entry is disabled or not ready')
         root = artifact.verify(directory, value['artifact'])
-        publish(directory, value)
+        # An already current stop does not require space for a redundant
+        # publication. The protected helper will retire outstanding entries.
+        current = False
+        if operation == 'stop':
+            try: current = public(directory) == value
+            except (OSError, ValueError): pass
+        if not current: publish(directory, value)
         command = [value['artifact']['python']['path'], '-I', '-B',
                    str(root/'tools/serve_recovery/host_entry.py'), '--'+operation,
                    '--directory', str(directory)]

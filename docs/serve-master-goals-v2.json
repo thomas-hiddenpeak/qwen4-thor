@@ -16940,7 +16940,8 @@
         "evidence/serve-manual-host-admission-20261215/change-validation.json",
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
-        "evidence/serve-archive-scan-20261215/README.md"
+        "evidence/serve-archive-scan-20261215/README.md",
+        "evidence/serve-host-runtime-admission-20261215/change-validation.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -19934,7 +19935,8 @@
         "evidence/serve-archive-scan-20261215/README.md",
         "evidence/serve-response-mcp-directory-20261215/README.md",
         "evidence/serve-response-mcp-result-20261215/README.md",
-        "evidence/serve-response-mcp-policy-20261215/README.md"
+        "evidence/serve-response-mcp-policy-20261215/README.md",
+        "evidence/serve-host-runtime-admission-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23713,7 +23715,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev784 维持已登记停止态。Responses、Chat、连接器和宿主入口共用下一次综合发行准备。按实际部署需求排期，先核验新包、六向任务迁移、宿主入口与回退。私有供应商、R07、R08、R09、12 个媒体与来源方法、语音试听和 24 小时长稳仍按原条件推进。35B-A3B 暂缓。",
+  "next": "以 execution_queue.registered_baseline 和 registration 核对实际交付，按 bounded_next 并行推进。conditional_deployment_blockers 中的随包差异按实际需求合批，资格、迁移与回退在综合发行时验证。保留私有供应商、R07、R08、R09、12 个媒体与来源方法、语音试听和用户执行的 24 小时长稳。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -31113,6 +31115,19 @@
         "result_readback": "evidence/serve-response-mcp-result-20261215/bundled.json",
         "policy_qualified": "evidence/serve-response-mcp-policy-20261215/change-validation.json",
         "policy_readback": "evidence/serve-response-mcp-policy-20261215/bundled.json"
+      },
+      {
+        "condition": "A prebuilt deployment relies on cancelling pending host startup after stop or revocation, or on reporting a missing first heartbeat under outer supervision.",
+        "observed_on_revision": 786,
+        "observed_packages": {
+          "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+          "fallback": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-host-runtime-admission-20261215/thor.json",
+        "source_qualified": "evidence/serve-host-runtime-admission-20261215/change-validation.json",
+        "remaining": "Serialize host start and stop on rev786. Qualify both packages including Guardian and the protected entry with the optional timer at the next integrated release.",
+        "guardian_readback": "evidence/serve-host-runtime-admission-20261215/guardian.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -31509,7 +31524,8 @@
           "estimate": "Reserve half an engineering day for a single selected entry once a reboot window is available.",
           "blocks": "Deployments requiring this host takeover composition.",
           "qualified_optional_trigger_removal": "evidence/serve-host-trigger-removal-20261213/README.md",
-          "native_admission": "evidence/serve-manual-host-admission-20261215/README.md"
+          "native_admission": "evidence/serve-manual-host-admission-20261215/README.md",
+          "runtime_admission": "evidence/serve-host-runtime-admission-20261215/README.md"
         },
         {
           "task": "Twelve generation/provenance methods and their dependent Batch/events",
@@ -33237,6 +33253,26 @@
           "python_tests": 94,
           "node_tests": 89,
           "scope": "MCP direct call selection, caller restrictions and approval policy on visible inputs. Preserve sealed program children and previously decided approvals."
+        },
+        "host_runtime_admission": {
+          "tasks": [
+            "R09",
+            "Q02"
+          ],
+          "level": 2,
+          "source_qualified": "evidence/serve-host-runtime-admission-20261215/change-validation.json",
+          "installed": false,
+          "registered_revision": 786,
+          "host_reboot": false,
+          "systemd_units_installed": 0,
+          "model_starts": 0,
+          "runtime_interleavings": 14,
+          "rejected": 11,
+          "valid_controls": 3,
+          "distinct_cpu_cases": 64,
+          "tests_retried_after_fixture_directory_setup": 8,
+          "guardian_cases": 25,
+          "first_heartbeat_deadline_ms": 3000
         }
       }
     },

@@ -248,24 +248,48 @@ class Runtime:
         self.last_guardian = None; self.attached = False
         # A pinned root exit alone cannot retire its surviving children.
 
-    def supervise(self, *, activate=False):
+    def supervise(self, *, activate=False, admission=None):
+        def rejected(policy):
+            if admission is None: return None
+            from tools.serve_recovery import host_install
+            return host_install.runtime_rejection(admission, self.state, self.package,
+                                                  self.digest, self.desc['service_id'], policy)
+
         while self.instance is None:
+            if admission is not None:
+                policy = lifecycle.read_family(self.state, self.desc, outer_store.Store)
+                if failure := rejected(policy): return failure
             candidate = outer_instance.Instance(self.state, self.desc['service_id'])
             try: self.instance = candidate.__enter__()
             except BlockingIOError: self.observe_existing()
         try:
             policy = lifecycle.read_family(self.state, self.desc, outer_store.Store)
+            if failure := rejected(policy): return failure
             if policy['pending'] is not None:
                 # A surviving old journal can hold the writer. The original
                 # resource path must retire it before opening that writer.
-                if self.resource is not None and policy['pending']['boot_id'] == store.stamp().boot_id:
-                    from tools.serve_recovery import resource_reconcile
-                    resource_reconcile.retire(self.instance, self.resource)
-                else: outer_reconcile.reboot(self.instance, resource=self.resource)
+                with ExitStack() as locks:
+                    if admission is not None:
+                        # Reconciliation advances the revision. Never absorb a
+                        # concurrent disable/re-enable as our own journal write.
+                        locks.enter_context(deployment.claim(self.state, name='outer-management.lock'))
+                        policy = lifecycle.read_family(self.state, self.desc, outer_store.Store)
+                        if failure := rejected(policy): return failure
+                    if self.resource is not None and policy['pending']['boot_id'] == store.stamp().boot_id:
+                        from tools.serve_recovery import resource_reconcile
+                        resource_reconcile.retire(self.instance, self.resource)
+                    else: outer_reconcile.reboot(self.instance, resource=self.resource)
+                    if admission is not None:
+                        policy = lifecycle.read_family(self.state, self.desc, outer_store.Store)
+                        admission = dict(admission, outer_revision=policy['revision'])
             with store.Store(self.state, self.desc['service_id']) as core:
                 ledger.require(core.service_contract, 'outer runtime requires core service fence')
-                if activate and not self.stop_requested:
+                # Check under the original writer after any wait/reconciliation.
+                # Later host changes govern future entries only.
+                if admission is not None or activate and not self.stop_requested:
                     policy = lifecycle.read_family(self.state, self.desc, outer_store.Store)
+                if failure := rejected(policy): return failure
+                if activate and not self.stop_requested:
                     ledger.require(policy['enabled'] and not policy['protected'] and
                         policy['pending'] is None and not any(core.state['active'].values()) and
                         core.state['quarantine'] is None, 'explicit activation requires reconciled unprotected state')
@@ -323,7 +347,7 @@ class Runtime:
         if self.resource is not None: self.resource.close()
 
 
-def run(state, package, digest, *, activate=False, startup=None):
+def run(state, package, digest, *, activate=False, startup=None, admission=None):
     state = Path(state).absolute(); package = Path(package).resolve(strict=True)
     manifest = bundle.verify(package, digest)
     ledger.require(manifest['version'] >= 18 and type(activate) is bool,
@@ -338,7 +362,7 @@ def run(state, package, digest, *, activate=False, startup=None):
         try:
             for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
                 previous[sig] = signal.signal(sig, runtime.request_stop)
-            return runtime.supervise(activate=activate)
+            return runtime.supervise(activate=activate, admission=admission)
         finally:
             for sig, handler in previous.items(): signal.signal(sig, handler)
             runtime.close()

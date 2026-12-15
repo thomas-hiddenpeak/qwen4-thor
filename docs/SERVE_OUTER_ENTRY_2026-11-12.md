@@ -1,5 +1,13 @@
 # R09：统一前台/后台入口与可选宿主适配
 
+## 宿主启动与停止的顺序
+
+2026-12-15 的[源码修复和验证](evidence/serve-host-runtime-admission-20261215/README.md)覆盖宿主授权通过后到取得核心写锁的窗口。已启用的宿主收到 `host-entry stop` 会推进本次安装的授权版本，作废更早的进入和启动。撤权、重新启用与后台交接都沿用最初的授权。定时器另有自己的版本，只限制由它触发的 `ensure`。这些检查不会在运行中轮询，也不会因定时器停用而停止健康服务。
+
+收到 `NO_ACTION` 时先检查原因。手动 `start` 或 `enter` 没有完成时退出码为 1，自动 `ensure` 未执行恢复时为 0。停止时如果报告 `Pending host start cancellation unconfirmed`，即使服务已写入 STOPPED，也需恢复宿主目录的可写性，重试停止并确认返回码、资源清理和状态。
+
+rev786 主备包仍有上述交错风险。使用旧版本时先阻止新的启动，等在途命令退出，再停止并核对清理。下次综合发行应同时更新受保护的宿主安装，选配定时器时从同一版本显式启用并核对触发授权。
+
 ## 移除文件已丢失的可选 systemd 触发器
 
 运维人员可在包含修复的管理包中执行 `q4t service host-systemd remove --directory <现有宿主安装目录>`。用已核验的主线管理源码维护旧安装时，入口是 `python3 -IB tools/serve_recovery/service.py host-systemd remove --directory <现有宿主安装目录>`，沿用原安装的管理员权限。中断后可用同一目录重试。命令会核对残留单元和启用链接，保留原生服务的运行或停止意图。rev776 的两个随包管理器都可能在此处返回失败。 [旧版与运行态实测](evidence/serve-host-trigger-removal-20261213/README.md)
@@ -52,7 +60,7 @@ Guardian和CPU角色夹具；必要模型业务另在既定GPU互斥与预算
 
 ## 原生宿主安装（针对性 CPU 接受）
 
-`q4t service host-entry init/init-resume/status/enable/disable/remove/enter/stop`
+`q4t service host-entry init/init-resume/status/enable/disable/remove/enter/start/ensure/stop`
 绑定显式服务UUID、原state、选定manifest和资源安装UUID/UID/限额。
 安装先写私有意图，再复制所选哈希绑定的运行源码至root保护目录，
 只在降权后核验完整封包/原服务/outer初始化。源目录可变文件不以

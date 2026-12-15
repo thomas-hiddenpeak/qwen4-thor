@@ -12,7 +12,13 @@ rev786 主包与独立回退包已登记，服务按原意图保持停止。四�
 
 这四组随包差异已解决。对本机原生 TLS、主模型工具回填、流式和同能力主备接管，当前没有新增部署阻塞。下表保留七项独立工作。仍缺真实后端的 12 个方法单独计数。
 
-**新增一项有条件的随包限制。** 依赖 MCP 目录、[工具选择与审批条件](evidence/serve-response-mcp-policy-20261215/README.md)和[调用回执](evidence/serve-response-mcp-result-20261215/README.md)一致性校验的客户端可立即使用[源码读取器](evidence/serve-response-mcp-directory-20261215/README.md)，传入原请求。L1 已通过，rev786 两包仍会放过调用与选择不符、目录或工具结果与终态不一致的回包。仅要求随包提供此保证的部署需要等待。下一次综合发行时一并核对主备读取器和六版 SDK，预计增加半小时以内的回放与记录时间，无需单独构建或启动模型。
+**随包限制一 · MCP 客户端**
+
+依赖 MCP 目录、[工具选择与审批条件](evidence/serve-response-mcp-policy-20261215/README.md)和[调用回执](evidence/serve-response-mcp-result-20261215/README.md)一致性校验的客户端可立即使用[源码读取器](evidence/serve-response-mcp-directory-20261215/README.md)，传入原请求。L1 已通过，rev786 两包仍会放过调用与选择不符、目录或工具结果与终态不一致的回包。仅要求随包提供此保证的部署需要等待。下一次综合发行时一并核对主备读取器和六版 SDK，预计增加半小时以内的回放与记录时间，无需单独构建或启动模型。
+
+**随包限制二 · 宿主撤权、停止与监护失联**
+
+[宿主入口](evidence/serve-host-runtime-admission-20261215/README.md)已通过 L2。rev786 两包的启动可能在停止确认后重新写入 RUNNING。使用旧包时先阻止新的启动，等在途命令退出，再执行停止和核对清理。受管 Guardian 仍可能漏报首次心跳缺失，[首次心跳与失联](evidence/serve-host-runtime-admission-20261215/README.md#监护进程首次心跳和断联)已完成 L2。此项影响依赖并发控制或首次心跳告警的部署。下一次综合发行统一更新两包中的宿主程序和 Guardian 并复核，包外受保护副本需另行准备。双包就绪后预留约半小时做隔离交接和回退检查。真实宿主重启另按下表安排。
 
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
 |---|---|---|

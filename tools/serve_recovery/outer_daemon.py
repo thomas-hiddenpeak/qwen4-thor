@@ -1,4 +1,5 @@
 """Explicit independent outer process; startup replies never own core health."""
+import json
 import os
 from pathlib import Path
 import select
@@ -47,7 +48,7 @@ def inherited_environment():
         raise
 
 
-def start(state, package, digest, *, activate=True, timeout=360):
+def start(state, package, digest, *, activate=True, timeout=360, admission=None):
     ledger.require(type(activate) is bool and type(timeout) is int and 1 <= timeout <= 600,
                    'bounded explicit outer daemon startup required')
     state, package = Path(state).absolute(), Path(package).resolve(strict=True)
@@ -71,8 +72,11 @@ def start(state, package, digest, *, activate=True, timeout=360):
             from tools.serve_recovery import service
             try: diagnostics = service.diagnostic_buffer()
             except OSError: pass
-            process = subprocess.Popen([manifest['python']['path'], '-I', '-B',
-                str(package/'source/tools/serve_recovery/outer_daemon.py'), '--config', str(run/'outer.json')],
+            command = [manifest['python']['path'], '-I', '-B',
+                str(package/'source/tools/serve_recovery/outer_daemon.py'), '--config', str(run/'outer.json')]
+            # Keep the restriction outside the writable daemon config.
+            if admission is not None: command.extend(['--host-admission', json.dumps(admission)])
+            process = subprocess.Popen(command,
                 stdin=subprocess.DEVNULL, stdout=diagnostics if diagnostics is not None else subprocess.DEVNULL,
                 stderr=diagnostics if diagnostics is not None else subprocess.DEVNULL,
                 start_new_session=True, close_fds=True, pass_fds=(*copies, endpoint.fileno()), env=env)
@@ -125,7 +129,7 @@ class Reply:
         if self.socket is not None: self.socket.close(); self.socket = None
 
 
-def run(path):
+def run(path, *, admission=None):
     value = native.private_json(path, 16384)
     ledger.keys(value, ('version', 'state', 'package', 'manifest_sha256', 'service_id',
                        'activate', 'startup_fd', 'parent_pid'))
@@ -135,10 +139,15 @@ def run(path):
         'invalid outer daemon configuration')
     reply = Reply(value)
     try:
+        if admission is not None and admission['activate'] is not value['activate']:
+            # A resume/ensure may never be promoted by editing outer.json.
+            reply.send(dict(status='NO_ACTION', reason='activation_changed',
+                            model_actions=False, business_ready=False), final=True)
+            return 1
         desc = lifecycle.selected_state(Path(value['state']), value['package'], value['manifest_sha256'])
         ledger.require(desc['service_id'] == value['service_id'], 'outer daemon deployment changed')
         result = outer_runtime.run(value['state'], value['package'], value['manifest_sha256'],
-            activate=value['activate'], startup=reply.send)
+            activate=value['activate'], startup=reply.send, admission=admission)
         reply.send(result, final=True)
         return 0
     except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
@@ -151,7 +160,9 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, required=True)
-    return run(parser.parse_args().config)
+    parser.add_argument('--host-admission', type=json.loads)
+    args = parser.parse_args()
+    return run(args.config, admission=args.host_admission)
 
 
 if __name__ == '__main__': sys.exit(main())

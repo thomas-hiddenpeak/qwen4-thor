@@ -82,6 +82,7 @@ def stale_entry(operation, current):
 def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
     ledger.require(os.geteuid() == 0, 'host entry requires explicit root invocation')
     checked = None; activate = operation == 'start'
+    cancellation_uncertain = False
     dispatched = os.environ.pop(host.ENTRY_SELECTION, None)
     with host.exclusive(directory) as directory:
         value = host.load(directory)
@@ -94,6 +95,15 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
         root = artifact.verify(directory, value['artifact'])
         ledger.require(root == ROOT, 'privileged entry must execute the installed protected source')
         ledger.require(host.public(directory) == value, 'host private/public authority differs')
+        if operation == 'stop' and value['enabled']:
+            # Even an already STOPPED ledger may have a start in flight. Retire
+            # the old selection before asking the ordinary runtime to stop.
+            try:
+                host.commit(directory, dict(value, revision=value['revision'] + 1))
+            except (OSError, ValueError):
+                # Still stop an existing service. Do not claim that an older
+                # pending start was cancelled if publication failed.
+                cancellation_uncertain = True
         if operation != 'stop':
             from tools.serve_recovery import host_handoff
             reason = host_handoff.admission(directory, value)
@@ -158,6 +168,11 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
         if daemon: command.append('--daemon')
         if activate: command.append('--activate')
         if operation == 'enter':
+            command.extend(['--selection', host.entry_selection(current)])
+            if checked is not None:
+                command.extend(['--outer-revision', str(checked['outer_revision'])])
+            if systemd_trigger:
+                command.extend(['--trigger-revision', str(trigger['revision'])])
             host.check_resource(current, renew=True)
             env = host.entry_environment(current)
             os.environ.clear(); os.environ.update(env)
@@ -166,6 +181,7 @@ def privileged(directory, operation, *, daemon=False, systemd_trigger=False):
         else:
             # Explicit stop needs no resource admission and works while the
             # host entry is disabled/revoking. Core stop owns its normal locks.
+            if cancellation_uncertain: command.append('--cancellation-uncertain')
             no_new_privileges(); os.setgroups([])
             os.setresgid(value['runtime_gid'], value['runtime_gid'], value['runtime_gid'])
             os.setresuid(value['runtime_uid'], value['runtime_uid'], value['runtime_uid'])
@@ -181,9 +197,18 @@ def main(argv=None):
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--daemon', action='store_true')
     parser.add_argument('--activate', action='store_true')
+    parser.add_argument('--selection')
+    parser.add_argument('--outer-revision', type=int)
+    parser.add_argument('--trigger-revision', type=int)
+    parser.add_argument('--cancellation-uncertain', action='store_true')
     parser.add_argument('--systemd-trigger', action='store_true')
     args = parser.parse_args(argv)
     ledger.require(not args.activate or args.runtime, 'activation flag requires the checked runtime entry')
+    automatic = args.outer_revision is not None
+    ledger.require(args.runtime == (args.selection is not None) and
+        (not automatic or args.runtime and args.daemon and not args.activate) and
+        (args.trigger_revision is None or automatic) and
+        (not args.cancellation_uncertain or args.runtime_stop), 'invalid host runtime restriction')
     if args.enter or args.start or args.ensure or args.stop:
         return privileged(args.directory, 'stop' if args.stop else 'ensure' if args.ensure else
                           'start' if args.start else 'enter',
@@ -194,20 +219,31 @@ def main(argv=None):
         print(json.dumps(probe(args.directory, checked) if args.probe else checked, sort_keys=True)); return 0
     value = host.public(args.directory); chosen = value['artifact']; state = Path(value['state'])
     if args.runtime_stop:
-        return service.main(['stop', '--state', str(state)],
-                            package=Path(chosen['package']), digest=chosen['manifest_sha256'])
-    ledger.require(value['phase'] == 'ready' and value['enabled'] and checked['outer_enabled'],
-                   'host runtime admission is disabled')
+        result = service.main(['stop', '--state', str(state)],
+                              package=Path(chosen['package']), digest=chosen['manifest_sha256'])
+        if args.cancellation_uncertain:
+            print('Pending host start cancellation unconfirmed', file=sys.stderr)
+            return 1
+        return result
+    admission = dict(directory=str(args.directory), selection=args.selection, activate=args.activate,
+        outer_revision=args.outer_revision if automatic else checked['outer_revision'],
+        trigger_revision=args.trigger_revision)
+    if args.selection != host.entry_selection(value) or not value['enabled']:
+        return stale_entry('ensure' if automatic else 'enter', value)
+    if not checked['outer_enabled'] or admission['outer_revision'] != checked['outer_revision']:
+        return no_action('outer_changed' if checked['outer_enabled'] else 'outer_disabled',
+                         rejected=not automatic)
     # Only explicit start activates; ordinary entry/ensure preserve STOPPED.
     if args.daemon:
         from tools.serve_recovery import outer_daemon
         result = outer_daemon.start(state, Path(chosen['package']), chosen['manifest_sha256'],
-                                    activate=args.activate, timeout=30)
+                                    activate=args.activate, timeout=30, admission=admission)
     else:
         from tools.serve_recovery import outer_runtime
         result = outer_runtime.run(state, Path(chosen['package']), chosen['manifest_sha256'],
-                                   activate=args.activate)
+                                   activate=args.activate, admission=admission)
     print(json.dumps(result, sort_keys=True))
+    if result.get('status') == 'NO_ACTION': return int(not automatic)
     return 1 if args.daemon and result.get('startup_confirmed') is not True else 0
 
 

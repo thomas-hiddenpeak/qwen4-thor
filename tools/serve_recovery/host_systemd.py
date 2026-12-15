@@ -18,6 +18,7 @@ from tools.serve_recovery import host_install as host, ledger, store
 FORMAT = 'q4t-systemd-trigger-v1'
 RECORD = 'systemd-trigger.json'
 BOUND = 'systemd-trigger-bound.json'
+PUBLIC = 'systemd-trigger-entry.json'
 DIRECTORIES = dict(runtime=Path('/run/systemd/system'), persistent=Path('/etc/systemd/system'))
 SYSTEMCTL = Path('/usr/bin/systemctl')
 
@@ -114,8 +115,23 @@ def commit(directory, value, installed):
     else:
         ledger.require(value['phase'] == 'prepared' and value['revision'] == 0,
                        'cannot reconstruct a published systemd binding')
-    device_domain.write_record(Path(directory)/'admin'/RECORD, validate(value, installed))
+    validate(value, installed)
+    if not value['enabled']:
+        # Invalidate pending timer invocations before withdrawing private
+        # authority. A failed external manager operation cannot revive them.
+        (Path(directory)/PUBLIC).unlink(missing_ok=True)
+    device_domain.write_record(Path(directory)/'admin'/RECORD, value)
     if not path.exists(): device_domain.write_record(path, marker(value))
+
+
+def runtime_rejection(directory, installed, revision):
+    try:
+        raw = artifact.root_file(directory/PUBLIC, 1024, mode=0o644)
+    except FileNotFoundError:
+        return 'trigger_disabled'
+    expected = dict(installation_id=installed['installation_id'], revision=revision)
+    if raw != ledger.canonical(expected): return 'trigger_changed'
+    return None
 
 
 def root_directory(scope):
@@ -234,6 +250,10 @@ def configure_locked(directory, installed, value, *, enabled, transaction=None):
     timer = names(installed)[1]
     scope_args = ('--runtime',) if value['scope'] == 'runtime' else ()
     if enabled:
+        # Only a timer invocation checks this root-owned public restriction.
+        # Never expose the private adapter record to the runtime UID.
+        host.publish_record(Path(directory)/PUBLIC, dict(installation_id=installed['installation_id'],
+                                                         revision=value['revision']))
         manager(*scope_args, 'enable', timer)
         # Never wait for an ensure child while holding its admin lock.
         manager('--no-block', 'start', timer)

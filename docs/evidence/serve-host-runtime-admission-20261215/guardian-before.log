@@ -1,0 +1,19 @@
+test_missing_first_observation_degrades_then_recovers_same_core (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_missing_first_observation_degrades_then_recovers_same_core) ... ERROR
+test_observation_timeout_only_degrades_then_recovers_same_core (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_observation_timeout_only_degrades_then_recovers_same_core) ... ok
+
+======================================================================
+ERROR: test_missing_first_observation_degrades_then_recovers_same_core (tools.serve_recovery.test_outer_runtime.RuntimeTests.test_missing_first_observation_degrades_then_recovers_same_core)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_runtime.py", line 318, in test_missing_first_observation_degrades_then_recovers_same_core
+    self.observation_timeout(first_missing=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_runtime.py", line 334, in observation_timeout
+    self.wait(lambda: control.request(self.sid, 'status')['outer_owner_lost'], seconds=5)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_outer_runtime.py", line 141, in wait
+    raise TimeoutError('bounded CPU outer scenario did not reach expected state')
+TimeoutError: bounded CPU outer scenario did not reach expected state
+
+----------------------------------------------------------------------
+Ran 2 tests in 12.206s
+
+FAILED (errors=1)

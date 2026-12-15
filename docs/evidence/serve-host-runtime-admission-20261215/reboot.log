@@ -1,0 +1,13 @@
+test_another_boot_continues_the_exact_existing_cleanup_checkpoint (tools.serve_recovery.test_outer_reboot.RebootTests.test_another_boot_continues_the_exact_existing_cleanup_checkpoint) ... ok
+test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets (tools.serve_recovery.test_outer_reboot.RebootTests.test_cleanup_checkpoint_rejects_new_generations_and_replaced_tickets) ... ok
+test_current_boot_slots_are_not_retired_as_old_processes (tools.serve_recovery.test_outer_reboot.RebootTests.test_current_boot_slots_are_not_retired_as_old_processes) ... ok
+test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget (tools.serve_recovery.test_outer_reboot.RebootTests.test_lost_final_receipt_does_not_repeat_retirement_or_refill_outer_budget) ... ok
+test_original_boot_slots_retire_without_clearing_stop_faults_or_charges (tools.serve_recovery.test_outer_reboot.RebootTests.test_original_boot_slots_retire_without_clearing_stop_faults_or_charges) ... ok
+test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop (tools.serve_recovery.test_outer_reboot.RebootTests.test_persisted_checkpoint_resumes_partial_retirement_after_offline_stop) ... ok
+test_same_boot_cannot_be_substituted_for_actual_tree_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_same_boot_cannot_be_substituted_for_actual_tree_proof) ... ok
+test_unrecorded_birth_after_clock_advance_requires_another_actual_proof (tools.serve_recovery.test_outer_reboot.RebootTests.test_unrecorded_birth_after_clock_advance_requires_another_actual_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.289s
+
+OK
