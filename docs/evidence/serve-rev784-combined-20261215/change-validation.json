@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Recheck recorded native Chat responses against their original request options. Frozen business and historical tool handoffs only.",
+  "inputs": {
+    "docs/SERVE_MEMORY_STOP_2026-11-03.md": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+    "docs/evidence/serve-runtime-task-continuity-20261215/wire.json.gz": "bd15dbe81c578337b40bb4c2363219076ad4163ec5d4d71323c35c4c2b912dde",
+    "docs/evidence/serve-soak-business-audit-20261215/audit.json": "0a7881c77ae7973aaf7a90eee3b9dba3b2f35a39fee05b0ecd52b6a3f830e31b",
+    "docs/evidence/serve-soak-workload-20261215/audit.json": "23102cc4f403733d2b81225f2c9a979724b68e0351f70dbd738729abac8f436d",
+    "docs/evidence/serve-soak-workload-20261215/records.json.gz": "d2f9e9800b929ca9bbcdc92db4e6d08b0e2137a7338fb3eeb3d0bce2ce1941ee",
+    "docs/serve-master-goals-v2.json": "c815e88d2902225ce6dc02bd1ac7e20032c0b6bccb705c7c46854a5a61093b0d",
+    "tools/examples/chat_client.py": "322f1d479bed4f3cb8323fac94afd602063bc2918204be5a6109796169b9b9b5",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/serve_audit/inventory.json": "0cb420e8b35da9c77fd3991e193d13ce979b001ed82176aadca22135f90c2370",
+    "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
+    "tools/serve_soak/README.md": "e3a71dca117c9ba5d53c27e1c6b61a51b3089a7556b3864839fae91f43e5d2d4",
+    "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
+    "tools/serve_soak/native_audio.py": "e77d29d67a7990658d6ffa788d5f707ac0314a04b9e3e3872fee6d76ffe60b82",
+    "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
+    "tools/serve_soak/native_observations.py": "dea99e38f4bed519a06ef6b987795bfe64f82ed4e71fdb3ab3b98a1a16bacb8d",
+    "tools/serve_soak/native_report.py": "41a5f584903e58dd6d0d1493ed40f530192a792f8fb33a5eb06a8d361417f35b",
+    "tools/serve_soak/test_native_soak.py": "30b1fc438759aef2e578c598cec11b1ca6f413494a26ab6e1d512cc9dc477af1"
+  },
+  "artifacts": {
+    "docs/evidence/serve-rev784-combined-20261215/README.md": "cc5e4ad7632848d78a5f77746f8f8a889679777c09a7e16b7a872fb69ec59b7d",
+    "docs/evidence/serve-rev784-combined-20261215/after.json": "bf77b5b2a82500a38ef264c5bcda3e7ba18216adeaa89fc5d993205b81539b76",
+    "docs/evidence/serve-rev784-combined-20261215/before.json": "fabbeaeeacf9a1df01b7541ea6c41394c569a13b6b016f0cee526ff1b4da9316",
+    "docs/evidence/serve-rev784-combined-20261215/fixed.log": "6bbe7f5cd57ca9512bc78f75097372a1a7022af53f79d28c16dabdbb577e188a",
+    "docs/evidence/serve-rev784-combined-20261215/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-rev784-combined-20261215/new-soak.json": "492d97dc44fa1f7a3d7ce19eba1b2ceb349940bce0e8af63746c0d68aebd8fa6",
+    "docs/evidence/serve-rev784-combined-20261215/soak.json": "492d97dc44fa1f7a3d7ce19eba1b2ceb349940bce0e8af63746c0d68aebd8fa6",
+    "docs/evidence/serve-rev784-combined-20261215/units.log.gz": "d952fc042a585db50e1b298d030a168defa9865fbacae61bdcccf5dfd4c2a48e",
+    "docs/evidence/serve-rev784-combined-20261215/verify.py": "c4461e7feb14dca6d6295260446a33dfde4099a4cc98947fc7102191dc0ab2a8"
+  },
+  "verify": "docs/evidence/serve-rev784-combined-20261215/verify.py"
+}

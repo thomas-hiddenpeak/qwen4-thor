@@ -42,6 +42,10 @@ Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工
 
 需要立即启用这些校验时可使用源码版 [Chat Python](../tools/examples/chat_client.py)、[Chat Node](../tools/examples/js/chat_client.mjs) 或 [Responses](../tools/serve_responses/README.md#function-arguments)。必须使用随包读取器完成这些检查的客户共用下一次综合发行。普通部署和七条独立工作不受影响。
 
+### 独立的长稳验收工具
+
+[请求和实际用量](evidence/serve-rev784-combined-20261215/README.md)已用 5 份原始短验、50 份异常副本和 6 组中断续答核对。使用后文原定的只读复核命令即可。无需为了这一变化重新构建主备包。
+
 ### 验收依赖与排期
 
 局部变更执行 L1，运行时及恢复风险走 L2，阶段发行集中执行 L3。源码工作和迁移预演可以与构建、CI 并行。实机续答需要四包实际身份与设备租约。登记依赖签封业务、合并保护、阶段 CI、受保护状态复核和可回退方案。长稳另行排期。
