@@ -1916,6 +1916,7 @@ export class ResponseStreamCursor {
   #responseId;
   #sequenceNumber;
   #sawOutput;
+  #progress;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -1930,16 +1931,20 @@ export class ResponseStreamCursor {
     this.#sawOutput = sawOutput;
     this.#responseId = responseId;
     this.#sequenceNumber = sequenceNumber;
+    // A cursor restored from the numeric position has no snapshot history.
+    this.#progress = sequenceNumber === null ? null : 'resumed';
   }
 
   get response_id() { return this.#responseId; }
   get sequence_number() { return this.#sequenceNumber; }
   get saw_output() { return this.#sawOutput; }
+  get _progress() { return this.#progress; }
 
   _advance(verified) {
     this._bind(verified.response_id);
     this.#sequenceNumber = verified.sequence_number;
     this.#sawOutput = verified.saw_output;
+    this.#progress = verified.#progress;
   }
 
   _bind(id) {
@@ -1952,7 +1957,7 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit, sawOutput = false) {
+  _record(id, sequence, commit, progress, sawOutput = false) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
@@ -1961,8 +1966,33 @@ export class ResponseStreamCursor {
     if (commit) {
       this.#sequenceNumber = sequence;
       this.#sawOutput ||= sawOutput;
+      this.#progress = progress;
     }
   }
+}
+
+function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
+  // An ID-only notification can omit fields required on native snapshots.
+  const native = Object.hasOwn(resource, 'created_at');
+  if (((native || Object.hasOwn(resource, 'object')) && resource.object !== 'response') ||
+      ((native || Object.hasOwn(resource, 'output')) && !Array.isArray(resource.output)) ||
+      resource.error != null || resource.incomplete_details != null || resource.completed_at != null) {
+    throw new ResponseStreamProtocolError('Invalid progress response snapshot', rid);
+  }
+  if (native || Object.hasOwn(resource, 'status')) {
+    const allowed = kind === 'response.created' ? ['queued', 'in_progress'] : [kind.slice(9)];
+    if (!allowed.includes(resource.status)) {
+      throw new ResponseStreamProtocolError('Progress event and resource status differ', rid);
+    }
+  }
+  if (sawOutput || (kind === 'response.created' && previous !== null) ||
+      (kind === 'response.queued' && (![null, 'created', 'resumed'].includes(previous) ||
+        (sequence != null && sequence !== 1))) ||
+      (kind === 'response.in_progress' && previous === 'in_progress')) {
+    throw new ResponseStreamProtocolError('Unexpected response progress transition', rid);
+  }
+  if (kind === 'response.created') return resource.status === 'in_progress' ? 'starting' : 'created';
+  return kind.slice(9);
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
@@ -1974,6 +2004,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
+  let progress = suffix ? cursor._progress : null;
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : null;
@@ -1985,9 +2016,21 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   for await (const event of events) {
     const kind = event?.type;
     if (kind === 'error') throw new ResponseStreamError(event, responseId);
-    if (terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
+    if (terminal || progress === 'terminal') {
+      throw new ResponseStreamProtocolError('Event after terminal response', responseId);
+    }
     if (typeof kind !== 'string' || !kind) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
+    }
+    if (!kind.startsWith('response.')) {
+      throw new ResponseStreamProtocolError('Unexpected response event type', responseId);
+    }
+    const numbered = Object.hasOwn(event, 'sequence_number');
+    // A private cursor enforces the same ordering without publishing a checkpoint.
+    if (progress === null && numbered && !cursor) cursor = new ResponseStreamCursor();
+    if (progress === null && cursor && kind !== 'response.created' && !terminals.has(kind) &&
+        (responseId == null || snapshots.has(kind))) {
+      throw new ResponseStreamProtocolError('Missing initial response.created', responseId);
     }
     let pending = calls?.accept(kind, event, responseId);
     if (messages?.accept(kind, event, responseId)) pending = true;
@@ -2012,7 +2055,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         throw new ResponseStreamProtocolError('Response ID changed in stream', responseId);
       }
       responseId = resource.id;
+      if (!cursor && Object.hasOwn(resource, 'created_at')) {
+        throw new ResponseStreamProtocolError('Missing response event sequence', responseId);
+      }
       if (snapshots.has(kind)) {
+        progress = checkProgress(kind, resource, responseId, progress, sawOutput, event.sequence_number);
         checkContext(resource, responseId, context, true);
         checkUsage(resource, responseId);
         if (Object.hasOwn(resource, 'top_logprobs')) probabilities?.checkTop(resource, responseId);
@@ -2027,7 +2074,11 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         sawOutput = true;
       }
     }
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, sawOutput);
+    if (numbered !== !!cursor) {
+      throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
+    }
+    progress ??= 'projected';
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput);
   }
   const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
@@ -2038,8 +2089,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
-  if (cursor) cursor._record(responseId, terminalSequence, true);
-  if (cursor !== checkpoint) checkpoint._advance(cursor);
+  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal');
+  if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }
 

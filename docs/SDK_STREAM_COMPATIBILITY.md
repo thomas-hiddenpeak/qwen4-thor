@@ -2,6 +2,10 @@
 
 ### 当前独立客户端
 
+rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。rev788 主备随包版仍需更新。
+
+### 前一版独立客户端
+
 [独立客户端](evidence/serve-readers-standalone-20261215/README.md)可以和 rev786 一起使用。Responses 按原请求检查 [MCP 选择与审批](evidence/serve-response-mcp-policy-20261215/README.md)、[调用结果](evidence/serve-response-mcp-result-20261215/README.md)及[推理正文与引用](evidence/serve-response-terminal-20261215/README.md)，出现矛盾时保留已提交的游标。Assistants 核对[消息分片、拒答和文件引用](evidence/serve-assistant-content-20261215/README.md)，保留合法的未完成消息。Python SDK 可能在索引损坏时先抛出 IndexError。读取器保留此异常，调用方应丢弃局部结果。rev786 随包版尚无这些新增校验。
 
 ### Responses 项目查询与结构化结果

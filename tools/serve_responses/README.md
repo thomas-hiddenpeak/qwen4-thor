@@ -143,6 +143,17 @@ Pass the known response ID as well when retrieving an existing resource.
 A mismatched terminal leaves the cursor before that terminal. Resume with
 the original request and the same response ID.
 
+For a complete native stream, event numbers must be consecutive from zero
+even when the caller omits the cursor. Keep the same cursor on disconnect
+to retain the last verified progress state. On a numbered suffix, supply
+the cursor saved before the first replayed event. A reconstructed position
+cannot validate transitions in the unseen prefix. A protocol error stops
+the read before any automatic lookup or tool dispatch. Only clean exhaustion
+permits a same-ID lookup. Never resubmit a tool request to repair a stream.
+Fully unnumbered projected notifications retain their limited checks.
+The [standalone readers](../../docs/evidence/serve-responses-lifecycle-20261215/README.md)
+include these checks. The clients bundled in rev788 predate this change.
+
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.
 A program child can supply its input in the added item. Older argument events

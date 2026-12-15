@@ -2138,6 +2138,9 @@ class ResponseStreamCursor:
         self._saw_output = saw_output
         self._response_id = response_id
         self._sequence_number = sequence_number
+        # A reconstructed cursor has no snapshot history. Reusing this object
+        # also preserves the last verified transition across a disconnect.
+        self._progress = 'resumed' if sequence_number is not None else None
 
     @property
     def response_id(self):
@@ -2158,7 +2161,7 @@ class ResponseStreamCursor:
             raise ResponseStreamProtocolError('Response ID differs from stream cursor', self.response_id)
         self._response_id = identifier
 
-    def _record(self, identifier, sequence, *, commit, saw_output=False):
+    def _record(self, identifier, sequence, *, commit, progress, saw_output=False):
         expected = 0 if self.sequence_number is None else self.sequence_number + 1
         if not _valid_sequence(sequence) or sequence != expected:
             raise ResponseStreamProtocolError('Unexpected response event sequence', self.response_id or identifier)
@@ -2166,6 +2169,32 @@ class ResponseStreamCursor:
         if commit:
             self._sequence_number = sequence
             self._saw_output |= saw_output
+            self._progress = progress
+
+
+def _check_progress(kind, resource, rid, previous, saw_output, sequence):
+    # ID-only SDK notifications omit the snapshot. A native resource includes
+    # creation time and must carry the lifecycle envelope.
+    native = _progress_has(resource, 'created_at')
+    status = _field(resource, 'status')
+    if (((native or _progress_has(resource, 'object')) and _field(resource, 'object') != 'response')
+            or ((native or _progress_has(resource, 'output'))
+                and not isinstance(_field(resource, 'output'), list))
+            or any(_field(resource, k) is not None
+                   for k in ('error', 'incomplete_details', 'completed_at'))):
+        raise ResponseStreamProtocolError('Invalid progress response snapshot', rid)
+    if native or _progress_has(resource, 'status'):
+        allowed = ('queued', 'in_progress') if kind == 'response.created' else (kind[9:],)
+        if status not in allowed:
+            raise ResponseStreamProtocolError('Progress event and resource status differ', rid)
+    if (saw_output or (kind == 'response.created' and previous is not None)
+            or (kind == 'response.queued' and (previous not in (None, 'created', 'resumed')
+                                                or sequence not in (None, 1)))
+            or (kind == 'response.in_progress' and previous == 'in_progress')):
+        raise ResponseStreamProtocolError('Unexpected response progress transition', rid)
+    if kind == 'response.created':
+        return 'starting' if status == 'in_progress' else 'created'
+    return kind[9:]
 
 
 class _Terminal:
@@ -2182,6 +2211,7 @@ class _Terminal:
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
         suffix = cursor is not None and cursor.sequence_number is not None
+        self.progress = cursor._progress if suffix else None
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else None)
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
@@ -2194,11 +2224,21 @@ class _Terminal:
         kind = _field(event, 'type')
         if kind == 'error':
             raise ResponseStreamError(event, self.response_id)
-        if self.response is not None:
+        if self.response is not None or self.progress == 'terminal':
             raise ResponseStreamProtocolError(
                 'Event after terminal response', self.response_id)
         if not isinstance(kind, str) or not kind:
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
+        if not kind.startswith('response.'):
+            raise ResponseStreamProtocolError('Unexpected response event type', self.response_id)
+        numbered = _progress_has(event, 'sequence_number')
+        if self.progress is None and numbered and self.cursor is None:
+            # Apply the same sequence checks when no public checkpoint is requested.
+            self.cursor = ResponseStreamCursor()
+        if self.progress is None and self.cursor is not None and kind not in _TERMINALS:
+            if kind != 'response.created' and (self.response_id is None
+                    or kind in ('response.queued', 'response.in_progress')):
+                raise ResponseStreamProtocolError('Missing initial response.created', self.response_id)
         pending = self.calls is not None and self.calls.accept(kind, event, self.response_id)
         if self.messages is not None:
             pending |= self.messages.accept(kind, event, self.response_id)
@@ -2224,7 +2264,11 @@ class _Terminal:
                 raise ResponseStreamProtocolError(
                     'Response ID changed in stream', self.response_id)
             self.response_id = identifier
+            if self.cursor is None and _progress_has(resource, 'created_at'):
+                raise ResponseStreamProtocolError('Missing response event sequence', identifier)
             if kind not in _TERMINALS:
+                self.progress = _check_progress(kind, resource, identifier, self.progress,
+                                                self.saw_output, _field(event, 'sequence_number'))
                 _check_context(resource, identifier, self.context, snapshot=True)
                 _check_usage(resource, identifier)
                 if self.probabilities is not None and _progress_has(resource, 'top_logprobs'):
@@ -2237,10 +2281,14 @@ class _Terminal:
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
                   or (_progress_has(resource, 'output_text') and _field(resource, 'output_text'))):
                 self.saw_output = True
+        if numbered != (self.cursor is not None):
+            raise ResponseStreamProtocolError('Inconsistent response event numbering', self.response_id)
+        if self.progress is None:
+            self.progress = 'projected'
         if self.cursor is not None:
             sequence = _field(event, 'sequence_number')
             self.cursor._record(self.response_id, sequence, commit=self.response is None,
-                                saw_output=self.saw_output)
+                                progress=self.progress, saw_output=self.saw_output)
             if self.response is not None:
                 self.terminal_sequence = sequence
 
@@ -2259,11 +2307,12 @@ class _Terminal:
         # A rejected receipt must leave the terminal eligible for replay.
         self.verify(self.response, stored=False)
         if self.cursor is not None:
-            self.cursor._record(self.response_id, self.terminal_sequence, commit=True)
-            if self.cursor is not self.checkpoint:
+            self.cursor._record(self.response_id, self.terminal_sequence, commit=True, progress='terminal')
+            if self.checkpoint is not None and self.cursor is not self.checkpoint:
                 self.checkpoint._bind(self.cursor.response_id)
                 self.checkpoint._sequence_number = self.cursor.sequence_number
                 self.checkpoint._saw_output = self.cursor.saw_output
+                self.checkpoint._progress = self.cursor._progress
         return self.response
 
 
