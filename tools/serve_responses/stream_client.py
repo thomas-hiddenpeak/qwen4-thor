@@ -1225,7 +1225,7 @@ class _Catalog:
             binding = self.schemas.get((name, space))
             # CallsContract also checks explicitly advisory program tools.
             if binding is not None and (owner == 'program' or not binding[1]):
-                _check_parameters(value, binding[0], rid)
+                _check_schema_value(value, binding[0], rid, 'Function arguments differ from declaration')
 
 
 def _calls_for(request, suffix=False, response_id=None):
@@ -1531,31 +1531,29 @@ def _schema_ref(root, ref):
 
 
 def _answer_format(request, rid):
-    """Snapshot root constraints before the first SDK event or stored lookup."""
+    """Check root references and freeze all constraints before the first event."""
     fmt = _field(request.get('text'), 'format')
     kind = _field(fmt, 'type')
     if fmt is None or kind == 'text':
         return None
     if kind == 'json_object':
-        return kind, set(), None
+        return kind, None
     if kind != 'json_schema':
         raise ResponseStreamProtocolError('Invalid response text format', rid)
     root = node = _field(fmt, 'schema')
-    seen, required, allowed = set(), set(), None
+    seen = set()
     while True:
         if not isinstance(node, Mapping) or id(node) in seen:
             raise ResponseStreamProtocolError('Invalid response schema root', rid)
         keys = node.get('required', [])
         if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
             raise ResponseStreamProtocolError('Invalid required properties', rid)
-        required.update(keys)
         if node.get('additionalProperties') is False:
             props = node.get('properties', {})
             if not isinstance(props, Mapping):
                 raise ResponseStreamProtocolError('Invalid response schema properties', rid)
-            allowed = set(props) if allowed is None else allowed.intersection(props)
         if '$ref' not in node:
-            return kind, required, allowed
+            return kind, deepcopy(dict(root))
         seen.add(id(node))
         try:
             if len(seen) > 64:
@@ -1565,7 +1563,7 @@ def _answer_format(request, rid):
             raise ResponseStreamProtocolError('Invalid local response schema reference', rid) from None
 
 
-def _json_object(text, rid, label='structured response'):
+def _json_object(text, rid, label='structured response', *, exact=True):
     """Inspect a JSON object without rounding or rewriting the SDK payload."""
     def pairs(items):
         result = dict(items)
@@ -1576,7 +1574,7 @@ def _json_object(text, rid, label='structured response'):
     def number(token):
         if len(token) > 16384:
             raise ValueError
-        if label != 'structured response':
+        if exact:
             exponent = token.lower().partition('e')[2]
             if exponent and abs(float(exponent)) > 1000000:
                 raise ValueError
@@ -1639,7 +1637,7 @@ def _multiple_of(value, divisor):
     return power >= base and left * pow(10, power - base, right) % right == 0
 
 
-def _check_parameters(data, root, rid):
+def _check_schema_value(data, root, rid, reason):
     """Check visible structural and numeric constraints. Pattern/format stay in the worker."""
     remaining = 8 << 20
 
@@ -1711,7 +1709,7 @@ def _check_parameters(data, root, rid):
             return
     except (AttributeError, IndexError, KeyError, TypeError, ValueError, InvalidOperation, RecursionError):
         pass
-    raise ResponseStreamProtocolError('Function arguments differ from declaration', rid)
+    raise ResponseStreamProtocolError(reason, rid)
 
 
 def _awaits_client(item):
@@ -1732,7 +1730,7 @@ def _awaits_client(item):
 def _verify_answer(resource, rid, fmt, calls):
     if fmt is None or _field(resource, 'status') != 'completed':
         return
-    kind, required, allowed = fmt
+    kind, schema = fmt
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing structured response output', rid)
@@ -1755,9 +1753,9 @@ def _verify_answer(resource, rid, fmt, calls):
     text = ''.join(value for _, value in parts)
     if not _short_text(text, 1024 * 1024) or (projected is not None and projected != text):
         raise ResponseStreamProtocolError('Invalid structured response text', rid)
-    keys = set(_json_object(text, rid))
-    if not required <= keys or (allowed is not None and not keys <= allowed):
-        raise ResponseStreamProtocolError('Structured response fields differ from request', rid)
+    value = _json_object(text, rid, exact=schema is not None)
+    if schema is not None:
+        _check_schema_value(value, schema, rid, 'Structured response fields differ from request')
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,

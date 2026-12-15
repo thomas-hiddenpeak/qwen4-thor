@@ -436,6 +436,39 @@ test('structured Responses require a complete object with the requested root key
   }
 });
 
+test('structured values follow nested declarations without rounding', () => {
+  const { request, response, schema } = structuredFixture('{"n":[{"revision":', '7.66e2}]}');
+  const leaf = { type: 'object', required: ['revision'], additionalProperties: false,
+    properties: { revision: { type: 'integer', minimum: 1, maximum: 766 } } };
+  schema.properties.n = { type: 'array', minItems: 1, items: leaf };
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const value of ['[{}]', '[{"revision":"766"}]', '[{"revision":true}]', '[]',
+    '[{"revision":766.00000000000000001}]', '[{"revision":765.99999999999999999}]',
+    '[{"revision":766,"extra":1}]', '[{"revision":767}]']) {
+    const item = structuredFixture('{"n":' + value + '}').response;
+    assert.throws(() => readResponseResource(item, { request }), /fields differ/);
+    assert.equal(readResponseResource(item, { request: { text: { format: { type: 'json_object' } } } }), item);
+  }
+});
+
+test('response schema is frozen across same-ID retrieval', async () => {
+  const { request, response, schema } = structuredFixture('{"n":3.00000000000000001}');
+  const leaf = schema.properties.n;
+  leaf.const = 3;
+  const cursor = new ResponseStreamCursor('resp_x', 5);
+  await assert.rejects(readResponseTerminal([], { request, cursor, retrieveStored(id) {
+    assert.equal(id, 'resp_x');
+    delete leaf.const;
+    return response;
+  } }), /fields differ/);
+  assert.equal(cursor.sequence_number, 5);
+  leaf.const = 3;
+  const final = structuredFixture('{"n":3.00}').response;
+  const event = { type: 'response.completed', sequence_number: 6, response: final };
+  assert.equal(await readResponseTerminal([event], { cursor, request }), final);
+  assert.equal(cursor.sequence_number, 6);
+});
+
 test('non-answer turns, diagnostic text and plain responses keep their own contracts', async () => {
   const { response, request } = structuredFixture('partial');
   for (const status of ['failed', 'incomplete', 'cancelled']) readResponseResource({ ...response, status }, { request });

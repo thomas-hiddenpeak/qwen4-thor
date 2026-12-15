@@ -59,15 +59,18 @@ diagnostic text.
 Pass the submitted `text.format` on the direct JSON read as well as on every
 stream and same-ID lookup. With `json_object` or `json_schema`, a completed
 answer must be one JSON object. The reader checks decoded duplicate keys
-at every depth, Unicode, the native JSON limits and required or disallowed
-root keys, including local references. It returns the original SDK resource
-without rewriting numbers. A refusal, cache prewarm or outstanding client
+at every depth, Unicode and the native JSON limits. For `json_schema` it
+also snapshots the original schema and checks nested field values with
+the same [structural and decimal checks](#function-arguments) used for
+function calls. It returns the original SDK resource without rewriting
+numbers. A refusal, cache prewarm or outstanding client
 action can complete without an answer. This includes client tool discovery,
 local commands, patches, function or custom calls and MCP approval requests.
 A completed hosted search, program result or MCP execution alone cannot
 replace the requested answer. A rejected terminal leaves the cursor
-eligible for replay. The native service validates schema values. Applications
-still check business rules, citations and tool permissions. Without the
+eligible for replay. The native service validates the full supported schema,
+including patterns and formats. Applications still check business rules,
+citations and tool permissions. Without the
 original format, the reader cannot enforce these request constraints.
 
 Keep the cursor before the first unverified message until the terminal
