@@ -52,6 +52,18 @@ struct MoEWorkspace {
   void Init(uint8_t* base);
 };
 
+struct MoEStreamRelease {
+  size_t allocations = 0;
+  size_t bytes = 0;
+  size_t streams = 0;
+  size_t events = 0;
+};
+
+// Only the process owner may drain these shared auxiliary streams, after all
+// callers have stopped. The caller's stream and workspaces remain its own.
+// A failed CUDA cleanup follows the fatal ownership policy.
+MoEStreamRelease ReleaseMoEStreams() noexcept;
+
 // Run the routed-expert MoE forward for one layer.
 //
 //   x          : device row-major [M, hs] uint16 (BF16) token activations
