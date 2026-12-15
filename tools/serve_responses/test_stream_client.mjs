@@ -288,6 +288,59 @@ test('interrupted generation can retain partial text', async () => {
   await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
   prefix.at(-1).sequence_number = 4;
   assert.equal(await readResponseTerminal(prefix, { request }), response);
+  prefix[3].delta = 'wrong';
+  await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
+});
+
+test('text status is bound at open, close and lookup', async () => {
+  const { events, response, request } = messageFixture();
+  events[1].item.status = 'in_progress';
+  response.output[1].status = 'completed';
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  for (const [at, status] of [[1, 'completed'], [-2, 'incomplete']]) {
+    const frames = structuredClone(events);
+    frames.at(at).item = { ...frames.at(at).item, status };
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(frames.slice(0, -1), { cursor, request, retrieveStored: () => response }),
+      ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+  }
+});
+
+test('a completed turn allows a truncated child only', () => {
+  const { response } = messageFixture();
+  const item = response.output[1];
+  item.status = 'incomplete';
+  for (const change of [{}, { agent: { agent_name: 'root' } }, { agent: {} }]) {
+    assert.throws(() => readResponseResource({ ...response, output: [{ ...item, ...change }] }),
+      ResponseStreamProtocolError);
+  }
+  item.agent = { agent_name: 'root/reader' };
+  assert.equal(readResponseResource(response), response);
+  item.status = 'in_progress';
+  assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  for (const status of ['failed', 'cancelled']) readResponseResource({ ...response, status });
+});
+
+test('truncated summary end is bound to the terminal', async () => {
+  const part = { type: 'summary_text', text: '部分' };
+  const item = { type: 'reasoning', id: 'rs', status: 'incomplete', summary: [part] };
+  const { response, request } = messageFixture();
+  Object.assign(response, { status: 'incomplete', output: [item] });
+  const frames = [
+    { type: 'response.reasoning_summary_part.done', output_index: 0, item_id: 'rs',
+      summary_index: 0, part, sequence_number: 7, status: 'incomplete' },
+    { type: 'response.output_item.done', output_index: 0, sequence_number: 8, item },
+    { type: 'response.incomplete', sequence_number: 9, response },
+  ];
+  const position = () => new ResponseStreamCursor(response.id, 6);
+  assert.equal(await readResponseTerminal(frames, { request, cursor: position() }), response);
+  for (const status of [null, 'completed']) {
+    frames[0].status = status;
+    const cursor = position();
+    await assert.rejects(readResponseTerminal(frames, { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 6);
+  }
 });
 
 function probabilityFixture() {
@@ -318,6 +371,21 @@ test('a bad probability snapshot cannot advance the replay cursor', async () => 
     assert.equal(cursor.sequence_number, 0);
     assert.equal(await readResponseTerminal(events.slice(1), { cursor, request }), response);
     assert.equal(cursor.sequence_number, 11);
+  }
+});
+
+test('truncation does not waive comparison of received scores', async () => {
+  const { request, response, events } = probabilityFixture();
+  response.status = 'incomplete';
+  events.at(-1).type = 'response.incomplete';
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  for (const at of [3, 4, 11]) {
+    const frames = structuredClone(events);
+    if (at < 11) frames[at].logprobs[0].logprob = -5;
+    else frames[at].response.output[1].content[0].logprobs[0].bytes = [55];
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(frames, { cursor, request }), /logprobs/);
+    assert.equal(cursor.sequence_number, 0);
   }
 });
 

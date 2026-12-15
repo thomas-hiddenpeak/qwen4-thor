@@ -299,6 +299,53 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
             read_response_terminal(events, request=self.request)
         events[-1]['sequence_number'] = 4
         self.assertIs(read_response_terminal(events, request=self.request), self.response)
+        events[3]['delta'] = 'wrong'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request)
+
+    def test_text_status_is_bound_at_open_close_and_lookup(self):
+        self.events[1]['item']['status'] = 'in_progress'
+        self.response['output'][1]['status'] = 'completed'
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        for at, state in [(1, 'completed'), (-2, 'incomplete')]:
+            events = deepcopy(self.events)
+            events[at]['item'] = dict(events[at]['item'], status=state)
+            cursor = ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events[:-1], cursor=cursor, request=self.request,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 0)
+
+    def test_completed_turn_allows_truncated_child_only(self):
+        item = self.response['output'][1]
+        item.update(status='incomplete')
+        for changes in ({}, {'agent': {'agent_name': 'root'}}, {'agent': {}}):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=[dict(item, **changes)]))
+        item['agent'] = dict(agent_name='root/reader')
+        self.assertIs(read_response_resource(self.response), self.response)
+        item['status'] = 'in_progress'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response)
+        for status in ('failed', 'cancelled'):
+            read_response_resource(dict(self.response, status=status))
+
+    def test_truncated_summary_end_is_bound_to_terminal(self):
+        part = dict(type='summary_text', text='部分')
+        item = dict(type='reasoning', id='rs', status='incomplete', summary=[part])
+        result = dict(self.response, status='incomplete', output=[item])
+        frames = [dict(type='response.reasoning_summary_part.done', output_index=0, item_id='rs',
+                       summary_index=0, part=part, sequence_number=7, status='incomplete'),
+                  dict(type='response.output_item.done', output_index=0, sequence_number=8, item=item),
+                  dict(type='response.incomplete', sequence_number=9, response=result)]
+        cursor = ResponseStreamCursor(result['id'], 6)
+        self.assertIs(read_response_terminal(frames, cursor=cursor, request=self.request), result)
+        for state in (None, 'completed'):
+            frames[0]['status'] = state
+            cursor = ResponseStreamCursor(result['id'], 6)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(frames, cursor=cursor, request=self.request)
+            self.assertEqual(cursor.sequence_number, 6)
 
     def scores(self):
         self.request['extra_body']['include'] = ['message.output_text.logprobs']
@@ -334,6 +381,22 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(read_response_terminal(self.events[1:], cursor=cursor,
                                                  request=self.request), self.response)
             self.assertEqual(cursor.sequence_number, 11)
+
+    def test_truncation_does_not_waive_comparison_of_received_scores(self):
+        self.scores()
+        self.response['status'] = 'incomplete'
+        self.events[-1]['type'] = 'response.incomplete'
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        for at in (3, 4, 11):
+            frames = deepcopy(self.events)
+            if at < 11:
+                frames[at]['logprobs'][0]['logprob'] = -5
+            else:
+                frames[at]['response']['output'][1]['content'][0]['logprobs'][0]['bytes'] = [55]
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'logprobs'):
+                read_response_terminal(frames, cursor=cursor, request=self.request)
+            self.assertEqual(cursor.sequence_number, 0)
 
     def test_probability_projection_requires_requested_rows_and_valid_tokens(self):
         rows = self.scores()

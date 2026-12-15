@@ -53,8 +53,13 @@ is preserved and the reader skips the stream-to-terminal text comparison.
 For a completed native response the reader compares assistant message IDs,
 output and content positions, text and refusal fragments, part completions
 and item snapshots with the returned message. This checks the displayed
-content, including JSON text. A failed or incomplete turn can retain
-diagnostic text.
+content, including JSON text. The same comparisons cover visible items
+and probability fragments received before a native budget cutoff. Each
+opening, closing and terminal item must report a consistent status. A
+truncated child may precede a completed parent answer. Older notifications
+without native timestamps may stop inside a part. The reader checks the
+received interval in that case. Failure and cancellation can retain an open
+diagnostic prefix. Never dispatch a tool from an unsuccessful response.
 
 The same comparison covers reasoning text, its separately indexed summaries,
 and output annotations. An annotation must match its message, content part,

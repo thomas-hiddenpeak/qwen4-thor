@@ -506,7 +506,8 @@ class _Probabilities:
             raise ResponseStreamProtocolError('Response top_logprobs differs from request', rid)
 
     def verify(self, resource, rid):
-        if _field(resource, 'status') != 'completed':
+        status = _field(resource, 'status')
+        if status != 'completed' and not (status == 'incomplete' and self.rows):
             return
         self.check_top(resource, rid)
         output = _field(resource, 'output')
@@ -656,7 +657,7 @@ class _Messages:
 
     def _snapshot(self, item, rid):
         if _field(item, 'type') == 'message':
-            return 'message', None, None, self._content(item, rid)
+            return 'message', _field(item, 'status'), None, self._content(item, rid)
         # Native summaries can have no content array. SDKs may insert None.
         parts = []
         for field, family in (('content', 'reasoning_text'), ('summary', 'summary_text')):
@@ -717,6 +718,8 @@ class _Messages:
             value = self._value(_field(source, field), rid)
             if action in ('start', 'end'):
                 value = value, self._annotations(source, value, rid)
+                if action == 'end' and family == 'summary_text':
+                    value += (_field(event, 'status'),)
         index = _field(event, 'output_index')
         if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
             raise ResponseStreamProtocolError('Invalid message position or ID', rid)
@@ -743,7 +746,13 @@ class _Messages:
         return True
 
     def verify(self, resource, rid, *, stored):
-        if _field(resource, 'status') != 'completed':
+        partial = _field(resource, 'status') == 'incomplete'
+        if not partial and _field(resource, 'status') != 'completed':
+            return
+        # Older notifications can stop mid-part. Native budget exhaustion
+        # closes every visible text item before publishing the terminal.
+        prefix = stored or (partial and not _progress_has(resource, 'created_at'))
+        if partial and prefix and not self.rows:
             return
         output = _field(resource, 'output')
         if not isinstance(output, list):
@@ -764,15 +773,14 @@ class _Messages:
             seen.add(identifier)
             snapshot = self._snapshot(item, rid)
             _, status, opaque, parts = snapshot
-            initial = None
+            initial = 'in_progress' if status is not None else None
             if item_type == 'reasoning':
-                if status != 'completed' or not parts:
-                    raise ResponseStreamProtocolError('Invalid completed reasoning', rid)
-                if self.sealed != (opaque is not None):
+                if not parts or status not in (('completed', 'incomplete') if partial else ('completed',)):
+                    raise ResponseStreamProtocolError('Invalid terminal reasoning', rid)
+                if not partial and self.sealed != (opaque is not None):
                     raise ResponseStreamProtocolError('Unexpected reasoning projection', rid)
-                initial = 'in_progress'
             owner = (identifier, self._speaker(item, rid))
-            if index not in self.rows and (self.suffix or stored):
+            if index not in self.rows and (self.suffix or prefix):
                 continue
             if index not in self.rows or self.rows[index][0] != owner:
                 raise ResponseStreamProtocolError('Missing or different message', rid)
@@ -789,12 +797,15 @@ class _Messages:
                     expected.append((('body', n, family), (value, annotations)))
                 elif value:
                     expected.append((('delta', n, family), value))
-                expected.extend(((('done', n, family), value), (('end', n, family), (value, annotations))))
+                final = (value, annotations)
+                if family == 'summary_text':
+                    final += ('incomplete' if status == 'incomplete' else None,)
+                expected.extend(((('done', n, family), value), (('end', n, family), final)))
             expected.append((('close',), snapshot))
             offset = next((i for i, (key, _) in enumerate(expected) if key == events[0][0]), -1)
             end = offset + len(events)
             if (offset < 0 or (offset and not self.suffix) or end > len(expected)
-                    or (not stored and end != len(expected))):
+                    or (not prefix and end != len(expected))):
                 raise ResponseStreamProtocolError('Missing or extra message event', rid)
             for i, (key, value) in enumerate(events):
                 wanted, text = expected[offset + i]
@@ -2193,6 +2204,28 @@ def _awaits_client(item):
             or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local'))
 
 
+def _check_text_states(resource, rid):
+    """A child can be truncated even when the parent finishes normally."""
+    outer, output = _field(resource, 'status'), _field(resource, 'output')
+    if outer not in ('completed', 'incomplete') or not isinstance(output, list):
+        return
+    native = _progress_has(resource, 'created_at')
+    for item in output:
+        kind = _field(item, 'type')
+        if kind not in ('message', 'reasoning'):
+            continue
+        status = _field(item, 'status')
+        if not native and not _progress_has(item, 'status'):
+            continue
+        agent = _field(item, 'agent')
+        owner = _field(agent, 'agent_name')
+        if agent is not None and (not isinstance(owner, str) or not owner):
+            raise ResponseStreamProtocolError('Missing message agent name', rid)
+        child = kind == 'message' and agent is not None and owner != 'root'
+        if status != 'completed' and not (status == 'incomplete' and (child or outer == 'incomplete')):
+            raise ResponseStreamProtocolError('Invalid terminal text item status', rid)
+
+
 def _check_projection(resource, rid):
     """Check all speakers' visible text even on an incomplete terminal."""
     projected = _wire_text(resource)
@@ -2283,6 +2316,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         messages.verify(resource, response_id, stored=stored)
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
+    _check_text_states(resource, response_id)
     if probabilities is not None:
         probabilities.verify(resource, response_id)
     answer = _verify_answer(resource, response_id, answer_format, calls)

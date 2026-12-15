@@ -1,0 +1,33 @@
+{
+  "standalone": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/serve_responses/stream_client.mjs": "9211d09f200507698ed8d7eb98f5eb87553e2646f19cf8679d9fab0d46348a7c",
+    "tools/serve_responses/stream_client.d.mts": "26ddad3c085302c632af01db6f97b95c70915567feff6146b4554f5beba51276",
+    "tools/serve_responses/stream_client.py": "3a32cd4e0ded4145de40b49a99572c9612ecd6d22eff8000f7d5ab6bb2aa23c2",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+  },
+  "archive_sha256": "d8a4e8923f8a86268bdb9c3b85d5084bf60d79fbdb588885232d1032c71d6dfa",
+  "unit_python": [
+    ".........................................................................................................................",
+    "----------------------------------------------------------------------",
+    "Ran 121 tests in 0.146s",
+    "",
+    "OK"
+  ],
+  "unit_node": [
+    "ℹ tests 115",
+    "ℹ suites 0",
+    "ℹ pass 115",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 251.264653"
+  ],
+  "typescript_strict": "reused unchanged declaration and consumer",
+  "sdk_transport": "mock",
+  "mock_external_requests": 0
+}

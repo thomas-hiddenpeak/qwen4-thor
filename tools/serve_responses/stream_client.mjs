@@ -414,7 +414,7 @@ class Probabilities {
   }
 
   verify(resource, id) {
-    if (resource.status !== 'completed') return;
+    if (resource.status !== 'completed' && !(resource.status === 'incomplete' && this.rows.size)) return;
     this.checkTop(resource, id);
     if (!Array.isArray(resource.output)) {
       if (this.visible) throw new ResponseStreamProtocolError('Missing probability output', id);
@@ -562,7 +562,7 @@ class Messages {
   }
 
   snapshot(item, id) {
-    if (item.type === 'message') return ['message', null, null, this.content(item, id)];
+    if (item.type === 'message') return ['message', item.status ?? null, null, this.content(item, id)];
     // A summary-only item may omit content entirely.
     const opaque = item.encrypted_content ?? null;
     if (opaque !== null && !this.value(opaque, id)) {
@@ -622,6 +622,7 @@ class Messages {
       const field = action === 'delta' ? 'delta' : family === 'refusal' ? 'refusal' : 'text';
       value = this.value(source[field], id);
       if (action === 'start' || action === 'end') value = [value, this.annotations(source, value, id)];
+      if (action === 'end' && family === 'summary_text') value.push(event.status ?? null);
     }
     if (!validSequence(index) || index >= 512 || !shortText(identifier, 1024)) {
       throw new ResponseStreamProtocolError('Invalid message position or ID', id);
@@ -649,7 +650,12 @@ class Messages {
   }
 
   verify(resource, id, stored) {
-    if (resource.status !== 'completed') return;
+    const partial = resource.status === 'incomplete';
+    if (!partial && resource.status !== 'completed') return;
+    // Older notifications can stop mid-part. Native budget exhaustion
+    // closes every visible text item before publishing the terminal.
+    const prefix = stored || (partial && !Object.hasOwn(resource, 'created_at'));
+    if (partial && prefix && !this.rows.size) return;
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing message output', id);
     const seen = new Set();
     let matched = 0;
@@ -665,21 +671,22 @@ class Messages {
       const snapshot = this.snapshot(item, id);
       const parts = snapshot[3];
       const reasoning = item.type === 'reasoning';
-      if (reasoning && (item.status !== 'completed' || !parts.length)) {
-        throw new ResponseStreamProtocolError('Invalid completed reasoning', id);
+      const closed = item.status === 'completed' || (partial && item.status === 'incomplete');
+      if (reasoning && (!closed || !parts.length)) {
+        throw new ResponseStreamProtocolError('Invalid terminal reasoning', id);
       }
-      if (reasoning && this.sealed !== (snapshot[2] !== null)) {
+      if (reasoning && !partial && this.sealed !== (snapshot[2] !== null)) {
         throw new ResponseStreamProtocolError('Unexpected reasoning projection', id);
       }
       const row = this.rows.get(index);
       const speaker = this.speaker(item, id);
-      if (!row && (this.suffix || stored)) continue;
+      if (!row && (this.suffix || prefix)) continue;
       if (row?.identifier !== item.id || row.speaker !== speaker) {
         throw new ResponseStreamProtocolError('Missing or different message', id);
       }
       matched++;
       const { events } = row;
-      const expected = [[['open'], [item.type, reasoning ? 'in_progress' : null, null, []]]];
+      const expected = [[['open'], [item.type, item.status == null ? null : 'in_progress', null, []]]];
       let contentIndex = 0, summaryIndex = 0;
       for (const [family, value, annotations] of parts) {
         const n = family === 'summary_text' ? summaryIndex++ : contentIndex++;
@@ -687,12 +694,14 @@ class Messages {
         if (family === 'output_text' && (value || annotations.length)) {
           expected.push([['body', n, family], [value, annotations]]);
         } else if (value) expected.push([['delta', n, family], value]);
-        expected.push([['done', n, family], value], [['end', n, family], [value, annotations]]);
+        const final = [value, annotations];
+        if (family === 'summary_text') final.push(item.status === 'incomplete' ? 'incomplete' : null);
+        expected.push([['done', n, family], value], [['end', n, family], final]);
       }
       expected.push([['close'], snapshot]);
       const offset = expected.findIndex(([key]) => sameFields(key, events[0][0]));
       const end = offset + events.length;
-      if (offset < 0 || (offset && !this.suffix) || end > expected.length || (!stored && end !== expected.length)) {
+      if (offset < 0 || (offset && !this.suffix) || end > expected.length || (!prefix && end !== expected.length)) {
         throw new ResponseStreamProtocolError('Missing or extra message event', id);
       }
       for (const [i, [key, value]] of events.entries()) {
@@ -1981,6 +1990,22 @@ function awaitsClient(item) {
     (kind === 'shell_call' && item.environment?.type === 'local');
 }
 
+// A child can be truncated even when the parent finishes normally.
+function checkTextStates(resource, id) {
+  if (!['completed', 'incomplete'].includes(resource.status) || !Array.isArray(resource.output)) return;
+  const native = Object.hasOwn(resource, 'created_at');
+  for (const item of resource.output) {
+    if (!['message', 'reasoning'].includes(item?.type)) continue;
+    if (!native && !Object.hasOwn(item, 'status')) continue;
+    const owner = item.agent?.agent_name;
+    if (item.agent != null && !nonempty(owner)) throw new ResponseStreamProtocolError('Missing message agent name', id);
+    const child = item.type === 'message' && item.agent != null && owner !== 'root';
+    if (item.status !== 'completed' && !(item.status === 'incomplete' && (child || resource.status === 'incomplete'))) {
+      throw new ResponseStreamProtocolError('Invalid terminal text item status', id);
+    }
+  }
+}
+
 // Check all speakers' visible text even on an incomplete terminal.
 function checkProjection(resource, id) {
   const { output, output_text: projected } = resource;
@@ -2062,6 +2087,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkProjection(resource, id);
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
+  checkTextStates(resource, id);
   probabilities?.verify(resource, id);
   const answer = verifyAnswer(resource, id, format, calls);
   const checked = verifyAudio(resource, id, speech, stored);

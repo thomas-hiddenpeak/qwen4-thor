@@ -2,7 +2,11 @@
 
 ## 当前独立客户端
 
-优先使用[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)的独立包。Python 和 Node 保留 SDK 原对象，可单独取出经检查的主回答 JSON。子代理不能代答或免除必选工具调用。228 项单测、TypeScript 严格检查和六版 SDK 的 520 次模拟读取通过。Python 保留原始汇总字段。Node 需要核对普通查询的原值时，请按[示例](../tools/serve_responses/README.md#visible-answers-and-resumable-streams)取原始 JSON。
+优先使用[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)中的独立包。截断前收到的正文、归属、推理摘要和概率片段仍需匹配终态。236 项客户端单测通过。六版 SDK 的 840 次模拟读取中，240 次正常通过，600 次冲突均被拦下。
+
+**原生状态保护**　已在 Thor 完成 34 项针对性测试、22 份存储记录的前后对照和 90 次实际 SDK 本机查询。原生实现会拦截消息状态与资源终态矛盾的写入、读取和续聊，保留已截断子代理与成功主回答的正常组合。rev788 两包未切换，依赖该保护的部署需等综合发行。
+
+该包继承[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)的独立包。Python 和 Node 保留 SDK 原对象，可单独取出经检查的主回答 JSON。子代理不能代答或免除必选工具调用。上一版 228 项单测、TypeScript 严格检查和六版 SDK 的 520 次模拟读取通过。Python 保留原始汇总字段。Node 需要核对普通查询的原值时，请按[示例](../tools/serve_responses/README.md#visible-answers-and-resumable-streams)取原始 JSON。
 
 **多代理部署限制**　最后一个工具名额耗尽时，rev788 两包可能将主回答接到已结束的子代理消息。客户端可拒绝冲突，不能拆回已混写的消息。原生写入修复通过 Thor 上 24 项调度与组合回归、108 次存储视图核对和 72 次本机 SDK HTTP 读取。需要此路径的部署须在综合发行中更新原生程序及随包读取器。设备未切换。
 
