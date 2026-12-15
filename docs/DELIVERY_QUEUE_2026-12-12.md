@@ -6,30 +6,37 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-本轮综合发行已冻结 12 组需求与 72 份回执，四组容量实测通过。签封和迁移验证与阶段 CI 并行，均通过后才可登记。按上一轮估计，CI 约 40～65 分钟，登记、回读及交接约 55～80 分钟。下表七项独立跟踪。 [容量与迁移证据](evidence/serve-runtime-safety-release-20261215/README.md)
+rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。 [发行](evidence/serve-runtime-safety-release-20261215/issued.json) · [12 组证据](evidence/serve-runtime-safety-release-20261215/registration/conditions.json) · [交接](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json)
 
-截至 2026-12-15，设备保留[已登记主包和独立回退包 rev782](evidence/serve-inference-contract-release-20261214/issued.json)，服务意图为停止。已验的原生 TLS、Chat、Responses、工具回填和回退范围没有新增常规部署阻塞。主线合入不会替换已登记程序。
+此前 12 组随包需求已完成。下表保留 7 条独立工作，真实后端缺失的 12 个 API 单独计数。当前单机原生 TLS、主模型名下的工具回填、流式和同能力主备接管没有新增部署阻塞。
 
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
 |---|---|---|
 | 私有供应商项目资料 | L2，核对本租户只读、拒绝、分页和记录内容。仅影响该供应商接入 | 需运营方指定地址、TLS 信任、账号凭据及稳定记录，配置后约半个工作日。[公开路径已验](evidence/serve-public-project-provider-20261213/README.md) |
-| R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[保留原交接](SERVE_COLD_START_2026-11-12.md) |
+| R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[当前交接](SERVE_COLD_START_2026-11-12.md) |
 | R08 · 整服务物理内存硬上限 | L2，需同时证明越额拒绝、健康业务连续和压力解除后恢复 | [两个控制进程的固定导入](evidence/serve-mps-shared-admission-20261215/README.md)已验。仍需可强制覆盖独立导入、服务器和驱动分配的机制。每个新候选约半天筛查，总工期待覆盖范围明确。[现有反例](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md) |
 | R09 · 实际宿主重启与服务接管 | L2，核对持久意图、启动入口和业务恢复。仅影响此接管组合 | 需部署方选定入口和重启窗口，届时按接管方式估时。[可选定时器撤下已验](evidence/serve-host-trigger-removal-20261213/README.md) |
-| 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-inference-contract-release-20261214/issued.json) |
+| 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-runtime-safety-release-20261215/issued.json) |
 | 语音听感与相似度 | 人工试听保留录音，新增模型场景走 L2 | 等试听反馈。保留原识别、音色和语速限制，机器对照无法代替听感 |
 | 24 小时长稳 | 用户执行，保留第 1 小时检查点。尚未取得长稳结论 | 用户选择连续设备窗口，实跑至少 24 小时。已核对[当前入口](#当前设备的长稳入口)，实跑 0 小时 |
 
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
-本次将[机器可读队列](serve-master-goals-v2.json)的
-`execution_queue.conditional_deployment_blockers` 中 12 组条件集中到一次 L3。
-这些条件包括客户端校验、协议兼容、设备和宿主恢复、MKV、内存保护，
-与表中的 12 个待接后端方法分别跟踪。截至 #623 的[整树差异复核](evidence/serve-release-coverage-20261215/README.md)已核对 71 份回执和 1,721 个结果引用。
-原清单漏列的 4 项工具迁移来源已补入。仅 1 份回执的全部输入保持一致。实包 6 个方向已通过，只读客户端可按固定主名和租户显式迁移。登记后还需核对在机身份。 [六个迁移方向](evidence/serve-runtime-task-continuity-20261215/README.md)
-候选冻结后预留 2～4 小时，同步推进独立 L1 和 L2。[验收依赖与排期](#验收依赖与排期)
+### 验收依赖与排期
 
-### 近期已验工作与随包限制
+局部变更执行 L1，运行时及恢复风险走 L2，阶段发行集中执行 L3。源码工作和迁移预演可以与构建、CI 并行。实机续答需要四包实际身份与设备租约。登记依赖签封业务、合并保护、阶段 CI、受保护状态复核和可回退方案。长稳另行排期。
+
+## 冻结版本与验收结论
+
+### rev784 当前部署
+
+旧式函数继续默认串行。显式并行沿用 tool_calls 和 tool 回填。两包都验证了 MKV 上传、红蓝画面顺序、输入用量、流式结果和持久读回。外来 EBML 和仅音频文件返回 400，跨租户读回返回 404。Python 随包读取器通过 149 项，Node 6.34.0 与 7.47.0 各通过 177 项。四版 Python 的同步和异步入口及两版 Node 完成 80 次错误或读回回放。另用两包原始报文验证 100 组流式读取，其中完整流和缺失终态后按同 ID 取回各 20 组，另 60 组无恢复的截断、改写和事件缺失均拒绝。这些 SDK 回放未再次请求模型。 [流式回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json) · [客户端合同](evidence/serve-runtime-safety-release-20261215/registration/packaged-readers.json) · [错误回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-error-sdks.json)
+
+服务可在新版主备包之间自动接管。升级从 rev782 显式执行，拒绝自动切回会丢失能力的旧包。SQLite 项目任务用源码工具分别审核和应用，服务切换不会代为改写任务。 [任务操作](../tools/project_tasks/README.md#双包切换前检查)
+
+阶段 CI 用时 47.5 分钟，4,353 项合同通过。签封业务与 CI 重叠 5.8 分钟。停止态登记用时 55.8 分钟。从首次容量验证到登记完成共 114.0 分钟。受监护业务和任务迁移合计有 9.4 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 11.0 分钟，发布事务约 26.5 分钟。这些间隔包括校验和进程等待。登记期间还完成了 SDK 流式回放。 [时间依据](evidence/serve-runtime-safety-release-20261215/registration/registration-intervals.json)
+
+### rev782 登记期间的来源、单项证据与旧包限制
 
 **Responses 词元概率**　[概率回包与游标](evidence/serve-responses-probability-reader-20261215/README.md)完成 L1。六版 SDK 各回放 35 例。依赖该校验时，传入原始请求和 GET 选择器，先使用源码读取器。沿用既有随包 Responses 客户端发行条件。
 
@@ -135,7 +142,7 @@ rev782 主包与独立回退包均已登记。七组预构建需求已逐项核�
 
 原生预检可核对媒体输入、协议与模型名称。Chat 和 Batch 可在已转写的录音上设置缓存断点。Chat 支持历史语音引用、空工具字段与可空响应格式。Python 和 Node 客户端可以核对审核、语音、工具与流式文字。使用 Responses 时，只有在同一授权历史中能唯一匹配待回填函数，才可省略调用 ID 或传空值。未提供封装总时长的 WebM 需要可靠的末帧时间区间。普通受控内网部署可用。Qwen4-35B-A3B 适配按用户决定暂缓。
 
-### 验收依赖与排期
+### 合批前的预估与依赖
 
 迁移准备 L1 已完成。可以在候选源码配置完成时和构建、CI 同时核对六个方向，旧包与新包的真实接续仍依赖签封后的实际程序。若六个方向均需补验，可按五次启动、十二次 Chat 合用一个 L2 窗口，预计准备就绪后约 10～20 分钟，包含在综合发行的预计时长中。[历史复核与组合顺序](evidence/serve-transition-preparation-20261214/README.md)
 
@@ -163,9 +170,7 @@ rev776 的程序化 Python 在容器里读取项目 MP4，写出带标记的 1,8
 
 rev778 从首组容量租约到登记结束用了 113.5 分钟。上一版 rev776 用了 2 小时 33 分钟，含首次 CI 失败、修复及再验证。下一次综合发行在已有修复确需预构建部署时排期，输入齐备后同类双包窗口预留 2～4 小时。局部协议或客户端变动通常预留 1～2 小时做 L1，独立源码与定向验证可直接从主线推进。若涉及推理优化，另按已定性能规范验收。 [rev778 发行计时](evidence/serve-tools-stream-release-20261213/issued.json) · [rev776 发行计时](evidence/serve-integrated-recovery-release-20261213/issued.json)
 
-## 冻结版本与验收结论
-
-### rev782 当前部署
+### rev782 历史交接
 
 rev782 主包与独立回退包均已登记。七组预构建需求已逐项核对。两份包各验证两种容量配置，加上两次受管业务，共完成 40 个原生 TLS 请求、14 次生成。停止态登记启动模型 0 次，13 份客户与恢复状态保持不变。 [设备回执](evidence/serve-inference-contract-release-20261214/issued.json) · [分组证据](evidence/serve-inference-contract-release-20261214/registration/conditions.json) · [长稳入口](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json)
 
@@ -348,18 +353,18 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-2026-12-15 05:21 再次只读核对 rev782 的计划、操作脚本与登记主包，来源匹配、模型操作 0 次，长稳尚未实跑。运行窗口由用户安排。操作脚本会再次检查可用空间。登记后预检剩余 13.04 GiB，长稳入口要求 12 GiB。此前无损归档净释放 1.52 GiB。 [预检](evidence/serve-inference-contract-release-20261214/registration/operator-readback.json) · [恢复位置](evidence/serve-inference-contract-release-20261214/registration/storage-headroom.json)
+rev784 的计划与操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 12.20 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json) · [归档与恢复](evidence/serve-runtime-safety-release-20261215/registration/storage-headroom.json) · [旧测试程序](evidence/serve-runtime-safety-release-20261215/registration/offline-tests-retained.json) · [后续转储](evidence/serve-runtime-safety-release-20261215/registration/storage-followup.json)
 
-运行前可在 Thor 执行只读检查。
+在 Thor 上执行只读检查。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/inference-contract-operator-9877cbe4443c/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/audio-day.sh check
 ```
 
-用户选定连续 GPU 窗口后执行以下命令。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求，第一小时检查点为 304 个业务请求。
+用户选定连续 GPU 窗口后执行。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求。第一小时检查点为 304 个业务请求。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-inference-contract-release-20261214/inference-contract-operator-9877cbe4443c/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 ## 执行规则

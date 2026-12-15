@@ -1,0 +1,10 @@
+{
+  "through": "2026-12-15T08:00:00+08:00",
+  "archived_closed_files": 14,
+  "freed_bytes": 8925184,
+  "verified_restores": 3,
+  "archive_receipt_sha256": "58bb41afce38b0d5e4b7f9dd10ea962247691eccd4fb28171f307d0abde46629",
+  "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-15-closed-through-0800/RESTORE.txt",
+  "service_continuity": true,
+  "originals_remaining": 0
+}

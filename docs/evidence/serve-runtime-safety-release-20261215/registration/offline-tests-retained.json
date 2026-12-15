@@ -1,0 +1,16 @@
+{
+  "previous": "2f5b8a583cd73b9bfbdfa71026f9dcda4187d16a18a12566660f293118f52300",
+  "scope": "Three closed L2 http-tests executables only. Unit logs, source, production, recovery and both service packages are unchanged.",
+  "local_manifest": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/closed-scratch-20261215/http-l2-pre-release.json",
+  "manifest_sha256": "87038570d50c66c17e89217850463356d919343156666d324d96b376d2a7614b",
+  "archive": "77b70ab3e1f0b48634a0bc80460ff638db82627c8dff430e504370ff42702487",
+  "restore": "tar --zstd --keep-old-files -xf build/closed-scratch-20261215/http-l2-pre-release.tar.zst -- <member>",
+  "members": {
+    "build/serve-socket-history-budget-20261215/http-tests": "5240696784d92cbe6f404a123d6ce0faf34a934dead8552bd5e79045188560c6",
+    "build/serve-response-job-memory-20261215/http-tests": "3a8253c1d1727be92f25187c0fa44d524af5272f537e1f482a6d4090f09ccabe",
+    "build/serve-matroska-selection-20261215/http-tests": "c698c217b749ae1b3e8f9b36917632a14bed0261aa16e62dc399dd018419d061"
+  },
+  "sha256_verified": 3,
+  "estimated_freed_bytes": 67510272,
+  "free_bytes": 13233291264
+}

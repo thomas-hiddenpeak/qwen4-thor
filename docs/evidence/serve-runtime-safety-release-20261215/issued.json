@@ -1,0 +1,334 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 784,
+    "version_revision": 321,
+    "profile_revision": 193,
+    "previous_profile_revision": 192,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+    "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f",
+    "engine": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 782,
+    "version_revision": 320,
+    "profile_revision": 192,
+    "previous_profile_revision": 191,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47",
+    "engine": "1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "source_phase": {
+    "commit": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49409034013",
+    "attempt": 1,
+    "checked": true
+  },
+  "manager_review": {
+    "number": 625,
+    "state": "MERGED",
+    "headRefOid": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "mergeCommit": {
+      "oid": "1d1306b8700458d8e4008217f08882afe037b1c0"
+    },
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/625",
+    "mergedAt": "2026-12-14T22:29:59Z"
+  },
+  "runtime_source": "e85f8814e26f7ee04c4504ad87cc291ff057bff6",
+  "method_reference": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "qualification": {
+    "capacity_starts": 4,
+    "capacity_generations": 8,
+    "capacity_http_requests": 20,
+    "managed_starts": 2,
+    "managed_generations": 6,
+    "managed_http_requests": 22,
+    "capacity_sha256": "4be0738381557544734d2c3d5a7149d89c26732e03aa5f5565a1dda6f3802f26",
+    "managed_sha256": "75ebbd361117c7cc4e5f966b81aac3f727af24155b3b138141253a1ab072685e",
+    "packages_sha256": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c"
+  },
+  "monitored_registration": {
+    "samples": 3294,
+    "lease_sha256": "c7fc06ea4414da9bbffeea738ef48e29ebb9808392a915a21d0039f548cb1fac",
+    "model_starts": 0
+  },
+  "phase_host_suite": {
+    "suite": "q4t_public_host_contracts",
+    "total": 4353,
+    "passed": 4353,
+    "failed": 0,
+    "skipped": 0,
+    "job_started": "2026-12-14T22:29:03Z",
+    "job_completed": "2026-12-14T23:16:33Z",
+    "job_seconds": 2850,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49409034013/job/152078966659"
+  },
+  "retention_plans": {
+    "physical_revision": 782,
+    "model_actions": 0,
+    "files_moved": false,
+    "reused": {
+      "versions": {
+        "selected": "33532551-8a99-4d7e-b36e-d558d7409633",
+        "source_sha256": "45735aaa5f74582684e2089f95aea11d755eb0fc97c9924f0714b56abc09347f",
+        "plan_sha256": "4bb93f6c59ec7df0caad1fc900538c6c8477e71f49e6539f4930069569dda4b2",
+        "stdout_sha256": "9fd5dd21ce1bfa9169f2b4dd97f614bb1ea076375b48c7529fa5a70d4ec1557d"
+      },
+      "generations": {
+        "selected": "2c414ef78d45e0e4083c0ac7283fc5831f01415ce50c0905c116fdd021fdc1d8",
+        "source_sha256": "2c414ef78d45e0e4083c0ac7283fc5831f01415ce50c0905c116fdd021fdc1d8",
+        "inode": 3583765,
+        "plan_sha256": "f9a8d5b0ddcf685cbc482af005b75aa9056beef22b4fd23c60dfad7c5ec3b009",
+        "model_actions": false,
+        "files_moved": false
+      },
+      "intents": {
+        "selected": "2d5c4a56-1b26-46f6-9777-c1acf8dee26a",
+        "source_sha256": "5eae7c5340053d80c341286d5c7c5d302cdec7de1ca7d226220e63a7d14d1968",
+        "inode": 3670469,
+        "plan_sha256": "a9d20e6cbc74de12d2744706cf5e5f5940fe45e2256257feccdbd9ecb942b784",
+        "model_actions": false,
+        "files_moved": false
+      }
+    }
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "2c414ef78d45e0e4083c0ac7283fc5831f01415ce50c0905c116fdd021fdc1d8"
+        ],
+        "sha256": "f9a8d5b0ddcf685cbc482af005b75aa9056beef22b4fd23c60dfad7c5ec3b009",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/archives/archive-generations",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "33532551-8a99-4d7e-b36e-d558d7409633"
+        ],
+        "sha256": "4bb93f6c59ec7df0caad1fc900538c6c8477e71f49e6539f4930069569dda4b2",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/archives/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "2d5c4a56-1b26-46f6-9777-c1acf8dee26a"
+        ],
+        "sha256": "a9d20e6cbc74de12d2744706cf5e5f5940fe45e2256257feccdbd9ecb942b784",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/archives/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "source": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "source_commit": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "product_source_commit": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "native_source_commit": "e85f8814e26f7ee04c4504ad87cc291ff057bff6",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/paired/primary/bundle",
+      "manifest_sha256": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
+    "handoff_sha256": "5359ddddb7e5a04d73c5f5e6e57ac309fcf0e3f625c8b79b8c3d6ef5f536071b",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "7718f8abd17f3606baf55690bf09fd699d0e59b4e7eca4e58548bf903ab7f5a2",
+    "source_files": 769,
+    "checked": true,
+    "source_verified": true,
+    "checked_at": "2026-12-14T22:41:35.245183+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888,
+    "disk_preflight": {
+      "ready": true,
+      "required_free_bytes": 12884901888,
+      "observed_free_bytes": 13144690688
+    }
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/runtime-safety-operator-afa38e1b780f/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "040eca729cfd52533973d58954cf28aee30eb5f859f661b473088be530e73645",
+    "checked": true,
+    "source": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "product_source_commit": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "service_id": "ce26990f-dc1d-471a-bb30-f556d9987d82",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "verified_materials": "210fa06ec16d757ba7f382f06691b70bd42d70ca7f5b5c6b7684eb114524b1a7",
+  "delivery_timing": {
+    "capacity": {
+      "start": "2026-12-14T22:19:08.087957+00:00",
+      "end": "2026-12-14T22:24:32.278931+00:00",
+      "seconds": 324.191
+    },
+    "managed": {
+      "start": "2026-12-14T22:27:14.056408+00:00",
+      "end": "2026-12-14T22:34:51.662870+00:00",
+      "seconds": 457.606
+    },
+    "registration": {
+      "start": "2026-12-14T23:17:15.264226+00:00",
+      "end": "2026-12-15T00:13:05.230101+00:00",
+      "seconds": 3349.966
+    },
+    "ci": {
+      "conclusion": "success",
+      "createdAt": "2026-12-14T22:28:58Z",
+      "headSha": "afa38e1b780f547a2280719352e8fabdca8fd136",
+      "startedAt": "2026-12-14T22:28:58Z",
+      "status": "completed",
+      "updatedAt": "2026-12-14T23:16:34Z",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49409034013"
+    },
+    "managed_ci_overlap_seconds": 348.663,
+    "capacity_to_registration_seconds": 6837.142
+  },
+  "parallel_source_work": [
+    {
+      "pr": 626,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/626",
+      "commit": "f956c7d58ee14b5bbb1cecee87bd6ded4069428d",
+      "merge": "0d0ad3abc194d353e42fa596ab4ebb3ac6952c90",
+      "merged_at": "2026-12-14T22:58:54Z",
+      "window": "phase_ci",
+      "affected_contracts": "SUCCESS",
+      "level": 2
+    }
+  ],
+  "distribution": {
+    "source": "afa38e1b780f547a2280719352e8fabdca8fd136",
+    "members_per_role": 203,
+    "changed_per_role": 20,
+    "plan_sha256": "ee4f4cf7da83485342030736e36d0bbe3dfa644ef4356035e3a5a2962426548a"
+  },
+  "inherited_sdk_and_host_sources": "84a2373f09650c22efea7029e05ca23eed65e63b97e86b3af4683f9367c063da",
+  "previous_private_profile": {
+    "registered_as_default": false,
+    "qualified_for_revision": 776,
+    "evidence": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json",
+    "manifest_sha256": "8378ef7d73f68efe3d9dd8ce643998b669a5407d72ff485f5f6df9eb6c579333",
+    "engine_sha256": "4d4aba8d8ffd5104c8284c5a4806a22de022de394c69723a7b49c519c72d9b23",
+    "current_pair_uses_direct_cuda": true,
+    "physical_hard_limit_qualified": false
+  },
+  "operator_storage": {
+    "through": "2026-12-15T06:50:00+08:00",
+    "archived_closed_files": 50,
+    "freed_bytes": 25243648,
+    "service_continuity": true,
+    "volumes": [
+      {
+        "through": "2026-12-15T06:00:00+08:00",
+        "archived_closed_files": 22,
+        "freed_bytes": 9510912,
+        "verified_restores": 3,
+        "archive_receipt_sha256": "89ed0b5b2d3c4ce3a4e986ee30b617bd4108253e859659a00c4dbcec5e1f50ff",
+        "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-15-closed-through-0600/RESTORE.txt",
+        "service_continuity": true
+      },
+      {
+        "through": "2026-12-15T06:50:00+08:00",
+        "archived_closed_files": 28,
+        "freed_bytes": 15732736,
+        "verified_restores": 3,
+        "archive_receipt_sha256": "e2941d5cf40796e00ad28f5e36749ed3d74434af66396f055df52ac25851d3c9",
+        "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-15-closed-through-0650/RESTORE.txt",
+        "service_continuity": true
+      }
+    ],
+    "free_bytes_at_check": 13246259200,
+    "subsequent_storage_record": {
+      "sha256": "2f5b8a583cd73b9bfbdfa71026f9dcda4187d16a18a12566660f293118f52300",
+      "total_net_freed_bytes": 2262417408
+    }
+  },
+  "project_task_review": {
+    "previous_revision": 782,
+    "need_review": 0,
+    "business": "PASS",
+    "source": "f956c7d58ee14b5bbb1cecee87bd6ded4069428d",
+    "merge": "0d0ad3abc194d353e42fa596ab4ebb3ac6952c90",
+    "pr": 626,
+    "verification": "9070fec8c599e08a25a722fea0b373caa7c49a1b057cb7810f5d2b95c22e767d",
+    "preflight_sha256": "80bc40e01bce2e309883b95752a713fabd50b2896bddb4c1012ee6a2b1b14fc3",
+    "lease": "67e8489d9a5f0127390d9aafdd1054b46e813d84398e78e9203663adb4e082ae",
+    "model_starts": 5,
+    "chat_requests": 12,
+    "reads": 6,
+    "repeated_reads": 0,
+    "transitions": 6
+  },
+  "source_checkout": "0ef969fd884e19134a912e8a50f463788f0ff23812fc348b9de028d00059ec6c",
+  "maintenance_binding": {
+    "maintenance_manager": "d5d17d8a3e34e57f5290a6be3ed3ec66adb43797ce432a3059a4d4797c463878",
+    "publication_manager": "fdba70c27e1fb1e199b760407d0414019346b90fd26a5a3f1bb2d40f8b83bfe4",
+    "before_revision": 782,
+    "prior": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+    "target": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+    "previous_sources": 170
+  }
+}

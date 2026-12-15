@@ -1,0 +1,16 @@
+{
+  "publication_revision": 784,
+  "operator_sha256": "7718f8abd17f3606baf55690bf09fd699d0e59b4e7eca4e58548bf903ab7f5a2",
+  "available_bytes": 13099438080,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/paired/primary/bundle",
+      "manifest_sha256": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

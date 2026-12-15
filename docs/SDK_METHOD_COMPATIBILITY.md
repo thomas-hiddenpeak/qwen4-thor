@@ -1,5 +1,11 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## rev784 随包能力
+
+旧式函数继续默认串行。显式并行沿用 tool_calls 和 tool 回填。两包都验证了 MKV 上传、红蓝画面顺序、输入用量、流式结果和持久读回。外来 EBML 和仅音频文件返回 400，跨租户读回返回 404。Python 随包读取器通过 149 项，Node 6.34.0 与 7.47.0 各通过 177 项。四版 Python 的同步和异步入口及两版 Node 完成 80 次错误或读回回放。另用两包原始报文验证 100 组流式读取，其中完整流和缺失终态后按同 ID 取回各 20 组，另 60 组无恢复的截断、改写和事件缺失均拒绝。这些 SDK 回放未再次请求模型。 [流式回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json) · [客户端合同](evidence/serve-runtime-safety-release-20261215/registration/packaged-readers.json) · [错误回放](evidence/serve-runtime-safety-release-20261215/registration/mkv-error-sdks.json)
+
+Chat、Responses 和 Assistants 的动作、工具上限、概率及结构化终态校验需传入原请求。此前针对 rev782 建议使用源码版的读取器现已进入主包和回退包。独立的项目任务命令仍从源码运行。 [发行](evidence/serve-runtime-safety-release-20261215/issued.json) · [12 组证据](evidence/serve-runtime-safety-release-20261215/registration/conditions.json) · [交接](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json)
+
 ## Responses 托管工具读取
 
 调用创建、续接和查询方法时保留原请求，传给源码读取器。六版 SDK 已复核检索、MCP、解释器及容器命令共用额度，程序本身与其执行的托管工具分别计数。rev782 两包需配合新版读取器。[额度和参数复核](evidence/serve-hosted-call-budget-20261214/README.md)

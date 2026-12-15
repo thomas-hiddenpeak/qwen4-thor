@@ -1,0 +1,79 @@
+{
+  "through": "2026-12-15T06:50:00+08:00",
+  "archived_closed_files": 50,
+  "freed_bytes": 25243648,
+  "service_continuity": true,
+  "volumes": [
+    {
+      "through": "2026-12-15T06:00:00+08:00",
+      "archived_closed_files": 22,
+      "freed_bytes": 9510912,
+      "verified_restores": 3,
+      "archive_receipt_sha256": "89ed0b5b2d3c4ce3a4e986ee30b617bd4108253e859659a00c4dbcec5e1f50ff",
+      "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-15-closed-through-0600/RESTORE.txt",
+      "service_continuity": true
+    },
+    {
+      "through": "2026-12-15T06:50:00+08:00",
+      "archived_closed_files": 28,
+      "freed_bytes": 15732736,
+      "verified_restores": 3,
+      "archive_receipt_sha256": "e2941d5cf40796e00ad28f5e36749ed3d74434af66396f055df52ac25851d3c9",
+      "restore_guide": "/home/rm01/.codex/model-router/dump-archives/2026-12-15-closed-through-0650/RESTORE.txt",
+      "service_continuity": true
+    }
+  ],
+  "free_bytes_at_check": 13246259200,
+  "objects": [
+    {
+      "sha256": "5fe7481545c76a50ab8c807da40b82f387706523c072ee5b453d85f13db1c2f8",
+      "restore_guide": "/home/rm01/models/dev/qwen4-thor/.q4t-work/disk-cleanup-20261215-retired-probes/RESTORE.txt",
+      "verified": 38,
+      "freed_before_metadata": 745971712
+    },
+    {
+      "sha256": "3d2dc04a4bf2b7ae6ccf9b50b0909b3005b6fac4ca278fcb286559f973029b08",
+      "restore_guide": "/home/rm01/models/dev/qwen4-thor/.q4t-work/disk-cleanup-20261215-offline-fixtures/RESTORE.txt",
+      "verified": 41,
+      "freed_before_metadata": 835231744
+    },
+    {
+      "sha256": "f79ab2fbb697f4ac1192492d0c6af1f9d7798438081a152df9473b56ef226040",
+      "restore_guide": "/home/rm01/models/dev/qwen4-thor/.q4t-work/disk-cleanup-20261215-prior-host-tests/RESTORE.txt",
+      "verified": 4,
+      "freed_before_metadata": 90779648
+    },
+    {
+      "sha256": "f1bb3418a12e4e7a575a45c0020ff0da6679b70329db931593feea3fa6c96a6f",
+      "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-runtime-safety-release-20261215/retained-objects/RESTORE.txt",
+      "verified": 724,
+      "freed_before_metadata": 110112768
+    },
+    {
+      "sha256": "89251c5b9bb685c6caf324adfb0921c0efe57a030c358a69270fa4f03c7bc168",
+      "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-runtime-safety-release-20261215/retained-objects/RESTORE.txt",
+      "verified": 724,
+      "freed_before_metadata": 110174208
+    },
+    {
+      "sha256": "24b8e92f75c71eaf01a7adeba1013462350866481cf8afe00a0a318d35de747c",
+      "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-runtime-safety-release-20261215/retained-preprocess-primary/RESTORE.txt",
+      "verified": 40,
+      "freed_before_metadata": 99049472
+    },
+    {
+      "sha256": "a5b931f2ab7fb3a91b39c2743de23aedaa05345bf4cece40f77f4e5be72fdb20",
+      "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-runtime-safety-release-20261215/retained-preprocess-fallback/RESTORE.txt",
+      "verified": 40,
+      "freed_before_metadata": 99065856
+    },
+    {
+      "sha256": "f9ef5c6c5e2e00f22806f67c35ff92d6f586971253ccfe60becf2c504212ff99",
+      "restore_guide": "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-runtime-safety-release-20261215/configure-01.restore.json",
+      "verified": 11758,
+      "freed_before_metadata": 146788352
+    }
+  ],
+  "total_net_freed_bytes": 2262417408,
+  "scope": "Historical offline probes and current build objects after verification. Approximate savings exclude small receipt changes."
+}

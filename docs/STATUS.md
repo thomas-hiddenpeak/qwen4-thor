@@ -1,5 +1,15 @@
 # 当前状态（2026-12-15）
 
+## rev784 交付
+
+rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。 [发行](evidence/serve-runtime-safety-release-20261215/issued.json) · [12 组证据](evidence/serve-runtime-safety-release-20261215/registration/conditions.json) · [交接](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json)
+
+接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 [有限队列及依赖](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+
+## rev784 登记前的逐项验证记录
+
+以下记录涉及的 rev782 随包限制以登记时点为准。
+
 rev782 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-runtime-task-continuity-20261215/README.md)
 
 Q02 集中处理 12 组随包需求。主备两包各两档容量通过原生 TLS 工具业务，共 4 次启动、8 次生成、20 个请求。显式升级允许新增 MKV 与旧式工具并行选项，默认串行。自动接管仍要求能力等价。设备保留 rev782 停止态。 [容量与迁移证据](evidence/serve-runtime-safety-release-20261215/README.md)
@@ -3237,13 +3247,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev782**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev782 发行回执](evidence/serve-inference-contract-release-20261214/issued.json)
+本机登记的发行版本为 **rev784**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev784 发行回执](evidence/serve-runtime-safety-release-20261215/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83` |
-| 回退服务包清单 | `5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47` |
-| 默认引擎 | `1f34052674e8c55a4e65f84d2ba4a801c3066dbe4dbc23a22e36553a7e2482e3` |
+| 主服务包清单 | `b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00` |
+| 回退服务包清单 | `bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f` |
+| 默认引擎 | `c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

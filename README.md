@@ -93,7 +93,7 @@ token预算不足而失败，canonical分词长度不构成生成上限。
 
 助手历史同时带有 `reasoning` 和 `reasoning_content` 时，一个为字符串、另一个为
 `null` 的组合在 rev782 可能被审核或 Evals 漏读。旧包请只回传有值的字段，或使用新版
-Python、Node 源码客户端构造下一轮。 [验证记录](docs/evidence/serve-history-alias-projection-20261214/README.md)
+Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该修复。 [验证记录](docs/evidence/serve-history-alias-projection-20261214/README.md)
 
 `reasoning_field`可选择`reasoning`或默认`reasoning_content`；
 `include_reasoning: false`隐藏已解析的推理正文，计算和usage不变。
@@ -301,7 +301,7 @@ HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入
 
 rev782 两份包可从末帧的可靠时间区间确定已录完的 VP8、VP9 WebM 时长。继续使用 rev780 时，文件需要带封装总时长。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](docs/evidence/serve-webm-timeline-20261214/README.md)
 
-源码版可把已录完的 MKV 作为 Responses 的 `input_file` 提交。先检查 `file_inputs.native_video.containers` 中有 `mkv`，使用 `video/matroska` 上传文件或传入内联数据。仅含音频的 MKV 和未知 EBML 类型返回 400 `invalid_file_video`。rev782 尚未声明该能力，这两类文件在旧包上可能等到超时。[已验证的编码与输入方式](docs/evidence/serve-matroska-input-20261214/README.md)
+rev784 两份包和源码版可把已录完的 MKV 作为 Responses 的 `input_file` 提交。先检查 `file_inputs.native_video.containers` 中有 `mkv`，使用 `video/matroska` 上传文件或传入内联数据。仅含音频的 MKV 和未知 EBML 类型返回 400 `invalid_file_video`。rev782 尚未声明该能力，这两类文件在旧包上可能等到超时。[已验证的编码与输入方式](docs/evidence/serve-matroska-input-20261214/README.md)
 
 原生视频容器准备已交付：独立worker通过
 GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、

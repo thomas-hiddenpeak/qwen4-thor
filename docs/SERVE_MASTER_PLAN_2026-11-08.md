@@ -1,5 +1,15 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## rev784 交付
+
+rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。 [发行](evidence/serve-runtime-safety-release-20261215/issued.json) · [12 组证据](evidence/serve-runtime-safety-release-20261215/registration/conditions.json) · [交接](evidence/serve-runtime-safety-release-20261215/registration/operator-readback.json)
+
+接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 [有限队列及依赖](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+
+## rev784 登记前的逐项验证记录
+
+以下记录涉及的 rev782 随包限制以登记时点为准。
+
 A08、A12、Q01、Q02 · rev782 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-runtime-task-continuity-20261215/README.md)
 
 Q02 集中处理 12 组随包需求。主备两包各两档容量通过原生 TLS 工具业务，共 4 次启动、8 次生成、20 个请求。显式升级允许新增 MKV 与旧式工具并行选项，默认串行。自动接管仍要求能力等价。设备保留 rev782 停止态。 [容量与迁移证据](evidence/serve-runtime-safety-release-20261215/README.md)
