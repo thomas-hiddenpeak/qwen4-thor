@@ -1,0 +1,301 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "time": "2026-12-15T21:06:13.423607+08:00",
+  "base": "7086c5c5109c1aba28a748cda9c6d7d0650119ee",
+  "registered_revision": 788,
+  "registered": {
+    "primary": {
+      "manifest": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "source_manifest_sha256": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "source_files": 1152,
+      "api_sha256": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9"
+    },
+    "fallback": {
+      "manifest": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+      "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+      "source_manifest_sha256": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4",
+      "source_files": 1152,
+      "api_sha256": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9"
+    }
+  },
+  "change": {
+    "src/server/responses_api.cpp": [
+      "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
+      "f5499ca37ddeb53b8cc5478260a9cad409b248016982f46e12c5c96694c08aa3"
+    ]
+  },
+  "compiler": "g++-14 (Ubuntu 14.2.0-4ubuntu2~24.04.1) 14.2.0",
+  "production_libraries": "primary",
+  "flags": [
+    "-std=c++23",
+    "-O3",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "builds": {
+    "baseline": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "5da863c8d0c0d0b9dafb4c6817e3f0a81ad24f7cbe6c7125fca3639e89a87c6f",
+      "tests": {
+        "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+        "server_responses_api_test.cpp": "dfca251c687cd606c7291932d77393d199393f0a85dd21e73e3b200beb376d94",
+        "server_responses_state_test.cpp": "cd0afdfe7a9426ba4e584317fa211451764d414ca17c815c6832da516c2da787",
+        "server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054"
+      },
+      "changed": [
+        "src/server/responses_api.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    },
+    "fixed": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "750ea654c58443efc660f7adff6d5592f0799984ccfa2fa1a0c6c249c420e92a",
+      "tests": {
+        "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+        "server_responses_api_test.cpp": "dfca251c687cd606c7291932d77393d199393f0a85dd21e73e3b200beb376d94",
+        "server_responses_state_test.cpp": "cd0afdfe7a9426ba4e584317fa211451764d414ca17c815c6832da516c2da787",
+        "server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054",
+        "responses_api.cpp": "f5499ca37ddeb53b8cc5478260a9cad409b248016982f46e12c5c96694c08aa3"
+      },
+      "changed": [
+        "src/server/responses_api.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    },
+    "extended": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "9e4036dda9569c221ff0e902b3202af8662cbf46fb5ca1b055ac6d55b2356a36",
+      "tests": {
+        "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+        "server_responses_api_test.cpp": "dfca251c687cd606c7291932d77393d199393f0a85dd21e73e3b200beb376d94",
+        "server_responses_background_test.cpp": "cb9ca72ea1d7615d01c4301ae1aff4de38fbb9d258eef7f7e1d6e0c8f4e4d999",
+        "server_responses_execution_test.cpp": "51573b7890190676c271382f67cb591487967e44a33f4f7861552dbfc20ff6fd",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "responses_api.cpp": "f5499ca37ddeb53b8cc5478260a9cad409b248016982f46e12c5c96694c08aa3"
+      },
+      "changed": [
+        "src/server/responses_api.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    },
+    "seed": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "81c9bc955fd8aaf0aaf3f99a6074a3fcfd8988eb5ccc247cab3bef2200fd2444",
+      "tests": {
+        "seed.cpp": "d8a016abe81793001b84227608bcbc3e828f8a2e57c22b64406a4cc8c78322cd"
+      },
+      "changed": [
+        "src/server/responses_api.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    }
+  },
+  "first_baseline": {
+    "libraries": {
+      "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+      "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+      "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+      "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+      "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+      "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+      "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+      "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+      "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+      "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+      "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+      "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+      "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+    },
+    "program": "70a1bf89f69493adff9c842cd55354ebe70013e2781aea0910e8f9c6f06cd672",
+    "tests": {
+      "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+      "server_responses_api_test.cpp": "f6c287d7c54210b82a293c18074c18e4fa06c3c609bb2811b8b24f913296973b",
+      "server_responses_state_test.cpp": "cd0afdfe7a9426ba4e584317fa211451764d414ca17c815c6832da516c2da787",
+      "server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054"
+    },
+    "changed": [
+      "src/server/responses_api.cpp"
+    ],
+    "inputs": 1152,
+    "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+    "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+    "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+    "compiler": "/usr/bin/g++-14"
+  },
+  "initial_candidate": {
+    "libraries": {
+      "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+      "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+      "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+      "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+      "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+      "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+      "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+      "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+      "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+      "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+      "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+      "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+      "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+    },
+    "program": "91e52444ac373a874243624a54e8753e57accba5d3391a113a79bd2c107325b2",
+    "tests": {
+      "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+      "server_responses_api_test.cpp": "f6c287d7c54210b82a293c18074c18e4fa06c3c609bb2811b8b24f913296973b",
+      "server_responses_state_test.cpp": "cd0afdfe7a9426ba4e584317fa211451764d414ca17c815c6832da516c2da787",
+      "server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054",
+      "responses_api.cpp": "fe547a4595490e98ce554ef068c66910567acc52879a2d60ede8e1cd45f5c916"
+    },
+    "changed": [
+      "src/server/responses_api.cpp"
+    ],
+    "inputs": 1152,
+    "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+    "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+    "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+    "compiler": "/usr/bin/g++-14"
+  },
+  "leases": [
+    {
+      "status": "COMPLETED",
+      "command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=5",
+        "110",
+        "python3",
+        "-IB",
+        "build/serve-response-replay-integrity-20261215/http_check.py",
+        "build/serve-response-replay-integrity-20261215",
+        "build/stored-tool-wire/sdk-plan.json",
+        "baseline",
+        "fixed"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 0,
+      "external_lease": false,
+      "finished": {
+        "utc": "2026-12-15T13:01:14.072575+00:00",
+        "monotonic": 5529756.589452533,
+        "pid": 1476276
+      }
+    },
+    {
+      "status": "COMPLETED",
+      "command": [
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=5",
+        "105",
+        "python3",
+        "-IB",
+        "build/serve-response-replay-integrity-20261215/http_check.py",
+        "build/serve-response-replay-integrity-20261215",
+        "build/stored-tool-wire/sdk-plan.json",
+        "fixed"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 0,
+      "external_lease": false,
+      "finished": {
+        "utc": "2026-12-15T13:04:27.853914+00:00",
+        "monotonic": 5529950.370790842,
+        "pid": 1479360
+      }
+    }
+  ],
+  "models_started": 0,
+  "device_publications": 0,
+  "external_calls": 0
+}

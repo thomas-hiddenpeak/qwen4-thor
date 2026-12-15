@@ -1,0 +1,651 @@
+{
+  "cases": {
+    "namespace-function": {
+      "id": "resp_f2465e6b3b27e11e20abe2d4f768f559",
+      "status": "completed",
+      "count": 30,
+      "kinds": [
+        "function_call"
+      ],
+      "original": true
+    },
+    "namespace-custom": {
+      "id": "resp_f1fe8d5e9c813d783235a8c6afae6ceb",
+      "status": "completed",
+      "count": 12,
+      "kinds": [
+        "custom_tool_call"
+      ],
+      "original": true
+    },
+    "truncated": {
+      "id": "resp_736e723f43002cba2c6ae7dfceece3f0",
+      "status": "incomplete",
+      "count": 3,
+      "kinds": [],
+      "original": true
+    },
+    "primary": {
+      "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+      "status": "completed",
+      "count": 51,
+      "kinds": [
+        "program_output",
+        "message"
+      ],
+      "original": true
+    },
+    "fallback": {
+      "id": "resp_cd108205c1721fc09dd3df3266528e33",
+      "status": "completed",
+      "count": 51,
+      "kinds": [
+        "program_output",
+        "message"
+      ],
+      "original": true
+    },
+    "program-custom": {
+      "id": "resp_bd8cf99c4088951fab6719b2a44fc904",
+      "status": "completed",
+      "count": 8,
+      "kinds": [
+        "program",
+        "custom_tool_call"
+      ],
+      "original": true
+    },
+    "program-custom-answer": {
+      "id": "resp_f781e2ff29732fd1d8500df7165f0b33",
+      "status": "completed",
+      "count": 49,
+      "kinds": [
+        "program_output",
+        "message"
+      ],
+      "original": true
+    },
+    "argument-change": {
+      "id": "resp_e3d90c83d401e72bd847b9983f4a24b2",
+      "status": "completed",
+      "count": 30,
+      "kinds": [
+        "function_call"
+      ],
+      "original": false
+    },
+    "item-change": {
+      "id": "resp_f27ed0f7f96ee7da58d043678bcc5a1d",
+      "status": "completed",
+      "count": 8,
+      "kinds": [
+        "program",
+        "custom_tool_call"
+      ],
+      "original": false
+    },
+    "foreign-progress": {
+      "id": "resp_0a87097a87496e8f126a068415650e08",
+      "status": "completed",
+      "count": 51,
+      "kinds": [
+        "program_output",
+        "message"
+      ],
+      "original": false
+    }
+  },
+  "source": {
+    "namespace-function": {
+      "wire": "435893eab314034335a5423726295617ae90a7b668832ee01d7b776c17a0ae88",
+      "independent_get": false
+    },
+    "namespace-custom": {
+      "wire": "62f17e45823f652a75ca4ab2cc9e11d549bb5c7deaa07168e57efd27d2133439",
+      "independent_get": false
+    },
+    "truncated": {
+      "wire": "ed385b65a8963c0635fa9cc0012043693dd98e83cc9201eac4ae48dd94c97171",
+      "independent_get": false
+    },
+    "primary": {
+      "wire": "87f64c1366867d9372b59b92aa68830abd99db22f86473915b4342a65af9267b",
+      "independent_get": true
+    },
+    "fallback": {
+      "wire": "a35b60f55cbe8307e427b8baf7835fa52177e19b2c2547ca2aa75872ac70ef15",
+      "independent_get": true
+    },
+    "program-custom": {
+      "wire": "02426cf7545ea8aaaa2b973aaf6995a0fc598f99d9a1b17e11f959036cac4ca0",
+      "independent_get": false
+    },
+    "program-custom-answer": {
+      "wire": "69b9046a9b0f57a809ce1ea80ebb9090d075e2931e6bd1fef99b4eb31443ad80",
+      "independent_get": false
+    }
+  },
+  "initial_fixed": {
+    "node-6.34.0": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    },
+    "node-7.47.0": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    },
+    "python-2.33.0": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    },
+    "python-2.8.1": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    },
+    "python-3.42.1": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    },
+    "python-3.55.1": {
+      "namespace-function/full": [
+        200,
+        "completed",
+        30
+      ],
+      "namespace-function/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "namespace-custom/full": [
+        200,
+        "completed",
+        12
+      ],
+      "truncated/full": [
+        200,
+        "incomplete",
+        3
+      ],
+      "primary/full": [
+        200,
+        "completed",
+        51
+      ],
+      "fallback/full": [
+        200,
+        "completed",
+        51
+      ],
+      "program-custom/full": [
+        200,
+        "completed",
+        8
+      ],
+      "program-custom/suffix": [
+        200,
+        "completed",
+        1
+      ],
+      "program-custom-answer/full": [
+        200,
+        "completed",
+        49
+      ],
+      "argument-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "argument-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "item-change/json": [
+        200,
+        "completed",
+        null
+      ],
+      "item-change/full": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "foreign-progress/json": [
+        200,
+        "completed",
+        null
+      ],
+      "foreign-progress/suffix": [
+        503,
+        "response_state_invalid",
+        null
+      ],
+      "namespace-function/tenant": [
+        404,
+        "object_not_found",
+        null
+      ]
+    }
+  },
+  "baseline_server": [
+    "[q4t][http] trace_id=req-447c0c6e004d80674a8323e658f57c77 status=404 error=object_not_found"
+  ],
+  "fixed_server": [
+    "[q4t][http] trace_id=req-f0fdd5a0e7bd53fceeba762739eb6a11 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-5246da455994f66f709ab2dd59936b43 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-8ea44a7300a9b06e430cac00cc6ce930 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-e823f04e12131d77c5ed51c435d709d0 status=404 error=object_not_found",
+    "[q4t][http] trace_id=req-5ab1b89a08fe5193f83f4873261c6537 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-06c60ffdfd18ceb0011284a3bd5761b6 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-ee35379206e9439bfbf5b31a59090d99 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-9224422fcc5a013d49244ce0cd3deaa6 status=404 error=object_not_found",
+    "[q4t][http] trace_id=req-660c99822296e177737e3dc19efac458 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-963bc6a5e43476dc137cb36a6acca5d1 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-d31551e7d979eb58033187d261a77bef status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-7174376caee0c20af61616859bc21011 status=404 error=object_not_found",
+    "[q4t][http] trace_id=req-d51b771fc44de0bd701f90440476d085 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-0e2493cecb652167df81898711d22c15 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-52a6748af8ca1246ab7d7530b311287c status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-4a9c98c0704910c281d5d35547257b69 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-993ec1a38b110fc86e4c7166147217b6 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-b0de96aac98159fff50ea14bb7976b06 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-5b70b783eb1aa11a73e98b4c3d199f1a status=404 error=object_not_found",
+    "[q4t][http] trace_id=req-8a01958f50bcfb80e8e44ca63667ecc9 status=404 error=object_not_found",
+    "[q4t][http] trace_id=req-e440b6026db110ca705341fe4ae84afd status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-e0b7baa4f9d3faf5bab53978611f8231 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-e50e46ad7f7fab6fc34211862eccc969 status=503 error=response_state_invalid",
+    "[q4t][http] trace_id=req-24cc2e13eb3695f750bae69189a4eac5 status=404 error=object_not_found"
+  ]
+}

@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+### 已存 Responses 的完整流和续读
+
+[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 两包继续使用下述独立客户端核对流，程序内的拦截须等下一次综合发行。
+
 ### 当前独立客户端
 
 rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。rev788 主备随包版仍需更新。
