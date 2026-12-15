@@ -1,5 +1,13 @@
 # Chat 工具客户端
 
+## 推理字段、思考预算和预测用量
+
+Python 的 `ChatClient.complete` 与 Node 的 `ChatClient.chat` 会逐个核对候选。设置 `include_reasoning=false` 后不接受返回推理文本。显式指定 `reasoning_field` 时，如有推理内容，字段名必须一致。未指定时兼容原有两个名称。这些检查发生在完整响应交付前，无法撤回已写到原始报文记录器的数据。
+
+返回用量时，`thinking_token_budget` 须与回包预算上限一致。零是明确的上限，省略或 null 表示没有预算。仅在非空 `prediction` 对象下接受成对的预测计数，计数可以为零。输入审核直接拦截时没有生成用量。输出审核拦截仍保留已发生的用量。流式请求如需核对计数，请开启 `stream_options.include_usage`。
+
+离线读取时，Python 可在解析原始响应后调用 `validate_output_receipts(request, result)`。工具选择、身份和候选数仍须分别核对。优先通过高层客户端使用。rev784 的随包客户端尚未包含这项校验。
+
 ## 候选概率和工具恢复
 
 需要概率时设 `logprobs: true`，需要备选 token 时再设 `top_logprobs`，范围为 0 至 20。Python、Node 的高层客户端会逐个核对正文与拒答的概率、备选数上限和请求开关。工具日志恢复同样要求匹配，任何一个候选冲突都不能继续执行工具。只调用 Python 的 `read_json` 或 `read_sse` 时，请保留原请求并在选择候选前调用 `validate_logprobs_receipt(request, result)`。原始 token 字节可能跨越显示边界。[回放和升级记录](evidence/serve-chat-logprobs-binding-20261215/README.md)

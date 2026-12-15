@@ -221,6 +221,18 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-plan.json", plan)
         return result, plan
 
+    def test_unmatched_reasoning_controls_cannot_open_a_valid_tool_receipt(self):
+        self.response()
+        self.assertEqual(self.inspect()["state"], "TOOLS_PENDING")
+        path = self.directory / "round-00-request.json"
+        for change in (dict(thinking_token_budget=0), dict(include_reasoning=False),
+                       dict(reasoning_field="reasoning")):
+            path.write_text(json.dumps(dict(self.request, **change)))
+            with self.subTest(change=change):
+                result = self.inspect()
+                self.assertEqual(result["state"], "RECORDS_INVALID")
+                self.assertFalse(result.get("pending_tool_calls"))
+
     def test_custom_pending_unknown_and_results_never_replay(self):
         self.request["tools"] = [dict(type="custom", custom=dict(name="read"))]
         message=dict(role="assistant",content=None,tool_calls=[dict(id="custom-a",type="custom",

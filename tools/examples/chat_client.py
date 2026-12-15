@@ -920,7 +920,7 @@ def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
 
 
 def validate_moderation_receipt(request, result):
-    """Check a parsed result against the policy saved with this request."""
+    """Check the saved policy and return the blocking direction, if any."""
     options = request.get("moderation")
     if options is None:
         return
@@ -948,7 +948,42 @@ def validate_moderation_receipt(request, result):
                         all(v in (None, "") for k, v in c["message"].items() if k != "role")
                         for c in choices), "output survived moderation block")
             # An input block prevents the output classifier from running.
-            return
+            return direction
+
+
+def validate_output_receipts(request, result):
+    """Check request-dependent output before delivery, dispatch or recovery."""
+    input_blocked = validate_moderation_receipt(request, result) == "input"
+    validate_audio_receipt(request, result)
+    validate_logprobs_receipt(request, result)
+    validate_structured_receipt(request, result)
+    include = request.get("include_reasoning", True)
+    field = request.get("reasoning_field")
+    require(type(include) is bool and ("reasoning_field" not in request or
+            field in ("reasoning", "reasoning_content")), "invalid reasoning controls")
+    choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
+    for choice in choices:
+        for name in ("reasoning", "reasoning_content"):
+            if choice["message"].get(name) is not None:
+                require(include and field in (None, name), "unexpected Chat reasoning field")
+
+    # read_sse permits missing usage only when the caller didn't require it.
+    usage = result.usage
+    if usage is None:
+        return
+    # ChatModeration::EmptyCompletion precedes generation. Output filtering
+    # instead retains the actual generation counts.
+    if input_blocked:
+        require(usage["total_tokens"] == 0, "generation usage after input block")
+    limit = None if input_blocked else request.get("thinking_token_budget")
+    budget = usage.get("q4t_thinking_budget")
+    require(same_json_value(limit, budget["limit"] if budget else None),
+            "Chat thinking budget differs from request")
+    prediction = not input_blocked and request.get("prediction") is not None
+    details = usage.get("completion_tokens_details") or {}
+    # _usage already validates the pair and token arithmetic, including zero.
+    require(("accepted_prediction_tokens" in details) == prediction,
+            "Chat prediction usage differs from request")
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
@@ -1907,10 +1942,7 @@ class ChatClient:
         require(result.model == body.get("model") and
                 (credentials is None or result.id == credentials[0]),
                 "response identity mismatch")
-        validate_moderation_receipt(body, result)
-        validate_audio_receipt(body, result)
-        validate_logprobs_receipt(body, result)
-        validate_structured_receipt(body, result)
+        validate_output_receipts(body, result)
         validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
         return result
 
