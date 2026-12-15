@@ -546,6 +546,43 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('tool item metadata must be replayable', () => {
+  const { response, call } = callFixture();
+  const boundary = '项'.repeat(85) + 'a';
+  const valid = { ...call, id: boundary, caller: { type: 'direct' } };
+  delete valid.status;
+  assert.deepEqual(responseClientCalls({ ...response, output: [valid] }), [valid]);
+  for (const patch of [{ id: boundary + 'b' }, { status: null }, { caller: { type: 'direct', caller_id: null } },
+    { caller: { type: 'direct', extra: true } }]) {
+    assert.throws(() => responseClientCalls({ ...response, output: [{ ...call, ...patch }] }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('the output item ID is distinct from the call ID and unique across output', () => {
+  const { response, call } = callFixture();
+  for (const order of [0, 1]) {
+    const output = [call];
+    output.splice(order, 0, { type: 'message', role: 'assistant', id: call.call_id, status: 'completed',
+      content: [{ type: 'output_text', text: 'ok', annotations: [] }] });
+    assert.deepEqual(responseClientCalls({ ...response, output }), [call]);
+    output[order].id = call.id;
+    assert.throws(() => responseClientCalls({ ...response, output }), ResponseStreamProtocolError);
+  }
+});
+
+test('an oversized argument item ID does not trigger a lookup', async () => {
+  for (const index of [2, 3]) {
+    const { events, request, response } = callFixture();
+    events[index].item_id = '项'.repeat(86);
+    let seen = 0;
+    await assert.rejects(readResponseTerminal(events.slice(0, index + 1), { request, retrieveStored() {
+      seen++; return response;
+    } }), ResponseStreamProtocolError);
+    assert.equal(seen, 0);
+  }
+});
+
 test('tool payloads and identities must round-trip before dispatch', () => {
   const { response } = callFixture();
   for (const [type, payload, unexpected] of [

@@ -1,0 +1,38 @@
+{
+  "level": 1,
+  "scope": "Responses tool item IDs, caller shapes, explicit status and cross-item collisions before client dispatch.",
+  "verify": "docs/evidence/serve-tool-item-metadata-20261216/verify.py",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-responses-group-20261215/issued.json": "b88ddce75f8eeaefb38d760062965e479d306e7e18c931a69c395eaa9b677f2c",
+    "docs/evidence/serve-structured-timeout-ops-20261216/http.json.gz": "a169128d2b21d86e0715536447e0fe75c69e10286bd46d653ecc67cf8dc81bd7",
+    "docs/evidence/serve-tool-history-handoff-20261216/node.mjs": "768f5bd36e0e3a04ece4df29955518d59573f04214abd97b440c6afdc380ad95",
+    "docs/evidence/serve-tool-history-handoff-20261216/python.py": "f4e9f92b21e11f5a819da6fa0e2c760ceb44438e850f092e3f9a9ae6b7bbe4a8",
+    "docs/evidence/serve-tool-history-handoff-20261216/readback.json": "f612648c92cefb1ed83ecafefb8b20321b1e2b567fdfc49a162d5665bc87e3e3",
+    "docs/evidence/serve-tool-history-handoff-20261216/scenarios.py": "cd19f805ae8a1fd8435ad71fecb71a8ef15e0640209ef60113c5753cdf1ded8a",
+    "docs/evidence/serve-tool-history-handoff-20261216/sdk_matrix.py": "73f5f79f2412ada00d3340fd654e8cf6026e268bc16c909e91bde2d8466c95e2",
+    "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
+    "src/server/responses_output.cpp": "eab96631956ef7c88adbf0afd63268a5defa23379f81b9fbede2458e61b14b86",
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "26ddad3c085302c632af01db6f97b95c70915567feff6146b4554f5beba51276",
+    "tools/serve_responses/stream_client.mjs": "4d7d18d6909289e9bcb420c67fae9329d99d0932c3bd62f911156207627b0dfe",
+    "tools/serve_responses/stream_client.py": "09e60371715bb75f9cfc4a04d7f134f0ee40e4b8b9a46ea0767cc20d2769ee6c",
+    "tools/serve_responses/test_stream_client.mjs": "dc9920736200167f275806a9cfe7a7c23f2dc8cb24f47f2680f514b39bd1994f",
+    "tools/serve_responses/test_stream_client.py": "34a04e72fdc60a1ba588d2ae11725c266ca8b96b83df7428dfd6960ac5be78d5"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tool-item-metadata-20261216/README.md": "9e339b75e772eb4208a77e278b7279b102dcd2cad04aa74de929d87c84f8f3e0",
+    "docs/evidence/serve-tool-item-metadata-20261216/after-js.log.gz": "54b3842daffb259ca7931c80a45281a239db23981648cbdaa3cb0490df9982ea",
+    "docs/evidence/serve-tool-item-metadata-20261216/after-py.log.gz": "6b1fb4197bfe695bbfd87450a069c73afcab35222586fe59c9ebb44b958f138e",
+    "docs/evidence/serve-tool-item-metadata-20261216/archive.json.gz": "7356c840c07bfa11468302d466b39b46d3287cce4eef19bcfaaf83dd97027829",
+    "docs/evidence/serve-tool-item-metadata-20261216/before-js.log.gz": "b639ecf5a55cba644d45dd8189dac5b6386fd8d199b703d4f630513f04d5ea6b",
+    "docs/evidence/serve-tool-item-metadata-20261216/before-py.log.gz": "2b64c2f454637df89d023d31e124f0ea2fbee895bad95e38e52866ce491d10a7",
+    "docs/evidence/serve-tool-item-metadata-20261216/old.json.gz": "bd3f760b03188fdce69e6dcefc7c904119c6934afc5ee62635378f0919bfef67",
+    "docs/evidence/serve-tool-item-metadata-20261216/readback.json": "c62d64dda33421c49d926e978a2761bb397d74fc07c6eda4ca0c00a4d8f66ba5",
+    "docs/evidence/serve-tool-item-metadata-20261216/scenarios.py": "4a1ddffba19931a3d96a421656fe3447d90f7a1b59518f6d1b1bb80af226a07a",
+    "docs/evidence/serve-tool-item-metadata-20261216/verify.py": "2b059ab496d4e4ad2db0c8d45abf35b549e00fa34d000b9c4973e824581fcbc1"
+  }
+}
