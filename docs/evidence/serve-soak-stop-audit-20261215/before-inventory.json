@@ -1,0 +1,13 @@
+{
+  "inventory_current": false,
+  "semantics_certified": false,
+  "fields": 53,
+  "completion_fields": 21,
+  "routes": 248,
+  "native_routes": 410,
+  "reviewed_source_anchors": 1455,
+  "mutation_checks": 41,
+  "errors": [
+    "sources_sha256 requires renewed review: ['tools/serve_soak/native_observations.py', 'tools/serve_soak/native_report.py']"
+  ]
+}

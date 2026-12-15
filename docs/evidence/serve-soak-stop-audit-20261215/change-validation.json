@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "scope": "Read-only verification of shutdown ownership and completion in native soak records. No change to the deployed service or frozen soak runner.",
+  "verify": "docs/evidence/serve-soak-stop-audit-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-soak-business-audit-20261215/audit.json": "0a7881c77ae7973aaf7a90eee3b9dba3b2f35a39fee05b0ecd52b6a3f830e31b",
+    "docs/evidence/serve-soak-workload-20261215/audit.json": "23102cc4f403733d2b81225f2c9a979724b68e0351f70dbd738729abac8f436d",
+    "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
+    "tools/serve_soak/native_observations.py": "28d242959f851dc00f3025b0e32773ed05a6c231c925f4e0b722066f27d236a8",
+    "tools/serve_soak/native_report.py": "a8304945c3e5f73c4ed1ad5f688a3e13cbd99e61b5dc7b2ec790c0564fd77a7c",
+    "tools/serve_soak/test_native_observations.py": "de95dea3bbd347eab60c80c69444e553d8e422c50fee219503d51545dc07b51e",
+    "tools/serve_soak/test_native_soak.py": "03ea4f579be19214d2071e45db0f09f7f28161c4cbb4644c6192debebf0a99b6",
+    "tools/serve_audit/inventory.json": "109a474616f80adfc38af08611d97ba08e0509df801c1010ec18b4bac88d5a6a"
+  },
+  "artifacts": {
+    "docs/evidence/serve-soak-stop-audit-20261215/README.md": "6df868ba0f82e0272cf7d29e62c11cfe08f12c9a5362619eb3d61250c241d520",
+    "docs/evidence/serve-soak-stop-audit-20261215/after.json": "579e106ffd79066e3a1a983db785018f0b508dfd2761b5e4e703d1fd2aa47799",
+    "docs/evidence/serve-soak-stop-audit-20261215/before-inventory.json": "7f9128fe2016501aa35fd222341ee0cf1f5793aa6a4316216ea3f45025babef1",
+    "docs/evidence/serve-soak-stop-audit-20261215/before.json": "2ddd6f4284fee66ea45d482c3bcb8f985a5f752a4f0d8ba3b4ff942a9786d2b3",
+    "docs/evidence/serve-soak-stop-audit-20261215/inventory.json": "55b0f19fb165f42e4f05f0947acbd48ed96cf15f363884507946dc8676f6b1c6",
+    "docs/evidence/serve-soak-stop-audit-20261215/test_native_observations.log": "63a3ffc7ab7072a9b8ba6f6030113ddb3abcf57ae6f1efdfc9218a6656d5355a",
+    "docs/evidence/serve-soak-stop-audit-20261215/test_native_soak.log": "8e3fb5f039372f9cbb463f4a00843f164da8ed350af390a2049fe4fceb5246ce",
+    "docs/evidence/serve-soak-stop-audit-20261215/verify.py": "a5a3186cb6d9b89c412c9e8b72e6d2f86daab36f5d17134e5ca8643e166b2b8d"
+  }
+}

@@ -16,7 +16,7 @@ class ObservationTest(unittest.TestCase):
             (self.output/name).mkdir()
         self.lease = dict(compute_backend='nvml', status='COMPLETED', child_returncode=0,
                           lease_inherited_by_child=True)
-        self.initial = dict(model_pid=35, model_start_ticks=71)
+        self.initial = dict(service_id='soak-a', model_pid=35, model_start_ticks=71)
         self.events = [
             dict(event='lease_acquired', monotonic=1),
             dict(event='preflight', monotonic=2, conflicts=[]),
@@ -82,6 +82,14 @@ class ObservationTest(unittest.TestCase):
         self.status.pop(1)
         self.queries[-1] = self.reply(3.5, [88])
         with self.assertRaisesRegex(evidence.EvidenceAbort, 'observed ready model'):
+            self.check()
+
+    def test_identical_model_cannot_supply_another_services_observation(self):
+        self.status[-1]['service_id'] = 'soak-b'
+        with self.assertRaisesRegex(evidence.EvidenceAbort, 'another service'):
+            self.check()
+        del self.status[-1]['service_id']
+        with self.assertRaisesRegex(evidence.EvidenceAbort, 'another service'):
             self.check()
 
     def test_reused_pid_or_changed_ready_identity(self):

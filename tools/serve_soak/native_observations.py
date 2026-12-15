@@ -29,6 +29,8 @@ def ready_windows(rows, initial, ready_times=None):
     begin = previous = None
     for row in rows:
         now = timestamp(row)
+        require(row.get('service_id') == initial.get('service_id'),
+                'observation belongs to another service')
         require(previous is None or now >= previous, 'status clock regressed')
         require(type(row.get('business_ready')) is bool, 'invalid readiness observation')
         if ready_times is not None and (ready_times or row['business_ready']):

@@ -1,0 +1,321 @@
+{
+  "probe_source": "a8304945c3e5f73c4ed1ad5f688a3e13cbd99e61b5dc7b2ec790c0564fd77a7c",
+  "altered": {
+    "1-stopped-ledger-active": "stopped ledger differs from the ready generation",
+    "2-stopped-ledger-active": "stopped ledger differs from the ready generation",
+    "3-stopped-ledger-active": "stopped ledger differs from the ready generation",
+    "4-stopped-ledger-service_id": "shutdown service identity differs",
+    "5-stopped-ledger-generations.model": "stopped ledger differs from the ready generation",
+    "6-stopped-ledger-generations.model": "stopped ledger differs from the ready generation",
+    "7-launcher-result-service_id": "shutdown service identity differs",
+    "8-launcher-result-stop_requested": "supervised stop was not requested",
+    "9-launcher-result-stop_durable": "durable supervisor cleanup missing",
+    "10-launcher-result-stop_durable": "durable supervisor cleanup missing",
+    "11-launcher-result-tree_cleanup_verified": "durable supervisor cleanup missing",
+    "12-launcher-result-business_ready": "supervised stop was not requested",
+    "13-launcher-result-outer_supervised": "supervised stop was not requested",
+    "14-outer-stop-stop_requested": "supervised stop was not requested",
+    "15-outer-stop-business_ready": "supervised stop was not requested",
+    "16-outer-stop-service_id": "shutdown service identity differs",
+    "17-outer-stop-outer_pid": "stop addressed another supervisor",
+    "18-outer-stop-outer_pid": "stop addressed another supervisor",
+    "19-outer-stop-outer_supervised": "supervised stop was not requested",
+    "20-outer-stop-unsealed": "required native soak records missing from seal",
+    "21-status-service_id": "observation belongs to another service"
+  },
+  "control_restored": true,
+  "runs": [
+    {
+      "plan": "ec387c27b1cff11d32da06156d97ea4e4ded01d29f75db5ec40f31604d4f0b6d",
+      "original": {
+        "scope": "recorded native business and checkpoint timeline",
+        "plan_sha256": "ec387c27b1cff11d32da06156d97ea4e4ded01d29f75db5ec40f31604d4f0b6d",
+        "cycles": 3,
+        "business_requests": 15,
+        "chat_requests": 15,
+        "tool_executions": 3,
+        "audio_pairs": 0,
+        "first_hour_checked": false,
+        "new_model_actions": 0
+      },
+      "redacted": {
+        "plan": {
+          "service_id": "local-0"
+        },
+        "initial": {
+          "outer_owner_pid": 101,
+          "outer_supervised": true,
+          "model_generation": 1,
+          "service_id": "local-0"
+        },
+        "stop": {
+          "outer_pid": 101,
+          "stop_requested": true,
+          "business_ready": false,
+          "outer_supervised": true,
+          "stop_durable": false,
+          "cleanup_confirmed": false,
+          "service_id": "local-0"
+        },
+        "launcher": {
+          "state": "STOPPED",
+          "stop_requested": true,
+          "stop_durable": true,
+          "tree_cleanup_verified": true,
+          "cleanup_confirmed": true,
+          "outer_supervised": true,
+          "business_ready": false,
+          "service_id": "local-0"
+        },
+        "ledger": {
+          "desired": "STOPPED",
+          "active": {
+            "controller": null,
+            "gateway": null,
+            "model": null
+          },
+          "generations": {
+            "controller": 1,
+            "gateway": 1,
+            "model": 1
+          },
+          "service_id": "local-0"
+        }
+      }
+    },
+    {
+      "plan": "c501bc2d52bab8c9e6e5cb6248a397dbe60f73d3507e4497addc2699aae2bcdb",
+      "original": {
+        "scope": "recorded native business and checkpoint timeline",
+        "plan_sha256": "c501bc2d52bab8c9e6e5cb6248a397dbe60f73d3507e4497addc2699aae2bcdb",
+        "cycles": 3,
+        "business_requests": 15,
+        "chat_requests": 15,
+        "tool_executions": 3,
+        "audio_pairs": 0,
+        "first_hour_checked": false,
+        "new_model_actions": 0
+      },
+      "redacted": {
+        "plan": {
+          "service_id": "local-1"
+        },
+        "initial": {
+          "outer_owner_pid": 102,
+          "outer_supervised": true,
+          "model_generation": 1,
+          "service_id": "local-1"
+        },
+        "stop": {
+          "outer_pid": 102,
+          "stop_requested": true,
+          "business_ready": false,
+          "outer_supervised": true,
+          "stop_durable": false,
+          "cleanup_confirmed": false,
+          "service_id": "local-1"
+        },
+        "launcher": {
+          "state": "STOPPED",
+          "stop_requested": true,
+          "stop_durable": true,
+          "tree_cleanup_verified": true,
+          "cleanup_confirmed": true,
+          "outer_supervised": true,
+          "business_ready": false,
+          "service_id": "local-1"
+        },
+        "ledger": {
+          "desired": "STOPPED",
+          "active": {
+            "controller": null,
+            "gateway": null,
+            "model": null
+          },
+          "generations": {
+            "controller": 1,
+            "gateway": 1,
+            "model": 1
+          },
+          "service_id": "local-1"
+        }
+      }
+    },
+    {
+      "plan": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+      "original": {
+        "scope": "recorded native business and checkpoint timeline",
+        "plan_sha256": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+        "cycles": 3,
+        "business_requests": 19,
+        "chat_requests": 15,
+        "tool_executions": 3,
+        "audio_pairs": 2,
+        "first_hour_checked": false,
+        "new_model_actions": 0
+      },
+      "redacted": {
+        "plan": {
+          "service_id": "local-2"
+        },
+        "initial": {
+          "outer_owner_pid": 103,
+          "outer_supervised": true,
+          "model_generation": 1,
+          "service_id": "local-2"
+        },
+        "stop": {
+          "outer_pid": 103,
+          "stop_requested": true,
+          "business_ready": false,
+          "outer_supervised": true,
+          "stop_durable": false,
+          "cleanup_confirmed": false,
+          "service_id": "local-2"
+        },
+        "launcher": {
+          "state": "STOPPED",
+          "stop_requested": true,
+          "stop_durable": true,
+          "tree_cleanup_verified": true,
+          "cleanup_confirmed": true,
+          "outer_supervised": true,
+          "business_ready": false,
+          "service_id": "local-2"
+        },
+        "ledger": {
+          "desired": "STOPPED",
+          "active": {
+            "controller": null,
+            "gateway": null,
+            "model": null
+          },
+          "generations": {
+            "controller": 1,
+            "gateway": 1,
+            "model": 1
+          },
+          "service_id": "local-2"
+        }
+      }
+    },
+    {
+      "plan": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+      "original": {
+        "scope": "recorded native business and checkpoint timeline",
+        "plan_sha256": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+        "cycles": 3,
+        "business_requests": 19,
+        "chat_requests": 15,
+        "tool_executions": 3,
+        "audio_pairs": 2,
+        "first_hour_checked": false,
+        "new_model_actions": 0
+      },
+      "redacted": {
+        "plan": {
+          "service_id": "local-3"
+        },
+        "initial": {
+          "outer_owner_pid": 104,
+          "outer_supervised": true,
+          "model_generation": 1,
+          "service_id": "local-3"
+        },
+        "stop": {
+          "outer_pid": 104,
+          "stop_requested": true,
+          "business_ready": false,
+          "outer_supervised": true,
+          "stop_durable": false,
+          "cleanup_confirmed": false,
+          "service_id": "local-3"
+        },
+        "launcher": {
+          "state": "STOPPED",
+          "stop_requested": true,
+          "stop_durable": true,
+          "tree_cleanup_verified": true,
+          "cleanup_confirmed": true,
+          "outer_supervised": true,
+          "business_ready": false,
+          "service_id": "local-3"
+        },
+        "ledger": {
+          "desired": "STOPPED",
+          "active": {
+            "controller": null,
+            "gateway": null,
+            "model": null
+          },
+          "generations": {
+            "controller": 1,
+            "gateway": 1,
+            "model": 1
+          },
+          "service_id": "local-3"
+        }
+      }
+    },
+    {
+      "plan": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+      "original": {
+        "scope": "recorded native business and checkpoint timeline",
+        "plan_sha256": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+        "cycles": 3,
+        "business_requests": 19,
+        "chat_requests": 15,
+        "tool_executions": 3,
+        "audio_pairs": 2,
+        "first_hour_checked": false,
+        "new_model_actions": 0
+      },
+      "redacted": {
+        "plan": {
+          "service_id": "local-4"
+        },
+        "initial": {
+          "outer_owner_pid": 105,
+          "outer_supervised": true,
+          "model_generation": 1,
+          "service_id": "local-4"
+        },
+        "stop": {
+          "outer_pid": 105,
+          "stop_requested": true,
+          "business_ready": false,
+          "outer_supervised": true,
+          "stop_durable": false,
+          "cleanup_confirmed": false,
+          "service_id": "local-4"
+        },
+        "launcher": {
+          "state": "STOPPED",
+          "stop_requested": true,
+          "stop_durable": true,
+          "tree_cleanup_verified": true,
+          "cleanup_confirmed": true,
+          "outer_supervised": true,
+          "business_ready": false,
+          "service_id": "local-4"
+        },
+        "ledger": {
+          "desired": "STOPPED",
+          "active": {
+            "controller": null,
+            "gateway": null,
+            "model": null
+          },
+          "generations": {
+            "controller": 1,
+            "gateway": 1,
+            "model": 1
+          },
+          "service_id": "local-4"
+        }
+      }
+    }
+  ],
+  "model_starts": 0,
+  "hours_run": 0
+}

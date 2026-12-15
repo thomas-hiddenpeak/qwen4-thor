@@ -69,6 +69,7 @@ def require_records(plan, sealed):
         'capture/nvml-queries.jsonl', 'execution/status.jsonl', 'execution/result.json',
         'execution/counts.json', 'execution/stopped-ledger.json',
         'execution/launcher-result.json', 'execution/initial-ready.json',
+        'execution/outer-stop.json',
         'execution/soak.json', 'execution/progress.json', 'execution/self-check-1.json'}
     for number in range(1, plan['cycles']+1):
         prefix = 'execution/cycle-'+str(number).zfill(4)
@@ -221,6 +222,39 @@ def check(output):
     return replay(output, plan, config)
 
 
+def verify_shutdown(plan, initial, stop, launcher, ledger):
+    """Bind the stop request and final cleanup to the same supervised run."""
+    service = plan.get('service_id')
+    contract.require(isinstance(service, str) and service.strip() and
+                     all(isinstance(row, dict) and row.get('service_id') == service
+                         for row in (initial, stop, launcher, ledger)),
+                     'shutdown service identity differs')
+    owner = initial.get('outer_owner_pid')
+    contract.require(initial.get('outer_supervised') is True and
+                     type(owner) is int and owner > 0 and
+                     type(stop.get('outer_pid')) is int and stop['outer_pid'] == owner,
+                     'stop addressed another supervisor')
+    # The control reply can precede persistence and tree cleanup.
+    contract.require(all(row.get('outer_supervised') is True and
+                         row.get('stop_requested') is True and
+                         row.get('business_ready') is False for row in (stop, launcher)),
+                     'supervised stop was not requested')
+    contract.require(launcher.get('state') == 'STOPPED' and
+                     launcher.get('stop_durable') is True and
+                     launcher.get('tree_cleanup_verified') is True and
+                     launcher.get('cleanup_confirmed') is True,
+                     'durable supervisor cleanup missing')
+    generations = ledger.get('generations')
+    generation = initial.get('model_generation')
+    contract.require(type(generation) is int and generation == 1 and
+                     isinstance(generations, dict) and
+                     type(generations.get('model')) is int and
+                     generations['model'] == generation and
+                     ledger.get('desired') == 'STOPPED' and
+                     ledger.get('active') == dict(model=None, controller=None, gateway=None),
+                     'stopped ledger differs from the ready generation')
+
+
 def replay(output, plan, config, *, supplemental=False):
     historical = plan['sources'] if supplemental else {}
     reader = historical.get('tools/examples/chat_client.py')
@@ -255,13 +289,10 @@ def replay(output, plan, config, *, supplemental=False):
     events = output/'capture/events.jsonl'
     guard = evidence.guard_archive(events, lease)
     lease_start = native_observations.timestamp(next(native_observations.records(events)))
-    core = read(output/'execution/stopped-ledger.json')
-    launcher = read(output/'execution/launcher-result.json')
-    contract.require(core['desired'] == 'STOPPED' and
-        all(v is None for v in core['active'].values()) and
-        launcher['state'] == 'STOPPED' and launcher['cleanup_confirmed'] is True,
-        'original native service did not stop')
     initial = read(output/'execution/initial-ready.json')
+    verify_shutdown(plan, initial, read(output/'execution/outer-stop.json'),
+                    read(output/'execution/launcher-result.json'),
+                    read(output/'execution/stopped-ledger.json'))
     contract.require(contract.same_record(result['models'], {'1': dict(
         pid=initial['model_pid'], start_ticks=initial['model_start_ticks'])}),
         'lifecycle model identity differs')
