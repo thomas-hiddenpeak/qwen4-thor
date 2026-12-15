@@ -1,0 +1,35 @@
+{
+  "installed": {
+    "status": "PASS",
+    "publication_revision": 786,
+    "version_revision": 322,
+    "profile_revision": 194,
+    "previous_profile_revision": 193,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+    "fallback": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+    "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "desired": "STOPPED",
+  "active": {
+    "controller": null,
+    "gateway": null,
+    "model": null
+  },
+  "refused": [
+    "version_revision",
+    "profile_revision"
+  ],
+  "predecessor": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+  "stable": {
+    "service-publication/policy.json": "3543579a073e2bfc8256529ed24e030f280cd339bf56943814734856c04dcb14",
+    "version-selection/policy.json": "8828d160e204d01b9cc2e624180d174decc03783eec610baa9b9bbb5646f8377",
+    "profile-selection/policy.json": "581a25ba4070301d27f1a96cdf53081ed35484500b869dbadc1c0164a12aa933",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service.json": "4a9390503f8d585ea2f12467d83ef09591c26c2eb2c23a0b999b9c474976428d"
+  },
+  "model_actions": 0
+}

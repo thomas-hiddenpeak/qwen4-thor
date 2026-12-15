@@ -6,7 +6,7 @@ import os
 import re
 
 
-def verify_registration(build, pub):
+def verify_registration(build, pub, *, stopped_handoff=False):
     state = build / "service-native-state"
 
     def policy(name):
@@ -22,6 +22,49 @@ def verify_registration(build, pub):
             any(payloads[role]["manifest_sha256"] != pub[role]
                 for role in ("primary", "fallback"))):
         raise ValueError("Receipt differs from the installed registration")
+    if stopped_handoff:
+        verify_stopped_handoff(build, pub, published["current"], versions)
+
+
+def verify_stopped_handoff(build, pub, current, versions):
+    """Recheck the live selection and intent before describing a stopped deployment."""
+    state = build / "service-native-state"
+    ledger = state / "ledger.json"
+    profile = state / "profile-selection/policy.json"
+    service = state / "service.json"
+    # A historical manifest-only handoff has neither selection revisions nor
+    # native state. Omitted fields must never opt a native installation out.
+    if ("version_revision" not in pub and "profile_revision" not in pub and
+            "revision" not in versions and "package" not in current and
+            not any(os.path.lexists(p) for p in (ledger, profile, service))):
+        return
+    try:
+        descriptor = json.loads(service.read_bytes())
+        capacity = json.loads(profile.read_bytes())["state"]["policy"]
+        for head, key in ((versions, "version_revision"), (capacity, "profile_revision")):
+            if (type(head["revision"]) is not int or type(pub[key]) is not int or
+                    head["revision"] != pub[key]):
+                raise ValueError("Stale handoff revision for " + key)
+        if (versions["registry"]["root_manifest_sha256"] != pub["primary"] or
+                versions["selected"] != "primary" or versions["switch"] is not None or
+                versions["terminal_fault"] is not None or capacity["pending"] is not None):
+            raise ValueError("Unsettled version or capacity selection")
+        if (descriptor["manifest_sha256"] != pub["primary"] or
+                descriptor["package"] != current["package"] or
+                str((build / "service").resolve(strict=True)) != current["package"] or
+                current["engine_binary_sha256"] != pub["engine"]):
+            raise ValueError("Installed service descriptor differs from the handoff")
+        for name, key in (("q4t.release.json", "engine_release_sha256"),
+                          ("service.release.json", "service_release_sha256")):
+            with (build / name).open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != current[key]:
+                    raise ValueError("Installed release file changed: " + name)
+        live = json.loads(ledger.read_bytes())["state"]
+        if (live["service_id"] != descriptor["service_id"] or live["desired"] != "STOPPED" or
+                live["active"] != {"model": None, "controller": None, "gateway": None}):
+            raise ValueError("The installed service has not finished stopping")
+    except (OSError, KeyError, TypeError) as exc:
+        raise ValueError("Incomplete stopped service handoff") from exc
 
 
 def checked_plan(info):
@@ -252,8 +295,8 @@ def refresh(root, deployment, receipt_path):
     text, count = re.subn(r"^\| Q02/Q03 \|[^\n]+\|$", lambda _: row, text, flags=re.M)
     if count != 1:
         raise ValueError("Expected one delivery handoff row")
-    verify_registration(state, pub)
     matrix_path = root / "docs/serve-master-goals-v2.json"
+    updated = None
     if matrix_path.exists():
         matrix = json.loads(matrix_path.read_bytes())
         delivery = next((task for task in matrix["tasks"] if task["id"] == "Q02"), None)
@@ -266,7 +309,10 @@ def refresh(root, deployment, receipt_path):
             if operator:
                 day_handoff = next(task["current_day_handoff"] for task in matrix["tasks"] if task["id"] == "Q03")
             refresh_queue(matrix, record, ref, receipt_path, day_handoff)
-            matrix_path.write_text(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n")
+            updated = json.dumps(matrix, ensure_ascii=False, indent=2) + "\n"
+    verify_registration(state, pub, stopped_handoff=True)
+    if updated is not None:
+        matrix_path.write_text(updated)
     status.write_text(text)
 
 
