@@ -1,10 +1,11 @@
 # 应用服务层与 OpenAI 兼容矩阵
 
-截至 2026 年 12 月 4 日，当前接入范围见 [API 兼容矩阵](#api-兼容矩阵)，设备发行身份见[项目状态](STATUS.md)。下文带 rev 的条目保留各版本验收时的结论。
+从[兼容矩阵](#api-兼容矩阵)查字段和行为，从[设备登记](STATUS.md#当前实际默认)查部署身份，
+从[客户端版本](SDK_METHOD_COMPATIBILITY.md)查随包与独立更新。下文带 rev 的条目保留各版本验收时的结论。
 
 ### Responses 并行工具的图像与视频结果
 
-主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。需要预构建此修复的部署进入阶段发行队列。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
+主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 
 ### Chat 工具调用与严格 Python 客户端
 
@@ -188,7 +189,7 @@ Bearer鉴权、模型/控制器/入口恢复无需nginx或systemd；Python控制
 
 | 运行方式 / 能力 | 启用边界 | 已有证据与限制 |
 |---|---|---|
-| 本机文本Chat | 原生serve；默认loopback，不要求TLS材料 | JSON/SSE、工具与错误合同；[03c当前默认短验](SERVE_PREPARE_LOCK_RESULT_2026-11-04.md) |
+| 本机文本Chat | 原生serve；默认loopback，不要求TLS材料 | JSON/SSE、工具与错误合同；[03c 阶段短验](SERVE_PREPARE_LOCK_RESULT_2026-11-04.md) |
 | 独立运维入口 | 显式`--operations-port`，默认0；仅loopback | 公共慢头满额下运维可用；自身控制/观测仍各4额 |
 | 独立Key、来源限制与可选TLS | 原生入口验证 Bearer、Host 和实际 CIDR，可自行终止 TLS 或 mTLS，外部网关按需接入 | [原生入口短验](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)；实际LAN/DNS/证书/防火墙另验，不强制nginx |
 | 服务托管 / 重启 | 原生serve不隐式启动Guardian；显式新service包具有持久预算与有界恢复，旧托管包按原合同运行 | [模型/控制器/入口恢复](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)已验；不重放旧请求，Guardian整树死亡需外层启动 |
@@ -223,6 +224,15 @@ q4t safety publish --object-store-dir /srv/q4t/objects --client-id alpha < appro
 单独到期的对象中。说明到期后仍可读取在保留期内的告警摘要。
 
 ## API 兼容矩阵
+
+[冻结目录](evidence/serve-scope-decision-20261120/endpoints.json)按路径划分范围。
+[方法核对工具](../tools/serve_audit/scope_methods.py)按 HTTP 方法和路径统计，
+排除组织管理的微调模型删除操作。rev790 的[发行声明](serve-openapi-bundle-v1.json)
+在 231 项必做方法中有 219 项匹配预期成功状态码。[未声明的 12 项](evidence/serve-responses-group-20261215/issued.json)
+涉及图像生成和编辑、视频生成和资产管理、内容来源检测。图片和视频输入理解另有实测。
+
+方法声明、实际调用、SDK 流式处理和跨故障恢复分别验收。
+查部署依赖和待验组合请看[有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。
 
 六版官方 SDK 均在同一 Thor 主包上收到了两种 400 和一种 404。Chat 的温度、Responses 的嵌套 metadata 字段及未知模型都带有准确的参数名，异常的请求 ID 与 HTTP 响应头一致。每版都读到了 Chat 的流式答案 42 和唯一的 stop 终态。为区分标准和 beta 入口，同一主包另行补录 12 次 Responses 拒绝请求，查询串逐条为空。验证时设备登记为 rev670，相同主包随后登记为 rev672。能力表按方法和 SDK 版本给出 1,386 行。历史业务中有 453 个方法与版本组合观察到鉴权后的错误，加上本次为 458 个。rev660 的工具结果由四版 Python 和两版 Node 分别在模型替换与网关接管后完成续流，核对了两代对象 ID 和终态序号。未观察到的单元格留空。401 质询、受控上游重试和录制终态回放各自注明来源。 [逐方法 SDK 表](evidence/serve-inference-sdk-matrix-20261204/matrix.csv) · [实机错误与流式回执](evidence/serve-inference-sdk-matrix-20261204/business.json)
 
@@ -319,7 +329,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 | 错误 JSON | 已验，Q4T 错误码 | 显式输入位置param、统一封套与追踪头；01c补齐工具/控制/递归schema路径，转义键不混淆层级；无法归属输入字段的运行错误仍可null |
 | SSE 错误 | 已验 | 首帧后HTTP200内error＋DONE；部分写失败直接截断，不追加第二终态 |
 | POST /v1/requests/cancel / deadline | 已验，Q4T 扩展 | 202仅接受，404不证明未执行；03c准备tokenizer等待已检查自身取消，其他锁/GPU在途计算无硬抢占保证 |
-| request_id / session_id | 已验，Q4T 扩展 | 活跃 ID 去重 / 同进程 KV 缓存；不是持久任务与幂等键 |
+| 提示缓存 | 已验，按策略复用 | Chat 默认隐式匹配。内容块通过 `prompt_cache_breakpoint` 指定显式断点。媒体要核对完整视觉块和位置。[请求规划](../src/server/prompt_cache_policy.cpp) · [媒体缓存](evidence/serve-media-state-cache-delivery-20261117/README.md) |
+| request_id / session_id | 已验，Q4T 扩展 | 前者用于活跃 ID 去重，后者在显式开启私有缓存时选择同进程模型状态快照。重启后需重新预填充 |
 | X-Request-Id | 已验 | 128字节受限ASCII，自动128随机位；与JSON请求/取消ID独立，不提供幂等 |
 | GET /healthz、/livez、/readyz | 限定已验 | 三者语义不同；TCP连接成功不等于ready；GPU/PLE永久故障、排空、内存压力或必要内存观察失效关闭ready；辅助NVML/日志/metrics失能不据此判健康模型失效 |
 | HTTP 媒体、方法与查询 | 按路由定义 | Chat 接收 JSON，文件上传接收 multipart/form-data。列表接受已声明的查询参数，未知参数和带正文的 GET 返回 400，错误方法返回 405 和 Allow。 [发行 OpenAPI](serve-openapi-bundle-v1.json) |
@@ -350,11 +361,11 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 |---|---|---|
 | 标准库`ChatClient`与项目示例 | JSON/SSE完整终态、工具整批验证、显式取消、Key/CA/IP配置、全程网络截止与截断拒绝 | [08b短验](SERVE_CLIENT_TRANSPORT_RESULT_2026-11-05.md)；用户回调/CPU工作不可抢占，不声称硬实时 |
 | 项目JS SDK适配器 | 固定Node24.18.0/openai7.47.0、总截止、原wire/SDK交叉核对、独立Key/CA/IP、零重试 | [08b真实TLS/工具短验](SERVE_CLIENT_TRANSPORT_RESULT_2026-11-05.md)；内部消费流后返回完整事务，无UI delta回调；不外推其他SDK版本 |
-| 持久任务客户端 | [11j全程TCP/TLS/写/读截止](SERVE_TASK_DEADLINE_RESULT_2026-11-04.md)、client绑定、预算/预检、显式恢复与迁移 | [当前交接](SERVE_CURRENT_TASK_RESULT_2026-11-05.md)只支持登记的有向单步，含15d7ccb1→cc321239与精确17/18来源；不自动跳版本/换模型/换地址，归档迁移接受路径和连续三跳仅CPU证明 |
-| 官方OpenAI SDK或其他应用 | 走已支持的Chat/API子集及扩展参数；调用方管理连接、重试和工具 | 本项目只验表内固定Python/JS版本；无全SDK、全框架或全部OpenAI平台等价保证 |
+| 持久任务客户端 | [11j全程TCP/TLS/写/读截止](SERVE_TASK_DEADLINE_RESULT_2026-11-04.md)、client绑定、预算/预检、显式恢复与迁移 | [rev788 与 rev790 的六个方向](evidence/serve-responses-task-continuity-20261216/README.md)已验证只读任务的中断续答。按已登记方向显式迁移，核对模型、协议与任务记录 |
+| 官方OpenAI SDK或其他应用 | 走已支持的Chat/API子集及扩展参数；调用方管理连接、重试和工具 | [SDK 矩阵](SDK_METHOD_COMPATIBILITY.md)列出受测的四版 Python 和两版 Node。其他版本和框架需分别验证 |
 
 持久任务的幂等键、事件日志、工具结果和永久保键属于应用层；
-`request_id`只去重活跃请求，`session_id`只标识KV状态，均不能替代
+`request_id`只去重活跃请求，`session_id`选择同进程会话状态，均不能替代
 任务库。备份目前为源可核对的同机单活交接，不支持源盘丢失后强制
 启用旧副本，也不宣称通用exactly-once。
 

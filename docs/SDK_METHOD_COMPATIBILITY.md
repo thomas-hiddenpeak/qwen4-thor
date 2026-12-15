@@ -1,10 +1,22 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 选择读取器
+
+| 使用场景 | 已核对的版本 |
+|---|---|
+| 使用登记在设备上的客户端 | [rev790 主备包](evidence/serve-responses-group-20261215/README.md)均包含 Chat 用量明细、Responses 事件顺序、消息归属与终态检查。[随包条件](evidence/serve-responses-group-20261215/registration/conditions.json)列出各组输入 |
+| 应用根据 Chat 的回答执行工具 | 使用[核对调用 ID 与名称的独立包](evidence/serve-chat-tool-identity-20261216/README.md)或对应源码。rev790 的旧读取器可能放行下一轮无法回填的调用 |
+| 应用根据 Responses 结果派发工具或核对 MCP 审批 | 同一独立包保留[MCP 审批校验](evidence/serve-mcp-approval-correlation-20261216/README.md)，也包含[工具 ID、调用方和状态检查](evidence/serve-tool-item-metadata-20261216/README.md)及[名称、载荷和异步标记检查](evidence/serve-tool-history-handoff-20261216/README.md)。rev790 未含这三轮更新 |
+| 查询实测证据 | [逐方法结果](#按方法查真实业务回包)和[验证范围](#验证范围)记录不同 SDK 的业务证据。独立包的六版 SDK 检查使用进程内回放 |
+
+[当前设备](STATUS.md#当前实际默认)与[待并入服务包的变更](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)分开登记。
+以下按当时版本保留兼容性说明。
+
 ## rev788 后的应用侧更新
 
-[独立客户端](evidence/serve-chat-detail-20261215/README.md)覆盖 Chat JSON 和 SSE 的用量明细，以及 [Responses 流顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)。若应用据此调用工具，建议从该归档导入，或使用含本次改动的源码。rev788 还未包含这两组修改。
+[独立客户端](evidence/serve-chat-detail-20261215/README.md)覆盖 Chat JSON 和 SSE 的用量明细，以及 [Responses 流顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)。rev788 未含这两组修改，rev790 已随包提供。
 
-## rev788 当前随包读取器
+## rev788 随包读取器
 
 随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
 

@@ -1,12 +1,18 @@
 # 官方 SDK 的流式兼容记录
 
+部署前先[选择读取器](SDK_METHOD_COMPATIBILITY.md#选择读取器)。rev790 后的
+[独立包](evidence/serve-chat-tool-identity-20261216/README.md)检查 Chat 工具调用的 ID 和名称，
+核对 [MCP 审批与回执](evidence/serve-mcp-approval-correlation-20261216/README.md)，
+也包含[工具回填更新](evidence/serve-tool-item-metadata-20261216/README.md)，
+涉及流中参数 ID、终态输出项和工具调用方。以下按各次验证保留版本差异。
+
 ### 委派回答的分数
 
 [委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)验证 Python 与 Node 的完整读取、断点与补查。创建时选择 `message.output_text.logprobs` 或设定正数 `top_logprobs`。读取已存结果时仍须显式选择 include。增量和正文 done 事件省略 token 字节，内容部件和最终消息保留字节。旧服务没有记录的子代理分数无法补出。
 
 ### 完成、截断和诊断片段
 
-[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)提供当前独立包。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。
+[Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)记录了该阶段的独立包。子代理耗尽预算可以先于主回答完成。出现冲突时停止依赖该结果的动作，按原游标核对。失败和取消可以保留未结束的诊断内容。对原生预算截断，仍需核对收到的文本、概率、结束事件与取回结果。
 
 ### 主回答的结构化正文
 
@@ -22,15 +28,15 @@
 
 ### 已存 Responses 的完整流和续读
 
-[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)覆盖六版 SDK 的本机 HTTP 查询与断点续读。若后端在发送前发现正文、引用、语音或其他已存事件冲突，流请求会收到 503 和 response_state_invalid。保留已核验的游标和响应 ID，用普通 GET 及业务账本核实后续动作。设备 rev788 仍需应用侧校验。
+[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)覆盖六版 SDK 的本机 HTTP 查询与断点续读。若后端在发送前发现正文、引用、语音或其他已存事件冲突，流请求会收到 503 和 response_state_invalid。保留已核验的游标和响应 ID，用普通 GET 及业务账本核实后续动作。使用 rev788 时仍需应用侧校验。
 
-[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。设备包仍待合批。
+[内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。[rev790 主备包](evidence/serve-responses-group-20261215/registration/conditions.json)已纳入这两组回放检查。
 
-[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 两包继续使用下述独立客户端核对流，程序内的拦截须等下一次综合发行。
+[Responses 已存流回放核对](evidence/serve-response-replay-integrity-20261215/README.md)已在主线完成。服务端核对 `starting_after` 之前的事件。收到 `503 response_state_invalid` 时保留原 ID 和最后通过的位置，停止派发该流的工具，按同一租户 GET 读取原结果并核对工具账本。普通查询成功仍需确认工具是否已执行。rev788 需搭配独立客户端。[rev790 发行记录](evidence/serve-responses-group-20261215/README.md)包含原生回放检查。
 
-### 当前独立客户端
+### rev788 后的独立客户端
 
-rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。rev788 主备随包版仍需更新。
+rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecycle-20261215/README.md)核验 Responses 序号与进度。Python 四版同步、异步和 Node 两版均保留原始流、正常未完成响应与干净截断查询。序号或快照损坏时不自动 GET，复用同一游标还能拒绝跨中断的重复进度。数字位置单独恢复只能核验后续序号与可见事件。rev788 随包版缺少这些检查，rev790 已一并更新。
 
 ### 前一版独立客户端
 

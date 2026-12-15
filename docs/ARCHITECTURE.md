@@ -1,16 +1,21 @@
 # ARCHITECTURE.md — 当前实现与设计边界
 
-2026-10-17按代码静态核对，2026-10-21补正SSD卸载与统一RAM边界；
-2026-11-08补充依赖最小化原则、前置接入边界及恢复包实际依赖。
-本文描述当前模块，不把设计目标或旧实测
-当作已交付功能；验收范围见[STATUS](STATUS.md)和[EVALUATION](EVALUATION.md)。
+2026-12-16 复核推理、缓存、应用服务与托管边界。
+[设备发行](STATUS.md#当前实际默认)、[业务验收](APPLICATION_SERVICE.md)与
+[待验能力](DELIVERY_QUEUE_2026-12-12.md)分别记录。
 旧设计记录见[历史版本](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/7356f235e972b5e1be201923a4ba27b214b31e12/docs/ARCHITECTURE.md)。
 
 ## 运行入口与模块
 
-- `src/main.cpp`提供version、probe、models、generate、serve及两类bench。
-  generate调用独立单序列MTP路径；serve默认MTP k=3，可用--no-mtp回退。
-  bench存在不代表它可用于性能接受，后者使用真实HTTP E2E。
+- [命令入口](../src/main.cpp)将 `generate`、`serve`、`service` 分开派发。
+  `generate` 使用独立单序列路径。`serve` 直接启动模型服务，默认加载 MTP
+  k=3，`--no-mtp` 可关闭。[服务管理](../src/service/service_cli.cpp)核验
+  包清单和解释器，调用控制面管理部署及恢复。另有探测、策略检查和诊断命令。
+  性能验收使用[真实 HTTP E2E](EVALUATION.md)。
+- [HTTP 分发](../src/server/chat_http.cpp)连接生成请求和应用资源。
+  [对象存储](../src/server/object_store.cpp)保存按客户隔离的持久记录，
+  供会话、工具执行和历史读取等路径使用。运行中的模型状态与应用记录
+  有不同的生命周期，恢复任务时按[已验组合](SDK_METHOD_COMPATIBILITY.md)接续。
 - `src/server/`实现自有HTTP socket服务、请求解析、chat模板、资源预算
   接入和调度；默认数字IPv4 127.0.0.1:8000。Chat/Completions/Responses
   已有真实生成、采样、多choice、logprobs、工具和结构化输出；Chat默认
@@ -19,11 +24,12 @@
   鉴权客户端隔离，JSON/SSE/存储报告实际default档位；这些字段不提供
   身份权限。标准字段/后端及组合仍按Serve总计划补齐，不将子集视为完整兼容。
 - `chat_scheduler.cpp`提供批处理/多序列调度与MTP批量步骤。实现存在
-  不代表所有并发配置已获验收；当前托管包为单槽媒体及文本k=3，
+  不代表所有并发配置已获验收；托管包的默认档为单槽媒体及文本 k=3，轻量档关闭 MTP，
   有视觉token的请求使用普通解码；并发扩展仍须对应证据。
 - `src/model/`实现48层主模型：36层linear attention、12层full attention，
   含QSA、HyperConnection、MoE和第2层PLE（0-indexed layer 1）。
-- `src/mtp/`实现一层draft与T>1 verifier路径；旧sequential verifier不在
+- [MTP](../src/mtp/mtp.cu) 实现一层草稿与 T>1 批量验证。草稿维护独立
+  KV、索引缓冲和位置表，用自己的查询选择 QSA 分组。旧 sequential verifier 不在
   当前源码中。N=4 ULP近tie合同不等于所有状态或跨路径逐位相同。
 - `src/quant/`实现NVFP4专家权重/激活原语、GEMM/GEMV和可选专家驻留。
   不是整个模型都为W4A4：其余权重/激活与状态包含BF16、FP32。
@@ -69,7 +75,7 @@ prefetch”的执行器。I/O可能与此前已入队的GPU工作重叠，实际
 | pinned FP8 staging | capacity_tokens × 16 × 160字节 |
 | GPU FP8 scratch | 与staging同大小 |
 | pinned row IDs | capacity_tokens × 16 × sizeof(int64_t) |
-| page pool | 默认32 MiB；尝试注册io_uring fixed buffer，失败可回退普通buffer读取 |
+| page pool | 默认 32 MiB。注册固定缓冲区遇到 ENOMEM、EPERM 或 EAGAIN 时改用普通 io_uring 读取，其他注册错误导致创建失败 |
 | 其他 | reader元数据、ring、模型持有的BF16输出等另计 |
 
 ## 专家驻留与内存预算
@@ -120,13 +126,20 @@ SSM、conv、PLE等状态按槽位管理。Paged KV使用页表间接寻址，pa
 为16；具备页表和prefill/decode分开调用，不等于已经实现跨设备传输、
 动态共享页池或跨设备会话迁移。
 
-同进程完整会话前缀缓存已单独实现：`SessionStateRanges`枚举目标SSM/
-卷积/PLE、有效KV/索引/RoPE及draft KV/索引/g/d0/pending/最后目标trunk；
-`SessionCache`在私有SSD目录用匿名O_DIRECT文件保存，固定8项/24GiB，
-单8MiB host staging并额外预留32MiB RAM预算。客户端显式session_id，仍传
-完整历史并逐token校验；恢复使用目的槽页表，重建suffix索引，必要时修复
-shifted draft最后一行。取消/失败不发布新快照，完整性失败reset后fresh
-prefill；GPU错误fail closed。仅最后完整MTP边界，最多4个尾部输出重算。
+[启动逻辑](../src/server/chat_server.cpp) 分别管理两个同进程状态缓存池。
+两池各最多 8 项，使用匿名 SSD 文件，每池 RAM 预算 32 MiB，含 8 MiB 中转区。
+
+| 池 | 启用条件和容量 | 如何复用 |
+|---|---|---|
+| 私有会话 | 显式 `--session-cache-dir`，24 GiB，最短前缀 8192 token | 客户端传 `session_id` 与完整历史，按客户和会话复用 |
+| 提示前缀 | 默认尝试打开对象目录名加 `-prompt-cache` 的路径，可用 `--prefix-cache-dir` 覆盖。8 GiB，最短 1024 token | Chat 默认隐式匹配。标准提示缓存与原生 `prefix_cache_scope` 共用池，各自有写入规则 |
+
+[请求规划](../src/server/prompt_cache_policy.cpp)选择边界与寿命。
+[生成路径](../src/server/chat_generation.cpp)区分目标模型快照和 MTP 快照。
+前者可保存完整视觉块的身份及 RoPE 偏移，后者还保存草稿 KV、索引和续算所需状态。
+命中时核对前缀、布局及媒体信息，再恢复到目标槽。常规生成可在缓存不可用时继续，
+显式预热和指定会话等请求另有校验。文本 k=3 的原会话验收中，
+最后完整 MTP 边界后最多重算 4 个输出 token。
 
 缓存释放的是执行槽，预分配的GPU槽内存仍保留；不跨进程/重启，不支持
 任意token中途抢占。受测配置、SDK序列化限制和收益/成本见
@@ -138,7 +151,10 @@ prefill；GPU错误fail closed。仅最后完整MTP边界，最多4个尾部输�
 
 ## 外部依赖与可选前置接入
 
-WebRTC 媒体进程单独链接系统 GStreamer WebRTC、SDP 和 App 库，使用 ICE、DTLS/SRTP、SCTP 与音频编解码插件。它只服务已选择该传输的会话；核心可执行文件未链接这些库。Live HTTP 创建、双向 Opus、会话归属及同身份旁路已通过实际客户端短验，组合发行待完成。[创建与媒体](evidence/serve-live-media-create-20261123/README.md)、[旁路验收](evidence/serve-live-sideband-20261123/README.md)。
+WebRTC 媒体进程单独链接系统 GStreamer WebRTC、SDP 和 App 库，使用 ICE、DTLS/SRTP、SCTP 与音频编解码插件。它只服务已选择该传输的会话；核心可执行文件未链接这些库。Live HTTP 创建、双向 Opus、会话归属及同身份旁路已通过实际客户端短验。
+rev790 主备包均带有可选媒体程序，实际启用取决于所选传输、模型资产、系统库和插件。
+[托管通话](evidence/serve-live-media-discovery-20261201/managed.json)与
+[组件部署](SERVE_LIVE_2026-11-21.md#托管包的可选媒体程序)。[创建与媒体](evidence/serve-live-media-create-20261123/README.md)、[旁路验收](evidence/serve-live-sideband-20261123/README.md)。
 
 按通话启动的电话媒体进程单独使用系统 libSRTP2 和 GStreamer 完成 SDES-SRTP、SRTCP 和 PCM 转换。部署提供本地地址和可信媒体对端地址，密钥只经私有套接字与加密信令传递。[媒体进程实测](evidence/serve-sip-secure-media-20261123/README.md)。
 
@@ -146,8 +162,8 @@ WebRTC 媒体进程单独链接系统 GStreamer WebRTC、SDP 和 App 库，使�
 
 2026-11-08用户明确：项目设计应尽量减少外部依赖，兼容nginx前置，
 但不能强制绑定。原生入口及后续TLS已完成CPU和真实模型短验，
-本机默认包保持停止与原本机策略，当前身份见 STATUS；旧包与证据
-作为回退保留。原生客户端治理、发布事务、实测轻量配置恢复及
+本机包的登记身份和当时的服务意图见[设备登记](STATUS.md#当前实际默认)。
+旧包与证据作为回退保留。原生客户端治理、发布事务、实测轻量配置恢复及
 已验版本回退均已交付，完整 OpenAI 兼容与其他总任务继续实现。
 
 - 默认发行应独立提供原生API、鉴权、准入、健康及有界自恢复，
@@ -182,7 +198,9 @@ WebRTC 媒体进程单独链接系统 GStreamer WebRTC、SDP 和 App 库，使�
 | 恢复封装 | 默认复制`q4t-ingress`，启动原生入口工作进程，不需要nginx；旧包保留 | 当前交付STOPPED；显式nginx模式保留 |
 | 已验版本恢复 | 固定Guardian核对真实致命退出、整树退休及独立CUDA探测，一次切换到已登记旧payload | 保留原Key/用量/预算/profile历史；回退再次失败保护，辅助失能不触发切换 |
 | TLS/浏览器 | 系统OpenSSL按需加载，凭据独立有界读取/轮换；IPv4/IPv6、mTLS/本地CRL和CORS | 原生CPU/浏览器及真实TLS业务通过，坏证书保持有效旧上下文，模型不重启 |
-| 音频准备候选 | 自有隔离worker调用系统GStreamer/gstaudio与固定CPU插件；ASR与embedding共享固定资产读取槽，元数据/权重按SHA及模型合同校验 | codec与资产读取已过针对性CPU；核心不加载codec，资产I/O不持GPU锁；ASR服务健康及HTTP仍在接入，尚未发行音频API |
+| 音频服务 | [语音识别](../src/server/asr_service.cpp)、[翻译](../src/server/chat_audio_translation.cpp)和[语音合成](../src/server/tts_service.cpp)按资产启用。压缩音频在隔离进程按需使用系统编解码器 | [音频 API 与实测](../README.md#原生音频)覆盖转录、翻译、Speech 和 Chat 等组合。听感和相似度仍待人工验收 |
+| 原生网页搜索 | [抓取与索引](../src/server/web_index.cpp)供 [Chat](../src/server/chat_web_search.cpp) 和 [Responses](../src/server/responses_web_execution.cpp) 使用 | 按部署策略限定来源，未配置时不影响普通文本请求 |
+| 可选 Python 执行 | [隔离进程](../src/server/native_python.cpp)按需加载系统 CPython 3.12 | 用于相应容器工具和评估任务，缺少运行库会影响依赖它的任务 |
 
 实现入口：[原生HTTP](../include/q4t/server/chat_server.h)、
 [鉴权与配额](../src/server/client_policy.cpp)、
@@ -202,7 +220,7 @@ Guardian等待诊断是实际预算结果的投影，不授予额外恢复权限
 NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将既有
 连续租约内的恢复能力等同于任意宿主的无监控冷启动。
 
-151项不同CPU检查已覆盖伪造身份、未ready请求、额度保护、SSE中断、停止、
+2026-11-08 的入口基线中，151项不同CPU检查已覆盖伪造身份、未ready请求、额度保护、SSE中断、停止、
 无nginx运行及可选前置；163来源锚点、8条原生路由和4个审计负控。
 原始入口动态依赖仅标准C/C++运行库。真实JSON/SSE、工具和三类恢复
 在同一严格租约3启动/18Chat/192.691秒内通过，179次NVML全OK；
@@ -213,12 +231,13 @@ NVML失能时首次加载的独立独占部署控制仍在R07实现，不能将�
 
 ## 构建与验证工具
 
-CMake要求4.0+，host/device标准均为C++23，目标SM110a；本机工具链
-CUDA13.3/g++-14。liburing缺失时PLE读取器被禁用，ICU缺失时tokenizer
-不构建，因此完整推理需要相应开发依赖。原生`build/q4t serve`
-不依赖Python；恢复封装的控制器/journal/入口工作进程使用Python。
-v1包强制携带nginx，新v2默认包改为自有C++入口；不能把入口的原生
-实现误写为整个服务封装已经不需要Python。
+[顶层构建](../CMakeLists.txt)要求 CMake 4.0+，host/device 标准均为 C++23，
+默认目标 SM110a，本机使用 CUDA 13.3 和 g++-14。完整推理需要 liburing
+和 ICU。构建时还要满足[加密](../cmake/NativeCrypto.cmake)与
+[文档处理](../cmake/NativeDocuments.cmake)的头文件及系统库检查。
+[开发构建](../README.md#构建)单独输出，保留发布事务管理的 `build/q4t`。
+直接 `serve` 的核心文本推理无需 Python。托管服务的控制器、日志账本和入口管理
+仍使用 Python，原生入口进程本身是 C++。默认封装无需 nginx。
 评估工具也使用Python；共享GPU验证lease及其局限见
 [评估工具说明](../tools/evalscope/README.md)。
 
