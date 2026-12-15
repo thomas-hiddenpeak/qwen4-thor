@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
-    read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls)
+    read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
+    response_structured_text)
 
 
 class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
@@ -417,6 +418,69 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(dict(item, **patch), request=self.request)
 
+    def test_structured_parent_preserves_text_and_checks_all_speakers(self):
+        answer = '{"n":9007199254740993}'
+        item = self.response(answer[:5], answer[5:])
+        child = dict(self.response('🔍')['output'][0], agent=dict(agent_name='reader'))
+        item['output'].insert(0, child)
+        item['output_text'] = '🔍' + answer
+        self.assertIs(read_response_resource(item, request=self.request), item)
+        self.assertEqual(response_structured_text(item, request=dict(extra_body=self.request)), answer)
+        for bad in [answer, '🔍', answer + '🔍', '🔍' + answer + ' ', 1]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(item, output_text=bad), request=self.request)
+        for agent in [{}, dict(agent_name=''), dict(agent_name=1), None]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(dict(item, output=[dict(child, agent=agent), item['output'][1]]),
+                                         request=self.request)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'format required'):
+            response_structured_text(item, request={})
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
+            response_structured_text(dict(item, q4t_audio={}), request=self.request)
+
+    def test_sdk_computed_text_does_not_hide_the_wire_projection(self):
+        item = self.response('{"n":7}')
+        sdk = SimpleNamespace(**item, output_text='{"n":7}', model_extra={'output_text': '{}'})
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+            response_structured_text(sdk, request=self.request)
+        sdk.model_extra['output_text'] = sdk.output_text
+        self.assertEqual(response_structured_text(sdk, request=self.request), sdk.output_text)
+        # A raw resource must not use an untrusted model_extra key as its own projection.
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+            read_response_resource(dict(item, output_text='{}', model_extra=sdk.model_extra))
+
+    def test_projection_includes_only_visible_message_text_even_on_truncation(self):
+        item = self.response('🔍', 'hello')
+        item['output'][0]['content'].append(dict(type='refusal', refusal='hidden'))
+        item['output'].insert(0, dict(type='reasoning', content=[dict(type='output_text', text='private')]))
+        for status in ('completed', 'incomplete', 'failed', 'cancelled'):
+            raw = dict(item, status=status, output_text='🔍hello')
+            self.assertIs(read_response_resource(raw), raw)
+            for wrong in ('🔍', 'private🔍hello', '🔍hellohidden', 7):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+                    read_response_resource(dict(raw, output_text=wrong))
+
+    def test_only_parent_can_answer_or_refuse(self):
+        item = self.response('{"n":7}')
+        child = item['output'][0]
+        child['agent'] = dict(agent_name='reader')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing or ambiguous'):
+            read_response_resource(item, request=self.request)
+        parent = self.response('{"n":"7"}')['output'][0]
+        item['output'].append(parent)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'fields differ'):
+            response_structured_text(item, request=self.request)
+        parent['content'] = [dict(type='refusal', refusal='Declined')]
+        self.assertIsNone(response_structured_text(dict(item, output_text='{"n":7}'), request=self.request))
+        item['output'] = [dict(parent, agent=child['agent'])]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing or ambiguous'):
+            read_response_resource(item, request=self.request)
+        required = dict(tool_choice='required', tools=[dict(type='function', name='read')])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Required direct'):
+            read_response_resource(item, request=required)
+        item['output'].append(parent)
+        self.assertIs(read_response_resource(item, request=required), item)
+
     def test_structured_values_follow_nested_declarations_without_rounding(self):
         leaf = dict(type='object', required=['revision'], additionalProperties=False,
                     properties={'revision': dict(type='integer', minimum=1, maximum=766)})
@@ -461,6 +525,7 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         item = self.response('partial')
         for status in ('failed', 'incomplete', 'cancelled'):
             read_response_resource(dict(item, status=status), request=self.request)
+            self.assertIsNone(response_structured_text(dict(item, status=status), request=self.request))
         read_response_resource(item, request=dict(text=dict(format=dict(type='text'))))
         refusal = dict(type='refusal', refusal='Declined')
         item['output'][0]['content'] = [refusal]
@@ -664,6 +729,7 @@ class ResponseCallTests(unittest.TestCase):
     def test_tool_only_turn_with_structured_final_format(self):
         request = dict(self.request, text=dict(format=dict(type='json_object')))
         self.assertIs(read_response_terminal(self.events, request=request), self.response)
+        self.assertIsNone(response_structured_text(self.response, request=request))
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(dict(self.response, output_text='{}'), request=request)
 

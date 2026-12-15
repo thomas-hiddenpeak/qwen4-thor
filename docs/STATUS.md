@@ -2,7 +2,11 @@
 
 ## 当前独立客户端
 
-优先使用[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)的独立包。Python 和 Node 支持先引用再补充正文，核对引用出现时的字符位置，并将子代理正文、拒答和中断查询结果绑定到原发言者。L1 共 221 项单测通过。解包后六版 SDK 使用模拟传输核对 120 次正常读取和 150 次冲突拒绝。服务端保护见下节，设备 rev788 尚未随包更新。
+优先使用[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)的独立包。Python 和 Node 保留 SDK 原对象，可单独取出经检查的主回答 JSON。子代理不能代答或免除必选工具调用。228 项单测、TypeScript 严格检查和六版 SDK 的 520 次模拟读取通过。Python 保留原始汇总字段。Node 需要核对普通查询的原值时，请按[示例](../tools/serve_responses/README.md#visible-answers-and-resumable-streams)取原始 JSON。
+
+**多代理部署限制**　最后一个工具名额耗尽时，rev788 两包可能将主回答接到已结束的子代理消息。客户端可拒绝冲突，不能拆回已混写的消息。原生写入修复通过 Thor 上 24 项调度与组合回归、108 次存储视图核对和 72 次本机 SDK HTTP 读取。需要此路径的部署须在综合发行中更新原生程序及随包读取器。设备未切换。
+
+该包继承[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)的独立包。Python 和 Node 支持先引用再补充正文，核对引用出现时的字符位置，并将子代理正文、拒答和中断查询结果绑定到原发言者。L1 共 221 项单测通过。解包后六版 SDK 使用模拟传输核对 120 次正常读取和 150 次冲突拒绝。服务端保护见下节，设备 rev788 尚未随包更新。
 
 该包继承[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)的联合包，保留原 Chat 功能与已验的 Responses 续读逻辑。Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 可从已核验的完整结果中选取函数和自定义工具，排除服务已处理的子代理操作、技能读取和自动化管理。同名客户端函数仍可选出。重读前后要按调用 ID 查业务账本。
 

@@ -31230,7 +31230,10 @@
         "additional_source_qualified": "evidence/serve-response-replay-builtins-20261215/change-validation.json",
         "content_condition": "Deployment requires verification of text, refusal, reasoning, citations and audio in stored Responses streams before delivery.",
         "content_readback": "evidence/serve-response-replay-content-20261215/thor.json",
-        "content_source_qualified": "evidence/serve-response-replay-content-20261215/change-validation.json"
+        "content_source_qualified": "evidence/serve-response-replay-content-20261215/change-validation.json",
+        "parent_answer_condition": "Native parent continuation after the last agent call requires a new output item after a closed child message.",
+        "parent_answer_readback": "evidence/serve-structured-agent-answer-20261215/thor.json",
+        "parent_answer_source_qualified": "evidence/serve-structured-agent-answer-20261215/change-validation.json"
       },
       {
         "condition": "Applications must use bundled Responses readers that verify event numbering without an explicit cursor and prevent corrupt progress from triggering tool dispatch or stored lookup.",
@@ -31248,7 +31251,10 @@
         "managed_source_qualified": "evidence/serve-managed-stream-pairs-20261215/change-validation.json",
         "message_condition": "Bundled readers need to accept interleaved citations and check the speaker across all message fragments and recovery.",
         "message_readback": "evidence/serve-client-citation-order-20261215/manifest.json",
-        "message_source_qualified": "evidence/serve-client-citation-order-20261215/change-validation.json"
+        "message_source_qualified": "evidence/serve-client-citation-order-20261215/change-validation.json",
+        "parent_answer_condition": "Bundled clients must validate the structured parent answer independently of the SDK aggregate and child refusals.",
+        "parent_answer_readback": "evidence/serve-structured-agent-answer-20261215/manifest.json",
+        "parent_answer_source_qualified": "evidence/serve-structured-agent-answer-20261215/change-validation.json"
       },
       {
         "condition": "Deployment requires bundled Chat readers to reject invalid token details and unsafe counters before handing off tool calls.",
@@ -31263,6 +31269,32 @@
         "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
       }
     ],
+    "structured_agent_answer_20261215": {
+      "tasks": [
+        "A07",
+        "A08",
+        "A11",
+        "A12",
+        "Q01",
+        "Q02"
+      ],
+      "level": 2,
+      "client_level": 1,
+      "state": "source_qualified_standalone_available_native_and_bundled_pair_pending",
+      "old_writer_failures": 3,
+      "native_tests": 24,
+      "store_views": 108,
+      "loopback_sdk_reads": 72,
+      "sdk_versions": 6,
+      "mock_entries": 10,
+      "baseline_false_rejections": 60,
+      "baseline_false_accepts": 90,
+      "standalone_reads": 520,
+      "initial_projection_false_accepts": 68,
+      "explicit_projection_reads": 160,
+      "standalone_sha256": "2c8e23e943c04a67c3cee8eb73a7d062a5e5ffacc2a5fc14b21614c451fc09f7",
+      "handoff": "evidence/serve-structured-agent-answer-20261215/README.md"
+    },
     "client_citation_order_20261215": {
       "tasks": [
         "A07",

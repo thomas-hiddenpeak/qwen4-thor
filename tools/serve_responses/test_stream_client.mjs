@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  readResponseResource, responseClientCalls, ResponseStreamProtocolError } from './stream_client.mjs';
+  readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError } from './stream_client.mjs';
 
 function usageFixture() {
   return {
@@ -576,6 +576,56 @@ test('structured Responses require a complete object with the requested root key
   }
 });
 
+test('structured parent preserves text and checks all speakers', () => {
+  const answer = '{"n":9007199254740993}';
+  const { request, response } = structuredFixture(answer.slice(0, 5), answer.slice(5));
+  const child = { ...structuredFixture('🔍').response.output[0], agent: { agent_name: 'reader' } };
+  response.output.unshift(child);
+  response.output_text = '🔍' + answer;
+  assert.equal(readResponseResource(response, { request }), response);
+  assert.equal(responseStructuredText(response, { request }), answer);
+  for (const output_text of [answer, '🔍', answer + '🔍', '🔍' + answer + ' ', 1]) {
+    assert.throws(() => readResponseResource({ ...response, output_text }, { request }), ResponseStreamProtocolError);
+  }
+  for (const agent of [{}, { agent_name: '' }, { agent_name: 1 }, null]) {
+    const output = [{ ...child, agent }, response.output[1]];
+    assert.throws(() => responseStructuredText({ ...response, output }, { request }), ResponseStreamProtocolError);
+  }
+  assert.throws(() => responseStructuredText(response, {}), /format required/);
+  assert.throws(() => responseStructuredText({ ...response, q4t_audio: {} }, { request }), /speech/);
+});
+
+test('projection includes only visible message text even on truncation', () => {
+  const { response } = structuredFixture('🔍', 'hello');
+  response.output[0].content.push({ type: 'refusal', refusal: 'hidden' });
+  response.output.unshift({ type: 'reasoning', content: [{ type: 'output_text', text: 'private' }] });
+  for (const status of ['completed', 'incomplete', 'failed', 'cancelled']) {
+    const raw = { ...response, status, output_text: '🔍hello' };
+    assert.equal(readResponseResource(raw), raw);
+    for (const output_text of ['🔍', 'private🔍hello', '🔍hellohidden', 7]) {
+      assert.throws(() => readResponseResource({ ...raw, output_text }), /output_text projection/);
+    }
+  }
+});
+
+test('only the parent can answer or refuse', () => {
+  const { request, response } = structuredFixture('{"n":7}');
+  const agent = { agent_name: 'reader' };
+  response.output[0].agent = agent;
+  assert.throws(() => readResponseResource(response, { request }), /Missing or ambiguous/);
+  const parent = structuredFixture('{"n":"7"}').response.output[0];
+  response.output.push(parent);
+  assert.throws(() => responseStructuredText(response, { request }), /fields differ/);
+  parent.content = [{ type: 'refusal', refusal: 'Declined' }];
+  assert.equal(responseStructuredText({ ...response, output_text: '{"n":7}' }, { request }), null);
+  response.output = [{ ...parent, agent }];
+  assert.throws(() => readResponseResource(response, { request }), /Missing or ambiguous/);
+  const required = { tool_choice: 'required', tools: [{ type: 'function', name: 'read' }] };
+  assert.throws(() => readResponseResource(response, { request: required }), /Required direct/);
+  response.output.push(parent);
+  assert.equal(readResponseResource(response, { request: required }), response);
+});
+
 test('structured values follow nested declarations without rounding', () => {
   const { request, response, schema } = structuredFixture('{"n":[{"revision":', '7.66e2}]}');
   const leaf = { type: 'object', required: ['revision'], additionalProperties: false,
@@ -611,7 +661,10 @@ test('response schema is frozen across same-ID retrieval', async () => {
 
 test('non-answer turns, diagnostic text and plain responses keep their own contracts', async () => {
   const { response, request } = structuredFixture('partial');
-  for (const status of ['failed', 'incomplete', 'cancelled']) readResponseResource({ ...response, status }, { request });
+  for (const status of ['failed', 'incomplete', 'cancelled']) {
+    readResponseResource({ ...response, status }, { request });
+    assert.equal(responseStructuredText({ ...response, status }, { request }), null);
+  }
   readResponseResource(response, { request: { text: { format: { type: 'text' } } } });
   response.output[0].content = [{ type: 'refusal', refusal: 'Declined' }];
   readResponseResource(response, { request });
@@ -621,6 +674,7 @@ test('non-answer turns, diagnostic text and plain responses keep their own contr
   const tool = callFixture();
   tool.request.text = { format: { type: 'json_object' } };
   assert.equal(await readResponseTerminal(tool.events, { request: tool.request }), tool.response);
+  assert.equal(responseStructuredText(tool.response, { request: tool.request }), null);
   assert.throws(() => readResponseResource({ ...tool.response, output_text: '{}' }, { request: tool.request }),
     ResponseStreamProtocolError);
 });

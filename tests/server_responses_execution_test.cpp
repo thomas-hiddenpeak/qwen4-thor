@@ -125,6 +125,92 @@ Q4T_TEST(responses_hosted_agents_dispatch_to_child_and_return_owned_events) {
   return true;
 }
 
+namespace {
+// Spending the last tool slot drains the child immediately. There is no
+// wait receipt separating that child's message from the parent's next delta.
+bool CheckParentAfterChild(bool refused, bool truncated) {
+  Fixture fixture;
+  std::string id;
+  const auto field = refused ? "refusal" : "text";
+  {
+    ObjectStore store(fixture.options);
+    auto config = Config();
+    config.responses_multi_agent = true;
+    ResponsesExecution run(store);
+    const auto request = Parse(R"({"input":"Delegate","stream":true,
+      "max_tool_calls":1,"multi_agent":{"enabled":true}})");
+    Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+    id = run.Id();
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)));
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kTool;
+    delta.call = {0, "call_spawn", "multi_agent_spawn_agent",
+                  R"({"name":"reader","task":"read data"})"};
+    Q4T_CHECK(run.Append(delta, {}, &wire));
+    const auto step = [&](const auto&, bool, Json* message, bool* ok) {
+      *message = Parse(refused ? R"({"role":"assistant","refusal":"child"})"
+                               : R"({"role":"assistant","content":"child"})");
+      *ok = true;
+      return ObjectReply{};
+    };
+    Q4T_CHECK(Ok(run.RunAgents(1, step, {})));
+    auto prior = run.PublicResponse();
+    auto& output = prior.GetArray("output")->array;
+    Q4T_CHECK(!output.empty() && output.back().GetString("type") == "message");
+    Q4T_CHECK(output.back().Has("agent") &&
+              output.back().GetString("status") == "completed");
+    ResponsesGenerationPlan next;
+    Q4T_CHECK(Ok(run.ContinueFileSearch(12, config, {}, &next)));
+    auto answer = Text("par");
+    if (refused) answer.kind = ResponseDelta::Kind::kRefusal;
+    Q4T_CHECK(run.Append(answer, {}, &wire));
+    Q4T_CHECK(wire.find("response.output_item.added") != wire.npos);
+    answer.text = "ent";
+    Q4T_CHECK(run.Append(answer, {}, &wire));
+    Q4T_CHECK(wire.find("response.output_item.added") == wire.npos);
+    Q4T_CHECK(run.Output().SpeechTranscript() == "parent");
+    Q4T_CHECK(Ok(run.Finish(truncated, 0, {40, 0, 20, 0}, 43, &wire)));
+    auto finished = run.PublicResponse();
+    const auto& items = finished.GetArray("output")->array;
+    Q4T_CHECK(items.size() == output.size() + 1);
+    Q4T_CHECK(OutputJson(items[output.size() - 1]) ==
+              OutputJson(output.back()));
+    Q4T_CHECK(!items.back().Has("agent") &&
+              items.back().GetString("id") != output.back().GetString("id"));
+    Q4T_CHECK(items.back().GetString("status") ==
+              (truncated ? "incomplete" : "completed"));
+  }
+  ObjectStore reopened(fixture.options);
+  ResponsesReadPlan plan;
+  Q4T_CHECK(Ok(PlanResponsesRead("GET", "/v1/responses/" + id + "?stream=true",
+                                 "", &plan)));
+  ResponsesReplay replay;
+  auto saved = ReadResponsesState(reopened, plan, Access(), &replay);
+  Q4T_CHECK(Ok(saved) && replay.terminal);
+  const auto& items = saved.value.GetArray("output")->array;
+  Q4T_CHECK(items.size() >= 2);
+  const auto value = [field](const Json& item) {
+    return item.GetArray("content")->array.at(0).GetString(field);
+  };
+  Q4T_CHECK(value(items[items.size() - 2]) == "child");
+  Q4T_CHECK(value(items.back()) == "parent");
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(responses_parent_text_after_drained_child_keeps_separate_items) {
+  return CheckParentAfterChild(false, false);
+}
+
+Q4T_TEST(responses_parent_refusal_cannot_extend_closed_child_refusal) {
+  return CheckParentAfterChild(true, false);
+}
+
+Q4T_TEST(responses_truncated_parent_cannot_change_completed_child) {
+  return CheckParentAfterChild(false, true);
+}
+
 Q4T_TEST(responses_hosted_agents_interrupt_and_send_before_child_generation) {
   Fixture fixture;
   ObjectStore store(fixture.options);

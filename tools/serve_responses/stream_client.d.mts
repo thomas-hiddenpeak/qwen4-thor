@@ -159,6 +159,12 @@ export function readResponseResource<R extends Resource>(
   resource: R, options?: ResponseReadOptions,
 ): R & ResponseReviewUsage & ResponseSpeech;
 
+/** Require the submitted json_object or json_schema format. Return only the
+ * parent's checked JSON verbatim, or null for a non-answer turn. */
+export function responseStructuredText(
+  resource: Resource, options: ResponseReadOptions & { request: object },
+): string | null;
+
 /** Select client functions and custom tools after checking the terminal.
  * Replayed calls still require the application's execution ledger. */
 export function responseClientCalls<T extends Tagged>(

@@ -1,0 +1,11 @@
+{
+  "typed": {"writer": "before", "count": 10, "get": 200, "full": 503, "include": 503, "last": 503, "empty": 503, "foreign": 404},
+  "bad-schema": {"writer": "before", "count": 10, "get": 200, "full": 503, "include": 503, "last": 503, "empty": 503, "foreign": 404},
+  "child-only": {"writer": "before", "count": 9, "get": 200, "full": 200, "full_wire": "63845b25a6807eae9413f42038b100bba925a04e7382409191d8b228b7cc3a3d", "include": 200, "include_wire": "63845b25a6807eae9413f42038b100bba925a04e7382409191d8b228b7cc3a3d", "last": 200, "empty": 200, "foreign": 404},
+  "child-refusal": {"writer": "before", "count": 9, "get": 200, "full": 200, "full_wire": "4da524dd6d0abd38a1b4ed22c4d2916dc8801f313acc138d3f81e969adb3447e", "include": 200, "include_wire": "4da524dd6d0abd38a1b4ed22c4d2916dc8801f313acc138d3f81e969adb3447e", "last": 200, "empty": 200, "foreign": 404},
+  "required": {"writer": "before", "count": 9, "get": 200, "full": 200, "full_wire": "fa34032f844ba1e1a8cb7b8a90ea035cc1361203a9c2659234cea24564ca49ad", "include": 200, "include_wire": "fa34032f844ba1e1a8cb7b8a90ea035cc1361203a9c2659234cea24564ca49ad", "last": 200, "empty": 200, "foreign": 404},
+  "root-refusal": {"writer": "before", "count": 15, "get": 200, "full": 200, "full_wire": "0a5fc0fac7bdec8e33b919ddc0defd462382cca6c97c860280c02e4153615beb", "include": 200, "include_wire": "0a5fc0fac7bdec8e33b919ddc0defd462382cca6c97c860280c02e4153615beb", "last": 200, "empty": 200, "foreign": 404},
+  "wait": {"writer": "before", "count": 13, "get": 200, "full": 200, "full_wire": "346727df7755289d42e38ea5cefa17e537f75bda62a8294f241fe8204daf4298", "include": 200, "include_wire": "346727df7755289d42e38ea5cefa17e537f75bda62a8294f241fe8204daf4298", "last": 200, "empty": 200, "foreign": 404},
+  "wrong-json": {"writer": "before", "count": 10, "get": 200, "full": 503, "include": 503, "last": 503, "empty": 503, "foreign": 404},
+  "truncated": {"writer": "before", "count": 10, "get": 200, "full": 503, "include": 503, "last": 503, "empty": 503, "foreign": 404}
+}
