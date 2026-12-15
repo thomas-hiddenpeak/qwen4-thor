@@ -1,0 +1,14 @@
+test_default_is_offline_and_uses_native_policy (test_private_record_probe.PrivateRecord.test_default_is_offline_and_uses_native_policy) ... ok
+test_failed_read_and_secret_echo_are_not_success_or_diagnostics (test_private_record_probe.PrivateRecord.test_failed_read_and_secret_echo_are_not_success_or_diagnostics) ... ok
+test_native_refusal_and_invalid_replies_dont_print_untrusted_text (test_private_record_probe.PrivateRecord.test_native_refusal_and_invalid_replies_dont_print_untrusted_text) ... ok
+test_only_confirmed_anonymous_rejection_allows_one_authenticated_read (test_private_record_probe.PrivateRecord.test_only_confirmed_anonymous_rejection_allows_one_authenticated_read) ... ok
+test_policy_never_relaxes_transport_or_timeout (test_private_record_probe.PrivateRecord.test_policy_never_relaxes_transport_or_timeout) ... ok
+test_private_files_require_original_regular_file_and_unique_keys (test_private_record_probe.PrivateRecord.test_private_files_require_original_regular_file_and_unique_keys) ... ok
+test_public_generic_failure_and_nonboolean_do_not_send_bearer (test_private_record_probe.PrivateRecord.test_public_generic_failure_and_nonboolean_do_not_send_bearer) ... ok
+test_source_changes_unapproved_scope_and_unknown_fields_fail_before_exec (test_private_record_probe.PrivateRecord.test_source_changes_unapproved_scope_and_unknown_fields_fail_before_exec) ... ok
+test_worker_short_reply_and_deadline (test_private_record_probe.PrivateRecord.test_worker_short_reply_and_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.021s
+
+OK

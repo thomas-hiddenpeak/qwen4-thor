@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+私有项目资料的[只读预检](evidence/serve-private-record-preflight-20261215/README.md)已在 rev784 原生 HTTPS 读取器上通过本机 L2。10 个场景共 12 次回环 GET，凭据只在确认匿名 401 后发送。预检只报告状态。真实供应商、租户隔离和分页仍待运营环境。
+
 Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工具前核对声明的字段值。Python 与两版 Node SDK 分别拒绝 20 个异常副本，保留 7 个对照及 47 个既有结果。22 份异常日志未交出工具，4 种旧任务状态显式迁移后保持不变。[回放与迁移](evidence/serve-chat-schema-values-20261215/README.md) rev784 主备仍使用旧客户端。
 
 Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md) rev784 随包客户端仍需合批更新。

@@ -10045,7 +10045,8 @@
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
         "evidence/serve-function-arguments-20261215/change-validation.json",
-        "evidence/serve-response-schema-values-20261215/change-validation.json"
+        "evidence/serve-response-schema-values-20261215/change-validation.json",
+        "evidence/serve-private-record-preflight-20261215/change-validation.json"
       ],
       "release": null,
       "security_requirements": [
@@ -11616,7 +11617,8 @@
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
-        "evidence/serve-chat-schema-values-20261215/change-validation.json"
+        "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "evidence/serve-private-record-preflight-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17612,7 +17614,8 @@
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-mps-lease-admission-20261215/README.md",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
-        "evidence/serve-chat-schema-values-20261215/change-validation.json"
+        "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "evidence/serve-private-record-preflight-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -23611,7 +23614,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "The Responses usage checks are available in source. Include both readers at the next integrated release when required. rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 继续按实际风险执行 L1 或 L2，不为小改动重新发行。35B-A3B 暂缓。",
+  "next": "Chat and Responses source readers check declared values. Include the four reader files at the next integrated release when required. Private record preflight is ready for an operator-approved source. rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 继续按实际风险执行 L1 或 L2，不为小改动重新发行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -31346,7 +31349,8 @@
             "known read-only record"
           ],
           "estimate": "Half an engineering day once configured.",
-          "blocks": "Only deployments requiring that private provider."
+          "blocks": "Only deployments requiring that private provider.",
+          "local_preflight": "evidence/serve-private-record-preflight-20261215/README.md"
         },
         {
           "task": "R07 cold startup while NVML is unavailable",
@@ -32881,6 +32885,23 @@
           "model_starts": 0,
           "distribution": "evidence/serve-chat-schema-values-20261215/plan.json",
           "source_commit": "09d8364cc03586f7d34f6290191e02dc541abf35"
+        },
+        "private_record_preflight": {
+          "tasks": [
+            "A11",
+            "A12",
+            "Q01"
+          ],
+          "level": 2,
+          "scope": "Optional fixed HTTPS record with the registered native reader, loopback only",
+          "registered_revision": 784,
+          "source_qualified": "evidence/serve-private-record-preflight-20261215/change-validation.json",
+          "cases": 10,
+          "loopback_gets": 12,
+          "live_accounts": 0,
+          "live_pagination": false,
+          "model_starts": 0,
+          "external_requests": 0
         }
       }
     },
