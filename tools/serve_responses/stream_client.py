@@ -6,6 +6,8 @@ import re
 import sys
 import urllib.parse
 from collections.abc import Mapping
+from copy import deepcopy
+from decimal import Decimal, InvalidOperation
 
 
 def _field(value, name):
@@ -885,8 +887,8 @@ def _check_native_budget(output, limit, rid):
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
-def _tool_rows(tools, response_id, *, discovered=False):
-    """Snapshot only identities and dispatch rights, never credentials or schemas."""
+def _tool_rows(tools, response_id, *, discovered=False, schemas=None):
+    """Take parameter schemas only from submitted declarations, never from events."""
     rows = []
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
         raise ResponseStreamProtocolError('Invalid discovery tool list', response_id)
@@ -917,6 +919,15 @@ def _tool_rows(tools, response_id, *, discovered=False):
                     or len(set(callers)) != len(callers)
                     or any(v is not None and type(v) is not bool for v in (asynchronous, deferred))):
                 raise ResponseStreamProtocolError('Invalid discovery declaration', response_id)
+            if schemas is not None and family == 'function':
+                params = _field(tool, 'parameters')
+                strict = _field(tool, 'strict')
+                if params is None and strict is True:
+                    params = {'type': 'object', 'additionalProperties': False}
+                if params is not None:
+                    if not isinstance(params, Mapping):
+                        raise ResponseStreamProtocolError('Invalid function parameters', response_id)
+                    schemas[name, space] = (deepcopy(dict(params)), strict is False)
             rows.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
                          bool(asynchronous), bool(deferred)))
     return tuple(rows)
@@ -1042,7 +1053,9 @@ class _Catalog:
                     self.closed = False
         elif inputs is not None and not isinstance(inputs, str):
             self.closed = False
-        rows = _tool_rows(tools, response_id)
+        self.original_schemas = {}
+        rows = _tool_rows(tools, response_id, schemas=self.original_schemas)
+        self.schemas = self.original_schemas.copy()
         self.active = [row for row in rows if not row[-1]]
         self.deferred = [row for row in rows if row[-1]]
         self.loaded = set()
@@ -1102,12 +1115,16 @@ class _Catalog:
             return not self.closed
         return ('programmatic' if parent is not None else 'direct') in owners
 
-    def _activate(self, rows):
+    def _activate(self, rows, schemas):
         # SameSlot in responses_tool_catalog_history.cpp replaces a function
         # with a custom tool of the same name, keeping other namespace members.
         keys = {(name, space) for family, name, space, *_ in rows if family != 'mcp'}
         self.active = [r for r in self.active if r[1:3] not in keys]
         self.active.extend(r for r in rows if r[0] != 'mcp')
+        for key in keys:
+            self.schemas.pop(key, None)
+            if key in schemas:
+                self.schemas[key] = schemas[key]
         self.loaded.update(keys)
 
     def _history(self, items, rid):
@@ -1163,7 +1180,8 @@ class _Catalog:
                 if status != 'completed':
                     continue
             tools = _field(item, 'tools')
-            self._activate(_tool_rows(tools, rid))
+            schemas = {}
+            self._activate(_tool_rows(tools, rid, schemas=schemas), schemas)
             self._options(tools, rid)
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
@@ -1193,7 +1211,21 @@ class _Catalog:
                              (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths))
             if payload != expected:
                 raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-            self._activate(expected)
+            self._activate(expected, self.original_schemas)
+
+    def arguments(self, identity, data, rid):
+        kind, _, _, name, space, _, owner, parent = identity
+        if kind != 'function_call':
+            return
+        value = _json_object(data, rid, 'function arguments')
+        # A prior program retains its own sealed declarations.
+        if owner == 'program' and parent in self.prior_programs:
+            return
+        if self.closed or (name, space) in self.loaded:
+            binding = self.schemas.get((name, space))
+            # CallsContract also checks explicitly advisory program tools.
+            if binding is not None and (owner == 'program' or not binding[1]):
+                _check_parameters(value, binding[0], rid)
 
 
 def _calls_for(request, suffix=False, response_id=None):
@@ -1202,8 +1234,6 @@ def _calls_for(request, suffix=False, response_id=None):
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
-    if plain and request.get('input') is None:
-        return None
     catalog = _Catalog(request, response_id)
     selectors = None
     named = _field(choice, 'type') in _DIRECT_TOOLS
@@ -1378,6 +1408,8 @@ class _Calls:
             if _field(item, 'type') in _SNAPSHOT_TYPES:
                 snapshot = _snapshot_item(item, response_id)
                 kind, identifier, _, call_id, _, _ = snapshot
+                if kind == 'mcp_approval_request':
+                    _json_object(_field(item, 'arguments'), response_id, 'MCP arguments')
                 if identifier in ids or (kind != 'program_output' and call_id in call_ids):
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 ids.add(identifier)
@@ -1448,9 +1480,10 @@ class _Calls:
                     raise ResponseStreamProtocolError('Multiple direct tool calls forbidden', response_id)
             if identifier in ids or call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
+            self.catalog.arguments(identity, data, response_id)
             ids.add(identifier)
             call_ids.add(call_id)
-            if row is None and (stored or self.suffix):
+            if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
                 continue
             if (row is None or ('start' not in row and not self.suffix)
                     or ('done' not in row and not stored)
@@ -1474,6 +1507,27 @@ class _Calls:
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
             raise ResponseStreamProtocolError('Required direct tool call missing', response_id)
+
+
+def _schema_ref(root, ref):
+    if (not isinstance(ref, str) or not ref.startswith('#')
+            or re.search(r'%(?![0-9a-fA-F]{2})', ref)):
+        raise ValueError
+    pointer = urllib.parse.unquote(ref[1:], errors='strict')
+    if not pointer:
+        return root
+    if not pointer.startswith('/') or re.search(r'~(?![01])', pointer):
+        raise ValueError
+    node = root
+    for token in pointer[1:].split('/'):
+        key = token.replace('~1', '/').replace('~0', '~')
+        if isinstance(node, Mapping):
+            node = node[key]
+        elif isinstance(node, list) and re.fullmatch('[0-9]{1,20}', key):
+            node = node[int(key)]
+        else:
+            raise ValueError
+    return node
 
 
 def _answer_format(request, rid):
@@ -1503,29 +1557,16 @@ def _answer_format(request, rid):
         if '$ref' not in node:
             return kind, required, allowed
         seen.add(id(node))
-        ref = node['$ref']
         try:
-            if (len(seen) > 64 or not isinstance(ref, str) or not ref.startswith('#')
-                    or re.search(r'%(?![0-9a-fA-F]{2})', ref)):
+            if len(seen) > 64:
                 raise ValueError
-            pointer = urllib.parse.unquote(ref[1:], errors='strict')
-            if not pointer.startswith('/') or re.search(r'~(?![01])', pointer):
-                raise ValueError
-            node = root
-            for token in pointer[1:].split('/'):
-                key = token.replace('~1', '/').replace('~0', '~')
-                if isinstance(node, Mapping):
-                    node = node[key]
-                elif isinstance(node, list) and re.fullmatch('[0-9]{1,20}', key):
-                    node = node[int(key)]
-                else:
-                    raise ValueError
+            node = _schema_ref(root, node['$ref'])
         except (KeyError, IndexError, ValueError):
             raise ResponseStreamProtocolError('Invalid local response schema reference', rid) from None
 
 
-def _answer_keys(text, rid):
-    """Inspect the JSON envelope without rounding or reserializing its numbers."""
+def _json_object(text, rid, label='structured response'):
+    """Inspect a JSON object without rounding or rewriting the SDK payload."""
     def pairs(items):
         result = dict(items)
         if len(result) != len(items):
@@ -1535,38 +1576,142 @@ def _answer_keys(text, rid):
     def number(token):
         if len(token) > 16384:
             raise ValueError
+        if label != 'structured response':
+            exponent = token.lower().partition('e')[2]
+            if exponent and abs(float(exponent)) > 1000000:
+                raise ValueError
+            return Decimal(token)
 
     def invalid(_):
         raise ValueError
 
     remaining = 65536
+    string_bytes = 16 << 20
 
     def visit(value, depth):
-        nonlocal remaining
+        nonlocal remaining, string_bytes
         remaining -= 1 + (len(value) if isinstance(value, dict) else 0)
         if remaining < 0:
             raise ValueError
         if isinstance(value, str):
-            value.encode()
+            string_bytes -= len(value.encode())
         if isinstance(value, (list, dict)):
             if depth >= 64:
                 raise ValueError
             if isinstance(value, dict):
                 for key in value:
-                    key.encode()
+                    string_bytes -= len(key.encode())
                 value = value.values()
             for child in value:
                 visit(child, depth + 1)
 
     try:
+        if not isinstance(text, str):
+            raise ValueError
         data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
                           parse_int=number, parse_float=number)
         if not isinstance(data, dict):
             raise ValueError
         visit(data, 0)
-        return set(data)
-    except (ValueError, RecursionError):
-        raise ResponseStreamProtocolError('Invalid structured response JSON', rid) from None
+        if string_bytes < 0:
+            raise ValueError
+        return data
+    except (ValueError, InvalidOperation, RecursionError):
+        raise ResponseStreamProtocolError('Invalid ' + label + ' JSON', rid) from None
+
+
+def _multiple_of(value, divisor):
+    """Compare decimal coefficients without expanding a large exponent."""
+    if divisor <= 0:
+        return False
+    if not value:
+        return True
+
+    def parts(number):
+        _, digits, power = number.as_tuple()
+        end = len(digits)
+        while digits[end - 1] == 0:
+            end -= 1
+        return int(Decimal((0, digits[:end], 0))), power + len(digits) - end
+
+    left, power = parts(value)
+    right, base = parts(divisor)
+    return power >= base and left * pow(10, power - base, right) % right == 0
+
+
+def _check_parameters(data, root, rid):
+    """Check visible structural and numeric constraints. Pattern/format stay in the worker."""
+    remaining = 8 << 20
+
+    def charge(cost):
+        nonlocal remaining
+        remaining -= cost
+        if remaining < 0:
+            raise ValueError
+
+    def equal(value, expected):
+        charge(1)
+        if isinstance(value, Decimal):
+            return type(expected) in (int, float) and value == Decimal(str(expected))
+        if isinstance(value, list):
+            return (isinstance(expected, (list, tuple)) and len(value) == len(expected)
+                    and all(equal(a, b) for a, b in zip(value, expected)))
+        if isinstance(value, dict):
+            return (isinstance(expected, Mapping) and value.keys() == expected.keys()
+                    and all(equal(v, expected[k]) for k, v in value.items()))
+        if isinstance(value, str):
+            charge(len(value))
+        return type(value) is type(expected) and value == expected
+
+    def matches(value, node, hops=0):
+        charge(1)
+        if isinstance(node, bool):
+            return node
+        if not isinstance(node, Mapping) or hops >= 64:
+            raise ValueError
+        if '$ref' in node and not matches(value, _schema_ref(root, node['$ref']), hops + 1):
+            return False
+        if 'anyOf' in node and not any(matches(value, n, hops + 1) for n in node['anyOf']):
+            return False
+        if 'const' in node and not equal(value, node['const']):
+            return False
+        if 'enum' in node and not any(equal(value, v) for v in node['enum']):
+            return False
+        if 'type' in node:
+            types = node['type']
+            if isinstance(types, str):
+                types = (types,)
+            kind = {Decimal: 'number', str: 'string', dict: 'object', list: 'array',
+                    bool: 'boolean', type(None): 'null'}[type(value)]
+            if kind not in types and not (kind == 'number' and 'integer' in types
+                                          and value == value.to_integral_value()):
+                return False
+        if isinstance(value, dict):
+            if any(k not in value for k in node.get('required', ())):
+                return False
+            props = node.get('properties', {})
+            default = node.get('additionalProperties', True)
+            return all(matches(v, props.get(k, default)) for k, v in value.items())
+        if isinstance(value, list):
+            return (node.get('minItems', 0) <= len(value) <= node.get('maxItems', len(value))
+                    and all(matches(v, node.get('items', True)) for v in value))
+        if isinstance(value, str):
+            charge(len(value))
+            return node.get('minLength', 0) <= len(value) <= node.get('maxLength', len(value))
+        if isinstance(value, Decimal):
+            return (('minimum' not in node or value >= Decimal(str(node['minimum'])))
+                    and ('maximum' not in node or value <= Decimal(str(node['maximum'])))
+                    and ('exclusiveMinimum' not in node or value > Decimal(str(node['exclusiveMinimum'])))
+                    and ('exclusiveMaximum' not in node or value < Decimal(str(node['exclusiveMaximum'])))
+                    and ('multipleOf' not in node or _multiple_of(value, Decimal(str(node['multipleOf'])))))
+        return True
+
+    try:
+        if matches(data, root):
+            return
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError, InvalidOperation, RecursionError):
+        pass
+    raise ResponseStreamProtocolError('Function arguments differ from declaration', rid)
 
 
 def _awaits_client(item):
@@ -1610,7 +1755,7 @@ def _verify_answer(resource, rid, fmt, calls):
     text = ''.join(value for _, value in parts)
     if not _short_text(text, 1024 * 1024) or (projected is not None and projected != text):
         raise ResponseStreamProtocolError('Invalid structured response text', rid)
-    keys = _answer_keys(text, rid)
+    keys = set(_json_object(text, rid))
     if not required <= keys or (allowed is not None and not keys <= allowed):
         raise ResponseStreamProtocolError('Structured response fields differ from request', rid)
 
@@ -1956,6 +2101,7 @@ class _AssistantSteps:
                     or _field(call, 'id') != key or _field(function, 'name') != name
                     or _field(function, 'arguments') != ''.join(parts)):
                 raise ValueError('Assistant action differs from streamed function')
+            _json_object(_field(function, 'arguments'), _field(data, 'id'), 'Assistant arguments')
             seen.add(key)
 
 
