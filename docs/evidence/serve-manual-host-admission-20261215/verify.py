@@ -22,7 +22,8 @@ for role in ('primary', 'fallback'):
     for path, previous in package['source'].items():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != previous
 
-for name, count in [('host-admission', 8), ('host-unit', 5), ('host-controls', 3), ('bound', 3)]:
+for name, count in [('host-admission', 8), ('host-unit', 5), ('host-controls', 3),
+                    ('bound', 3), ('device-domain', 21)]:
     output = (HERE / (name + '.log')).read_text()
     assert len(re.findall(r'^test_\w+ .* ok$', output, re.M)) == count
     assert f'Ran {count} tests' in output and output.strip().endswith('OK')
@@ -89,4 +90,4 @@ assert device['revision'] == [2, 4] and len(device['unchanged']) == 14
 assert device['returncode'] == 1
 assert device['reply'] == dict(status='NO_ACTION', reason='host_changed', model_actions=False)
 print('Four original stale admissions, seven rejected entries, four valid entries, '
-      'one rejected device-bound dispatch and eleven supporting tests.')
+      'one rejected device-bound dispatch and 32 supporting tests.')

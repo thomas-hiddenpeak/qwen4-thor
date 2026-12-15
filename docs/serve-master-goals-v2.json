@@ -33040,7 +33040,8 @@
           "private_cpu_lease_dispatch_rejected": 1,
           "supporting_tests": 11,
           "host_reboot": false,
-          "model_starts": 0
+          "model_starts": 0,
+          "device_domain_tests": 21
         }
       }
     },
