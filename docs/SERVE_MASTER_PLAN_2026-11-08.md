@@ -1,5 +1,11 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## rev788 登记后的应用侧进度
+
+A01、A07、A12、Q01、Q02 · [独立 Chat 与 Responses 客户端](evidence/serve-chat-detail-20261215/README.md)补齐用量明细、[流式进度与续读](evidence/serve-responses-lifecycle-20261215/README.md)。需使用随包版本的部署在下次综合发行复核。持久任务使用完整源码，已在隔离库核对旧写入端的四种状态。
+
+A01、A12 · [媒体历史](evidence/serve-chat-media-planning-20261215/README.md)已逐项检查原生规划。Chat 文件使用 PDF，原先只通过结构检查的纯文本文件保留为格式反例。范围与剩余依赖见[有限队列](DELIVERY_QUEUE_2026-12-12.md)。
+
 ## rev788 服务与客户端交接
 
 rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)

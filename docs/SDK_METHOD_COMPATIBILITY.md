@@ -8,7 +8,7 @@
 
 随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
 
-图像、音频输入、内联文件与音频回复历史的 [Chat 空值对照](evidence/serve-chat-media-presence-20261215/README.md)覆盖 112 种正常输入和 8 个反例。六版 SDK 的 720 份正文均按预期保留字段。Python 2.8.1、2.33.0 用 extra_body 传入 moderation。文件名不能单独作为来源，请提供 file_id 或 file_data。这里仅核对序列化和声明。
+Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_data 中传入 PDF，文件名不能单独作为来源。普通文本可以直接用 text 部件，文本文件可走 Responses 的 input_file。参见 [OpenAI 文件输入指南](https://developers.openai.com/api/docs/guides/file-inputs)和[原生规划对照](evidence/serve-chat-media-planning-20261215/README.md)。[原有 112 份结构合规请求](evidence/serve-chat-media-presence-20261215/README.md)中包含 28 个非 PDF 文件，规划时均按预期拒绝。新增两种 PDF 来源的 56 个请求全部通过。Python 2.8.1、2.33.0 用 extra_body 传入 moderation。
 
 独立归档仍可单独更新。下文提到 rev786 仅表示当时的验证版本。
 

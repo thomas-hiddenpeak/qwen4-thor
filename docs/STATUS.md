@@ -14,7 +14,7 @@ rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独�
 
 随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
 
-图像、音频输入、内联文件与音频回复历史的 [Chat 空值对照](evidence/serve-chat-media-presence-20261215/README.md)覆盖 112 种正常输入和 8 个反例。六版 SDK 的 720 份正文均按预期保留字段。Python 2.8.1、2.33.0 用 extra_body 传入 moderation。文件名不能单独作为来源，请提供 file_id 或 file_data。这里仅核对序列化和声明。
+[Chat 媒体历史补验](evidence/serve-chat-media-planning-20261215/README.md)修正了早期“112 种正常输入”的表述。原来 112 份符合结构声明的请求中，84 份通过原生规划，28 份内联文本文件按 Chat 的 PDF 限制被拒绝，另有 8 份嵌套字段反例。新增的 56 份真实 PDF 规划均通过，56 次跨租户查询均为 404。复用 720 份 SDK 正文，新增 336 份。音频输入只检查到预处理预算。
 
 登记前的 L2 实机短验中，主备各启动一次，共完成 4 次生成和 8 个隔离回环 HTTP 请求。实际读取项目文档并检查工具回填、流式终态、存储一致、跨租户拒绝和正常停止。同角色的引擎、模型、协议、默认和轻量配置均未改变，复用 4 份容量证据。任务接续的两个同角色方向身份未变，四个跨角色方向核对原许可，仍需显式迁移。
 

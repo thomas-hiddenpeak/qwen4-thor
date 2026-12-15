@@ -1,0 +1,233 @@
+{
+  "schemas": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "primary": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60",
+    "fallback": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60"
+  },
+  "results": {
+    "inline/omitted": [
+      true,
+      true
+    ],
+    "inline/audio": [
+      true,
+      true
+    ],
+    "inline/frequency_penalty": [
+      true,
+      true
+    ],
+    "inline/logit_bias": [
+      true,
+      true
+    ],
+    "inline/logprobs": [
+      true,
+      true
+    ],
+    "inline/max_completion_tokens": [
+      true,
+      true
+    ],
+    "inline/max_tokens": [
+      true,
+      true
+    ],
+    "inline/metadata": [
+      true,
+      true
+    ],
+    "inline/modalities": [
+      true,
+      true
+    ],
+    "inline/moderation": [
+      true,
+      true
+    ],
+    "inline/n": [
+      true,
+      true
+    ],
+    "inline/prediction": [
+      true,
+      true
+    ],
+    "inline/presence_penalty": [
+      true,
+      true
+    ],
+    "inline/prompt_cache_key": [
+      true,
+      true
+    ],
+    "inline/prompt_cache_retention": [
+      true,
+      true
+    ],
+    "inline/reasoning_effort": [
+      true,
+      true
+    ],
+    "inline/safety_identifier": [
+      true,
+      true
+    ],
+    "inline/seed": [
+      true,
+      true
+    ],
+    "inline/service_tier": [
+      true,
+      true
+    ],
+    "inline/stop": [
+      true,
+      true
+    ],
+    "inline/store": [
+      true,
+      true
+    ],
+    "inline/stream": [
+      true,
+      true
+    ],
+    "inline/stream_options": [
+      true,
+      true
+    ],
+    "inline/temperature": [
+      true,
+      true
+    ],
+    "inline/top_p": [
+      true,
+      true
+    ],
+    "inline/user": [
+      true,
+      true
+    ],
+    "inline/verbosity": [
+      true,
+      true
+    ],
+    "inline/all": [
+      true,
+      true
+    ],
+    "stored/omitted": [
+      true,
+      true
+    ],
+    "stored/audio": [
+      true,
+      true
+    ],
+    "stored/frequency_penalty": [
+      true,
+      true
+    ],
+    "stored/logit_bias": [
+      true,
+      true
+    ],
+    "stored/logprobs": [
+      true,
+      true
+    ],
+    "stored/max_completion_tokens": [
+      true,
+      true
+    ],
+    "stored/max_tokens": [
+      true,
+      true
+    ],
+    "stored/metadata": [
+      true,
+      true
+    ],
+    "stored/modalities": [
+      true,
+      true
+    ],
+    "stored/moderation": [
+      true,
+      true
+    ],
+    "stored/n": [
+      true,
+      true
+    ],
+    "stored/prediction": [
+      true,
+      true
+    ],
+    "stored/presence_penalty": [
+      true,
+      true
+    ],
+    "stored/prompt_cache_key": [
+      true,
+      true
+    ],
+    "stored/prompt_cache_retention": [
+      true,
+      true
+    ],
+    "stored/reasoning_effort": [
+      true,
+      true
+    ],
+    "stored/safety_identifier": [
+      true,
+      true
+    ],
+    "stored/seed": [
+      true,
+      true
+    ],
+    "stored/service_tier": [
+      true,
+      true
+    ],
+    "stored/stop": [
+      true,
+      true
+    ],
+    "stored/store": [
+      true,
+      true
+    ],
+    "stored/stream": [
+      true,
+      true
+    ],
+    "stored/stream_options": [
+      true,
+      true
+    ],
+    "stored/temperature": [
+      true,
+      true
+    ],
+    "stored/top_p": [
+      true,
+      true
+    ],
+    "stored/user": [
+      true,
+      true
+    ],
+    "stored/verbosity": [
+      true,
+      true
+    ],
+    "stored/all": [
+      true,
+      true
+    ]
+  }
+}
