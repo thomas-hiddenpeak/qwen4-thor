@@ -1307,6 +1307,51 @@ class ClientContracts(unittest.TestCase):
         api.opener.open.assert_called_once()
         self.assertEqual(schema["required"], [])
 
+    def test_structured_value_contract_matches_node(self):
+        fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/chat_schema_values.json"
+        for name, rule, valid, invalid in json.loads(fixture.read_bytes()):
+            schema = {"type": "object", "properties": {"v": rule}, "required": ["v"],
+                      "$defs": {"a/b~": {"type": "number", "minimum": 2}}}
+            request = dict(response_format=dict(type="json_schema", json_schema=dict(schema=schema)))
+            for value in valid + invalid:
+                with self.subTest(rule=name, value=value):
+                    raw = '{"v":' + value + '}'
+                    answer = completion(dict(role="assistant", content=raw), "stop")
+                    if value in valid:
+                        client.validate_structured_receipt(request, answer)
+                        self.assertEqual(answer.message["content"], raw)
+                    else:
+                        with self.assertRaises(client.ProtocolError):
+                            client.validate_structured_receipt(request, answer)
+
+    def test_declared_arguments_are_checked_before_selection_and_error_feedback(self):
+        schema = dict(type="object", properties={"key": {"const": "different"}}, required=["key"])
+        for legacy in (True, False):
+            fn = dict(name="lookup", strict=True, parameters=schema)
+            body = (dict(functions=[fn]) if legacy else
+                    dict(tools=[dict(type="function", function=fn)]))
+            answer = (completion(dict(role="assistant", content=None, function_call=CALL["function"]),
+                                 "function_call") if legacy else completion())
+            for preserve in (True, False):
+                with self.assertRaisesRegex(client.ProtocolError, "arguments do not match"):
+                    client.validate_tool_selection(body, answer, preserve_tool_arguments=preserve)
+            fn["strict"] = False
+            client.validate_tool_selection(body, answer)
+            fn["strict"] = True
+            del fn["parameters"]
+            with self.assertRaises(client.ProtocolError):
+                client.validate_tool_selection(body, answer)
+
+    def test_schema_frozen_while_receiving_function_arguments(self):
+        req = client.make_request([dict(role="user", content="read")], deepcopy(LOOKUP_TOOLS))
+        schema = dict(type="object", properties={"key": {"enum": ["other"]}})
+        req["tools"][0]["function"].update(strict=True, parameters=schema)
+        api = client.ChatClient("http://localhost")
+        raw = stream(tool_deltas(), identifier=req["request_id"])
+        with patch.object(api, "_post", return_value=Response(raw)), self.assertRaises(client.ProtocolError):
+            api.complete(req, sink=lambda _: schema["properties"].clear())
+        self.assertEqual(schema["properties"], {})
+
     def test_structured_receipt_preserves_non_answers_and_exact_json(self):
         request = dict(response_format=dict(type="json_object"))
         def check(content, finish="stop", **other):

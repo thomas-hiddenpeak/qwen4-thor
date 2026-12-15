@@ -551,48 +551,164 @@ def validate_choice_count(request, result):
             "response choice count mismatch")
 
 
-def _response_keys(fmt):
-    """Bind root members only. Native decoding validates the schema values."""
-    if fmt["type"] == "json_object":
-        return set(), None
-    spec = fmt.get("json_schema")
-    require(fmt["type"] == "json_schema" and isinstance(spec, dict),
-            "invalid response format")
-    root = node = spec.get("schema")
-    required, allowed, visited = set(), None, set()
+def _schema_ref(root, ref):
+    require(isinstance(ref, str) and ref.startswith("#") and
+            not re.search(r"%(?![a-fA-F0-9]{2})", ref), "invalid local schema reference")
+    try:
+        pointer = urllib.parse.unquote(ref[1:], errors="strict")
+    except UnicodeError as exc:
+        raise ProtocolError("invalid local schema reference") from exc
+    if not pointer:
+        return root
+    require(pointer.startswith("/"), "invalid local schema reference")
+    node = root
+    for token in pointer[1:].split("/"):
+        require(not re.search(r"~(?![01])", token), "invalid schema pointer escape")
+        key = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, list):
+            require(key.isascii() and key.isdigit() and len(key) <= 20 and int(key) < len(node),
+                    "invalid schema pointer index")
+            node = node[int(key)]
+        else:
+            require(isinstance(node, dict) and key in node, "unknown schema reference")
+            node = node[key]
+    return node
+
+
+def _decimal(value):
+    require(type(value) in (int, float, Decimal), "invalid schema number")
+    if isinstance(value, float):
+        return Decimal(str(value))
+    return value if isinstance(value, Decimal) else Decimal(value)
+
+
+def _multiple(value, step):
+    # Normalize coefficients without Decimal context rounding. Never build a
+    # string of zeroes to align a potentially million-digit exponent.
+    def parts(number):
+        _, digits, power = number.as_tuple()
+        end = len(digits)
+        while digits[end - 1] == 0:
+            end -= 1
+        return int(Decimal((0, digits[:end], 0))), power + len(digits) - end
+
+    if step <= 0 or not value:
+        return step > 0
+    a, p = parts(value)
+    b, q = parts(step)
+    # Native exponents are bounded to 10**6 plus at most 16384 coefficient digits.
+    require(max(abs(p), abs(q)) <= 1016384, "schema exponent limit")
+    return p >= q and a * pow(10, p - q, b) % b == 0
+
+
+def _literal_matches(value, pattern):
+    # Only compare anchored literals. Never compile an untrusted schema regex.
+    if not (pattern.startswith("^") and pattern.endswith("$") and
+            re.fullmatch(r"(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*", pattern[1:-1])):
+        return True
+    return value == re.sub(r"\\(.)", r"\1", pattern[1:-1])
+
+
+def _schema_check(root, reason):
+    """Bind one submitted schema to completed values. Format and general regex stay native."""
+    remaining = 8 << 20
+    targets = {}
+
+    def charge(cost=1):
+        nonlocal remaining
+        remaining -= cost
+        require(remaining >= 0, "Chat schema work limit")
+
+    def resolve(ref):
+        if ref not in targets:
+            charge(len(ref))
+            targets[ref] = _schema_ref(root, ref)
+        return targets[ref]
+
+    def equal(value, expected):
+        charge()
+        if isinstance(value, dict):
+            charge(len(value))
+            return (isinstance(expected, dict) and value.keys() == expected.keys() and
+                    all(equal(v, expected[k]) for k, v in value.items()))
+        if isinstance(value, list):
+            return (isinstance(expected, list) and len(value) == len(expected) and
+                    all(equal(v, w) for v, w in zip(value, expected)))
+        if isinstance(value, (str, Decimal)):
+            charge(len(str(value)))
+        return same_json_value(value, expected)
+
+    def matches(value, node, hops=0):
+        charge()
+        if isinstance(node, bool):
+            return node
+        require(isinstance(node, dict) and hops < 64, "invalid Chat schema traversal")
+        if isinstance(value, Decimal):
+            charge(len(str(value)))
+        if "$ref" in node and not matches(value, resolve(node["$ref"]), hops + 1):
+            return False
+        if "anyOf" in node and not any(matches(value, alt, hops + 1) for alt in node["anyOf"]):
+            return False
+        if "const" in node and not equal(value, node["const"]):
+            return False
+        if "enum" in node and not any(equal(value, item) for item in node["enum"]):
+            return False
+        n = _decimal(value) if type(value) in (int, float, Decimal) else None
+        if "type" in node:
+            types = node["type"]
+            types = [types] if isinstance(types, str) else types
+            kind = "number" if n is not None else {
+                str: "string", bool: "boolean", dict: "object", list: "array", type(None): "null"
+            }[type(value)]
+            if kind not in types and not (n is not None and "integer" in types and
+                                          n == n.to_integral_value()):
+                return False
+        if n is not None:
+            return (("minimum" not in node or n >= _decimal(node["minimum"])) and
+                    ("maximum" not in node or n <= _decimal(node["maximum"])) and
+                    ("exclusiveMinimum" not in node or n > _decimal(node["exclusiveMinimum"])) and
+                    ("exclusiveMaximum" not in node or n < _decimal(node["exclusiveMaximum"])) and
+                    ("multipleOf" not in node or _multiple(n, _decimal(node["multipleOf"]))))
+        if isinstance(value, dict):
+            required = node.get("required", [])
+            charge(len(required))
+            if any(k not in value for k in required):
+                return False
+            props = node.get("properties", {})
+            default = node.get("additionalProperties", True)
+            return all(matches(v, props.get(k, default)) for k, v in value.items())
+        if isinstance(value, list):
+            return (node.get("minItems", 0) <= len(value) <= node.get("maxItems", len(value)) and
+                    all(matches(v, node.get("items", True)) for v in value))
+        if isinstance(value, str):
+            pattern = node.get("pattern", "")
+            charge(len(value) + len(pattern))
+            return (node.get("minLength", 0) <= len(value) <= node.get("maxLength", len(value)) and
+                    _literal_matches(value, pattern))
+        return True
+
+    # A malformed root is still invalid on a tool or refusal turn.
+    node = root
+    seen = set()
     while True:
-        require(isinstance(node, dict) and id(node) not in visited,
+        require(isinstance(node, dict) and id(node) not in seen and len(seen) < 64,
                 "invalid response schema root")
         keys = node.get("required", [])
-        require(isinstance(keys, list) and all(isinstance(key, str) for key in keys),
-                "invalid response schema required keys")
-        required.update(keys)
-        if node.get("additionalProperties") is False:
-            props = node.get("properties", {})
-            require(isinstance(props, dict), "invalid response schema properties")
-            allowed = set(props) if allowed is None else allowed.intersection(props)
+        require(isinstance(keys, list) and all(isinstance(k, str) for k in keys) and
+                isinstance(node.get("properties", {}), dict), "invalid response schema properties")
         if "$ref" not in node:
-            return required, allowed
-        visited.add(id(node))
-        ref = node["$ref"]
-        require(len(visited) <= 64 and isinstance(ref, str) and ref.startswith("#")
-                and not re.search(r"%(?![a-fA-F0-9]{2})", ref), "invalid local schema reference")
+            break
+        seen.add(id(node))
+        require(isinstance(node["$ref"], str), "invalid local schema reference")
+        node = resolve(node["$ref"])
+
+    def check(value):
         try:
-            pointer = urllib.parse.unquote(ref[1:], errors="strict")
-        except UnicodeError as exc:
-            raise ProtocolError("invalid local schema reference") from exc
-        require(pointer.startswith("/"), "invalid local schema reference")
-        node = root
-        for token in pointer[1:].split("/"):
-            require(not re.search(r"~(?![01])", token), "invalid schema pointer escape")
-            key = token.replace("~1", "/").replace("~0", "~")
-            if isinstance(node, list):
-                require(key.isascii() and key.isdigit() and len(key) <= 20 and int(key) < len(node),
-                        "invalid schema pointer index")
-                node = node[int(key)]
-            else:
-                require(isinstance(node, dict) and key in node, "unknown schema reference")
-                node = node[key]
+            require(matches(value, root), reason)
+        except (TypeError, KeyError, AttributeError, RecursionError, InvalidOperation) as exc:
+            raise ProtocolError(reason) from exc
+
+    return check
 
 
 def _structured_object(content):
@@ -618,7 +734,7 @@ def _structured_object(content):
             for child in item:
                 visit(child, depth + 1)
     visit(value, 0)
-    return value.keys()
+    return value
 
 
 def validate_structured_receipt(request, result):
@@ -628,7 +744,11 @@ def validate_structured_receipt(request, result):
     require(isinstance(fmt, dict) and "type" in fmt, "invalid response format")
     if fmt["type"] == "text":
         return
-    required, allowed = _response_keys(fmt)
+    check = None
+    if fmt["type"] != "json_object":
+        spec = fmt.get("json_schema")
+        require(fmt["type"] == "json_schema" and isinstance(spec, dict), "invalid response format")
+        check = _schema_check(spec.get("schema"), "structured Chat fields do not match the request")
     choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
     for choice in choices:
         if choice["finish_reason"] != "stop":
@@ -640,9 +760,9 @@ def validate_structured_receipt(request, result):
             continue
         if content is None and message.get("audio"):
             content = message["audio"]["transcript"]
-        keys = _structured_object(content)
-        require(required <= keys and (allowed is None or keys <= allowed),
-                "structured Chat fields do not match the request")
+        value = _structured_object(content)
+        if check:
+            check(value)
 
 
 def validate_logprobs_receipt(request, result):
@@ -715,11 +835,11 @@ def validate_audio_receipt(request, result):
         require(identities, "audio usage without spoken output")
 
 
-def validate_tool_selection(request, result):
+def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
     """Bind each completed tool turn to its parsed Chat request.
 
-    This checks selection and count. The application must still validate the
-    argument values and authorize execution through prepare_tool_calls.
+    Check the whole batch. Applications still authorize execution and check
+    domain-specific constraints through prepare_tool_calls.
     """
     legacy = request.get("functions") is not None or request.get("function_call") is not None
     require(not legacy or (request.get("tools") is None and request.get("tool_choice") is None),
@@ -739,7 +859,10 @@ def validate_tool_selection(request, result):
     if definitions is None:
         definitions = []
     require(isinstance(definitions, list), "invalid tool declarations")
-    declared = {reference(dict(type="function", function=t) if legacy else t) for t in definitions}
+    tools = [dict(type="function", function=t) if legacy else t for t in definitions]
+    by_name = {reference(tool): tool[tool["type"]] for tool in tools}
+    declared = set(by_name)
+    checks = {}
     require(len({name for _, name in declared}) == len(definitions), "ambiguous tool names")
     selected = request.get("function_call" if legacy else "tool_choice")
     if legacy and isinstance(selected, dict):
@@ -772,7 +895,28 @@ def validate_tool_selection(request, result):
         require(finish == ("function_call" if legacy_output else "tool_calls"), "wrong tool response dialect")
         calls = _invocation_calls(message)
         require(parallel or len(calls) == 1, "unexpected parallel tool calls")
-        require(all(reference(call) in allowed for call in calls), "tool outside request selection")
+        for call in calls:
+            identity = reference(call)
+            require(identity in allowed, "tool outside request selection")
+            spec = by_name[identity]
+            if identity[0] != "function" or spec.get("strict") is False:
+                continue
+            schema = spec.get("parameters")
+            if schema is None:
+                if spec.get("strict") is not True:
+                    continue
+                schema = {"type": "object", "additionalProperties": False}
+            if identity not in checks:
+                checks[identity] = _schema_check(schema, "tool arguments do not match the request")
+            raw = call["function"]["arguments"]
+            if preserve_tool_arguments:
+                # Only syntactically unusable arguments can bypass validation
+                # for error feedback. prepare_tool_calls rejects these too.
+                try:
+                    _arguments(raw)
+                except ProtocolError:
+                    continue
+            checks[identity](_structured_object(raw))
 
 
 def validate_moderation_receipt(request, result):
@@ -1767,7 +1911,7 @@ class ChatClient:
         validate_audio_receipt(body, result)
         validate_logprobs_receipt(body, result)
         validate_structured_receipt(body, result)
-        validate_tool_selection(body, result)
+        validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
         return result
 
     def cancel(self, body):
