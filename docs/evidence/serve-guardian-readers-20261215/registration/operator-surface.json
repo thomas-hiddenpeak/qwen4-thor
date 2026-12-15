@@ -1,0 +1,18 @@
+{
+  "native_source": "15357e67ae2b5e7e588b27f1960c4eb07acf966e",
+  "llm_engine_source": "9c04d75d35859632f90eec1828925ef5f24638a3",
+  "native_receipt": "78769ec58d63379cd320c88208156498a877405900e6153958800435b044fc57",
+  "native_receipts": {
+    "fallback": "78769ec58d63379cd320c88208156498a877405900e6153958800435b044fc57",
+    "primary": "78769ec58d63379cd320c88208156498a877405900e6153958800435b044fc57"
+  },
+  "native_source_files": 86,
+  "roles": {
+    "fallback": {
+      "manifest": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+    },
+    "primary": {
+      "manifest": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09"
+    }
+  }
+}

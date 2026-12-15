@@ -1,0 +1,1761 @@
+{
+  "input": "2a053ab859d4733c73bf6134a863031daf06168234ed830f826b670db9eb3850",
+  "readers": {
+    "python": {
+      "name": "tools/serve_responses/stream_client.py",
+      "sha256": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee"
+    },
+    "node": {
+      "name": "tools/serve_responses/stream_client.mjs",
+      "sha256": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856"
+    },
+    "program": {
+      "name": "tools/serve_responses/program_client.py",
+      "sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+    }
+  },
+  "sdks": {
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "cases": {
+        "primary/dispatch": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_arguments": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_schema": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_arguments": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_schema": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "cases": {
+        "primary/dispatch": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_arguments": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_schema": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}",
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_arguments": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590,
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_schema": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "cases": {
+        "primary/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "primary/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "fallback/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    },
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "cases": {
+        "primary/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "primary/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "fallback/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "cases": {
+        "primary/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "primary/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "fallback/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "cases": {
+        "primary/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_4f863f1013f00d6fbb04bf73d89a5454",
+            "parent": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "caller": "call_prog_174229e9a14614a37294f1e6ff5df468",
+            "child": "call_p_67bc7cdccb9539a5600ed50b1bee52df85b5282f63fee1ea3f78c583",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "primary/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "id": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "primary/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "primary/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4"
+          }
+        },
+        "fallback/dispatch": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null,
+            "id": "resp_e8f99466dfbdd2456ab6bc3fed9a2957",
+            "parent": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "caller": "call_prog_e59bf91644d826dc26a73bec50b7cdb1",
+            "child": "call_p_8ac8c67f4ee810cdd39dc87e7ae362ff9913e0f0c79ed1cdc1649611",
+            "tool": "read_project_record",
+            "arguments": "{\"path\":\"docs/MODEL.md\",\"start_line\":1,\"line_count\":3}"
+          }
+        },
+        "fallback/bad_arguments": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/bad_tokens": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": null,
+            "bound": null
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 50,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "id": "resp_cd108205c1721fc09dd3df3266528e33",
+            "status": "completed",
+            "text": "{\"title\": \"MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\", \"citation\": \"[docs/MODEL.md:L1-L3]\"}",
+            "inputs": 548,
+            "outputs": 42,
+            "total": 590
+          }
+        },
+        "fallback/bad_schema": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        },
+        "fallback/bad_usage": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33"
+          }
+        }
+      }
+    }
+  }
+}

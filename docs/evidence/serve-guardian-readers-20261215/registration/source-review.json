@@ -1,0 +1,23 @@
+{
+  "baseRefName": "main",
+  "headRefOid": "3cfb6d2bba610243b123cb9d4257c2d170dc1485",
+  "mergeCommit": {
+    "oid": "15357e67ae2b5e7e588b27f1960c4eb07acf966e"
+  },
+  "mergedAt": "2026-12-15T09:55:49Z",
+  "number": 657,
+  "state": "MERGED",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-15T09:55:26Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49512798225/job/152431627504",
+      "name": "host-contracts",
+      "startedAt": "2026-12-15T09:55:04Z",
+      "status": "COMPLETED",
+      "workflowName": "Change verification"
+    }
+  ],
+  "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/657"
+}

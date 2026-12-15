@@ -31429,7 +31429,7 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "sealed_pair_qualified_pending_registration",
       "registered_parent": 786,
       "review": "evidence/serve-rev786-handoff-20261215/README.md",
       "evidence_supplements": [
@@ -31440,7 +31440,20 @@
         "docs/evidence/serve-readers-standalone-20261215/change-validation.json",
         "docs/evidence/serve-rev786-handoff-20261215/change-validation.json"
       ],
-      "gate": "Group new prebuilt deployment needs into one reviewed stage."
+      "gate": "Require green phase CI, verified retention capacity and a protected stopped transaction before resolving either deployment condition.",
+      "frozen_product": "15357e67ae2b5e7e588b27f1960c4eb07acf966e",
+      "level": 3,
+      "scope": [
+        "responses-assistants",
+        "host-recovery"
+      ],
+      "sealed_evidence": "evidence/serve-guardian-readers-20261215/change-validation.json",
+      "stage_ci": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49513871528",
+      "capacity_starts": 0,
+      "reused_capacity_profiles": 4,
+      "managed_generations": 4,
+      "managed_http_requests": 8,
+      "managed_starts": 2
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",

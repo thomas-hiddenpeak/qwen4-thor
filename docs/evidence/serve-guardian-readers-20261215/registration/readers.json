@@ -1,0 +1,958 @@
+{
+  "primary": {
+    "manifest": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+    "responses": {
+      "input_sha256": "b2b23a69b887a7ec94608fa124c975709ac292c523750d078576eff5e6473c00",
+      "readers": {
+        "stream_client.py": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee",
+        "stream_client.mjs": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856"
+      },
+      "results": {
+        "node-6.34.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "node-7.47.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-2.33.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-2.8.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-3.42.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-3.55.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        }
+      }
+    },
+    "assistants": {
+      "python-2.8.1": {
+        "version": "2.8.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-2.33.0": {
+        "version": "2.33.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-3.42.1": {
+        "version": "3.42.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-3.55.1": {
+        "version": "3.55.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "node-6.34.0": {
+        "version": "6.34.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 1
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 1
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          }
+        }
+      },
+      "node-7.47.0": {
+        "version": "7.47.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 1
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 1
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          }
+        }
+      }
+    },
+    "typescript": "Version 5.9.3",
+    "model_starts": 0
+  },
+  "fallback": {
+    "manifest": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+    "responses": {
+      "input_sha256": "b2b23a69b887a7ec94608fa124c975709ac292c523750d078576eff5e6473c00",
+      "readers": {
+        "stream_client.py": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee",
+        "stream_client.mjs": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856"
+      },
+      "results": {
+        "node-6.34.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "node-7.47.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-2.33.0": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-2.8.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-3.42.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        },
+        "python-3.55.1": {
+          "reasoning/tool": [
+            true,
+            126
+          ],
+          "reasoning/sse/body_delta": [
+            false,
+            1
+          ],
+          "citation/file_lookup": [
+            true,
+            1
+          ],
+          "citation/file/changed": [
+            false,
+            1
+          ],
+          "directory/resume": [
+            true,
+            74
+          ],
+          "directory/sse/wrong_id": [
+            false,
+            1
+          ],
+          "result/approved": [
+            true,
+            null
+          ],
+          "result/sse/wrong_output": [
+            false,
+            1
+          ],
+          "policy/direct": [
+            true,
+            null
+          ],
+          "policy/json/wrong_name": [
+            false,
+            null
+          ]
+        }
+      }
+    },
+    "assistants": {
+      "python-2.8.1": {
+        "version": "2.8.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-2.33.0": {
+        "version": "2.33.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-3.42.1": {
+        "version": "3.42.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "python-3.55.1": {
+        "version": "3.55.1",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 2
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 2
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 2
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 2
+          }
+        }
+      },
+      "node-6.34.0": {
+        "version": "6.34.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 1
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 1
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          }
+        }
+      },
+      "node-7.47.0": {
+        "version": "7.47.0",
+        "cases": {
+          "tool_submit": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "device_cancelled": {
+            "messages": 1,
+            "status": "cancelled",
+            "requests": 1
+          },
+          "file_search": {
+            "messages": 1,
+            "status": "completed",
+            "requests": 1
+          },
+          "missing_middle": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          },
+          "cancelled_refusal": {
+            "messages": "rejected",
+            "status": "cancelled",
+            "requests": 1
+          },
+          "citation_delta_id": {
+            "messages": "rejected",
+            "status": "completed",
+            "requests": 1
+          }
+        }
+      }
+    },
+    "typescript": "Version 5.9.3",
+    "model_starts": 0
+  }
+}

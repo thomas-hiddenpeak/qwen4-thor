@@ -1,0 +1,23 @@
+{
+  "roles": {
+    "primary": {
+      "manifest": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "sources": 170,
+      "entry": "c72207d4a42067ffac764875112e2db7b8063fb7e8cc1d58e86490190c863c3d",
+      "tamper_refused": true,
+      "restored": true
+    },
+    "fallback": {
+      "manifest": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+      "sources": 170,
+      "entry": "c72207d4a42067ffac764875112e2db7b8063fb7e8cc1d58e86490190c863c3d",
+      "tamper_refused": true,
+      "restored": true
+    }
+  },
+  "temporary_copy_removed": true,
+  "service_actions": 0,
+  "gpu_filters_installed": 0,
+  "host_reboot": false,
+  "unit_changes": 0
+}
