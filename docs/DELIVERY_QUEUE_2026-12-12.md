@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**原生回放**　[Responses 文本、引用与音频回放](evidence/serve-response-replay-content-20261215/README.md)完成 L2。需要在服务端阻止冲突内容送达的部署，和工具事件保护共用下一次 L3。冻结候选后增加约半小时核验两份包的正常回放、游标跳过、冲突拒绝和中断前缀，不单独发版。对现有 rev788 继续保留应用端核验。
+
 **当前客户端选择**　[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)完成 L1。应用可直接选用这份独立包，约 10 分钟可完成本地提取和摘要检查。仅需随包提供最新客户端的部署等待综合发行。已完成的 Chat 账本升级证据继续按原身份使用，Responses 读取器更新无需迁移 Chat 账本。合批时核对两份包的读取器和各自回放。
 
 [内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)已通过 L2，与下条为同一组原生改动。下次综合发行一并核对托管函数、MCP、Python、Shell 和检索的回放及续读。该项影响需要服务器拦截异常事件的部署。开发和独立客户端更新可继续，设备维持 rev788。

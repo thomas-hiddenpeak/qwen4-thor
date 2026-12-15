@@ -2,18 +2,23 @@
 
 #include <algorithm>
 #include <ctime>
+#include <optional>
 #include <thread>
 
 #include "agent_session_tool.h"
 #include "agent_subagent_internal.h"
 #include "object_protocol.h"
+#include "q4t/audio/tts_config.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/completion_response.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_output.h"
+#include "q4t/trace/sha256.h"
 
 namespace q4t::server {
 void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
@@ -142,6 +147,139 @@ bool IndexIs(const Json& event, const char* key, size_t index) {
          value->AsInt(-1) == static_cast<int64_t>(index);
 }
 
+// Output parts retain original token bytes. Only the delta and done events
+// project them away, including in top candidates (see EventProbabilities).
+bool MatchScores(const Json& part, const Json& event, size_t* offset) {
+  const auto* saved = part.GetArray("logprobs");
+  const auto* batch = event.GetArray("logprobs");
+  if (!saved || !batch || *offset > saved->array.size() ||
+      batch->array.size() > saved->array.size() - *offset)
+    return false;
+  for (const auto& actual : batch->array) {
+    auto row = saved->array[(*offset)++];
+    if (!row.GetArray("top_logprobs")) return false;
+    Remove(&row, "bytes");
+    for (auto& candidate : Field(row, "top_logprobs").array)
+      Remove(&candidate, "bytes");
+    if (!SameValue(actual, row)) return false;
+  }
+  return true;
+}
+
+// The native producer opens a new output item when switching between
+// content, refusal, reasoning and summary. Several may remain open at once.
+struct PartProgress {
+  enum class Stage { kAdded, kStreaming, kTextDone, kClosed };
+  Stage stage = Stage::kAdded;
+  const Json* part = nullptr;
+  size_t bytes = 0;
+  size_t scores = 0;
+  size_t citations = 0;
+  size_t characters = 0;
+  bool summary = false;
+
+  bool Start(const Json& frame, const Json& item) {
+    const bool reasoning = item.GetString("type") == "reasoning";
+    summary = reasoning && !item.Has("content");
+    const auto* list = item.GetArray(summary ? "summary" : "content");
+    if (!list || list->array.size() != 1 || item.GetString("id").empty())
+      return false;
+    part = &list->array.front();
+    const auto kind = part->GetString("type");
+    if (reasoning) {
+      if (kind != (summary ? "summary_text" : "reasoning_text") ||
+          !item.GetArray("summary") ||
+          (!summary && !item.GetArray("summary")->array.empty()))
+        return false;
+    } else if (item.GetString("role") != "assistant" ||
+               (kind != "output_text" && kind != "refusal")) {
+      return false;
+    }
+    const auto* text = part->Find(kind == "refusal" ? "refusal" : "text");
+    if (!text || !text->IsString()) return false;
+    // Do not copy the final text, scores or encrypted reasoning to compare
+    // the empty opening frame.
+    auto initial = Object();
+    for (const auto& [key, value] : item.object) {
+      if (reasoning && key == "encrypted_content") continue;
+      if (key == "status")
+        Set(&initial, key, String("in_progress"));
+      else if (key == "summary" || key == "content")
+        Set(&initial, key, Array());
+      else
+        Set(&initial, key, value);
+    }
+    return SameValue(initial, frame);
+  }
+
+  bool Accept(std::string_view family, std::string_view step, const Json& event,
+              const Json& item) {
+    if (!part || event.GetString("item_id") != item.GetString("id") ||
+        !IndexIs(event, summary ? "summary_index" : "content_index", 0) ||
+        event.Has(summary ? "content_index" : "summary_index"))
+      return false;
+    const auto kind = part->GetString("type");
+    const bool output = kind == "output_text";
+    const char* key = kind == "refusal" ? "refusal" : "text";
+    const auto* text = part->Find(key);
+    if (family == (summary ? "reasoning_summary_part" : "content_part")) {
+      const auto* frame = event.Find("part");
+      if (!frame) return false;
+      if (step == "added" && stage == Stage::kAdded) {
+        auto initial = Object({{"type", String(kind)}, {key, String("")}});
+        if (output) {
+          Set(&initial, "annotations", Array());
+          Set(&initial, "logprobs", Array());
+        }
+        stage = Stage::kStreaming;
+        return !event.Has("status") && SameValue(*frame, initial);
+      }
+      if (step != "done" || stage != Stage::kTextDone) return false;
+      const bool partial = summary && item.GetString("status") == "incomplete";
+      if (partial ? event.GetString("status") != "incomplete"
+                  : event.Has("status"))
+        return false;
+      stage = Stage::kClosed;
+      return SameValue(*frame, *part);
+    }
+    if (stage != Stage::kStreaming ||
+        family != (summary ? "reasoning_summary_text" : kind))
+      return false;
+    const auto* annotations = part->GetArray("annotations");
+    if (output && step == "annotation.added") {
+      const auto* value = event.Find("annotation");
+      if (!value) return false;
+      // Citations are published after a generation step. Another step
+      // may append to the same item. Offsets count characters, not bytes.
+      const auto* end = value->Find(
+          value->GetString("type") == "file_citation" ? "index" : "end_index");
+      return end && IsInputInteger(*end) && end->AsInt(-1) >= 0 &&
+             static_cast<size_t>(end->AsInt()) <= characters && annotations &&
+             citations < annotations->array.size() &&
+             IndexIs(event, "annotation_index", citations) &&
+             SameValue(*value, annotations->array[citations++]);
+    }
+    if (!output && event.Has("logprobs")) return false;
+    if (step == "delta") {
+      const auto* delta = event.Find("delta");
+      if (!delta || delta->str.empty() || !MatchFragment(text, delta, &bytes))
+        return false;
+      if (annotations && !annotations->array.empty())
+        characters += Utf8Characters(delta->str);
+      return !output || MatchScores(*part, event, &scores);
+    }
+    const auto* done = event.Find(key);
+    if (step != "done" || !done || !done->IsString() ||
+        done->str != text->str || bytes != text->str.size())
+      return false;
+    stage = Stage::kTextDone;
+    size_t total = 0;
+    return !output || (annotations && citations == annotations->array.size() &&
+                       MatchScores(*part, event, &total) && total == scores &&
+                       total == part->GetArray("logprobs")->array.size());
+  }
+};
+
 struct HostedProgress {
   enum class Stage { kAdded, kRunning, kReady, kExecuting, kReported };
   Stage stage = Stage::kAdded;
@@ -158,8 +296,13 @@ struct HostedProgress {
 
   bool Start(const Json& frame, const Json& item) {
     const auto kind = item.GetString("type");
-    if (kind == "message" || kind == "reasoning" || kind == "compaction")
-      return true;
+    if (kind == "compaction") {
+      const auto id = item.GetString("id");
+      return !id.empty() &&
+             SameValue(frame, Object({{"id", String(id)},
+                                      {"type", String("compaction")},
+                                      {"encrypted_content", String("")}}));
+    }
     auto initial = ResponsesWireValue(item);
     if (kind == "mcp_call") {
       // Direct calls can be fragmented. Program calls and resumed approvals
@@ -314,6 +457,8 @@ struct HostedProgress {
              data->str == done->str && Advance(Stage::kRunning, Stage::kReady);
     }
     if (family != kind) return false;
+    if (kind == "compaction")
+      return step == "compacting" && Advance(Stage::kAdded, Stage::kRunning);
     if (step == "in_progress") return Advance(Stage::kAdded, Stage::kRunning);
     const auto status = item.GetString("status");
     if (kind == "mcp_list_tools" || kind == "mcp_call") {
@@ -335,6 +480,9 @@ struct HostedProgress {
   bool Finished(const Json& item) const {
     const auto kind = item.GetString("type");
     const auto status = item.GetString("status");
+    if (kind == "compaction")
+      return stage == Stage::kRunning &&
+             !item.GetString("encrypted_content").empty();
     if (kind == "shell_call") {
       const auto& list = item.Find("action")->GetArray("commands")->array;
       return stage == Stage::kAdded && command == list.size() &&
@@ -366,6 +514,7 @@ struct HostedProgress {
 struct ItemProgress {
   enum class Phase { kMissing, kOpen, kArgumentsDone, kClosed };
   HostedProgress hosted;
+  PartProgress content;
   Phase phase = Phase::kMissing;
   size_t bytes = 0;
 
@@ -427,9 +576,14 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
       family == "mcp_call_arguments" || family == "code_interpreter_call" ||
       family == "code_interpreter_call_code" ||
       family == "shell_call_command" || family == "shell_call_output_content" ||
-      family == "file_search_call" || family == "web_search_call";
+      family == "file_search_call" || family == "web_search_call" ||
+      family == "compaction";
+  const bool part = family == "content_part" || family == "output_text" ||
+                    family == "refusal" || family == "reasoning_text" ||
+                    family == "reasoning_summary_part" ||
+                    family == "reasoning_summary_text";
   if (!item && event.Has("item")) return false;
-  if (!item && !direct && !hosted) return family != "output_item";
+  if (!item && !direct && !hosted && !part) return false;
   if (separator == tag.npos) return false;
   const auto step = tag.substr(separator + 1);
   if (direct && step != "delta" && step != "done") return false;
@@ -442,6 +596,13 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
   const auto& expected = output[i];
   const auto* frame = event.Find("item");
   if (item && (!frame || !frame->IsObject())) return false;
+  const auto* owner = expected.Find("agent");
+  if (owner ? !event.Has("agent") || !SameValue(*owner, *event.Find("agent"))
+            : event.Has("agent"))
+    return false;
+  if (part)
+    return progress.phase == ItemProgress::Phase::kOpen &&
+           progress.content.Accept(family, step, event, expected);
   if (hosted)
     return progress.phase == ItemProgress::Phase::kOpen &&
            progress.hosted.Accept(family, step, event, expected);
@@ -452,14 +613,103 @@ bool CheckOutputEvent(std::string_view type, const Json& event,
   if (type == "response.output_item.added") {
     if (progress.phase != ItemProgress::Phase::kMissing) return false;
     progress.phase = ItemProgress::Phase::kOpen;
+    const auto kind = expected.GetString("type");
+    if (kind == "message" || kind == "reasoning")
+      return progress.content.Start(*frame, expected);
     return progress.hosted.Start(*frame, expected);
   }
   if (progress.phase != ItemProgress::Phase::kOpen ||
+      (progress.content.part &&
+       progress.content.stage != PartProgress::Stage::kClosed) ||
       !progress.hosted.Finished(expected))
     return false;
   progress.phase = ItemProgress::Phase::kClosed;
   return SameValue(ResponsesWireValue(*frame), ResponsesWireValue(expected));
 }
+
+// Audio belongs to the last assistant answer, not to a tool, reasoning or
+// subagent item. The writer only attaches its receipt on successful Finish.
+struct AudioProgress {
+  enum class Stage { kPcm, kAudioDone, kTranscript, kClosed };
+  Stage stage = Stage::kPcm;
+  const Json* spoken = nullptr;
+  std::optional<trace::Sha256Stream> hash;
+  size_t encoded = 0;
+  bool padded = false;
+
+  bool Bind(const std::vector<Json>& output,
+            const std::vector<ItemProgress>& items) {
+    for (size_t i = output.size(); i > 0; --i) {
+      const auto& item = output[i - 1];
+      if (item.GetString("type") == "reasoning" || item.Has("agent")) continue;
+      const auto& progress = items[i - 1].content;
+      const auto* part = progress.part;
+      if (!part || progress.stage != PartProgress::Stage::kStreaming)
+        return false;
+      spoken =
+          part->Find(part->GetString("type") == "refusal" ? "refusal" : "text");
+      return spoken && progress.bytes && progress.bytes == spoken->str.size();
+    }
+    return false;
+  }
+
+  bool Accept(std::string_view type, const Json& event, const Json* receipt) {
+    const auto* delta = event.Find("delta");
+    if (event.Has("item") || event.Has("output_index") ||
+        event.Has("item_id") || event.Has("agent") ||
+        event.Has("content_index"))
+      return false;
+    if (type == "response.audio.delta") {
+      if (stage != Stage::kPcm || padded || !delta || !delta->IsString() ||
+          delta->str.empty() || delta->str.size() > 64 * 1024)
+        return false;
+      // One writer chunk at a time, even for multi-megabyte recordings.
+      std::string pcm;
+      if (!io::DecodeBase64(delta->str, 48 * 1024, &pcm)) return false;
+      padded = delta->str.back() == '=';
+      if (!hash) hash.emplace();
+      return (!receipt ||
+              MatchFragment(receipt->Find("data"), delta, &encoded)) &&
+             hash->Add(
+                 {reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size()});
+    }
+    if (type == "response.audio.done") {
+      if (stage != Stage::kPcm || delta || !hash || hash->bytes() % 2)
+        return false;
+      stage = Stage::kAudioDone;
+      return true;
+    }
+    if (type == "response.audio.transcript.delta") {
+      if (stage != Stage::kAudioDone || !delta || !delta->IsString() ||
+          delta->str != spoken->str)
+        return false;
+      stage = Stage::kTranscript;
+      return true;
+    }
+    if (type != "response.audio.transcript.done" || delta ||
+        stage != Stage::kTranscript)
+      return false;
+    stage = Stage::kClosed;
+    return true;
+  }
+
+  bool Finished(const Json* receipt, std::string_view status) const {
+    if (!hash) return !receipt;
+    // CompleteAudio commits its final bytes and all three closing events
+    // together. Cancellation and recovery can retain just the PCM prefix.
+    if (status != "completed")
+      return !receipt && ((stage == Stage::kPcm && !padded) ||
+                          (stage == Stage::kClosed && status != "incomplete"));
+    const auto* data = receipt ? receipt->Find("data") : nullptr;
+    return stage == Stage::kClosed && data && data->IsString() &&
+           receipt->GetString("format") == "pcm16" &&
+           IndexIs(*receipt, "sample_rate_hz", audio::TtsConfig::kSampleRate) &&
+           IndexIs(*receipt, "channels", 1) &&
+           receipt->GetString("transcript") == spoken->str &&
+           encoded == data->str.size() &&
+           trace::HexDigest(hash->Snapshot()) == receipt->GetString("sha256");
+  }
+};
 
 // A resume cursor skips delivery, not validation. Check the entire journal
 // before producing any bytes, including an empty resume after the last frame.
@@ -474,6 +724,8 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
   const auto& output = response.GetArray("output")->array;
   if (output.size() > ResponsesOutput::kMaxItems) return false;
   std::vector<ItemProgress> items(output.size());
+  AudioProgress audio;
+  const auto* receipt = response.Find("q4t_audio");
   bool queued = false;
   bool running = false;
   for (size_t i = 0; i < events.size(); ++i) {
@@ -495,9 +747,14 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
                           type == "response.queued" ||
                           type == "response.in_progress";
     if (!end && !progress) {
-      if (!running || event.Has("response") ||
-          !CheckOutputEvent(type, event, output, items))
+      if (!running || event.Has("response")) return false;
+      if (type.starts_with("response.audio.")) {
+        if ((!audio.spoken && !audio.Bind(output, items)) ||
+            !audio.Accept(type, event, receipt))
+          return false;
+      } else if (!CheckOutputEvent(type, event, output, items)) {
         return false;
+      }
       continue;
     }
     const auto* resource = event.Find("response");
@@ -506,7 +763,9 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
       return false;
     const auto current = resource->GetString("status");
     if (end) {
-      if (current != status || type != "response." + status) return false;
+      if (current != status || type != "response." + status ||
+          !audio.Finished(receipt, status))
+        return false;
       if (status == "completed" || status == "incomplete") {
         if (!running) return false;
         for (size_t j = 0; j < output.size(); ++j) {
@@ -529,7 +788,7 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
     }
     // Start and StartRunning publish before any output, including resumed
     // queued work. A progress snapshot cannot itself deliver a tool call.
-    if (!resource->GetArray("output")->array.empty() ||
+    if (!resource->GetArray("output")->array.empty() || resource->Has("q4t_audio") ||
         resource->GetString("model") != response.GetString("model") ||
         Nonnull(*resource, "error") || Nonnull(*resource, "completed_at") ||
         Nonnull(*resource, "incomplete_details"))
@@ -546,7 +805,7 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
       running = true;
     }
   }
-  return !expect_end;
+  return !expect_end && audio.Finished(receipt, status);
 }
 
 Json ViewResponse(Json response, const ItemViewOptions& view, const Json* web) {
