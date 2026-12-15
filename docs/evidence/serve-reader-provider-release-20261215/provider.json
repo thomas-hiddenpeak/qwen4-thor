@@ -1,0 +1,26 @@
+[
+  {
+    "role": "primary",
+    "binary": "e2c0987c2766d83eb0f9047a323e0ef4f2b3c6f8edbd364b37977fd36b352dd5",
+    "inputs": {
+      "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+      "tests/server_mcp_provider_test.cpp": "f93e1e4e6f49cf934ffd8d9734ad5d52edd6467d965acace3fb23234e4fb9e01",
+      "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a"
+    },
+    "server": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+    "log": "b1b22848b7cf4d0e5aeadf817be321a12c2eaf7ec4b373e2b6a65b18e4ed4851",
+    "summary": "117 tests, 117 passed, 0 failed, 0 skipped"
+  },
+  {
+    "role": "fallback",
+    "binary": "520b022c5786e5120c76c9e1b45235eed61d51e68726913c6efce03285e39ae6",
+    "inputs": {
+      "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+      "tests/server_mcp_provider_test.cpp": "f93e1e4e6f49cf934ffd8d9734ad5d52edd6467d965acace3fb23234e4fb9e01",
+      "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a"
+    },
+    "server": "0bf3d8c1bf0942a1a9da639435025ab6dbc715012957db418ca2ec5fbad76d10",
+    "log": "b1b22848b7cf4d0e5aeadf817be321a12c2eaf7ec4b373e2b6a65b18e4ed4851",
+    "summary": "117 tests, 117 passed, 0 failed, 0 skipped"
+  }
+]

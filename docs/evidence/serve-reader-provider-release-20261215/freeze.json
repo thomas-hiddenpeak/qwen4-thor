@@ -1,0 +1,94 @@
+{
+  "prior": 784,
+  "product_commit": "b87f9004553351135d2c7361f06e784235915079",
+  "review_commit": "ab301e151f8fae3fb8eea7fb753449baaca3008e",
+  "groups": [
+    "Responses clients",
+    "Chat clients",
+    "native MCP provider pages",
+    "host launch admission"
+  ],
+  "native": [
+    "src/server/mcp_provider.cpp",
+    "src/server/mcp_provider_calendar.cpp",
+    "src/server/mcp_provider_common.cpp",
+    "src/server/mcp_provider_common.h",
+    "src/server/mcp_provider_drive.cpp",
+    "src/server/mcp_provider_dropbox.cpp",
+    "src/server/mcp_provider_gmail.cpp",
+    "src/server/mcp_provider_graph.cpp",
+    "src/server/mcp_provider_graph.h",
+    "src/server/mcp_provider_graph_cursor.cpp",
+    "src/server/mcp_provider_internal.h",
+    "src/server/mcp_provider_outlook.cpp",
+    "src/server/mcp_provider_teams.cpp"
+  ],
+  "tests": [
+    "tests/fixtures/chat_schema_values.json",
+    "tests/server_mcp_provider_test.cpp"
+  ],
+  "changes": {
+    "src/server/mcp_provider.cpp": "9d7117474062c39bc126d6200e7736a18ba5959de50adce2e25497dde8831100",
+    "src/server/mcp_provider_calendar.cpp": "d0a650b633f16a536815973a689ef91b609048106ce717b286b13fda163bedcd",
+    "src/server/mcp_provider_common.cpp": "0f10220fb86c433850bb7e376de08330ad891438c336807c9c55a23eaa5d9e43",
+    "src/server/mcp_provider_common.h": "681312285588cf8d752a84e5874baaaab8817d4be62401b25b5625dc66138ccd",
+    "src/server/mcp_provider_drive.cpp": "f2bf995bdcdaf487624db37ee14d4051ab61d1f27b3772111614c2b8bb4eac74",
+    "src/server/mcp_provider_dropbox.cpp": "d74b12f6b1857aff7ed7799a857c06cfac93f898edff6bc74be8e0c10af91a6f",
+    "src/server/mcp_provider_gmail.cpp": "1551e6374da881d1bfccf58361b07c68f138d9ac1f4e15ff01c81082661f1f22",
+    "src/server/mcp_provider_graph.cpp": "f4e2df6d3272547e3ea337a7c6693e908ee492ccb4a4a3eb5c138d7b115c95b4",
+    "src/server/mcp_provider_graph.h": "e7d3ebb964c789a50ccd61f732c989d4b7e4c5eff67a120595d6c97dcb92f2d1",
+    "src/server/mcp_provider_graph_cursor.cpp": "4fee82754ad749f3e07a8cbb7ab26637f275521f4ded68c8169cf41ca981aa5f",
+    "src/server/mcp_provider_internal.h": "a9129fedbb24f9b882488adc4ad5e0a0e54ab8445616c7733db1b5a95d0fdd5a",
+    "src/server/mcp_provider_outlook.cpp": "192dd84a4a59cf4eee52f69ec29cec74c8ac80a731c13afbfcc515c3a8cf27a6",
+    "src/server/mcp_provider_teams.cpp": "cf16efe77ee7c53f1bb367a4458b5d75c94e9f65e53d9c1652d125d37bc6c174"
+  },
+  "expected": {
+    "primary": {
+      "model": "qwen3.8-flash-next",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
+    },
+    "fallback": {
+      "model": "qwen3.8-flash-next",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+    }
+  },
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  },
+  "workers": {
+    "record": "docs/evidence/serve-live-worker-memory-20261214/workers.json",
+    "sha256": "c7107cdee716d60f11fcb331cc9642ba68675980be5c315822cbb16b29c2ef94",
+    "files": {
+      "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+      "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+      "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+    }
+  },
+  "schemas": [],
+  "receipts": {
+    "docs/evidence/serve-chat-reasoning-controls-20261215/change-validation.json": "21c4c6aa532469b672c7d310f6622fe7b89ad058cecc9c3d370252d850445559",
+    "docs/evidence/serve-chat-schema-values-20261215/change-validation.json": "1b54fd1cc0dc051d21d53ebb0ac45bd91a59b9b14dc5a1cee56232d8b296f268",
+    "docs/evidence/serve-function-arguments-20261215/change-validation.json": "dfd89f00b562de7cbf18f615818a68413470cf8458d8a8dd4f4fa28a2b034bd9",
+    "docs/evidence/serve-graph-continue-20261215/change-validation.json": "612f536ed6ba3aaae9ce6bb71d4cfc9833bbe10826bdac3abd61a18eb81bca8c",
+    "docs/evidence/serve-manual-host-admission-20261215/change-validation.json": "835c6fea3292d1c420ce613d66953db44680fe8a6afb41bcc2d74e5658f3655e",
+    "docs/evidence/serve-mps-reclaim-20261215/change-validation.json": "f393b1fad6c247a9b4f6eae66a2abefd21fb80de9e095569d9e3d8b8375a4122",
+    "docs/evidence/serve-private-tenant-reads-20261215/change-validation.json": "e33e8afc288724b2da3040dad918bbd231abf233f17977542559ec333bd56005",
+    "docs/evidence/serve-provider-pages-20261215/change-validation.json": "f7b6b91b5f9ee6df0b4bd51efb32a6a636b420a1741078909f61607d29045e7c",
+    "docs/evidence/serve-response-schema-values-20261215/change-validation.json": "9a7e43509439cdeb863edf863c62b0780c1d2f5e0ffc288e1ed6fad53e1d66ae",
+    "docs/evidence/serve-responses-usage-reader-20261215/change-validation.json": "c85dda1281b380243f847703ffd3f4fb4f1a9ae77d2a1b9d6006e267551c8632",
+    "docs/evidence/serve-rev784-combined-20261215/change-validation.json": "e3fa1bffb8874034fd89c018555de30a3bbe39bb52fb9f2b813547821209529d",
+    "docs/evidence/serve-soak-business-audit-20261215/change-validation.json": "07b090c954799c00b69566eccfb5b127b2cb90b59b803b77d67c0d2e322c2242",
+    "docs/evidence/serve-soak-workload-20261215/change-validation.json": "984ac7b204f5d35d0bdb0cb35931efbd6ce0c1c34fc7902a1bc1dad2e815ad16"
+  },
+  "phase_before_manager": {
+    "conclusion": "cancelled",
+    "headSha": "b87f9004553351135d2c7361f06e784235915079",
+    "status": "completed",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49463441130"
+  },
+  "preflight": "bb759028d95b3b2d7bae561a5efad9ad06025d929093428b8a7f4260032fec3f"
+}

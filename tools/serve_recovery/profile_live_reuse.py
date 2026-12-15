@@ -2117,6 +2117,40 @@ INTEGRATED_RELEASES = {
             'primary': 'bc2f776de1e30db678cce83a6b2873e37eee696a6da1a87322f10dca5c899d17',
             'light': '98649c05f78d2d30fe556b34175cf04c30192955512b0758269a378a499b9d96'
         }
+    },
+    'q4t-profile-business-v220': {
+        'parent': 'q4t-profile-business-v218',
+        'retain_workers': True,
+        'format': 'q4t-reader-provider-fallback-v1',
+        'label': 'ACCEPT_READER_PROVIDER_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'reader-provider-fallback.json',
+        'acceptance': '6a414b1030937ac4b4386e4f6194da44477491444be9461287b4efdb0a1dc288',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': 'bce6f9682b19e86e73a05046f91f3a0a01664d91c36a8f96a0dee7b1aca7f500',
+            'light': 'ce96da1972b623f3332e87cbfd6e559962d5c97f1bef08485c610fd2ae1b0180'
+        },
+        'reviewed': {
+            'primary': '2ad7689343e8b519ef4961c35b4f02cb260f9883765398ba253e1489d6b8d425',
+            'light': '6b8a7d62fc55227acc9149ba01fd5b873de46310e7eae9519128e729fb7c7a24'
+        }
+    },
+    'q4t-profile-business-v221': {
+        'parent': 'q4t-profile-business-v219',
+        'retain_workers': True,
+        'format': 'q4t-reader-provider-primary-v1',
+        'label': 'ACCEPT_READER_PROVIDER_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'reader-provider-primary.json',
+        'acceptance': 'c4920cd6583252ee6d0b7048c0d91af356db33173004f3f91b6af9e8c065420e',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': 'e4dd77eb887523e0c8adaa424ca56040b8b4d333b4df0b9a568fc292687e9874',
+            'light': '83c0082a5b7e552b1e3aeffdfb0990c3888dedb377c99dfeb58124e9df4c2ab4'
+        },
+        'reviewed': {
+            'primary': 'bbceddb4f8b915112d9351b73af30206a7fcfaaa7873109c478ee07a880b9b10',
+            'light': '0bb4eafa4fd671ac73976ae6135ecc800c3c6e4c4607689ec036e1264f71213c'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
@@ -4868,6 +4902,12 @@ def _reuse_envelope(value, prior, prior_digest):
                            engine_sha256=new['binary_sha256'])
             ledger.require(value['business']['live']['workers'] == workers,
                            'unreviewed runtime workers or engine')
+        if release.get('retain_workers'):
+            previous_workers = prior['business']['live']['workers']
+            ledger.require(previous_workers['engine_sha256'] == old['binary_sha256'] and
+                           value['business']['live']['workers'] ==
+                           dict(previous_workers, engine_sha256=new['binary_sha256']),
+                           'retained Live workers or engine changed')
         if 'model_aliases' in release:
             ledger.require(added is None and 'model_aliases' not in before and
                            after.get('model_aliases') == release['model_aliases'] == [],

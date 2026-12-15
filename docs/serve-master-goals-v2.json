@@ -31319,7 +31319,7 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "pair_qualified_pending_managed_and_phase",
       "registered_parent": 784,
       "gate": "Group new prebuilt deployment needs into one reviewed stage.",
       "scope": [
@@ -31335,12 +31335,21 @@
         "docs/evidence/serve-soak-workload-20261215/change-validation.json",
         "docs/evidence/serve-rev784-combined-20261215/change-validation.json"
       ],
-      "registration_required_now": false,
+      "registration_required_now": true,
       "pending": [
-        "Recheck both physical candidates, host helper, rollback and package health in one integrated stage.",
-        "Verify and review six directed task transitions against actual signed package identities and resume interrupted Chat tasks."
+        "Verify both managed packages, bundled readers and protected host admission.",
+        "Review and exercise the six directed project-task transitions on these sealed identities.",
+        "Require the exact manager CI, merged source, rollback, new handoffs and a stopped-state readback before claiming delivery."
       ],
-      "estimate": "Shared stage when a prebuilt deployment needs the changes. Allow one engineering day for the pair and the integrated checks, subject to the build and the exclusive device window."
+      "estimate": "One integrated window. Phase CI and business checks can overlap. The operator and retention slots must match both accepted packages.",
+      "runtime_commit": "b87f9004553351135d2c7361f06e784235915079",
+      "qualification": "evidence/serve-reader-provider-release-20261215/README.md",
+      "capacity": {
+        "model_starts": 4,
+        "public_requests": 20,
+        "generations": 8,
+        "lease_samples": 314
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -33182,8 +33191,8 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
-      "next_queue": "bounded_next",
+      "state": "integrated_release_in_progress",
+      "next_queue": "next_integrated_release",
       "last_issued": "evidence/serve-runtime-safety-release-20261215/issued.json"
     },
     "last_issued_group": {
