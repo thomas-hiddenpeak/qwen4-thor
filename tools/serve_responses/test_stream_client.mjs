@@ -116,6 +116,77 @@ function messageFixture() {
   return { events, response, request: { stream: true } };
 }
 
+test('reasoning summary stays replayable through an asynchronous lookup', async () => {
+  const position = { output_index: 0, item_id: 'rs', summary_index: 0 };
+  const part = { type: 'summary_text', text: '片段🌱' };
+  const item = { type: 'reasoning', id: 'rs', status: 'completed', summary: [part] };
+  const response = { object: 'response', id: 'resp_a', status: 'completed', output: [item] };
+  const events = [
+    { ...position, type: 'response.reasoning_summary_text.delta', delta: '🌱' },
+    { ...position, type: 'response.reasoning_summary_text.done', text: part.text },
+    { ...position, type: 'response.reasoning_summary_part.done', part },
+    { type: 'response.output_item.done', output_index: 0, item },
+    { type: 'response.completed', response },
+  ].map((event, i) => ({ ...event, sequence_number: i + 6 }));
+  const cursor = new ResponseStreamCursor('resp_a', 5);
+  const request = { stream: true };
+  await assert.rejects(readResponseTerminal([{ ...events[0], delta: 'wrong' }], { request, cursor,
+    async retrieveStored(id) { assert.equal(id, response.id); return response; },
+  }), ResponseStreamProtocolError);
+  for (const [slot, patch] of [[0, { summary_index: true }], [1, { text: 'other' }],
+    [2, { part: { ...part, type: 'reasoning_text' } }], [3, { item: { ...item, status: 'in_progress' } }]]) {
+    const copy = events.slice();
+    copy[slot] = { ...copy[slot], ...patch };
+    await assert.rejects(readResponseTerminal(copy, { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 5);
+  }
+  assert.equal(await readResponseTerminal(events, { request, cursor }), response);
+  assert.equal(cursor.sequence_number, 10);
+});
+
+test('multiple annotations count Unicode code points', async () => {
+  const { events, request, response } = messageFixture();
+  const path = { type: 'file_path', file_id: 'f1', index: 1 };
+  const url = { type: 'url_citation', url: 'https://q4t.invalid/', title: '资料', start_index: 1, end_index: 3 };
+  const refs = [path, url];
+  events[5].part.annotations = refs;
+  response.output[1].content[0].annotations = refs;
+  events.splice(4, 0, ...refs.map((annotation, annotation_index) => ({
+    type: 'response.output_text.annotation.added', item_id: 'msg_a', output_index: 1, content_index: 0,
+    annotation_index, annotation,
+  })));
+  events.forEach((event, n) => { event.sequence_number = n; });
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  for (const [ref, patch] of [[path, { index: false }], [path, { file_id: '' }],
+    [url, { end_index: 4 }], [url, { start_index: 3 }], [url, { title: '\udfff' }]]) {
+    // Corrupt every copy, including the terminal resource.
+    const saved = { ...ref };
+    Object.assign(ref, patch);
+    await assert.rejects(readResponseTerminal(events, { request }), ResponseStreamProtocolError);
+    Object.assign(ref, saved);
+  }
+  const cursor = new ResponseStreamCursor('resp_a', 3);
+  await assert.rejects(readResponseTerminal([{ ...events[4], annotation_index: true }],
+    { request, cursor, retrieveStored: () => response }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 3);
+});
+
+test('reasoning projection uses creation and lookup selectors', () => {
+  const selected = ['reasoning.encrypted_content'];
+  const item = { id: 'rs', type: 'reasoning', status: 'completed', summary: [],
+    content: [{ type: 'reasoning_text', text: '✓' }] };
+  const clear = { ...usageFixture(), output: [item] };
+  const sealed = { ...clear, output: [{ ...item, encrypted_content: 'opaque' }] };
+  for (const [include, retrievalInclude, expected] of [[selected, undefined, sealed], [selected, [], clear],
+    [[], selected, clear], [selected, selected, sealed]]) {
+    const opts = { request: { include }, retrievalInclude };
+    assert.equal(readResponseResource(expected, opts), expected);
+    assert.throws(() => readResponseResource(expected === sealed ? clear : sealed, opts), /reasoning projection/);
+  }
+  const partial = { ...sealed, status: 'incomplete' };
+  assert.equal(readResponseResource(partial, { request: {} }), partial);
+});
+
 test('a conflicting visible answer keeps the whole message replayable', async () => {
   const { events, request, response } = messageFixture();
   for (const change of [{ delta: 'other' }, { delta: '\ud800' }, { content_index: true },

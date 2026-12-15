@@ -308,8 +308,11 @@ function verifyAudio(resource, id, speech, stored) {
   return resource;
 }
 
-const textEvents = new Map(['output_text', 'refusal'].flatMap(family =>
-  ['delta', 'done'].map(action => ['response.' + family + '.' + action, [action, family]])));
+const textEvents = new Map([
+  ['output_text', 'output_text'], ['refusal', 'refusal'],
+  ['reasoning_text', 'reasoning_text'], ['reasoning_summary_text', 'summary_text'],
+].flatMap(([tag, family]) =>
+  ['delta', 'done'].map(action => ['response.' + tag + '.' + action, [action, family]])));
 
 // Full content carries token bytes. Delta and done events carry only the
 // ordered scores, including each sampled token's alternatives.
@@ -448,9 +451,11 @@ class Probabilities {
 
 // Compare each visible message's received interval with its terminal parts.
 class Messages {
-  constructor(suffix, probabilities) {
+  constructor(suffix, probabilities, include, retrievalInclude) {
     this.probabilities = probabilities;
     this.suffix = suffix;
+    const selector = 'reasoning.encrypted_content';
+    this.sealed = (include ?? []).includes(selector) && (retrievalInclude == null || retrievalInclude.includes(selector));
     this.rows = new Map();
     this.size = 0;
   }
@@ -466,6 +471,38 @@ class Messages {
     return value;
   }
 
+  annotation(ref, id, limit = Infinity) {
+    const kind = ref?.type;
+    let fields;
+    if (kind === 'url_citation') fields = ['url', 'title'];
+    else if (kind === 'container_file_citation') fields = ['container_id', 'file_id', 'filename'];
+    else if (kind === 'file_citation') fields = ['file_id', 'filename'];
+    else if (kind === 'file_path') fields = ['file_id'];
+    else throw new ResponseStreamProtocolError('Invalid text annotation type', id);
+    const names = fields.map(k => this.value(ref[k], id));
+    if (names.some((s, i) => !s && fields[i] !== 'title')) {
+      throw new ResponseStreamProtocolError('Missing annotation identity', id);
+    }
+    const single = kind === 'file_citation' || kind === 'file_path';
+    const start = single ? null : ref.start_index, end = single ? ref.index : ref.end_index;
+    if (!validSequence(end) || (!single && (!validSequence(start) || start >= end)) || end > limit) {
+      throw new ResponseStreamProtocolError('Invalid annotation range', id);
+    }
+    return [kind, names, start, end];
+  }
+
+  annotations(part, text, id) {
+    const refs = part.annotations ?? [];
+    if (!Array.isArray(refs) || (refs.length && part.type !== 'output_text')) {
+      throw new ResponseStreamProtocolError('Invalid text annotations', id);
+    }
+    if (!refs.length) return [];
+    // q4t uses Unicode code points. JS string.length counts UTF-16 units.
+    let length = 0;
+    for (const _ of text) length++;
+    return refs.map(ref => this.annotation(ref, id, length));
+  }
+
   content(item, id) {
     if (item.role !== 'assistant' || !Array.isArray(item.content)) {
       throw new ResponseStreamProtocolError('Invalid message snapshot', id);
@@ -474,35 +511,72 @@ class Messages {
       if (!['output_text', 'refusal'].includes(part?.type)) {
         throw new ResponseStreamProtocolError('Unexpected message part', id);
       }
-      return [part.type, this.value(part.type === 'output_text' ? part.text : part.refusal, id)];
+      const text = this.value(part.type === 'output_text' ? part.text : part.refusal, id);
+      return [part.type, text, this.annotations(part, text, id)];
     });
   }
 
+  snapshot(item, id) {
+    if (item.type === 'message') return ['message', null, null, this.content(item, id)];
+    // A summary-only item may omit content entirely.
+    const opaque = item.encrypted_content ?? null;
+    if (opaque !== null && !this.value(opaque, id)) {
+      throw new ResponseStreamProtocolError('Empty encrypted reasoning', id);
+    }
+    const values = [];
+    for (const [parts, family] of [[item.content ?? [], 'reasoning_text'], [item.summary, 'summary_text']]) {
+      if (!Array.isArray(parts)) throw new ResponseStreamProtocolError('Invalid reasoning snapshot', id);
+      for (const part of parts) {
+        if (part?.type !== family) throw new ResponseStreamProtocolError('Invalid reasoning part', id);
+        values.push([family, this.value(part.text, id), []]);
+      }
+    }
+    return ['reasoning', item.status, opaque, values];
+  }
+
   accept(kind, event, id) {
-    const { item, part, output_index: index, content_index: position } = event;
-    let identifier, key, value, source;
+    const { item, part, output_index: index } = event;
+    let identifier, key, value, source, itemType;
     if (kind === 'response.output_item.added' || kind === 'response.output_item.done') {
-      if (item?.type !== 'message') return false;
+      itemType = item?.type;
+      if (!['message', 'reasoning'].includes(itemType)) return false;
       identifier = item.id;
       key = [kind.endsWith('.added') ? 'open' : 'close'];
       source = item;
-      value = this.content(item, id).flat();
+      value = this.snapshot(item, id);
+    } else if (kind === 'response.output_text.annotation.added') {
+      const { content_index: position, annotation_index: number } = event;
+      if (!validSequence(position) || !validSequence(number)) {
+        throw new ResponseStreamProtocolError('Invalid annotation position', id);
+      }
+      itemType = 'message';
+      identifier = event.item_id;
+      key = ['annotation', position, 'output_text', number];
+      value = this.annotation(event.annotation, id);
     } else {
       let action, family;
       if (textEvents.has(kind)) {
         [action, family] = textEvents.get(kind);
         source = event;
       } else if (['response.content_part.added', 'response.content_part.done'].includes(kind) &&
-                 ['output_text', 'refusal'].includes(part?.type)) {
+                 ['output_text', 'refusal', 'reasoning_text'].includes(part?.type)) {
         action = kind.endsWith('.added') ? 'start' : 'end';
         family = part.type;
         source = part;
+      } else if (['response.reasoning_summary_part.added', 'response.reasoning_summary_part.done'].includes(kind)) {
+        if (part?.type !== 'summary_text') throw new ResponseStreamProtocolError('Invalid reasoning summary part', id);
+        action = kind.endsWith('.added') ? 'start' : 'end';
+        family = 'summary_text';
+        source = part;
       } else return false;
+      itemType = ['output_text', 'refusal'].includes(family) ? 'message' : 'reasoning';
       identifier = event.item_id;
+      const position = family === 'summary_text' ? event.summary_index : event.content_index;
       if (!validSequence(position)) throw new ResponseStreamProtocolError('Invalid content position', id);
       key = [action, position, family];
-      const field = action === 'delta' ? 'delta' : family === 'output_text' ? 'text' : 'refusal';
+      const field = action === 'delta' ? 'delta' : family === 'refusal' ? 'refusal' : 'text';
       value = this.value(source[field], id);
+      if (action === 'start' || action === 'end') value = [value, this.annotations(source, value, id)];
     }
     if (!validSequence(index) || index >= 512 || !shortText(identifier, 1024)) {
       throw new ResponseStreamProtocolError('Invalid message position or ID', id);
@@ -511,7 +585,7 @@ class Messages {
     if (!this.rows.has(index)) this.rows.set(index, { identifier, events: [] });
     const row = this.rows.get(index);
     if (row.identifier !== identifier) throw new ResponseStreamProtocolError('Message ID changed in stream', id);
-    this.probabilities?.accept(index, key, source, id);
+    if (itemType === 'message' && key[0] !== 'annotation') this.probabilities?.accept(index, key, source, id);
     if (key[0] === 'delta') {
       if (!row.events.length || !sameFields(row.events.at(-1)[0], key)) row.events.push([key, []]);
       row.events.at(-1)[1].push(value);
@@ -525,24 +599,38 @@ class Messages {
     const seen = new Set();
     let matched = 0;
     for (const [index, item] of resource.output.entries()) {
-      if (item?.type !== 'message') continue;
+      if (!['message', 'reasoning'].includes(item?.type)) continue;
+      // Older item projections can contain a type-only marker.
+      if (item.type === 'reasoning' && !Object.hasOwn(resource, 'created_at') &&
+          !['id', 'content', 'summary', 'status', 'encrypted_content'].some(k => Object.hasOwn(item, k))) continue;
       if (!shortText(item.id, 1024) || seen.has(item.id)) {
         throw new ResponseStreamProtocolError('Invalid or repeated message ID', id);
       }
       seen.add(item.id);
+      const snapshot = this.snapshot(item, id);
+      const parts = snapshot[3];
+      const reasoning = item.type === 'reasoning';
+      if (reasoning && (item.status !== 'completed' || !parts.length)) {
+        throw new ResponseStreamProtocolError('Invalid completed reasoning', id);
+      }
+      if (reasoning && this.sealed !== (snapshot[2] !== null)) {
+        throw new ResponseStreamProtocolError('Unexpected reasoning projection', id);
+      }
       const row = this.rows.get(index);
       if (!row && (this.suffix || stored)) continue;
       if (row?.identifier !== item.id) throw new ResponseStreamProtocolError('Missing or different message', id);
       matched++;
       const { events } = row;
-      const parts = this.content(item, id);
-      const expected = [[['open'], []]];
-      for (const [n, [family, value]] of parts.entries()) {
-        expected.push([['start', n, family], '']);
+      const expected = [[['open'], [item.type, reasoning ? 'in_progress' : null, null, []]]];
+      let contentIndex = 0, summaryIndex = 0;
+      for (const [family, value, annotations] of parts) {
+        const n = family === 'summary_text' ? summaryIndex++ : contentIndex++;
+        expected.push([['start', n, family], ['', []]]);
         if (value) expected.push([['delta', n, family], value]);
-        expected.push([['done', n, family], value], [['end', n, family], value]);
+        for (const [j, ref] of annotations.entries()) expected.push([['annotation', n, family, j], ref]);
+        expected.push([['done', n, family], value], [['end', n, family], [value, annotations]]);
       }
-      expected.push([['close'], parts.flat()]);
+      expected.push([['close'], snapshot]);
       const offset = expected.findIndex(([key]) => sameFields(key, events[0][0]));
       const end = offset + events.length;
       if (offset < 0 || (offset && !this.suffix) || end > expected.length || (!stored && end !== expected.length)) {
@@ -553,7 +641,7 @@ class Messages {
         if (!sameFields(key, wanted)) throw new ResponseStreamProtocolError('Unexpected message event or position', id);
         if (key[0] === 'delta') {
           if (matchesSegment(value.join(''), text, i !== 0, i + 1 < events.length)) continue;
-        } else if (Array.isArray(text) ? sameFields(value, text) : value === text) continue;
+        } else if (isDeepStrictEqual(value, text)) continue;
         throw new ResponseStreamProtocolError('Stream differs from message text', id);
       }
     }
@@ -1812,7 +1900,9 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
 export function readResponseResource(resource, { request, responseId = resource?.id, retrievalInclude } = {}) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  return verifyTerminal(resource, responseId, { probabilities, policy: reviewPolicy(request, responseId),
+  const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
+    ? new Messages(false, probabilities, request.include, retrievalInclude) : null;
+  return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format: answerFormat(request, responseId),
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
 }
@@ -1885,7 +1975,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  const messages = request?.stream === true ? new Messages(suffix, probabilities) : null;
+  const messages = request?.stream === true
+    ? new Messages(suffix, probabilities, request.include, retrievalInclude) : null;
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId);
   let sawOutput = cursor?.saw_output ?? false;

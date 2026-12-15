@@ -17,6 +17,21 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
         self.response = dict(object='response', id='r', status='completed', created_at=1,
                              output=[], prompt_cache_options={}, usage=self.cost)
 
+    def test_reasoning_projection_uses_creation_and_lookup_selectors(self):
+        selected = ['reasoning.encrypted_content']
+        item = dict(id='rs', type='reasoning', status='completed', summary=[],
+                    content=[dict(type='reasoning_text', text='✓')])
+        clear = dict(self.response, output=[item])
+        sealed = dict(self.response, output=[dict(item, encrypted_content='opaque')])
+        for original, retrieved, expected in [(selected, None, sealed), (selected, [], clear),
+                                              ([], selected, clear), (selected, selected, sealed)]:
+            opts = dict(request=dict(include=original), retrieval_include=retrieved)
+            self.assertIs(read_response_resource(expected, **opts), expected)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'reasoning projection'):
+                read_response_resource(clear if expected is sealed else sealed, **opts)
+        partial = dict(sealed, status='incomplete')
+        self.assertIs(read_response_resource(partial, request={}), partial)
+
     def test_usage_and_legacy_projection(self):
         for status in ('completed', 'incomplete'):
             resource = dict(self.response, status=status)
@@ -117,6 +132,68 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                             dict(type='response.completed', response=self.response)])
         for seq, event in enumerate(self.events):
             event['sequence_number'] = seq
+
+    async def test_reasoning_summary_held_through_async_lookup(self):
+        position = dict(output_index=0, item_id='rs', summary_index=0)
+        part = dict(type='summary_text', text='片段🌱')
+        item = dict(type='reasoning', id='rs', status='completed', summary=[part])
+        response = dict(self.response, output=[item])
+        events = [dict(position, type='response.reasoning_summary_text.delta', delta='🌱'),
+                  dict(position, type='response.reasoning_summary_text.done', text=part['text']),
+                  dict(position, type='response.reasoning_summary_part.done', part=part),
+                  dict(type='response.output_item.done', output_index=0, item=item),
+                  dict(type='response.completed', response=response)]
+        for n, event in enumerate(events, 6):
+            event['sequence_number'] = n
+
+        async def get(rid):
+            self.assertEqual(rid, 'resp_a')
+            return response
+
+        async def prefix():
+            yield dict(events[0], delta='wrong')
+
+        cursor = ResponseStreamCursor('resp_a', 5)
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(prefix(), request=self.request, cursor=cursor,
+                                               retrieve_stored=get)
+        for slot, patch in [(0, dict(summary_index=True)), (1, dict(text='other')),
+                            (2, dict(part=dict(part, type='reasoning_text'))),
+                            (3, dict(item=dict(item, status='in_progress')))]:
+            copy = list(events)
+            copy[slot] = dict(copy[slot], **patch)
+            with self.subTest(slot=slot), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(copy, request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 5)
+        self.assertIs(read_response_terminal(events, request=self.request, cursor=cursor), response)
+        self.assertEqual(cursor.sequence_number, 10)
+
+    def test_multiple_annotations_count_unicode_code_points(self):
+        path = dict(type='file_path', file_id='f1', index=1)
+        url = dict(type='url_citation', url='https://q4t.invalid/', title='资料', start_index=1, end_index=3)
+        refs = [path, url]
+        self.events[5]['part']['annotations'] = refs
+        self.response['output'][1]['content'][0]['annotations'] = refs
+        self.events[4:4] = [dict(type='response.output_text.annotation.added', item_id='msg_a',
+                                output_index=1, content_index=0, annotation_index=i, annotation=ref)
+                            for i, ref in enumerate(refs)]
+        for n, event in enumerate(self.events):
+            event['sequence_number'] = n
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        for ref, patch in [(path, dict(index=False)), (path, dict(file_id='')),
+                           (url, dict(end_index=4)), (url, dict(start_index=3)),
+                           (url, dict(title='\udfff'))]:
+            # Corrupt all copies alike. Identity checks alone cannot detect a bad range.
+            saved = dict(ref)
+            ref.update(patch)
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(self.events, request=self.request)
+            ref.update(saved)
+        cursor = ResponseStreamCursor('resp_a', 3)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(self.events[4], annotation_index=True)],
+                                   request=self.request, cursor=cursor, retrieve_stored=lambda _: self.response)
+        self.assertEqual(cursor.sequence_number, 3)
 
     def test_bad_visible_text_keeps_message_replayable(self):
         for patch in (dict(delta='other'), dict(delta='\ud800'), dict(content_index=True),

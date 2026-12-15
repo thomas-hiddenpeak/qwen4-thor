@@ -48,13 +48,28 @@ Pass the original streaming request, including `stream: true`, to the terminal
 reader. Python accepts `request=body` and Node accepts `{ request: body }`.
 Keep the same options for a resumed stream. Python also accepts the SDK's
 `extra_body` wrapper. Without the stream flag the existing cursor behavior
-is preserved and visible text is not checked against the terminal.
+is preserved and the reader skips the stream-to-terminal text comparison.
 
 For a completed native response the reader compares assistant message IDs,
 output and content positions, text and refusal fragments, part completions
 and item snapshots with the returned message. This checks the displayed
 content, including JSON text. A failed or incomplete turn can retain
 diagnostic text.
+
+The same comparison covers reasoning text, its separately indexed summaries,
+and output annotations. An annotation must match its message, content part,
+position and terminal reference, including the file or container ID or the
+URL and title. Text offsets count Unicode code points. A valid reference
+does not establish that a source is trustworthy or accessible to the user.
+
+For full native JSON resources, pass the creation body to validate reasoning
+items and annotation ranges even without a preceding stream. Request
+`reasoning.encrypted_content` on creation to receive the opaque value. For
+a stored read, also select it on the GET. Pass the query selectors as
+`retrieval_include` in Python or `retrievalInclude` in Node, including an
+empty list when the GET omits the field. Use the same selection for an SSE
+replay and its fallback lookup. The reader compares opaque values as strings.
+Only the server verifies their cryptographic authenticity during continuation.
 
 Pass the submitted `text.format` on the direct JSON read as well as on every
 stream and same-ID lookup. With `json_object` or `json_schema`, a completed
@@ -73,7 +88,7 @@ including patterns and formats. Applications still check business rules,
 citations and tool permissions. Without the
 original format, the reader cannot enforce these request constraints.
 
-Keep the cursor before the first unverified message until the terminal
+Keep the cursor before the first unverified message or reasoning item until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved
 position inside a message checks only the received interval. To verify all
 the fragments start at the beginning. Treat displayed deltas as provisional
