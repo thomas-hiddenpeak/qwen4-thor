@@ -6,6 +6,10 @@
 
 [引用与中断恢复](evidence/serve-client-citation-history-20261216/README.md)覆盖旧投影、缺少原请求和只读回部分事件的场景。若已收到的引用、消息归属或工具标识与最终结果不符，停止派发并保留原响应 ID。未收到的内容仍需通过原始回包和业务证据核实。
 
+### Responses 写入未确认
+
+收到 `object_commit_unknown` 时，保存原响应 ID 和工具账本，通过同一客户读取原对象，避免再次创建任务或派发工具。前台流在写入结果未知时可返回 `error`。后台创建成功后，读取可能返回 HTTP 200 且 `status=failed`。执行中断的公开字段是 `error.code=server_error` 和 `error.type=background_execution_interrupted`。已经提交的成功结果仍可读回。[主线候选的故障与读回记录](evidence/serve-response-reconcile-memory-20261216/README.md)保留了 rev790 尚未包含的检查点诊断修复。
+
 ### 委派回答的分数
 
 [委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)验证 Python 与 Node 的完整读取、断点与补查。创建时选择 `message.output_text.logprobs` 或设定正数 `top_logprobs`。读取已存结果时仍须显式选择 include。增量和正文 done 事件省略 token 字节，内容部件和最终消息保留字节。旧服务没有记录的子代理分数无法补出。

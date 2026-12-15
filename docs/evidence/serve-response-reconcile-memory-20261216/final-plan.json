@@ -1,0 +1,18 @@
+{
+  "source": "93c306046eb631d76265538290d3308a1acde6ce",
+  "engine": "e63938f8ad80e58f784e93dfdc171c776b376fa180720a4fa6435f5ea18cbd6b",
+  "level": 2,
+  "scenario": "Lose one application storage acknowledgement on the private instance while an owned task is in progress. Verify metadata-only reconciliation, tenant continuity and cleanup.",
+  "model_starts": 1,
+  "background_responses": 2,
+  "chat": 1,
+  "faults": 1,
+  "max_business_http": 16,
+  "max_seconds": 420,
+  "alarm_seconds": 360,
+  "shared_service_actions": 0,
+  "cold": false,
+  "performance": false,
+  "cumulative_start_limit": 3,
+  "reason": "The first fault showed the drained job had zero credits while the unavailable storage process had returned its own 2 GiB. Check each live worker with its configuration and require exact restoration after replacement. Also fix the checkpoint status incorrectly labelled as a parsing failure and verify actual HTTP continuity."
+}

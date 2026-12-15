@@ -338,6 +338,7 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
   }
   job->control = std::make_shared<RequestControl>(
       run->Id(), "", Clock::now() + duration, client.Id());
+  job->scope = scope;
   job->client = client;
   job->run = std::move(run);
   job->run->BindBackgroundControl(job->control);
@@ -357,7 +358,7 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
                    "Evaluation sample exceeds the background input limit");
     size_t client_count = 0;
     for (const auto& [_, existing] : state_->jobs)
-      client_count += existing->run->Scope() == scope;
+      client_count += existing->scope == scope;
     if (state_->jobs.size() >= state_->options.max_jobs ||
         client_count >= state_->options.max_client_jobs ||
         job->bytes > state_->options.max_input_bytes ||
@@ -426,7 +427,7 @@ ObjectReply ResponsesJobs::Adopt(std::unique_ptr<ResponsesExecution> run,
   if (close_on_submit) {
     Execute(job);
     return ResponsesState(state_->objects)
-        .Retrieve(job->run->Id(),
+        .Retrieve(job->control->id(),
                   {scope, Clock::now() + std::chrono::seconds(2), {}});
   }
   state_->changed.notify_all();
@@ -708,7 +709,15 @@ void ResponsesJobs::Release(const std::shared_ptr<Job>& job,
   // Reconciliation retains metadata, never a live token reservation.
   job->permit.reset();
   if (auto rate = std::move(job->rate)) rate->Settle();
+  // Destroy input trees and any generated output outside the queue lock,
+  // before returning their credits. Keep the scoped slot and control until
+  // the durable outcome is known. Later reconciliation retries have no run.
+  job->run.reset();
   const std::lock_guard lock(state_->mutex);
+  state_->bytes -= job->bytes;
+  job->bytes = 0;
+  job->memory.reset();
+  job->reserved = 0;
   job->rate_waiting = false;
   if (!known_terminal) {
     job->stage = Job::Stage::kUncertain;
@@ -720,10 +729,7 @@ void ResponsesJobs::Release(const std::shared_ptr<Job>& job,
     const auto found =
         std::find_if(state_->jobs.begin(), state_->jobs.end(),
                      [&](const auto& entry) { return entry.second == job; });
-    if (found != state_->jobs.end() && found->second == job) {
-      state_->bytes -= job->bytes;
-      state_->jobs.erase(found);
-    }
+    if (found != state_->jobs.end()) state_->jobs.erase(found);
   }
   state_->changed.notify_all();
 }
@@ -732,13 +738,13 @@ void ResponsesJobs::Reconcile(const std::shared_ptr<Job>& job) noexcept {
   try {
     ++job->recovery_attempts;
     StateAccess access{
-        job->run->Scope(), Clock::now() + std::chrono::milliseconds(2000), {}};
+        job->scope, Clock::now() + std::chrono::milliseconds(2000), {}};
     // No executor owns this job now. Read a fresh revision before deciding;
     // an already committed success wins and must never become failed.
     const auto result =
         ResponsesState(state_->objects)
             .Interrupt(
-                job->run->Id(), access, "background_execution_interrupted",
+                job->control->id(), access, "background_execution_interrupted",
                 "Execution owner ended without a confirmed terminal result");
     Release(job, result.ok() || result.http_status == 404);
   } catch (...) {
