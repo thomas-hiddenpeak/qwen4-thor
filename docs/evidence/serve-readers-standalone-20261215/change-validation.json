@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Standalone Responses and Assistants archive identity and isolated replay. No change to device packages, models or service lifecycle.",
+  "verify": "docs/evidence/serve-readers-standalone-20261215/verify.py",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-assistant-content-20261215/after.json": "068ce26262d237e9fb3f31e0346faf65afbcdeb383b353ea074359e4c6fa0f07",
+    "docs/evidence/serve-assistant-content-20261215/cases.py": "6d096dcc377fdfc74ca12129afc5e12695f6adc55462ad44acd1ce9194250dc8",
+    "docs/evidence/serve-assistant-content-20261215/change-validation.json": "e48d09bd57416b324c68cbf50974001f8434e82697206025c4e29d6047d2a2d1",
+    "docs/evidence/serve-assistant-stream-binding-20261214/cases.py": "3efee478c6d03e40b60226bc1faca85f7510bf791eb29cd55a68b1e8c12c10c7",
+    "docs/evidence/serve-assistant-stream-binding-20261214/consumer.mts": "911a7bc326e3c3a489f107bf26fbee98a697e67acae075b487eff1ffdefafa30",
+    "docs/evidence/serve-assistant-stream-binding-20261214/replay.mjs": "36f2ae55a0b3f1ada62c83f54bca53f0ea9bae26afe4a62aee7e29d1a880445c",
+    "docs/evidence/serve-assistant-stream-binding-20261214/replay.py": "db3ec176b37a5ea3af86ea0d2292065194894542bc885dbccd271571ebaf994d",
+    "docs/evidence/serve-response-mcp-directory-20261215/replay.py": "bfa744865092e4623bb365647cd825fc3b65240dc89bd31f6bd5f536b0ee03dc",
+    "docs/evidence/serve-response-mcp-policy-20261215/change-validation.json": "9f930892c1e59e5091111e10acc4a94de401e08d8a1446353dcf93c3d94ee551",
+    "docs/evidence/serve-response-mcp-policy-20261215/replay.py": "258d20e8b399d5c94e96b227a82bab53583dceca4238001c92f657d9ddf16b27",
+    "docs/evidence/serve-response-mcp-result-20261215/replay.py": "30d7a8de359b5796e11ae52b35cc0131d5480c794f676fc1772f90f97cca4ebb",
+    "docs/evidence/serve-response-terminal-20261215/change-validation.json": "4087e657cef8d3802314d04f16e8e406602607948d2951cde46ee4121069088b",
+    "docs/evidence/serve-response-terminal-20261215/citations.json": "c966e46cbf09a13e9f1f6e067f784fca2839ac374dccb0fce7c7cb95d39a5378",
+    "docs/evidence/serve-response-terminal-20261215/citations.py": "e34357e858f56f8369c455e8b638c712ecd035471f9a1210393c937ca7044267",
+    "docs/evidence/serve-response-terminal-20261215/policy.json": "ea120235bfd7a59fbac8e0c54feff91726c269bed3c2dcbe48b568a3f9965c45",
+    "docs/evidence/serve-response-terminal-20261215/replay.json": "fbb2331a297719a7fe01444f5bf8109cbc75c4552cd965095e414db1da358f4d",
+    "docs/evidence/serve-response-terminal-20261215/replay.py": "71d9664381735389a2e92bd942d7e819048348dbf3d1dc80a38be90ab0d6c9e6",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.mjs": "77faa12c92b3172bc81ba56681bd4b5098fdfe9cc9d9a8963c296803c1d16bec",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.py": "16fb918aa8fb6f9398200f0e328644f074a9d773488c11274f41393094edc09f",
+    "docs/evidence/serve-responses-usage-reader-20261215/replay.py": "889f7b9c28a26189aad98757185de522ed6a5004d6ee015223c2e7a243d9a265",
+    "docs/evidence/serve-rev786-handoff-20261215/change-validation.json": "a814b65a31b3a6fa3f792f333e63fe0ddb0c3483628d201591f69a36fe8b6e18",
+    "docs/evidence/serve-rev786-handoff-20261215/directory.json": "38a42d55a89cf0a50973dd3c10ba7580a0c04eaa015e93df389409a03c4f41d2",
+    "docs/evidence/serve-rev786-handoff-20261215/result.json": "ae69511889eaa095b1253f6eeafa42e1aa67ba23d7429df3c1f947df6b935c1f",
+    "docs/serve-master-goals-v2.json": "2f84cf130067c75f9e8bd9abb5de7743318cb2e72c3541b28ac32a7bbd0182a2",
+    "tools/serve_audit/assistant_stream_reader.py": "d5a1507743d29f6bbab6e28e7724bb8901a01c38f6fddf2288319780d88d7a0a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+    "tools/serve_responses/stream_client.mjs": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856",
+    "tools/serve_responses/stream_client.py": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee"
+  },
+  "artifacts": {
+    "docs/evidence/serve-readers-standalone-20261215/README.md": "96c4296127fed078f96a88cf5b67ad7632c779f5c1969ccf81095773e7b7c723",
+    "docs/evidence/serve-readers-standalone-20261215/qualified.json": "0870a6a927617c1f0e1824f49040f31b6fdf379ba62c1363e855d8cc4ea3935c",
+    "docs/evidence/serve-readers-standalone-20261215/qualify.py": "13f4f4dd97dd62b0ed4aee7da58775d7aa19f0c5c6c340dd0c8550eeeed21a16",
+    "docs/evidence/serve-readers-standalone-20261215/verify.py": "db65cedef8469d2855d94c14a35d4ef8e2f08a8751852623ca821a674839ed68"
+  }
+}

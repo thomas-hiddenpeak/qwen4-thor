@@ -19703,6 +19703,20 @@
     },
     {
       "id": "Q02",
+      "standalone_response_and_assistant_readers": {
+        "tasks": ["A12", "Q02"],
+        "level": 1,
+        "source_commit": "f0bdfb599a75a91cb0aff4b3e5788aa364033a5a",
+        "record": "evidence/serve-readers-standalone-20261215/qualified.json",
+        "delivery": "evidence/serve-readers-standalone-20261215/README.md",
+        "sha256": "d5e384ddcc69012659c89c6afc5bae6608365292407432881e87434721d2a715",
+        "archive_bytes": 58421,
+        "sdk_versions": 6,
+        "isolated_replays": 120,
+        "model_starts": 0,
+        "registered_revision": 786,
+        "installed_in_service_packages": false
+      },
       "rev786_prebuilt_review": {
         "level": 1,
         "source_qualified": "evidence/serve-rev786-handoff-20261215/change-validation.json",
@@ -31423,6 +31437,7 @@
         "docs/evidence/serve-mcp-private-read-20261215/change-validation.json",
         "docs/evidence/serve-reader-provider-release-20261215/change-validation.json",
         "docs/evidence/serve-reader-task-continuity-20261215/change-validation.json",
+        "docs/evidence/serve-readers-standalone-20261215/change-validation.json",
         "docs/evidence/serve-rev786-handoff-20261215/change-validation.json"
       ],
       "gate": "Group new prebuilt deployment needs into one reviewed stage."
