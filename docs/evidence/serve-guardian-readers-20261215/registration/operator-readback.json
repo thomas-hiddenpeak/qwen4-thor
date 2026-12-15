@@ -1,0 +1,16 @@
+{
+  "publication_revision": 788,
+  "operator_sha256": "eecd482a736ed6a33502dbe16f1e66d50cea790834a8918d6d20d1195c422d6a",
+  "available_bytes": 14830260224,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-guardian-readers-20261215/paired/primary/bundle",
+      "manifest_sha256": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

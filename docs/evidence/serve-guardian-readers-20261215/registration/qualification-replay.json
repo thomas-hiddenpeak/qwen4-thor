@@ -1,0 +1,27 @@
+{
+  "qualified": "29a10b26548093afb9c350fc7ac69af5040b5d9e",
+  "handoff": "7446c271f310fdc479d3b57c627f1dd7270a5be5",
+  "original_verifier": "docs/evidence/serve-guardian-readers-20261215/verify.py",
+  "reply": [
+    "Thor policy handoff, 19 interleavings, adoption and resource identity. 60 distinct test names.",
+    "Verified sealed pair, capacity reuse, both live tool sessions, SDK controls and cross-tenant rejection.",
+    "Reviewed source, independent rollback, Guardian inputs and operator checks verified."
+  ],
+  "phase_inputs": 133,
+  "phase_artifacts": 37,
+  "policy_inputs": 64,
+  "policy_artifacts": 11,
+  "inventory_old": "0d38c0a9474c0d237f32f874e24cced5afe763fd5bb18f01a15525c5a56d0db3",
+  "inventory_new": "109a474616f80adfc38af08611d97ba08e0509df801c1010ec18b4bac88d5a6a",
+  "inventory_updates": {
+    "tools/serve_soak/native_report.py": {
+      "before": "41a5f584903e58dd6d0d1493ed40f530192a792f8fb33a5eb06a8d361417f35b",
+      "after": "a8304945c3e5f73c4ed1ad5f688a3e13cbd99e61b5dc7b2ec790c0564fd77a7c"
+    },
+    "tools/serve_soak/native_observations.py": {
+      "before": "dea99e38f4bed519a06ef6b987795bfe64f82ed4e71fdb3ab3b98a1a16bacb8d",
+      "after": "28d242959f851dc00f3025b0e32773ed05a6c231c925f4e0b722066f27d236a8"
+    }
+  },
+  "model_starts": 0
+}

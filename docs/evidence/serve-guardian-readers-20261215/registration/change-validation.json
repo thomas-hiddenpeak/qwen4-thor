@@ -1,0 +1,46 @@
+{
+  "level": 2,
+  "scope": "Stopped registration and installed handoff for both independently qualified engine lineages.",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-guardian-readers-20261215/registration/lease.json"
+  },
+  "verify": "docs/evidence/serve-guardian-readers-20261215/registration/verify_issued.py",
+  "inputs": {
+    "docs/evidence/serve-reader-provider-release-20261215/issued.json": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "docs/evidence/serve-guardian-readers-20261215/change-validation.json": "ebfd7fa3bf819b3a95631f757555e94998ddd82d1c58101df12d39eb20a1c74f",
+    "docs/evidence/serve-guardian-readers-20261215/freeze.json": "f39e86825994738a3bd64ca601f868838001715b6eb17a066d85902dcbad5710",
+    "docs/evidence/serve-guardian-readers-20261215/device.json": "56cabd37fd0cc3976a22f5c9d5c35e9bf6f99005213ab96548e473c838abd960",
+    "docs/evidence/serve-guardian-readers-20261215/registration/operator-sources.json": "4fc8190f19c395dd0afcd0d835b64039d330b0e30274e268facfa36476f606ca",
+    "docs/evidence/serve-guardian-readers-20261215/registration/task-preflight.json": "68473755c9a2486556e959266514b2ecc839fa1c7c17ae5dd125b16e8eff1db9",
+    "docs/evidence/serve-guardian-readers-20261215/registration/managed.json": "6e19cc5924d3d082bf8cb3661c006d4872b021a179c7cbcc155d903f1e522e69",
+    "docs/evidence/serve-guardian-readers-20261215/registration/packages.json": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+    "docs/evidence/serve-guardian-readers-20261215/registration/distribution-plan.json": "e7020f01de678cba1a92779744cb419978c5b9ec9f644841d41096ae8761b305",
+    "docs/evidence/serve-guardian-readers-20261215/registration/source-reuse.json": "074226ec49a45f0ddfdf3a24cf342b3f0613a7ac030724d8f8937f14e0602d20",
+    "docs/evidence/serve-guardian-readers-20261215/registration/condition-match.json": "93d772b0768bff8293e2cc810183f5f3446376a67c4cc08ec6319c5d82b608c4",
+    "docs/evidence/serve-guardian-readers-20261215/registration/readers.json": "d4d735801c3785b056b1ad3d5da8f787228fed01e95e359d9217f40cc0f70e73",
+    "docs/evidence/serve-capacity-reuse-20261215/compared.json": "207a78cb4941b584de229b5808bff68f03a5b2dd06f8f7551536143631715122",
+    "docs/evidence/serve-response-lookup-errors-20261215/change-validation.json": "6c89571efc35130def6a3d45cfbf163efc84cfe8b243747afb22311a42d6a03b",
+    "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
+    "tools/ci/release_conditions.py": "aa9ea1941fb853345ed9de94d3e4380604d0ebb8487768688f0ae7ebe5e8c4f1",
+    "docs/evidence/serve-stopped-handoff-20261215/change-validation.json": "d6f9d7ad1b98ef7b9a1bff8b433e85206dc887e871c7b427be60b5e2a5351b7b",
+    "docs/evidence/serve-soak-stop-audit-20261215/change-validation.json": "d23513a31ba467f86dadfcbe8f5960b27e971f44a7edb365aa03201c6879b130",
+    "docs/evidence/serve-host-policy-handoff-20261215/change-validation.json": "2350650343a742d05b2f25da78b4417197edf37874931edf92b89cfae2dcba6d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-guardian-readers-20261215/issued.json": "cc80e9de8600e5e6da23f46ba9821c51f64dfe615f616a270e501c859c1829c6",
+    "docs/evidence/serve-guardian-readers-20261215/registration/lease.json": "9dc866eae20afd58ddd0656f1cb91437f94c8e537f29c01290f9c4d41d516451",
+    "docs/evidence/serve-guardian-readers-20261215/registration/registration-samples.jsonl.gz": "b736b1cf509c7e5064379e5863e7222274d9d1795465b00906108c100b306709",
+    "docs/evidence/serve-guardian-readers-20261215/registration/operator-readback.json": "94284da1732af3cb224c310fcc1b4f94614641aedbca787287275cb2c2f06767",
+    "docs/evidence/serve-guardian-readers-20261215/registration/installed-resource.json": "352866233ed8083eaa66641ec002b3e9895c5ba68515199e32d03ba1995d8109",
+    "docs/evidence/serve-guardian-readers-20261215/registration/installed_resource_probe.py": "6b88f6cfccb5b308c2dcb27bceb32d96936d1911bb8f5c0b74520a23a6c0365d",
+    "docs/evidence/serve-guardian-readers-20261215/registration/installed-conditions.json": "550e88fa5592e61464051372fdcbf79e04513e25a7e438d5ee5e6bccfd02ae5c",
+    "docs/evidence/serve-guardian-readers-20261215/registration/installed-task-transitions.json": "68473755c9a2486556e959266514b2ecc839fa1c7c17ae5dd125b16e8eff1db9",
+    "docs/evidence/serve-guardian-readers-20261215/registration/parallel-source-work.json": "73340a731e0406d8d60d49777f647750b1040dcd7a876088c2cad440b54a2206",
+    "docs/evidence/serve-guardian-readers-20261215/registration/registration-intervals.json": "17040a0badf32c95ec3572d9b06c33fe6b46d689658c4f7b25132611b3a0f569",
+    "docs/evidence/serve-guardian-readers-20261215/registration/current-tree-refusal.log": "321f88b5d545d2f9d78ac6bc49ac5609f9b47a2202c5d854a98f2fbfde7148ad",
+    "docs/evidence/serve-guardian-readers-20261215/registration/qualification-replay.json": "cdb1caf55dd84ab01758a3a9a2fa7f8bbecfe5850bb60ae76e662584a6986245",
+    "docs/evidence/serve-guardian-readers-20261215/registration/verify_qualification.py": "5f06039ada9ecf6f4886e616b0727c5f22b97011c556e28933733134a5926e81",
+    "docs/evidence/serve-guardian-readers-20261215/registration/verify_issued.py": "27d495761c29eb0e88c72f543c5a990beb11c647fc90ddc32646c0d71fd86580"
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "pr": 658,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/658",
+    "commit": "e68086719dd3f5984466b0c9ff000bf51a88954f",
+    "merge": "29a10b26548093afb9c350fc7ac69af5040b5d9e",
+    "merged_at": "2026-12-15T10:25:48Z",
+    "window": "phase_ci",
+    "affected_contracts": "SUCCESS",
+    "level": 2
+  },
+  {
+    "pr": 659,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/659",
+    "commit": "14084acc4cd27186f7814a85bd15dafd243e36bf",
+    "merge": "e62e5ec1f22bc5d0d9ef55586c43fdfc18dd7b01",
+    "merged_at": "2026-12-15T10:32:57Z",
+    "window": "phase_ci",
+    "affected_contracts": "SUCCESS",
+    "level": 1
+  },
+  {
+    "pr": 660,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/660",
+    "commit": "714b357f9f73990cccc30eee1b31c2a94daf7503",
+    "merge": "1038c3ec3db7aeff3d4222de8961ae020ad092f9",
+    "merged_at": "2026-12-15T10:44:50Z",
+    "window": "stopped_registration",
+    "affected_contracts": "SUCCESS",
+    "level": 1
+  },
+  {
+    "pr": 661,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/661",
+    "commit": "1dc5043fe50cb0c293c827d02772e59bc5e04008",
+    "merge": "62a456c4b41aae2804bcd92be9da61bdb91389db",
+    "merged_at": "2026-12-15T10:57:01Z",
+    "window": "stopped_registration",
+    "affected_contracts": "SUCCESS",
+    "level": 1
+  },
+  {
+    "pr": 662,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/662",
+    "commit": "595fc5a81486ab03bee60cbc85c43736576a1cf8",
+    "merge": "7446c271f310fdc479d3b57c627f1dd7270a5be5",
+    "merged_at": "2026-12-15T11:11:18Z",
+    "window": "stopped_registration",
+    "affected_contracts": "SUCCESS",
+    "level": 1
+  }
+]

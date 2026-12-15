@@ -1,5 +1,15 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## rev788 服务与客户端交接
+
+rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)
+
+登记前的 L2 实机短验中，主备各启动一次，共完成 4 次生成和 8 个隔离回环 HTTP 请求。实际读取项目文档并检查工具回填、流式终态、存储一致、跨租户拒绝和正常停止。同角色的引擎、模型、协议、默认和轻量配置均未改变，复用 4 份容量证据。任务接续的两个同角色方向身份未变，四个跨角色方向核对原许可，仍需显式迁移。
+
+截至本次登记，范围内 231 个方法中有 219 个成功状态声明已核对。其余 12 个仍等待真实生成或内容来源资源。R07 整机冷启动继续暂缓，24 小时长稳由用户执行。 [当前七项及依赖](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)
+
+## rev788 登记前的范围与逐项记录
+
 A12、Q02 · [独立客户端交接](evidence/serve-readers-standalone-20261215/README.md)通过 L1。解出的三个文件可配合 rev786 使用，独立更新不需要服务发行窗口。两包内置的读取器与宿主恢复更新仍列入下一次综合发行。
 
 A08、A12、Q01、Q02 · [Assistants 流式正文、拒答和文件引用](evidence/serve-assistant-content-20261215/README.md)完成 L1，覆盖工具回填、文件检索、取消和未完成消息。六版 SDK 分开记录读取器与 SDK 自身的错误。此项纳入既有客户端交付组，设备继续使用 rev786。
