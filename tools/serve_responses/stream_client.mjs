@@ -73,6 +73,35 @@ function checkContext(resource, id, context, snapshot = false) {
   }
 }
 
+function checkUsage(resource, id) {
+  const usage = resource.usage;
+  const cacheOptions = Object.hasOwn(resource, 'prompt_cache_options') ||
+    Object.hasOwn(resource, 'prompt_cache_retention');
+  if (usage == null) {
+    // Keep ID/item projections and active or cancelled resources readable.
+    if (['completed', 'incomplete'].includes(resource.status) &&
+        (cacheOptions || ['usage', 'created_at', 'completed_at'].some(k => Object.hasOwn(resource, k)))) {
+      throw new ResponseStreamProtocolError('Missing response usage', id);
+    }
+    return;
+  }
+  const { input_tokens: inputs, output_tokens: outputs, total_tokens: total,
+    input_tokens_details: details } = usage;
+  const cached = details?.cached_tokens;
+  const reasoning = usage.output_tokens_details?.reasoning_tokens;
+  if (![inputs, outputs, total, cached, reasoning].every(validSequence) ||
+      total !== inputs + outputs || cached > inputs || reasoning > outputs) {
+    throw new ResponseStreamProtocolError('Inconsistent response usage', id);
+  }
+  // Older SDK wire without cache controls reports only cached_tokens.
+  if (cacheOptions || Object.hasOwn(details, 'cache_write_tokens')) {
+    const written = details.cache_write_tokens;
+    if (!validSequence(written) || written > inputs - cached) {
+      throw new ResponseStreamProtocolError('Invalid response cache writes', id);
+    }
+  }
+}
+
 function reviewPolicy(request, id) {
   if (request == null) return null;
   if (!object(request)) throw new ResponseStreamProtocolError('Expected the original request options', id);
@@ -1439,6 +1468,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   if (resource.status === 'completed' && (resource.error != null || resource.incomplete_details != null)) {
     throw new ResponseStreamProtocolError('Completed response contains failure details', id);
   }
+  checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
@@ -1561,6 +1591,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       responseId = resource.id;
       if (snapshots.has(kind)) {
         checkContext(resource, responseId, context, true);
+        checkUsage(resource, responseId);
         if (Object.hasOwn(resource, 'top_logprobs')) probabilities?.checkTop(resource, responseId);
       }
       if (terminals.has(kind)) {

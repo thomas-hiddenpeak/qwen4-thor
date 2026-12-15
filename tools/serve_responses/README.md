@@ -22,6 +22,26 @@ The published graph above includes compact and input-token types. The initial
 extractions require review before replacing this source-bound graph.
 
 
+## Response token usage
+
+The Python and Node resource and terminal readers check usage before they
+return an answer or a tool call. Completed and incomplete native responses
+must carry usage. Failed or cancelled requests and progress events may
+have null usage. If a count is present it belongs to the business response;
+moderation has separate accounting.
+
+The sum of input and output tokens must equal the total. Cached input and
+new cache writes share the input budget. Reasoning tokens must fit in the
+output count. Each count must be a nonnegative integer that JavaScript can
+represent exactly within its safe range.
+
+An ID or item projection with no timestamps, cache settings or usage fields
+cannot establish consumption. Preserve the full response when checking
+usage. Older responses that omit both cache controls can omit the write
+counter. Its absence conveys no write measurement. Invalid counts raise
+the existing stream protocol error, including during a same-ID lookup.
+The reader leaves an invalid terminal event available for replay.
+
 ## Visible answers and resumable streams
 
 Pass the original streaming request, including `stream: true`, to the terminal

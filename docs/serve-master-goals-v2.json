@@ -2970,7 +2970,8 @@
         "evidence/serve-responses-probability-reader-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-responses-usage-reader-20261215/change-validation.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11604,7 +11605,8 @@
         "evidence/serve-runtime-task-continuity-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-responses-usage-reader-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17594,7 +17596,8 @@
         "evidence/serve-release-coverage-20261215/README.md",
         "evidence/serve-runtime-task-continuity-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-responses-usage-reader-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19837,7 +19840,8 @@
         "evidence/serve-release-coverage-20261215/README.md",
         "evidence/serve-runtime-task-continuity-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-responses-usage-reader-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23570,7 +23574,7 @@
     }
   ],
   "next_task": "Follow the bounded deployment queue; keep real external-resource and user-owned verification items open",
-  "next": "rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 继续按实际风险执行 L1 或 L2，不为小改动重新发行。35B-A3B 暂缓。",
+  "next": "The Responses usage checks are available in source. Include both readers at the next integrated release when required. rev784 主包与独立回退包均已登记，意图为停止。12 组随包需求共用一次综合发行。两包四组 TLS 容量业务及两次受监护业务合计 42 个请求、14 次生成。另用 12 条 TLS Chat 验证 6 次任务中断续答，工具结果均只读取一次。接口声明覆盖 219/231。其余 12 个方法依赖真实媒体生成或来源服务。私有供应商、R07 维护窗口、全服务物理内存硬上限、R09 宿主接管、语音试听和 24 小时长稳也都保留。 继续按实际风险执行 L1 或 L2，不为小改动重新发行。35B-A3B 暂缓。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
@@ -30949,7 +30953,20 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [],
+    "conditional_deployment_blockers": [
+      {
+        "condition": "A prebuilt deployment requires the bundled Responses clients to validate token usage before returning tool calls or acknowledging a terminal event.",
+        "observed_on_revision": 784,
+        "observed_packages": {
+          "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+          "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-responses-usage-reader-20261215/media-before.json",
+        "source_qualified": "evidence/serve-responses-usage-reader-20261215/change-validation.json",
+        "remaining": "Use the source readers or ship both updated readers in the next integrated release when required."
+      }
+    ],
     "resolved_rev776_conditional_deployment_blockers": [
       {
         "condition": "A prebuilt deployment needs a long foreground tool stream over a short read timeout.",
@@ -32697,6 +32714,21 @@
           "rejected": 60,
           "model_actions": 0,
           "evidence": "evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json"
+        },
+        "responses_usage_reader": {
+          "level": 1,
+          "scope": "Responses business usage at JSON, SSE, suffix and same-ID retrieval, including a project tool turn",
+          "registered_revision": 784,
+          "source_qualified": "evidence/serve-responses-usage-reader-20261215/change-validation.json",
+          "readback": "evidence/serve-responses-usage-reader-20261215/media-before.json",
+          "tool_readback": "evidence/serve-responses-usage-reader-20261215/tool-before.json",
+          "sdk_versions": 6,
+          "controls_per_version": 20,
+          "invalid_per_version": 200,
+          "historical_per_version": 35,
+          "model_starts": 0,
+          "distribution": "evidence/serve-responses-usage-reader-20261215/plan.json",
+          "source_commit": "d2382ea882cf2eb5c18c0acef7eccec470baaf30"
         }
       }
     },
