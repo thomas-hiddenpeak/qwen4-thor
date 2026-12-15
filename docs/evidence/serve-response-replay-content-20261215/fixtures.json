@@ -1,0 +1,149 @@
+{
+  "first_error": "ConnectionRefusedError: [Errno 111] Connection refused",
+  "sdk_errors": {
+    "testfinal-python-3.55.1-fail.log": "openai.APIConnectionError: Connection error.",
+    "testfinal-python-3.42.1-fail.log": "openai.APIConnectionError: Connection error."
+  },
+  "supplement_error": "NameError: name 'mode' is not defined",
+  "first_driver": "01086555202da847e62a9119022afd02481a1e33e915ffe580afab5d5cf8106e",
+  "supplement_driver": "102d8a77bf93de726daf1044120a386c60e31199534964868319e9e12fc17674",
+  "citation_stdout": [
+    "citations [('node-6.34.0', 4), ('node-7.47.0', 4), ('python-2.33.0', 4), ('python-2.8.1', 4), ('python-3.42.1', 4), ('python-3.55.1', 4)]"
+  ],
+  "citations": {
+    "citation_sdk.py": "1ae171b7ba98d607adf76719d84f8d13d83eb07d708e153261e4d516146165af",
+    "citation_sdk.mjs": "cf9b78d6d0e84a812fb6b9414ac22aff2e54b441ea2d9a0d2e8d981b7c67a701"
+  },
+  "leases": {
+    "first": {
+      "result": {
+        "status": "COMMAND_FAILED",
+        "command": [
+          "timeout",
+          "--signal=TERM",
+          "--kill-after=6",
+          "155",
+          "bash",
+          "build/serve-response-replay-content-20261215/validate.sh",
+          "build/serve-response-replay-content-20261215",
+          "build/stored-tool-wire/sdk-plan.json"
+        ],
+        "compute_backend": "nvml",
+        "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+        "poll_interval_seconds": 1.0,
+        "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+        "performance_acceptance": false,
+        "child_returncode": 1,
+        "external_lease": false,
+        "finished": {
+          "utc": "2026-12-15T14:10:36.967999+00:00",
+          "monotonic": 5533919.484876554,
+          "pid": 1496352
+        }
+      },
+      "release": {
+        "utc": "2026-12-15T14:10:36.967970+00:00",
+        "monotonic": 5533919.484848683,
+        "pid": 1496352,
+        "event": "lease_released",
+        "status": "COMMAND_FAILED"
+      },
+      "events": [
+        "child_started",
+        "cleanup_capabilities",
+        "lease_acquired",
+        "lease_released",
+        "monitor",
+        "preflight"
+      ]
+    },
+    "supplement": {
+      "result": {
+        "status": "COMMAND_FAILED",
+        "command": [
+          "timeout",
+          "--signal=TERM",
+          "--kill-after=6",
+          "80",
+          "python3",
+          "-IB",
+          "build/serve-response-replay-content-20261215/http_check.py",
+          "build/serve-response-replay-content-20261215",
+          "build/stored-tool-wire/sdk-plan.json",
+          "--resume"
+        ],
+        "compute_backend": "nvml",
+        "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+        "poll_interval_seconds": 1.0,
+        "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+        "performance_acceptance": false,
+        "child_returncode": 1,
+        "external_lease": false,
+        "finished": {
+          "utc": "2026-12-15T14:11:15.233295+00:00",
+          "monotonic": 5533957.750172066,
+          "pid": 1496881
+        }
+      },
+      "release": {
+        "utc": "2026-12-15T14:11:15.233261+00:00",
+        "monotonic": 5533957.750140094,
+        "pid": 1496881,
+        "event": "lease_released",
+        "status": "COMMAND_FAILED"
+      },
+      "events": [
+        "child_started",
+        "cleanup_capabilities",
+        "lease_acquired",
+        "lease_released",
+        "monitor",
+        "preflight"
+      ]
+    },
+    "citations": {
+      "result": {
+        "status": "COMPLETED",
+        "command": [
+          "timeout",
+          "--signal=TERM",
+          "--kill-after=6",
+          "80",
+          "python3",
+          "-IB",
+          "build/serve-response-replay-content-20261215/http_check.py",
+          "build/serve-response-replay-content-20261215",
+          "build/stored-tool-wire/sdk-plan.json",
+          "--citations"
+        ],
+        "compute_backend": "nvml",
+        "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+        "poll_interval_seconds": 1.0,
+        "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+        "performance_acceptance": false,
+        "child_returncode": 0,
+        "external_lease": false,
+        "finished": {
+          "utc": "2026-12-15T14:12:54.668214+00:00",
+          "monotonic": 5534057.185091709,
+          "pid": 1497023
+        }
+      },
+      "release": {
+        "utc": "2026-12-15T14:12:54.668187+00:00",
+        "monotonic": 5534057.185065543,
+        "pid": 1497023,
+        "event": "lease_released",
+        "status": "COMPLETED"
+      },
+      "events": [
+        "child_started",
+        "cleanup_capabilities",
+        "lease_acquired",
+        "lease_released",
+        "monitor",
+        "preflight"
+      ]
+    }
+  }
+}

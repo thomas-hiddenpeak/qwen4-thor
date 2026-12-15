@@ -1,0 +1,34 @@
+{
+  "visible": {
+    "source": "595d2afbec55d1556c7dd2475ea6a85ed773911ee784415a422efd934af809aa",
+    "characters": 228,
+    "bytes": 240,
+    "index": 227,
+    "changed": 75,
+    "count": 81,
+    "get": 200,
+    "full": 200,
+    "full_wire": "e2b7e23e5d69a37fb295c3b8a995ce02e62a5027c7de3fea08c9d1740c49eed2",
+    "include": 200,
+    "include_wire": "e2b7e23e5d69a37fb295c3b8a995ce02e62a5027c7de3fea08c9d1740c49eed2",
+    "last": 200,
+    "empty": 200,
+    "foreign": 404
+  },
+  "early": {
+    "source": "595d2afbec55d1556c7dd2475ea6a85ed773911ee784415a422efd934af809aa",
+    "characters": 226,
+    "bytes": 238,
+    "index": 227,
+    "changed": 74,
+    "count": 81,
+    "get": 200,
+    "full": 200,
+    "full_wire": "e0ad3feb573ce633d774cbc3072cb8e0eacc6113f01e2f02747ea1ef0d986217",
+    "include": 200,
+    "include_wire": "e0ad3feb573ce633d774cbc3072cb8e0eacc6113f01e2f02747ea1ef0d986217",
+    "last": 200,
+    "empty": 200,
+    "foreign": 404
+  }
+}

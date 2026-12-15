@@ -18,6 +18,7 @@
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_python.h"
+#include "q4t/server/speech_output.h"
 #include "q4t/test.h"
 
 namespace {
@@ -971,7 +972,146 @@ bool ProduceCommands(ResponsesOutput& output, std::string& wire) {
   wire += part;
   return true;
 }
+
+Json& JournalEvent(std::vector<Json>& events, std::string_view name) {
+  for (auto& event : events)
+    if (event.GetString("type") == name) return event;
+  throw std::runtime_error("Missing producer event");
+}
+
+bool ProduceContent(ResponsesOutput& output, std::string& wire) {
+  std::string part;
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kReasoning;
+  delta.text = "plan";
+  Q4T_CHECK(output.Append(delta, {}, &part));
+  wire += part;
+  delta.kind = ResponseDelta::Kind::kContent;
+  delta.text = "A";
+  Q4T_CHECK(output.Append(delta,
+                          R"({"content":[{"token":"A","bytes":[65],)"
+                          R"("logprob":-1,"top_logprobs":[{"token":"B",)"
+                          R"("bytes":[66],"logprob":-2}]}]})",
+                          &part));
+  wire += part;
+  delta.text = "好";
+  Q4T_CHECK(output.Append(delta, {}, &part));
+  wire += part;
+  Q4T_CHECK(output.AppendSummary("summary", &part));
+  wire += part;
+  return true;
+}
+
+bool ProduceAgentAnswer(ResponsesOutput& output, std::string& wire) {
+  std::string part;
+  auto answer = Parse(R"({"id":"msg_agent","type":"message",
+    "role":"assistant","agent":{"agent_name":"reader"},"status":"completed",
+    "content":[{"type":"refusal","refusal":"private"}]})");
+  Q4T_CHECK(output.AppendAgentItem(answer, &part));
+  wire += part;
+  return true;
+}
+
+bool ProducePcm(ResponsesOutput& output, std::string& wire, bool partial) {
+  Q4T_CHECK(ProduceContent(output, wire));
+  std::string part;
+  for (auto chunk : {"a", "bcde", "fgh"}) {
+    Q4T_CHECK(output.AppendAudio(chunk, &part));
+    wire += part;
+  }
+  if (partial) return true;
+  SpeechEncodingReceipt receipt;
+  receipt.input_samples = receipt.output_samples = 4;
+  receipt.bytes = 8;
+  receipt.sha256 =
+      "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab";
+  Q4T_CHECK(output.CompleteAudio("A好", receipt, &part));
+  wire += part;
+  return true;
+}
+
+bool ProduceSpeech(ResponsesOutput& output, std::string& wire) {
+  return ProducePcm(output, wire, false);
+}
 }  // namespace
+
+Q4T_TEST(responses_replay_preserves_multibyte_text_and_partial_summary) {
+  return CheckProducedJournal(ProduceContent, [](auto&) {}, true, true);
+}
+
+Q4T_TEST(responses_replay_binds_content_delta_before_resume) {
+  return CheckProducedJournal(ProduceContent, [](auto& events) {
+    Field(JournalEvent(events, "response.output_text.delta"), "delta") =
+        String("B");
+  });
+}
+
+Q4T_TEST(responses_replay_checks_projected_top_probabilities) {
+  return CheckProducedJournal(ProduceContent, [](auto& events) {
+    auto& done = JournalEvent(events, "response.output_text.done");
+    auto& score = Field(done, "logprobs").array.at(0);
+    Field(Field(score, "top_logprobs").array.at(0), "token") = String("C");
+  });
+}
+
+Q4T_TEST(responses_replay_separates_reasoning_and_summary) {
+  return CheckProducedJournal(ProduceContent, [](auto& events) {
+    Field(JournalEvent(events, "response.reasoning_summary_text.delta"),
+          "output_index") = Number(0);
+  });
+}
+
+Q4T_TEST(responses_replay_checks_partial_summary_status) {
+  return CheckProducedJournal(
+      ProduceContent,
+      [](auto& events) {
+        Field(JournalEvent(events, "response.reasoning_summary_part.done"),
+              "status") = String("completed");
+      },
+      false, true);
+}
+
+Q4T_TEST(responses_replay_preserves_agent_refusal) {
+  return CheckProducedJournal(ProduceAgentAnswer, [](auto&) {}, true);
+}
+
+Q4T_TEST(responses_replay_checks_speaker_on_each_part) {
+  return CheckProducedJournal(ProduceAgentAnswer, [](auto& events) {
+    auto& frame = JournalEvent(events, "response.refusal.delta");
+    Field(Field(frame, "agent"), "agent_name") = String("other");
+  });
+}
+
+Q4T_TEST(responses_replay_binds_refusal_value) {
+  return CheckProducedJournal(ProduceAgentAnswer, [](auto& events) {
+    Field(JournalEvent(events, "response.refusal.done"), "refusal") =
+        String("changed");
+  });
+}
+
+Q4T_TEST(responses_replay_preserves_padded_audio_end) {
+  return CheckProducedJournal(ProduceSpeech, [](auto&) {}, true);
+}
+
+Q4T_TEST(responses_replay_preserves_incomplete_pcm_prefix) {
+  return CheckProducedJournal(
+      [](auto& output, auto& wire) { return ProducePcm(output, wire, true); },
+      [](auto&) {}, true, true);
+}
+
+Q4T_TEST(responses_replay_checks_pcm_fragment) {
+  return CheckProducedJournal(ProduceSpeech, [](auto& events) {
+    Field(JournalEvent(events, "response.audio.delta"), "delta") =
+        String("AAAA");
+  });
+}
+
+Q4T_TEST(responses_replay_checks_transcript_after_pcm) {
+  return CheckProducedJournal(ProduceSpeech, [](auto& events) {
+    Field(JournalEvent(events, "response.audio.transcript.delta"), "delta") =
+        String("B好");
+  });
+}
 
 Q4T_TEST(responses_replay_managed_function_pairs_are_atomic) {
   return CheckProducedJournal(ProduceManaged, [](auto&) {}, true);
