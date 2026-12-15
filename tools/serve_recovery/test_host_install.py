@@ -10,6 +10,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
+import struct
 import subprocess
 import sys
 import time
@@ -24,7 +26,45 @@ from tools.serve_recovery import outer_manager, resource_install as resources, r
 from tools.serve_recovery import test_native_bundle, test_resource_install as fixtures
 
 
-def prepare(path, *, native=False, cold=False, entry_observer=''):
+# Only the synthetic package sees this checkpoint. Observe actual intent
+# after outer admission, then stop before any service launch or GPU lease.
+RUNTIME_OBSERVER = '''
+if os.geteuid() != 0 and {'--runtime', '--config'}.intersection(sys.argv):
+    import socket
+    from tools.serve_recovery import outer_runtime as cpu_outer
+    cpu_root = Path(%r)
+    cpu_case = json.loads((cpu_root/'case.json').read_text())
+    def cpu_pause(stage):
+        if cpu_case['stage'] != stage: return
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+            client.settimeout(12)
+            client.connect(cpu_case['socket'])
+            client.sendall(stage.encode())
+            if client.recv(32) != b'continue': raise RuntimeError('test cancelled')
+    cpu_pause('runtime' if '--runtime' in sys.argv else 'daemon')
+    if '--config' in sys.argv and cpu_case['flip']:
+        config_path = Path(sys.argv[sys.argv.index('--config') + 1])
+        config = json.loads(config_path.read_text())
+        config_path.write_text(json.dumps(dict(config, activate=not config['activate'])))
+    cpu_enter = cpu_outer.store.Store.__enter__
+    def cpu_before_core(writer):
+        if sys._getframe(1).f_code is cpu_outer.Runtime.supervise.__code__:
+            cpu_outer.store.Store.__enter__ = cpu_enter
+            cpu_pause('core')
+        return cpu_enter(writer)
+    cpu_outer.store.Store.__enter__ = cpu_before_core
+    cpu_tick = cpu_outer.Runtime.tick
+    def cpu_admitted(runtime):
+        with cpu_outer.store.Store(runtime.state, runtime.desc['service_id']) as core:
+            (cpu_root/'admitted').write_text(core.state['desired'])
+        runtime.request_stop()
+        cpu_tick(runtime)
+    cpu_outer.Runtime.tick = cpu_admitted
+    cpu_service.launch_owned = cpu_no_gpu
+'''
+
+
+def prepare(path, *, native=False, cold=False, entry_observer='', runtime_observer=False):
     os.environ['Q4T_TEST_OUTPUT_DIR'] = str(path)
     fixture = test_native_bundle.BundleTests(); fixture.setUp()
     fixture.base['python'] = dict(path=str(Path(sys.executable).resolve()),
@@ -51,6 +91,7 @@ def prepare(path, *, native=False, cold=False, entry_observer=''):
         cpu_info = os.fstat(cpu_fd)
         Path(%r).write_text(json.dumps(dict(uid=os.geteuid(), device=cpu_info.st_dev, inode=cpu_info.st_ino)))
 ''' % (private_lease, private_lease, str(fixture.directory/'cpu-managed-lease.json')))
+    if runtime_observer: injection += RUNTIME_OBSERVER % str(path)
     manifest = json.loads((package/'manifest.json').read_text())
     for name in ('host_entry', 'outer_daemon', *(('cold_verify',) if cold else ())):
         relative = 'source/tools/serve_recovery/'+name+'.py'; script = package/relative
@@ -75,14 +116,23 @@ def prepare(path, *, native=False, cold=False, entry_observer=''):
 
 def change(path, mode):
     value = json.loads((path/'fixture.json').read_text()); state = Path(value['state'])
-    if mode == 'running':
+    if mode in ('running', 'stopped'):
         with store.Store(state, value['service_id']) as core:
             core.transact(dict(id=str(uuid.uuid4()), expected_revision=core.state['revision'],
-                              operation='desired', args=dict(state='RUNNING')))
-    elif mode == 'outer-disabled':
+                              operation='desired', args=dict(state=mode.upper())))
+    elif mode in ('outer-disabled', 'outer-enabled'):
         from tools.serve_recovery import access_store, outer_store
         outer_store.commit_once(access_store.binding(state, value['service_id']),
-                                 'configure', dict(enabled=False))
+                                 'configure', dict(enabled=mode == 'outer-enabled'))
+    elif mode == 'pending':
+        from tools.serve_recovery import outer_instance, outer_store, outer_tree
+        directory = Path((path/'resource-path').read_text())
+        resource = dict(directory=str(directory), publication=resources.read_public(directory))
+        with outer_instance.Instance(state, value['service_id']) as instance, outer_tree.Tree() as tree:
+            with store.Store(state, value['service_id']) as core:
+                outer_store.commit_once(instance.binding, 'request', dict(core=core.state,
+                    ticket=str(uuid.uuid4()), manifest_sha256=value['digest'], cleanup_verified=True,
+                    identity_valid=True, custody=tree.binding(instance), resource=resource))
     elif mode == 'live-prepare':
         config = dict(state=str(state), package=value['package'], digest=value['digest'],
             base=json.loads((path/'cpu-engine.json').read_text()), mode='simple-gateway', activate=True)
@@ -209,6 +259,32 @@ class HostTests(fixtures.InstallationTests):
         state = json.loads((Path(self.fixture['state'])/store.STATE).read_text())['state']
         self.assertEqual(state['desired'], 'STOPPED')
 
+    def test_failed_cancellation_write_still_persists_stop_and_reports_uncertainty(self):
+        self.initialize_host(); host.configure(self.host, enabled=True)
+        self.helper('running')
+        blocked = self.host/'admin'/(host.PRIVATE+'.pending')
+        blocked.mkdir()
+        self.assertIn('cancellation unconfirmed', self.enter(operation='stop', success=False))
+        state = json.loads((Path(self.fixture['state'])/store.STATE).read_text())['state']
+        self.assertEqual(state['desired'], 'STOPPED')
+        blocked.rmdir()
+        self.assertTrue(self.enter(operation='stop')['cleanup_confirmed'])
+
+    def test_own_retirement_can_advance_policy_without_charging_another_attempt(self):
+        self.initialize_host(); host.configure(self.host, enabled=True)
+        self.helper('running')
+        (self.path/'resource-path').write_text(str(self.directory))
+        self.helper('pending')
+        policy = Path(self.fixture['state'])/'outer-recovery'/'policy.json'
+        before = json.loads(policy.read_text())['state']['policy']
+        self.assertIsNotNone(before['pending'])
+        self.helper('stopped')
+        self.assertTrue(self.enter(operation='ensure')['cleanup_confirmed'])
+        after = json.loads(policy.read_text())['state']['policy']
+        self.assertIsNone(after['pending'])
+        self.assertEqual(after['total'], before['total'])
+        self.assertEqual(after['revision'], before['revision'] + 1)
+
     def test_partial_source_copy_resumes_same_installation_without_core_mutation(self):
         before = self.state_files(); original = artifact.write_new; once = False
         def interrupt(path, raw):
@@ -309,11 +385,149 @@ class HostTests(fixtures.InstallationTests):
         self.assertFalse(host.configure(self.host, enabled=False)['installation']['enabled'])
 
 
+class RuntimeAdmissionTests(unittest.TestCase):
+    def timer(self, fixture):
+        from tools.serve_recovery import host_systemd, test_host_systemd
+        roots = {scope: fixture.parent/scope for scope in ('runtime', 'persistent')}
+        for root in roots.values(): root.mkdir(mode=0o755)
+        self.enterContext(mock.patch.object(host_systemd, 'DIRECTORIES', roots))
+        self.enterContext(mock.patch.object(host_systemd, 'manager', test_host_systemd.Manager(roots)))
+        host_systemd.install(fixture.host, 'runtime')
+        host_systemd.configure(fixture.host, enabled=True)
+        return host_systemd
+
+    def run_case(self, stage, action, *, operation='start', daemon=False):
+        fixture = HostTests()
+        self.addCleanup(lambda: self.assertTrue(fixture.doCleanups()))
+        fixture.prepare_mode = 'prepare-runtime-admission'
+        fixture.setUp()
+        fixture.initialize_host()
+        host.configure(fixture.host, enabled=True)
+        if operation == 'ensure' or operation == 'enter' and action != 'flip':
+            fixture.helper('running')
+        path = fixture.parent/'checkpoint.sock'
+        case = dict(stage=stage, socket=str(path), flip=action == 'flip')
+        (fixture.path/'case.json').write_text(json.dumps(case))
+        command = [sys.executable, '-IB', __file__, '--entry', str(fixture.host), operation]
+        if daemon: command.append('--daemon')
+        if action in ('timer', 'withdraw', 'retain'):
+            timer = self.timer(fixture)
+            if operation == 'ensure':
+                command = [sys.executable, '-IB', str(fixture.host/'source/tools/serve_recovery/host_entry.py'),
+                           '--ensure', '--systemd-trigger', '--directory', str(fixture.host)]
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as listener:
+            listener.settimeout(8)
+            listener.bind(str(path))
+            path.chmod(0o600)
+            os.chown(path, fixture.uid, fixture.gid)
+            listener.listen()
+            process = subprocess.Popen(command, env=host.environment(), stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE)
+            fixture.processes.append(process)
+            peer, _ = listener.accept()
+            with peer:
+                peer.settimeout(3)
+                pid, uid, gid = struct.unpack('3i', peer.getsockopt(
+                    socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+                self.assertEqual((uid, gid), (fixture.uid, fixture.gid))
+                self.assertEqual(pid != process.pid, stage == 'daemon' or
+                                 stage == 'core' and (daemon or operation == 'ensure'))
+                self.assertEqual(peer.recv(32), stage.encode())
+                if action == 'stop':
+                    stopped = fixture.enter(operation='stop')
+                    self.assertTrue(stopped['stop_durable'] and stopped['cleanup_confirmed'])
+                elif action in ('timer', 'withdraw', 'retain'):
+                    if action != 'retain': timer.configure(fixture.host, enabled=False)
+                    if action != 'withdraw': timer.configure(fixture.host, enabled=True)
+                elif action == 'outer':
+                    fixture.helper('outer-disabled')
+                    fixture.helper('outer-enabled')
+                elif action != 'flip':
+                    if action != 'repeat': host.configure(fixture.host, enabled=False)
+                    if action != 'disable': host.configure(fixture.host, enabled=True)
+                before = fixture.state_files()
+                peer.sendall(b'continue')
+            out, err = process.communicate(timeout=8)
+        with kernel.Scope(resources.load(fixture.directory)['record']) as scope:
+            deadline = time.monotonic()+3
+            while not scope.empty('outer') or not scope.empty():
+                if time.monotonic() >= deadline: self.fail('test runtime did not exit')
+                time.sleep(.01)
+        trace = fixture.path/'admitted'
+        admitted = trace.read_text() if trace.exists() else None
+        after = fixture.state_files()
+        if action == 'flip':
+            config, = [key for key in before if key.startswith('outer-runs/') and key.endswith('/outer.json')]
+            original = json.loads(before.pop(config))
+            self.assertFalse(original['activate'])
+            self.assertEqual(json.loads(after.pop(config)), dict(original, activate=True))
+        changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        self.assertEqual(err, b'')
+        result = json.loads(out)
+        if action in ('repeat', 'retain') or action == 'timer' and operation == 'start':
+            self.assertEqual(admitted, 'RUNNING')
+            self.assertEqual(result['state'], 'STOPPED')
+            self.assertTrue(result['stop_durable'] and result['cleanup_confirmed'])
+            return
+        self.assertIsNone(admitted, (result, changed))
+        self.assertEqual(changed, [])
+        self.assertEqual(process.returncode, int(operation != 'ensure'))
+        self.assertEqual(result['status'], 'NO_ACTION')
+        self.assertFalse(result['model_actions'])
+        reasons = dict(disable='host_disabled', timer='trigger_changed', outer='outer_changed',
+                       withdraw='trigger_disabled', flip='activation_changed')
+        self.assertEqual(result['reason'], reasons.get(action, 'host_changed'))
+
+    def test_rearm_after_uid_drop_retires_manual_start(self):
+        self.run_case('runtime', 'rearm')
+
+    def test_stop_after_uid_drop_retires_manual_start(self):
+        self.run_case('runtime', 'stop')
+
+    def test_stop_after_daemon_fork_retires_manual_start(self):
+        self.run_case('daemon', 'stop', daemon=True)
+
+    def test_rearm_after_daemon_fork_retires_automatic_ensure(self):
+        self.run_case('daemon', 'rearm', operation='ensure')
+
+    def test_disable_at_core_writer_retires_manual_enter(self):
+        self.run_case('core', 'disable', operation='enter')
+
+    def test_rearm_at_core_writer_retires_daemon_start(self):
+        self.run_case('core', 'rearm', daemon=True)
+
+    def test_repeated_enable_preserves_explicit_start(self):
+        self.run_case('core', 'repeat')
+
+    def test_timer_rearm_retires_its_pending_ensure(self):
+        self.run_case('daemon', 'timer', operation='ensure')
+
+    def test_timer_rearm_cannot_block_a_native_start(self):
+        self.run_case('core', 'timer')
+
+    def test_outer_policy_rearm_retires_automatic_ensure(self):
+        self.run_case('core', 'outer', operation='ensure')
+
+    def test_timer_withdrawal_retires_the_pending_ensure(self):
+        self.run_case('core', 'withdraw', operation='ensure')
+
+    def test_unchanged_timer_still_resumes_original_running_intent(self):
+        self.run_case('core', 'retain', operation='ensure')
+
+    def test_daemon_config_cannot_promote_ensure_to_start(self):
+        self.run_case('daemon', 'flip', operation='ensure')
+
+    def test_daemon_config_cannot_activate_stopped_entry(self):
+        self.run_case('daemon', 'flip', operation='enter', daemon=True)
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--helper':
         if sys.argv[3] == 'prepare-trigger-admission':
             from tools.serve_recovery.test_host_trigger_admission import ENTRY_OBSERVER
             prepare(Path(sys.argv[2]), entry_observer=ENTRY_OBSERVER)
+        elif sys.argv[3] == 'prepare-runtime-admission':
+            prepare(Path(sys.argv[2]), runtime_observer=True)
         elif sys.argv[3] in ('prepare', 'prepare-native'):
             prepare(Path(sys.argv[2]), native=sys.argv[3] == 'prepare-native')
         else: change(Path(sys.argv[2]), sys.argv[3])

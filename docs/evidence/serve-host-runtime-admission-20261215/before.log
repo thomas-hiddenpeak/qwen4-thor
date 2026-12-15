@@ -1,0 +1,72 @@
+test_disable_at_core_writer_retires_manual_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_disable_at_core_writer_retires_manual_enter) ... FAIL
+test_rearm_after_daemon_fork_retires_automatic_ensure (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_after_daemon_fork_retires_automatic_ensure) ... FAIL
+test_rearm_after_uid_drop_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_after_uid_drop_retires_manual_start) ... FAIL
+test_rearm_at_core_writer_retires_daemon_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_at_core_writer_retires_daemon_start) ... FAIL
+test_repeated_enable_preserves_explicit_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_repeated_enable_preserves_explicit_start) ... ok
+test_stop_after_daemon_fork_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_stop_after_daemon_fork_retires_manual_start) ... FAIL
+test_stop_after_uid_drop_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_stop_after_uid_drop_retires_manual_start) ... FAIL
+
+======================================================================
+FAIL: test_disable_at_core_writer_retires_manual_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_disable_at_core_writer_retires_manual_enter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 425, in test_disable_at_core_writer_retires_manual_enter
+    self.run_case('core', 'disable', operation='enter')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': '728b284e-3c60-4874-8330-1f50d6f86b7b', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+======================================================================
+FAIL: test_rearm_after_daemon_fork_retires_automatic_ensure (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_after_daemon_fork_retires_automatic_ensure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 422, in test_rearm_after_daemon_fork_retires_automatic_ensure
+    self.run_case('daemon', 'rearm', operation='ensure')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'daemon_start': True, 'live_control': True, 'manifest_sha256': 'fbe6326e4fc74bb6ad96555f9e42e87811830c21ab952182ff609a9428f1c77a', 'outer_pid': 1405740, 'outer_supervised': True, 'reason': None, 'run': '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-host-install-20261112/fixtures/9efb5630-b51a-4cc7-a367-e5cd8a087a21/tmp59jkyq2h/state/outer-runs/e1f45bcd-ce64-4723-99a7-52a5f99f90e5', 'service_id': '11ce5f6e-3ed1-49e9-93d3-07d2050c0346', 'startup_confirmed': True, 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True, 'version': 1}, ['ledger.json'])
+
+======================================================================
+FAIL: test_rearm_after_uid_drop_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_after_uid_drop_retires_manual_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 413, in test_rearm_after_uid_drop_retires_manual_start
+    self.run_case('runtime', 'rearm')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': '8f2c1b4b-64a6-42ea-a4ad-22a9b19418f4', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+======================================================================
+FAIL: test_rearm_at_core_writer_retires_daemon_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_rearm_at_core_writer_retires_daemon_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 428, in test_rearm_at_core_writer_retires_daemon_start
+    self.run_case('core', 'rearm', daemon=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'daemon_start': True, 'live_control': True, 'manifest_sha256': '2e0b6490e3b5bf5ee6e21e57fba2cab4608a10bcd38b69be58ab0b96104131eb', 'outer_pid': 1405788, 'outer_supervised': True, 'reason': None, 'run': '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-host-install-20261112/fixtures/2cc10f1c-a68e-4535-917d-54815c017166/tmpcytrwijv/state/outer-runs/97a6605f-d8cd-40aa-8987-a1f8c66285ed', 'service_id': '2e6a7a30-0c3a-4a23-aaa0-2368cf87eb5b', 'startup_confirmed': False, 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True, 'version': 1}, ['ledger.json'])
+
+======================================================================
+FAIL: test_stop_after_daemon_fork_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_stop_after_daemon_fork_retires_manual_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 419, in test_stop_after_daemon_fork_retires_manual_start
+    self.run_case('daemon', 'stop', daemon=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'daemon_start': True, 'live_control': True, 'manifest_sha256': 'b39028884453691a05ebc0e5a40e079b582a7436d779ddd1df42b7d15a153afb', 'outer_pid': 1405801, 'outer_supervised': True, 'reason': None, 'run': '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-host-install-20261112/fixtures/2cbb5cf2-e942-49e8-83b0-289180607a6d/tmpb1l8wdla/state/outer-runs/8901bb81-a591-40d0-a20e-3b045c8a7e79', 'service_id': 'b2c6353d-50c4-461f-9883-476eff08dffe', 'startup_confirmed': False, 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True, 'version': 1}, ['ledger.json'])
+
+======================================================================
+FAIL: test_stop_after_uid_drop_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_stop_after_uid_drop_retires_manual_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 416, in test_stop_after_uid_drop_retires_manual_start
+    self.run_case('runtime', 'stop')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 405, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': '7ad08fd2-ac0a-492d-8306-87f963e17fc4', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+----------------------------------------------------------------------
+Ran 7 tests in 19.383s
+
+FAILED (failures=6)
