@@ -10,10 +10,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import select
 import socket
 import stat
 import subprocess
 import tempfile
+import threading
 import time
 import weakref
 
@@ -28,6 +30,31 @@ CHARGE = 2 * MAPPING
 
 class CapacityError(Exception):
     """A pair cannot fit before either client starts."""
+
+
+def _live_token(nonce, pids):
+    """Bind one fully mapped reservation to the exact live process family."""
+    probe.require(type(nonce) is str and len(nonce) == 32 and
+                  all(c in '0123456789abcdef' for c in nonce), 'invalid mapping nonce')
+    probe.require(len(pids) == 3 and all(type(p) is int and p > 0 for p in pids)
+                  and len(set(pids)) == 3, 'invalid mapping processes')
+    namespace = os.stat('/proc/self/ns/pid')
+    identity = [namespace.st_dev, namespace.st_ino]
+    for pid in pids:
+        path = Path('/proc') / str(pid)
+        row = (path / 'stat').read_bytes().rsplit(b')', 1)[1].split()
+        probe.require(os.path.samestat(namespace, (path / 'ns/pid').stat()) and
+                      (pid == pids[0] or int(row[1]) == pids[0]),
+                      'mapping process family changed')
+        identity.extend((pid, int(row[19])))
+    return 'pair-' + nonce + '-' + hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+
+
+def _pidfd_target(fd):
+    values = [int(line.split()[1]) for line in Path(f'/proc/self/fdinfo/{fd}').read_text().splitlines()
+              if line.startswith('Pid:')]
+    probe.require(len(values) == 1, 'missing process handle identity')
+    return values[0]
 
 
 @contextmanager
@@ -89,9 +116,10 @@ class MappingBudget:
     """A local semaphore with an additional lease-wide limit for real pairs.
 
     Each kernel semaphore unit covers both endpoints. Exec'd GPU helpers
-    never inherit the counter. A dead controller strands its reservations
-    until the lease is torn down, even if it dies before launch. An independent
-    controller must use the original limit. Only local tests can omit the lease.
+    never inherit the counter. Unobserved controller deaths strand credit
+    until lease teardown. A live independent observer can recover the lease
+    slot after all three processes have been reaped. Only local tests can
+    omit the lease.
     """
 
     def __init__(self, limit):
@@ -120,9 +148,27 @@ class MappingBudget:
 
     @contextmanager
     def pair(self, *, lease=None):
+        with self._pair(lease) as (children, _):
+            yield children
+
+    @contextmanager
+    def _pair(self, lease):
         owner = os.getpid()
         children = {}
         token = None
+
+        def publish():
+            nonlocal token
+            probe.require(os.getpid() == owner and token is not None,
+                          'invalid mapping publication')
+            nonce = token.removeprefix('pair-')
+            tagged = _live_token(nonce, (owner, children['owner'].pid, children['consumer'].pid))
+            with _lease_slots(lease, self.limit) as (slots, entries):
+                probe.require(token in entries and tagged not in entries, 'lost mapping reservation')
+                os.rename(token, tagged, src_dir_fd=slots, dst_dir_fd=slots)
+                token = tagged
+            return nonce
+
         try:
             os.eventfd_read(self._fd)
         except BlockingIOError as error:
@@ -135,7 +181,7 @@ class MappingBudget:
                     name = 'pair-' + os.urandom(16).hex()
                     os.mkdir(name, 0o700, dir_fd=slots)
                     token = name
-            yield children
+            yield children, publish
         finally:
             # An inherited context cannot kill its parent's children or
             # refund its slot. Never recycle credit after a failed reap.
@@ -156,6 +202,66 @@ class MappingBudget:
         """Aggregate snapshot, including reservations stranded by controller exit."""
         with _lease_slots(lease, self.limit) as (_, entries):
             return len(entries) * CHARGE
+
+    @contextmanager
+    def watch_pair(self, *, lease, controller, receipt):
+        """Pin a live pair. The yielded nonblocking operation returns credit at most once."""
+        observer = os.getpid()
+        clients = receipt['clients']
+        pids = (controller, clients['owner']['pid'], clients['consumer']['pid'])
+        with ExitStack() as handles:
+            with _lease_slots(lease, self.limit) as (slots, entries):
+                token = _live_token(receipt['reservation'], pids)
+                probe.require(token in entries and observer not in pids,
+                              'independent live reservation required')
+                slot = os.open(token, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=slots)
+                handles.callback(os.close, slot)
+                ledger = os.fstat(slots)
+                lease_id = os.fstat(lease)
+                stamp = os.pread(lease, 65537, 0)
+                poller = select.poll()
+                pinned = {}
+                for pid in pids:
+                    fd = os.pidfd_open(pid)
+                    handles.callback(os.close, fd)
+                    poller.register(fd, select.POLLIN)
+                    pinned[fd] = pid
+                probe.require(all(_pidfd_target(fd) == pid for fd, pid in pinned.items()) and
+                              _live_token(receipt['reservation'], pids) == token and not poller.poll(0),
+                              'mapping processes exited before observation')
+            active = True
+            guard = threading.Lock()
+
+            def release_if_reaped():
+                # This Thor kernel reports POLLIN even for an unreaped zombie.
+                # The original pidfd must also have lost its process association.
+                events = dict(poller.poll(0))
+                if not all(events.get(fd, 0) & select.POLLIN and _pidfd_target(fd) == -1
+                           for fd in pinned):
+                    return False
+                with _lease_slots(lease, self.limit) as (slots, entries):
+                    probe.require(os.path.samestat(lease_id, os.fstat(lease)) and
+                                  os.path.samestat(ledger, os.fstat(slots)) and
+                                  os.pread(lease, 65537, 0) == stamp,
+                                  'mapping ledger changed')
+                    if token not in entries:
+                        return False
+                    current = os.stat(token, dir_fd=slots, follow_symlinks=False)
+                    probe.require(os.path.samestat(current, os.fstat(slot)), 'mapping slot changed')
+                    os.rmdir(token, dir_fd=slots)
+                    return True
+
+            def reclaim():
+                probe.require(os.getpid() == observer, 'foreign mapping observer')
+                with guard:
+                    probe.require(active, 'inactive mapping observer')
+                    return release_if_reaped()
+
+            try:
+                yield reclaim
+            finally:
+                with guard:
+                    active = False
 
 
 @contextmanager
@@ -217,29 +323,33 @@ def hold_pair(*, budget, image, lease, scope, enter, join, private, receipt, out
     """No descriptor handoff until the entire pair has a reservation."""
     probe.check_lease(lease)
     base = dict(PATH=os.defpath, LC_ALL='C', CUDA_VISIBLE_DEVICES='0')
-    with tempfile.TemporaryDirectory(prefix='q4t-vmm-') as temp, ExitStack() as stack:
-        direct = owned_mps.private_environment(temp)
-        with budget.pair(lease=lease) as children:
+    with ExitStack() as stack:
+        with budget._pair(lease) as (children, publish):
             receipt['reserved'] = budget.lease_used(lease)
             clients = receipt['clients'] = {}
-            a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-            with a, b:
-                for role, endpoint, env in [('owner', a, direct), ('consumer', b, private)]:
-                    fd = endpoint.fileno()
-                    log = stack.enter_context((out / f"{receipt['id']}-{role}.stderr").open('xb'))
-                    proc = subprocess.Popen(
-                        [*enter, f'/proc/self/fd/{image}', role, str(fd), 'hold'],
-                        pass_fds=(join, image, fd), env=dict(base, **env), bufsize=0,
-                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
-                    children[role] = proc
-                    stack.callback(proc.stdin.close)
-                    stack.callback(proc.stdout.close)
-                    clients[role] = dict(pid=proc.pid)
-            start_transfer(scope, image, children, clients)
-            for role, proc in children.items():
-                row = clients[role]
-                row['mapped'] = probe.line_from(proc)
-                check_mapping(role, proc.pid, row['ready'], row['mapped'])
+            # Only context setup uses the empty (non-MPS) directory. Retire it
+            # before a mapped pair becomes visible to a separate custodian.
+            with tempfile.TemporaryDirectory(prefix='q4t-vmm-') as temp:
+                direct = owned_mps.private_environment(temp)
+                a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+                with a, b:
+                    for role, endpoint, env in [('owner', a, direct), ('consumer', b, private)]:
+                        fd = endpoint.fileno()
+                        log = stack.enter_context((out / f"{receipt['id']}-{role}.stderr").open('xb'))
+                        proc = subprocess.Popen(
+                            [*enter, f'/proc/self/fd/{image}', role, str(fd), 'hold'],
+                            pass_fds=(join, image, fd), env=dict(base, **env), bufsize=0,
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log)
+                        children[role] = proc
+                        stack.callback(proc.stdin.close)
+                        stack.callback(proc.stdout.close)
+                        clients[role] = dict(pid=proc.pid)
+                start_transfer(scope, image, children, clients)
+                for role, proc in children.items():
+                    row = clients[role]
+                    row['mapped'] = probe.line_from(proc)
+                    check_mapping(role, proc.pid, row['ready'], row['mapped'])
+            receipt['reservation'] = publish()
             yield clients
             for proc in children.values():
                 proc.stdin.write(b'R')

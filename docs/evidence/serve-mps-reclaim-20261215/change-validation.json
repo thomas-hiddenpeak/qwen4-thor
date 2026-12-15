@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "Recover a watched fixed VMM reservation only after the controller and both endpoints have been reaped. Thor rev784 continuity and cleanup. No aggregate physical RAM guarantee.",
+  "inputs": {
+    "docs/evidence/serve-mps-lease-admission-20261215/audit.json": "b0e9fc0d20f8547ad73235e5426e0dbc5f3dfb1f6ff882993de93d74ed2283fa",
+    "docs/evidence/serve-mps-lease-admission-20261215/change-validation.json": "a4876bc647d7aa77aa5d539b5e73da4100fad626d9e5129d5d4065b4a31b1321",
+    "docs/evidence/serve-runtime-safety-release-20261215/issued.json": "64bad014205b6df58f308c755a8763af823e828855e70663de93e18d60b63f80",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/managed.json": "75ebbd361117c7cc4e5f966b81aac3f727af24155b3b138141253a1ab072685e",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/packages.json": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c",
+    "docs/serve-master-goals-v2.json": "64546150941a1b09468735bed9ba7367e90e832600da919829844aa3cdad40d3",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/examples/chat_client.py": "322f1d479bed4f3cb8323fac94afd602063bc2918204be5a6109796169b9b9b5",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/serve_audit/refresh_release_handoff.py": "ba3386d900a8a6ada267dd562afdf5edfa50418968e6a4dfcb5cc5bb6477d4e7",
+    "tools/serve_cuda_quota_integration/common.py": "e65a736b096c323ef8a81fc0399865258710499231a19d7ec91f36c7252863ee",
+    "tools/serve_cuda_quota_integration/test_vmm_admission.py": "4f0941dc1886da210d878379b67223a61478979e370106765f49a4d2b85e1d0d",
+    "tools/serve_cuda_quota_integration/test_vmm_service.py": "741989f337e71d30ca1c3f62feacc9dc236a141324b29ed6be028302d3351aed",
+    "tools/serve_cuda_quota_integration/vmm_admission.py": "1963d06b8e8675e80eaaf8f8e950bb5d6cf216e4f2cccc1a55858043c622938f",
+    "tools/serve_cuda_quota_integration/vmm_import.cpp": "f0af176ef0b191b717ddb8e9a07c05e33096336a376eaa4cdc4617ed1ea7c7de",
+    "tools/serve_cuda_quota_integration/vmm_import.py": "14429acaeee886dbdb8695f3eee18264efb469e3223b77219c687262e7f1b6a8",
+    "tools/serve_cuda_quota_integration/vmm_service.py": "933a380bb64e2f54ad182657676e226cec571d66ce397b80d424a3f193874726",
+    "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/child.py": "ec09bd36fd3b909fe5e93a9637927e9b2952d47ba91a676938b35931ebf8ad27",
+    "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/outer_instance.py": "41a10ff6f59f67bf631d08df99cc96302c7511aaba1e2641ab3ef2a906d06154",
+    "tools/serve_recovery/outer_policy.py": "7d2218d0b0d5f6d16a1f95f18ee9b81d45a2e057f8d8646ce3bb75b628d6fffd",
+    "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
+    "tools/serve_recovery/ownership.py": "1cb0182ca06ee3c1ebbaab5d598895990ece2a7720aec741ea84ffde68792254",
+    "tools/serve_recovery/policy.py": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
+    "tools/serve_recovery/progress.py": "c322f55df34a29ecf6c7d4bfd6be27e382782987f0856b4d95dd79ffb80bae9d",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_recovery/store.py": "acba9fcc611989393ad10aa67092fb0eb3a308833fd52ff3c2cdf5430da0523d",
+    "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499",
+    "tools/serve_service/owned_mps.py": "a6823a9161d704146a87803c7b2328ebe05b0d10aac1b5a7d6c9a5dc8aa548dc",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mps-reclaim-20261215/audit.json": "d192830e3c982ad34a813cef749ea8196e256e6c91d4fad8b16b20e34238a109",
+    "docs/evidence/serve-mps-reclaim-20261215/lease.json": "02d553816ab214811662a32f0f9f78c7c816b6ceee29c7a926bab5666688e66f",
+    "docs/evidence/serve-mps-reclaim-20261215/runs.tar.gz": "dd7ae9d95a414e9d2bba1653d40915cb88f6d0c1a8c927ff71ec91d4ec9777fc",
+    "docs/evidence/serve-mps-reclaim-20261215/verify.py": "a602fe257d5a3890cb19cffc7e991c20c73aee8fab1309888477f02f0e8dc5d2"
+  },
+  "verify": "docs/evidence/serve-mps-reclaim-20261215/verify.py",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mps-reclaim-20261215/lease.json"
+  }
+}

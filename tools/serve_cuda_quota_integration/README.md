@@ -64,9 +64,26 @@ python3 -B tools/evalscope/gpu_exclusive.py --output .q4t-work/quota-pool-replay
 守护程序为每个租约新建输出目录。诊断用其中的 `vmm-reservations`
 保存额度和占用标记。仅限可信参与者，运行时不得替换、清理或改写
 该目录。额度不一致、目录异常或等待核账锁超时会阻止新申请。
-两端均确认退出后才退还额度。控制进程意外退出可能留下一笔占用，
-须等租约及其进程全部清理后才能开始下一轮。该工具不进入发行服务，
-未向模型开放外部存储句柄。它无法控制绕开工具的导入或驱动用量。
+正常关闭时，两端均完成回收后才退还额度。
+
+独立监护进程可在两端完成映射、三个进程都存活时登记观察。
+`receipt` 来自可信控制进程的 `hold_pair`，其中包含预留标识和两端 PID。
+
+```python
+with budget.watch_pair(lease=fd, controller=peer_pid, receipt=receipt) as reclaim:
+    # 独立处理进程退出及子进程回收事件，再尝试退还本笔租约额度。
+    returned = reclaim()
+```
+
+监护进程固定账本、预留目录和三个进程的 pidfd。控制进程和两端
+均被回收后，只有一个观察者能退还这笔租约额度。尚未回收或已退还时
+返回 False。身份、账本或租约异常会报错。回调本身不负责停止进程，
+也不会修改任何进程的本地信号量。调用方须在观察期间保留租约描述符。
+缺少事前观察、进程身份或完整回收证据时，预留继续占用到本轮清理。
+
+该工具不进入发行服务，未向模型开放外部存储句柄。
+它无法控制绕开工具的导入或驱动用量。
+[控制进程退出与补位](../../docs/evidence/serve-mps-reclaim-20261215/README.md)、
 [独立启动](../../docs/evidence/serve-mps-lease-admission-20261215/README.md)
 及[共同派生](../../docs/evidence/serve-mps-shared-admission-20261215/README.md)
 分别有 Thor 记录。
