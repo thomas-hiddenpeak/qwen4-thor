@@ -1,0 +1,157 @@
+{
+  "status": "COMMAND_FAILED",
+  "worker_reaped": true,
+  "capacity": "fallback/light",
+  "http_status": 503,
+  "error": "constraint_step_timeout",
+  "message": "grammar operation time limit exceeded",
+  "observations": 296,
+  "step_limit_ms": 2000,
+  "files": {
+    "lease/exit.json": "f34ac243b0829113b2ef97a8ed38f6b0eea9961464ef0fb26f270a486748da59",
+    "lease/nvml-queries.jsonl": "7f00f4c2af5630bc53d44553a84097c04a23b7e8dacdeb49d1cc2825c1a210e1",
+    "plan.json": "efbfffb21414c1ffa081b8e80d6860b98760a84fa06cd2098f339ec4335d88d8",
+    "fallback/light/dispatch.wire.gz": "1ea8c4f8219d4d848bed12782dfa05f2cdb786fd25efec20fc89107023043f56",
+    "fallback/light/model.log": "0871e2a9dc22bf3fb704aada67b1cce6bcf59729b6332264bac66c0f02dbdf02",
+    "fallback/light/sdk-error.log": "e20ad70545a68b1f8dc226b0800b9737ebf87d2a993be78767b9307f4d31e7cc",
+    "fallback/light/execution.json": "13e11f3915c2c81b5c88a875408827155c644e103b17322c6806cad7de2afba0",
+    "fallback/primary/execution.json": "e603a98593b69427def1fe2ac6b49cd1063ef45cd70be6aed0ad2884d9a353d5",
+    "primary/light/execution.json": "6a52078933e4e64aedbae0be71fd108042b3ee2b859ca7defd9228e532fea445",
+    "primary/primary/execution.json": "3764326205e39d4a1dea33d9afd2a159b6281ddf3f3b883213530987031f930f"
+  },
+  "jobs": {
+    "fallback/light": {
+      "role": "fallback",
+      "profile": "light",
+      "status": "INCOMPLETE",
+      "starts": 1,
+      "pid": 1525947,
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "fallback/primary": {
+      "role": "fallback",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 1525006,
+      "delegated": {
+        "id": "resp_c8ae8f577e8f60c222dfb2d32d88fa0d",
+        "message_scores": [
+          [
+            -0.017318333938519635,
+            -0.011889100307602832
+          ],
+          [
+            -7.022683754633672e-05,
+            -8.516411446392117e-05
+          ]
+        ],
+        "create_events": 24,
+        "replayed_events": 24,
+        "foreign": 404,
+        "requests": 4,
+        "generations": 1,
+        "wire_sha256": "f5ad8b86be44648a1e12ab91f6da36220ff50625a7e1954b8fa9424b26d51011"
+      },
+      "http_calls": 9,
+      "model_requests": 3,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123058360320
+      },
+      "engine": "b1b652a3be0f51bcc82d0c9d7307b63b356fae64e03da90cff6a8945813517e7",
+      "protocol": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "customer_sha256": "d009990ecca2684072067c5b9bb9ad49a1a5dc490d6ab2975ed82dab0787f13e",
+      "wire_sha256": "401c63f10472884e44d0774c331eb70d0151c1069c5596f90ab77d926e145351",
+      "capabilities": "cfc8bd156e3608ab59cfc48f3ec60e2bbd3d0bebc8772803fcb2c6cbcbe32c04",
+      "configuration": "d4678dab775f511d0f67b7e133e35d681184b978290f92e3957919770f49d91b",
+      "normalized_arguments": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d",
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "primary/light": {
+      "role": "primary",
+      "profile": "light",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 1524258,
+      "delegated": null,
+      "http_calls": 5,
+      "model_requests": 2,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123442003968
+      },
+      "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "customer_sha256": "8e7fa4e6b5e78d4609ef20e5c19d2f461978e0c41825819e987ff283e4bb9390",
+      "wire_sha256": "949b98d6d91a0e0beed88f66ac7947dcd25e23f601af1fa5ae4cf7b4dc1c0907",
+      "capabilities": "196c6a94933859eb0be76888f19969f5bbfb5b2d907cb81b1c17c1a14c81ad71",
+      "configuration": "80823cab087621dd70c980dda1c76a282b0fa1b15e3d05a8f0c6861721c59dc9",
+      "normalized_arguments": "327f4119feb0335bd688697dc7790907a1d8a7a4e5388ab66ac992e5e7f3837f",
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    },
+    "primary/primary": {
+      "role": "primary",
+      "profile": "primary",
+      "status": "PASS",
+      "starts": 1,
+      "pid": 1523332,
+      "delegated": {
+        "id": "resp_6b7848ba537e4fae4098aee8c9bd81db",
+        "message_scores": [
+          [
+            -0.017318333938519635,
+            -0.011889100307602832
+          ],
+          [
+            -7.022683754633672e-05,
+            -8.516411446392117e-05
+          ]
+        ],
+        "create_events": 24,
+        "replayed_events": 24,
+        "foreign": 404,
+        "requests": 4,
+        "generations": 1,
+        "wire_sha256": "e1476d543507923270779d789707ce3e867360498d2c6747ec007bf41afb004b"
+      },
+      "http_calls": 9,
+      "model_requests": 3,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123615690752
+      },
+      "engine": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "protocol": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "customer_sha256": "2797bbcd5e79389156a7372c65efb6f876e05a31553305c1380643da99b9205f",
+      "wire_sha256": "5a42ee070344c0f712c1036729c6fc9de6557ae05c127f93fa7b7c05f33cac70",
+      "capabilities": "c79a51bc339909bf6446261bb0c2fd39aff63937b84c535f5737e42eaac1e479",
+      "configuration": "8a14b046f9a6e2d91870e0b2cba52898525db4a59b80fe322710ddad181a1c57",
+      "normalized_arguments": "765d2d44b93895675e7c67ca755568fa3c0cf4f77724bc8e34c4b3c6c0481e0d",
+      "model_exit": 0,
+      "ports_free": true,
+      "registered_unchanged": true
+    }
+  }
+}
