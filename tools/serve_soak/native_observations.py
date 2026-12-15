@@ -1,8 +1,9 @@
 """Correlate the native soak's guard scans, NVML worker replies and model identity."""
-import json
 import math
 
+from tools.examples.chat_client import load_json
 from tools.serve_soak.evidence import require
+from tools.serve_soak.native_contract import same_record
 
 
 def records(path):
@@ -10,7 +11,7 @@ def records(path):
         while raw := stream.readline(8 * 1024**2 + 1):
             require(len(raw) <= 8 * 1024**2 and raw.endswith(b'\n'),
                     'incomplete or oversized observation')
-            row = json.loads(raw)
+            row = load_json(raw)
             require(isinstance(row, dict), 'observation must be an object')
             yield row
 
@@ -21,7 +22,7 @@ def timestamp(row):
     return value
 
 
-def ready_windows(rows, initial):
+def ready_windows(rows, initial, ready_times=None):
     pid, ticks = initial['model_pid'], initial['model_start_ticks']
     require(all(type(value) is int and value > 0 for value in (pid, ticks)),
             'missing initial model identity')
@@ -30,6 +31,15 @@ def ready_windows(rows, initial):
         now = timestamp(row)
         require(previous is None or now >= previous, 'status clock regressed')
         require(type(row.get('business_ready')) is bool, 'invalid readiness observation')
+        if ready_times is not None and (ready_times or row['business_ready']):
+            # The native workload samples through resources() and pause_until().
+            # It never requests a stop or a recovery during this interval.
+            require(row['business_ready'] and type(row.get('model_generation')) is int
+                    and row['model_generation'] == 1, 'soak lost its ready generation')
+            if not ready_times:
+                require(same_record(row, dict(initial, monotonic=now)),
+                        'initial ready snapshot differs from status log')
+            ready_times.append(now)
         if row['business_ready']:
             require(row['model_pid'] == pid and row['model_start_ticks'] == ticks,
                     'another model was ready')
@@ -49,7 +59,7 @@ def worker_replies(rows):
         require(query['status'] == 'OK' and query['returncode'] == 0 and
                 isinstance(query['request_id'], str) and query['request_id'],
                 'unsuccessful NVML query')
-        events = [json.loads(line) for line in query['stdout'].splitlines()]
+        events = [load_json(line) for line in query['stdout'].splitlines()]
         require(events and all(event['request_id'] == query['request_id'] for event in events),
                 'NVML worker request identity differs')
         final = events[-1]
@@ -68,12 +78,12 @@ def worker_replies(rows):
         yield now, final['pids']
 
 
-def verify(output, lease, initial):
+def verify(output, lease, initial, *, ready_times=None):
     require(lease['compute_backend'] == 'nvml' and lease['status'] == 'COMPLETED'
             and lease['child_returncode'] == 0 and lease['lease_inherited_by_child'],
             'expected a completed inherited NVML lease')
     replies = worker_replies(records(output/'capture/nvml-queries.jsonl'))
-    windows = ready_windows(records(output/'execution/status.jsonl'), initial)
+    windows = ready_windows(records(output/'execution/status.jsonl'), initial, ready_times)
     reply = next(replies, None)
     window = next(windows, None)
     scans = queries = model_queries = ready_queries = 0

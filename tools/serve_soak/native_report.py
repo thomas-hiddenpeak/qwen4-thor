@@ -15,6 +15,12 @@ from tools.serve_soak import evidence
 from tools.serve_soak import native_contract as contract
 from tools.serve_soak import native_observations
 
+# Only pinned historical supplemental audits use these older record layouts.
+# Always parse original wires with the current reader.
+PRE_ROTATION = '2d0fa3432c28453fa01ade38f933804f5994e7a45c52e373b9a41f76a7703cba'
+PRE_METADATA = '1a1e7a35ca0c4d7db4132c79fd4ba2e18d6b3e975d6976a62c7f503f13c83710'
+PRE_MODERATION = '210b2390f97cc40ba9fbbe46ffe064dadbf650b2b9bb6100489b695aee0aa5fc'
+
 
 def read(path):
     return chat_client.load_json(Path(path).read_bytes())
@@ -63,7 +69,7 @@ def require_records(plan, sealed):
         'capture/nvml-queries.jsonl', 'execution/status.jsonl', 'execution/result.json',
         'execution/counts.json', 'execution/stopped-ledger.json',
         'execution/launcher-result.json', 'execution/initial-ready.json',
-        'execution/soak.json', 'execution/self-check-1.json'}
+        'execution/soak.json', 'execution/progress.json', 'execution/self-check-1.json'}
     for number in range(1, plan['cycles']+1):
         prefix = 'execution/cycle-'+str(number).zfill(4)
         for label in contract.LABELS:
@@ -81,11 +87,16 @@ def require_records(plan, sealed):
                      'required native soak records missing from seal')
 
 
-def verify_retention(lease, logs):
+def verify_retention(lease, logs, *, historical=False):
     size = evidence.ROTATION_BYTES
-    contract.require(lease.get('retention') == dict(bytes_per_file=size,
-        generations=2, complete_history_retained=False),
-        'guard did not enable the expected log rotation')
+    if historical:
+        contract.require('retention' not in lease and
+                         all(item['rotations'] == 0 for item in logs.values()),
+                         'unexpected rotation in a pre-rotation archive')
+    else:
+        contract.require(lease.get('retention') == dict(bytes_per_file=size,
+            generations=2, complete_history_retained=False),
+            'guard did not enable the expected log rotation')
     contract.require(set(logs) == {'events.jsonl', 'nvml-queries.jsonl'},
                      'guard capture must contain both monitor logs')
     for name, item in logs.items():
@@ -122,7 +133,7 @@ def chat_cycle(execution, plan, prefix, identifiers, tokens):
     return results
 
 
-def audit_chat(output, plan_sha256):
+def completed_run(output, plan_sha256):
     """Supplement a completed frozen run without replacing its original report."""
     output = Path(output).resolve(strict=True)
     sealed = verify_seal(output)
@@ -132,6 +143,7 @@ def audit_chat(output, plan_sha256):
     config = contract.validate_plan(plan)
     contract.require(Path(plan['output']) == output, 'evidence plan path changed')
     require_records(plan, sealed)
+    contract.require(not (output/'verified.json').is_symlink(), 'linked original report')
     original = read(output/'verified.json')
     contract.require(original['status'] == 'PASS_NATIVE_'+plan['profile'].upper()+'_SOAK'
                      and original['package'] == plan['package'] and
@@ -139,12 +151,35 @@ def audit_chat(output, plan_sha256):
                      original['business_requests'] ==
                      contract.business_count(config, config['cycles']),
                      'original native soak verification required')
+    return output, plan, config, original
+
+
+def audit_chat(output, plan_sha256):
+    output, plan, config, _ = completed_run(output, plan_sha256)
     identifiers, tokens = set(), set()
     for number in range(1, config['cycles']+1):
         chat_cycle(output/'execution', plan, f'cycle-{number:04d}', identifiers, tokens)
     return dict(scope='recorded Chat requests, response wires and tool continuations',
                 plan_sha256=plan_sha256, cycles=config['cycles'],
                 chat_requests=len(identifiers), new_model_actions=0)
+
+
+def audit_business(output, plan_sha256):
+    """Recompute business and time evidence without running the frozen code."""
+    output, plan, config, original = completed_run(output, plan_sha256)
+    replayed = replay(output, plan, config, supplemental=True)
+    if 'tools/serve_soak/native_observations.py' not in plan['sources']:
+        # Older reports did not publish these counts. Still verify all polls.
+        replayed['guard'].pop('nvml')
+    contract.require(contract.same_record(replayed, original),
+                     'recomputed results differ from the original report')
+    return dict(scope='recorded native business and checkpoint timeline',
+                plan_sha256=plan_sha256, cycles=config['cycles'],
+                business_requests=replayed['business_requests'],
+                chat_requests=config['cycles'] * len(contract.LABELS),
+                tool_executions=replayed['tool_executions'],
+                audio_pairs=len(config.get('audio_cycles', ())),
+                first_hour_checked=config['profile'] == 'day', new_model_actions=0)
 
 
 def check(output):
@@ -173,36 +208,55 @@ def check(output):
                  'tools/serve_ops/contracts.py'):
         contract.require(sha(ROOT/name) == plan['sources'][name],
                          'verification implementation differs from frozen plan')
+    return replay(output, plan, config)
+
+
+def replay(output, plan, config, *, supplemental=False):
+    historical = plan['sources'] if supplemental else {}
+    reader = historical.get('tools/examples/chat_client.py')
     run = read(output/'run.json')
     result = read(output/'execution/result.json')
-    contract.require(run['status'] == 'PASS' and run['exit_code'] == 0 and
+    contract.require(run['status'] == 'PASS' and type(run['exit_code']) is int and
+        run['exit_code'] == 0 and run['profile'] == config['profile'] and
+        run['failure'] is run['capture_error'] is None and run['default_changed'] is False and
         run['seconds'] <= config['wall_seconds'] and
         result['status'] == 'PASS_BOUNDED_RECOVERY_BUSINESS' and
         result['failure'] is None and result['cleanup_failure'] is None and
-        result['package'] == plan['package'], 'native lifecycle did not pass')
+        result['source_commit'] == plan['source_commit'] and
+        contract.same_record(result['package'], plan['package']), 'native lifecycle did not pass')
     counts = result['budget']['counts']
-    contract.require(counts['starts'] == 1 and counts['probes'] == 0 and
+    contract.require(all(type(counts[k]) is int and counts[k] >= 0
+        for k in ('starts', 'probes', 'chats', 'controls')) and
+        counts['starts'] == 1 and counts['probes'] == 0 and
         counts['chats'] == contract.business_count(config, config['cycles'])+1 and
         counts['controls'] <= config['limits']['controls'], 'actual count differs')
-    contract.require(read(output/'execution/counts.json') == result['budget'],
+    contract.require(contract.same_record(read(output/'execution/counts.json'), result['budget']),
                      'final bounded counters differ from lifecycle receipt')
     capture = read(output/'capture/capture.json')
-    contract.require(capture['passed'], 'continuous guard capture incomplete')
+    contract.require(capture['passed'] is True and capture['errors'] == [],
+                     'continuous guard capture incomplete')
     lease = read(output/'lease/exit.json')
-    verify_retention(lease, capture['logs'])
+    verify_retention(lease, capture['logs'], historical=(
+        historical.get('tools/serve_soak/evidence.py') == PRE_ROTATION))
     for name, item in capture['logs'].items():
         path = output/'capture'/name
         contract.require(path.stat().st_size == item['bytes'] and
                          sha(path) == item['sha256'], 'guard stream changed')
-    guard = evidence.guard_archive(output/'capture/events.jsonl', lease)
+    events = output/'capture/events.jsonl'
+    guard = evidence.guard_archive(events, lease)
+    lease_start = native_observations.timestamp(next(native_observations.records(events)))
     core = read(output/'execution/stopped-ledger.json')
     launcher = read(output/'execution/launcher-result.json')
     contract.require(core['desired'] == 'STOPPED' and
         all(v is None for v in core['active'].values()) and
-        launcher['state'] == 'STOPPED' and launcher['cleanup_confirmed'],
+        launcher['state'] == 'STOPPED' and launcher['cleanup_confirmed'] is True,
         'original native service did not stop')
     initial = read(output/'execution/initial-ready.json')
-    guard['nvml'] = native_observations.verify(output, lease, initial)
+    contract.require(contract.same_record(result['models'], {'1': dict(
+        pid=initial['model_pid'], start_ticks=initial['model_start_ticks'])}),
+        'lifecycle model identity differs')
+    ready_times, idle_times = [], []
+    guard['nvml'] = native_observations.verify(output, lease, initial, ready_times=ready_times)
     identifiers, tokens, rows = set(), set(), []
     for number in range(1, config['cycles']+1):
         prefix = 'cycle-'+str(number).zfill(4)
@@ -210,8 +264,15 @@ def check(output):
         for label, parsed in completions.items():
             stem = prefix+'-'+label
             response = read(output/'execution'/(stem+'-response.json'))
-            contract.require(response['status'] == 200 and
-                             contract.same_record(parsed, response['value']),
+            saved = parsed.copy()
+            if reader in (PRE_METADATA, PRE_MODERATION):
+                for key in ('metadata', 'service_tier', 'created'):
+                    saved.pop(key)
+            if reader == PRE_MODERATION:
+                for key in ('moderation', 'q4t_moderation_usage'):
+                    saved.pop(key)
+            contract.require(type(response['status']) is int and response['status'] == 200 and
+                             contract.same_record(saved, response['value']),
                              'request failed or saved response differs from wire')
         if number in plan.get('audio_cycles', ()):
             from tools.serve_soak import native_audio
@@ -224,10 +285,12 @@ def check(output):
         observations = read(output/'execution'/(prefix+'-idle-metrics.json'))[
             'observations']
         contract.require(bool(observations), 'missing operations metric response')
+        idle_times.append(native_observations.timestamp(observations[-1]))
         response = observations[-1]['response']
         parsed_metrics, _ = ops_contracts.parse_metrics(response['body'], version=5)
         contract.require(response['http_status'] == 200 and
-            parsed_metrics == observations[-1]['values'] == metrics,
+            contract.same_record(parsed_metrics, observations[-1]['values']) and
+            contract.same_record(parsed_metrics, metrics),
             'operations wire differs from idle snapshot')
         contract.require(metrics['q4t_requests_total'] ==
             metrics['q4t_requests_success_total'] == contract.business_count(config, number)+1 and
@@ -240,16 +303,24 @@ def check(output):
                                     soak['seconds'], final=True, audio='audio_cycles' in plan)
     expected['envelope'] = (contract.resource_envelope(rows)
                              if plan['profile'] == 'day' else None)
-    contract.require(soak == expected, 'final soak result differs')
+    contract.require(contract.same_record(soak, expected), 'final soak result differs')
+    progress = read(output/'execution/progress.json')
+    contract.require(contract.same_record(progress, dict(cycles=config['cycles'],
+        seconds=progress['seconds'], live_status_required=True, model_pid=initial['model_pid'],
+        business_requests=expected['business_requests'])), 'final progress differs')
+    hour = None
     hour_path = output/'execution/first-hour.json'
     if plan['profile'] == 'day':
         hour = read(hour_path)
         n = 3600//config['interval']
         expected_hour = contract.checkpoint('day', n, hour['seconds'], audio='audio_cycles' in plan)
         expected_hour['envelope'] = contract.resource_envelope(rows[:n])
-        contract.require(hour == expected_hour, 'first hour incomplete')
+        contract.require(contract.same_record(hour, expected_hour), 'first hour incomplete')
     else:
         contract.require(not hour_path.exists(), 'short run claimed first hour')
+    contract.verify_timeline(config, lease_start=lease_start, guard_seconds=guard['seconds'],
+        run_seconds=run['seconds'], result=result, ready=ready_times, idle=idle_times,
+        progress=progress['seconds'], soak=soak['seconds'], hour=hour and hour['seconds'])
     return dict(status='PASS_NATIVE_'+plan['profile'].upper()+'_SOAK',
         package=plan['package'], profile=plan['profile'], cycles=config['cycles'],
         business_requests=len(identifiers)+2*len(plan.get('audio_cycles', ())), tool_executions=config['cycles'],
@@ -261,9 +332,16 @@ def check(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--audit-chat-plan-sha256', metavar='SHA256',
+    audit = parser.add_mutually_exclusive_group()
+    audit.add_argument('--audit-chat-plan-sha256', metavar='SHA256',
                         help='supplemental Chat audit of an already verified run')
+    audit.add_argument('--audit-business-plan-sha256', metavar='SHA256',
+                       help='replay business responses and check the recorded timeline')
     args = parser.parse_args()
-    result = (check(args.output) if args.audit_chat_plan_sha256 is None else
-              audit_chat(args.output, args.audit_chat_plan_sha256))
+    if args.audit_business_plan_sha256 is not None:
+        result = audit_business(args.output, args.audit_business_plan_sha256)
+    elif args.audit_chat_plan_sha256 is not None:
+        result = audit_chat(args.output, args.audit_chat_plan_sha256)
+    else:
+        result = check(args.output)
     print(json.dumps(result, ensure_ascii=False, indent=2))

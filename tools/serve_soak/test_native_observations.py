@@ -38,6 +38,29 @@ class ObservationTest(unittest.TestCase):
             (self.output/path).write_text(''.join(json.dumps(r)+'\n' for r in rows))
         return observations.verify(self.output, self.lease, self.initial)
 
+    def test_active_workload_cannot_recover_silently_between_observations(self):
+        initial = dict(self.initial, business_ready=True, model_generation=1)
+        rows = [dict(initial, monotonic=t) for t in (3, 4, 5)]
+        times = []
+        self.assertEqual(list(observations.ready_windows(rows, initial, times)), [(3, 5)])
+        self.assertEqual(times, [3, 4, 5])
+        for change in (dict(business_ready=False), dict(model_generation=2),
+                       dict(model_generation=True)):
+            altered = [rows[0], rows[1] | change, rows[2]]
+            with self.subTest(change=change), self.assertRaises(evidence.EvidenceAbort):
+                list(observations.ready_windows(altered, initial, []))
+        with self.assertRaisesRegex(evidence.EvidenceAbort, 'initial ready'):
+            list(observations.ready_windows(rows, dict(initial, extra=1), []))
+
+    def test_ambiguous_observation_cannot_hide_a_loss_of_readiness(self):
+        path = self.output / 'execution/status.jsonl'
+        path.write_bytes(b'{"business_ready":false,"business_ready":true}\n')
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+            list(observations.records(path))
+        self.queries[0]['stdout'] = '{"status":"FAILED",' + self.queries[0]['stdout'][1:]
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+            self.check()
+
     def test_monitor_can_requery_after_an_owned_process_exits(self):
         self.events[2]['retired_owned_contexts'] = [{'pid': 18}]
         self.queries.append(self.reply(4.3, []))

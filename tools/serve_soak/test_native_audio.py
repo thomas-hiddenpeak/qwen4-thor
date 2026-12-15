@@ -94,7 +94,10 @@ class AudioSoak(unittest.TestCase):
                         text = reference['speech']['input'] if sampled else 'Read this test!'
                     else:
                         text = 'different words'
-                    body, mime = json.dumps(dict(text=text)).encode(), 'application/json'
+                    usage = dict(type='tokens', input_tokens=16, output_tokens=1,
+                                 total_tokens=17, input_token_details=dict(
+                                     audio_tokens=1, text_tokens=15))
+                    body, mime = json.dumps(dict(text=text, usage=usage)).encode(), 'application/json'
                 self.send_response(200)
                 self.send_header('Content-Type', mime)
                 self.end_headers()
@@ -124,6 +127,30 @@ class AudioSoak(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises((ValueError, KeyError)):
                 audio.verify(self.reference, prefix)
             path.write_bytes(old)
+
+    def test_ambiguous_json_and_inconsistent_asr_accounting_fail_replay(self):
+        self.run_http()
+        prefix = self.directory/'cycle-0001'
+        for name, extra in [('speech-http', b'"status":503,'),
+                            ('transcription-http', b'"status":503,'),
+                            ('speech-request', b'"input":"other",'),
+                            ('transcription', br'"\u0074ext":"other",'),
+                            ('transcription', b'"other":NaN,'),
+                            ('transcription', b'"error":{},')]:
+            path = self.directory/f'cycle-0001-{name}.json'
+            wire = path.read_bytes()
+            path.write_bytes(b'{' + extra + wire[1:])
+            with self.subTest(name=name, extra=extra), self.assertRaises(ValueError):
+                audio.verify(self.reference, prefix)
+            path.write_bytes(wire)
+        for before, after in [(b'"total_tokens": 17', b'"total_tokens": 16'),
+                              (b'"output_tokens": 1', b'"output_tokens": true'),
+                              (b'"audio_tokens": 1', b'"audio_tokens": true'),
+                              (b'"text_tokens": 15', b'"text_tokens": 16'),
+                              (b'"usage":', b'"unused":')]:
+            with self.subTest(field=before), self.assertRaisesRegex(ValueError, 'token usage'):
+                audio.verify_transcription(self.reference, wire.replace(before, after))
+        audio.verify(self.reference, prefix)
 
     def test_a_different_transcript_fails_with_original_speech_and_reply_retained(self):
         with self.assertRaisesRegex(ValueError, 'spoken sentence'):

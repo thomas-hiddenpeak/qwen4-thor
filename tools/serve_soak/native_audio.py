@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import re
 
+from tools.examples.chat_client import load_json
 from tools.serve_recovery import profile_evidence
-from tools.serve_soak.native_contract import require
+from tools.serve_soak.native_contract import require, same_record
 
 MAX_AUDIO = 1024 * 1024
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,7 +39,7 @@ def sampled_binding(profile, identity):
     data = (ROOT/SPEECH_RECEIPT).read_bytes()
     require(digest(data) == observed['accepted_business'] and profile['profile'] == 'primary',
             'speech requests differ from the authenticated business receipt')
-    primary = json.loads(data)['results']['primary']
+    primary = load_json(data)['results']['primary']
     requests = {row['label']: row for row in primary['requests']}
     speech = observed['speech']
     require(speech['styles'] == list(STYLES) and speech['transcripts'] == [TEXT, TEXT],
@@ -68,7 +69,7 @@ def binding(package, manifest, *, version=None):
     raw = (Path(package)/'profile-primary.json').read_bytes()
     require(digest(raw) == profiles['qualifications']['primary']['evidence_sha256'],
             'audio reference differs from the registered primary profile')
-    profile = json.loads(raw)
+    profile = load_json(raw)
     if version != 2:
         receipts = (profile['business'].get('live') or {}).get('evidence_sha256', {})
         if SPEECH_WITNESS in receipts:
@@ -155,29 +156,51 @@ def verify_speech(reference, audio, response):
         require(response.get('accept') == mime and
                 response['request_sha256'] == reference['request_sha256'],
                 'sampled speech request or content negotiation changed')
-    require(response['status'] == 200 and response['type'].split(';')[0].lower() == mime
+    require(type(response['status']) is int and response['status'] == 200
+            and response['type'].split(';')[0].lower() == mime
             and len(audio) == reference['bytes'] and digest(audio) == reference['sha256'],
             'synthesized audio differs from the issued speech contract')
+
+
+def verify_transcription(reference, wire):
+    require(len(wire) <= 65536, 'transcription exceeds response bound')
+    result = load_json(wire)
+    require(type(result) is dict and 'error' not in result, 'invalid ASR result')
+    text = result.get('text')
+    require(isinstance(text, str) and re.findall(r'\w+', text.casefold()) ==
+            re.findall(r'\w+', reference['speech']['input'].casefold()),
+            'ASR did not recover the spoken sentence')
+    # Both frozen clips are nonempty and use the native JSON token contract.
+    usage = result.get('usage')
+    require(type(usage) is dict and usage.get('type') == 'tokens' and
+            all(type(usage.get(k)) is int and usage[k] > 0
+                for k in ('input_tokens', 'output_tokens', 'total_tokens')) and
+            usage['total_tokens'] == usage['input_tokens'] + usage['output_tokens'],
+            'invalid ASR token usage')
+    details = usage.get('input_token_details')
+    require(type(details) is dict and
+            all(type(details.get(k)) is int for k in ('audio_tokens', 'text_tokens')) and
+            details['audio_tokens'] > 0 and details['text_tokens'] >= 15 and
+            details['audio_tokens'] + details['text_tokens'] == usage['input_tokens'],
+            'invalid ASR audio and text token usage')
 
 
 def verify(reference, path):
     def data(name): return path.with_name(path.name + '-' + name).read_bytes()
     speech_request = data('speech-request.json')
-    require(json.loads(speech_request) == reference['speech'], 'speech input changed')
+    require(same_record(load_json(speech_request), reference['speech']), 'speech input changed')
     audio = data(filename(reference))
-    speech = json.loads(data('speech-http.json'))
+    speech = load_json(data('speech-http.json'))
     verify_speech(reference, audio, speech)
     upload, mime = multipart(audio, reference['asr_model'], filename(reference))
-    receipt = json.loads(data('transcription-http.json'))
+    receipt = load_json(data('transcription-http.json'))
     require(data('transcription-request.bin') == upload and receipt['request_sha256'] == digest(upload)
             and receipt['input_type'] == mime and speech['request_sha256'] == digest(speech_request),
             'ASR input differs from the synthesized clip')
-    require(receipt['status'] == 200 and receipt['type'].split(';')[0].lower() == 'application/json',
+    require(type(receipt['status']) is int and receipt['status'] == 200
+            and receipt['type'].split(';')[0].lower() == 'application/json',
             'transcription HTTP response differs')
-    text = json.loads(data('transcription.json'))['text']
-    require(isinstance(text, str) and re.findall(r'\w+', text.casefold()) ==
-            re.findall(r'\w+', reference['speech']['input'].casefold()),
-            'ASR did not recover the spoken sentence')
+    verify_transcription(reference, data('transcription.json'))
 
 
 def exercise(stage, prefix, reference):
