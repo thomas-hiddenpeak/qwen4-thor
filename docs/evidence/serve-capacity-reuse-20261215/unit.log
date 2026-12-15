@@ -1,0 +1,11 @@
+test_duplicate_input_keys_and_symlink (test_release_capacity.CapacityReuse.test_duplicate_input_keys_and_symlink) ... ok
+test_equal_bytes_of_one_component_do_not_cover_other_changes (test_release_capacity.CapacityReuse.test_equal_bytes_of_one_component_do_not_cover_other_changes) ... ok
+test_missing_or_additional_role (test_release_capacity.CapacityReuse.test_missing_or_additional_role) ... ok
+test_parent_binding_and_role_swap (test_release_capacity.CapacityReuse.test_parent_binding_and_role_swap) ... ok
+test_two_roles_keep_separate_business_gate (test_release_capacity.CapacityReuse.test_two_roles_keep_separate_business_gate) ... ok
+test_wrong_pinned_receipts (test_release_capacity.CapacityReuse.test_wrong_pinned_receipts) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.030s
+
+OK

@@ -56,6 +56,20 @@ rev786 主包与独立回退包已登记，服务按原意图保持停止。四�
 
 局部变更执行 L1，运行时及恢复风险走 L2，阶段发行集中执行 L3。源码工作和迁移预演可以与构建、CI 并行。实机续答需要四包实际身份与设备租约。登记依赖签封业务、合并保护、阶段 CI、受保护状态复核和可回退方案。长稳另行排期。
 
+### 容量证据是否适用
+
+[容量证据复用检查](../tools/ci/release_capacity.py)可在签封后独立运行。输入摘要须取自已核验的前序发行回执和候选资格记录。检查读取本地的四份包及其容量记录，原始路径需仍可访问。只比较同角色。模型、协议、容量策略、入口、实时工作进程、共享原生输入或推理设置变化时停止复用。服务业务、心跳、客户端和停止恢复各自保留验收要求。
+
+~~~sh
+python3 -IB tools/ci/release_capacity.py \
+  --previous docs/evidence/serve-reader-provider-release-20261215/issued.json \
+  --previous-sha256 d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd \
+  --candidate docs/evidence/serve-guardian-readers-20261215/registration/packages.json \
+  --candidate-sha256 c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402
+~~~
+
+[本次结果](evidence/serve-capacity-reuse-20261215/compared.json)匹配四份容量记录，未启动模型。以后替换路径和两份独立摘要。
+
 ### 随包差异的核对
 
 签封后、登记前，用[只读核对工具](../tools/ci/release_conditions.py)将当前队列与两包证据对齐。

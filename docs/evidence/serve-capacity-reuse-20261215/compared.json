@@ -1,0 +1,68 @@
+{
+  "previous_revision": 786,
+  "previous_sha256": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+  "candidate_sha256": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+  "capacity_inputs_matched": true,
+  "roles": {
+    "primary": {
+      "previous": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "candidate": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "profiles": {
+        "primary": "bbceddb4f8b915112d9351b73af30206a7fcfaaa7873109c478ee07a880b9b10",
+        "light": "0bb4eafa4fd671ac73976ae6135ecc800c3c6e4c4607689ec036e1264f71213c"
+      },
+      "qualification": "074b5d17f11b9d52959bb1e7b9506cce7196af304ddbadfdaf05bafbe9238a82",
+      "changed_clients": [
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py"
+      ],
+      "changed_service": [
+        "bin/q4t-guardian",
+        "native-build.json",
+        "source/tools/serve_recovery/deployment.py",
+        "source/tools/serve_recovery/host_entry.py",
+        "source/tools/serve_recovery/host_install.py",
+        "source/tools/serve_recovery/host_systemd.py",
+        "source/tools/serve_recovery/outer_daemon.py",
+        "source/tools/serve_recovery/outer_runtime.py",
+        "source/tools/serve_recovery/version_archive.py"
+      ],
+      "changed_native": [
+        "src/service/guardian_main.cpp"
+      ]
+    },
+    "fallback": {
+      "previous": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+      "candidate": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+      "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+      "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+      "profiles": {
+        "primary": "2ad7689343e8b519ef4961c35b4f02cb260f9883765398ba253e1489d6b8d425",
+        "light": "6b8a7d62fc55227acc9149ba01fd5b873de46310e7eae9519128e729fb7c7a24"
+      },
+      "qualification": "54b69ff79e859fff1c2cfa0d130eb4ba76ddc28a8b6b4ac4dc4b073fe1923ba9",
+      "changed_clients": [
+        "tools/serve_responses/stream_client.mjs",
+        "tools/serve_responses/stream_client.py"
+      ],
+      "changed_service": [
+        "bin/q4t-guardian",
+        "native-build.json",
+        "source/tools/serve_recovery/deployment.py",
+        "source/tools/serve_recovery/host_entry.py",
+        "source/tools/serve_recovery/host_install.py",
+        "source/tools/serve_recovery/host_systemd.py",
+        "source/tools/serve_recovery/outer_daemon.py",
+        "source/tools/serve_recovery/outer_runtime.py",
+        "source/tools/serve_recovery/version_archive.py"
+      ],
+      "changed_native": [
+        "src/service/guardian_main.cpp"
+      ]
+    }
+  },
+  "service_acceptance_required": true,
+  "model_starts": 0
+}
