@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+### 交错出现的正文和引用
+
+[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)提供当前独立包。允许在引用之后继续输出同一段正文，按 Unicode 字符数核对引用出现时可见的范围。原生子代理的消息和拒答事件带有 agent.agent_name，读取器会将其与输出项及取回结果比对。断流后用同一 ID 查询可核验已见事件，不能据此断言缺失部分的原始顺序。
+
 ### 区分服务端已完成的函数与客户端调用
 
 [托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)给出独立包、示例及 TypeScript 声明。托管操作可以用相邻的 function_call 和 function_call_output 一次发布。Python 用 `response_client_calls`，Node 用 `responseClientCalls`。传入原请求和已核验结果，可以区分同名直接调用和托管操作。保留最后核验的游标。该筛选入口不负责 Shell、补丁或 MCP 审批，也不会代替应用账本。

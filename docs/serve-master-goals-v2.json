@@ -31245,7 +31245,10 @@
         "remaining": "Use the verified standalone client now. At the next applicable integrated release verify both bundled readers and replay the same SDK cases.",
         "managed_condition": "Bundled Responses readers must verify managed agent, skill and automation pairs and separate same-name client functions.",
         "managed_readback": "evidence/serve-managed-stream-pairs-20261215/manifest.json",
-        "managed_source_qualified": "evidence/serve-managed-stream-pairs-20261215/change-validation.json"
+        "managed_source_qualified": "evidence/serve-managed-stream-pairs-20261215/change-validation.json",
+        "message_condition": "Bundled readers need to accept interleaved citations and check the speaker across all message fragments and recovery.",
+        "message_readback": "evidence/serve-client-citation-order-20261215/manifest.json",
+        "message_source_qualified": "evidence/serve-client-citation-order-20261215/change-validation.json"
       },
       {
         "condition": "Deployment requires bundled Chat readers to reject invalid token details and unsafe counters before handing off tool calls.",
@@ -31260,6 +31263,27 @@
         "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
       }
     ],
+    "client_citation_order_20261215": {
+      "tasks": [
+        "A07",
+        "A08",
+        "A11",
+        "A12",
+        "Q01",
+        "Q02"
+      ],
+      "level": 1,
+      "state": "standalone_client_available_bundled_pair_pending",
+      "baseline_false_rejections": 50,
+      "baseline_speaker_mismatches_missed": 70,
+      "unit_tests": 221,
+      "sdk_versions": 6,
+      "mock_entries": 10,
+      "accepted_reads": 120,
+      "conflicts_rejected": 150,
+      "standalone_sha256": "b7c319e923101fb3c4a3713fe7acf8e70d5626d41e110192a70518c9c6ba0eb6",
+      "handoff": "evidence/serve-client-citation-order-20261215/README.md"
+    },
     "responses_replay_content_20261215": {
       "tasks": [
         "A07",

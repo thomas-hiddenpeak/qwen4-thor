@@ -530,6 +530,42 @@ class _Probabilities:
                     raise ResponseStreamProtocolError('Stream differs from terminal logprobs', rid)
 
 
+class _OutputText:
+    """One contiguous interval of deltas and citations in an output_text part."""
+
+    def __init__(self):
+        self.fragments = []
+        self.characters = 0
+        self.references = []
+
+    def append(self, key, value):
+        if key[0] == 'delta':
+            self.fragments.append(value)
+            self.characters += len(value)
+        else:
+            self.references.append((key[3], value, self.characters))
+
+    def matches(self, text, annotations, *, begins, ends):
+        seen = ''.join(self.fragments)
+        if not _matches_segment(seen, text, begins=begins, ends=ends):
+            return False
+        if not annotations:
+            return not self.references
+        # A cursor may omit earlier citations. A stored GET may supply the
+        # unseen tail. Only the visible interval must be contiguous in both.
+        first = self.references[0][0] if self.references else (len(annotations) if ends else 0)
+        stop = first + len(self.references)
+        if (begins and first) or stop > len(annotations) or (ends and stop != len(annotations)):
+            return False
+        # If both ends are missing, the last matching occurrence allows the
+        # largest possible prefix. Every citation must fit even that bound.
+        prefix = 0 if begins else text.rfind(seen)
+        if any(annotations[i][3] > prefix for i in range(first)):
+            return False
+        return all(number == i and ref == annotations[i] and ref[3] <= prefix + length
+                   for i, (number, ref, length) in enumerate(self.references, first))
+
+
 class _Messages:
     """Compare received message and reasoning intervals with their terminal parts."""
 
@@ -552,6 +588,15 @@ class _Messages:
         if self.size > 32 * 1024 * 1024:
             raise ResponseStreamProtocolError('Message stream capacity exceeded', rid)
         return value
+
+    def _speaker(self, value, rid):
+        agent = _field(value, 'agent')
+        if agent is None:
+            return None
+        name = self._value(_field(agent, 'agent_name'), rid)
+        if not name:
+            raise ResponseStreamProtocolError('Missing message agent name', rid)
+        return name
 
     def _annotation(self, ref, rid, limit=None):
         kind = _field(ref, 'type')
@@ -666,12 +711,20 @@ class _Messages:
         if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
             raise ResponseStreamProtocolError('Invalid message position or ID', rid)
         self._value(identifier, rid)  # Also bound snapshots with empty content.
-        owner, events = self.rows.setdefault(index, (identifier, []))
-        if owner != identifier:
-            raise ResponseStreamProtocolError('Message ID changed in stream', rid)
+        speaker = self._speaker(event, rid)
+        if key[0] in ('open', 'close') and self._speaker(item, rid) != speaker:
+            raise ResponseStreamProtocolError('Message agent differs from event', rid)
+        owner, events = self.rows.setdefault(index, ((identifier, speaker), []))
+        if owner != (identifier, speaker):
+            raise ResponseStreamProtocolError('Message ID or agent changed in stream', rid)
         if item_type == 'message' and key[0] != 'annotation' and self.probabilities is not None:
             self.probabilities.accept(index, key, source, rid)
-        if key[0] == 'delta':
+        if key[0] in ('delta', 'annotation') and key[2] == 'output_text':
+            group = ('body', key[1], 'output_text')
+            if not events or events[-1][0] != group:
+                events.append((group, _OutputText()))
+            events[-1][1].append(key, value)
+        elif key[0] == 'delta':
             if not events or events[-1][0] != key:
                 events.append((key, []))
             events[-1][1].append(value)
@@ -708,9 +761,10 @@ class _Messages:
                 if self.sealed != (opaque is not None):
                     raise ResponseStreamProtocolError('Unexpected reasoning projection', rid)
                 initial = 'in_progress'
+            owner = (identifier, self._speaker(item, rid))
             if index not in self.rows and (self.suffix or stored):
                 continue
-            if index not in self.rows or self.rows[index][0] != identifier:
+            if index not in self.rows or self.rows[index][0] != owner:
                 raise ResponseStreamProtocolError('Missing or different message', rid)
             matched.add(index)
             events = self.rows[index][1]
@@ -721,10 +775,10 @@ class _Messages:
                 n = positions[slot]
                 positions[slot] += 1
                 expected.append((('start', n, family), ('', ())))
-                if value:
+                if family == 'output_text' and (value or annotations):
+                    expected.append((('body', n, family), (value, annotations)))
+                elif value:
                     expected.append((('delta', n, family), value))
-                for j, ref in enumerate(annotations):
-                    expected.append((('annotation', n, family, j), ref))
                 expected.extend(((('done', n, family), value), (('end', n, family), (value, annotations))))
             expected.append((('close',), snapshot))
             offset = next((i for i, (key, _) in enumerate(expected) if key == events[0][0]), -1)
@@ -736,7 +790,10 @@ class _Messages:
                 wanted, text = expected[offset + i]
                 if key != wanted:
                     raise ResponseStreamProtocolError('Unexpected message event or position', rid)
-                if key[0] == 'delta':
+                if key[0] == 'body':
+                    if value.matches(*text, begins=i != 0, ends=i + 1 < len(events)):
+                        continue
+                elif key[0] == 'delta':
                     if _matches_segment(''.join(value), text, begins=i != 0, ends=i + 1 < len(events)):
                         continue
                 elif value == text:

@@ -449,6 +449,45 @@ class Probabilities {
   }
 }
 
+function codePoints(text) {
+  let count = 0;
+  for (const _ of text) count++;
+  return count;
+}
+
+// One contiguous interval of deltas and citations in an output_text part.
+class OutputText {
+  fragments = [];
+  characters = 0;
+  references = [];
+
+  append(key, value) {
+    if (key[0] === 'delta') {
+      this.fragments.push(value);
+      this.characters += codePoints(value);
+    } else {
+      this.references.push([key[3], value, this.characters]);
+    }
+  }
+
+  matches([text, annotations], begins, ends) {
+    const seen = this.fragments.join('');
+    if (!matchesSegment(seen, text, begins, ends)) return false;
+    if (!annotations.length) return !this.references.length;
+    // A cursor can omit earlier references. Recovery can omit later ones.
+    const first = this.references[0]?.[0] ?? (ends ? annotations.length : 0);
+    const stop = first + this.references.length;
+    if ((begins && first) || stop > annotations.length || (ends && stop !== annotations.length)) return false;
+    // The latest possible match bounds the prefix when both ends are missing.
+    const prefix = begins ? 0 : codePoints(text.slice(0, text.lastIndexOf(seen)));
+    for (let i = 0; i < first; i++) {
+      if (annotations[i][3] > prefix) return false;
+    }
+    return this.references.every(([number, ref, length], i) =>
+      number === first + i && isDeepStrictEqual(ref, annotations[number]) && ref[3] <= prefix + length);
+  }
+}
+
 // Compare each visible message's received interval with its terminal parts.
 class Messages {
   constructor(suffix, probabilities, include, retrievalInclude) {
@@ -469,6 +508,13 @@ class Messages {
       throw new ResponseStreamProtocolError('Message stream capacity exceeded', id);
     }
     return value;
+  }
+
+  speaker(value, id) {
+    if (value?.agent == null) return null;
+    const name = this.value(value.agent.agent_name, id);
+    if (!name) throw new ResponseStreamProtocolError('Missing message agent name', id);
+    return name;
   }
 
   annotation(ref, id, limit = Infinity) {
@@ -498,8 +544,7 @@ class Messages {
     }
     if (!refs.length) return [];
     // q4t uses Unicode code points. JS string.length counts UTF-16 units.
-    let length = 0;
-    for (const _ of text) length++;
+    const length = codePoints(text);
     return refs.map(ref => this.annotation(ref, id, length));
   }
 
@@ -582,11 +627,21 @@ class Messages {
       throw new ResponseStreamProtocolError('Invalid message position or ID', id);
     }
     this.value(identifier, id); // Also bound snapshots with empty content.
-    if (!this.rows.has(index)) this.rows.set(index, { identifier, events: [] });
+    const speaker = this.speaker(event, id);
+    if (['open', 'close'].includes(key[0]) && this.speaker(item, id) !== speaker) {
+      throw new ResponseStreamProtocolError('Message agent differs from event', id);
+    }
+    if (!this.rows.has(index)) this.rows.set(index, { identifier, speaker, events: [] });
     const row = this.rows.get(index);
-    if (row.identifier !== identifier) throw new ResponseStreamProtocolError('Message ID changed in stream', id);
+    if (row.identifier !== identifier || row.speaker !== speaker) {
+      throw new ResponseStreamProtocolError('Message ID or agent changed in stream', id);
+    }
     if (itemType === 'message' && key[0] !== 'annotation') this.probabilities?.accept(index, key, source, id);
-    if (key[0] === 'delta') {
+    if (['delta', 'annotation'].includes(key[0]) && key[2] === 'output_text') {
+      const group = ['body', key[1], 'output_text'];
+      if (!row.events.length || !sameFields(row.events.at(-1)[0], group)) row.events.push([group, new OutputText()]);
+      row.events.at(-1)[1].append(key, value);
+    } else if (key[0] === 'delta') {
       if (!row.events.length || !sameFields(row.events.at(-1)[0], key)) row.events.push([key, []]);
       row.events.at(-1)[1].push(value);
     } else row.events.push([key, value]);
@@ -617,8 +672,11 @@ class Messages {
         throw new ResponseStreamProtocolError('Unexpected reasoning projection', id);
       }
       const row = this.rows.get(index);
+      const speaker = this.speaker(item, id);
       if (!row && (this.suffix || stored)) continue;
-      if (row?.identifier !== item.id) throw new ResponseStreamProtocolError('Missing or different message', id);
+      if (row?.identifier !== item.id || row.speaker !== speaker) {
+        throw new ResponseStreamProtocolError('Missing or different message', id);
+      }
       matched++;
       const { events } = row;
       const expected = [[['open'], [item.type, reasoning ? 'in_progress' : null, null, []]]];
@@ -626,8 +684,9 @@ class Messages {
       for (const [family, value, annotations] of parts) {
         const n = family === 'summary_text' ? summaryIndex++ : contentIndex++;
         expected.push([['start', n, family], ['', []]]);
-        if (value) expected.push([['delta', n, family], value]);
-        for (const [j, ref] of annotations.entries()) expected.push([['annotation', n, family, j], ref]);
+        if (family === 'output_text' && (value || annotations.length)) {
+          expected.push([['body', n, family], [value, annotations]]);
+        } else if (value) expected.push([['delta', n, family], value]);
         expected.push([['done', n, family], value], [['end', n, family], [value, annotations]]);
       }
       expected.push([['close'], snapshot]);
@@ -639,7 +698,9 @@ class Messages {
       for (const [i, [key, value]] of events.entries()) {
         const [wanted, text] = expected[offset + i];
         if (!sameFields(key, wanted)) throw new ResponseStreamProtocolError('Unexpected message event or position', id);
-        if (key[0] === 'delta') {
+        if (key[0] === 'body') {
+          if (value.matches(text, i !== 0, i + 1 < events.length)) continue;
+        } else if (key[0] === 'delta') {
           if (matchesSegment(value.join(''), text, i !== 0, i + 1 < events.length)) continue;
         } else if (isDeepStrictEqual(value, text)) continue;
         throw new ResponseStreamProtocolError('Stream differs from message text', id);
