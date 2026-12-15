@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "inputs": {
+    "docs/evidence/serve-runtime-safety-release-20261215/issued.json": "64bad014205b6df58f308c755a8763af823e828855e70663de93e18d60b63f80",
+    "include/q4t/test.h": "f05dbdf42ade9bf49b657fee973be8905b8f4d48e01d4e3480ce04221edee9ac",
+    "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
+    "src/server/file_fetch_internal.h": "3a796e0684e563294396d3e015b890527cce6f9853f93927440e4c7a35bcba55",
+    "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
+    "src/server/mcp_content.cpp": "421599723f7af3d2c805e407803e44926777c666c77b372f9920343f211d3965",
+    "src/server/mcp_http.cpp": "042a535ebeb4320223411f2e271e34d98ced1105e6e2cdf81bd25ca305d8a5ac",
+    "src/server/mcp_policy.cpp": "4f3485e0055f89fe0bbf1c8b77656697431017bec1740ef137e8a6ed0fbbe467",
+    "src/server/mcp_provider.cpp": "9d7117474062c39bc126d6200e7736a18ba5959de50adce2e25497dde8831100",
+    "src/server/mcp_provider_calendar.cpp": "d0a650b633f16a536815973a689ef91b609048106ce717b286b13fda163bedcd",
+    "src/server/mcp_provider_common.cpp": "0f10220fb86c433850bb7e376de08330ad891438c336807c9c55a23eaa5d9e43",
+    "src/server/mcp_provider_common.h": "681312285588cf8d752a84e5874baaaab8817d4be62401b25b5625dc66138ccd",
+    "src/server/mcp_provider_drive.cpp": "f2bf995bdcdaf487624db37ee14d4051ab61d1f27b3772111614c2b8bb4eac74",
+    "src/server/mcp_provider_dropbox.cpp": "d74b12f6b1857aff7ed7799a857c06cfac93f898edff6bc74be8e0c10af91a6f",
+    "src/server/mcp_provider_gmail.cpp": "1551e6374da881d1bfccf58361b07c68f138d9ac1f4e15ff01c81082661f1f22",
+    "src/server/mcp_provider_internal.h": "a9129fedbb24f9b882488adc4ad5e0a0e54ab8445616c7733db1b5a95d0fdd5a",
+    "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
+    "src/server/remote_http_internal.h": "f175925e0da25d7303c1732bacf9831c2afcc4ff5e0376b2055f3d3c4a4bd193",
+    "tests/server_mcp_provider_test.cpp": "99f8c3021aa08156fee6c591de232cd37be672b45f9e901c5415bc541645a6fa",
+    "tests/test_main.cpp": "ed688593accf69063fed804bdb7665d218ac34ff9e9a116f5782e76eeec88bc9",
+    "tools/serve_audit/inventory.json": "31c79bae731b0b070cb73b96a41c8f1498d0b9aa467abd6bd68633398adde399"
+  },
+  "artifacts": {
+    "docs/evidence/serve-provider-pages-20261215/README.md": "f4a7b3fe3dac09550d63edffa01c5d4b0826a1b23aa042fc5479cc964f0be2e2",
+    "docs/evidence/serve-provider-pages-20261215/all.log": "a706ac6c8b9484e7b2d705897b59efb6d3a839eecedd462ef2dcde1d21a80897",
+    "docs/evidence/serve-provider-pages-20261215/before-build.log": "b653650d55bbb45153e677950ff3d5add3ad567ebad10e2155f405cef107a238",
+    "docs/evidence/serve-provider-pages-20261215/before.log": "3799801b8915363d28a158e184c23d4f862599b3ea6ad9aa46915d27acaf5666",
+    "docs/evidence/serve-provider-pages-20261215/final-build.log": "afff4a37748a64de03098545f8399bc3e432ff9b8366a565437e9a5f966f3c87",
+    "docs/evidence/serve-provider-pages-20261215/inventory.json": "8b07a8b0080d5cd352cd7f835d238697e263847ff42ac1fee72e13a37420f7d5",
+    "docs/evidence/serve-provider-pages-20261215/thor.json": "35b7858bd0834324c96d7c75c36331e7f64d64a7e1db6e136b9fa57ab12982c2",
+    "docs/evidence/serve-provider-pages-20261215/verify.py": "71298cb31472cc482f7201f8e6dc366466f56bbea88af6c052390ea1283d9074"
+  },
+  "verify": "docs/evidence/serve-provider-pages-20261215/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-provider-pages-20261215/thor.json"
+  }
+}

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A11、A12、Q01 的[原生连接器翻页](evidence/serve-provider-pages-20261215/README.md)通过 Thor 本机 L2，复现两项原版失败后 111 项通过。通用 URL 和 HTTP 预算保持不变。rev784 尚未包含这项改动，真实账户权限与内容验收继续保留。
+
 A01、A12、Q01、Q02 完成 [Chat 生成控制 L1 和本机恢复 L2](evidence/serve-chat-reasoning-controls-20261215/README.md)。每种客户端保留 9 个原始案例并拒绝 30 个错配副本。预构建客户沿用既有客户端综合发行条件。
 
 Q03 的[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)通过 Thor 本机 L2。五份短验的 87 条业务请求、两份独立中文样本与原始记录一致。rev784 原入口和计划保留。24 小时实跑及首小时真实检查点待用户安排。

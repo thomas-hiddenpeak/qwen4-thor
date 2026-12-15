@@ -197,7 +197,7 @@ Json SearchSchema() {
                                    {"maxLength", Number(1000)}})},
                  {"path", TextSchema(2048)},
                  {"max_results", LimitSchema(1000)},
-                 {"next_page_token", TextSchema(8192)}});
+                 {"next_page_token", TextSchema(kPageTokenBytes)}});
 }
 ObjectReply Search(bool recent, const Json& args, const ProviderFetch& fetch,
                    Json* result) {
@@ -206,7 +206,7 @@ ObjectReply Search(bool recent, const Json& args, const ProviderFetch& fetch,
                    &field))
     return Invalid();
   const auto cursor = Text(args, "next_page_token");
-  if (!OptionalText(args, "next_page_token", 8192)) return Invalid();
+  if (!OptionalText(args, "next_page_token", kPageTokenBytes)) return Invalid();
   int maximum = 1000;
   ProviderRequest request;
   if (!cursor.empty()) {
@@ -248,9 +248,8 @@ ObjectReply Search(bool recent, const Json& args, const ProviderFetch& fetch,
   const auto* next = raw.Find("cursor");
   if (!matches || matches->array.size() > static_cast<size_t>(maximum) ||
       !more || !more->IsBool() ||
-      (next && !next->IsNull() &&
-       (!next->IsString() || next->str.empty() || next->str.size() > 8192)) ||
-      (more->boolean && (!next || !next->IsString())))
+      !OptionalText(raw, "cursor", kPageTokenBytes) ||
+      (more->boolean && (!next || !ValidContinuation(*next, cursor))))
     return Protocol();
   for (const auto& match : matches->array) {
     const auto* wrapped = match.Find("metadata");

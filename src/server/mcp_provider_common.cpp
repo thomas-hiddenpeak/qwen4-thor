@@ -45,13 +45,23 @@ Json Tool(std::string name, std::string description, Json properties,
        {"annotations", Object({{"readOnlyHint", Boolean(true)},
                                {"destructiveHint", Boolean(false)}})}});
 }
+namespace {
+bool ValidText(std::string_view value, size_t maximum) {
+  return !value.empty() && value.size() <= maximum &&
+         std::none_of(value.begin(), value.end(),
+                      [](unsigned char c) { return c < 32 || c == 127; });
+}
+}  // namespace
 bool OptionalText(const Json& args, const char* name, size_t maximum) {
   const auto* value = args.Find(name);
   return !value || value->IsNull() ||
-         (value->IsString() && !value->str.empty() &&
-          value->str.size() <= maximum &&
-          std::none_of(value->str.begin(), value->str.end(),
-                       [](unsigned char c) { return c < 32 || c == 127; }));
+         (value->IsString() && ValidText(value->str, maximum));
+}
+bool ValidPageToken(std::string_view value) {
+  return ValidText(value, kPageTokenBytes);
+}
+bool ValidContinuation(const Json& token, std::string_view previous) {
+  return token.IsString() && ValidPageToken(token.str) && token.str != previous;
 }
 std::string Text(const Json& args, const char* name,
                  std::string_view fallback) {
@@ -97,7 +107,7 @@ bool Scope(const std::set<std::string>& scopes, std::string_view name) {
                          std::string(name));
 }
 ObjectReply Page(const Json& response, const char* field, size_t maximum,
-                 Json* result) {
+                 std::string_view previous, Json* result) {
   if (!response.IsObject()) return Protocol();
   const auto* items = response.Find(field);
   if (items) {
@@ -106,9 +116,7 @@ ObjectReply Page(const Json& response, const char* field, size_t maximum,
       if (!item.IsObject() || item.GetString("id").empty()) return Protocol();
   }
   const auto* cursor = response.Find("nextPageToken");
-  if (cursor &&
-      (!cursor->IsString() || cursor->str.empty() || cursor->str.size() > 8192))
-    return Protocol();
+  if (cursor && !ValidContinuation(*cursor, previous)) return Protocol();
   *result = response;
   Set(result, field, items ? *items : Array());
   Set(result, "next_page_token", cursor ? *cursor : Json());
