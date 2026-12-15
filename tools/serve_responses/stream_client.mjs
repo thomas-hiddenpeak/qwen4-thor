@@ -656,6 +656,45 @@ const argEvents = new Map(
 const sameFields = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
 const nonempty = value => typeof value === 'string' && value.length > 0;
 
+// Match the native session writers by reserved ID and name. A client
+// function with the same name and a normal ID is still a client action.
+const managedPrefixes = ['agentop_root_', 'agentop_child_', 'agentskill_', 'agentauto_'];
+function managedPrefix(item) {
+  if (['function_call', 'function_call_output'].includes(item?.type) && typeof item.id === 'string') {
+    return managedPrefixes.find(prefix => item.id.startsWith(prefix));
+  }
+}
+
+function managedSnapshot(item, prefix, id) {
+  const { type, name, call_id: call } = item;
+  const payload = type === 'function_call' ? item.arguments : item.output;
+  let valid;
+  if (prefix === 'agentskill_') {
+    const variant = typeof name === 'string' && /^read_skill_file_([1-9][0-9]{0,4})$/.exec(name);
+    valid = name === 'read_skill_file' || (variant && Number(variant[1]) >= 2 && Number(variant[1]) <= 65535);
+  } else if (prefix === 'agentauto_') {
+    valid = name === 'manage_automation';
+  } else {
+    valid = ['multi_agent_close_subagent', 'multi_agent_resume_subagent'].includes(name);
+  }
+  if (!valid || !shortText(item.id, 256) || item.id === prefix || !shortText(call, 256) ||
+      item.status !== 'completed' || typeof payload !== 'string' ||
+      ['caller', 'namespace', 'async', 'async_'].some(key => item[key] != null)) {
+    throw new ResponseStreamProtocolError('Invalid managed function item', id);
+  }
+  return [type, item.id, prefix, name, call, payload];
+}
+
+function managedCharge(prefix, text, id) {
+  let result = jsonObject(text, id, 'managed result');
+  if (prefix.startsWith('agentop_')) {
+    if (!shortText(result.owner, 256) || (result.owner === 'root') !== (prefix === 'agentop_root_') ||
+        !object(result.result)) throw new ResponseStreamProtocolError('Invalid managed agent result', id);
+    result = result.result;
+  }
+  return Number(Object.keys(result).length !== 1 || result.error !== 'tool_call_budget_exhausted');
+}
+
 function callItem(item, id) {
   const { type, call_id, name, namespace, caller, status } = item;
   const owner = caller == null ? 'direct' : caller.type;
@@ -887,8 +926,8 @@ function hostedIdentity(item, id) {
 }
 
 // Count visible work charged by ResponsesExecution, across the whole turn.
-function checkNativeBudget(output, limit, id) {
-  let used = 0;
+function checkNativeBudget(output, limit, id, managed) {
+  let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
   const shells = new Map(), agents = new Map();
   for (const item of output) {
@@ -1442,8 +1481,9 @@ class Calls {
   accept(kind, event, id) {
     const argument = argEvents.get(kind);
     const hosted = hostedEvents.get(kind);
+    const managed = managedPrefix(event.item);
     if (!argument && !hosted && (!['response.output_item.added', 'response.output_item.done'].includes(kind) ||
-        !dispatchTypes.includes(event.item?.type))) return false;
+        (!managed && !dispatchTypes.includes(event.item?.type)))) return false;
     const index = event.output_index;
     if (!validSequence(index) || index >= 512) {
       throw new ResponseStreamProtocolError('Invalid tool output index', id);
@@ -1453,7 +1493,15 @@ class Calls {
     this.rows.set(index, row);
     if (row.done) throw new ResponseStreamProtocolError('Event after tool completion', id);
     let data;
-    if (hosted) {
+    if (managed || row.managed) {
+      const key = kind.endsWith('.added') ? 'start' : 'done';
+      if (!managed || hosted || argument || (previous && (!row.managed || key === 'start'))) {
+        throw new ResponseStreamProtocolError('Conflicting managed function event', id);
+      }
+      row.managed = true;
+      row[key] = managedSnapshot(event.item, managed, id);
+      data = JSON.stringify(row[key]);
+    } else if (hosted) {
       if (previous && !row.snapshot) throw new ResponseStreamProtocolError('Hosted event replaces tool', id);
       data = hostedEvent(row, event, ...hosted, id);
     } else if (!argument && snapshotTypes.includes(event.item?.type)) {
@@ -1519,10 +1567,42 @@ class Calls {
         callIds.add(parent);
       }
     };
-    let direct = 0;
-    let matched = 0;
+    let direct = 0, matched = 0, managed = 0, pending = null;
     for (const [index, item] of resource.output.entries()) {
       const row = this.rows.get(index);
+      const prefix = managedPrefix(item);
+      if (prefix) {
+        const snapshot = managedSnapshot(item, prefix, id);
+        const [type, identifier, , name, call, data] = snapshot;
+        if (this.catalog.closed || ids.has(identifier)) {
+          throw new ResponseStreamProtocolError('Unexpected managed function identity', id);
+        }
+        ids.add(identifier);
+        if (row) {
+          if (!row.managed || !sameFields(row.start ?? snapshot, snapshot) ||
+              !sameFields(row.done ?? snapshot, snapshot) || (!row.start && !this.suffix) || (!row.done && !stored)) {
+            throw new ResponseStreamProtocolError('Managed function differs from terminal', id);
+          }
+          matched++;
+        } else if (!stored && !this.suffix) {
+          throw new ResponseStreamProtocolError('Missing managed function event', id);
+        }
+        // The writer publishes a contiguous pair in one checkpoint.
+        if (type === 'function_call') {
+          if (pending || callIds.has(call)) throw new ResponseStreamProtocolError('Duplicate managed function call', id);
+          jsonObject(data, id, 'managed arguments');
+          callIds.add(call);
+          pending = [prefix, name, call];
+        } else {
+          if (!pending || !sameFields(pending, [prefix, name, call])) {
+            throw new ResponseStreamProtocolError('Unpaired managed function result', id);
+          }
+          managed += managedCharge(prefix, data, id);
+          pending = null;
+        }
+        continue;
+      }
+      if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
         const snapshot = snapshotItem(item, id);
         if (ids.has(snapshot.id) || (item.type !== 'program_output' && callIds.has(snapshot.call))) {
@@ -1620,7 +1700,8 @@ class Calls {
       }
     }
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id);
+    if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
+    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);
@@ -1831,7 +1912,7 @@ function checkSchemaValue(data, root, id, reason) {
 function awaitsClient(item) {
   const kind = item?.type, status = item?.status;
   if (kind === 'mcp_approval_request') return status == null;
-  if (callTypes.includes(kind)) return status == null || status === 'completed';
+  if (callTypes.includes(kind)) return !managedPrefix(item) && (status == null || status === 'completed');
   if (status !== 'completed') return false;
   return actionTypes.includes(kind) ||
     (kind === 'tool_search_call' && item.execution === 'client') ||
@@ -1877,7 +1958,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   }
   checkContext(resource, id, context);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
-  const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type));
+  const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type) || managedPrefix(t));
   if (calls?.plain && !calls.rows.size && !dispatch) calls = null;
   if (resource.object !== 'response' && (stored || calls || Object.hasOwn(resource, 'object') || dispatch)) {
     throw new ResponseStreamProtocolError('Invalid terminal response object', id);
@@ -1905,6 +1986,14 @@ export function readResponseResource(resource, { request, responseId = resource?
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format: answerFormat(request, responseId),
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
+}
+
+// Selection is not an execution receipt. Consult the application ledger on replay.
+export function responseClientCalls(resource, options) {
+  readResponseResource(resource, options);
+  if (resource.status !== 'completed') return [];
+  if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
+  return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item));
 }
 
 function validSequence(value) {

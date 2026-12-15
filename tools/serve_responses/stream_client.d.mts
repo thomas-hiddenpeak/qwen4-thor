@@ -159,6 +159,12 @@ export function readResponseResource<R extends Resource>(
   resource: R, options?: ResponseReadOptions,
 ): R & ResponseReviewUsage & ResponseSpeech;
 
+/** Select client functions and custom tools after checking the terminal.
+ * Replayed calls still require the application's execution ledger. */
+export function responseClientCalls<T extends Tagged>(
+  resource: Resource & { output: readonly T[] }, options?: ResponseReadOptions,
+): Array<T & { type: 'function_call' | 'custom_tool_call' }>;
+
 /** With request.stream set to true, keep visible messages replayable until their received text is verified. */
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,

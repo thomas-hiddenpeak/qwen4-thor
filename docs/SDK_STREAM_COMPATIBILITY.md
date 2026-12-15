@@ -1,5 +1,9 @@
 # 官方 SDK 的流式兼容记录
 
+### 区分服务端已完成的函数与客户端调用
+
+[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)给出独立包、示例及 TypeScript 声明。托管操作可以用相邻的 function_call 和 function_call_output 一次发布。Python 用 `response_client_calls`，Node 用 `responseClientCalls`。传入原请求和已核验结果，可以区分同名直接调用和托管操作。保留最后核验的游标。该筛选入口不负责 Shell、补丁或 MCP 审批，也不会代替应用账本。
+
 ### 已存 Responses 的完整流和续读
 
 [内建工具与托管操作回放](evidence/serve-response-replay-builtins-20261215/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 上核对了 MCP、Shell、Python 与检索的回放。存储中的代码分片冲突即使在游标之前也会使流读取失败。托管子代理操作和技能读取由服务一次发布，收到完整函数项时无需自行再执行。设备包仍待合批。
