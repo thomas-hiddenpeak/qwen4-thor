@@ -1,8 +1,12 @@
 # 官方 SDK 的流式兼容记录
 
+### 主回答的结构化正文
+
+[子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)提供当前独立包。SDK 的 output_text 可汇总多位发言者。传回原始结构化请求，Python 用 `response_structured_text(resource, request=body)`，Node 用 `responseStructuredText(resource, { request: body })`。拿到字符串后再按业务数值精度解析。合法无答案轮次返回 None 或 null，协议错误会抛出异常。rev788 的旧写入器可能混写历史消息，独立客户端无法恢复已经丢失的边界。
+
 ### 交错出现的正文和引用
 
-[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)提供当前独立包。允许在引用之后继续输出同一段正文，按 Unicode 字符数核对引用出现时可见的范围。原生子代理的消息和拒答事件带有 agent.agent_name，读取器会将其与输出项及取回结果比对。断流后用同一 ID 查询可核验已见事件，不能据此断言缺失部分的原始顺序。
+[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)的检查保留在新版独立包中。允许在引用之后继续输出同一段正文，按 Unicode 字符数核对引用出现时可见的范围。原生子代理的消息和拒答事件带有 agent.agent_name，读取器会将其与输出项及取回结果比对。断流后用同一 ID 查询可核验已见事件，不能据此断言缺失部分的原始顺序。
 
 ### 区分服务端已完成的函数与客户端调用
 

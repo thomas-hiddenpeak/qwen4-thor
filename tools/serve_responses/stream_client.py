@@ -1698,7 +1698,8 @@ def _calls_for(request, suffix=False, response_id=None):
 
 def _refused(output):
     """A native refusal may replace a forced call, even after reasoning."""
-    visible = [item for item in output if _field(item, 'type') != 'reasoning']
+    visible = [item for item in output if _field(item, 'type') != 'reasoning'
+               and not (_field(item, 'type') == 'message' and _field(item, 'agent') is not None)]
     if len(visible) != 1:
         return False
     item = visible[0]
@@ -2189,32 +2190,52 @@ def _verify_answer(resource, rid, fmt, calls):
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing structured response output', rid)
-    messages = [item for item in output if _field(item, 'type') == 'message']
+    # The SDK projects every speaker into output_text. Only the parent
+    # answers the request. Bind both views without reserializing JSON.
     projected = _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
-    non_answer = not messages and ((calls is not None and calls.prewarm) or
-                                   any(_awaits_client(item) for item in output))
-    if non_answer or _refused(output):
-        if projected not in (None, ''):
-            raise ResponseStreamProtocolError('Unexpected text on a non-answer turn', rid)
-        return
-    if len(messages) != 1 or _field(messages[0], 'status') not in (None, 'completed'):
+    if projected is not None and not isinstance(projected, str):
+        raise ResponseStreamProtocolError('Invalid structured response text', rid)
+    offset = 0
+    check = _Messages(False)
+    parent = None
+    for item in output:
+        if _field(item, 'type') != 'message':
+            continue
+        content = check._content(item, rid)
+        if check._speaker(item, rid) is None:
+            if parent is not None or _field(item, 'status') not in (None, 'completed'):
+                raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
+            parent, parts = item, content
+        if projected is not None:
+            for tag, value, _ in content:
+                if tag == 'output_text':
+                    if not projected.startswith(value, offset):
+                        raise ResponseStreamProtocolError('Invalid structured response text', rid)
+                    offset += len(value)
+    if projected is not None and offset != len(projected):
+        raise ResponseStreamProtocolError('Invalid structured response text', rid)
+    if parent is None:
+        if (calls is not None and calls.prewarm) or any(_awaits_client(item) for item in output):
+            return
         raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
+    if _refused([parent]):
+        return
     echo = _field(_field(resource, 'text'), 'format')
     if echo is not None and _field(echo, 'type') != kind:
         raise ResponseStreamProtocolError('Response format differs from request', rid)
-    parts = _Messages(False)._content(messages[0], rid)
     if any(tag != 'output_text' for tag, _, _ in parts):
         raise ResponseStreamProtocolError('Structured answer mixed with refusal', rid)
     text = ''.join(value for _, value, _ in parts)
-    if not _short_text(text, 1024 * 1024) or (projected is not None and projected != text):
+    if not _short_text(text, 1024 * 1024):
         raise ResponseStreamProtocolError('Invalid structured response text', rid)
     value = _json_object(text, rid, exact=schema is not None)
     if schema is not None:
         _check_schema_value(value, schema, rid, 'Structured response fields differ from request')
+    return text
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored, context, answer_format, probabilities):
+                     messages=None, *, stored, context, answer_format, probabilities, structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context)
@@ -2240,24 +2261,37 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         calls.verify(resource, response_id, stored=stored)
     if probabilities is not None:
         probabilities.verify(resource, response_id)
-    _verify_answer(resource, response_id, answer_format, calls)
-    return _audio(resource, response_id, speech, stored=stored)
+    answer = _verify_answer(resource, response_id, answer_format, calls)
+    checked = _audio(resource, response_id, speech, stored=stored)
+    return answer if structured_text else checked
 
 
-def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None):
-    """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
+def _read_resource(resource, request, response_id, retrieval_include, *, structured_text):
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
+    fmt = _answer_format(request, response_id)
+    if structured_text and fmt is None:
+        raise ResponseStreamProtocolError('Original structured text format required', response_id)
     speech = _Speech() if request.get('q4t_audio') is not None else None
     messages = None
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
         messages = _Messages(False, scores, request.get('include'), retrieval_include)
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=_request_context(request, response_id),
-                            answer_format=_answer_format(request, response_id), probabilities=scores,
+                            answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=_calls_for(request, response_id=response_id),
                             messages=messages, stored=True)
+
+
+def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None):
+    """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
+    return _read_resource(resource, request, response_id, retrieval_include, structured_text=False)
+
+
+def response_structured_text(resource, *, request, response_id=None, retrieval_include=None):
+    """Check a structured response and return the parent's original JSON or None for a non-answer."""
+    return _read_resource(resource, request, response_id, retrieval_include, structured_text=True)
 
 
 def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None):

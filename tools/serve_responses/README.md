@@ -88,6 +88,17 @@ including patterns and formats. Applications still check business rules,
 citations and tool permissions. Without the
 original format, the reader cannot enforce these request constraints.
 
+When a response includes subagents, SDK `output_text` can combine multiple
+speakers. Use `response_structured_text(resource, request=body)` in Python
+or `responseStructuredText(resource, { request: body })` in Node to get the
+parent's validated JSON string with its original number spellings. Pass
+the original `json_schema` or `json_object` request and the same lookup
+selectors as for a resource read. A supplied aggregate must still match
+all output text in order. A child's answer or refusal cannot satisfy
+the parent's contract. A parent refusal, pending client action, prewarm
+or unsuccessful terminal yields `None` or `null` when there is no final
+answer. Invalid responses raise the usual protocol error.
+
 Keep the cursor before the first unverified message or reasoning item until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved
 position inside a message checks only the received interval. To verify all

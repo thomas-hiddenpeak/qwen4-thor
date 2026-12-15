@@ -1517,7 +1517,8 @@ function callsFor(request, suffix = false, id) {
 }
 
 function refused(output) {
-  const visible = output.filter(item => item?.type !== 'reasoning');
+  const visible = output.filter(item => item?.type !== 'reasoning' &&
+    !(item?.type === 'message' && item.agent != null));
   const [item] = visible;
   const parts = item?.content;
   return visible.length === 1 && item?.type === 'message' && item.role === 'assistant' &&
@@ -1984,36 +1985,54 @@ function verifyAnswer(resource, id, format, calls) {
   if (!format || resource.status !== 'completed') return;
   const { output, output_text: projected } = resource;
   if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
-  const messages = output.filter(item => item?.type === 'message');
-  const nonAnswer = !messages.length && (calls?.prewarm || output.some(awaitsClient));
-  if (nonAnswer || refused(output)) {
-    if (projected != null && projected !== '') {
-      throw new ResponseStreamProtocolError('Unexpected text on a non-answer turn', id);
+  // The SDK projects every speaker into output_text. Only the parent
+  // answers the request. Bind both views without reserializing JSON.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid structured response text', id); };
+  if (projected != null && typeof projected !== 'string') invalid();
+  const check = new Messages(false);
+  let parent, parts, offset = 0;
+  for (const item of output) {
+    if (item?.type !== 'message') continue;
+    const content = check.content(item, id);
+    if (check.speaker(item, id) == null) {
+      if (parent || (item.status != null && item.status !== 'completed')) {
+        throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
+      }
+      parent = item;
+      parts = content;
     }
-    return;
+    if (projected != null) {
+      for (const [type, value] of content) {
+        if (type !== 'output_text') continue;
+        if (!projected.startsWith(value, offset)) invalid();
+        offset += value.length;
+      }
+    }
   }
-  if (messages.length !== 1 || (messages[0].status != null && messages[0].status !== 'completed')) {
+  if (projected != null && offset !== projected.length) invalid();
+  if (!parent) {
+    if (calls?.prewarm || output.some(awaitsClient)) return;
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
   }
+  if (refused([parent])) return;
   const echo = resource.text?.format;
   if (echo != null && echo.type !== format.kind) {
     throw new ResponseStreamProtocolError('Response format differs from request', id);
   }
-  const parts = new Messages(false).content(messages[0], id);
   if (parts.some(([type]) => type !== 'output_text')) {
     throw new ResponseStreamProtocolError('Structured answer mixed with refusal', id);
   }
   const text = parts.map(([, value]) => value).join('');
-  if (!shortText(text, 1024 * 1024) || (projected != null && projected !== text)) {
-    throw new ResponseStreamProtocolError('Invalid structured response text', id);
-  }
+  if (!shortText(text, 1024 * 1024)) invalid();
   const value = jsonObject(text, id, 'structured response', format.schema != null);
   if (format.schema != null) {
     checkSchemaValue(value, format.schema, id, 'Structured response fields differ from request');
   }
+  return text;
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context, format, probabilities }) {
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
+  format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
@@ -2035,18 +2054,32 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
   probabilities?.verify(resource, id);
-  verifyAnswer(resource, id, format, calls);
-  return verifyAudio(resource, id, speech, stored);
+  const answer = verifyAnswer(resource, id, format, calls);
+  const checked = verifyAudio(resource, id, speech, stored);
+  return structuredText ? answer ?? null : checked;
 }
 
-/** Validate a final JSON or retrieved resource, returning the original SDK object. */
-export function readResponseResource(resource, { request, responseId = resource?.id, retrievalInclude } = {}) {
+function readResource(resource, { request, responseId = resource?.id, retrievalInclude } = {}, structuredText) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  const format = answerFormat(request, responseId);
+  if (structuredText && !format) {
+    throw new ResponseStreamProtocolError('Original structured text format required', responseId);
+  }
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : null;
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context: requestContext(request, responseId), format: answerFormat(request, responseId),
+    context: requestContext(request, responseId), format, structuredText,
     speech: request?.q4t_audio == null ? null : new Speech(), calls: callsFor(request, false, responseId), stored: true });
+}
+
+/** Validate a final JSON or retrieved resource, returning the original SDK object. */
+export function readResponseResource(resource, options) {
+  return readResource(resource, options, false);
+}
+
+/** Return the parent's checked JSON verbatim, or null for a non-answer turn. */
+export function responseStructuredText(resource, options) {
+  return readResource(resource, options, true);
 }
 
 // Selection is not an execution receipt. Consult the application ledger on replay.

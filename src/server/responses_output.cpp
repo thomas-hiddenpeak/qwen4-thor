@@ -612,7 +612,10 @@ Status ResponsesOutput::Append(const ResponseDelta& delta,
     const auto* parts = Items().array.empty()
                             ? nullptr
                             : Items().array.back().GetArray("content");
+    // Draining a queued agent can leave its completed answer last. A
+    // following parent delta must never mutate an already published item.
     if (Items().array.empty() ||
+        closed_items_.contains(Items().array.size() - 1) ||
         Items().array.back().GetString("type") != type || !parts ||
         parts->array.empty() ||
         parts->array[0].GetString("type") != part_type) {
