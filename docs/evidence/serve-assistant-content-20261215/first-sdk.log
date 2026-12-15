@@ -1,0 +1,150 @@
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 72, in <module>
+    print(json.dumps(dict(version=openai.__version__, cases=asyncio.run(replay(json.load(sys.stdin))))))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 49, in replay
+    consume(manager(client, row), **row['options'])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 25, in consume
+    for m in read_assistant_messages(observed(), **expected)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_responses/stream_client.py", line 2567, in read_assistant_messages
+    for event in events:
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 20, in observed
+    for event in stream:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-native-20261117/python-sdk-02/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 70, in __iter__
+    for item in self._iterator:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-native-20261117/python-sdk-02/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 407, in __stream__
+    self._emit_sse_event(event)
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-native-20261117/python-sdk-02/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 332, in _emit_sse_event
+    content = event.data.content[self._current_message_content_index]
+              ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 72, in <module>
+    print(json.dumps(dict(version=openai.__version__, cases=asyncio.run(replay(json.load(sys.stdin))))))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 49, in replay
+    consume(manager(client, row), **row['options'])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 25, in consume
+    for m in read_assistant_messages(observed(), **expected)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_responses/stream_client.py", line 2567, in read_assistant_messages
+    for event in events:
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 20, in observed
+    for event in stream:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/compact-window-identities-src/build/window/python-sdk-2.33/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 70, in __iter__
+    for item in self._iterator:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/compact-window-identities-src/build/window/python-sdk-2.33/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 407, in __stream__
+    self._emit_sse_event(event)
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/compact-window-identities-src/build/window/python-sdk-2.33/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 332, in _emit_sse_event
+    content = event.data.content[self._current_message_content_index]
+              ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 72, in <module>
+    print(json.dumps(dict(version=openai.__version__, cases=asyncio.run(replay(json.load(sys.stdin))))))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 49, in replay
+    consume(manager(client, row), **row['options'])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 25, in consume
+    for m in read_assistant_messages(observed(), **expected)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_responses/stream_client.py", line 2567, in read_assistant_messages
+    for event in events:
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 20, in observed
+    for event in stream:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/application-service-20261102/sdk-env/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 95, in __iter__
+    for item in self._iterator:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/application-service-20261102/sdk-env/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 432, in __stream__
+    self._emit_sse_event(event)
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/application-service-20261102/sdk-env/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 357, in _emit_sse_event
+    content = event.data.content[self._current_message_content_index]
+              ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 72, in <module>
+    print(json.dumps(dict(version=openai.__version__, cases=asyncio.run(replay(json.load(sys.stdin))))))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py", line 49, in replay
+    consume(manager(client, row), **row['options'])
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 25, in consume
+    for m in read_assistant_messages(observed(), **expected)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_responses/stream_client.py", line 2567, in read_assistant_messages
+    for event in events:
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_audit/assistant_stream_reader.py", line 20, in observed
+    for event in stream:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-custom-voices-20261118/python-sdk-03/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 95, in __iter__
+    for item in self._iterator:
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-custom-voices-20261118/python-sdk-03/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 432, in __stream__
+    self._emit_sse_event(event)
+  File "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-custom-voices-20261118/python-sdk-03/lib/python3.12/site-packages/openai/lib/streaming/_assistants.py", line 357, in _emit_sse_event
+    content = event.data.content[self._current_message_content_index]
+              ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-content-20261215/replay.py", line 75, in <module>
+    records['sdks'] = dict(zip(SDKS, pool.map(lambda sdk: capture(setup, sdk), SDKS)))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-content-20261215/replay.py", line 75, in <lambda>
+    records['sdks'] = dict(zip(SDKS, pool.map(lambda sdk: capture(setup, sdk), SDKS)))
+                                                          ^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-content-20261215/replay.py", line 60, in capture
+    raw = subprocess.check_output(cmd, input=json.dumps(matrix | changes).encode(), timeout=90)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-audio-native-20261117/python-sdk-02/bin/python'), '-IBWignore', PosixPath('/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/docs/evidence/serve-assistant-stream-binding-20261214/replay.py')]' returned non-zero exit status 1.

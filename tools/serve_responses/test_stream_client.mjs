@@ -874,6 +874,89 @@ const messageCompleted = { event: 'thread.message.completed',
   data: { id: 'two', thread_id: 't', run_id: 'r', status: 'completed' } };
 const messageDelta = { event: 'thread.message.delta', data: { id: 'one' } };
 
+function annotatedAssistant(id = 'one', prefix = '😀') {
+  const ref = { type: 'file_path', start_index: 1, end_index: 3, text: '图📁',
+    file_path: { file_id: 'file_out' } };
+  const fragment = (...content) => ({ event: 'thread.message.delta',
+    data: { id, object: 'thread.message.delta', delta: { content } } });
+  const text = { type: 'text', text: { value: prefix + '图📁', annotations: [ref] } };
+  const refusal = { type: 'refusal', refusal: 'no' };
+  const end = { ...partial, id, role: 'assistant', object: 'thread.message', content: [text, refusal] };
+  return [
+    fragment({ index: 0, type: 'text', text: { value: prefix } }),
+    fragment({ index: 1, ...refusal }, { index: 0, type: 'text', text: { value: '图📁' } }),
+    fragment({ index: 0, type: 'text', text: { annotations: [{ ...structuredClone(ref), index: 0 }] } }),
+    { ...messageIncomplete, data: end }, runCancelled,
+  ];
+}
+
+test('Assistant file paths use Unicode positions and snapshots survive SDK mutation', async () => {
+  const events = annotatedAssistant();
+  async function* stream() {
+    for (const frame of events) {
+      yield frame;
+      if (frame === events[2]) {
+        frame.data.delta.content[0].text.annotations[0].file_path.file_id = 'changed';
+      }
+    }
+  }
+  assert.equal((await readAssistantMessages(stream()))[0], events[3].data);
+  await assert.rejects(readAssistantMessages(events), /Assistant annotation/);
+});
+
+test('Assistant fragments stay with their message and part across interleaving', async () => {
+  const first = annotatedAssistant();
+  const second = annotatedAssistant('two', 'x');
+  const mixed = [first[0], ...second.slice(0, -1), ...first.slice(1)];
+  assert.deepEqual(await readAssistantMessages(mixed), [first[3].data, second[3].data]);
+  const a = first[0].data, b = second[0].data;
+  [a.delta, b.delta] = [b.delta, a.delta];
+  await assert.rejects(readAssistantMessages(mixed), /Assistant message/);
+});
+
+test('Assistant readers reject invalid positions and repeated annotation indices', async () => {
+  for (const index of [true, -1, 2 ** 53, Number.MAX_SAFE_INTEGER, '0', null]) {
+    for (const i of [0, 2]) {
+      const events = annotatedAssistant();
+      const part = events[i].data.delta.content[0];
+      (i === 2 ? part.text.annotations[0] : part).index = index;
+      await assert.rejects(readAssistantMessages(events), /Assistant/);
+    }
+  }
+  const events = annotatedAssistant();
+  events.splice(2, 0, events[2]);
+  await assert.rejects(readAssistantMessages(events), /Assistant annotation index/);
+});
+
+test('Assistant native message content cannot be silently dropped or malformed', async () => {
+  for (const delta of [null, { role: 'user' }, { content: 'bad' }, { content: [{}] },
+    { content: [{ index: 0, type: 'text', text: { value: 2 } }] }]) {
+    const events = annotatedAssistant();
+    events[0].data.delta = delta;
+    await assert.rejects(readAssistantMessages(events), /Assistant/);
+  }
+  const events = annotatedAssistant().slice(-2);
+  await assert.rejects(readAssistantMessages(events), /Assistant message/);
+  events[0].data.content = [{ type: 'text', text: { value: '', annotations: [] } }];
+  assert.deepEqual(await readAssistantMessages(events), [events[0].data]);
+});
+
+test('Assistant SDK image references are compared without fetching them', async () => {
+  for (const [type, key, id] of [['image_file', 'file_id', 'file_a'],
+    ['image_url', 'url', 'https://example.invalid/a']]) {
+    const image = { [key]: id, detail: 'low' };
+    const part = { type, index: 0, [type]: { ...image } };
+    const start = { event: 'thread.message.delta', data: { id: 'one', delta: { content: [part] } } };
+    const end = { ...partial, content: [{ type, [type]: image }] };
+    const events = [start, { ...messageIncomplete, data: end }, runCancelled];
+    assert.deepEqual(await readAssistantMessages(events), [end]);
+    for (const change of [{ [key]: 'different' }, { detail: 'auto' }]) {
+      part[type] = { ...image, ...change };
+      await assert.rejects(readAssistantMessages(events), /Assistant/);
+    }
+  }
+});
+
 test('Assistants return zero or more original messages in first-seen order', async () => {
   const result = await readAssistantMessages([messageDelta, messageCompleted, messageIncomplete, runCancelled]);
   assert.equal(result.length, 2);

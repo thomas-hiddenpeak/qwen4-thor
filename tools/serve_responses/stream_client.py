@@ -2422,9 +2422,94 @@ class _AssistantSteps:
             seen.add(key)
 
 
+def _assistant_annotation(ref):
+    kind = _field(ref, 'type')
+    start, end, label = (_field(ref, k) for k in ('start_index', 'end_index', 'text'))
+    if (kind not in ('file_citation', 'file_path') or not _valid_sequence(start)
+            or not _valid_sequence(end) or not isinstance(label, str) or end - start != len(label)):
+        raise ValueError('Invalid Assistant file annotation')
+    file_id = _assistant_id(_field(_field(ref, kind), 'file_id'))
+    if kind == 'file_citation' and label.startswith('[file:') and label != '[file:' + file_id + ']':
+        raise ValueError('Assistant citation differs from its file marker')
+    return kind, file_id, start, end, label
+
+
+def _assistant_part(part, kind):
+    if kind == 'text':
+        text = _field(part, 'text')
+        return _field(text, 'value'), _field(text, 'annotations'), None
+    if kind == 'refusal':
+        return _field(part, 'refusal'), [], None
+    if kind in ('image_file', 'image_url'):
+        image = _field(part, kind)
+        detail = _field(image, 'detail')
+        if detail not in (None, 'auto', 'low', 'high'):
+            raise ValueError('Invalid Assistant image detail')
+        return _field(image, 'file_id' if kind == 'image_file' else 'url'), [], detail
+    raise ValueError('Invalid Assistant content type')
+
+
+class _AssistantContent:
+    """Freeze native deltas before SDK iterators mutate their accumulated snapshots."""
+
+    def __init__(self):
+        self.parts = {}
+        self.details = {}
+
+    def append(self, delta):
+        parts = _field(delta, 'content')
+        if (_field(delta, 'role') not in (None, 'assistant')
+                or (parts is not None and not isinstance(parts, list))):
+            raise ValueError('Invalid Assistant message delta')
+        for part in parts or ():
+            pos, kind = _field(part, 'index'), _field(part, 'type')
+            if not _valid_sequence(pos):
+                raise ValueError('Invalid Assistant content index')
+            value, annotations, detail = _assistant_part(part, kind)
+            family, chunks, refs = self.parts.setdefault(pos, (kind, [], {}))
+            if family != kind:
+                raise ValueError('Conflicting Assistant content types')
+            if detail is not None and self.details.setdefault(pos, detail) != detail:
+                raise ValueError('Conflicting Assistant image detail')
+            if (annotations is not None and not isinstance(annotations, list)) or (
+                    value is not None and not isinstance(value, str)):
+                raise ValueError('Invalid Assistant message fragment')
+            if value:
+                chunks.append(value)
+            for ref in annotations or ():
+                index = _field(ref, 'index')
+                if not _valid_sequence(index) or index in refs:
+                    raise ValueError('Invalid Assistant annotation index')
+                refs[index] = _assistant_annotation(ref)
+
+    def verify(self, message):
+        parts = _field(message, 'content')
+        if not isinstance(parts, list) or any(pos >= len(parts) for pos in self.parts):
+            raise ValueError('Missing Assistant message content')
+        for pos, part in enumerate(parts):
+            kind = _field(part, 'type')
+            family, chunks, refs = self.parts.get(pos, (kind, (), {}))
+            if kind != family:
+                raise ValueError('Assistant message content type changed')
+            value, annotations, detail = _assistant_part(part, kind)
+            if kind in ('image_file', 'image_url') and (
+                    not value or self.details.get(pos, detail) != detail):
+                raise ValueError('Assistant image differs from stream')
+            if not isinstance(value, str) or value != ''.join(chunks):
+                raise ValueError('Assistant message differs from streamed content')
+            if not isinstance(annotations, list) or len(annotations) != len(refs):
+                raise ValueError('Missing or extra Assistant annotations')
+            for index, ref in enumerate(annotations):
+                entry = _assistant_annotation(ref)
+                _, _, start, end, label = entry
+                if refs.get(index) != entry or end > len(value) or value[start:end] != label:
+                    raise ValueError('Assistant annotation differs from stream or text')
+
+
 class _AssistantMessages:
     def __init__(self, thread_id, run_id, assistant_id, outputs):
         self.by_id = {}
+        self.content = {}
         self.thread = None if thread_id is None else _assistant_id(thread_id)
         self.run = None if run_id is None else _assistant_id(run_id)
         self.assistant = None if assistant_id is None else _assistant_id(assistant_id)
@@ -2458,14 +2543,30 @@ class _AssistantMessages:
                 self.owner(data)
             self.steps.accept(kind, data)
         elif kind in _MESSAGE_EVENTS:
+            native = _field(data, 'object') is not None
             if kind != 'thread.message.delta':
                 self.owner(data)
+                role = _field(data, 'role')
+                if (native or role is not None) and role != 'assistant':
+                    raise ValueError('Invalid Assistant message role')
             message_id = _assistant_id(_field(data, 'id'))
             if self.by_id.setdefault(message_id, None) is not None:
                 raise ValueError('Event after the final Assistant message')
-            if kind in ('thread.message.completed', 'thread.message.incomplete'):
+            if kind == 'thread.message.delta':
+                delta = _field(data, 'delta')
+                if native and delta is None:
+                    raise ValueError('Missing Assistant message delta')
+                if delta is not None:
+                    if message_id not in self.content:
+                        self.content[message_id] = _AssistantContent()
+                    self.content[message_id].append(delta)
+            elif kind in ('thread.message.created', 'thread.message.in_progress'):
+                self.content.setdefault(message_id, _AssistantContent())
+            else:
                 if _field(data, 'status') != kind.removeprefix('thread.message.'):
                     raise ValueError('Assistant message and event status differ')
+                if native:
+                    self.content.setdefault(message_id, _AssistantContent())
                 self.by_id[message_id] = data
 
     def finish(self):
@@ -2476,6 +2577,8 @@ class _AssistantMessages:
                 raise ValueError('Stream ended before the final Assistant message')
             self.owner(message)
             _assistant_id(_field(message, 'id'), key)
+            if key in self.content:
+                self.content[key].verify(message)
         links = self.steps.messages
         if links and (len(links) != len(self.by_id) or set(links.values()) != self.by_id.keys()):
             raise ValueError('Assistant creation steps differ from messages')
