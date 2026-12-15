@@ -1,0 +1,126 @@
+{
+  "tool_original": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_other_count": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_near_integer": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_extra_key": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_equivalent": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_start": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_path": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_short": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_multiple_6": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_multiple_7": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "final_original": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_count": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_boolean": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_string": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_empty": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_enum": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_citation": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_permitted": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_original": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_rounding": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_enum": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_pattern": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_leaf": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_nested_missing": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_nested_value": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_nested_extra": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_too_many": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "sibling_True_True": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "sibling_True_False": [
+    "CHOICE_REQUIRED",
+    0
+  ],
+  "sibling_False_True": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "sibling_False_False": [
+    "CHOICE_REQUIRED",
+    0
+  ]
+}

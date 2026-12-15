@@ -30,7 +30,9 @@ Responses 源码读取器在提交游标前校验函数参数。六版 SDK 各�
 
 Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md)
 
-需要立即核对工具参数、结构化答案值或用量时可使用[源码版](../tools/serve_responses/README.md#function-arguments)。必须使用随包读取器完成这些检查的客户共用下一次综合发行。普通部署和七条独立工作不受影响。
+Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工具前核对声明的字段值。Python 与两版 Node SDK 分别拒绝 20 个异常副本，保留 7 个对照及 47 个既有结果。22 份异常日志未交出工具，4 种旧任务状态显式迁移后保持不变。[回放与迁移](evidence/serve-chat-schema-values-20261215/README.md)
+
+需要立即启用这些校验时可使用源码版 [Chat Python](../tools/examples/chat_client.py)、[Chat Node](../tools/examples/js/chat_client.mjs) 或 [Responses](../tools/serve_responses/README.md#function-arguments)。必须使用随包读取器完成这些检查的客户共用下一次综合发行。普通部署和七条独立工作不受影响。
 
 ### 验收依赖与排期
 

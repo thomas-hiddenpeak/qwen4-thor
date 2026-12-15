@@ -1,0 +1,110 @@
+{
+  "tool_original": [
+    "ok",
+    1
+  ],
+  "tool_other_count": [
+    "ok",
+    1
+  ],
+  "tool_near_integer": [
+    "ok",
+    1
+  ],
+  "tool_extra_key": [
+    "ok",
+    1
+  ],
+  "tool_equivalent": [
+    "ok",
+    1
+  ],
+  "tool_start": [
+    "ok",
+    1
+  ],
+  "tool_path": [
+    "ok",
+    1
+  ],
+  "tool_short": [
+    "ok",
+    1
+  ],
+  "tool_multiple_6": [
+    "ok",
+    1
+  ],
+  "tool_multiple_7": [
+    "ok",
+    1
+  ],
+  "final_original": [
+    "ok",
+    1
+  ],
+  "final_count": [
+    "ok",
+    1
+  ],
+  "final_boolean": [
+    "ok",
+    1
+  ],
+  "final_string": [
+    "ok",
+    1
+  ],
+  "final_empty": [
+    "ok",
+    1
+  ],
+  "final_enum": [
+    "ok",
+    1
+  ],
+  "final_citation": [
+    "ok",
+    1
+  ],
+  "final_permitted": [
+    "ok",
+    1
+  ],
+  "features_original": [
+    "ok",
+    1
+  ],
+  "features_rounding": [
+    "ok",
+    1
+  ],
+  "features_enum": [
+    "ok",
+    1
+  ],
+  "features_pattern": [
+    "ok",
+    1
+  ],
+  "features_leaf": [
+    "ok",
+    1
+  ],
+  "features_nested_missing": [
+    "ok",
+    1
+  ],
+  "features_nested_value": [
+    "ok",
+    1
+  ],
+  "features_nested_extra": [
+    "ok",
+    1
+  ],
+  "features_too_many": [
+    "ok",
+    1
+  ]
+}

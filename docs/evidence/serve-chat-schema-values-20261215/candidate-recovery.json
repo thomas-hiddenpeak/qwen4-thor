@@ -1,0 +1,126 @@
+{
+  "tool_original": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_other_count": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_near_integer": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_extra_key": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_equivalent": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_start": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_path": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_short": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "tool_multiple_6": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "tool_multiple_7": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_original": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "final_count": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_boolean": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_string": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_empty": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_enum": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_citation": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "final_permitted": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_original": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_rounding": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_enum": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_pattern": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_leaf": [
+    "FINAL_RESPONSE_SAVED",
+    0
+  ],
+  "features_nested_missing": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_nested_value": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_nested_extra": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "features_too_many": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "sibling_True_True": [
+    "TOOLS_PENDING",
+    1
+  ],
+  "sibling_True_False": [
+    "CHOICE_REQUIRED",
+    0
+  ],
+  "sibling_False_True": [
+    "RECORDS_INVALID",
+    0
+  ],
+  "sibling_False_False": [
+    "RECORDS_INVALID",
+    0
+  ]
+}

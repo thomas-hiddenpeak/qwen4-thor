@@ -133,6 +133,8 @@ python3 -B tools/project_tasks/runner.py apply-migration \
 计划/迁移操作成功，不表示业务任务完成。之后用新profile显式resume。
 已知结果复用、未知状态及原预算保持；旧Key不能继续操作新绑定任务。
 
+从 #632 合入时的源码迁移到支持 Chat 参数与答案值校验的版本，可按上面的显式迁移步骤操作。[四种状态的回放](../../docs/evidence/serve-chat-schema-values-20261215/README.md)保留未知结果的手工确认要求。
+
 当前登记表包含早期 SRV 运行器、rev780 对应的任务源码，以及 #525、#526、
 #527、#529、#531、#532、[#533](../../docs/evidence/serve-audio-history-client-20261214/README.md)、
 [#534 至 #536 共用](../../docs/evidence/serve-task-media-upgrade-20261214/README.md)、

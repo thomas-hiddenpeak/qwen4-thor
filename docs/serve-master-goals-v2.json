@@ -242,7 +242,8 @@
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-responses-probability-reader-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-chat-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -11614,7 +11615,8 @@
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
-        "evidence/serve-response-schema-values-20261215/change-validation.json"
+        "evidence/serve-response-schema-values-20261215/change-validation.json",
+        "evidence/serve-chat-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17609,7 +17611,8 @@
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-mps-lease-admission-20261215/README.md",
-        "evidence/serve-response-schema-values-20261215/change-validation.json"
+        "evidence/serve-response-schema-values-20261215/change-validation.json",
+        "evidence/serve-chat-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19856,7 +19859,8 @@
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-mps-lease-admission-20261215/README.md",
-        "evidence/serve-response-schema-values-20261215/change-validation.json"
+        "evidence/serve-response-schema-values-20261215/change-validation.json",
+        "evidence/serve-chat-schema-values-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31002,6 +31006,18 @@
         "arguments_qualified": "evidence/serve-function-arguments-20261215/change-validation.json",
         "schema_readback": "evidence/serve-response-schema-values-20261215/bundled.json",
         "schema_qualified": "evidence/serve-response-schema-values-20261215/change-validation.json"
+      },
+      {
+        "condition": "A prebuilt deployment requires the bundled Chat clients to check declared argument and structured answer values before handoff.",
+        "observed_on_revision": 784,
+        "observed_packages": {
+          "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+          "fallback": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-chat-schema-values-20261215/thor.json",
+        "source_qualified": "evidence/serve-chat-schema-values-20261215/change-validation.json",
+        "remaining": "Use the source Chat clients or ship them together with the Responses readers at the next integrated release."
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -32837,6 +32853,34 @@
           "model_starts": 0,
           "distribution": "evidence/serve-response-schema-values-20261215/plan.json",
           "source_commit": "9111d31ccab092f72cd0ed7a166d1e5da33a1b0a"
+        },
+        "chat_schema_values_reader": {
+          "tasks": [
+            "A01",
+            "A12",
+            "Q01",
+            "Q02"
+          ],
+          "level": 1,
+          "local_migration_level": 2,
+          "scope": "Completed Chat values, recovered calls and archived task writer migration",
+          "registered_revision": 784,
+          "source_qualified": "evidence/serve-chat-schema-values-20261215/change-validation.json",
+          "readback": "evidence/serve-chat-schema-values-20261215/thor.json",
+          "readers": [
+            "python-stdlib",
+            "node-6.34.0",
+            "node-7.47.0"
+          ],
+          "controls_per_reader": 7,
+          "invalid_per_reader": 20,
+          "historical_per_reader": 47,
+          "invalid_journals_rejected": 22,
+          "preserved_journals": 9,
+          "upgraded_states": 4,
+          "model_starts": 0,
+          "distribution": "evidence/serve-chat-schema-values-20261215/plan.json",
+          "source_commit": "09d8364cc03586f7d34f6290191e02dc541abf35"
         }
       }
     },

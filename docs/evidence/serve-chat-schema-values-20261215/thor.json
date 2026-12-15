@@ -1,0 +1,59 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registered_revision": 784,
+  "model_starts": 0,
+  "live_requests": 0,
+  "live_tool_dispatches": 0,
+  "registered_clients": {
+    "primary": {
+      "package": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "clients": {
+        "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.py": "b37462db133677322ba680317f9fb5d5bbaa86da013857ddc4d1b90a110c5bd0",
+        "tools/serve_responses/stream_client.mjs": "1976d9607162b74f98d3adfa5553ba626e6b2ece72f9f95cbb6ad2cc826abd87",
+        "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+        "tools/examples/chat_client.py": "a3829a46c30defdf3e368e052e139202574e7ddf0c601dd8b09bb17e0019e833",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "184c9fecf62ecad0a756a00d2d7195b9a742e5b51a0f98195d6c76a6dc0e9692",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      }
+    },
+    "fallback": {
+      "package": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f",
+      "clients": {
+        "tools/serve_responses/compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+        "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "tools/serve_responses/stream_client.py": "b37462db133677322ba680317f9fb5d5bbaa86da013857ddc4d1b90a110c5bd0",
+        "tools/serve_responses/stream_client.mjs": "1976d9607162b74f98d3adfa5553ba626e6b2ece72f9f95cbb6ad2cc826abd87",
+        "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+        "tools/examples/chat_client.py": "a3829a46c30defdf3e368e052e139202574e7ddf0c601dd8b09bb17e0019e833",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "184c9fecf62ecad0a756a00d2d7195b9a742e5b51a0f98195d6c76a6dc0e9692",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      }
+    }
+  },
+  "before": {
+    "tools/examples/chat_client.py": "a3829a46c30defdf3e368e052e139202574e7ddf0c601dd8b09bb17e0019e833",
+    "tools/examples/js/chat_client.mjs": "184c9fecf62ecad0a756a00d2d7195b9a742e5b51a0f98195d6c76a6dc0e9692"
+  },
+  "after": {
+    "tools/examples/chat_client.py": "b75aa11870407c1515a4900527994d028805de2c1d21ce493565547742e14cb3",
+    "tools/examples/js/chat_client.mjs": "cc7ba715ad5e7bfa55e53cbed03487998ba8ac357cbfd666c14799fd26db9795"
+  },
+  "previous_cases_equal": {
+    "python": 47,
+    "node6": 47,
+    "node7": 47
+  }
+}
