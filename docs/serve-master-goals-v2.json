@@ -20254,7 +20254,8 @@
         "evidence/serve-chat-page-memory-20261216/README.md",
         "evidence/serve-shell-file-citations-20261216/README.md",
         "evidence/serve-container-citation-checks-20261216/README.md",
-        "evidence/serve-moe-stream-release-20261216/README.md"
+        "evidence/serve-moe-stream-release-20261216/README.md",
+        "evidence/serve-deployment-review-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23037,7 +23038,8 @@
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
       "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json",
       "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
-      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json"
+      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json",
+      "native_source_review_20261216": "evidence/serve-deployment-review-20261216/change-validation.json"
     },
     {
       "id": "Q03",
@@ -31984,7 +31986,31 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 790,
-      "gate": "Group new prebuilt deployment needs into one reviewed stage."
+      "gate": "Group new prebuilt deployment needs into one reviewed stage.",
+      "evidence_supplements": [
+        "docs/evidence/serve-host-contract-groups-20261216/change-validation.json",
+        "docs/evidence/serve-responses-task-continuity-20261216/change-validation.json",
+        "docs/evidence/serve-structured-timeout-ops-20261216/change-validation.json"
+      ],
+      "scope_review": {
+        "product_commit": "74e3915e4a97b98e4b81a9efd5ce455768da8d4a",
+        "level": 1,
+        "native_plan": "evidence/serve-deployment-review-20261216/native-plan.json",
+        "native_plan_sha256": "51e54b8300b83428f1fb5e991a8decce6ac91a795fd31f096a1cc9ab9ed3363b",
+        "review": "evidence/serve-deployment-review-20261216/README.md",
+        "verification": "evidence/serve-deployment-review-20261216/change-validation.json",
+        "conditional_groups": 2,
+        "source_receipts": 15,
+        "shared_receipts": 3,
+        "changed_input_receipts": 15,
+        "changed_artifacts": 0,
+        "candidate_packages_verified": false,
+        "requires_capacity_qualification": true,
+        "unreviewed_task_transitions": 6,
+        "model_starts": 0,
+        "registered": false,
+        "next": "One integrated L3 for both prebuilt requirements. Allow half to one engineering day with space and a device window."
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -34119,6 +34145,12 @@
           "negative_controls": 17,
           "shutdown_released_bytes": 109038336,
           "physical_ram_limit": false,
+          "whole_task_complete": false
+        },
+        "native_source_review": {
+          "level": 1,
+          "evidence": "evidence/serve-deployment-review-20261216/README.md",
+          "verification": "evidence/serve-deployment-review-20261216/change-validation.json",
           "whole_task_complete": false
         }
       }

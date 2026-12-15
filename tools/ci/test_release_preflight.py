@@ -28,7 +28,7 @@ class TaskTransitionTests(unittest.TestCase):
         path.write_bytes(value if isinstance(value, bytes) else json.dumps(value).encode())
         return preflight.package.sha(path)
 
-    def packages(self, name, primary, fallback, model='main', sources=None):
+    def packages(self, name, primary, fallback, model='main', sources=None, parents=None):
         result = {}
         for role, code in [('primary', primary * 64), ('fallback', fallback * 64)]:
             path = Path(name, role)
@@ -40,12 +40,17 @@ class TaskTransitionTests(unittest.TestCase):
                 code = preflight.protocol_hash(sources[role])
             chat = dict(model=model, template={'reference_sha256': self.template},
                         protocol_sha256=code, protocol_source_sha256=code)
-            meta = self.write(path / 'engine/q4t.release.json', {'chat_protocol': chat})
+            release = {'chat_protocol': chat}
+            if parents:
+                release['native_source_commit'] = parents[role]
+            meta = self.write(path / 'engine/q4t.release.json', release)
             inner = self.write(path / 'engine/manifest.json', dict(
                 protocol_sha256=code, files={'q4t.release.json': meta, 'q4t': binary}, **extra))
             outer = self.write(path / 'manifest.json', {'engine_manifest_sha256': inner})
             result[role] = dict(role=role, package=str(self.root / path), manifest_sha256=outer,
                                 protocol=code, binary=binary)
+            if parents:
+                result[role]['native_source'] = parents[role]
         return result
 
     def registry(self, *edges):
@@ -185,6 +190,95 @@ class TaskTransitionTests(unittest.TestCase):
         self.write('new/fallback/engine/q4t.release.json', {})
         with self.assertRaises(ValueError):
             self.report()
+
+
+    def native_commit(self, score, *, parent=None, header=b'old', new=False, executable=False):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', self.root, '-c', 'user.name=test',
+                                             '-c', 'user.email=test@example.net', *args],
+                                            text=True).strip()
+
+        git('init', '-q')
+        self.write('CMakeLists.txt', b'build')
+        self.write('include/work.h', header)
+        self.write('src/score', score)
+        self.write('src/common', b'new' if new else b'old')
+        self.write('tools/check', b'helper')
+        if new:
+            (self.root / 'tests/old').unlink(missing_ok=True)
+            self.write('tests/new', b'replacement')
+        else:
+            self.write('tests/old', b'prior')
+        git('add', 'CMakeLists.txt', 'include', 'src', 'tools', 'tests')
+        git('update-index', '--chmod=+x' if executable else '--chmod=-x', 'tools/check')
+        lineage = ['-p', parent] if parent else []
+        return git('commit-tree', git('write-tree'), *lineage, '-m', 'role')
+
+    def native_fixture(self, *, fallback_header=b'old'):
+        self.parents = {'primary': self.native_commit(b'primary'),
+                        'fallback': self.native_commit(b'fallback', header=fallback_header)}
+        self.repos = {role: self.root for role in self.parents}
+        pin = lambda data: hashlib.sha256(data).hexdigest()
+        maps = {role: {'src/common': pin(b'old'), 'src/score': pin(role.encode())}
+                for role in self.parents}
+        self.old = self.packages('issued', '', '', sources=maps, parents=self.parents)
+        self.publication = dict(publication_revision=41, **preflight.package_pins(self.old))
+        self.sources = {'src/common': pin(b'new'), 'src/score': pin(b'primary')}
+        self.write('inputs.json', self.sources)
+        self.tip = self.native_commit(b'primary', parent=self.parents['primary'],
+                                      new=True, header=b'new', executable=True)
+
+    def plan(self):
+        return preflight.plan_native(self.publication, self.old, self.repos, self.tip,
+                                     self.root / 'inputs.json', self.root)
+
+    def test_native_delta_includes_nonprotocol_headers_modes_and_moves(self):
+        self.native_fixture()
+        self.write('include/work.h', b'uncommitted')
+        plan = self.plan()
+        self.assertEqual(set(plan['changes']),
+                         {'src/common', 'include/work.h', 'tools/check', 'tests/old', 'tests/new'})
+        self.assertIsNone(plan['changes']['tests/old']['after'])
+        self.assertIsNone(plan['changes']['tests/new']['before'])
+        self.assertEqual(plan['changes']['tools/check']['after']['mode'], '100755')
+        self.assertEqual(set(plan['preview']['changes']), {'src/common'})
+        self.assertFalse(plan['preview']['candidate_packages_verified'])
+        self.assertEqual(plan['preview']['needs_review'], 6)
+        for role in self.parents:
+            commit = self.native_commit(role.encode(), parent=self.parents[role],
+                                        header=b'new', new=True, executable=True)
+            proof = preflight.verify_native(plan, role, self.root, commit)
+            self.assertEqual(proof['parent'], self.parents[role])
+
+    def test_native_projection_rejects_overwritten_fallback_stale_header_mode_and_parent(self):
+        self.native_fixture()
+        plan = self.plan()
+        for score, header, mode, parent in [(b'primary', b'new', True, 'fallback'),
+                                            (b'fallback', b'old', True, 'fallback'),
+                                            (b'fallback', b'new', False, 'fallback'),
+                                            (b'fallback', b'new', True, 'primary')]:
+            commit = self.native_commit(score, parent=self.parents[parent], new=True,
+                                        header=header, executable=mode)
+            with self.assertRaisesRegex(ValueError, 'frozen source|source parent'):
+                preflight.verify_native(plan, 'fallback', self.root, commit)
+
+    def test_native_plan_rejects_unlisted_role_difference(self):
+        self.native_fixture(fallback_header=b'role-private')
+        with self.assertRaisesRegex(ValueError, 'role-specific'):
+            self.plan()
+
+    def test_native_plan_requires_sealed_parent_and_real_manifest_inputs(self):
+        self.native_fixture()
+        self.write('inputs.json', dict(self.sources, **{'src/common': 'f' * 64}))
+        with self.assertRaisesRegex(ValueError, 'committed file'):
+            self.plan()
+        self.write('inputs.json', self.sources)
+        self.old['primary']['native_source'] = self.parents['fallback']
+        with self.assertRaisesRegex(ValueError, 'sealed primary'):
+            self.plan()
+        self.publication['primary'] = self.publication['fallback']
+        with self.assertRaisesRegex(ValueError, 'registered pair'):
+            self.plan()
 
 
 class ReleasePreflightTest(unittest.TestCase):
