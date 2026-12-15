@@ -873,20 +873,36 @@ def _managed_charge(prefix, text, rid):
     return int(result != {'error': 'tool_call_budget_exhausted'})
 
 
+def _tool_name(value):
+    # Match ValidInputName, including the UTF-8 byte limit on history input.
+    return _short_text(value, 256) and not re.search(r'[\x00-\x1f\x7f<>]', value)
+
+
 def _call_item(item, response_id):
     kind = _field(item, 'type')
     identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
     namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
     owner = _field(caller, 'type') if caller is not None else 'direct'
     parent = _field(caller, 'caller_id')
-    asynchronous = _field(item, 'async')
-    if asynchronous is None:
-        asynchronous = _field(item, 'async_')  # Python SDK alias
+    # SDK objects synthesize absent optional fields. Only values actually
+    # present on the wire participate in the history contract.
+    wire_async = _progress_has(item, 'async')
+    sdk_async = _progress_has(item, 'async_')
+    # New SDKs can move a second, colliding key into model_extra under
+    # the very same name as the declared Python attribute.
+    extra = item if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
+    if sdk_async and (wire_async or isinstance(extra, Mapping) and 'async_' in extra):
+        raise ResponseStreamProtocolError('Ambiguous tool async flag', response_id)
+    asynchronous = False
+    if wire_async or sdk_async:
+        asynchronous = _field(item, 'async' if wire_async else 'async_')
     data = _field(item, 'arguments' if kind == 'function_call' else 'input')
-    if (not all(isinstance(v, str) and v for v in (identifier, call_id, name))
+    if (not isinstance(identifier, str) or not identifier
+            or not _short_text(call_id, 256) or not _tool_name(name)
             or not isinstance(data, str)
-            or (namespace is not None and (not isinstance(namespace, str) or not namespace))
-            or (asynchronous is not None and type(asynchronous) is not bool)
+            or _progress_has(item, 'input' if kind == 'function_call' else 'arguments')
+            or (namespace is not None and not _tool_name(namespace))
+            or type(asynchronous) is not bool
             or owner not in ('direct', 'program')
             or (owner == 'program' and not _short_text(parent, 256))
             or (owner == 'direct' and parent is not None)):
