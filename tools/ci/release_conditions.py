@@ -16,6 +16,10 @@ from tools.ci.release_evidence import GOALS, receipts
 from tools.serve_service.package import decode_metadata, read
 
 ROLES = ('primary', 'fallback')
+MEMBERS = (
+    ('clients', 'client_sources', 'client_files', 'engine/clients/'),
+    ('service', 'service_sources', 'service_sources', 'source/'),
+)
 
 
 def digest(value):
@@ -50,14 +54,66 @@ def identities(packages, previous):
     return pair
 
 
+def check_members(registration, packages, sources, proofs, revision):
+    """Match the declared files to both packages and the frozen distribution."""
+    plan_path = registration / 'distribution-plan.json'
+    if not plan_path.exists() and not plan_path.is_symlink():
+        # Receipt-only records carry no file claims. Never silently downgrade
+        # a partial file qualification to this form.
+        if any(scope in sources or any(field in row for row in packages.values())
+               or any(claim in proof for proof in proofs)
+               for claim, scope, field, _ in MEMBERS):
+            raise ValueError('Missing distribution plan for package files')
+        return
+    plan = read(plan_path)
+    if (plan.get('format') not in ('q4t-incremental-distribution-v1',
+                                  'q4t-incremental-distribution-v2')
+            or type(plan['publication_revision']) is not int or plan['publication_revision'] != revision
+            or plan['roles'].keys() != set(ROLES)
+            or any(plan['roles'][role]['manifest'] != packages[role]['parent'] for role in ROLES)):
+        raise ValueError('Distribution plan belongs to another package pair')
+    if any(not isinstance(row.get(field), dict)
+           for row in plan['roles'].values() for field in ('files', 'changes')):
+        raise ValueError('Invalid distribution file records')
+    for claim, scope, field, prefix in MEMBERS:
+        expected = sources.get(scope, {})
+        if not isinstance(expected, dict):
+            raise ValueError(f'Invalid {scope} record')
+        covered = set()
+        for proof in proofs:
+            paths = proof.get(claim, [])
+            if (not isinstance(paths, list)
+                    or not all(safe_path(p) != '.' and '\x00' not in p for p in paths)
+                    or len(set(paths)) != len(paths)):
+                raise ValueError(f'Invalid {claim} list for {proof["key"]}')
+            covered.update(paths)
+        if covered != expected.keys():
+            raise ValueError(f'Package proofs do not cover the exact {scope} set')
+        for role, row in packages.items():
+            planned = plan['roles'][role]
+            actual = row.get(field, {})
+            if not isinstance(actual, dict):
+                raise ValueError(f'Invalid {role} {field} record')
+            for path, value in expected.items():
+                if actual.get(path) != digest(value):
+                    raise ValueError(f'{role} {field} differs from source: {path}')
+                if planned['files'].get(prefix + path) != value:
+                    raise ValueError(f'{role} {field} differs from distribution: {path}')
+            for member in planned['changes']:
+                if member.startswith(prefix) and member[len(prefix):] not in expected:
+                    raise ValueError(f'Unrecorded {role} {field} change: {member}')
+
+
 def match(conditions, previous, registration, *, issued=None, root=ROOT):
     """Use exact source receipt sets, independent of ordering and human-readable names."""
     prior = publication(previous)
     revision = previous['publication']['publication_revision']
     package_file = registration / 'packages.json'
     source_file = registration / 'source-reuse.json'
-    pair = identities(read(package_file), prior)
-    pins = read(source_file)['source_receipts']
+    packages = read(package_file)
+    pair = identities(packages, prior)
+    sources = read(source_file)
+    pins = sources['source_receipts']
     proofs = read(registration / 'conditions.json')
     if not isinstance(conditions, list) or not conditions or not isinstance(proofs, list):
         raise ValueError('Expected a nonempty deployment group and package proofs')
@@ -93,6 +149,7 @@ def match(conditions, previous, registration, *, issued=None, root=ROOT):
         groups.append(dict(key=key, condition=row['condition'], receipts=sorted(paths)))
     if by_inputs:
         raise ValueError('Unmatched package proofs')
+    check_members(registration, packages, sources, proofs, revision)
     result = dict(previous_revision=revision, roles=pair, groups=groups,
                   source_receipts=checked, issued_revision=None)
     if issued is not None:

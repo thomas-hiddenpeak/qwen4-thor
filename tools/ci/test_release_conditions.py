@@ -46,14 +46,120 @@ class ConditionTests(unittest.TestCase):
                                            receipts=['docs/evidence/common/change-validation.json',
                                                      'docs/' + name]))
         self.issued['qualification'] = dict(packages_sha256=sha(json.dumps(self.packages)))
-        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(dict(source_receipts=self.pins)))
+        self.sources = dict(source_receipts=self.pins)
+        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
+        self.plan = None
 
     def check(self, *, issued=False):
         for name, obj in (('conditions', self.proofs), ('packages', self.packages),
-                          ('source-reuse', dict(source_receipts=self.pins))):
+                          ('source-reuse', self.sources)):
             (self.root / (name + '.json')).write_text(json.dumps(obj))
+        if self.plan is not None:
+            (self.root / 'distribution-plan.json').write_text(json.dumps(self.plan))
         return audit.match(self.queue, self.prior, self.root,
                            issued=self.issued if issued else None, root=self.root)
+
+    def scope_files(self):
+        client = 'tools/sdk.py'
+        service = 'tools/host.py'
+        self.sources.update(client_sources={client: sha('reader')},
+                            service_sources={service: sha('host')})
+        self.proofs[0].update(clients=[client], service=[service])
+        self.proofs[1].update(clients=[client], service=[])
+        self.plan = dict(format='q4t-incremental-distribution-v2', publication_revision=8, roles={})
+        for role, package in self.packages.items():
+            package.update(client_files={client: sha('reader'), 'tools/other.py': sha('unchanged')},
+                           service_sources={service: sha('host')})
+            files = {'engine/clients/' + client: sha('reader'),
+                     'engine/clients/tools/other.py': sha('unchanged'),
+                     'source/' + service: sha('host')}
+            self.plan['roles'][role] = dict(manifest=package['parent'], files=files,
+                                           changes={'source/' + service: sha('old host')})
+
+    def test_shared_unchanged_client_and_updated_service(self):
+        self.scope_files()
+        self.assertEqual(self.check()['source_receipts'], self.pins)
+
+    def test_each_package_must_contain_the_scoped_files(self):
+        self.scope_files()
+        for role, row in self.packages.items():
+            for field, name in (('client_files', 'tools/sdk.py'), ('service_sources', 'tools/host.py')):
+                with self.subTest(role=role, field=field):
+                    value = row[field].pop(name)
+                    with self.assertRaisesRegex(ValueError, role + ' ' + field):
+                        self.check()
+                    row[field][name] = sha('stale')
+                    with self.assertRaisesRegex(ValueError, role + ' ' + field):
+                        self.check()
+                    row[field][name] = value
+
+    def test_agreement_between_packages_cannot_override_frozen_plan(self):
+        self.scope_files()
+        self.sources['client_sources']['tools/sdk.py'] = sha('old')
+        for package in self.packages.values():
+            package['client_files']['tools/sdk.py'] = sha('old')
+        with self.assertRaisesRegex(ValueError, 'differs from distribution'):
+            self.check()
+
+    def test_invalid_hash_even_if_consistent(self):
+        self.scope_files()
+        self.sources['client_sources']['tools/sdk.py'] = 'short'
+        for role, row in self.packages.items():
+            row['client_files']['tools/sdk.py'] = 'short'
+            self.plan['roles'][role]['files']['engine/clients/tools/sdk.py'] = 'short'
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.check()
+
+    def test_no_partial_or_missing_scope(self):
+        self.scope_files()
+        self.proofs[0]['service'] = []
+        with self.assertRaisesRegex(ValueError, 'exact service_sources'):
+            self.check()
+        del self.sources['service_sources']
+        with self.assertRaisesRegex(ValueError, 'Unrecorded'):
+            self.check()
+        self.proofs[0]['service'] = ['tools/host.py']
+        with self.assertRaisesRegex(ValueError, 'exact service_sources'):
+            self.check()
+
+    def test_invalid_member_claims(self):
+        self.scope_files()
+        for names in (None, 'file', [False], ['tools/sdk.py'] * 2, ['../x'], ['tools//x'],
+                      ['.'], ['/x'], ['tools/x\0y'], ['tools/extra.py'], ['tools/host.py']):
+            with self.subTest(names=names):
+                self.proofs[0]['clients'] = names
+                with self.assertRaises(ValueError):
+                    self.check()
+
+    def test_missing_or_foreign_distribution(self):
+        self.scope_files()
+        plan, self.plan = self.plan, None
+        with self.assertRaisesRegex(ValueError, 'Missing distribution'):
+            self.check()
+        self.plan = dict(plan, publication_revision=6)
+        with self.assertRaisesRegex(ValueError, 'another package pair'):
+            self.check()
+        self.plan = plan
+        self.plan['roles']['fallback']['manifest'] = self.old['primary']
+        with self.assertRaisesRegex(ValueError, 'another package pair'):
+            self.check()
+
+    def test_bad_scope_type(self):
+        self.scope_files()
+        self.sources['service_sources'] = []
+        with self.assertRaisesRegex(ValueError, 'Invalid service_sources'):
+            self.check()
+
+    def test_distribution_changes_are_a_mapping(self):
+        self.scope_files()
+        self.plan['roles']['fallback']['changes'] = []
+        with self.assertRaisesRegex(ValueError, 'distribution file records'):
+            self.check()
+
+    def test_no_disguised_receipt_only_records(self):
+        self.proofs[0]['service'] = ['tools/host.py']
+        with self.assertRaisesRegex(ValueError, 'Missing distribution'):
+            self.check()
 
     def test_order_labels_and_shared_evidence(self):
         report = self.check()

@@ -1,0 +1,91 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "07960c2bc6b4f62647f91dc4f42728d4473cccba0be6f49050ae357e3e4b50cd",
+  "manifests": {
+    "previous": {
+      "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "fallback": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "unchanged"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-main-reserve-3346b22b0",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-reserve-main-56b2549ec",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "unchanged"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-main-reserve-3346b22b0",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-reserve-main-56b2549ec",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    }
+  ],
+  "needs_review": 0,
+  "format": "q4t-task-transition-preview-v1",
+  "candidate_packages_verified": false,
+  "source_count": 1152,
+  "mode": "incremental",
+  "changes": {},
+  "retained_fallback_inputs": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "f161dd3fd30dc39531975c053e93c346f6f07764737757aa6cf393355994c3fd"
+  }
+}
