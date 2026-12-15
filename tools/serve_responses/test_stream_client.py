@@ -195,6 +195,72 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                                    request=self.request, cursor=cursor, retrieve_stored=lambda _: self.response)
         self.assertEqual(cursor.sequence_number, 3)
 
+    def interleaved(self):
+        text = '答🌱案'
+        refs = [dict(type='file_citation', file_id='f', filename='笔记', index=2),
+                dict(type='url_citation', url='https://q4t.invalid/', title='来源',
+                     start_index=1, end_index=3)]
+        self.events[4]['text'] = text
+        for part in (self.events[5]['part'], self.response['output'][1]['content'][0]):
+            part.update(text=text, annotations=refs)
+        delta = self.events[3]
+        position = dict(type='response.output_text.annotation.added', item_id='msg_a',
+                        output_index=1, content_index=0)
+        self.events[3:4] = [dict(delta, delta=text[:2]),
+                            dict(position, annotation_index=0, annotation=refs[0]),
+                            dict(delta, delta=text[2:]),
+                            dict(position, annotation_index=1, annotation=refs[1])]
+        for n, event in enumerate(self.events):
+            event['sequence_number'] = n
+        return refs
+
+    def test_interleaved_citations_survive_each_resume_and_stored_prefix(self):
+        self.interleaved()
+        for start in range(3, 8):
+            with self.subTest(start=start):
+                cursor = ResponseStreamCursor('resp_a', start - 1)
+                self.assertIs(read_response_terminal(self.events[start:], cursor=cursor,
+                                                     request=self.request), self.response)
+                self.assertEqual(cursor.sequence_number, len(self.events) - 1)
+                self.assertIs(read_response_terminal(self.events[:start], request=self.request,
+                              retrieve_stored=lambda _: self.response), self.response)
+
+    def test_citation_must_fit_emitted_characters_even_across_resume(self):
+        refs = self.interleaved()
+        # All copies agree and the final text is long enough. Only two
+        # characters (three UTF-16 code units) existed at the citation.
+        refs[0]['index'] = 3
+        for start in (0, 4, 5):
+            cursor = ResponseStreamCursor('resp_a', start - 1) if start else ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(self.events[start:], cursor=cursor, request=self.request)
+            self.assertEqual(cursor.sequence_number, max(start - 1, 0))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:5], request=self.request, retrieve_stored=lambda _: self.response)
+
+    def test_interleaved_citations_keep_identity_number_and_order(self):
+        self.interleaved()
+        for patch in (dict(annotation_index=0), dict(annotation_index=2),
+                      dict(annotation=dict(self.events[6]['annotation'], title='other'))):
+            changed = self.events.copy()
+            changed[6] = dict(changed[6], **patch)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(changed, request=self.request)
+
+    def test_agent_identity_must_match_message_and_stored_lookup(self):
+        speaker = dict(agent_name='reader')
+        for event in self.events[1:-1]:
+            event['agent'] = speaker
+            if 'item' in event:
+                event['item']['agent'] = speaker
+        self.assertIs(read_response_terminal(self.events, request=self.request), self.response)
+        for agent in (None, {}, dict(agent_name=''), dict(agent_name='other')):
+            cursor = ResponseStreamCursor('resp_a', 2)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([dict(self.events[3], agent=agent)], request=self.request,
+                                       cursor=cursor, retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 2)
+
     def test_bad_visible_text_keeps_message_replayable(self):
         for patch in (dict(delta='other'), dict(delta='\ud800'), dict(content_index=True),
                       dict(item_id='msg_b'), dict(output_index=0)):

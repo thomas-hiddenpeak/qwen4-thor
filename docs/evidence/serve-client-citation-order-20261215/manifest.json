@@ -1,0 +1,71 @@
+{
+  "source_base": "30cc101337c82d91454703d19f19da19cea8ab6c",
+  "writer": {
+    "libraries": {
+      "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+      "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+      "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+      "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+      "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+      "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+      "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+      "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+      "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+      "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+      "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+      "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+      "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+    },
+    "program": "6215dad4eae30690ea60fb92377086b0976a870c8b34bc883db7284300bd37c0",
+    "tests": {
+      "writer.cpp": "5b6f177f14e3334d5161abf854a814ea7d6f1997051b5df02fa5027b09c0727a"
+    },
+    "changed": [
+      "src/server/responses_api.cpp"
+    ],
+    "inputs": 1152,
+    "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+    "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+    "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+    "compiler": "/usr/bin/g++-14"
+  },
+  "native_source": "rev788 libraries, output writer unchanged",
+  "created": "2026-12-15T22:24:54.219768+08:00",
+  "archive_sha256": "b7c319e923101fb3c4a3713fe7acf8e70d5626d41e110192a70518c9c6ba0eb6",
+  "standalone": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/serve_responses/stream_client.mjs": "425e71de833550d2355415cfde06a213de6ccc476b501a153c599cb276d03552",
+    "tools/serve_responses/stream_client.d.mts": "74e48e147ae4e6ecb2c0821c644dcbe51611a85fd5a1d94d96cfac8a96c5bcc8",
+    "tools/serve_responses/stream_client.py": "758a21dde37c4889cd17da4c7b7a86f61b91f7f3c53b7738419cb24968b14abc",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+  },
+  "changed": [
+    "tools/serve_responses/stream_client.mjs",
+    "tools/serve_responses/stream_client.py"
+  ],
+  "unit_python": [
+    ".................................................................................................................",
+    "----------------------------------------------------------------------",
+    "Ran 113 tests in 0.136s",
+    "",
+    "OK"
+  ],
+  "unit_node": [
+    "ℹ tests 108",
+    "ℹ suites 0",
+    "ℹ pass 108",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 230.965035"
+  ],
+  "mock_transport": true,
+  "external_requests": 0,
+  "models_started": 0,
+  "device_changes": 0
+}

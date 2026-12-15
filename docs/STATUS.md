@@ -2,9 +2,11 @@
 
 ## 当前独立客户端
 
-优先使用[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)的联合包，保留原 Chat 功能与已验的 Responses 续读逻辑。Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 可从已核验的完整结果中选取函数和自定义工具，排除服务已处理的子代理操作、技能读取和自动化管理。同名客户端函数仍可选出。重读前后要按调用 ID 查业务账本。
+优先使用[交错引用与消息归属](evidence/serve-client-citation-order-20261215/README.md)的独立包。Python 和 Node 支持先引用再补充正文，核对引用出现时的字符位置，并将子代理正文、拒答和中断查询结果绑定到原发言者。L1 共 221 项单测通过。解包后六版 SDK 使用模拟传输核对 120 次正常读取和 150 次冲突拒绝。服务端保护见下节，设备 rev788 尚未随包更新。
 
-213 项单测与 TypeScript 严格检查通过。六版 SDK 使用模拟传输完成 150 次正常读取、100 次异常拒绝和 50 次解包回放。旧客户端的 150 次正常误拒保留为对照。rev788 设备包未更新。下文旧独立包保留为历史证据及回退参考。
+该包继承[托管函数与客户端调用](evidence/serve-managed-stream-pairs-20261215/README.md)的联合包，保留原 Chat 功能与已验的 Responses 续读逻辑。Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 可从已核验的完整结果中选取函数和自定义工具，排除服务已处理的子代理操作、技能读取和自动化管理。同名客户端函数仍可选出。重读前后要按调用 ID 查业务账本。
+
+托管函数版本的 213 项单测与 TypeScript 严格检查通过。六版 SDK 使用模拟传输完成 150 次正常读取、100 次异常拒绝和 50 次解包回放。旧客户端的 150 次正常误拒保留为对照。rev788 设备包未更新。下文旧独立包保留为历史证据及回退参考。
 
 ## 主线的 Responses 已存流保护
 

@@ -171,6 +171,73 @@ test('multiple annotations count Unicode code points', async () => {
   assert.equal(cursor.sequence_number, 3);
 });
 
+function interleaved() {
+  const fixture = messageFixture();
+  const { events, response } = fixture;
+  const text = '答🌱案';
+  const annotations = [
+    { type: 'file_citation', file_id: 'f', filename: '笔记', index: 2 },
+    { type: 'url_citation', url: 'https://q4t.invalid/', title: '来源', start_index: 1, end_index: 3 },
+  ];
+  events[4].text = text;
+  for (const part of [events[5].part, response.output[1].content[0]]) Object.assign(part, { text, annotations });
+  const delta = events[3];
+  const position = { type: 'response.output_text.annotation.added', item_id: 'msg_a', output_index: 1, content_index: 0 };
+  events.splice(3, 1, { ...delta, delta: '答🌱' },
+    { ...position, annotation_index: 0, annotation: annotations[0] },
+    { ...delta, delta: '案' }, { ...position, annotation_index: 1, annotation: annotations[1] });
+  events.forEach((event, index) => { event.sequence_number = index; });
+  return { ...fixture, annotations };
+}
+
+test('interleaved citations survive each resume and stored prefix', async () => {
+  const { events, response, request } = interleaved();
+  for (let start = 3; start <= 7; start++) {
+    const cursor = new ResponseStreamCursor('resp_a', start - 1);
+    assert.equal(await readResponseTerminal(events.slice(start), { request, cursor }), response);
+    assert.equal(cursor.sequence_number, events.length - 1);
+    assert.equal(await readResponseTerminal(events.slice(0, start), { request, retrieveStored: () => response }), response);
+  }
+});
+
+test('a citation must fit emitted code points even across resume', async () => {
+  const { events, response, request, annotations } = interleaved();
+  annotations[0].index = 3; // Only two characters, three UTF-16 code units so far.
+  for (const start of [0, 4, 5]) {
+    const cursor = start ? new ResponseStreamCursor('resp_a', start - 1) : new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events.slice(start), { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, Math.max(0, start - 1));
+  }
+  await assert.rejects(readResponseTerminal(events.slice(0, 5), { request, retrieveStored: () => response }),
+    ResponseStreamProtocolError);
+});
+
+test('interleaved citations keep identity, number and order', async () => {
+  const { events, request } = interleaved();
+  for (const patch of [{ annotation_index: 0 }, { annotation_index: 2 },
+    { annotation: { ...events[6].annotation, title: 'other' } }]) {
+    const changed = events.slice();
+    changed[6] = { ...events[6], ...patch };
+    await assert.rejects(readResponseTerminal(changed, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('agent identity must match message and stored lookup', async () => {
+  const { events, response, request } = messageFixture();
+  const speaker = { agent_name: 'reader' };
+  for (const event of events.slice(1, -1)) {
+    event.agent = speaker;
+    if (event.item) event.item.agent = speaker;
+  }
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  for (const agent of [null, {}, { agent_name: '' }, { agent_name: 'other' }]) {
+    const cursor = new ResponseStreamCursor('resp_a', 2);
+    await assert.rejects(readResponseTerminal([{ ...events[3], agent }],
+      { request, cursor, retrieveStored: () => response }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 2);
+  }
+});
+
 test('reasoning projection uses creation and lookup selectors', () => {
   const selected = ['reasoning.encrypted_content'];
   const item = { id: 'rs', type: 'reasoning', status: 'completed', summary: [],
