@@ -1981,16 +1981,32 @@ function awaitsClient(item) {
     (kind === 'shell_call' && item.environment?.type === 'local');
 }
 
+// Check all speakers' visible text even on an incomplete terminal.
+function checkProjection(resource, id) {
+  const { output, output_text: projected } = resource;
+  if (projected == null) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid output_text projection', id); };
+  if (typeof projected !== 'string' || !Array.isArray(output)) invalid();
+  let offset = 0;
+  for (const item of output) {
+    if (item?.type !== 'message') continue;
+    if (!Array.isArray(item.content)) invalid();
+    for (const part of item.content) {
+      if (part?.type !== 'output_text') continue;
+      if (typeof part.text !== 'string' || !projected.startsWith(part.text, offset)) invalid();
+      offset += part.text.length;
+    }
+  }
+  if (offset !== projected.length) invalid();
+}
+
 function verifyAnswer(resource, id, format, calls) {
   if (!format || resource.status !== 'completed') return;
-  const { output, output_text: projected } = resource;
+  const { output } = resource;
   if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
-  // The SDK projects every speaker into output_text. Only the parent
-  // answers the request. Bind both views without reserializing JSON.
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid structured response text', id); };
-  if (projected != null && typeof projected !== 'string') invalid();
+  // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
-  let parent, parts, offset = 0;
+  let parent, parts;
   for (const item of output) {
     if (item?.type !== 'message') continue;
     const content = check.content(item, id);
@@ -2001,15 +2017,7 @@ function verifyAnswer(resource, id, format, calls) {
       parent = item;
       parts = content;
     }
-    if (projected != null) {
-      for (const [type, value] of content) {
-        if (type !== 'output_text') continue;
-        if (!projected.startsWith(value, offset)) invalid();
-        offset += value.length;
-      }
-    }
   }
-  if (projected != null && offset !== projected.length) invalid();
   if (!parent) {
     if (calls?.prewarm || output.some(awaitsClient)) return;
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
@@ -2023,7 +2031,7 @@ function verifyAnswer(resource, id, format, calls) {
     throw new ResponseStreamProtocolError('Structured answer mixed with refusal', id);
   }
   const text = parts.map(([, value]) => value).join('');
-  if (!shortText(text, 1024 * 1024)) invalid();
+  if (!shortText(text, 1024 * 1024)) throw new ResponseStreamProtocolError('Invalid structured response text', id);
   const value = jsonObject(text, id, 'structured response', format.schema != null);
   if (format.schema != null) {
     checkSchemaValue(value, format.schema, id, 'Structured response fields differ from request');
@@ -2051,6 +2059,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   }
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
+  checkProjection(resource, id);
   messages?.verify(resource, id, stored);
   calls?.verify(resource, id, stored);
   probabilities?.verify(resource, id);

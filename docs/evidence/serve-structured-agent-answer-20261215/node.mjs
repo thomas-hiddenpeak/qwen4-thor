@@ -32,7 +32,8 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
   const stream = await sdk.responses.create(row.request);
   try {
     const item = await reader.readResponseTerminal(stream, {
-      request: row.request, cursor, retrieveStored: id => sdk.responses.retrieve(id),
+      request: row.request, cursor, retrieveStored: id => row.raw ?
+        sdk.responses.retrieve(id).asResponse().then(r => r.json()) : sdk.responses.retrieve(id),
     });
     const result = [item.status, item.id, calls, cursor?.sequence_number];
     if (reader.responseClientCalls) {

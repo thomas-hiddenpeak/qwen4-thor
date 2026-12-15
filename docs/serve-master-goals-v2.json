@@ -31289,8 +31289,10 @@
       "mock_entries": 10,
       "baseline_false_rejections": 60,
       "baseline_false_accepts": 90,
-      "standalone_reads": 360,
-      "standalone_sha256": "f2639b0e1bf79696d562972b526afa8e1648800dbe5745f067a0740b6b23bb5a",
+      "standalone_reads": 520,
+      "initial_projection_false_accepts": 68,
+      "explicit_projection_reads": 160,
+      "standalone_sha256": "2c8e23e943c04a67c3cee8eb73a7d062a5e5ffacc2a5fc14b21614c451fc09f7",
       "handoff": "evidence/serve-structured-agent-answer-20261215/README.md"
     },
     "client_citation_order_20261215": {

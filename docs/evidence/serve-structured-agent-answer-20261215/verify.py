@@ -11,7 +11,7 @@ PRIOR = HERE.parent / 'serve-response-replay-content-20261215'
 sys.path.insert(0, str(HERE))
 import http_check
 from prepare import fixtures, samples
-from sdk_matrix import cases, dispatch
+from sdk_matrix import cases, dispatch, projections
 
 SDKS = {'python-2.8.1', 'python-2.33.0', 'python-3.42.1', 'python-3.55.1',
         'node-6.34.0', 'node-7.47.0'}
@@ -125,9 +125,9 @@ def check_clients():
     assert all(sha(ROOT/k) == v for k,v in m['standalone'].items())
     assert {k for k,v in m['standalone'].items() if v != prev['standalone'][k]} == {
         'tools/serve_responses/stream_client.' + ext for ext in ('py','mjs','d.mts')}
-    assert m['archive_sha256'] == 'f2639b0e1bf79696d562972b526afa8e1648800dbe5745f067a0740b6b23bb5a'
-    assert m['unit_python'][-1] == 'OK' and m['unit_python'][-3].startswith('Ran 115 tests')
-    assert {'ℹ tests 110','ℹ pass 110','ℹ fail 0','ℹ skipped 0'} <= set(m['unit_node'])
+    assert m['archive_sha256'] == '2c8e23e943c04a67c3cee8eb73a7d062a5e5ffacc2a5fc14b21614c451fc09f7'
+    assert m['unit_python'][-1] == 'OK' and m['unit_python'][-3].startswith('Ran 117 tests')
+    assert {'ℹ tests 111','ℹ pass 111','ℹ fail 0','ℹ skipped 0'} <= set(m['unit_node'])
     assert m['typescript_strict'] == 'pass' and not m['mock_external_requests']
     results = json.loads(gzip.decompress((HERE/'outcomes.json.gz').read_bytes()))
     allowed = {'typed','root-refusal','wait','truncated'}
@@ -163,7 +163,36 @@ def check_clients():
                     bad += int(not accept)
         totals[variant] = (ok,bad)
     assert totals == {'old':(150,120),'archive':(120,150),'dispatch':(90,0)}
-    print('24 native tests, 108 store views, 72 loopback reads, 225 client tests, SDK outcomes',totals)
+    assert m['initial_commit'] == '85b4db2ea0c5448c93321bd007d786cc5c5b869c'
+    raw = projections()
+    assert len(raw) == 16
+    for variant in ('initial','projections'):
+        data = results[variant]
+        assert set(data) == SDKS
+        ok = bad = 0
+        for sdk, runs in data.items():
+            assert set(runs) == set(raw)
+            for name, row in raw.items():
+                base, label, mode = name.rsplit('-', 2)
+                python = sdk.startswith('python-')
+                accept = label == 'ok' or (variant == 'initial' and (python or base == 'truncated'))
+                lookup = mode == 'recover'
+                saved = json.loads(row['saved'])
+                assert saved['output_text'].endswith('?') == (label == 'wrong')
+                assert set(runs[name]) == ({'sync','asynchronous'} if python else {'node'})
+                for result in runs[name].values():
+                    expected = [saved['status'] if accept else 'rejected',row['id'],
+                                ['POST','GET'] if lookup else ['POST'],
+                                1 if lookup or not accept else 12 if base == 'wait' else 14]
+                    if accept:
+                        expected.extend([['call_client'] if base == 'wait' else [],
+                                         '{"id":9007199254740993}' if base == 'typed' else None])
+                    assert result == expected, (sdk,name,result,expected)
+                    ok += int(accept)
+                    bad += int(not accept)
+        totals[variant] = (ok,bad)
+    assert totals['initial'] == (148,12) and totals['projections'] == (80,80)
+    print('24 native tests, 108 store views, 72 loopback reads, 228 client tests, SDK outcomes',totals)
 
 
 if __name__ == '__main__':

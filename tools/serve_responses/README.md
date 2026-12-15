@@ -99,6 +99,20 @@ the parent's contract. A parent refusal, pending client action, prewarm
 or unsuccessful terminal yields `None` or `null` when there is no final
 answer. Invalid responses raise the usual protocol error.
 
+The Python reader checks the original `output_text` retained in SDK
+`model_extra`. The Node SDK replaces the field during a normal JSON lookup.
+To verify the supplied wire value on recovery, pass a raw lookup callback
+to `readResponseTerminal`. This uses the same request and SDK credentials.
+
+```js
+const retrieveStored = async id => (await client.responses.retrieve(id).asResponse()).json();
+const resource = await readResponseTerminal(stream, { request: body, cursor, retrieveStored });
+```
+
+For a standalone JSON check, pass that raw object to `readResponseResource`.
+An already transformed object can only establish the consistency of the
+fields still visible. A truncated turn must also preserve its visible text.
+
 Keep the cursor before the first unverified message or reasoning item until the terminal
 passes. A clean partial stream may use the same-ID stored lookup. A saved
 position inside a message checks only the received interval. To verify all

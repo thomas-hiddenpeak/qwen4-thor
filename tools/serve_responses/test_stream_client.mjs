@@ -595,6 +595,19 @@ test('structured parent preserves text and checks all speakers', () => {
   assert.throws(() => responseStructuredText({ ...response, q4t_audio: {} }, { request }), /speech/);
 });
 
+test('projection includes only visible message text even on truncation', () => {
+  const { response } = structuredFixture('🔍', 'hello');
+  response.output[0].content.push({ type: 'refusal', refusal: 'hidden' });
+  response.output.unshift({ type: 'reasoning', content: [{ type: 'output_text', text: 'private' }] });
+  for (const status of ['completed', 'incomplete', 'failed', 'cancelled']) {
+    const raw = { ...response, status, output_text: '🔍hello' };
+    assert.equal(readResponseResource(raw), raw);
+    for (const output_text of ['🔍', 'private🔍hello', '🔍hellohidden', 7]) {
+      assert.throws(() => readResponseResource({ ...raw, output_text }), /output_text projection/);
+    }
+  }
+});
+
 test('only the parent can answer or refuse', () => {
   const { request, response } = structuredFixture('{"n":7}');
   const agent = { agent_name: 'reader' };

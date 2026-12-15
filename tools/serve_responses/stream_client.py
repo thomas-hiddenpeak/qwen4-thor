@@ -101,6 +101,16 @@ def _progress_has(resource, key):
     return _has_field(resource, key)
 
 
+def _wire_text(resource):
+    # Python SDKs expose a computed property with the same name as the
+    # legacy wire field. Check the retained field before any descriptor.
+    if not isinstance(resource, Mapping):
+        extra = getattr(resource, 'model_extra', None)
+        if isinstance(extra, Mapping) and 'output_text' in extra:
+            return extra['output_text']
+    return _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
+
+
 def _check_context(resource, response_id, expected, *, snapshot=False):
     for key, requested in expected.items():
         if snapshot and not _progress_has(resource, key):
@@ -242,7 +252,7 @@ def _review(resource, policy, response_id, saw_output=False):
     if filtered or prewarm:
         usage = _field(resource, 'usage')
         if ((filtered and status != 'incomplete') or saw_output or _field(resource, 'output') != []
-                or _field(resource, 'q4t_audio') is not None or _field(resource, 'output_text')
+                or _field(resource, 'q4t_audio') is not None or _wire_text(resource)
                 or ((prewarm or blocked == 'input') and cost['model_steps'] > 1)
                 or (prewarm and not _zero_usage(usage, 'output_tokens'))
                 or (blocked == 'input' and not all(_zero_usage(usage, key) for key in
@@ -2183,6 +2193,32 @@ def _awaits_client(item):
             or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local'))
 
 
+def _check_projection(resource, rid):
+    """Check all speakers' visible text even on an incomplete terminal."""
+    projected = _wire_text(resource)
+    if projected is None:
+        return
+    output = _field(resource, 'output')
+    if not isinstance(projected, str) or not isinstance(output, list):
+        raise ResponseStreamProtocolError('Invalid output_text projection', rid)
+    offset = 0
+    for item in output:
+        if _field(item, 'type') != 'message':
+            continue
+        parts = _field(item, 'content')
+        if not isinstance(parts, list):
+            raise ResponseStreamProtocolError('Invalid output_text projection', rid)
+        for part in parts:
+            if _field(part, 'type') != 'output_text':
+                continue
+            text = _field(part, 'text')
+            if not isinstance(text, str) or not projected.startswith(text, offset):
+                raise ResponseStreamProtocolError('Invalid output_text projection', rid)
+            offset += len(text)
+    if offset != len(projected):
+        raise ResponseStreamProtocolError('Invalid output_text projection', rid)
+
+
 def _verify_answer(resource, rid, fmt, calls):
     if fmt is None or _field(resource, 'status') != 'completed':
         return
@@ -2190,12 +2226,7 @@ def _verify_answer(resource, rid, fmt, calls):
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing structured response output', rid)
-    # The SDK projects every speaker into output_text. Only the parent
-    # answers the request. Bind both views without reserializing JSON.
-    projected = _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
-    if projected is not None and not isinstance(projected, str):
-        raise ResponseStreamProtocolError('Invalid structured response text', rid)
-    offset = 0
+    # Only the parent answers the request. Never parse the SDK aggregate.
     check = _Messages(False)
     parent = None
     for item in output:
@@ -2206,14 +2237,6 @@ def _verify_answer(resource, rid, fmt, calls):
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
             parent, parts = item, content
-        if projected is not None:
-            for tag, value, _ in content:
-                if tag == 'output_text':
-                    if not projected.startswith(value, offset):
-                        raise ResponseStreamProtocolError('Invalid structured response text', rid)
-                    offset += len(value)
-    if projected is not None and offset != len(projected):
-        raise ResponseStreamProtocolError('Invalid structured response text', rid)
     if parent is None:
         if (calls is not None and calls.prewarm) or any(_awaits_client(item) for item in output):
             return
@@ -2255,6 +2278,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         raise ResponseStreamProtocolError('Completed response contains failure details', response_id)
     _check_usage(resource, response_id)
     _review(resource, policy, response_id, saw_output)
+    _check_projection(resource, response_id)
     if messages is not None:
         messages.verify(resource, response_id, stored=stored)
     if calls is not None:
@@ -2465,7 +2489,7 @@ class _Terminal:
                         'Terminal event and resource status differ', identifier)
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
-                  or (_progress_has(resource, 'output_text') and _field(resource, 'output_text'))):
+                  or _wire_text(resource)):
                 self.saw_output = True
         if numbered != (self.cursor is not None):
             raise ResponseStreamProtocolError('Inconsistent response event numbering', self.response_id)

@@ -438,6 +438,28 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'speech'):
             response_structured_text(dict(item, q4t_audio={}), request=self.request)
 
+    def test_sdk_computed_text_does_not_hide_the_wire_projection(self):
+        item = self.response('{"n":7}')
+        sdk = SimpleNamespace(**item, output_text='{"n":7}', model_extra={'output_text': '{}'})
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+            response_structured_text(sdk, request=self.request)
+        sdk.model_extra['output_text'] = sdk.output_text
+        self.assertEqual(response_structured_text(sdk, request=self.request), sdk.output_text)
+        # A raw resource must not use an untrusted model_extra key as its own projection.
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+            read_response_resource(dict(item, output_text='{}', model_extra=sdk.model_extra))
+
+    def test_projection_includes_only_visible_message_text_even_on_truncation(self):
+        item = self.response('🔍', 'hello')
+        item['output'][0]['content'].append(dict(type='refusal', refusal='hidden'))
+        item['output'].insert(0, dict(type='reasoning', content=[dict(type='output_text', text='private')]))
+        for status in ('completed', 'incomplete', 'failed', 'cancelled'):
+            raw = dict(item, status=status, output_text='🔍hello')
+            self.assertIs(read_response_resource(raw), raw)
+            for wrong in ('🔍', 'private🔍hello', '🔍hellohidden', 7):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
+                    read_response_resource(dict(raw, output_text=wrong))
+
     def test_only_parent_can_answer_or_refuse(self):
         item = self.response('{"n":7}')
         child = item['output'][0]

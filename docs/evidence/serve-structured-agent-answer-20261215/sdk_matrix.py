@@ -43,14 +43,35 @@ def dispatch():
     return suite
 
 
+def projections():
+    # Check explicit legacy projections using the same closed-child samples.
+    suite = {}
+    for key, sample in cases().items():
+        if key not in ('typed','wait','truncated','root-refusal'):
+            continue
+        response = json.loads(sample['saved'])
+        aggregate = ''.join(p['text'] for m in response['output'] if m['type']=='message'
+                            for p in m['content'] if p['type']=='output_text')
+        frames = [json.loads(s[6:]) for s in sample['stream'].splitlines() if s.startswith('data: ')]
+        for name, value in [('ok',aggregate),('wrong',aggregate+'?')]:
+            projected = dict(response,output_text=value)
+            for variant,end in [('full',None),('recover',8)]:
+                frames[-1]['response'] = projected
+                wire = ''.join('event: '+e['type']+'\r\ndata: '+json.dumps(e, ensure_ascii=False)+
+                               '\r\n\r\n' for e in frames[:end])
+                suite[key+'-'+name+'-'+variant] = dict(sample,stream=wire,raw=True,
+                                                      saved=json.dumps(projected,ensure_ascii=False))
+    return suite
+
+
 def run(work, plan, variant):
     readers = ROOT / 'tools/serve_responses'
-    if variant in ("archive", "dispatch"):
+    if variant in ("archive", "dispatch", "projections"):
         readers = work / 'client/tools/serve_responses'
-    payload = json.dumps(dispatch() if variant == "dispatch" else cases()).encode()
+    payload = json.dumps(dispatch() if variant == "dispatch" else projections() if variant in ("initial","projections") else cases()).encode()
     def call(pair):
         name, sdk = pair
-        module = lambda ext: work/('old.'+ext) if variant.startswith('old') else readers/('stream_client.'+ext)
+        module = lambda ext: work/"initial"/("old."+ext) if variant == "initial" else work/('old.'+ext) if variant.startswith('old') else readers/('stream_client.'+ext)
         cmd = ([sdk, '-IBWignore', work/'python.py', module('py')] if name.startswith('python-')
                else [plan['node'], work/'node.mjs', sdk, module('mjs')])
         output = subprocess.run(cmd, input=payload, capture_output=True, timeout=45)
