@@ -1,0 +1,17 @@
+{
+  "outer_exit": 1,
+  "login_level": 1,
+  "script": "set -eu;rc=0;true || rc=$?;echo \"$SHLVL exit $rc\";exit \"$rc\"",
+  "results": {
+    "-lc": {
+      "returncode": 1,
+      "stdout": "1 exit 0\n",
+      "stderr": ""
+    },
+    "-c": {
+      "returncode": 0,
+      "stdout": "1 exit 0\n",
+      "stderr": ""
+    }
+  }
+}

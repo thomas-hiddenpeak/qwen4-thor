@@ -1,16 +1,128 @@
 """Local supervisor tests without a CUDA context or an MPS server."""
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import hashlib
+import json
 import multiprocessing
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
 
 from tools.serve_cuda_quota_integration import vmm_admission as admission
+
+
+class LeaseBudgetTests(unittest.TestCase):
+    """Independent controllers must agree even without any shared semaphore."""
+
+    def setUp(self):
+        build = Path(__file__).resolve().parents[2] / 'build'
+        build.mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=build)
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        lock = self.root / 'cpu.lock'
+        file = lock.open('w+')
+        self.addCleanup(file.close)
+        self.fd = file.fileno()
+        fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        file.write(json.dumps(dict(state='held', output=str(self.root))))
+        file.flush()
+        self.position = file.tell()
+        path = patch.object(admission.probe.gpu_exclusive, 'common_lock', return_value=lock)
+        path.start()
+        self.addCleanup(path.stop)
+        self.first = admission.MappingBudget(admission.CHARGE)
+        self.other = admission.MappingBudget(admission.CHARGE)
+
+    def test_fresh_budget_never_launches_a_second_pair_when_full(self):
+        with self.first.pair(lease=self.fd), patch.object(subprocess, 'Popen') as spawn:
+            self.assertEqual(self.other.used, 0)
+            self.assertEqual(self.other.lease_used(self.fd), admission.CHARGE)
+            with self.assertRaises(admission.CapacityError):
+                with admission.hold_pair(budget=self.other, image=0, lease=self.fd, scope=None,
+                                         enter=[], join=0, private={}, receipt={}, out=None):
+                    self.fail('unexpected second launch')
+            spawn.assert_not_called()
+        with self.other.pair(lease=self.fd):
+            self.assertEqual(self.first.lease_used(self.fd), admission.CHARGE)
+        self.assertEqual(self.first.lease_used(self.fd), 0)
+        self.assertEqual(os.lseek(self.fd, 0, os.SEEK_CUR), self.position)
+        admission.probe.check_lease(self.fd)
+
+    def test_independent_creators_race_for_two_slots(self):
+        barrier = threading.Barrier(8, timeout=8)
+
+        def borrow(_):
+            budget = admission.MappingBudget(3 * admission.CHARGE - 1)
+            barrier.wait()
+            try:
+                with budget.pair(lease=self.fd):
+                    barrier.wait()
+                    return 1
+            except admission.CapacityError:
+                barrier.wait()
+                return 0
+
+        with ThreadPoolExecutor(max_workers=8) as group:
+            self.assertEqual(sum(group.map(borrow, range(8))), 2)
+
+    def test_controller_exit_cannot_reset_global_credit(self):
+        pid = os.fork()
+        if not pid:
+            try:
+                with self.first.pair(lease=self.fd):
+                    os._exit(0)
+            finally:
+                os._exit(1)
+        self.assertEqual(os.waitpid(pid, 0)[1], 0)
+        with self.assertRaises(admission.CapacityError), self.other.pair(lease=self.fd):
+            self.fail('leaked reservation was refunded')
+        self.assertEqual(self.other.lease_used(self.fd), admission.CHARGE)
+        self.assertEqual(self.other.used, 0)
+
+    def test_failed_reap_blocks_an_independent_controller(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            with self.first.pair(lease=self.fd) as children:
+                child = children['consumer'] = Mock()
+                child.wait.side_effect = subprocess.TimeoutExpired('consumer', 5)
+        with self.assertRaises(admission.CapacityError), self.other.pair(lease=self.fd):
+            self.fail('unfinished cleanup returned credit')
+
+    def test_wrong_limit_and_missing_policy_never_start_a_new_ledger(self):
+        self.assertEqual(self.first.lease_used(self.fd), 0)
+        different = admission.MappingBudget(admission.CHARGE * 2)
+        with self.assertRaisesRegex(ValueError, 'lease or limit'), different.pair(lease=self.fd):
+            self.fail('controller increased the agreed limit')
+        ledger = self.root / 'vmm-reservations'
+        next(ledger.glob('policy-*')).rmdir()
+        with self.assertRaisesRegex(ValueError, 'lease or limit'), self.other.pair(lease=self.fd):
+            self.fail('missing policy accepted')
+        self.assertEqual(self.other.used, 0)
+
+    def test_symlink_busy_directory_and_changed_lease_deny_before_launch(self):
+        link = self.root / 'vmm-reservations'
+        link.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(OSError), self.first.pair(lease=self.fd):
+            self.fail('followed a symlink')
+        link.unlink()
+        directory = os.open(self.root, os.O_DIRECTORY | os.O_RDONLY)
+        try:
+            fcntl.flock(directory, fcntl.LOCK_EX)
+            with patch.object(admission.time, 'monotonic', side_effect=[0, 2]):
+                with self.assertRaisesRegex(admission.CapacityError, 'busy'), self.first.pair(lease=self.fd):
+                    self.fail('ledger wait was not bounded')
+        finally:
+            os.close(directory)
+        self.assertEqual(self.first.lease_used(self.fd), 0)
+        os.pwrite(self.fd, b' ', self.position)
+        with self.assertRaisesRegex(ValueError, 'lease or limit'), self.other.pair(lease=self.fd):
+            self.fail('accepted a different lease stamp')
+        self.assertEqual(self.first.used, 0)
 
 
 class BudgetTests(unittest.TestCase):
