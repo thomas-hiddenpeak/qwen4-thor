@@ -1,0 +1,29 @@
+{
+  "level": 1,
+  "scope": "Review the frozen queue and the installed role input deltas, without issuing migration grants or modifying packages.",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "bfc9c62d187203584542644b62ce0a52b1ccfdec31d80bb16e46b4b2e9023168",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/distribution-plan.json": "ee4f4cf7da83485342030736e36d0bbe3dfa644ef4356035e3a5a2962426548a",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/packages.json": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c",
+    "docs/serve-master-goals-v2.json": "c815e88d2902225ce6dc02bd1ac7e20032c0b6bccb705c7c46854a5a61093b0d",
+    "tools/ci/check_change.py": "6a14c7cd93c51fd8da326f8dd9de984a9db77386dbf9c599975ef99b81d55d7e",
+    "tools/ci/release_evidence.py": "7eb191076c70ff6233eba640f347c3b36c9e87e2a57dd9e52b731725dfa97ceb",
+    "tools/ci/release_preflight.py": "9af0b493dea01461a13321ad85bbd1f30aa9520c5ad4c889fc8b96d2812d6f3d",
+    "tools/project_tasks/compatible_protocols.json": "6d1264ea4907a82934030c7790d05ddaaae49ae7f23913951c3a8e03a33fd334",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-rev784-preflight-20261215/README.md": "280dba523835621ff3974b447d516386c35e8a84706d2d30d0cc0fed16b443e6",
+    "docs/evidence/serve-rev784-preflight-20261215/distribution.json.gz": "f6562b5a5ba99f10cf142b5aad829d3aa5356986be6c4fbd9caef5513cee15ef",
+    "docs/evidence/serve-rev784-preflight-20261215/frozen.txt": "6f61cbfdea48608ad278f2d18b69fbda1994429eae50a0bc43ccfd89a3d67b49",
+    "docs/evidence/serve-rev784-preflight-20261215/initial.json.gz": "9ccc88cbaae9824484398b72cc4abfc11d2eea8457784fd7b235463c6c37a1d7",
+    "docs/evidence/serve-rev784-preflight-20261215/pair.json": "6b57a58b9847dfae5e9b44f4f576f72fc451a71ada9692485b11627e8aca9fd6",
+    "docs/evidence/serve-rev784-preflight-20261215/preview.json": "bb759028d95b3b2d7bae561a5efad9ad06025d929093428b8a7f4260032fec3f",
+    "docs/evidence/serve-rev784-preflight-20261215/read_pair.py": "e04b031f38c73c34da5d939422a3b2e950f4ac1984b6a335873de4faab40c804",
+    "docs/evidence/serve-rev784-preflight-20261215/review.json.gz": "a240affbe78230039373e8f1a401c8e4c7edfd114c9ccc0f455339ddabd554d1",
+    "docs/evidence/serve-rev784-preflight-20261215/sources.json.gz": "d1fa24dcdc30ad0d119c3e4fd5d894f4d4fb485e14c728362f9821dec313653a",
+    "docs/evidence/serve-rev784-preflight-20261215/verify.py": "6a8f655775fc8f9442f723893f2c249485da3481c4a2df030dbfb7cdae1ddad6"
+  },
+  "verify": "docs/evidence/serve-rev784-preflight-20261215/verify.py"
+}
