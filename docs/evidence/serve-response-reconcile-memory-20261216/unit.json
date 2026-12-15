@@ -1,0 +1,129 @@
+{
+  "logs": {
+    "before.log": "  CHECK failed: !held.input_bytes && !held.input_reserved_bytes && !budget->Used() (line 3262)\n[FAIL] responses_jobs_uncertain_finish_releases_input_but_keeps_ownership\n  CHECK failed: health.owned == 1 && health.uncertain == 1 && !health.input_bytes && !health.input_reserved_bytes && !budget->Used() (line 3304)\n[FAIL] responses_jobs_unknown_begin_drops_payload_before_reconciliation\n2 tests, 0 passed, 2 failed, 0 skipped\n",
+    "intermediate/after.log": "[PASS] evals_sampling_claim_admission_precedes_parent_and_child_commit\n[PASS] evals_model_samples_bind_one_worker_and_release_parent_and_child\n[PASS] chatkit_queued_clock_restores_its_admitted_setting\n[q4t][http] trace_id=req-900b66d921c00f999c8730de20567b74 status=400 error=invalid_request\n[q4t][http] trace_id=req-f1676873ad86c78a6b89d357f9e77ac9 status=404 error=object_not_found\n[q4t][http] trace_id=req-b837cff50968f45558f712474e435d76 status=404 error=object_not_found\n[q4t][http] trace_id=req-3fc2e18943f0aaaf9ce9e0f822e7af7c status=404 error=model_not_found\n[q4t][http] trace_id=req-673624fd7afe79c936b80afd2fee6e99 status=400 error=invalid_request\n[q4t][http] trace_id=req-281c78424b781e72099835a7d08ef391 status=404 error=object_not_found\n[q4t][http] trace_id=req-e5d98ba0da476e27b990cab9ab8bda1a status=404 error=object_not_found\n[q4t][http] trace_id=req-9337c59a06592804125536e2e5432023 status=404 error=model_not_found\n[PASS] assistant_batched_message_and_attachment_writes_follow_run_admission\n[q4t][http] trace_id=req-6aac86f6b0d022b2cec5412000ec7bb8 status=404 error=object_not_found\n[PASS] responses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent\n[PASS] responses_jobs_http_stream_disconnect_retains_job_and_original_replay\n[PASS] responses_jobs_permit_transfer_keeps_charge_and_rejects_failed_lease\n[PASS] responses_recovery_owner_requires_actual_process_exit_or_reuse\n[PASS] responses_recovery_scan_redacts_payload_and_survives_cursor_deletion\n[PASS] responses_recovery_resumes_queued_identity_and_fails_started_without_replay\n[PASS] responses_recovery_preserves_live_and_unknown_owners_without_blocking_jobs\n[PASS] responses_recovery_revoked_expired_and_spoofed_scope_never_execute\n[PASS] responses_recovery_capacity_defers_then_resumes_without_new_deadline\n[PASS] responses_recovery_storage_failure_retries_without_starting_execution\n[q4t][http] trace_id=req-297c3c231dcd467f0dcbc220787c7fed status=503 error=dependency_failed\n[PASS] responses_jobs_detached_context_observes_errors_without_transport\n[PASS] responses_jobs_acceptance_outlives_request_and_releases_after_completion\n[PASS] responses_jobs_queued_cancel_skips_executor_and_remains_client_scoped\n[PASS] responses_jobs_cancel_wins_against_late_success_commit\n[PASS] responses_jobs_count_client_and_input_limits_are_real_admission\n[PASS] responses_jobs_recovered_chatkit_tree_counts_without_thread_write\n[PASS] responses_jobs_retained_json_counts_escapes_and_spare_capacity\n[PASS] responses_jobs_shared_budget_rejects_then_releases_both_owners\n[PASS] responses_jobs_failed_transfer_rolls_back_shared_reservation\n[PASS] responses_recovery_shared_pressure_preserves_record_and_deadline\n[PASS] responses_jobs_recheck_queue_after_shared_memory_observation\n[PASS] responses_jobs_large_retained_input_has_exact_admission_and_release\n[PASS] responses_jobs_executor_exception_does_not_stop_following_work\n[PASS] responses_jobs_uncertain_finish_releases_input_but_keeps_ownership\n[PASS] responses_jobs_unknown_begin_drops_payload_before_reconciliation\n[PASS] responses_jobs_stop_during_transfer_retrieves_drained_identity\n[PASS] responses_jobs_unknown_start_is_reconciled_without_execution\n[PASS] responses_jobs_waiting_clients_get_round_robin_turns\n[PASS] responses_batch_recovery_real_exit_waits_and_yields_to_online\n[PASS] responses_batch_recovery_minute_wait_cancel_and_original_deadline\n[PASS] responses_batch_recovery_refreshes_policy_and_replans_original_input\n[PASS] responses_batch_recovery_wait_reacquires_data_without_spending_rpm\n[PASS] responses_batch_recovery_unknown_start_refunds_and_never_replays\n[PASS] responses_batch_recovery_missing_admission_waits_and_shutdown_drains\n[PASS] responses_batch_recovery_impossible_window_fails_without_waiting\n[PASS] responses_batch_recovery_invalid_owner_or_budget_never_starts\n[PASS] responses_jobs_shutdown_cancels_owned_work_and_rejects_submission\n41 tests, 41 passed, 0 failed, 0 skipped\n",
+    "intermediate/selected": "evals_sampling_claim_admission_precedes_parent_and_child_commit\nevals_model_samples_bind_one_worker_and_release_parent_and_child\nchatkit_queued_clock_restores_its_admitted_setting\nassistant_batched_message_and_attachment_writes_follow_run_admission\nresponses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent\nresponses_jobs_http_stream_disconnect_retains_job_and_original_replay\nresponses_jobs_permit_transfer_keeps_charge_and_rejects_failed_lease\nresponses_recovery_owner_requires_actual_process_exit_or_reuse\nresponses_recovery_scan_redacts_payload_and_survives_cursor_deletion\nresponses_recovery_resumes_queued_identity_and_fails_started_without_replay\nresponses_recovery_preserves_live_and_unknown_owners_without_blocking_jobs\nresponses_recovery_revoked_expired_and_spoofed_scope_never_execute\nresponses_recovery_capacity_defers_then_resumes_without_new_deadline\nresponses_recovery_storage_failure_retries_without_starting_execution\nresponses_jobs_detached_context_observes_errors_without_transport\nresponses_jobs_acceptance_outlives_request_and_releases_after_completion\nresponses_jobs_queued_cancel_skips_executor_and_remains_client_scoped\nresponses_jobs_cancel_wins_against_late_success_commit\nresponses_jobs_count_client_and_input_limits_are_real_admission\nresponses_jobs_recovered_chatkit_tree_counts_without_thread_write\nresponses_jobs_retained_json_counts_escapes_and_spare_capacity\nresponses_jobs_shared_budget_rejects_then_releases_both_owners\nresponses_jobs_failed_transfer_rolls_back_shared_reservation\nresponses_recovery_shared_pressure_preserves_record_and_deadline\nresponses_jobs_recheck_queue_after_shared_memory_observation\nresponses_jobs_large_retained_input_has_exact_admission_and_release\nresponses_jobs_executor_exception_does_not_stop_following_work\nresponses_jobs_uncertain_finish_releases_input_but_keeps_ownership\nresponses_jobs_unknown_begin_drops_payload_before_reconciliation\nresponses_jobs_stop_during_transfer_retrieves_drained_identity\nresponses_jobs_unknown_start_is_reconciled_without_execution\nresponses_jobs_waiting_clients_get_round_robin_turns\nresponses_batch_recovery_real_exit_waits_and_yields_to_online\nresponses_batch_recovery_minute_wait_cancel_and_original_deadline\nresponses_batch_recovery_refreshes_policy_and_replans_original_input\nresponses_batch_recovery_wait_reacquires_data_without_spending_rpm\nresponses_batch_recovery_unknown_start_refunds_and_never_replays\nresponses_batch_recovery_missing_admission_waits_and_shutdown_drains\nresponses_batch_recovery_impossible_window_fails_without_waiting\nresponses_batch_recovery_invalid_owner_or_budget_never_starts\nresponses_jobs_shutdown_cancels_owned_work_and_rejects_submission\n",
+    "after.log": "[PASS] evals_sampling_claim_admission_precedes_parent_and_child_commit\n[q4t][http] trace_id=req-8dc1a69af7ce5b0c62eec1ba8fbc6379 status=404 error=object_not_found\n[PASS] responses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent\n[PASS] responses_jobs_http_stream_disconnect_retains_job_and_original_replay\n[PASS] responses_jobs_shared_budget_rejects_then_releases_both_owners\n[PASS] responses_jobs_uncertain_finish_releases_input_but_keeps_ownership\n[PASS] responses_jobs_unknown_begin_drops_payload_before_reconciliation\n[PASS] responses_jobs_stop_during_transfer_retrieves_drained_identity\n[PASS] responses_jobs_unknown_start_is_reconciled_without_execution\n[PASS] responses_batch_recovery_unknown_start_refunds_and_never_replays\n[PASS] responses_foreground_unknown_begin_is_closed_without_model_execution\n[PASS] responses_foreground_unknown_success_preserves_committed_result\n[PASS] responses_output_checkpoint_distinguishes_unknown_and_local_timeout\n[PASS] responses_foreground_unknown_checkpoint_preserves_partial_output\n[PASS] server_http_parse_error_terminal\n[PASS] server_http_stream_error_is_single_terminal\n[PASS] server_http_exception_terminal_states\n16 tests, 16 passed, 0 failed, 0 skipped\n",
+    "selected": "evals_sampling_claim_admission_precedes_parent_and_child_commit\nresponses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent\nresponses_jobs_http_stream_disconnect_retains_job_and_original_replay\nresponses_jobs_shared_budget_rejects_then_releases_both_owners\nresponses_jobs_uncertain_finish_releases_input_but_keeps_ownership\nresponses_jobs_unknown_begin_drops_payload_before_reconciliation\nresponses_jobs_stop_during_transfer_retrieves_drained_identity\nresponses_jobs_unknown_start_is_reconciled_without_execution\nresponses_batch_recovery_unknown_start_refunds_and_never_replays\nresponses_foreground_unknown_begin_is_closed_without_model_execution\nresponses_foreground_unknown_success_preserves_committed_result\nresponses_output_checkpoint_distinguishes_unknown_and_local_timeout\nresponses_foreground_unknown_checkpoint_preserves_partial_output\nserver_http_parse_error_terminal\nserver_http_stream_error_is_single_terminal\nserver_http_exception_terminal_states\n",
+    "inventory.log": "{\n  \"inventory_current\": true,\n  \"semantics_certified\": false,\n  \"fields\": 53,\n  \"completion_fields\": 21,\n  \"routes\": 248,\n  \"native_routes\": 410,\n  \"reviewed_source_anchors\": 1455,\n  \"mutation_checks\": 41,\n  \"errors\": []\n}\n",
+    "unit.status": "0\n",
+    "business.log": "GET missing.wire 404 110\nstopped 34.36 0 True\nTraceback (most recent call last):\n  File \"/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-response-reconcile-memory-20261216/business.py\", line 133, in <module>\n    pid=worker()\n        ^^^^^^^^\n  File \"/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-response-reconcile-memory-20261216/business.py\", line 128, in worker\n    assert len(owned)==1,len(owned)\n           ^^^^^^^^^^^^^\nAssertionError: 0\n",
+    "retry.log": "GET missing.wire 404 110\nPOST alpha.wire 200 766\nGET started-0.wire 200 771\nrunning 3416 46362\nuncertain {'state': 'ready', 'readiness_dependency': False, 'owned': 1, 'queued': 0, 'running': 0, 'uncertain': 1, 'input_bytes': 0, 'input_reserved_bytes': 0, 'input_memory_rejections': 0, 'rate_waiting': 0, 'rate_deferrals': 0, 'recovery_configured': True, 'recovery_scanned': True, 'recovery_pending': 0, 'recovered': 0, 'interrupted': 0, 'automation_errors': 0, 'recovery_errors': 0}\nstopped 36.88 0 True\nTraceback (most recent call last):\n  File \"/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-response-reconcile-memory-20261216/business_retry.py\", line 186, in <module>\n    assert check['optional_memory_reserved_bytes']==before_job['optional_memory_reserved_bytes']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+    "final.log": "GET missing.wire 404 110\nPOST alpha.wire 200 766\nGET started-0.wire 200 771\nrunning 3416 46362\nuncertain {'state': 'ready', 'readiness_dependency': False, 'owned': 1, 'queued': 0, 'running': 0, 'uncertain': 1, 'input_bytes': 0, 'input_reserved_bytes': 0, 'input_memory_rejections': 0, 'rate_waiting': 0, 'rate_deferrals': 0, 'recovery_configured': True, 'recovery_scanned': True, 'recovery_pending': 0, 'recovered': 0, 'interrupted': 0, 'automation_errors': 0, 'recovery_errors': 0}\nPOST beta-chat.wire 200 335\nGET interrupted.wire 200 897\nstopped 37.28 0 True\nTraceback (most recent call last):\n  File \"/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-response-reconcile-memory-20261216/business_final.py\", line 214, in <module>\n    assert final['error']['code']=='background_execution_interrupted',final.get('error')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'code': 'server_error', 'message': 'Execution owner ended without a confirmed terminal result', 'type': 'background_execution_interrupted'}\n",
+    "finish.log": "GET original.wire 200 897\nGET beta-foreign.wire 404 110\nPOST beta.wire 200 765\nGET completed.wire 200 1119\nGET alpha-foreign.wire 404 110\nGET stable.wire 200 897\nstopped 34.12 0 True\nclosed 1 {'status': 'completed', 'answer': ['157'], 'usage': {'input_tokens': 83, 'input_tokens_details': {'cached_tokens': 0, 'cache_write_tokens': 0}, 'output_tokens': 4, 'output_tokens_details': {'reasoning_tokens': 0}, 'total_tokens': 87}} 6\n"
+  },
+  "builds": {
+    "before-build.json": {
+      "compiler": "/usr/bin/g++-14",
+      "source_manifest": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409",
+      "inputs": 1152,
+      "previous": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "changed": {
+        "include/q4t/server/responses_execution.h": "aa28c158c51230b2659304e3f9620a843f469104e09768c5c56b55cc77d3e34e",
+        "src/server/responses_execution.cpp": "d335972282aa09bd7f5b6658b7c809cfe14cff48a35c3bc7a53c84e5db949ab0",
+        "src/server/responses_jobs.cpp": "cfd637c4714ad9aac0fc79291da7e74e60c1999ffa611c34c8bdd56a7b936b8b"
+      },
+      "linked": {
+        "libq4t_server.a": "7a9440529f5aa8023438e79346836cd4c75401927dc622d35bc97e97f49928f3",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "test_sources": {
+        "entry.cpp": "7fa9f6b94c88870423cca39062f632659be1a1be7271e6775cadf2485cf3bacc",
+        "server_evals_test.cpp": "33c2f58c85fda094fb1e4c672a0a14a304b3046a858927a561faadf39174b0b6",
+        "server_responses_jobs_test.cpp": "a2da799c71d65ce25888f93a98d1b00266a8ac9f1fa9fc1df4ed1afa6e90b1c2",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "responses_jobs.cpp": "cfd637c4714ad9aac0fc79291da7e74e60c1999ffa611c34c8bdd56a7b936b8b"
+      },
+      "sha256": "b092f445c5a5a5387efc10e27bc4507535c5ff123c688e0bacf3062be4df2717"
+    },
+    "intermediate/after-build.json": {
+      "compiler": "/usr/bin/g++-14",
+      "source_manifest": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409",
+      "inputs": 1152,
+      "previous": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "changed": {
+        "include/q4t/server/responses_execution.h": "aa28c158c51230b2659304e3f9620a843f469104e09768c5c56b55cc77d3e34e",
+        "include/q4t/server/responses_jobs.h": "e61edbeacb89230dd7d46d41c05269c8de16fcf51f0de60dbacfc6e87a934f09",
+        "src/server/responses_execution.cpp": "d335972282aa09bd7f5b6658b7c809cfe14cff48a35c3bc7a53c84e5db949ab0",
+        "src/server/responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4"
+      },
+      "linked": {
+        "libq4t_server.a": "8686cc1d941eec73fb7bd09714db1d119a0d8ff064ffaaa869382bb0a5f7a267",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "test_sources": {
+        "entry.cpp": "7fa9f6b94c88870423cca39062f632659be1a1be7271e6775cadf2485cf3bacc",
+        "server_evals_test.cpp": "33c2f58c85fda094fb1e4c672a0a14a304b3046a858927a561faadf39174b0b6",
+        "server_responses_jobs_test.cpp": "afe5e025ac9c62c612aa03a1103bf51c96cc2eb9715d502705a251dcb448bc09",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4"
+      },
+      "sha256": "9c57fdda419a92be9af2880a369a3b8e52b819371cebdc94538e921c15db0e6c"
+    },
+    "after-build.json": {
+      "compiler": "/usr/bin/g++-14",
+      "source_manifest": "feddfd631ebbd226df77e50ce63bc6f3ceb4fa55e5bb14bd0f65fd053c643409",
+      "inputs": 1152,
+      "previous": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
+      "changed": {
+        "include/q4t/server/responses_execution.h": "0187568d4c6dbf348a32d3015d18a077b23f1fa7f3fe94cde706faebf5df18b6",
+        "include/q4t/server/responses_jobs.h": "e61edbeacb89230dd7d46d41c05269c8de16fcf51f0de60dbacfc6e87a934f09",
+        "src/server/chat_generation.cpp": "a565ed5ff196a2f5930df3721a3ecf3aa9727056654df45846cdf56ba606ea64",
+        "src/server/responses_execution.cpp": "a6573f514492b0bf700dafd30e210c05581c0049f235a59ab3b4ff98fd4033b8",
+        "src/server/responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4"
+      },
+      "linked": {
+        "libq4t_server.a": "28582ea375556f7dec2842eb1c8d8df7e899200d56da467bade0638e9cd6a83a",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "test_sources": {
+        "entry.cpp": "7fa9f6b94c88870423cca39062f632659be1a1be7271e6775cadf2485cf3bacc",
+        "server_evals_test.cpp": "33c2f58c85fda094fb1e4c672a0a14a304b3046a858927a561faadf39174b0b6",
+        "server_responses_jobs_test.cpp": "358c8370c45732c3f085a91b5a83f27a4c0323f1cd509886fe7c0f01680d7b8b",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4",
+        "server_http_response_test.cpp": "694a1b669a74bf23237f5b8bbb011a8fcd886377ce4a117845842e8d96b54ecd"
+      },
+      "sha256": "545102e04c985ac1f7b15c1f8c4a4eda7b4a3b1fecd8c00a4b2f566a0b6513bb"
+    }
+  }
+}

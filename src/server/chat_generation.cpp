@@ -4851,6 +4851,20 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         cleanup();
         return;
       }
+      const detail::WriteOptions terminal{std::chrono::steady_clock::now() +
+                                          std::chrono::milliseconds(250)};
+      if (responses && !moderation_step) {
+        const auto failure = responses->RecordedFailure();
+        if (!failure.ok()) {
+          diagnostic.Outcome("error", failure.ClientCode());
+          detail::SendResponseParseError(fd, stream, response_state,
+                                         failure.ClientMessage(), terminal,
+                                         failure.ClientCode(),
+                                         failure.http_status);
+          cleanup();
+          return;
+        }
+      }
       const char* code = !structured ? "response_parse_failed"
                          : finish_reason == "length"
                              ? "structured_output_incomplete"
@@ -4886,8 +4900,6 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         continue;
       }
       diagnostic.Outcome("error", code);
-      const detail::WriteOptions terminal{std::chrono::steady_clock::now() +
-                                          std::chrono::milliseconds(250)};
       detail::SendResponseParseError(fd, stream, response_state,
                                      response_status.message(), terminal, code,
                                      status);

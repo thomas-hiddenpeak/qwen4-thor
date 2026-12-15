@@ -5207,7 +5207,8 @@
         "prior_reader_delivery": "evidence/serve-tool-history-handoff-20261216/README.md",
         "prior_sha256": "298f59aa28a355f3b4a6092c156577978ce00a07ed350e7dfe01bb72b1cdb9bc"
       },
-      "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json"
+      "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
+      "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
     },
     {
       "id": "A08",
@@ -17027,7 +17028,8 @@
         "registered_primary_or_fallback_links_import": false,
         "aggregate_physical_limit_proven": false,
         "scope": "Direct CUDA exporter to private MPS client. Reject path only. Dynamic dependencies and other workloads are not excluded by static symbol checks."
-      }
+      },
+      "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
     },
     {
       "id": "R09",
@@ -19871,7 +19873,8 @@
       "legacy_strict_20261214": {
         "level": 2,
         "receipt": "evidence/serve-legacy-strict-20261214/change-validation.json"
-      }
+      },
+      "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
     },
     {
       "id": "Q02",
@@ -31410,7 +31413,7 @@
         "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json"
       },
       {
-        "condition": "Deployments relying on queue and shared-memory accounting of pending model-sampling writes in Evals.",
+        "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending.",
         "observed_on_revision": 790,
         "observed_packages": {
           "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
@@ -31419,7 +31422,8 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-eval-sampling-memory-20261216/thor.json",
         "source_qualified": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
-        "remaining": "Check both roles at the next integrated release with the client updates. Confirm permanent oversize termination, retry under pressure and ordinary Chat continuity."
+        "remaining": "Check both roles with the client updates at the next integrated release. Confirm permanent oversize termination, retry under pressure, drained queue credits with retained ownership, preservation of committed success, lost checkpoint acknowledgement, shutdown during handoff and ordinary Chat continuity.",
+        "reconciliation_source_qualified": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
       }
     ],
     "delegated_probabilities_20261215": {
@@ -32039,7 +32043,8 @@
           "shared_import_admission": "evidence/serve-mps-shared-admission-20261215/change-validation.json",
           "lease_import_admission": "evidence/serve-mps-lease-admission-20261215/change-validation.json",
           "watched_import_recovery": "evidence/serve-mps-reclaim-20261215/change-validation.json",
-          "eval_sampling_admission": "evidence/serve-eval-sampling-memory-20261216/change-validation.json"
+          "eval_sampling_admission": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
+          "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -33908,6 +33913,22 @@
           "cpu_contracts": 22,
           "final_business_http": 13,
           "model_starts_including_intermediate": 3,
+          "whole_task_complete": false
+        },
+        "responses_reconciliation": {
+          "level": 2,
+          "evidence": "evidence/serve-response-reconcile-memory-20261216/README.md",
+          "verification": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
+          "source_qualified_against_revision": 790,
+          "installed": false,
+          "original_regressions": 2,
+          "intermediate_cpu_contracts": 41,
+          "final_cpu_contracts": 16,
+          "model_starts_including_intermediate": 4,
+          "driver_failures_preserved": 3,
+          "final_engine_fault_http": 5,
+          "reopen_http": 6,
+          "offline_negative_controls": 3,
           "whole_task_complete": false
         }
       }
