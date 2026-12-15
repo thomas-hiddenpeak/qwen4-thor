@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+[宿主命令和自恢复策略版本](evidence/serve-host-policy-handoff-20261215/README.md)完成 Thor 源码 L2。手动启动、直接进入与自动恢复均保留初次准入的策略版本。19 个进程交错场景通过，CPU 服务外层接管保留四个角色 PID。rev786 使用者在切换策略前先阻止新启动并等待在途命令退出，随包更新并入宿主恢复组。
+
 [Responses 推理、摘要与引用](evidence/serve-response-terminal-20261215/README.md)已通过源码 L1。每版 SDK 都保留 37 个正常场景，拒绝旧版误收的 93 个异常副本。Python 和 Node 共 189 项通过。需要核对推理与引用的应用使用源码读取器并传入原请求和查询选择。rev786 未更新，此项和 MCP 共用下一次综合发行的客户端核验。
 
 [宿主停止与在途启动](evidence/serve-host-runtime-admission-20261215/README.md)已通过源码 L2。旧版两次在停止确认后又写入 RUNNING。修复后 11 个过期或被改写的请求均被拒绝，3 个有效对照通过。入口组 49 项，连同[首次心跳与失联](evidence/serve-host-runtime-admission-20261215/README.md#监护进程首次心跳和断联)去重后共 64 项。受管 Guardian 缺少首次心跳时会在 3 秒后报告降级并保持健康业务。rev786 两包和包外受保护入口尚未更新。使用旧包时先阻止新的启动，等在途命令退出，再停止并核对清理。实际宿主重启接管仍待部署窗口。

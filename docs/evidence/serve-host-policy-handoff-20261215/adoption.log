@@ -1,0 +1,43 @@
+test_active_removal_revokes_entry_without_signalling_payload (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_active_removal_revokes_entry_without_signalling_payload) ... ok
+test_actual_native_guardian_and_cpu_roles_enter_bound_service_domain (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_actual_native_guardian_and_cpu_roles_enter_bound_service_domain) ... ok
+test_changed_deployment_cannot_kill_original_payload (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_changed_deployment_cannot_kill_original_payload) ... ok
+test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity) ... ERROR
+test_complete_runtime_reconciles_old_resource_writer_before_opening_core (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_complete_runtime_reconciles_old_resource_writer_before_opening_core) ... ok
+test_daemon_forwards_resource_capability_then_closes_it_in_all_roles (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_daemon_forwards_resource_capability_then_closes_it_in_all_roles) ... ok
+test_ensure_adopts_live_native_core_after_outer_death_without_model_restart (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_ensure_adopts_live_native_core_after_outer_death_without_model_restart) ... ok
+test_entry_drops_privileges_and_child_closes_capability_before_exec (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_entry_drops_privileges_and_child_closes_capability_before_exec) ... ok
+test_first_private_write_interruption_resumes_without_published_authority (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_first_private_write_interruption_resumes_without_published_authority) ... ok
+test_forged_fd_or_publication_never_executes_payload (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_forged_fd_or_publication_never_executes_payload) ... ok
+test_fresh_empty_domain_cannot_retire_the_original_populated_domain (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_fresh_empty_domain_cannot_retire_the_original_populated_domain) ... ok
+test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_identity_drift_and_lock_contention_reject_while_public_is_readable_unprivileged) ... ok
+test_interrupted_core_retirement_resumes_without_reopening_budget (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_interrupted_core_retirement_resumes_without_reopening_budget) ... ok
+test_live_original_instance_prevents_new_domain_cleanup (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_live_original_instance_prevents_new_domain_cleanup) ... ok
+test_lost_outer_retirement_receipt_replays_without_another_kill_or_charge (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_lost_outer_retirement_receipt_replays_without_another_kill_or_charge) ... ok
+test_lost_published_private_authority_never_bootstraps_again (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_lost_published_private_authority_never_bootstraps_again) ... ok
+test_new_instance_cleans_original_orphan_before_writer_lock_and_preserves_protection (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_new_instance_cleans_original_orphan_before_writer_lock_and_preserves_protection) ... ok
+test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_partial_kernel_setup_resumes_only_same_empty_unpublished_domain) ... ok
+test_partial_removal_checkpoint_resumes_and_rejects_replaced_leaf (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_partial_removal_checkpoint_resumes_and_rejects_replaced_leaf) ... ok
+test_ready_publication_loss_repairs_copy_without_reinitializing_private_history (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_ready_publication_loss_repairs_copy_without_reinitializing_private_history) ... ok
+test_removed_installation_cannot_enter_or_execute (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_removed_installation_cannot_enter_or_execute) ... ok
+test_unrecorded_root_birth_is_reconciled_only_by_original_resource_domain (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_unrecorded_root_birth_is_reconciled_only_by_original_resource_domain) ... ok
+
+======================================================================
+ERROR: test_cli_init_status_and_repeat_preserve_original_kernel_identity (tools.serve_recovery.test_host_ensure.NativeEnsureTests.test_cli_init_status_and_repeat_preserve_original_kernel_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 112, in test_cli_init_status_and_repeat_preserve_original_kernel_identity
+    self.assertEqual(first, self.initialize())
+                            ^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_resource_install.py", line 80, in initialize
+    return install.initialize(self.directory, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/resource_install.py", line 124, in initialize
+    ledger.require(all(value[key] == initial[key] for key in
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/ledger.py", line 40, in require
+    raise LedgerError(message)
+tools.serve_recovery.ledger.LedgerError: resource installation selection changed
+
+----------------------------------------------------------------------
+Ran 22 tests in 20.834s
+
+FAILED (errors=1)

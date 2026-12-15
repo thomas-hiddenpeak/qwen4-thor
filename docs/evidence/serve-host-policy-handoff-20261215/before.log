@@ -1,0 +1,35 @@
+test_outer_rearm_before_runtime_check_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_manual_start) ... FAIL
+test_outer_rearm_before_runtime_check_retires_daemon_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_daemon_enter) ... ERROR
+
+======================================================================
+ERROR: test_outer_rearm_before_runtime_check_retires_daemon_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_daemon_enter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 519, in test_outer_rearm_before_runtime_check_retires_daemon_enter
+    self.run_case('runtime', 'outer', operation='enter', daemon=True)
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 454, in run_case
+    out, err = process.communicate(timeout=8)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/usr/bin/python3', '-IB', '/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py', '--entry', '/run/q4t-resource-install-j2ei4475/host', 'enter', '--daemon']' timed out after 8 seconds
+
+======================================================================
+FAIL: test_outer_rearm_before_runtime_check_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_manual_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 516, in test_outer_rearm_before_runtime_check_retires_manual_start
+    self.run_case('runtime', 'outer')
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 476, in run_case
+    self.assertIsNone(admitted, (result, changed))
+AssertionError: 'RUNNING' is not None : ({'business_ready': False, 'cleanup_confirmed': True, 'live_control': True, 'outer_supervised': True, 'reason': None, 'service_id': 'be1ff4f0-e539-4c76-8d35-d77932227609', 'state': 'STOPPED', 'stop_durable': True, 'stop_requested': True, 'tree_cleanup_verified': True}, ['ledger.json'])
+
+----------------------------------------------------------------------
+Ran 2 tests in 12.978s
+
+FAILED (failures=1, errors=1)

@@ -1,0 +1,12 @@
+test_pending_ensure_rechecks_intent_and_grant_after_bootstrap (tools.serve_recovery.test_host_entry.EnsureTests.test_pending_ensure_rechecks_intent_and_grant_after_bootstrap) ... ok
+test_policy_pin_never_substitutes_for_full_receipt (tools.serve_recovery.test_host_entry.PolicyPinTests.test_policy_pin_never_substitutes_for_full_receipt) ... ok
+test_runtime_cannot_omit_policy_or_use_automatic_activation (tools.serve_recovery.test_host_entry.PolicyPinTests.test_runtime_cannot_omit_policy_or_use_automatic_activation) ... ok
+test_only_runtime_lock_conflict_reports_an_owner (tools.serve_recovery.test_host_entry.ProbeTests.test_only_runtime_lock_conflict_reports_an_owner) ... ok
+test_preserve_pending_reconciliation_without_activation (tools.serve_recovery.test_host_entry.ProbeTests.test_preserve_pending_reconciliation_without_activation) ... ok
+test_protected_core_or_outer_has_no_admission (tools.serve_recovery.test_host_entry.ProbeTests.test_protected_core_or_outer_has_no_admission) ... ok
+test_revoked_and_rearmed_policies_retire_old_probe (tools.serve_recovery.test_host_entry.ProbeTests.test_revoked_and_rearmed_policies_retire_old_probe) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK

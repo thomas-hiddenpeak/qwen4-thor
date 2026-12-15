@@ -102,14 +102,22 @@ class InstallationFixture(unittest.TestCase):
 
 class InstallationTests(InstallationFixture):
     def test_cli_init_status_and_repeat_preserve_original_kernel_identity(self):
+        # Launch fixtures inherit this test with larger CPU service limits.
+        selected = self.selected['service']
+        high = selected['memory_high_bytes'] // 1024**2
+        maximum = selected['memory_max_bytes'] // 1024**2
+        tasks = selected['pids_max']
         arguments = ['resource-domain', 'init', '--directory', str(self.directory),
                      '--service-id', self.sid, '--runtime-uid', str(self.uid),
-                     '--runtime-gid', str(self.gid), '--memory-high-mib', '32',
-                     '--memory-max-mib', '64', '--tasks-max', '32']
+                     '--runtime-gid', str(self.gid), '--memory-high-mib', str(high),
+                     '--memory-max-mib', str(maximum), '--tasks-max', str(tasks)]
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(service.main(arguments), 0)
         first = json.loads(out.getvalue()); original = install.load(self.directory)
+        self.assertEqual(original['policy'], self.selected)
         self.assertEqual(first, self.initialize())
+        with self.assertRaisesRegex(ValueError, 'selection changed'):
+            self.initialize(selected=kernel.policy(high, maximum, 8 if tasks != 8 else 9))
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(service.main(['resource-domain', 'status', '--directory', str(self.directory)]), 0)
         result = json.loads(out.getvalue())

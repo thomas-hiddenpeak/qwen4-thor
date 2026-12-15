@@ -1,0 +1,16 @@
+test_mutable_package_tamper_is_rejected_after_drop_without_changing_snapshot (tools.serve_recovery.test_host_install.HostTests.test_mutable_package_tamper_is_rejected_after_drop_without_changing_snapshot) ... FAIL
+test_actual_existing_entry_lock_prevents_restart_despite_unknown_core (tools.serve_recovery.test_host_ensure.EnsureTests.test_actual_existing_entry_lock_prevents_restart_despite_unknown_core) ... ok
+test_outer_disabled_preserves_original_running_intent_without_new_entry (tools.serve_recovery.test_host_ensure.EnsureTests.test_outer_disabled_preserves_original_running_intent_without_new_entry) ... ok
+
+======================================================================
+FAIL: test_mutable_package_tamper_is_rejected_after_drop_without_changing_snapshot (tools.serve_recovery.test_host_install.HostTests.test_mutable_package_tamper_is_rejected_after_drop_without_changing_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 353, in test_mutable_package_tamper_is_rejected_after_drop_without_changing_snapshot
+    self.assertIn('recovery file identity changed', self.enter(success=False))
+AssertionError: 'recovery file identity changed' not found in 'Traceback (most recent call last):\n  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/test_host_install.py", line 568, in <module>\n    host.entry(Path(sys.argv[2]), operation=sys.argv[3], daemon=\'--daemon\' in sys.argv)\n  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/host_install.py", line 348, in entry\n    checked = check_runtime(directory, value)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/host_install.py", line 141, in check_runtime\n    ledger.require(result.returncode == 0 and len(result.stdout) <= 16384,\n  File "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/tools/serve_recovery/ledger.py", line 40, in require\n    raise LedgerError(message)\ntools.serve_recovery.ledger.LedgerError: unprivileged host runtime verification failed\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.160s
+
+FAILED (failures=1)

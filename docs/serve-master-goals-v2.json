@@ -16945,7 +16945,8 @@
         "evidence/serve-reader-provider-release-20261215/issued.json",
         "evidence/serve-reader-provider-release-20261215/registration/conditions.json",
         "evidence/serve-archive-scan-20261215/README.md",
-        "evidence/serve-host-runtime-admission-20261215/change-validation.json"
+        "evidence/serve-host-runtime-admission-20261215/change-validation.json",
+        "evidence/serve-host-policy-handoff-20261215/README.md"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -19942,7 +19943,8 @@
         "evidence/serve-response-mcp-result-20261215/README.md",
         "evidence/serve-response-mcp-policy-20261215/README.md",
         "evidence/serve-host-runtime-admission-20261215/change-validation.json",
-        "evidence/serve-response-terminal-20261215/README.md"
+        "evidence/serve-response-terminal-20261215/README.md",
+        "evidence/serve-host-policy-handoff-20261215/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -31129,7 +31131,7 @@
         ]
       },
       {
-        "condition": "A prebuilt deployment relies on cancelling pending host startup after stop or revocation, or on reporting a missing first heartbeat under outer supervision.",
+        "condition": "A prebuilt deployment relies on cancelling pending host startup after stop, host or recovery policy reauthorization, or on reporting a missing first heartbeat under outer supervision.",
         "observed_on_revision": 786,
         "observed_packages": {
           "primary": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
@@ -31139,7 +31141,9 @@
         "readback": "evidence/serve-host-runtime-admission-20261215/thor.json",
         "source_qualified": "evidence/serve-host-runtime-admission-20261215/change-validation.json",
         "remaining": "Serialize host start and stop on rev786. Qualify both packages including Guardian and the protected entry with the optional timer at the next integrated release.",
-        "guardian_readback": "evidence/serve-host-runtime-admission-20261215/guardian.json"
+        "guardian_readback": "evidence/serve-host-runtime-admission-20261215/guardian.json",
+        "dispatch_qualified": "evidence/serve-host-policy-handoff-20261215/change-validation.json",
+        "dispatch_readback": "evidence/serve-host-policy-handoff-20261215/thor.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -33306,6 +33310,23 @@
           "python_tests": 97,
           "node_tests": 92,
           "scope": "Completed native reasoning and summaries, annotation identity and bounds, JSON projections, suffix and fallback intervals. Preserve incomplete diagnostics."
+        },
+        "host_policy_handoff": {
+          "tasks": [
+            "R09",
+            "Q02"
+          ],
+          "level": 2,
+          "source_qualified": "evidence/serve-host-policy-handoff-20261215/change-validation.json",
+          "registered_revision": 786,
+          "installed": false,
+          "model_starts": 0,
+          "host_reboot": false,
+          "systemd_units_installed": 0,
+          "interleavings": 19,
+          "methods": 60,
+          "passed_test_ids": 62,
+          "adoption_pids_preserved": 4
         }
       }
     },

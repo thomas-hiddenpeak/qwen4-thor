@@ -1,0 +1,10 @@
+test_outer_rearm_before_runtime_check_retires_manual_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_manual_start) ... ok
+test_outer_rearm_before_runtime_check_retires_daemon_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_before_runtime_check_retires_daemon_enter) ... ok
+test_outer_rearm_retires_direct_manual_enter (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_direct_manual_enter) ... ok
+test_outer_rearm_retires_already_dispatched_start (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_already_dispatched_start) ... ok
+test_outer_rearm_retires_already_dispatched_ensure (tools.serve_recovery.test_host_install.RuntimeAdmissionTests.test_outer_rearm_retires_already_dispatched_ensure) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.115s
+
+OK

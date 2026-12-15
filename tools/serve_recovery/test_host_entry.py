@@ -74,6 +74,43 @@ class ProbeTests(unittest.TestCase):
             self.assertFalse(result['resume_needed'])
 
 
+class PolicyPinTests(unittest.TestCase):
+    def test_policy_pin_never_substitutes_for_full_receipt(self):
+        host = entry.host
+        value = dict(runtime_uid=123, runtime_gid=234, service_id='cpu',
+                     artifact=dict(manifest_sha256='a'*64, python=dict(path='python')))
+        receipt = dict(checked=False, policy_only=True, runtime_uid=123, service_id='cpu',
+                       manifest_sha256='a'*64, outer_enabled=True, outer_revision=4)
+        with mock.patch.object(host.artifact, 'verify'), mock.patch.object(host.subprocess, 'run') as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = json.dumps(receipt).encode()
+            self.assertEqual(host.check_runtime('host', value, pin_only=True), receipt)
+            self.assertEqual(run.call_args.kwargs['user'], 123)
+            self.assertEqual(run.call_args.kwargs['env'][host.PIN_OUTER_ONLY], '1')
+            with self.assertRaisesRegex(ValueError, 'verification receipt'):
+                host.check_runtime('host', value)
+            self.assertNotIn(host.PIN_OUTER_ONLY, run.call_args.kwargs['env'])
+            with self.assertRaisesRegex(ValueError, 'cannot probe'):
+                host.check_runtime('host', value, probe=True, pin_only=True)
+            for revision in (True, None, -1, '4'):
+                run.return_value.stdout = json.dumps(dict(receipt, outer_revision=revision)).encode()
+                with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, 'dispatch policy'):
+                    host.check_runtime('host', value, pin_only=True)
+            # Previous protected helpers perform the full check on --check.
+            prior = dict(receipt, checked=True)
+            del prior['policy_only']
+            run.return_value.stdout = json.dumps(prior).encode()
+            self.assertEqual(host.check_runtime('host', value, pin_only=True), prior)
+
+    def test_runtime_cannot_omit_policy_or_use_automatic_activation(self):
+        with mock.patch.object(entry, 'no_new_privileges') as drop:
+            for flags in ([], ['--outer-revision', '-1'], ['--outer-revision', '4', '--trigger-revision', '1'],
+                          ['--outer-revision', '4', '--automatic', '--daemon', '--activate']):
+                with self.subTest(flags=flags), self.assertRaisesRegex(ValueError, 'runtime restriction'):
+                    entry.main(['--directory', 'host', '--runtime', '--selection', 'cpu:1', *flags])
+            drop.assert_not_called()
+
+
 class EnsureTests(unittest.TestCase):
     def test_pending_ensure_rechecks_intent_and_grant_after_bootstrap(self):
         first = dict(resume_needed=True, entry_owned=False, outer_revision=4)

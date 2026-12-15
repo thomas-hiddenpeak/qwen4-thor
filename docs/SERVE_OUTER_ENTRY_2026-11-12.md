@@ -2,6 +2,8 @@
 
 ## 宿主启动与停止的顺序
 
+[自恢复策略版本核对](evidence/serve-host-policy-handoff-20261215/README.md)已延伸到命令派发和直接入口。自恢复策略与宿主开关分别计版本。切换策略后，旧请求可能返回 `outer_changed` 或 `outer_disabled`。先确认当前意图，再按需发起新的命令。单次策略读取不能用作完整运行校验。rev786 部署在变更策略前还需先阻止新启动并等待在途命令退出。
+
 2026-12-15 的[源码修复和验证](evidence/serve-host-runtime-admission-20261215/README.md)覆盖宿主授权通过后到取得核心写锁的窗口。已启用的宿主收到 `host-entry stop` 会推进本次安装的授权版本，作废更早的进入和启动。撤权、重新启用与后台交接都沿用最初的授权。定时器另有自己的版本，只限制由它触发的 `ensure`。这些检查不会在运行中轮询，也不会因定时器停用而停止健康服务。
 
 收到 `NO_ACTION` 时先检查原因。手动 `start` 或 `enter` 没有完成时退出码为 1，自动 `ensure` 未执行恢复时为 0。停止时如果报告 `Pending host start cancellation unconfirmed`，即使服务已写入 STOPPED，也需恢复宿主目录的可写性，重试停止并确认返回码、资源清理和状态。
