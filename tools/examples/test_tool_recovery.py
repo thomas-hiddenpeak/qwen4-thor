@@ -55,6 +55,14 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-response.json", asdict(parsed))
         return parsed, wire
 
+    def test_incorrect_arguments_cannot_become_pending_even_with_matching_saved_plan(self):
+        self.request["tools"][0]["function"].update(strict=True, parameters={
+            "type": "object", "properties": {"key": {"enum": ["other"]}}, "required": ["key"]})
+        self.planned()
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertFalse(result.get("pending_tool_calls"))
+
     def test_choice_missing_and_explicit_tool_selection(self):
         parsed, wire = self.two_choices()
         result = self.inspect()

@@ -1517,6 +1517,47 @@ test('structured Chat checks completed content against the submitted root keys',
   }
 });
 
+test('structured value contract matches Python and preserves numeric lexemes', async () => {
+  const fixture = new URL('../../../tests/fixtures/chat_schema_values.json', import.meta.url);
+  for (const [name, rule, valid, invalid] of JSON.parse(readFileSync(fixture))) {
+    const schema = { type: 'object', properties: { v: rule }, required: ['v'],
+      $defs: { 'a/b~': { type: 'number', minimum: 2 } } };
+    const body = withJsonSchema(request(false), schema);
+    for (const value of [...valid, ...invalid]) {
+      const content = '{"v":' + value + '}';
+      const run = client(Buffer.from(JSON.stringify(jsonResponse({ role: 'assistant', content }))));
+      const promise = run.api.chat(body);
+      if (valid.includes(value)) assert.equal((await promise).message.content, content, name);
+      else await assert.rejects(promise, ProtocolError, name + ' ' + value);
+      assert.equal(run.requests.length, 1);
+    }
+  }
+});
+
+test('strict tool parameters apply to legacy calls and error feedback before dispatch', async () => {
+  for (const legacy of [true, false]) {
+    const body = readRequest(false, legacy);
+    const spec = legacy ? body.functions[0] : body.tools[0].function;
+    spec.strict = true;
+    spec.parameters = { type: 'object', properties: { n: { const: 9007199254740993n } }, required: ['n'] };
+    const fn = { name: 'read', arguments: '{"n":9007199254740992}' };
+    const msg = { role: 'assistant', content: null, ...(legacy ? { function_call: fn } :
+      { tool_calls: [{ id: 'c', type: 'function', function: fn }] }) };
+    const run = () => client(Buffer.from(JSON.stringify(jsonResponse(msg, legacy ? 'function_call' : 'tool_calls'))));
+    for (const preserveToolArguments of [true, false])
+      await assert.rejects(run().api.chat(body, { preserveToolArguments }), /arguments do not match/);
+    spec.strict = false;
+    await run().api.chat(body);
+    spec.strict = true;
+    fn.arguments = '{"n":9007199254740993}';
+    await run().api.chat(body);
+    delete spec.parameters;
+    await assert.rejects(run().api.chat(body), ProtocolError);
+    fn.arguments = '1e400';
+    await assert.rejects(run().api.chat(body), ProtocolError);
+  }
+});
+
 test('structured Chat validates the assembled answer across SSE fragments', async () => {
   for (const tail of ['42}', '42}{}']) {
     const events = streamEvents();

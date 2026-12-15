@@ -44,7 +44,8 @@ function decimalIdentity(token) {
   const fraction = (mantissa.split('.')[1] ?? '').length;
   let digits = mantissa.replace('.', '').replace(/^0+/, '');
   if (!digits) return '0';
-  const zeros = /0*$/.exec(digits)[0].length;
+  let zeros = 0;
+  while (digits[digits.length - 1 - zeros] === '0') zeros++;
   digits = digits.slice(0, digits.length - zeros);
   return (negative ? '-' : '') + digits + 'e' +
     (BigInt(exponent) - BigInt(fraction) + BigInt(zeros));
@@ -237,7 +238,7 @@ function argumentText(raw) {
 
 function argumentsObject(raw) {
   const result = parseJson(argumentText(raw), { exactNumbers: true });
-  requireValue(object(result), 'arguments must encode an object');
+  requireValue(object(result) && !numeric(result), 'arguments must encode an object');
   return result;
 }
 
@@ -407,8 +408,8 @@ function moderationMetadata(value = {}) {
 }
 
 // Check the whole batch before exposing any complete reply to the application.
-// Argument values and execution rights still belong to prepareToolCalls.
-export function validateToolSelection(request, result) {
+// Business validation and execution rights still belong to prepareToolCalls.
+export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
   const legacy = request.functions != null || request.function_call != null;
   requireValue(!legacy || (request.tools == null && request.tool_choice == null), 'mixed tool controls');
   let parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
@@ -422,7 +423,9 @@ export function validateToolSelection(request, result) {
   }
   const definitions = (legacy ? request.functions : request.tools) ?? [];
   requireValue(Array.isArray(definitions), 'invalid tool declarations');
-  const declared = new Map(definitions.map(t => reference(legacy ? {type:'function', function:t} : t)));
+  const tools = legacy ? definitions.map(t => ({ type: 'function', function: t })) : definitions;
+  const declared = new Map(tools.map(reference));
+  const byName = new Map(tools.map(t => [t[t.type].name, t[t.type]])), checks = new Map();
   requireValue(declared.size === definitions.length, 'ambiguous tool names');
   let selected = legacy ? request.function_call : request.tool_choice;
   if (legacy && object(selected)) selected = {type:'function', function:selected};
@@ -457,76 +460,206 @@ export function validateToolSelection(request, result) {
     for (const call of calls) {
       const [name, type] = reference(call);
       requireValue(allowed.get(name) === type, 'tool outside request selection');
+      const spec = byName.get(name);
+      if (type !== 'function' || spec.strict === false || (spec.parameters == null && spec.strict !== true)) continue;
+      if (!checks.has(name)) checks.set(name,
+        schemaCheck(spec.parameters ?? { type: 'object', additionalProperties: false },
+          'tool arguments do not match the request'));
+      const raw = call.function.arguments;
+      if (preserveToolArguments) {
+        // Only malformed input can be kept for explicit error feedback.
+        try { argumentsObject(raw); }
+        catch (error) {
+          if (error instanceof ProtocolError || error instanceof SyntaxError) continue;
+          throw error;
+        }
+      }
+      checks.get(name)(structuredObject(raw));
     }
   }
 }
 
-// Bind root members only. Native decoding validates the schema values.
-function responseKeys(fmt) {
-  const required = new Set(), visited = new Set();
-  let allowed = null;
-  if (fmt.type === 'json_object') return { required, allowed };
-  requireValue(fmt.type === 'json_schema' && object(fmt.json_schema), 'invalid response format');
-  const root = fmt.json_schema.schema;
+function schemaRef(root, ref) {
+  requireValue(typeof ref === 'string' && ref.startsWith('#'), 'invalid local schema reference');
+  if (ref === '#') return root;
+  let pointer;
+  try { pointer = decodeURIComponent(ref.slice(1)); }
+  catch { throw new ProtocolError('invalid local schema reference'); }
+  requireValue(pointer.startsWith('/'), 'invalid local schema reference');
   let node = root;
-  for (;;) {
-    requireValue(object(node) && !visited.has(node), 'invalid response schema root');
-    if (Object.hasOwn(node, 'required')) {
-      requireValue(Array.isArray(node.required) && node.required.every(key => typeof key === 'string'),
-        'invalid response schema required keys');
-      for (const key of node.required) required.add(key);
-    }
-    if (node.additionalProperties === false) {
-      const props = Object.hasOwn(node, 'properties') ? node.properties : {};
-      requireValue(object(props), 'invalid response schema properties');
-      allowed = new Set(Object.keys(props).filter(key => !allowed || allowed.has(key)));
-    }
-    if (!Object.hasOwn(node, '$ref')) return { required, allowed };
-    visited.add(node);
-    requireValue(visited.size <= 64 && typeof node.$ref === 'string' && node.$ref.startsWith('#'),
-      'invalid local schema reference');
-    let pointer;
-    try { pointer = decodeURIComponent(node.$ref.slice(1)); }
-    catch { throw new ProtocolError('invalid local schema reference'); }
-    requireValue(pointer.startsWith('/'), 'invalid local schema reference');
-    node = root;
-    for (const token of pointer.slice(1).split('/')) {
-      requireValue(!/~(?![01])/.test(token), 'invalid schema pointer escape');
-      const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
-      if (Array.isArray(node)) {
-        requireValue(/^[0-9]{1,20}$/.test(key) && Number(key) < node.length,
-          'invalid schema pointer index');
-        node = node[Number(key)];
-      } else {
-        requireValue(object(node) && Object.hasOwn(node, key), 'unknown schema reference');
-        node = node[key];
-      }
+  for (const token of pointer.slice(1).split('/')) {
+    requireValue(!/~(?![01])/.test(token), 'invalid schema pointer escape');
+    const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
+    if (Array.isArray(node)) {
+      requireValue(/^[0-9]{1,20}$/.test(key) && Number(key) < node.length, 'invalid schema pointer index');
+      node = node[Number(key)];
+    } else {
+      requireValue(object(node) && Object.hasOwn(node, key), 'unknown schema reference');
+      node = node[key];
     }
   }
+  return node;
+}
+
+const numeric = v => Number.isFinite(v) || v instanceof ExactJsonNumber || typeof v === 'bigint';
+function decimal(value) {
+  requireValue(numeric(value), 'invalid schema number');
+  const [coefficient, power = '0'] = decimalIdentity(String(value)).split('e');
+  const sign = coefficient === '0' ? 0 : coefficient.startsWith('-') ? -1 : 1;
+  return { sign, digits: coefficient.replace(/^-/, ''), power: BigInt(power) };
+}
+
+function compare(a, b) {
+  if (a.sign !== b.sign) return a.sign - b.sign;
+  const order = BigInt(a.digits.length - b.digits.length) + a.power - b.power;
+  if (order) return order < 0n ? -a.sign : a.sign;
+  // At the same magnitude a proper prefix is smaller after trimming zeros.
+  return a.digits === b.digits ? 0 : a.digits < b.digits ? -a.sign : a.sign;
+}
+
+function multiple(a, b) {
+  if (b.sign <= 0) return false;
+  if (!a.sign) return true;
+  // Native exponents are bounded to 10**6 plus at most 16384 coefficient digits.
+  requireValue([a, b].every(n => n.power >= -1016384n && n.power <= 1016384n), 'schema exponent limit');
+  if (a.power < b.power) return false;
+  const divisor = BigInt(b.digits);
+  let remainder = BigInt(a.digits) % divisor, factor = 10n;
+  // Bound the work by the size of the exponent, never the expanded integer.
+  for (let e = a.power - b.power; e > 0n && remainder; e >>= 1n) {
+    if (e & 1n) remainder = remainder * factor % divisor;
+    factor = factor * factor % divisor;
+  }
+  return !remainder;
+}
+
+function literalMatches(value, pattern) {
+  // Only compare anchored literals. Never compile an untrusted schema regex.
+  const literal = pattern.slice(1, -1);
+  if (!pattern.startsWith('^') || !pattern.endsWith('$') ||
+      !/^(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*$/.test(literal)) return true;
+  return value === literal.replace(/\\(.)/g, '$1');
+}
+
+function schemaCheck(root, reason) {
+  const targets = new Map();
+  let remaining = 8 << 20;
+  function charge(cost = 1) {
+    remaining -= cost;
+    requireValue(remaining >= 0, 'Chat schema work limit');
+  }
+  function resolve(ref) {
+    if (!targets.has(ref)) {
+      requireValue(typeof ref === 'string', 'invalid schema reference');
+      charge(ref.length);
+      targets.set(ref, schemaRef(root, ref));
+    }
+    return targets.get(ref);
+  }
+  function equal(value, expected) {
+    charge();
+    if (numeric(value) || numeric(expected)) {
+      if (value instanceof ExactJsonNumber) charge(value.lexeme.length);
+      if (expected instanceof ExactJsonNumber) charge(expected.lexeme.length);
+      return numeric(value) && numeric(expected) && !compare(decimal(value), decimal(expected));
+    }
+    if (Array.isArray(value)) return Array.isArray(expected) && value.length === expected.length &&
+      value.every((v, i) => equal(v, expected[i]));
+    if (object(value)) {
+      const keys = Object.keys(value);
+      charge(keys.length);
+      return object(expected) && keys.length === Object.keys(expected).length &&
+        keys.every(k => Object.hasOwn(expected, k) && equal(value[k], expected[k]));
+    }
+    if (typeof value === 'string') charge(value.length);
+    return value === expected;
+  }
+  function matches(value, node, hops = 0) {
+    charge();
+    if (typeof node === 'boolean') return node;
+    requireValue(object(node) && hops < 64, 'invalid Chat schema traversal');
+    if (value instanceof ExactJsonNumber) charge(value.lexeme.length);
+    if (Object.hasOwn(node, '$ref') && !matches(value, resolve(node.$ref), hops + 1)) return false;
+    if (Object.hasOwn(node, 'anyOf') && !node.anyOf.some(alt => matches(value, alt, hops + 1))) return false;
+    if (Object.hasOwn(node, 'const') && !equal(value, node.const)) return false;
+    if (Object.hasOwn(node, 'enum') && !node.enum.some(v => equal(value, v))) return false;
+    const n = numeric(value) ? decimal(value) : null;
+    if (Object.hasOwn(node, 'type')) {
+      const types = Array.isArray(node.type) ? node.type : [node.type];
+      const kind = n ? 'number' : value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+      if (!types.includes(kind) && !(n && types.includes('integer') && n.power >= 0n)) return false;
+    }
+    if (n) return (node.minimum == null || compare(n, decimal(node.minimum)) >= 0) &&
+      (node.maximum == null || compare(n, decimal(node.maximum)) <= 0) &&
+      (node.exclusiveMinimum == null || compare(n, decimal(node.exclusiveMinimum)) > 0) &&
+      (node.exclusiveMaximum == null || compare(n, decimal(node.exclusiveMaximum)) < 0) &&
+      (node.multipleOf == null || multiple(n, decimal(node.multipleOf)));
+    if (object(value)) {
+      const required = node.required ?? [], props = node.properties ?? {};
+      charge(required.length);
+      if (required.some(k => !Object.hasOwn(value, k))) return false;
+      return Object.keys(value).every(k => matches(value[k],
+        Object.hasOwn(props, k) ? props[k] : node.additionalProperties ?? true));
+    }
+    if (Array.isArray(value)) return value.length >= (node.minItems ?? 0) &&
+      value.length <= (node.maxItems ?? Infinity) && value.every(v => matches(v, node.items ?? true));
+    if (typeof value === 'string') {
+      const pattern = node.pattern ?? '';
+      charge(value.length + pattern.length);
+      let length = 0;
+      for (const _ of value) length++;
+      return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity) &&
+        literalMatches(value, pattern);
+    }
+    return true;
+  }
+  // A malformed root is still invalid on a tool or refusal turn.
+  const seen = new Set();
+  for (let node = root; ; node = resolve(node.$ref)) {
+    requireValue(object(node) && !seen.has(node) && seen.size < 64, 'invalid response schema root');
+    if (Object.hasOwn(node, 'required')) requireValue(Array.isArray(node.required) &&
+      node.required.every(k => typeof k === 'string'), 'invalid response schema required keys');
+    if (Object.hasOwn(node, 'properties')) requireValue(object(node.properties), 'invalid response schema properties');
+    if (!Object.hasOwn(node, '$ref')) break;
+    seen.add(node);
+  }
+  return value => {
+    try { requireValue(matches(value, root), reason); }
+    catch (error) {
+      if (error instanceof TypeError || error instanceof RangeError) throw new ProtocolError(reason);
+      throw error;
+    }
+  };
+}
+
+function structuredObject(content) {
+  text(content, 'missing structured Chat content', true);
+  requireValue(Buffer.byteLength(content) <= 1024 * 1024, 'structured Chat content too large');
+  let value;
+  try { value = readJsonValue(content, true, 65536, true); }
+  catch (error) {
+    if (error instanceof SyntaxError) throw new ProtocolError('invalid structured Chat JSON');
+    throw error;
+  }
+  requireValue(object(value) && !numeric(value), 'structured Chat content must be an object');
+  return value;
 }
 
 function validateStructuredReceipt(request, result) {
   const fmt = request.response_format;
   if (fmt == null || fmt.type === 'text') return;
-  const { required, allowed } = responseKeys(fmt);
+  requireValue(fmt.type === 'json_object' || (fmt.type === 'json_schema' && object(fmt.json_schema)),
+    'invalid response format');
+  const check = fmt.type === 'json_object' ? null :
+    schemaCheck(fmt.json_schema.schema, 'structured Chat fields do not match the request');
   for (const { message, finish_reason: finish } of result.choices ?? [result]) {
     if (finish !== 'stop') continue;
     if (message.refusal != null) {
       requireValue(!message.content, 'structured answer mixed with refusal');
       continue;
     }
-    const content = text(message.content ?? message.audio?.transcript, 'missing structured Chat content', true);
-    requireValue(Buffer.byteLength(content) <= 1024 * 1024, 'structured Chat content too large');
-    let value;
-    try { value = readJsonValue(content, true, 65536, true); }
-    catch (error) {
-      if (error instanceof SyntaxError) throw new ProtocolError('invalid structured Chat JSON');
-      throw error;
-    }
-    requireValue(object(value) && !(value instanceof ExactJsonNumber), 'structured Chat content must be an object');
-    requireValue([...required].every(key => Object.hasOwn(value, key)) &&
-      (!allowed || Object.keys(value).every(key => allowed.has(key))),
-    'structured Chat fields do not match the request');
+    const value = structuredObject(message.content ?? message.audio?.transcript);
+    if (check) check(value);
   }
 }
 
@@ -1395,7 +1528,7 @@ export class ChatClient {
       validateAudioReceipt(request, parsed.result);
       validateLogprobsReceipt(request, parsed.result);
       validateStructuredReceipt(request, parsed.result);
-      validateToolSelection(request, parsed.result);
+      validateToolSelection(request, parsed.result, { preserveToolArguments });
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {
       error.capture = [{ raw: response.raw, status: response.status, headers: response.headers,
