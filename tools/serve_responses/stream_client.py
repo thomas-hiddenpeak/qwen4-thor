@@ -738,6 +738,64 @@ def _mcp_directory(item, rid):
     return error, tuple((name, *entry) for name, entry in entries.items())
 
 
+def _mcp_receipt(item, rid):
+    """Bind output and error to the call without retaining a second copy of the result."""
+    status, output, error = (_field(item, key) for key in ('status', 'output', 'error'))
+
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid MCP receipt', rid)
+
+    def parsed(text):
+        # Check duplicate keys and bounds before comparing to SDK-decoded fields.
+        if not _short_text(text, 4 << 20):
+            invalid()
+        _json_object(text, rid, 'MCP receipt', exact=False)
+        return json.loads(text)
+
+    def digest(value):
+        try:
+            data = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+            return hashlib.sha256(data.encode()).hexdigest()
+        except (ValueError, TypeError, RecursionError):
+            invalid()
+
+    if status in ('in_progress', 'incomplete'):
+        if error is not None or output is not None:
+            invalid()
+        return None
+    if status == 'completed':
+        # The public result may be plain text.
+        if error is not None or not isinstance(output, str):
+            invalid()
+    elif status == 'failed' and error is not None:
+        # Older clients receive a JSON string. Do not mutate the SDK object.
+        error = parsed(error) if isinstance(error, str) else _supplied_fields(error, rid, 'MCP receipt')
+        kind = error.get('type')
+        if kind in ('http_error', 'mcp_protocol_error'):
+            if (type(error.get('code')) is not int or not isinstance(error.get('message'), str)
+                    or (kind == 'http_error' and not 100 <= error['code'] <= 599)
+                    or output is not None):
+                invalid()
+        elif kind == 'mcp_tool_execution_error':
+            content = error.get('content')
+            if output is None:
+                if not isinstance(content, Mapping):
+                    invalid()
+            else:
+                # A reported tool failure retains its native result and the same content.
+                native = parsed(output)
+                if (native.get('isError') is not True or not isinstance(content, list) or len(content) > 256
+                        or digest(native.get('content')) != digest(content)
+                        or any(key in native and not isinstance(native[key], dict)
+                               for key in ('structuredContent', '_meta'))):
+                    invalid()
+        else:
+            invalid()
+    else:
+        invalid()
+    return digest([output, error])
+
+
 def _hosted_input(item, kind, rid):
     if kind == 'mcp_list_tools':
         return _mcp_directory(item, rid)
@@ -971,7 +1029,7 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None):
     return tuple(rows)
 
 
-def _action_fields(value, rid):
+def _supplied_fields(value, rid, label='client action'):
     # SDK models can synthesize absent optional fields. Compare supplied fields only.
     if isinstance(value, Mapping):
         return value
@@ -979,7 +1037,7 @@ def _action_fields(value, rid):
     if names is None:
         names = getattr(value, '__fields_set__', None)
     if not isinstance(names, (set, frozenset)):
-        raise ResponseStreamProtocolError('Invalid client action object', rid)
+        raise ResponseStreamProtocolError('Invalid ' + label + ' object', rid)
     return {name: _field(value, name) for name in names}
 
 
@@ -997,14 +1055,14 @@ def _action_snapshot(item, kind, rid):
     parent = None
     if kind == 'apply_patch_call':
         if caller is not None:
-            fields = _action_fields(caller, rid)
+            fields = _supplied_fields(caller, rid)
             if fields.get('type') == 'program':
                 parent = fields.get('caller_id')
                 if set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256):
                     raise ResponseStreamProtocolError('Invalid patch parent', rid)
             elif fields != {'type': 'direct'}:
                 raise ResponseStreamProtocolError('Invalid patch caller', rid)
-        op = _action_fields(_field(item, 'operation'), rid)
+        op = _supplied_fields(_field(item, 'operation'), rid)
         action, path, diff = (op.get(key) for key in ('type', 'path', 'diff'))
         delete = action == 'delete_file'
         if (not text(path) or not path or action not in ('create_file', 'update_file', 'delete_file')
@@ -1013,7 +1071,7 @@ def _action_snapshot(item, kind, rid):
             raise ResponseStreamProtocolError('Invalid patch operation', rid)
         payload = (action, path, diff)
     else:
-        action = _action_fields(_field(item, 'action'), rid)
+        action = _supplied_fields(_field(item, 'action'), rid)
         command, env, timeout = (action.get(k) for k in ('command', 'env', 'timeout_ms'))
         if (caller is not None or action.get('type') != 'exec'
                 or set(action) - {'type', 'command', 'env', 'timeout_ms', 'user', 'working_directory'}
@@ -1439,6 +1497,10 @@ class _Calls:
                 raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
             row['snapshot'] = True
             row[key] = _snapshot_item(item, response_id)
+            if _field(item, 'type') == 'mcp_call':
+                receipt = _mcp_receipt(item, response_id)
+                if key == 'done':
+                    row['receipt'] = receipt
             data = json.dumps(row[key], ensure_ascii=False, separators=(',', ':'))
         elif 'snapshot' in row:
             raise ResponseStreamProtocolError('Tool replaces snapshot', response_id)
@@ -1506,6 +1568,10 @@ class _Calls:
                 kind, identifier, _, call_id, _, _ = snapshot
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, response_id)
+                if kind == 'mcp_call':
+                    receipt = _mcp_receipt(item, response_id)
+                    if row is not None and 'done' in row and row.get('receipt') != receipt:
+                        raise ResponseStreamProtocolError('MCP receipt differs from terminal', response_id)
                 if identifier in ids or (kind != 'program_output' and call_id in call_ids):
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 ids.add(identifier)

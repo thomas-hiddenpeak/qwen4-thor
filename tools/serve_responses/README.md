@@ -249,6 +249,14 @@ a successful call. The reader checks listing events, tool definitions and
 the terminal snapshot before committing the cursor. The read-only hint
 is a filter. The service still decides whether a call is authorized.
 
+The readers also compare the MCP output and error in a completed item
+with the terminal response or same-ID lookup. A successful output can be
+plain text. A tool-reported failure can carry a native result with
+matching error content. A transport failure has no tool result. Both
+structured errors and the legacy encoded errors are supported. When an
+outcome is unknown, retrieve the existing response. Retrying the tool
+could repeat work that already happened.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,

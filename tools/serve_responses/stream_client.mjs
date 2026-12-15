@@ -635,6 +635,48 @@ function mcpDirectory(item, id) {
   return [error, entries];
 }
 
+function mcpReceipt(item, id) {
+  const { status, output = null } = item;
+  let error = item.error ?? null;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid MCP receipt', id); };
+  function parsed(text) {
+    // Check duplicate keys and bounds before comparing to SDK-decoded fields.
+    if (!shortText(text, 4 << 20)) invalid();
+    jsonObject(text, id, 'MCP receipt', false);
+    return JSON.parse(text);
+  }
+  if (status === 'in_progress' || status === 'incomplete') {
+    if (error != null || output != null) invalid();
+    return null;
+  }
+  if (status === 'completed') {
+    // A successful public result may be plain text.
+    if (error != null || typeof output !== 'string') invalid();
+  } else if (status === 'failed' && error != null) {
+    // Older clients receive an encoded error. Keep the SDK value intact.
+    if (typeof error === 'string') error = parsed(error);
+    if (error.type === 'http_error' || error.type === 'mcp_protocol_error') {
+      if (!Number.isInteger(error.code) || typeof error.message !== 'string' || output != null) invalid();
+      if (error.type === 'http_error' && (error.code < 100 || error.code > 599)) invalid();
+    } else if (error.type === 'mcp_tool_execution_error') {
+      if (output == null) {
+        if (!object(error.content)) invalid();
+      } else {
+        // A known tool-reported failure preserves the native result as well.
+        const native = parsed(output);
+        if (native.isError !== true || !Array.isArray(error.content) || error.content.length > 256 ||
+            !isDeepStrictEqual(native.content, error.content) ||
+            ['structuredContent', '_meta'].some(k => Object.hasOwn(native, k) && !object(native[k]))) invalid();
+      }
+    } else invalid();
+  } else invalid();
+  // Keep a digest instead of retaining a second copy of a potentially large result.
+  const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  try {
+    return createHash('sha256').update(JSON.stringify([output, error], sorted)).digest('hex');
+  } catch { invalid(); }
+}
+
 function hostedInput(item, id) {
   if (item.type === 'mcp_list_tools') return mcpDirectory(item, id);
   if (item.type === 'shell_call') {
@@ -1283,6 +1325,10 @@ class Calls {
       }
       row.snapshot = true;
       row[key] = snapshotItem(event.item, id);
+      if (event.item.type === 'mcp_call') {
+        const receipt = mcpReceipt(event.item, id);
+        if (key === 'done') row.receipt = receipt;
+      }
       data = JSON.stringify(row[key]);
     } else if (row.snapshot) {
       throw new ResponseStreamProtocolError('Tool replaces snapshot', id);
@@ -1376,6 +1422,12 @@ class Calls {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
         if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, id);
+        if (item.type === 'mcp_call') {
+          const receipt = mcpReceipt(item, id);
+          if (row?.done && row.receipt !== receipt) {
+            throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
+          }
+        }
         if (actionTypes.includes(item.type)) {
           if (snapshot.parent != null) requireParent(snapshot.parent);
           else direct++;

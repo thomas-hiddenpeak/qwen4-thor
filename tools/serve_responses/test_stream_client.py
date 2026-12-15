@@ -1023,7 +1023,8 @@ class HostedCallTests(unittest.TestCase):
         listing = dict(type='mcp_list_tools', server_label='docs', id='l', tools=[tool])
         server = dict(type='mcp', server_label='docs', allowed_tools=dict(tool_names=['read'], read_only=False))
         self.request.update(input='query', tools=[server])
-        call = dict(type='mcp_call', server_label='docs', id='m', status='completed', name='read', arguments='{}')
+        call = dict(type='mcp_call', server_label='docs', id='m', status='completed',
+                    name='read', arguments='{}', output='project record')
         # Listings do not consume the single call slot. Missing readOnlyHint means false.
         self.assertIs(self.read(listing, call), self.response)
         for bad in (dict(listing, tools=[tool, tool]), dict(listing, error='offline'),
@@ -1043,7 +1044,8 @@ class HostedCallTests(unittest.TestCase):
                 self.read(bad)
         self.request['input'] = [dict(type='mcp_approval_response', approval_request_id='a', approve=False)]
         resumed = dict(call, approval_request_id='a')
-        self.assertIs(self.read(dict(resumed, status='failed')), self.response)
+        refusal = dict(type='mcp_tool_execution_error', content=dict(code='denied'))
+        self.assertIs(self.read(dict(resumed, status='failed', output=None, error=refusal)), self.response)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'approval'):
             self.read(resumed)
         self.request['input'][0]['approve'] = True
@@ -1083,13 +1085,28 @@ class HostedCallTests(unittest.TestCase):
             read_response_terminal(changed(), cursor=cursor, request=self.request)
         self.assertEqual(cursor.sequence_number, 0)
 
+    def test_mcp_receipts_keep_known_failure_distinct_from_lost_result(self):
+        call = dict(type='mcp_call', id='m', server_label='docs', status='failed', name='list', arguments='{}')
+        error = dict(type='mcp_tool_execution_error', content=[dict(type='text', text='missing')])
+        result = '{"content":[{"type":"text","text":"missing"}],"isError":true}'
+        self.assertIs(self.read(dict(call, output=result, error=error)), self.response)
+        lost = dict(type='mcp_tool_execution_error', content=dict(code='mcp_result_unknown'))
+        self.assertIs(self.read(dict(call, error=lost)), self.response)
+        for bad in (dict(call, output=result, error=lost), dict(call, error=error),
+                    dict(call, output=result.replace('missing', 'found'), error=error),
+                    dict(call, status='completed', output='ok', error=lost),
+                    dict(call, status='completed'), dict(call, error='not json'),
+                    dict(call, error=dict(type='http_error', code=1, message='invalid'))):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP receipt'):
+                self.read(bad)
+
     def test_hosted_input_is_checked_across_fragments_results_and_retrieval(self):
         call = dict(type='mcp_call', id='m', status='completed', server_label='docs',
-                    name='list', arguments='{}')
+                    name='list', arguments='{}', output='project record')
         self.response['output'] = [call]
         events = [
             dict(type='response.created', response=dict(id='r')),
-            dict(type='response.output_item.added', item=dict(call, status='in_progress', arguments='')),
+            dict(type='response.output_item.added', item=dict(call, status='in_progress', arguments='', output=None)),
             dict(type='response.mcp_call.in_progress', item_id='m'),
             dict(type='response.mcp_call_arguments.delta', item_id='m', delta='{}'),
             dict(type='response.mcp_call_arguments.done', item_id='m', arguments='{}'),
@@ -1101,6 +1118,24 @@ class HostedCallTests(unittest.TestCase):
             if 0 < index < 7:
                 event['output_index'] = 0
         self.assertIs(read_response_terminal(events, request=self.request), self.response)
+        events[6]['item']['output'] = 'different record'
+        for stream in (events, events[:7]):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP receipt'):
+                read_response_terminal(stream, cursor=cursor, request=self.request,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 0)
+        events[6]['item']['output'] = call['output']
+        # A diagnostic can change even when there is no returned output.
+        failed = deepcopy(events)
+        failed[5]['type'] = 'response.mcp_call.failed'
+        fault = dict(type='http_error', code=503, message='not available')
+        failed[6]['item'].update(status='failed', output=None, error=fault)
+        failed[7]['response']['output'][0] = deepcopy(failed[6]['item'])
+        self.assertIs(read_response_terminal(failed, request=self.request), failed[7]['response'])
+        fault['message'] = 'other error'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP receipt'):
+            read_response_terminal(failed, request=self.request)
         events[3]['delta'] = '[]'
         for stream in (events, events[:4]):
             cursor = ResponseStreamCursor('r')
