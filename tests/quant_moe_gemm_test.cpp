@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
 #include <random>
@@ -37,6 +38,7 @@ using q4t::quant::LoadMoEWeights;
 using q4t::quant::MoEWeightLayout;
 using q4t::quant::MoERoutedForward;
 using q4t::quant::MoEWorkspace;
+using q4t::quant::SfBufferSize;
 using q4t::quant::SfOffset;
 using q4t::quant::SfNumGtiles;
 
@@ -213,7 +215,35 @@ Q4T_TEST(moe_gemm_routed_forward_matches_reference) {
   }
   if (cudaDeviceSynchronize() != cudaSuccess) return false;
   std::vector<float> y(static_cast<size_t>(M) * kHs);
-  cudaMemcpy(y.data(), d_y, y.size() * sizeof(float), cudaMemcpyDeviceToHost);
+  const size_t output_bytes = y.size() * sizeof(float);
+  Q4T_CHECK(cudaMemcpy(y.data(), d_y, output_bytes, cudaMemcpyDeviceToHost) ==
+            cudaSuccess);
+  const auto released = q4t::quant::ReleaseMoEStreams();
+  const auto empty = q4t::quant::ReleaseMoEStreams();
+  Q4T_CHECK(!empty.allocations && !empty.bytes && !empty.events &&
+            !empty.streams);
+  // An earlier case in the same process may have grown the first workspace.
+  // The second run starts from an empty cache using the caller's buffers.
+  Q4T_CHECK(cudaMemset(d_y, 0, output_bytes) == cudaSuccess);
+  Q4T_CHECK(MoERoutedForward(d_x, d_eid, d_rw, d_y, w, d_ws, d_gemm_ws, gemm_ws,
+                             M, k, 0)
+                .ok());
+  std::vector<float> again(y.size());
+  Q4T_CHECK(cudaMemcpy(again.data(), d_y, output_bytes,
+                       cudaMemcpyDeviceToHost) == cudaSuccess);
+  const auto fresh = q4t::quant::ReleaseMoEStreams();
+  Q4T_CHECK(std::memcmp(y.data(), again.data(), output_bytes) == 0);
+  if (!std::getenv("Q4T_MOE_STREAMS")) {
+    const size_t scratch = M * (kHs / 2 + 4 * kMoeIs) + SfBufferSize(M, kHs);
+    Q4T_CHECK(fresh.streams == 7 && fresh.events == 7 &&
+              fresh.allocations == 6 && fresh.bytes == 3 * (scratch + gemm_ws));
+    Q4T_CHECK(released.bytes >= fresh.bytes);
+  }
+  std::printf(
+      "  MoE reacquired allocations=%zu bytes=%zu streams=%zu "
+      "events=%zu identical_bytes=%zu\n",
+      fresh.allocations, fresh.bytes, fresh.streams, fresh.events,
+      output_bytes);
 
   // --- CPU reference ---
   const int num_gu_tiles = SfNumGtiles(kHs);

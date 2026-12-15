@@ -201,6 +201,7 @@ class ChatServer {
   // Destroy last: model, MTP, scheduler and request buffers release their
   // handed allocations before the reservation reclaims unhanded blocks.
   runtime::StartupReservation startup_reservation_;
+  bool owns_cuda_process_state_ = false;
 #endif
   uint64_t cuda_quota_limit_bytes_ = 0;
   uint64_t cuda_async_pool_limit_bytes_ = 0;

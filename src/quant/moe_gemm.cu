@@ -24,6 +24,7 @@
 #include "q4t/quant/moe_decode.h"
 #include "q4t/quant/format.h"
 #include "q4t/quant/swizzle.h"
+#include "q4t/runtime/cleanup_policy.h"
 #include "q4t/runtime/prefill_kernels.h"
 
 namespace q4t {
@@ -288,6 +289,41 @@ __global__ void CombineGroupedKernel(const uint16_t* __restrict__ dn_out,
 }
 
 }  // namespace
+
+MoEStreamRelease ReleaseMoEStreams() noexcept {
+  MoEStreamRelease released;
+  if (!g_moe_streams_init) return released;
+  const runtime::CleanupPhase phase("shutdown.moe_streams");
+  // Destroying a CUDA stream is not a completion fence. Drain every extra
+  // before freeing scratch, including a partially grown set after an OOM.
+  for (auto stream : g_moe_streams)
+    runtime::RequireCleanupSuccess(cudaStreamSynchronize(stream),
+                                   "cudaStreamSynchronize");
+  auto release = [&](void* pointer, size_t bytes) {
+    if (!pointer) return;
+    runtime::RequireCleanupSuccess(cudaFree(pointer), "cudaFree");
+    ++released.allocations;
+    released.bytes += bytes;
+  };
+  for (auto& scratch : g_moe_scratch) {
+    release(scratch.buf, scratch.buf_bytes);
+    release(scratch.gemm_ws, scratch.gws_bytes);
+    scratch = {};
+  }
+  for (auto& event : g_moe_events) {
+    runtime::RequireCleanupSuccess(cudaEventDestroy(event), "cudaEventDestroy");
+    event = nullptr;
+    ++released.events;
+  }
+  for (auto& stream : g_moe_streams) {
+    runtime::RequireCleanupSuccess(cudaStreamDestroy(stream),
+                                   "cudaStreamDestroy");
+    stream = nullptr;
+    ++released.streams;
+  }
+  g_moe_streams_init = false;
+  return released;
+}
 
 size_t MoEWorkspace::RequiredBytes(int M, int k, int hs, int moe_is) {
   const int R = M * k;
