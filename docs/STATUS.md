@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+[MCP 选择与审批规则](evidence/serve-response-mcp-policy-20261215/README.md)已完成源码 L1。保持回包不变，六版 SDK 均保留 14 个正常场景并拒绝 27 个控制条件不匹配的反例。最终版本的 Python 94 项和 Node 89 项通过。目录、回执和审批三项合为一个预构建需求，rev786 不变。
+
 [MCP 调用回执](evidence/serve-response-mcp-result-20261215/README.md)已完成源码 L1。第 29 帧工具结果与终态不同的回包已被拒绝。旧版字符串错误和新版对象错误均可读取。六版 SDK 各通过 15 个正常场景和 25 个反例。目录回放结果保持一致。rev786 的预构建差异与目录校验合为一组。
 
 [Responses 的 MCP 目录与审批](evidence/serve-response-mcp-directory-20261215/README.md)已完成源码 L1。六版 SDK 各保留 10 个正常结果，拒绝此前误收的 23 个异常副本。Python 92 项、Node 87 项通过。需要此校验时使用源码读取器并传入原请求。rev786 主备包沿用旧读取器，随包更新并入下一次综合发行。

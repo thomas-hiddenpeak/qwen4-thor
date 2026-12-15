@@ -985,6 +985,37 @@ function snapshotItem(item, id) {
 
 const slot = row => JSON.stringify([row.namespace, row.name]);
 
+// Freeze only the public name set and read-only choice.
+function mcpFilter(value, id, allowList = false) {
+  const list = allowList && Array.isArray(value);
+  const names = list ? value : value?.tool_names;
+  const flag = value?.read_only;
+  if ((value != null && !list && !object(value)) || (flag != null && typeof flag !== 'boolean') ||
+      (names != null && (!Array.isArray(names) || names.length > 256 || names.some(n => !shortText(n, 256))))) {
+    throw new ResponseStreamProtocolError('Invalid MCP filter', id);
+  }
+  const allowed = names == null ? null : new Set(names);
+  return (name, hint) => (!allowed || allowed.has(name)) && (flag == null || hint == null || flag === hint);
+}
+
+class McpPolicy {
+  constructor(tool, id) {
+    this.allowed = mcpFilter(tool.allowed_tools, id, true);
+    this.direct = (tool.allowed_callers ?? ['direct']).includes('direct');
+    const mode = tool.require_approval;
+    if (mode === 'never') this.never = mcpFilter(null, id);
+    else if (mode != null && mode !== 'always') {
+      if (!object(mode)) throw new ResponseStreamProtocolError('Invalid MCP approval mode', id);
+      if (mode.always != null) this.always = mcpFilter(mode.always, id);
+      if (mode.never != null) this.never = mcpFilter(mode.never, id);
+    }
+  }
+  requiresApproval(name, hint) {
+    // ResponsesMcpApprovalRequired prioritizes always and defaults to approval.
+    return this.always?.(name, hint) || !this.never?.(name, hint);
+  }
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
   constructor(request, id) {
@@ -1009,6 +1040,7 @@ class Catalog {
     this.directOnly = true;
     this.actions = new Map();
     this.mcp = new Map();
+    this.mcpChoices = null;
     this.priorDirectories = new Map();
     this.decisions = new Map();
     this.hasInput = input != null;
@@ -1033,15 +1065,8 @@ class Catalog {
     const declared = new Set();
     for (const tool of tools) {
       if (tool?.type === 'mcp') {
-        const { server_label: label, allowed_tools: allowed } = tool;
-        const names = Array.isArray(allowed) ? allowed : allowed?.tool_names;
-        const readOnly = allowed?.read_only;
-        if (!shortText(label, 256) || (allowed != null && !Array.isArray(allowed) && !object(allowed)) ||
-            (readOnly != null && typeof readOnly !== 'boolean') ||
-            (names != null && (!Array.isArray(names) || names.length > 256 || names.some(n => !shortText(n, 256))))) {
-          throw new ResponseStreamProtocolError('Invalid MCP filter', id);
-        }
-        this.mcp.set(label, { allowed: names == null ? null : new Set(names), readOnly });
+        if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
+        this.mcp.set(tool.server_label, new McpPolicy(tool, id));
       }
       if (['apply_patch', 'local_shell'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
@@ -1059,22 +1084,22 @@ class Catalog {
       if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
     }
   }
-  verifyMcp(snapshot, directories, id) {
+  verifyMcp(snapshot, directories, parents, id) {
     const [identity, data] = snapshot.payload;
     const [label, name, approval] = identity;
     if (this.mcpVisible && !this.mcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
-    const { allowed, readOnly } = this.mcp.get(label) ?? {};
+    const policy = this.mcp.get(label);
     if (snapshot.type === 'mcp_list_tools') {
       for (const [tool, hint] of data[1]) {
-        if ((allowed && !allowed.has(tool)) || (readOnly != null && readOnly !== hint)) {
+        if (policy && !policy.allowed(tool, hint)) {
           throw new ResponseStreamProtocolError('MCP listing conflicts with request', id);
         }
       }
-      directories.set(label, new Set(data[1].map(entry => entry[0])));
+      directories.set(label, new Map(data[1].map(([name, hint]) => [name, hint])));
       return;
     }
     jsonObject(data, id, 'MCP arguments');
-    if (allowed && !allowed.has(name)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
+    if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
     const complete = this.mcpVisible && this.hasInput;
     if (approval != null) {
       // Resumed approvals keep the original proposal even after rediscovery.
@@ -1082,8 +1107,27 @@ class Catalog {
           (this.decisions.get(approval) === false && snapshot.status !== 'failed')) {
         throw new ResponseStreamProtocolError('MCP approval conflicts with request', id);
       }
-    } else if ((complete || directories.has(label)) && !directories.get(label)?.has(name)) {
+      return;
+    }
+    const directory = directories.get(label);
+    if ((complete || directory) && !directory?.has(name)) {
       throw new ResponseStreamProtocolError('Unlisted MCP tool', id);
+    }
+    const hint = directory?.get(name);
+    if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
+    // Program children and resumed approvals are not new direct selections.
+    if (parents.size || !this.mcpVisible) return;
+    if ((policy && !policy.direct) || (this.mcpChoices && !this.mcpChoices.some(
+      ([server, tool]) => server === label && (tool == null || tool === name)))) {
+      throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
+    }
+    if (policy && hint != null) {
+      const required = policy.requiresApproval(name, hint);
+      // A prior catalog can still impose a stricter grant.
+      const fresh = directory !== this.priorDirectories.get(label);
+      if ((required || fresh) && required !== (snapshot.type === 'mcp_approval_request')) {
+        throw new ResponseStreamProtocolError('MCP approval mode conflicts with request', id);
+      }
     }
   }
   permitsAction(type, parent) {
@@ -1112,7 +1156,7 @@ class Catalog {
     for (const item of input) {
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
-        this.priorDirectories.set(item.server_label, new Set(mcpDirectory(item, id)[1].map(row => row[0])));
+        this.priorDirectories.set(item.server_label, new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag])));
       } else if (item?.type === 'mcp_approval_response') {
         if (!shortText(item.approval_request_id, 1024)) {
           throw new ResponseStreamProtocolError('Invalid MCP approval identity', id);
@@ -1237,11 +1281,17 @@ function callsFor(request, suffix = false, id) {
   // A hosted action or program can satisfy required without a direct call.
   let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
   if (choice === 'none') selectors = [];
-  else if (named) selectors = [choice];
+  else if (named || choice?.type === 'mcp') selectors = [choice];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
     required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
-  } else if (choice?.type != null) catalog.actionChoices = [];
+  } else if (choice?.type != null) {
+    catalog.actionChoices = [];
+    if (choice.type !== 'programmatic_tool_calling') catalog.mcpChoices = [];
+  }
+  if (selectors) {
+    catalog.mcpChoices = selectors.filter(t => t?.type === 'mcp').map(t => [t.server_label, t.name]);
+  }
   selectors = selectors?.map(item => [item?.type, item?.name]);
   if (selectors) {
     catalog.actionChoices = selectors.map(([type]) => type);
@@ -1421,7 +1471,7 @@ class Calls {
         } else if (!stored && !this.suffix) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
-        if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, id);
+        if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, parents, id);
         if (item.type === 'mcp_call') {
           const receipt = mcpReceipt(item, id);
           if (row?.done && row.receipt !== receipt) {

@@ -257,6 +257,13 @@ structured errors and the legacy encoded errors are supported. When an
 outcome is unknown, retrieve the existing response. Retrying the tool
 could repeat work that already happened.
 
+For a new direct MCP call, supply the complete request so the reader
+can check the selected server, optional tool name, allowed callers and
+approval policy. Approval is required by default. When both filters
+match, `always` takes precedence over `never`. A decision already supplied
+in the input can resume an earlier call even with `tool_choice: 'none'`.
+The direct selector does not apply to actions owned by an open program.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,
