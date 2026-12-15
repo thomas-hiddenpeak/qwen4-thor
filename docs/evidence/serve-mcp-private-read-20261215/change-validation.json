@@ -1,0 +1,41 @@
+{
+  "level": 2,
+  "scope": "Reviewed private MCP directory and resource checks against the release worker over loopback TLS",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-mcp-private-read-20261215/exit.json"
+  },
+  "verify": "docs/evidence/serve-mcp-private-read-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-reader-provider-release-20261215/issued.json": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "docs/evidence/serve-reader-provider-release-20261215/registration/conditions.json": "f2af894f75a526524b3b978d8f8dc53a450280e18c00ba325ec48e3bbae553a9",
+    "docs/evidence/serve-reader-provider-release-20261215/registration/packages.json": "ed463f41b1c253ac2f8a73156d599fbb435ee75fc01c50878da1a8e7f6a3d4a4",
+    "include/q4t/server/mcp_transport.h": "1b70cda839f149137b5e056aa5998191fbd5b6f63a669b7f36c8f5ad45a5bfc8",
+    "src/main.cpp": "39e257b67bbb9f9974b35f7b403a22282df97f16d28e69d092e910b60b672861",
+    "src/server/file_fetch_http.cpp": "eb0effaf1a0b6094fb12586e96e421321825fa4841d25a5f15787c68bceb77e2",
+    "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/mcp_content.cpp": "421599723f7af3d2c805e407803e44926777c666c77b372f9920343f211d3965",
+    "src/server/mcp_http.cpp": "042a535ebeb4320223411f2e271e34d98ced1105e6e2cdf81bd25ca305d8a5ac",
+    "src/server/mcp_policy.cpp": "4f3485e0055f89fe0bbf1c8b77656697431017bec1740ef137e8a6ed0fbbe467",
+    "src/server/mcp_transport.cpp": "a49d75e7aab935c69e90f338f8322762256c2fa7e7eb85d76f9b82fe1878ae9b",
+    "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
+    "tools/serve_responses/private_mcp_probe.py": "b38fa1af816bea8ec4eb16fb43bfd6da8bc77a2295f69e94ee48e8f134449f2e",
+    "tools/serve_responses/private_record_probe.py": "cadf53c36bde2124e574b870096e1b660241ecef09fa11afa230d9181ac721dd",
+    "tools/serve_responses/test_private_mcp_probe.py": "3e6eea862c64fb883cd2f8ea61e6cfe0480a3176db5093087541b7bf1d77d5f6",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mcp-private-read-20261215/events.jsonl": "f62b815805a03e4b30a1c48b17153e6ea8a77067517ecfe080b47766841bccbf",
+    "docs/evidence/serve-mcp-private-read-20261215/exit.json": "5ca58228d49280a21575b2df6ce11c689eef525efb6850c36259d295e9f8a186",
+    "docs/evidence/serve-mcp-private-read-20261215/loopback.log": "aec597adf23f1fb6124d52920d67c0c64d8523ac328f33742572404e13f30233",
+    "docs/evidence/serve-mcp-private-read-20261215/loopback.py": "96250bf745878e9e0e403adbb5b2c99cc84c062a6d89deda3572b8bebb2d7db1",
+    "docs/evidence/serve-mcp-private-read-20261215/nvml-queries.jsonl": "cdf4b3697859a6e06e57fbabc029d54521e9b240746b7889bd6e4519cb9419c3",
+    "docs/evidence/serve-mcp-private-read-20261215/observed.json": "b32281a5cf91f9d082f4f81db5edb3fa75850b1fe98849455a30431b35cbb975",
+    "docs/evidence/serve-mcp-private-read-20261215/units.log": "9b9adcb2dd49dfb7297d39e5075bab89f0a8dbc2f69aa1982113f41a0c4de86c",
+    "docs/evidence/serve-mcp-private-read-20261215/verify.py": "07d9b2acb20da83de00c2bab81f02613e21aa2003c3f80a72f7d11939ec6fd4d"
+  }
+}

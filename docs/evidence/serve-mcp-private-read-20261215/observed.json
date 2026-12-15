@@ -1,0 +1,285 @@
+{
+  "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+  "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+  "program": "b38fa1af816bea8ec4eb16fb43bfd6da8bc77a2295f69e94ee48e8f134449f2e",
+  "records": {
+    "a": "d68a43f5ca89b816b35785207d0f5aeb9ffb05e7164baf6e54c66c031d44c0dd",
+    "b": "f2af894f75a526524b3b978d8f8dc53a450280e18c00ba325ec48e3bbae553a9"
+  },
+  "live_accounts": 0,
+  "external_requests": 0,
+  "model_starts": 0,
+  "cases": {
+    "offline": {
+      "events": [],
+      "status": "mcp_binding_checked",
+      "rc": 0
+    },
+    "unapproved": {
+      "events": [],
+      "status": "preflight_failed",
+      "rc": 1
+    },
+    "single": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "-:401",
+        "-:401"
+      ],
+      "status": "mcp_record_matched",
+      "rc": 0
+    },
+    "paired": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "b:init",
+        "b:ready",
+        "b:page1",
+        "b:page2",
+        "b:init",
+        "b:ready",
+        "b:read",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "-:401",
+        "-:401"
+      ],
+      "status": "mcp_tenant_records_matched",
+      "rc": 0
+    },
+    "outage": {
+      "events": [
+        "-:502"
+      ],
+      "status": "anonymous_denial_unconfirmed",
+      "rc": 1
+    },
+    "public": {
+      "events": [
+        "-:init",
+        "-:ready",
+        "-:page1",
+        "-:page2"
+      ],
+      "status": "anonymous_denial_unconfirmed",
+      "rc": 1
+    },
+    "schema": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2"
+      ],
+      "status": "catalog_mismatch",
+      "rc": 1
+    },
+    "loop": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2"
+      ],
+      "status": "catalog_unavailable",
+      "rc": 1
+    },
+    "wrong_uri": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "resource_binding_mismatch",
+      "rc": 1
+    },
+    "extra": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "resource_binding_mismatch",
+      "rc": 1
+    },
+    "changed": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "record_mismatch",
+      "rc": 1
+    },
+    "echo": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "invalid_record",
+      "rc": 1
+    },
+    "cross_a": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "b:init",
+        "b:ready",
+        "b:page1",
+        "b:page2",
+        "b:init",
+        "b:ready",
+        "b:read",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "tenant_record_crossover",
+      "rc": 1
+    },
+    "cross_b": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "b:init",
+        "b:ready",
+        "b:page1",
+        "b:page2",
+        "b:init",
+        "b:ready",
+        "b:read"
+      ],
+      "status": "tenant_record_crossover",
+      "rc": 1
+    },
+    "rpc": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "authorized_read_failed",
+      "rc": 1
+    },
+    "lost": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read"
+      ],
+      "status": "preflight_failed",
+      "rc": 1
+    },
+    "after": {
+      "events": [
+        "-:401",
+        "-:403",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "b:init",
+        "b:ready",
+        "b:page1",
+        "b:page2",
+        "b:init",
+        "b:ready",
+        "b:read",
+        "a:init",
+        "a:ready",
+        "a:page1",
+        "a:page2",
+        "a:init",
+        "a:ready",
+        "a:read",
+        "-:502"
+      ],
+      "status": "final_anonymous_denial_unconfirmed",
+      "rc": 1
+    }
+  },
+  "private_directory_removed": true
+}

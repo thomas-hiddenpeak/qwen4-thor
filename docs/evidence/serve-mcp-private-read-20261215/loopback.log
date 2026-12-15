@@ -1,0 +1,17 @@
+offline mcp_binding_checked 0
+unapproved preflight_failed 0
+single mcp_record_matched 11
+paired mcp_tenant_records_matched 25
+outage anonymous_denial_unconfirmed 1
+public anonymous_denial_unconfirmed 4
+schema catalog_mismatch 6
+loop catalog_unavailable 6
+wrong_uri resource_binding_mismatch 9
+extra resource_binding_mismatch 9
+changed record_mismatch 9
+echo invalid_record 9
+cross_a tenant_record_crossover 23
+cross_b tenant_record_crossover 16
+rpc authorized_read_failed 9
+lost preflight_failed 9
+after final_anonymous_denial_unconfirmed 24
