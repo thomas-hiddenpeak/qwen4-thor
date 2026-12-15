@@ -2972,7 +2972,8 @@
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5278,7 +5279,8 @@
         "evidence/serve-runtime-task-continuity-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10041,7 +10043,8 @@
         "evidence/serve-response-context-20261214/README.md",
         "evidence/serve-hosted-call-budget-20261214/README.md",
         "evidence/serve-matroska-selection-20261215/README.md",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "security_requirements": [
@@ -11610,7 +11613,8 @@
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
-        "evidence/serve-function-arguments-20261215/change-validation.json"
+        "evidence/serve-function-arguments-20261215/change-validation.json",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17604,7 +17608,8 @@
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
-        "evidence/serve-mps-lease-admission-20261215/README.md"
+        "evidence/serve-mps-lease-admission-20261215/README.md",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19850,7 +19855,8 @@
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "evidence/serve-function-arguments-20261215/change-validation.json",
-        "evidence/serve-mps-lease-admission-20261215/README.md"
+        "evidence/serve-mps-lease-admission-20261215/README.md",
+        "evidence/serve-response-schema-values-20261215/change-validation.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -30982,7 +30988,7 @@
     },
     "conditional_deployment_blockers": [
       {
-        "condition": "A prebuilt deployment requires the bundled Responses clients to validate token usage or function arguments before returning tool calls or acknowledging a terminal event.",
+        "condition": "A prebuilt deployment requires the bundled Responses clients to validate token usage, function arguments or structured answer values before returning tool calls or acknowledging a terminal event.",
         "observed_on_revision": 784,
         "observed_packages": {
           "primary": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
@@ -30993,7 +30999,9 @@
         "source_qualified": "evidence/serve-responses-usage-reader-20261215/change-validation.json",
         "remaining": "Use the source readers or ship both updated readers in the next integrated release when required.",
         "arguments_readback": "evidence/serve-function-arguments-20261215/bundled.json",
-        "arguments_qualified": "evidence/serve-function-arguments-20261215/change-validation.json"
+        "arguments_qualified": "evidence/serve-function-arguments-20261215/change-validation.json",
+        "schema_readback": "evidence/serve-response-schema-values-20261215/bundled.json",
+        "schema_qualified": "evidence/serve-response-schema-values-20261215/change-validation.json"
       }
     ],
     "resolved_rev776_conditional_deployment_blockers": [
@@ -32807,6 +32815,28 @@
           "charged_endpoint_bytes": 67108864,
           "untrusted_imports_covered": false,
           "physical_ram_limit": false
+        },
+        "responses_schema_values_reader": {
+          "tasks": [
+            "A07",
+            "A08",
+            "A11",
+            "A12",
+            "Q01",
+            "Q02"
+          ],
+          "level": 1,
+          "scope": "Structured Responses terminal values and replayed program answers",
+          "registered_revision": 784,
+          "source_qualified": "evidence/serve-response-schema-values-20261215/change-validation.json",
+          "readback": "evidence/serve-response-schema-values-20261215/bundled.json",
+          "sdk_versions": 6,
+          "controls_per_version": 8,
+          "invalid_per_version": 32,
+          "historical_per_version": 120,
+          "model_starts": 0,
+          "distribution": "evidence/serve-response-schema-values-20261215/plan.json",
+          "source_commit": "9111d31ccab092f72cd0ed7a166d1e5da33a1b0a"
         }
       }
     },
