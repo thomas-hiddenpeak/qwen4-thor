@@ -1,0 +1,75 @@
+{
+  "previous_revision": 786,
+  "need_review": 0,
+  "business": "PASS",
+  "source": "15357e67ae2b5e7e588b27f1960c4eb07acf966e",
+  "previous_business": {
+    "previous_revision": 784,
+    "need_review": 0,
+    "business": "PASS",
+    "source": "4ad3380787c0939cf9ec070cd7f1d964c588e09b",
+    "merge": "e6756ad28102316c3b3307aa828168c3ec629a94",
+    "pr": 644,
+    "verification": "729e0080b12e5e045922f9172dcebf79c25a6384498dc69d1488e19fcf007391",
+    "preflight_sha256": "3a6f700ff6749d19c5c0628a8762a470a00ae3533b76a024857c5ff796b4f080",
+    "lease": "7d9ad275a524b2a01330a41ca2f91da93ab0ce3098d076fbf4d667d391895591",
+    "model_starts": 5,
+    "chat_requests": 12,
+    "reads": 6,
+    "repeated_reads": 0,
+    "transitions": 6
+  },
+  "preflight_sha256": "68473755c9a2486556e959266514b2ecc839fa1c7c17ae5dd125b16e8eff1db9",
+  "matched": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "unchanged"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-main-reserve-3346b22b0",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-reserve-main-56b2549ec",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "unchanged"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "reviewed",
+      "release": "pair-main-reserve-3346b22b0",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "reviewed",
+      "release": "pair-reserve-main-56b2549ec",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0"
+    }
+  ],
+  "model_starts": 0,
+  "chat_requests": 0,
+  "reads": 0,
+  "verified_reuse": true,
+  "transitions": 6,
+  "verification": "93b98e87ae131a0ab72f41e841187810e2e7a77348a4080b9ef68175b4ca054d",
+  "new_grants": 0,
+  "unchanged_roles": true
+}

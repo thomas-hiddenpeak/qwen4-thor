@@ -1,5 +1,7 @@
 # 当前状态（2026-12-15）
 
+[主备候选联合短验](evidence/serve-guardian-readers-20261215/README.md)已通过。主线 `15357e67a` 的宿主停止保护、Guardian 和新读取器共用一次综合发行。两个实际包完成 4 次生成和 8 个受管请求，复用 4 份容量证据。设备仍为 rev786，阶段 CI 及停止态登记完成前保留原有两项部署限制。
+
 [Responses 与 Assistants 独立客户端](evidence/serve-readers-standalone-20261215/README.md)已可交付。主线 `f0bdfb599` 生成的独立归档在六版 SDK 上通过 120 个隔离回放，包含 60 个异常对照。使用者可固定此客户端并继续用 rev786。设备包、宿主入口和回退版本均未替换。
 
 [Assistants 消息正文与引用](evidence/serve-assistant-content-20261215/README.md)已通过源码 L1。两个读取器各拒绝 20 个旧版误收的原始帧变体。六版 SDK 共 590 次本地回放，保留原有正常和未完成消息。新增异常中有 16 次在 Python SDK 内部提前报错，单列记录。rev786 主备仍使用旧客户端，需此保证时先用源码。本次仅更新预演中的两个客户端文件，与 Responses 同组发行。

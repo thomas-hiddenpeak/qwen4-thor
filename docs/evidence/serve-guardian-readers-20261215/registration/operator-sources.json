@@ -1,0 +1,29 @@
+{
+  "source": "15357e67ae2b5e7e588b27f1960c4eb07acf966e",
+  "native_sources": 86,
+  "entries": {
+    "day": {
+      "count": 771,
+      "plan": "cdf333e0d701a655d593d3647fedde16d427fa1a2d285d8c7ce9996958343f7b",
+      "added": [
+        "tools/serve_recovery/testdata/archive_sources/c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e.py.txt",
+        "tools/serve_recovery/testdata/deployment-store-153aa795e.py.txt"
+      ],
+      "checked": true,
+      "model_actions": 0
+    },
+    "cold": {
+      "count": 767,
+      "plan": "d3872a49b70a97ee219dc01b69b55b1209f04dfa8750a061c8f8c48a0455fab4",
+      "added": [
+        "tools/serve_recovery/testdata/archive_sources/c098650497aecbf5806d6956bb858d07e27a349755fa959d40d707cfa285d09e.py.txt",
+        "tools/serve_recovery/testdata/deployment-store-153aa795e.py.txt"
+      ],
+      "checked": true,
+      "model_actions": 0
+    }
+  },
+  "source_count": 795,
+  "sources_sha256": "f6a91b2deb57261740262b3ecf76db5498650e0ed3b6f57c19519c481e84df05",
+  "missing_from_previous_checkout": []
+}

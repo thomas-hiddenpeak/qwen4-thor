@@ -1,0 +1,21 @@
+{
+  "maintenance_manager": "fdba70c27e1fb1e199b760407d0414019346b90fd26a5a3f1bb2d40f8b83bfe4",
+  "publication_manager": "fdba70c27e1fb1e199b760407d0414019346b90fd26a5a3f1bb2d40f8b83bfe4",
+  "before_revision": 786,
+  "prior": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+  "target": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+  "previous_sources": 170,
+  "native_change": "src/service/guardian_main.cpp",
+  "engine_changed": false,
+  "distributed_changes": [
+    "engine/clients/tools/serve_responses/stream_client.mjs",
+    "engine/clients/tools/serve_responses/stream_client.py",
+    "source/tools/serve_recovery/deployment.py",
+    "source/tools/serve_recovery/host_entry.py",
+    "source/tools/serve_recovery/host_install.py",
+    "source/tools/serve_recovery/host_systemd.py",
+    "source/tools/serve_recovery/outer_daemon.py",
+    "source/tools/serve_recovery/outer_runtime.py",
+    "source/tools/serve_recovery/version_archive.py"
+  ]
+}
