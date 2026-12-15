@@ -1,0 +1,1125 @@
+{
+  "input": "5ae79fc757741d75dbbc641524820ed2e9b0dcfe2cb4e060b744b71c11b7dd5f",
+  "readers": {
+    "python": {
+      "name": "tools/serve_responses/stream_client.py",
+      "sha256": "b37462db133677322ba680317f9fb5d5bbaa86da013857ddc4d1b90a110c5bd0"
+    },
+    "node": {
+      "name": "tools/serve_responses/stream_client.mjs",
+      "sha256": "1976d9607162b74f98d3adfa5553ba626e6b2ece72f9f95cbb6ad2cc826abd87"
+    }
+  },
+  "sdks": {
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "cases": {
+        "primary/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/modified": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/modified": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "cases": {
+        "primary/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/modified": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/partial": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998,
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/modified": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "node": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "cases": {
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    },
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "cases": {
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "cases": {
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "cases": {
+        "primary/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "primary/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "primary/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_7c74283589f18f60aec4d13ccfecf034"
+          }
+        },
+        "fallback/complete": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 19,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/partial": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/recover": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "status": "completed",
+            "text": "{\"start\": \"red\", \"end\": \"blue\"}",
+            "inputs": 985,
+            "outputs": 13,
+            "total": 998
+          }
+        },
+        "fallback/modified": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        },
+        "fallback/gap": {
+          "sync": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST"
+            ],
+            "position": 1,
+            "bound": "resp_1d0be24d19da8636d4c2492f026d448a"
+          }
+        }
+      }
+    }
+  }
+}

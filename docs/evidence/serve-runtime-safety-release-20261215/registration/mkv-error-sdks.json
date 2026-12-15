@@ -1,0 +1,1008 @@
+{
+  "node-6.34.0": {
+    "version": "6.34.0",
+    "roles": {
+      "primary": {
+        "node": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "node": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "node-7.47.0": {
+    "version": "7.47.0",
+    "roles": {
+      "primary": {
+        "node": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "node": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-2.33.0": {
+    "version": "2.33.0",
+    "roles": {
+      "primary": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-2.8.1": {
+    "version": "2.8.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-3.42.1": {
+    "version": "3.42.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  },
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "roles": {
+      "primary": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_7c74283589f18f60aec4d13ccfecf034",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      },
+      "fallback": {
+        "sync": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        },
+        "asynchronous": {
+          "foreign_type": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "audio_only": {
+            "status": 400,
+            "exception": "BadRequestError",
+            "code": "invalid_file_video",
+            "param": "/content/0",
+            "type": "invalid_request_error"
+          },
+          "stored": {
+            "id": "resp_1d0be24d19da8636d4c2492f026d448a",
+            "colors": {
+              "start": "red",
+              "end": "blue"
+            },
+            "input_tokens": 985
+          },
+          "foreign": {
+            "status": 404,
+            "exception": "NotFoundError",
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error"
+          }
+        }
+      }
+    },
+    "requests": [
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "primary",
+        "foreign_type"
+      ],
+      [
+        "primary",
+        "audio_only"
+      ],
+      [
+        "primary",
+        "stored"
+      ],
+      [
+        "primary",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ],
+      [
+        "fallback",
+        "foreign_type"
+      ],
+      [
+        "fallback",
+        "audio_only"
+      ],
+      [
+        "fallback",
+        "stored"
+      ],
+      [
+        "fallback",
+        "foreign"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,381 @@
+[
+  {
+    "condition": "A prebuilt ingress must accept both assistant reasoning aliases, one null, for Chat moderation or Evals replay without a client-side projection.",
+    "source_qualified": "evidence/serve-history-alias-projection-20261214/change-validation.json",
+    "remaining": "Omit the null counterpart or use the updated source reader on rev782. Native prebuilt support requires a grouped release.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-history-alias-projection-20261214/host.json",
+    "response_credential_param": {
+      "condition": "Prebuilt Responses must identify cancel_token when request_id is valid.",
+      "source_qualified": "evidence/serve-credential-param-20261214/change-validation.json",
+      "remaining": "Refresh both server programs at the integrated release and verify protocol transitions."
+    }
+  },
+  {
+    "condition": "Deployment must use the bundled Node reader to authorize tools from streamed Chat replies.",
+    "source_qualified": "evidence/serve-chat-stream-identity-20261214/change-validation.json",
+    "remaining": "Use the corrected source Node reader or the existing Python reader. Include the Node reader in the next grouped release when a packaged copy is required.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-chat-stream-identity-20261214/observations.json"
+  },
+  {
+    "condition": "A deployment relies exclusively on the packaged standalone device manager to resume removal after one directory has gone.",
+    "source_qualified": "evidence/serve-cold-path-20261214/change-validation.json",
+    "remaining": "Use the verified source management entry with the original state and lease. Group both packaged copies at the next integrated release when required.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-cold-path-20261214/cli.jsonl"
+  },
+  {
+    "condition": "The optional host ensure entry must distinguish a busy policy writer from an owner and retire stale requests before resource entry.",
+    "source_qualified": "evidence/serve-host-policy-probe-20261214/change-validation.json",
+    "remaining": "Group with the next integrated release if required and hand off to a new protected installation. Existing copies are unchanged.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "matching_manager_source",
+    "readback": "evidence/serve-host-policy-probe-20261214/before-interleave.json"
+  },
+  {
+    "condition": "A packaged Node Chat reader must reject conflicting HTTP or error metadata, or a Python capture callback may rebind the request while reading a reply.",
+    "source_qualified": "evidence/serve-chat-http-contract-20261214/change-validation.json",
+    "remaining": "Use the source clients and an explicit source migration for persisted project tasks. Keep both packaged clients together at the next integrated release if needed.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-chat-http-contract-20261214/thor.json",
+    "python_choice_count": {
+      "remaining": "Use current source for n=0 and boolean rejection. Group Python count checks with the existing packaged client update.",
+      "readback": "evidence/serve-chat-choice-recovery-20261214/thor.json",
+      "source_qualified": "evidence/serve-chat-choice-recovery-20261214/change-validation.json"
+    },
+    "python_preflight": {
+      "remaining": "Keep the original dict unchanged through preflight or use the updated source reader. Ship with the same bundled Python client update when required.",
+      "readback": "evidence/serve-preflight-binding-20261214/thor.json",
+      "source_qualified": "evidence/serve-preflight-binding-20261214/change-validation.json"
+    },
+    "explicit_cancel": {
+      "source_qualified": "evidence/serve-client-cancel-20261214/change-validation.json",
+      "readback": "evidence/serve-client-cancel-20261214/thor.json",
+      "remaining": "Bundle the validated Python and Node clients in the existing grouped release when prebuilt explicit cancellation is required. The 202 acknowledgement never proves completion.",
+      "original_streams": "evidence/serve-mps-client-lifetime-20261214/change-validation.json"
+    },
+    "chat_stream_mode": {
+      "source_qualified": "evidence/serve-chat-stream-projection-20261214/change-validation.json",
+      "readback": "evidence/serve-chat-stream-projection-20261214/thor.json",
+      "remaining": "Bundle both client fixes with the grouped client release. On rev782 use explicit booleans and omit stream options for ordinary requests."
+    },
+    "chat_credentials": {
+      "source_qualified": "evidence/serve-chat-request-credentials-20261214/change-validation.json",
+      "readback": "evidence/serve-chat-request-credentials-20261214/thor.json",
+      "remaining": "Both rev782 client bundles send partial or invalid credential pairs. Include the Python and Node Chat readers in the existing release group. The source task store requires a separate explicit runtime upgrade."
+    },
+    "chat_deadlines": {
+      "source_qualified": "evidence/serve-chat-deadline-20261214/change-validation.json",
+      "readback": "evidence/serve-chat-deadline-20261214/thor.json",
+      "remaining": "Both rev782 Python clients reject valid long request budgets and the Node readers forward invalid values. Update the same client bundles together. Source task upgrades remain explicit."
+    },
+    "chat_audio_binding": {
+      "source_qualified": "evidence/serve-chat-audio-binding-20261215/change-validation.json",
+      "readback": "evidence/serve-chat-audio-binding-20261215/thor.json",
+      "remaining": "Both rev782 Python and Node clients accept speech that conflicts with the original request or the selected choice. Update the same client bundles together. Source task upgrades remain explicit."
+    },
+    "chat_logprobs_binding": {
+      "source_qualified": "evidence/serve-chat-logprobs-binding-20261215/change-validation.json",
+      "readback": "evidence/serve-chat-logprobs-binding-20261215/thor.json",
+      "remaining": "Both rev782 Python and Node clients accept probability output inconsistent with the request or returned choice. Update the same client bundles together. Source task upgrades remain explicit."
+    },
+    "chat_structured_receipt": {
+      "source_qualified": "evidence/serve-chat-structured-receipt-20261215/change-validation.json",
+      "readback": "evidence/serve-chat-structured-receipt-20261215/thor.json",
+      "remaining": "Both rev782 readers accept malformed structured final Chat content. Use current source clients when root object integrity is required until a grouped distribution refreshes both clients."
+    }
+  },
+  {
+    "condition": "Clients require functions[].strict on the id-less legacy response dialect from a registered package.",
+    "source_qualified": "evidence/serve-legacy-strict-20261214/change-validation.json",
+    "remaining": "Use tools[].function.strict on rev782, or include the native fix in the next grouped release for legacy clients.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "published_schema_and_matching_adapter_source",
+    "readback": "evidence/serve-history-alias-projection-20261214/protocols.json.gz",
+    "empty_history_list": {
+      "condition": "Raw legacy function history also includes an empty modern tool_calls list.",
+      "remaining": "Use new source history builders on rev782 or include the native handler with legacy strict at the grouped release.",
+      "readback": "evidence/serve-chat-nested-history-20261214/observed.json.gz",
+      "source_qualified": "evidence/serve-chat-nested-history-20261214/change-validation.json"
+    },
+    "explicit_parallel": {
+      "condition": "Clients must send functions and explicit parallel_tool_calls=true unchanged.",
+      "remaining": "Use tools or migrate declarations before sending to rev782. Include native support with legacy strict in the grouped release.",
+      "readback": "evidence/serve-legacy-parallel-20261214/device.json",
+      "source_qualified": "evidence/serve-legacy-parallel-20261214/change-validation.json"
+    }
+  },
+  {
+    "condition": "Deployments must use packaged Chat clients to bind proposed tool calls to request controls.",
+    "source_qualified": "evidence/serve-chat-selection-20261214/change-validation.json",
+    "remaining": "Use the source clients now or include both readers at the next combined release.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-chat-selection-20261214/thor.json"
+  },
+  {
+    "condition": "Deployments need packaged Responses readers to enforce direct and shared tool limits, terminal consistency, visible discovery, hosted inputs or program lifecycle.",
+    "source_qualified": "evidence/serve-responses-call-limits-20261214/change-validation.json",
+    "remaining": "Use the source readers with the original request now or include them at the next combined release.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-responses-call-limits-20261214/baseline.json",
+    "discovery_qualification": "evidence/serve-response-tool-discovery-20261214/change-validation.json",
+    "discovery_readback": "evidence/serve-response-tool-discovery-20261214/baseline.json",
+    "program_qualification": "evidence/serve-response-program-binding-20261214/change-validation.json",
+    "program_readback": "evidence/serve-response-program-binding-20261214/baseline.json",
+    "context_identity": {
+      "source_qualified": "evidence/serve-response-context-20261214/change-validation.json",
+      "readback": "evidence/serve-response-context-20261214/readback.json",
+      "remaining": "Include both Responses readers at the next grouped release when packaged model and conversation identity checks are required."
+    },
+    "assistant_actions": {
+      "source_qualified": "evidence/serve-assistant-stream-binding-20261214/change-validation.json",
+      "readback": "evidence/serve-assistant-stream-binding-20261214/installed.json",
+      "remaining": "Include the shared Python and Node stream readers with their declarations when a packaged deployment needs Assistants action identity and submission checks. Supply the original IDs and outputs to compare against the request."
+    },
+    "hosted_call_budget": {
+      "source_qualified": "evidence/serve-hosted-call-budget-20261214/change-validation.json",
+      "readback": "evidence/serve-hosted-call-budget-20261214/readback.json",
+      "remaining": "Include both readers in the next combined release for customers requiring bundled shared-budget and hosted input checks."
+    },
+    "structured_answer": {
+      "source_qualified": "evidence/serve-responses-structured-reader-20261215/change-validation.json",
+      "readback": "evidence/serve-responses-structured-reader-20261215/registered.json",
+      "remaining": "Bundle these readers at the next integrated release when packaged structured Responses checks are required."
+    },
+    "client_action_reader": {
+      "source_qualified": "evidence/serve-responses-action-reader-20261215/change-validation.json",
+      "readback": "evidence/serve-responses-action-reader-20261215/registered.json",
+      "remaining": "Bundle these readers at the next integrated release when packaged client action checks are required."
+    },
+    "hosted_answer_reader": {
+      "source_qualified": "evidence/serve-responses-hosted-answer-20261215/change-validation.json",
+      "readback": "evidence/serve-responses-hosted-answer-20261215/registered.json",
+      "remaining": "Bundle these readers at the next integrated release when packaged structured hosted-answer checks are required."
+    },
+    "probability_reader": {
+      "source_qualified": "evidence/serve-responses-probability-reader-20261215/change-validation.json",
+      "readback": "evidence/serve-responses-probability-reader-20261215/registered.json",
+      "remaining": "Bundle these readers at the next integrated release when packaged probability checks are required."
+    }
+  },
+  {
+    "condition": "A deployment depends on the packaged supervisor or device manager to hold new GPU work while configuration recovery is outstanding.",
+    "source_qualified": "evidence/serve-lease-recovery-marker-20261214/change-validation.json",
+    "remaining": "Complete verified configuration restoration with the original lease holder before starting rev782. Include all affected protected service sources together in the next grouped release.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-lease-recovery-marker-20261214/thor.json",
+    "issuer_qualification": "evidence/serve-cold-lease-checks-20261214/change-validation.json",
+    "issuer_readback": "evidence/serve-cold-lease-checks-20261214/thor.json"
+  },
+  {
+    "condition": "A prebuilt service must advertise MKV, classify .mkv uploads and reject audio-only Matroska or foreign EBML before decoder dispatch.",
+    "source_qualified": "evidence/serve-matroska-input-20261214/change-validation.json",
+    "remaining": "Group the MKV capability declaration, explicit profile migration, native video validation and MCP projection with the next requested integrated release. On rev782 use known video inputs.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-matroska-input-20261214/installed.json",
+    "matroska_video_selection": {
+      "condition": "A packaged service must select one enabled default video in an MKV or WebM file and preserve its own presentation timeline.",
+      "source_qualified": "evidence/serve-matroska-selection-20261215/change-validation.json",
+      "remaining": "Recheck both engine roles and outstanding migration directions with the grouped MKV release. No new readback of installed media behaviour."
+    }
+  },
+  {
+    "condition": "A packaged adaptive deployment with a service memory domain requires a full new recovery interval after max or OOM events and independently timed evidence before proposing a promotion.",
+    "source_qualified": "evidence/serve-pressure-recovery-20261214/change-validation.json",
+    "remaining": "Update the profile controller and resource client together in the next grouped release for affected deployments. This does not close aggregate physical memory enforcement.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-pressure-recovery-20261214/replay.json",
+    "pending_promotion": {
+      "source_qualified": "evidence/serve-promotion-handoff-20261214/change-validation.json",
+      "readback": "evidence/serve-promotion-handoff-20261214/replay.json",
+      "remaining": "Include the post-receipt host and configured memory-domain recheck in the same grouped release. Host-only adaptive profiles also need this controller for fresh host evidence before a planned drain."
+    },
+    "task_creation_denial": {
+      "source_qualified": "evidence/serve-pid-pressure-20261214/change-validation.json",
+      "readback": "evidence/serve-pid-pressure-20261214/replay.json",
+      "remaining": "Include the PID event check with the resource controller update when deployments require a full recovery interval after task denial."
+    },
+    "restart_during_promotion": {
+      "source_qualified": "evidence/serve-pending-promotion-20261214/change-validation.json",
+      "readback": "evidence/serve-pending-promotion-20261214/compare.json",
+      "remaining": "Update cold profile selection with the controller in the same grouped release. Either registered package waits for primary memory while a promotion is pending, including host-only deployments."
+    },
+    "task_headroom": {
+      "source_qualified": "evidence/serve-task-headroom-20261214/change-validation.json",
+      "readback": "evidence/serve-task-headroom-20261214/thread-candidate.json",
+      "remaining": "Deliver the bound service task limit check together with pressure recovery. Both installed controllers predate the no-denial saturation guard."
+    }
+  },
+  {
+    "condition": "Packaged realtime connections and optional Live workers need aggregate host admission and process-specific address space limits.",
+    "source_qualified": "evidence/serve-realtime-headroom-20261214/change-validation.json",
+    "remaining": "Carry this post-freeze native delta into the next applicable integrated pair and recheck both roles and protocol transitions.",
+    "observed_on_revision": 782,
+    "observed_packages": {
+      "primary": "282852b2fb824c654996fdd3689f94d5a413d897eaa5ea65cb041227c9555c83",
+      "fallback": "5c58776d2696ad878c3f76b01f99d9ddd34e53b9960ad8d454be4272a2cf9d47"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-realtime-headroom-20261214/registered.json",
+    "comparison": "Both original source manifests were read back. The real network exercise used the source candidate only.",
+    "auxiliary_pending": {
+      "source_qualified": "evidence/serve-auxiliary-reservations-20261214/change-validation.json",
+      "readback": "evidence/serve-auxiliary-reservations-20261214/registered.json",
+      "scope": "Account for concurrent auxiliary model loads and workspaces in both directions under the same host and visible cgroup headroom.",
+      "staging_recheck": "evidence/serve-asset-transfer-20261214/change-validation.json",
+      "cpu_child_defaults": "evidence/serve-worker-visibility-20261214/change-validation.json",
+      "concurrent_memory_observation": "evidence/serve-memory-observation-20261214/change-validation.json",
+      "live_worker_limits": "evidence/serve-live-address-space-20261214/change-validation.json",
+      "live_distribution": "evidence/serve-live-distribution-20261214/change-validation.json"
+    },
+    "sip_recovery": {
+      "condition": "Incoming SIP must survive reader admission failure and recover lost workers independently.",
+      "source_qualified": "evidence/serve-sip-recovery-20261214/change-validation.json",
+      "remaining": "Qualify packaged recovery of both roles with the same Live worker delivery group."
+    },
+    "media_retirement": {
+      "condition": "An idle service must reap retired WebRTC and SIP media processes even with vacant lower slots.",
+      "source_qualified": "evidence/serve-media-retirement-20261214/change-validation.json",
+      "remaining": "Ship and qualify in the same Live group on both roles."
+    },
+    "worker_memory": {
+      "condition": "Account for SIP listeners, publishers, outbound signaling and media together before admitting Live or optional model work.",
+      "source_qualified": "evidence/serve-live-worker-memory-20261214/change-validation.json",
+      "remaining": "Verify both prebuilt roles against the updated three-worker plan. Keep the service-wide physical limit open."
+    },
+    "isolated_memory": {
+      "condition": "Share admission across 12 isolated CPU worker domains, live processes and optional models.",
+      "source_qualified": "evidence/serve-isolated-worker-memory-20261214/change-validation.json",
+      "remaining": "Qualify prebuilt roles with the same shared accounting. The physical limit remains open."
+    },
+    "inherited_limits": {
+      "condition": "Retain stricter inherited worker limits and reject mappings exceeding the effective soft limit.",
+      "source_qualified": "evidence/serve-worker-inheritance-20261214/change-validation.json",
+      "remaining": "Verify inherited limits on both packaged roles at the integrated release."
+    },
+    "optional_memory_high": {
+      "condition": "Decline optional work before crossing visible memory.high even with ample space below memory.max.",
+      "source_qualified": "evidence/serve-optional-high-20261214/change-validation.json",
+      "remaining": "Verify updated engine and protocol identities on both packaged roles with the existing grouped release."
+    },
+    "http_pressure": {
+      "condition": "Retain the serving model when new HTTP threads, descriptors or socket buffers are temporarily unavailable.",
+      "source_qualified": "evidence/serve-http-pressure-20261214/change-validation.json",
+      "remaining": "Update both packaged engines and check the protocol transitions at the grouped release."
+    },
+    "ingress_pressure": {
+      "condition": "Keep the TLS listener available for queued clients after descriptor exhaustion.",
+      "source_qualified": "evidence/serve-ingress-pressure-20261214/change-validation.json",
+      "remaining": "Qualify the gateway and engine together with both packaged roles at the grouped release."
+    },
+    "application_body_memory": {
+      "condition": "Share headroom between large application bodies, optional model loading and worker reservations while keeping small requests independent.",
+      "source_qualified": "evidence/serve-body-headroom-20261214/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "ingress_body_relay": {
+      "condition": "Forward large application requests through a bounded native gateway buffer with authenticated body deadlines and a final authority check.",
+      "source_qualified": "evidence/serve-ingress-relay-20261215/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "body_buffer_growth": {
+      "condition": "Cover native application body buffer capacity and overlapping chunk replacements in shared reservations.",
+      "source_qualified": "evidence/serve-body-growth-20261215/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "json_workspace": {
+      "condition": "Reserve headroom for the first JSON tree of a large buffered application request after receiving its last byte.",
+      "source_qualified": "evidence/serve-json-admission-20261215/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "batch_input_memory": {
+      "condition": "Account for large Batch JSONL lines, held parse trees and native endpoint reparsing during detached execution.",
+      "source_qualified": "evidence/serve-batch-memory-20261215/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "responses_parse_memory": {
+      "condition": "Reserve shared JSON workspace at Responses WebSocket reception and execution and for Live Responses and Decisions. Release pending tool requirements with the final steer.",
+      "source_qualified": "evidence/serve-responses-parse-memory-20261215/change-validation.json",
+      "remaining": "Refresh both engines and ingress binaries and verify task transitions at the grouped release."
+    },
+    "background_input_memory": {
+      "condition": "Reserve shared memory for retained Responses input before background publication and permit transfer, including recovered jobs.",
+      "source_qualified": "evidence/serve-response-job-memory-20261215/change-validation.json",
+      "remaining": "Refresh both engines and verify six transitions at the grouped release. Later runtime growth and driver allocations remain separate."
+    },
+    "socket_history_budget": {
+      "condition": "Preserve connection-local WebSocket ancestry and pending tools when the additional history parse cannot fit alongside current requests.",
+      "source_qualified": "evidence/serve-socket-history-budget-20261215/change-validation.json",
+      "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
+    },
+    "application_payload_restore": {
+      "condition": "Require shared headroom for restoring large application strings, including cached sources and repeated destinations.",
+      "source_qualified": "evidence/serve-payload-read-budget-20261215/change-validation.json",
+      "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
+    },
+    "object_reply_budget": {
+      "condition": "Require shared headroom for receiving and decoding large non-mutating object replies, with worker continuity after a local refusal.",
+      "source_qualified": "evidence/serve-object-reply-budget-20261215/change-validation.json",
+      "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
+    },
+    "object_write_budget": {
+      "condition": "Require shared headroom for large mutations before enqueueing, including preparations for external application fields.",
+      "source_qualified": "evidence/serve-object-write-budget-20261215/change-validation.json",
+      "remaining": "Recheck both engines at the grouped release. Driver allocations and later copies remain separate."
+    }
+  }
+]

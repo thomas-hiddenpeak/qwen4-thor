@@ -1,0 +1,44 @@
+{
+  "source": "afa38e1b780f547a2280719352e8fabdca8fd136",
+  "native_sources": 86,
+  "entries": {
+    "day": {
+      "count": 769,
+      "plan": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
+      "added": [
+        "tools/examples/js/legacy_tools.mjs",
+        "tools/examples/js/test_legacy_tools.mjs",
+        "tools/examples/legacy_tools.py",
+        "tools/examples/test_legacy_tools.py",
+        "tools/serve_recovery/test_host_entry.py",
+        "tools/serve_recovery/test_isolated_worker_memory.py",
+        "tools/serve_recovery/test_profile_controller.py",
+        "tools/serve_recovery/test_resource_client.py"
+      ],
+      "checked": true,
+      "model_actions": 0
+    },
+    "cold": {
+      "count": 765,
+      "plan": "040eca729cfd52533973d58954cf28aee30eb5f859f661b473088be530e73645",
+      "added": [
+        "src/service/live_worker_limits.h",
+        "tools/examples/js/legacy_tools.mjs",
+        "tools/examples/js/test_legacy_tools.mjs",
+        "tools/examples/legacy_tools.py",
+        "tools/examples/test_legacy_tools.py",
+        "tools/serve_recovery/test_host_entry.py",
+        "tools/serve_recovery/test_isolated_worker_memory.py",
+        "tools/serve_recovery/test_profile_controller.py",
+        "tools/serve_recovery/test_resource_client.py"
+      ],
+      "checked": true,
+      "model_actions": 0
+    }
+  },
+  "source_count": 793,
+  "sources_sha256": "39e87af456048719f0c5d4fd556ed97f60fd9f981e688e5f65d977738fa0a828",
+  "missing_from_previous_checkout": [
+    "src/service/live_worker_limits.h"
+  ]
+}
