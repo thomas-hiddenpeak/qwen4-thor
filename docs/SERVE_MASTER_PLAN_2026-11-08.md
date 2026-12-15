@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A08、A12、Q01、Q02 · rev784 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-reader-task-continuity-20261215/README.md)
+
 Q01、Q02、Q03 的[四组综合发行](evidence/serve-reader-provider-release-20261215/README.md)已完成候选主备原生 TLS 容量短验。A11 的本机连接器、随包读取器与 R09 的入口修复一起交付。私有租户实测、实际重启、R07 和长稳仍独立保留。
 
 Q01、Q02、Q03 的[四组来源和实物核对](evidence/serve-rev784-preflight-20261215/README.md)已完成。冻结点 48 个变化输入均有同级或更高级引用，13 份回执中仅 3 份全输入相同。保留新包签封、迁移、真实接管和 7 条独立工作。

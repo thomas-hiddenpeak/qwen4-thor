@@ -1,0 +1,73 @@
+{
+  "source_commit": "f46b0a03a089889d8771b03c3c6b772f2a21ec72",
+  "packages": {
+    "old-main": {
+      "role": "primary",
+      "manifest": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "protocol": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508",
+      "engine": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "inventory": "beef4bf8dcd536310f35eb3a3a9779177b12f73194ad0cf81f385c47c899f235"
+    },
+    "old-reserve": {
+      "role": "fallback",
+      "manifest": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f",
+      "protocol": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb",
+      "engine": "36a7fa72e8598a3886bcf9f32cfabea2ba9bf8d7f692bc91d5c3270f7bf694ae",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "inventory": "c141ab6983571f618d0a8f425d9c9e133d99bb1c96398ba35d4cfc8ce8085ca3"
+    },
+    "main": {
+      "role": "primary",
+      "manifest": "2c6caefe5548afde1cb3436cd47c36175d3b9a071dc66ed1f40bad7f4a3e5a64",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "inventory": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7"
+    },
+    "reserve": {
+      "role": "fallback",
+      "manifest": "1432fe7ab02112f3a00a3cca75b8a75b114493973d429f5b5c2b3595819a1c37",
+      "protocol": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+      "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "inventory": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4"
+    }
+  },
+  "cases": {
+    "old-main-main": [
+      "old-main",
+      "main"
+    ],
+    "old-main-reserve": [
+      "old-main",
+      "reserve"
+    ],
+    "old-reserve-main": [
+      "old-reserve",
+      "main"
+    ],
+    "old-reserve-reserve": [
+      "old-reserve",
+      "reserve"
+    ],
+    "main-reserve": [
+      "main",
+      "reserve"
+    ],
+    "reserve-main": [
+      "reserve",
+      "main"
+    ]
+  },
+  "previous_review": "726285d177588724f1572019d9e9bcd49fe90d074f8200b224356672be6aaee0",
+  "before": {
+    "old-main-main": "protocol_unsupported",
+    "old-main-reserve": "protocol_unsupported",
+    "old-reserve-main": "protocol_unsupported",
+    "old-reserve-reserve": "protocol_unsupported",
+    "main-reserve": "protocol_unsupported",
+    "reserve-main": "protocol_unsupported"
+  },
+  "runtime_digest": "3fe49afd854fce2c098f3f0ad4612875a815306940d6738cb01820a3dadcdaa7"
+}

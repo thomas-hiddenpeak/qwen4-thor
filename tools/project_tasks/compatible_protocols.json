@@ -231,6 +231,72 @@
       "release": "pair-reserve-main-a09010de6",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "The 13 changed protocol inputs implement MCP provider pagination. The project Chat tool does not invoke those providers. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-56b2549ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "The 13 changed protocol inputs implement MCP provider pagination. The project Chat tool does not invoke those providers. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "a09010de62c2e03045591dc8e94a2266391228b0827a18471ef3aaad91c89508",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-3346b22b0",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "The 13 changed protocol inputs implement MCP provider pagination. The project Chat tool does not invoke those providers. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-56b2549ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "The 13 changed protocol inputs implement MCP provider pagination. The project Chat tool does not invoke those providers. Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "264ab3a467ac14ff96efc11ef8a73a43cf9db0bc08a88ee3912fbc5f07e8b8cb",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-3346b22b0",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-3346b22b0",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757"
+    },
+    {
+      "archive_sha256": "3aff20eacd472ccc34746b2661989fd945d221f72920a80223ba128ec8c15cb0",
+      "basis": "Restrict this direction to the pinned read-only project Chat tool. The two roles differ in three Evals grading inputs. Keep the model, template, tenant, endpoint, tool receipts, limits and uncertain states. Recheck preflight before resuming. No writes, alternate model names, Evals state or Responses migration.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-reader-task-continuity-20261215/records.tar.gz",
+      "from_protocol_sha256": "3346b22b065e2f6129a057d2b7aba7dcabc0a2bcd419b044b8c3cf8a9b8c2757",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-56b2549ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca"
     }
   ]
 }
