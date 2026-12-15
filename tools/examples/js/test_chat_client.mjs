@@ -39,6 +39,43 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('citation URI must survive tool dispatch, feedback and split SSE', () => {
+  const limit = 'x:' + '界'.repeat(2730);
+  const ref = { url: limit, title: '', start_index: 1, end_index: 2 };
+  const annotations = [{ type: 'url_citation', url_citation: ref }];
+  const call = { id: 't', type: 'function', function: { name: 'lookup', arguments: '{}' } };
+  const msg = { role: 'assistant', content: '答🌱', annotations, tool_calls: [call] };
+  const read = () => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))).result;
+  const parsed = read();
+  assert.deepEqual(appendToolResults([], parsed, { t: 'ok' })[0], msg);
+  for (const bad of [limit + 'a', '/docs', 'x:bad\tline', 'x:\x7f', '1x:a', 'bad_1:t']) {
+    ref.url = bad;
+    assert.throws(read, ProtocolError);
+    const events = [event({ role: 'assistant', content: msg.content }), event({ annotations }),
+      event({ tool_calls: [{ index: 0, ...call }] }), event({}, 'tool_calls'), streamEvents().at(-1)];
+    assert.throws(() => parseSseWire(encode(events)), ProtocolError);
+    const altered = { ...parsed, message: msg };
+    assert.throws(() => prepareToolCalls(altered, { lookup() { assert.fail(); } }), ProtocolError);
+    for (const append of [appendToolResults, appendToolErrors])
+      assert.throws(() => append([], altered, { t: 'review' }), ProtocolError);
+  }
+});
+
+test('citation URI in saved assistant parts retains Unicode offsets', () => {
+  const ref = { url: 'q4t+test.1-a:资料', title: '🌱', start_index: 1, end_index: 3 };
+  const content = [{ type: 'text', text: '甲🌱' }, { type: 'refusal', refusal: '乙' }];
+  const history = [{ role: 'assistant', content, annotations: [{ type: 'url_citation', url_citation: ref }] }];
+  const prior = structuredClone(history);
+  assert.deepEqual(makeRequest(history).messages, prior);
+  assert.deepEqual(history, prior);
+  for (const patch of [{ end_index: 4 }, { url: 'relative' }, { url: 'x:y\n' }]) {
+    Object.assign(ref, patch);
+    assert.throws(() => makeRequest(history), ProtocolError);
+    Object.assign(ref, prior[0].annotations[0].url_citation);
+  }
+  assert.deepEqual(makeRequest([{ role: 'assistant', content: null, annotations: [] }]).messages[0].annotations, []);
+});
+
 test('audio matches requested projection and spoken choices', async () => {
   const audio = { id: 'audio_one', expires_at: 42, transcript: '早安', data: 'AAEC/w==' };
   const msg = { role: 'assistant', content: '早安', audio };

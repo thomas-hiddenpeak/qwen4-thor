@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## 引用与工具恢复
+
+Python 和 Node 读取器在工具派发前检查引用地址。Chat 校验历史分段的字符范围，Responses 对缺少原请求的消息也核对已收到的引用和存储结果。Python 的只读恢复工具同时检查初始历史和每轮回执。L1 的 561 项合同、252 次 Chat 原生对照和 340 次 Responses SDK 读取通过。 [独立客户端与验证记录](evidence/serve-client-citation-history-20261216/README.md) rev790 主备包均未替换，与 Eval 采样准入修复共用下次综合发行。
+
 ## 后台评测的输入内存
 
 模型采样时，父运行、当前行和冻结请求现在计入后台队列。单个生成样本独占仍超限时，已创建的运行以 `eval_sample_too_large` 失败。临时压力保留原任务等待。22 项 CPU 合同与最终版 13 条实机 HTTP 通过，包括跨客户隔离、正常评分、Chat 和清理。[准入规则、失败记录与实机回执](evidence/serve-eval-sampling-memory-20261216/README.md)

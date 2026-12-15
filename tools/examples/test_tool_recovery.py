@@ -176,6 +176,41 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(reply["error"], "missing requested Chat audio")
         self.assertNotIn("pending_tool_calls", reply)
 
+    def test_citation_uri_in_initial_history_is_checked_before_recovery(self):
+        self.planned()
+        cite = dict(url="doc:record", title="", start_index=0, end_index=2)
+        prior = dict(role="assistant", content=[dict(type="text", text="甲🌱")],
+                     annotations=[dict(type="url_citation", url_citation=cite)])
+        saved = (("run-started.json", "initial_messages"),
+                 ("round-00-request.json", "messages"))
+        for name, key in saved:
+            path = self.directory / name
+            record = json.loads(path.read_bytes())
+            record[key].insert(0, prior)
+            path.write_text(json.dumps(record))
+        self.assertEqual(self.inspect()["state"], "TOOLS_PENDING")
+        for name, _ in saved:
+            path = self.directory / name
+            path.write_bytes(path.read_bytes().replace(b"doc:record", b"doc/record"))
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertFalse(result.get("pending_tool_calls"))
+
+    def test_citation_uri_invalid_even_when_saved_receipts_agree(self):
+        cite = dict(url="doc:record", title="记录", start_index=0, end_index=1)
+        self.planned(dict(MESSAGE, content="🌱",
+                          annotations=[dict(type="url_citation", url_citation=cite)]))
+        self.assertEqual(self.inspect()["state"], "TOOLS_PENDING")
+        for suffix in ("wire.bin", "response.json"):
+            path = self.directory / ("round-00-" + suffix)
+            raw = path.read_bytes()
+            self.assertEqual(raw.count(b"doc:record"), 1)
+            path.write_bytes(raw.replace(b"doc:record", b"doc/record"))
+        recovered = self.inspect()
+        self.assertEqual(recovered["state"], "RECORDS_INVALID")
+        self.assertIn("citation", recovered["error"])
+        self.assertFalse(recovered.get("pending_tool_calls"))
+
     def test_saved_plan_cannot_authorize_an_unreturnable_tool_id(self):
         self.planned()
         # Model an old reader that persisted the same bad ID in all records.

@@ -83,6 +83,47 @@ class Response(io.BytesIO):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_citation_uri_before_tool_dispatch_and_feedback(self):
+        edge = "x:" + "界" * 2730
+        cite = dict(url=edge, title="", start_index=1, end_index=2)
+        refs = [dict(type="url_citation", url_citation=cite)]
+        msg = dict(MESSAGE, content="答🌱", annotations=refs)
+        result = completion(msg)
+        self.assertEqual(client.append_tool_results([], result, {"call-0": "ok"})[0], msg)
+        for bad in (edge + "a", "/docs", "x:bad\tline", "x:\x7f", "1x:a", "bad_1:t"):
+            with self.subTest(bad=bad[:15]):
+                cite["url"] = bad
+                with self.assertRaises(client.ProtocolError):
+                    completion(msg)
+                raw = stream([{"content": "答🌱", "annotations": refs}, *tool_deltas()])
+                with self.assertRaises(client.ProtocolError):
+                    client.read_sse(io.BytesIO(raw))
+                altered = deepcopy(result)
+                altered.message["annotations"] = refs
+                validator = MagicMock(return_value=None)
+                with self.assertRaises(client.ProtocolError):
+                    client.prepare_tool_calls(altered, {"lookup": validator})
+                validator.assert_not_called()
+                for append in (client.append_tool_results, client.append_tool_errors):
+                    with self.assertRaises(client.ProtocolError):
+                        append([], altered, {"call-0": "review"})
+
+    def test_citation_uri_saved_assistant_parts_keep_offsets(self):
+        cite = dict(url="q4t+test.1-a:资料", title="🌱", start_index=1, end_index=3)
+        parts = [dict(type="text", text="甲🌱"), dict(type="refusal", refusal="乙")]
+        history = [dict(role="assistant", content=parts,
+                        annotations=[dict(type="url_citation", url_citation=cite)])]
+        original = deepcopy(history)
+        self.assertEqual(client.make_request(history, [])["messages"], original)
+        self.assertEqual(history, original)
+        for patch in (dict(end_index=4), dict(url="relative"), dict(url="x:y\n")):
+            with self.subTest(patch=patch), self.assertRaises(client.ProtocolError):
+                cite.update(patch)
+                client.make_request(history, [])
+            cite.update(original[0]["annotations"][0]["url_citation"])
+        self.assertEqual(client.make_request([dict(role="assistant", content=None,
+                                                   annotations=[])], [])["messages"][0]["annotations"], [])
+
     def test_chat_tool_identity_matches_history(self):
         edge = "界" * 85 + "A"
         for kind, name in (("function", edge), ("custom", "c" * 64),

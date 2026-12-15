@@ -144,6 +144,68 @@ test('reasoning summary stays replayable through an asynchronous lookup', async 
   assert.equal(cursor.sequence_number, 10);
 });
 
+test('citation URI in terminal stream and retrieval', async () => {
+  const { events, request, response } = messageFixture();
+  const ref = { type: 'url_citation', url: 'x:' + '界'.repeat(2730), title: '来源', start_index: 1, end_index: 3 };
+  events[5].part.annotations = [ref];
+  response.output[1].content[0].annotations = [ref];
+  events.splice(4, 0, { type: 'response.output_text.annotation.added', item_id: 'msg_a',
+    output_index: 1, content_index: 0, annotation_index: 0, annotation: ref });
+  events.forEach((event, index) => { event.sequence_number = index; });
+  assert.equal(await readResponseTerminal(events, { request }), response);
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const bad of [ref.url + 'a', '../docs', 'x:y\n', 'a_b:c', '1x:a', 'x:\x7f']) {
+    ref.url = bad;
+    await assert.rejects(readResponseTerminal(events, { request }), ResponseStreamProtocolError);
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+    const cursor = new ResponseStreamCursor('resp_a', 3);
+    await assert.rejects(readResponseTerminal([events[4]], { request, cursor, retrieveStored: () => response }),
+      ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 3);
+  }
+});
+
+test('projected citations bind position, owner and stored text', async () => {
+  const { events, request, response } = messageFixture();
+  const ref = { type: 'url_citation', url: 'https://q4t.invalid/a', title: '原文', start_index: 1, end_index: 3 };
+  response.output[1].content[0].annotations = [ref];
+  events[5].part.annotations = [ref];
+  const notice = { type: 'response.output_text.annotation.added', output_index: 1, content_index: 0,
+    annotation_index: 0, item_id: 'msg_a', annotation: { ...ref } };
+  events.splice(4, 0, notice);
+  events.forEach((event, index) => { event.sequence_number = index; });
+  assert.equal(await readResponseTerminal(events), response);
+  assert.equal(readResponseResource(response), response);
+  for (const patch of [{ item_id: 'msg_b' }, { output_index: 0 }, { content_index: 1 },
+    { annotation_index: 2 ** 40 }, { annotation_index: true },
+    { annotation: { ...ref, url: 'doc:other' } }, { annotation: { ...ref, title: 'changed' } }]) {
+    const cursor = new ResponseStreamCursor('resp_a', 3);
+    await assert.rejects(readResponseTerminal([{ ...notice, ...patch }], { cursor, retrieveStored: () => response }),
+      ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 3);
+  }
+  const saved = structuredClone(response);
+  saved.output[1].content[0].annotations = [];
+  const cursor = new ResponseStreamCursor('resp_a', 3);
+  await assert.rejects(readResponseTerminal([notice], { cursor, retrieveStored: async () => saved }),
+    ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 3);
+  for (const index of [6, events.length - 2]) {
+    const altered = structuredClone(events);
+    const frame = altered[index] = structuredClone(altered[index]);
+    (frame.part ?? frame.item.content[0]).annotations[0].title = 'changed';
+    await assert.rejects(readResponseTerminal(altered), ResponseStreamProtocolError);
+  }
+  ref.end_index = 4;
+  for (const status of ['completed', 'incomplete']) {
+    for (const original of [undefined, request]) {
+      assert.throws(() => readResponseResource({ ...response, status }, { request: original }), ResponseStreamProtocolError);
+    }
+  }
+  Object.assign(ref, { end_index: 3, url: 'relative' });
+  assert.throws(() => responseClientCalls(response), ResponseStreamProtocolError);
+});
+
 test('multiple annotations count Unicode code points', async () => {
   const { events, request, response } = messageFixture();
   const path = { type: 'file_path', file_id: 'f1', index: 1 };

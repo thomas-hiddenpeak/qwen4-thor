@@ -529,6 +529,12 @@ class Messages {
     if (names.some((s, i) => !s && fields[i] !== 'title')) {
       throw new ResponseStreamProtocolError('Missing annotation identity', id);
     }
+    if (kind === 'url_citation') {
+      const [url] = names;
+      if (Buffer.byteLength(url) > 8192 || !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) || /[\x00-\x20\x7f]/.test(url)) {
+        throw new ResponseStreamProtocolError('Invalid citation URI', id);
+      }
+    }
     const single = kind === 'file_citation' || kind === 'file_path';
     const start = single ? null : ref.start_index, end = single ? ref.index : ref.end_index;
     if (!validSequence(end) || (!single && (!validSequence(start) || start >= end)) || end > limit) {
@@ -655,7 +661,7 @@ class Messages {
     // Older notifications can stop mid-part. Native budget exhaustion
     // closes every visible text item before publishing the terminal.
     const prefix = stored || (partial && !Object.hasOwn(resource, 'created_at'));
-    if (partial && prefix && !this.rows.size) return;
+    if (partial && prefix && !this.rows.size) return new ProjectedAnnotations(false).verify(resource, id);
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing message output', id);
     const seen = new Set();
     let matched = 0;
@@ -716,6 +722,63 @@ class Messages {
       }
     }
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Message missing from terminal', id);
+  }
+}
+
+// A legacy notification or a GET without the original request can still
+// carry citations. Bind the supplied positions without requiring a full stream.
+class ProjectedAnnotations extends Messages {
+  *parts(parts, id) {
+    if (!Array.isArray(parts)) return;
+    for (const [p, part] of parts.entries()) {
+      if (part?.annotations == null || (Array.isArray(part.annotations) && !part.annotations.length)) continue;
+      const refs = this.annotations(part, this.value(part.text, id), id);
+      for (const [n, ref] of refs.entries()) yield [p, n, ref];
+    }
+  }
+
+  accept(kind, event, id) {
+    const { output_index: index, item } = event;
+    const save = (owner, position, number, ref) => {
+      if (!validSequence(index) || index >= 512 || !validSequence(position) ||
+          !validSequence(number) || !shortText(owner, 1024)) {
+        throw new ResponseStreamProtocolError('Invalid projected citation position', id);
+      }
+      const key = [index, position, number].join('/');
+      const value = [this.value(owner, id), ref];
+      if (this.rows.has(key) && !isDeepStrictEqual(this.rows.get(key), value)) {
+        throw new ResponseStreamProtocolError('Conflicting projected citations', id);
+      }
+      this.rows.set(key, value);
+    };
+    if (kind === 'response.output_text.annotation.added') {
+      save(event.item_id, event.content_index, event.annotation_index, this.annotation(event.annotation, id));
+    } else if (['response.content_part.added', 'response.content_part.done'].includes(kind)) {
+      for (const [, n, ref] of this.parts([event.part], id)) save(event.item_id, event.content_index, n, ref);
+    } else if (['response.output_item.added', 'response.output_item.done'].includes(kind) && item?.type === 'message') {
+      for (const [p, n, ref] of this.parts(item.content, id)) save(item.id, p, n, ref);
+    } else return false;
+    return this.rows.size > 0;
+  }
+
+  verify(resource, id) {
+    if (!['completed', 'incomplete'].includes(resource.status)) return;
+    let matched = 0;
+    if (Array.isArray(resource.output)) {
+      for (const [i, item] of resource.output.entries()) {
+        if (item?.type !== 'message') continue;
+        for (const [p, n, ref] of this.parts(item.content, id)) {
+          const expected = this.rows.get([i, p, n].join('/'));
+          if (expected) {
+            if (!isDeepStrictEqual(expected, [item.id, ref])) {
+              throw new ResponseStreamProtocolError('Projected citation changed', id);
+            }
+            matched++;
+          }
+        }
+      }
+    }
+    if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Projected citation missing from terminal', id);
   }
 }
 
@@ -2202,7 +2265,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
   }
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
-    ? new Messages(false, probabilities, request.include, retrievalInclude) : null;
+    ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format, structuredText,
     speech: request?.q4t_audio == null ? null : new Speech(),
@@ -2328,7 +2391,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   let progress = suffix ? cursor._progress : null;
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const messages = request?.stream === true
-    ? new Messages(suffix, probabilities, request.include, retrievalInclude) : null;
+    ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests);
   let sawOutput = cursor?.saw_output ?? false;
