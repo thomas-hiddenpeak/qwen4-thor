@@ -25,7 +25,13 @@ class ImpactTests(unittest.TestCase):
 
     def test_docs_schedule_no_build(self):
         commands, _, needs = gate.select(['docs/STATUS.md', 'docs/serve-master-goals-v2.json'])
-        self.assertEqual((commands, needs), ([], {}))
+        self.assertEqual((commands, needs), ([gate.HANDOFF_CHECK], {}))
+        self.assertEqual(gate.select(['docs/ARCHITECTURE.md']), ([], set(), {}))
+
+    def test_handoff_check_follows_release_inputs(self):
+        for name in gate.HANDOFF_INPUTS | {'docs/evidence/some-release/issued.json'}:
+            self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])
+        self.assertNotIn(gate.HANDOFF_CHECK, gate.select(['docs/evidence/old/trace.json'])[0])
 
     def test_link_review_selects_candidate_and_keeps_original_failure(self):
         folder = 'docs/evidence/case/'

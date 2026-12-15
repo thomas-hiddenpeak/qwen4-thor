@@ -279,7 +279,7 @@ def refresh(root, deployment, receipt_path):
     end = text.index("## 全部任务进展与剩余缺口\n", start)
     summary = f"""## 当前实际默认
 
-本机登记的发行版本为 **rev{revision}**。登记时服务意图为 `STOPPED`，模型启动 {pub['model_starts']} 次，{pub['protected_files']} 份客户与恢复状态通过复核。[rev{revision} 发行回执]({ref})
+本机已登记 **默认 rev{revision}**。登记时服务意图为 `STOPPED`，模型启动 {pub['model_starts']} 次，{pub['protected_files']} 份客户与恢复状态通过复核。[rev{revision} 发行回执]({ref})
 
 | 已登记产物 | SHA-256 |
 |---|---|
@@ -290,6 +290,10 @@ def refresh(root, deployment, receipt_path):
 发行包为范围内 {required} 个方法中的 {declared} 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。{soak}
 
 """
+    # Existing Realtime and Live clients consume the first such phrase.
+    # Never publish a summary shadowed by a historical record.
+    if re.search(r"默认\s*rev[0-9]+", text[:start]):
+        raise ValueError("Historical release shadows the current STATUS handoff")
     text = text[:start] + summary + text[end:]
     row = "| Q02/Q03 | 已登记的发行和回退包见上表。Q03 记录对应的长稳计划和运行状态。 |"
     text, count = re.subn(r"^\| Q02/Q03 \|[^\n]+\|$", lambda _: row, text, flags=re.M)
