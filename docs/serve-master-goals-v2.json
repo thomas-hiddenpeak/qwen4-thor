@@ -10048,7 +10048,8 @@
         "evidence/serve-function-arguments-20261215/change-validation.json",
         "evidence/serve-response-schema-values-20261215/change-validation.json",
         "evidence/serve-private-record-preflight-20261215/change-validation.json",
-        "evidence/serve-provider-pages-20261215/change-validation.json"
+        "evidence/serve-provider-pages-20261215/change-validation.json",
+        "evidence/serve-private-tenant-reads-20261215/change-validation.json"
       ],
       "release": null,
       "security_requirements": [
@@ -11622,7 +11623,8 @@
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
         "evidence/serve-private-record-preflight-20261215/change-validation.json",
         "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
-        "evidence/serve-provider-pages-20261215/change-validation.json"
+        "evidence/serve-provider-pages-20261215/change-validation.json",
+        "evidence/serve-private-tenant-reads-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17621,7 +17623,8 @@
         "evidence/serve-chat-schema-values-20261215/change-validation.json",
         "evidence/serve-private-record-preflight-20261215/change-validation.json",
         "evidence/serve-chat-reasoning-controls-20261215/change-validation.json",
-        "evidence/serve-provider-pages-20261215/change-validation.json"
+        "evidence/serve-provider-pages-20261215/change-validation.json",
+        "evidence/serve-private-tenant-reads-20261215/change-validation.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -31389,7 +31392,8 @@
           "estimate": "Half an engineering day once configured.",
           "blocks": "Only deployments requiring that private provider.",
           "local_preflight": "evidence/serve-private-record-preflight-20261215/README.md",
-          "native_pagination": "evidence/serve-provider-pages-20261215/README.md"
+          "native_pagination": "evidence/serve-provider-pages-20261215/README.md",
+          "optional_paired_preflight": "evidence/serve-private-tenant-reads-20261215/README.md"
         },
         {
           "task": "R07 cold startup while NVML is unavailable",
@@ -32983,6 +32987,24 @@
           "source_qualified": "evidence/serve-provider-pages-20261215/change-validation.json",
           "original_failures": 2,
           "tests": 111,
+          "live_accounts": 0,
+          "live_pagination": false,
+          "model_starts": 0,
+          "external_requests": 0
+        },
+        "private_tenant_records": {
+          "tasks": [
+            "A11",
+            "A12",
+            "Q01"
+          ],
+          "level": 2,
+          "scope": "Opt-in paired record check against the same reviewed URL using two independent expected digests. Temporary local TLS service and registered native reader.",
+          "source_qualified": "evidence/serve-private-tenant-reads-20261215/change-validation.json",
+          "registered_revision": 784,
+          "cases": 11,
+          "loopback_gets": 29,
+          "identity_bearing_gets": 18,
           "live_accounts": 0,
           "live_pagination": false,
           "model_starts": 0,
