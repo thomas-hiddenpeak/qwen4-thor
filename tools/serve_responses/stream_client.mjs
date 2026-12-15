@@ -1091,7 +1091,7 @@ class Catalog {
     const binding = this.schemas.get(key);
     // CallsContract also checks explicitly advisory program tools.
     if ((this.closed || this.loaded.has(key)) && binding && (owner === 'program' || !binding.advisory)) {
-      checkParameters(value, binding.schema, id);
+      checkSchemaValue(value, binding.schema, id, 'Function arguments differ from declaration');
     }
   }
 }
@@ -1368,13 +1368,12 @@ function schemaRef(root, ref, invalid) {
   return node;
 }
 
-// Capture immutable root constraints before the caller can advance the SDK iterator.
+// Check root references and freeze all constraints before the first event.
 function answerFormat(request, id) {
   const fmt = request?.text?.format;
   if (fmt == null || fmt.type === 'text') return null;
-  const required = new Set(), visited = new Set();
-  let allowed = null;
-  if (fmt.type === 'json_object') return { kind: fmt.type, required, allowed };
+  const visited = new Set();
+  if (fmt.type === 'json_object') return { kind: fmt.type, schema: null };
   if (fmt.type !== 'json_schema') throw new ResponseStreamProtocolError('Invalid response text format', id);
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid response schema root', id); };
   const root = fmt.schema;
@@ -1382,18 +1381,13 @@ function answerFormat(request, id) {
   for (;;) {
     if (!object(node) || visited.has(node)) invalid();
     if (Object.hasOwn(node, 'required')) {
-      if (!Array.isArray(node.required)) invalid();
-      for (const key of node.required) {
-        if (typeof key !== 'string') invalid();
-        required.add(key);
-      }
+      if (!Array.isArray(node.required) || node.required.some(k => typeof k !== 'string')) invalid();
     }
     if (node.additionalProperties === false) {
       const props = Object.hasOwn(node, 'properties') ? node.properties : {};
       if (!object(props)) invalid();
-      allowed = new Set(Object.keys(props).filter(key => !allowed || allowed.has(key)));
     }
-    if (!Object.hasOwn(node, '$ref')) return { kind: fmt.type, required, allowed };
+    if (!Object.hasOwn(node, '$ref')) return { kind: fmt.type, schema: structuredClone(root) };
     visited.add(node);
     if (visited.size > 64) invalid();
     node = schemaRef(root, node.$ref, invalid);
@@ -1436,7 +1430,7 @@ class DecimalToken {
   }
 }
 
-function jsonObject(text, id, label = 'structured response') {
+function jsonObject(text, id, label = 'structured response', exact = true) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -1479,15 +1473,15 @@ function jsonObject(text, id, label = 'structured response') {
       while (pos < text.length && /[0-9a-z.+E-]/.test(text[pos])) pos++;
       if (pos - start > 16384) invalid();
       if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
-      else add(label === 'structured response' ? null : new DecimalToken(text.slice(start, pos), invalid));
+      else add(exact ? new DecimalToken(text.slice(start, pos), invalid) : null);
     }
   }
   return root;
 }
 
 // Check visible structural and numeric constraints. Pattern/format stay in the worker.
-function checkParameters(data, root, id) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Function arguments differ from declaration', id); };
+function checkSchemaValue(data, root, id, reason) {
+  const invalid = () => { throw new ResponseStreamProtocolError(reason, id); };
   let remaining = 8 * 1024 * 1024;
   function charge(cost) {
     remaining -= cost;
@@ -1544,7 +1538,12 @@ function checkParameters(data, root, id) {
     }
     return true;
   }
-  if (!matches(data, root)) invalid();
+  try {
+    if (matches(data, root)) return;
+  } catch (error) {
+    if (!(error instanceof TypeError || error instanceof RangeError)) throw error;
+  }
+  invalid();
 }
 
 // Finished hosted work continues to an answer. Only client handoffs can wait.
@@ -1585,10 +1584,9 @@ function verifyAnswer(resource, id, format, calls) {
   if (!shortText(text, 1024 * 1024) || (projected != null && projected !== text)) {
     throw new ResponseStreamProtocolError('Invalid structured response text', id);
   }
-  const keys = new Set(Object.keys(jsonObject(text, id)));
-  if ([...format.required].some(k => !keys.has(k)) ||
-      (format.allowed && [...keys].some(k => !format.allowed.has(k)))) {
-    throw new ResponseStreamProtocolError('Structured response fields differ from request', id);
+  const value = jsonObject(text, id, 'structured response', format.schema != null);
+  if (format.schema != null) {
+    checkSchemaValue(value, format.schema, id, 'Structured response fields differ from request');
   }
 }
 

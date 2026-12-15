@@ -271,6 +271,46 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(dict(item, **patch), request=self.request)
 
+    def test_structured_values_follow_nested_declarations_without_rounding(self):
+        leaf = dict(type='object', required=['revision'], additionalProperties=False,
+                    properties={'revision': dict(type='integer', minimum=1, maximum=766)})
+        self.schema['properties']['n'] = dict(type='array', minItems=1, items=leaf)
+        good = self.response('{"n":[{"revision":', '7.66e2}]}')
+        self.assertIs(read_response_resource(good, request=self.request), good)
+        for value in ('[{}]', '[{"revision":"766"}]', '[{"revision":true}]', '[]',
+                      '[{"revision":766.00000000000000001}]', '[{"revision":765.99999999999999999}]',
+                      '[{"revision":766,"extra":1}]', '[{"revision":767}]'):
+            item = self.response('{"n":' + value + '}')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'fields differ'):
+                read_response_resource(item, request=self.request)
+            self.assertIs(read_response_resource(item, request=dict(text=dict(format=dict(type='json_object')))),
+                          item)
+
+    async def test_response_schema_is_frozen_across_same_id_retrieval(self):
+        leaf = self.schema['properties']['n']
+        leaf['const'] = 3
+        resource = self.response('{"n":3.00000000000000001}')
+        cursor = ResponseStreamCursor('resp_x', 5)
+
+        async def retrieve(rid):
+            self.assertEqual(rid, 'resp_x')
+            leaf.clear()
+            return resource
+
+        async def interrupted():
+            for frame in ():
+                yield frame
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'fields differ'):
+            await read_response_terminal_async(interrupted(), cursor=cursor, request=self.request,
+                                               retrieve_stored=retrieve)
+        self.assertEqual(cursor.sequence_number, 5)
+        leaf.update(type='number', const=3)
+        final = self.response('{"n":3.00}')
+        event = dict(type='response.completed', sequence_number=6, response=final)
+        self.assertIs(read_response_terminal([event], cursor=cursor, request=self.request), final)
+        self.assertEqual(cursor.sequence_number, 6)
+
     def test_non_answer_and_plain_text(self):
         item = self.response('partial')
         for status in ('failed', 'incomplete', 'cancelled'):

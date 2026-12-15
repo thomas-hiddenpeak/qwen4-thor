@@ -28,7 +28,9 @@ Responses 源码读取器在交出工具调用或提交游标前核对词元总�
 
 Responses 源码读取器在提交游标前校验函数参数。六版 SDK 各保留 20 个正常案例、拒绝 100 个异常副本，44 个历史用量案例逐项一致。rev784 的实际调用正确，随包客户端尚缺这项校验。 [项目资料工具与回放](evidence/serve-function-arguments-20261215/README.md)
 
-需要立即核对工具参数或用量时可使用[源码版](../tools/serve_responses/README.md#function-arguments)。必须使用随包读取器完成这些检查的客户共用下一次综合发行。普通部署和七条独立工作不受影响。
+Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md)
+
+需要立即核对工具参数、结构化答案值或用量时可使用[源码版](../tools/serve_responses/README.md#function-arguments)。必须使用随包读取器完成这些检查的客户共用下一次综合发行。普通部署和七条独立工作不受影响。
 
 ### 验收依赖与排期
 
