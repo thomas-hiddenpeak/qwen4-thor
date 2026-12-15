@@ -781,7 +781,7 @@ function checkNativeBudget(output, limit, id) {
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
-function toolRows(tools, id, discovered = false) {
+function toolRows(tools, id, discovered = false, schemas = null) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
   }
@@ -806,6 +806,12 @@ function toolRows(tools, id, discovered = false) {
           callers.some(k => !['direct', 'programmatic'].includes(k)) ||
           [tool.async, tool.defer_loading].some(value => value != null && typeof value !== 'boolean')) {
         throw new ResponseStreamProtocolError('Invalid discovery declaration', id);
+      }
+      // Never take a replacement schema from a server event.
+      if (schemas && type === 'function' && (tool.parameters != null || tool.strict === true)) {
+        const params = tool.parameters ?? { type: 'object', additionalProperties: false };
+        if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
+        schemas.set(slot({ name, namespace }), { schema: structuredClone(params), advisory: tool.strict === false });
       }
       rows.push({ type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') });
@@ -915,7 +921,9 @@ class Catalog {
       if (input.some(item => (item?.type == null && !item?.role) ||
           ['item_reference', 'compaction'].includes(item?.type))) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
-    const rows = toolRows(tools, id);
+    this.originalSchemas = new Map();
+    const rows = toolRows(tools, id, false, this.originalSchemas);
+    this.schemas = new Map(this.originalSchemas);
     this.active = rows.filter(r => !r.deferred);
     this.deferred = rows.filter(r => r.deferred);
     this.loaded = new Set();
@@ -968,12 +976,16 @@ class Catalog {
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
-  activate(rows) {
+  activate(rows, schemas) {
     // SameSlot replaces function/custom by name within the same namespace.
     const additions = rows.filter(t => t.type !== 'mcp');
     const keys = new Set(additions.map(slot));
     this.active = this.active.filter(t => !keys.has(slot(t))).concat(additions);
-    for (const key of keys) this.loaded.add(key);
+    for (const key of keys) {
+      this.loaded.add(key);
+      this.schemas.delete(key);
+      if (schemas.has(key)) this.schemas.set(key, schemas.get(key));
+    }
   }
   history(input, id) {
     const clients = new Set(), seen = new Set(), returned = new Set();
@@ -1029,7 +1041,8 @@ class Catalog {
         }
         if (status !== 'completed') continue;
       }
-      this.activate(toolRows(item.tools, id));
+      const schemas = new Map();
+      this.activate(toolRows(item.tools, id, false, schemas), schemas);
       this.options(item.tools, id);
     }
     if (this.closed && (clients.size || servers)) {
@@ -1066,18 +1079,29 @@ class Catalog {
       if (!isDeepStrictEqual(payload, expected)) {
         throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
       }
-      this.activate(expected);
+      this.activate(expected, this.originalSchemas);
+    }
+  }
+  arguments([kind, , , name, namespace, , owner, parent], data, id) {
+    if (kind !== 'function_call') return;
+    const value = jsonObject(data, id, 'function arguments');
+    // A prior program retains its own sealed declarations.
+    if (owner === 'program' && this.priorPrograms.has(parent)) return;
+    const key = slot({ name, namespace });
+    const binding = this.schemas.get(key);
+    // CallsContract also checks explicitly advisory program tools.
+    if ((this.closed || this.loaded.has(key)) && binding && (owner === 'program' || !binding.advisory)) {
+      checkParameters(value, binding.schema, id);
     }
   }
 }
 
 function callsFor(request, suffix = false, id) {
-  const { tools, tool_choice: choice, input } = request ?? {};
+  const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
   const plain = tools == null && choice == null && !single && !prewarm && request?.max_tool_calls == null;
-  if (plain && input == null) return null;
-  const catalog = new Catalog(request, id);
+  const catalog = new Catalog(request ?? {}, id);
   let selectors = null;
   const named = directTools.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
@@ -1260,6 +1284,7 @@ class Calls {
         } else if (!stored && !this.suffix) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
+        if (item.type === 'mcp_approval_request') jsonObject(item.arguments, id, 'MCP arguments');
         if (actionTypes.includes(item.type)) {
           if (snapshot.parent != null) requireParent(snapshot.parent);
           else direct++;
@@ -1293,9 +1318,10 @@ class Calls {
       if (ids.has(item.id) || callIds.has(item.call_id) || (status != null && status !== 'completed')) {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
       }
+      this.catalog.arguments(identity, data, id);
       ids.add(item.id);
       callIds.add(item.call_id);
-      if (!row && (stored || this.suffix)) continue;
+      if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
       if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
           (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
         throw new ResponseStreamProtocolError('Missing tool event', id);
@@ -1319,6 +1345,27 @@ class Calls {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);
     }
   }
+}
+
+function schemaRef(root, ref, invalid) {
+  if (typeof ref !== 'string' || !ref.startsWith('#')) invalid();
+  let pointer;
+  try { pointer = decodeURIComponent(ref.slice(1)); }
+  catch { invalid(); }
+  if (!pointer) return root;
+  if (!pointer.startsWith('/') || /~(?![01])/.test(pointer)) invalid();
+  let node = root;
+  for (const token of pointer.slice(1).split('/')) {
+    const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
+    if (Array.isArray(node)) {
+      if (!/^[0-9]{1,20}$/.test(key) || Number(key) >= node.length) invalid();
+      node = node[Number(key)];
+    } else {
+      if (!object(node) || !Object.hasOwn(node, key)) invalid();
+      node = node[key];
+    }
+  }
+  return node;
 }
 
 // Capture immutable root constraints before the caller can advance the SDK iterator.
@@ -1348,35 +1395,63 @@ function answerFormat(request, id) {
     }
     if (!Object.hasOwn(node, '$ref')) return { kind: fmt.type, required, allowed };
     visited.add(node);
-    if (visited.size > 64 || typeof node.$ref !== 'string' || !node.$ref.startsWith('#')) invalid();
-    let pointer;
-    try { pointer = decodeURIComponent(node.$ref.slice(1)); }
-    catch { invalid(); }
-    if (!pointer.startsWith('/') || /~(?![01])/.test(pointer)) invalid();
-    node = root;
-    for (const token of pointer.slice(1).split('/')) {
-      const key = token.replaceAll('~1', '/').replaceAll('~0', '~');
-      if (Array.isArray(node)) {
-        if (!/^[0-9]{1,20}$/.test(key) || Number(key) >= node.length) invalid();
-        node = node[Number(key)];
-      } else {
-        if (!object(node) || !Object.hasOwn(node, key)) invalid();
-        node = node[key];
-      }
-    }
+    if (visited.size > 64) invalid();
+    node = schemaRef(root, node.$ref, invalid);
   }
 }
 
-function answerKeys(text, id) {
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid structured response JSON', id); };
-  // Use the built-in parser for syntax only. It drops duplicate keys and
-  // rounds numeric values, so check the original lexemes and return only keys.
-  let root;
-  try { root = JSON.parse(text); }
+// Compare the original token with the decimal sent by the SDK. In particular,
+// JSON.parse rounds 3.00000000000000001 to the integer 3.
+class DecimalToken {
+  constructor(token, invalid) {
+    const [mantissa, exponent = '0'] = token.replace(/^-/, '').toLowerCase().split('e');
+    if (Math.abs(Number(exponent)) > 1000000) invalid();
+    const fraction = (mantissa.split('.')[1] ?? '').length;
+    const digits = mantissa.replace('.', '').replace(/^0+/, '');
+    let end = digits.length;
+    while (end && digits[end - 1] === '0') end--;
+    this.digits = digits.slice(0, end);
+    this.sign = !end ? 0 : token.startsWith('-') ? -1 : 1;
+    this.power = end ? Number(exponent) - fraction + digits.length - end : 0;
+  }
+  compare(other) {
+    if (this.sign !== other.sign) return this.sign - other.sign;
+    const order = this.digits.length + this.power - other.digits.length - other.power;
+    if (order) return order * this.sign;
+    const a = this.digits, b = other.digits;
+    // Neither coefficient has a trailing zero, so a proper prefix is smaller.
+    return a === b ? 0 : a < b ? -this.sign : this.sign;
+  }
+  multipleOf(other) {
+    if (other.sign <= 0) return false;
+    if (!this.sign) return true;
+    if (this.power < other.power) return false;
+    const divisor = BigInt(other.digits);
+    let remainder = BigInt(this.digits) % divisor, factor = 10n;
+    for (let e = this.power - other.power; e; e >>>= 1) {
+      if (e & 1) remainder = remainder * factor % divisor;
+      factor = factor * factor % divisor;
+    }
+    return !remainder;
+  }
+}
+
+function jsonObject(text, id, label = 'structured response') {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
+  // Check syntax first. Read keys and numbers from the source, independent of
+  // object enumeration order, without ever changing the SDK payload.
+  if (typeof text !== 'string') invalid();
+  try { if (!object(JSON.parse(text))) invalid(); }
   catch { invalid(); }
-  if (!object(root)) invalid();
+  let root;
   const stack = [];
-  let nodes = 0, pos = 0;
+  let nodes = 0, pos = 0, bytes = 0, key;
+  function add(value) {
+    const parent = stack.at(-1);
+    if (!parent) root = value;
+    else if (Array.isArray(parent)) parent.push(value);
+    else parent[key] = value;
+  }
   while (pos < text.length) {
     const start = pos, c = text[pos++];
     if (c === '}' || c === ']') { stack.pop(); continue; }
@@ -1384,26 +1459,92 @@ function answerKeys(text, id) {
     if (++nodes > 65536) invalid();
     if (c === '{' || c === '[') {
       if (stack.length >= 64) invalid();
-      stack.push(c === '{' ? new Set() : null);
+      const value = c === '{' ? Object.create(null) : [];
+      add(value);
+      stack.push(value);
     } else if (c === '"') {
       while (text[pos] !== '"') {
         if (text[pos] === '\\') pos++;
         pos++;
       }
       const value = JSON.parse(text.slice(start, ++pos));
-      if (/[\uD800-\uDFFF]/u.test(value)) invalid();
+      bytes += Buffer.byteLength(value);
+      if (bytes > 16 * 1024 * 1024 || /[\uD800-\uDFFF]/u.test(value)) invalid();
       while (/[ \t\r\n]/.test(text[pos])) pos++;
       if (text[pos] === ':') {
-        const names = stack.at(-1);
-        if (names.has(value)) invalid();
-        names.add(value);
-      }
+        if (Object.hasOwn(stack.at(-1), value)) invalid();
+        key = value;
+      } else add(value);
     } else {
       while (pos < text.length && /[0-9a-z.+E-]/.test(text[pos])) pos++;
       if (pos - start > 16384) invalid();
+      if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
+      else add(label === 'structured response' ? null : new DecimalToken(text.slice(start, pos), invalid));
     }
   }
-  return Object.keys(root);
+  return root;
+}
+
+// Check visible structural and numeric constraints. Pattern/format stay in the worker.
+function checkParameters(data, root, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Function arguments differ from declaration', id); };
+  let remaining = 8 * 1024 * 1024;
+  function charge(cost) {
+    remaining -= cost;
+    if (remaining < 0) invalid();
+  }
+  function decimal(value) {
+    if (!Number.isFinite(value)) invalid();
+    return new DecimalToken(String(value), invalid);
+  }
+  function equal(value, expected) {
+    charge(1);
+    if (value instanceof DecimalToken) return Number.isFinite(expected) && !value.compare(decimal(expected));
+    if (Array.isArray(value)) return Array.isArray(expected) && value.length === expected.length &&
+      value.every((v, i) => equal(v, expected[i]));
+    if (object(value)) return object(expected) && Object.keys(value).length === Object.keys(expected).length &&
+      Object.keys(value).every(k => Object.hasOwn(expected, k) && equal(value[k], expected[k]));
+    if (typeof value === 'string') charge(value.length);
+    return value === expected;
+  }
+  function matches(value, node, hops = 0) {
+    charge(1);
+    if (typeof node === 'boolean') return node;
+    if (!object(node) || hops >= 64) invalid();
+    if (Object.hasOwn(node, '$ref') && !matches(value, schemaRef(root, node.$ref, invalid), hops + 1)) return false;
+    if (node.anyOf && !node.anyOf.some(n => matches(value, n, hops + 1))) return false;
+    if (Object.hasOwn(node, 'const') && !equal(value, node.const)) return false;
+    if (node.enum && !node.enum.some(v => equal(value, v))) return false;
+    const numeric = value instanceof DecimalToken;
+    if (node.type != null) {
+      const types = Array.isArray(node.type) ? node.type : [node.type];
+      const kind = numeric ? 'number' : value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+      if (!types.includes(kind) && !(numeric && types.includes('integer') && value.power >= 0)) return false;
+    }
+    if (numeric) {
+      return (node.minimum == null || value.compare(decimal(node.minimum)) >= 0) &&
+        (node.maximum == null || value.compare(decimal(node.maximum)) <= 0) &&
+        (node.exclusiveMinimum == null || value.compare(decimal(node.exclusiveMinimum)) > 0) &&
+        (node.exclusiveMaximum == null || value.compare(decimal(node.exclusiveMaximum)) < 0) &&
+        (node.multipleOf == null || value.multipleOf(decimal(node.multipleOf)));
+    }
+    if (Array.isArray(value)) return value.length >= (node.minItems ?? 0) &&
+      value.length <= (node.maxItems ?? Infinity) && value.every(v => matches(v, node.items ?? true));
+    if (object(value)) {
+      if (node.required?.some(k => !Object.hasOwn(value, k))) return false;
+      const props = node.properties ?? {};
+      return Object.keys(value).every(k => matches(value[k], Object.hasOwn(props, k) ?
+        props[k] : node.additionalProperties ?? true));
+    }
+    if (typeof value === 'string') {
+      charge(value.length);
+      let length = 0;
+      for (const _ of value) length++;
+      return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity);
+    }
+    return true;
+  }
+  if (!matches(data, root)) invalid();
 }
 
 // Finished hosted work continues to an answer. Only client handoffs can wait.
@@ -1444,7 +1585,7 @@ function verifyAnswer(resource, id, format, calls) {
   if (!shortText(text, 1024 * 1024) || (projected != null && projected !== text)) {
     throw new ResponseStreamProtocolError('Invalid structured response text', id);
   }
-  const keys = new Set(answerKeys(text, id));
+  const keys = new Set(Object.keys(jsonObject(text, id)));
   if ([...format.required].some(k => !keys.has(k)) ||
       (format.allowed && [...keys].some(k => !format.allowed.has(k)))) {
     throw new ResponseStreamProtocolError('Structured response fields differ from request', id);
@@ -1745,6 +1886,7 @@ class AssistantSteps {
           || call.function?.name !== name || call.function.arguments !== parts.join('')) {
         throw new Error('Assistant action differs from streamed function');
       }
+      jsonObject(call.function.arguments, data.id, 'Assistant arguments');
       seen.add(key);
     }
   }

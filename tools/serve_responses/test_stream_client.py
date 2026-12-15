@@ -408,6 +408,73 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_executable_arguments_are_unambiguous_even_without_request(self):
+        for text in ('', '[{}]', 'null', '{"x":NaN}', '{"x":1e1000001}', '{"x":"\\ud800"}',
+                     '{"x":{"t":1,"\\u0074":2}}', '{"x":' + '[' * 64 + ']' * 64 + '}',
+                     '{"x":[' + '0,' * 65534 + '0]}', '{"x":1}{}'):
+            self.call['arguments'] = text
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'arguments JSON'):
+                read_response_resource(self.response)
+            diagnostic = dict(self.response, status='incomplete')
+            self.assertIs(read_response_resource(diagnostic, request=self.request), diagnostic)
+        self.call['arguments'] = '{"__proto__":{},"constructor":true,"b":[null,1e1000000]}'
+        self.assertIs(read_response_resource(self.response), self.response)
+        custom = dict(type='custom_tool_call', id='t', call_id='c', name='text', input='raw text')
+        result = dict(self.response, output=[custom])
+        self.assertIs(read_response_resource(result), result)
+
+    def test_nested_parameters_use_exact_values_and_local_references(self):
+        leaf = dict(type='number', minimum=-2, exclusiveMaximum=3, multipleOf=0.25)
+        schema = {'$defs': {'a/b': leaf}, 'type': 'object', 'required': ['rows', 'info'],
+                  'additionalProperties': False, 'properties': {
+                      'rows': dict(type='array', minItems=2, maxItems=2, items=dict(anyOf=[
+                          {'$ref': '#/%24defs/a~1b'}, dict(type='string', minLength=1, maxLength=1)])),
+                      'info': dict(enum=[dict(id=1, flags=[None, True])])}}
+        self.request['tools'][0].update(parameters=schema, strict=True)
+        valid = '{"rows":[-1.25,"🔎"],"info":{"flags":[null,true],"id":1.0}}'
+        for number in ('-1.25', '-2', '0.250e+1', '-0', '2.75'):
+            self.call['arguments'] = valid.replace('-1.25', number)
+            self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for text in [valid.replace('-1.25', s) for s in ('-2.25', '3', '0.25000000000000001', 'true')] + [
+                valid.replace('🔎', 'ab'), valid.replace('-1.25,', ''), valid.replace('true', '1'),
+                valid.replace('1.0', '1.00000000000000001'), valid.replace('rows', 'other'),
+                valid[:-1] + ',"__proto__":{}}']:
+            self.call['arguments'] = text
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_resource(self.response, request=self.request)
+
+    def test_parameters_are_pinned_before_the_first_fragment(self):
+        schema = dict(type='object', required=['path'], properties=dict(path=dict(const='safe')))
+        self.request['tools'][0].update(parameters=schema, strict=True)
+        cursor = ResponseStreamCursor()
+
+        def stream():
+            schema['required'].clear()
+            yield from self.events
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(stream(), request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
+                      self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_live_schema_replacement_and_recursion(self):
+        schema = dict(type='object', properties={'n': dict(type=['integer', 'null']),
+                                                 'child': {'$ref': '#'}}, required=['n'])
+        tool = dict(self.request['tools'][0], parameters=schema)
+        self.request['input'] = [dict(type='additional_tools', tools=[tool])]
+        self.call['arguments'] = '{"n":null,"child":{"n":20e-1}}'
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.call['arguments'] = '{"n":null,"child":{"n":2.00000000000000001}}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+        tool['parameters'] = {'$ref': '#'}
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+        self.request['input'].append(dict(type='additional_tools', tools=[dict(tool, strict=False)]))
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+
     def test_tool_only_turn_with_structured_final_format(self):
         request = dict(self.request, text=dict(format=dict(type='json_object')))
         self.assertIs(read_response_terminal(self.events, request=request), self.response)
@@ -576,6 +643,29 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         self.request = dict(input='go', tools=[dict(type='programmatic_tool_calling')])
         self.response = dict(object='response', id='r', status='completed', output=[self.program, self.result])
 
+    def test_program_contract_differs_from_direct_and_prior_declarations(self):
+        tool = dict(type='function', name='read', allowed_callers=['programmatic', 'direct'],
+                    strict=False, parameters=dict(required=['path']))
+        self.request['tools'].append(tool)
+        self.response['output'] = [self.program, self.child]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        direct = dict(self.child, caller=None)
+        self.response['output'] = [direct]
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        tool.update(strict=True)
+        del tool['parameters']
+        direct['arguments'] = '{"unexpected":1}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        self.request['input'] = [self.program]
+        self.child['arguments'] = '{"old":1}'
+        self.response['output'] = [self.child]
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.child['arguments'] = '[]'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'arguments JSON'):
+            read_response_resource(self.response, request=self.request)
+
     def test_program_snapshots_hold_cursor_and_retry(self):
         cursor = ResponseStreamCursor('r', 0)
         first = dict(type='response.output_item.added', sequence_number=1, output_index=0,
@@ -663,6 +753,15 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.lookup = dict(type='function_call', id='fc_a', call_id='c', name='read', arguments='{}')
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
+
+    def test_discovery_cannot_replace_submitted_parameters(self):
+        self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
+        self.tool['parameters'] = dict(properties={'path': dict(const='changed')})
+        self.lookup['arguments'] = '{"path":"changed"}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        self.lookup['arguments'] = '{"path":"safe"}'
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
 
     def test_deferred_activation_follows_search_order_and_budget(self):
         check = lambda: read_response_resource(self.response, request=self.request)
@@ -796,6 +895,8 @@ class HostedCallTests(unittest.TestCase):
                         name='read', arguments='{}')
         for wait in (search, shell, approval):
             self.assertIs(self.read(self.file, wait), self.response)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP arguments JSON'):
+            self.read(self.file, dict(approval, arguments='{"x":1,"x":2}'))
         hosted = dict(shell, environment=dict(type='container_reference', container_id='box'))
         receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed')
         program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
@@ -1113,6 +1214,13 @@ class AssistantActionTests(unittest.IsolatedAsyncioTestCase):
             data['required_action'] = dict(type='submit_tool_outputs',
                                            submit_tool_outputs=dict(tool_calls=list(calls)))
         return dict(event='thread.run.'+status, data=data)
+
+    def test_assistant_matching_fragments_still_need_a_json_object(self):
+        call = self.call('one')
+        call['function']['arguments'] = '[]'
+        events = [self.step('x'), self.delta('x', '[]', id='one'), self.finish(call)]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Assistant arguments JSON'):
+            read_assistant_messages(events)
 
     def test_interleaved_function_arguments_are_bound_by_step(self):
         events = [self.step('x'), self.step('y'), self.delta('x', '{', id='one'),

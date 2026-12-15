@@ -153,6 +153,35 @@ A completed resource carrying an error or incomplete details is rejected.
 An SSE terminal containing calls must identify itself as a response. On
 validation failure, the saved cursor stays before the unverified output.
 
+### Function arguments
+
+The source readers check the original argument string before returning a
+completed function call, an MCP approval request or a pending Assistant
+action. They require one JSON object with unique decoded keys, valid Unicode
+and bounded nesting, node count, number spelling and string data. They
+return the SDK object unchanged. Custom tools keep their text inputs.
+Unfinished responses remain available for diagnosis.
+
+Pass the original Responses request to bind the call to its visible
+`parameters`. The readers snapshot the declaration before consuming any
+events. They follow namespaces, submitted replacements and server discovery
+in order. The original deferred declaration controls the check even if the
+search result carries different constraints.
+
+Checks cover types, required and extra properties, nested items, local
+references, `anyOf`, `const`, `enum`, lengths, numeric bounds and multiples.
+Numbers in arguments retain decimal precision for these checks. The limits
+in the request are only as precise as the values submitted by the caller.
+Explicit `strict: false` leaves direct calls advisory. New program children
+still use the declared parameters. A resumed program can have its own
+sealed schema. With opaque history or missing declarations the readers can
+only check the visible contract. They do not infer server normalization.
+
+The isolated server worker checks patterns and formats. Validate the full
+application schema, tenant, paths and permissions before running a tool.
+Keep exact numeric semantics when decoding the arguments for execution.
+The readers bundled in rev784 predate the argument and usage checks.
+
 ### Client patch and local shell proposals
 
 With the original request, the source readers compare each received

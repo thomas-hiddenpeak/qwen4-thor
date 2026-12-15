@@ -338,6 +338,76 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('executable arguments must be an unambiguous object even without a request', () => {
+  const { request, call, response } = callFixture();
+  for (const text of ['', '[{}]', 'null', '{"x":NaN}', '{"x":1e1000001}', '{"x":"\\ud800"}',
+    '{"x":{"t":1,"\\u0074":2}}', '{"x":' + '['.repeat(64) + ']'.repeat(64) + '}',
+    '{"x":[' + '0,'.repeat(65534) + '0]}', '{"x":1}{}']) {
+    call.arguments = text;
+    assert.throws(() => readResponseResource(response), /arguments JSON/);
+    const diagnostic = { ...response, status: 'incomplete' };
+    assert.equal(readResponseResource(diagnostic, { request }), diagnostic);
+  }
+  call.arguments = '{"__proto__":{},"constructor":true,"b":[null,1e1000000]}';
+  assert.equal(readResponseResource(response), response);
+  response.output = [{ type: 'custom_tool_call', id: 't', call_id: 'c', name: 'text', input: 'raw text' }];
+  assert.equal(readResponseResource(response), response);
+});
+
+test('nested parameters use exact decimal values, typed equality and local references', () => {
+  const { request, call, response } = callFixture();
+  const leaf = { type: 'number', minimum: -2, exclusiveMaximum: 3, multipleOf: 0.25 };
+  const schema = { $defs: { 'a/b': leaf }, type: 'object', required: ['rows', 'info'],
+    additionalProperties: false, properties: {
+      rows: { type: 'array', minItems: 2, maxItems: 2, items: { anyOf: [
+        { $ref: '#/%24defs/a~1b' }, { type: 'string', minLength: 1, maxLength: 1 }] } },
+      info: { enum: [{ id: 1, flags: [null, true] }] } } };
+  Object.assign(request.tools[0], { parameters: schema, strict: true });
+  const valid = '{"rows":[-1.25,"🔎"],"info":{"flags":[null,true],"id":1.0}}';
+  for (const n of ['-1.25', '-2', '0.250e+1', '-0', '2.75']) {
+    call.arguments = valid.replace('-1.25', n);
+    assert.equal(readResponseResource(response, { request }), response);
+  }
+  for (const text of [...['-2.25', '3', '0.25000000000000001', 'true'].map(n => valid.replace('-1.25', n)),
+    valid.replace('🔎', 'ab'), valid.replace('-1.25,', ''), valid.replace('true', '1'),
+    valid.replace('1.0', '1.00000000000000001'), valid.replace('rows', 'other'),
+    valid.slice(0, -1) + ',"__proto__":{}}']) {
+    call.arguments = text;
+    assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  }
+});
+
+test('parameters are pinned before the first fragment', async () => {
+  const { request, response, events } = callFixture();
+  const schema = { type: 'object', required: ['path'], properties: { path: { const: 'safe' } } };
+  Object.assign(request.tools[0], { parameters: schema, strict: true });
+  const cursor = new ResponseStreamCursor();
+  async function* stream() {
+    schema.required.length = 0;
+    yield* events;
+  }
+  await assert.rejects(readResponseTerminal(stream(), { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('additional tools replace the live schema and recursion must advance', () => {
+  const { request, call, response } = callFixture();
+  const schema = { type: 'object', properties: { n: { type: ['integer', 'null'] }, child: { $ref: '#' } },
+    required: ['n'] };
+  const tool = { ...request.tools[0], parameters: schema };
+  request.input = [{ type: 'additional_tools', tools: [tool] }];
+  call.arguments = '{"n":null,"child":{"n":20e-1}}';
+  assert.equal(readResponseResource(response, { request }), response);
+  call.arguments = '{"n":null,"child":{"n":2.00000000000000001}}';
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  tool.parameters = { $ref: '#' };
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  request.input.push({ type: 'additional_tools', tools: [{ ...tool, strict: false }] });
+  assert.equal(readResponseResource(response, { request }), response);
+});
+
 function structuredFixture(...texts) {
   const schema = { type: 'object', required: ['n'], properties: { n: { type: 'number' } },
     additionalProperties: false };
@@ -748,6 +818,8 @@ test('interleaved Assistant function arguments bind to their original step', asy
     delta('y', '{}', 'two'), delta('x', '}')];
   const end = assistantFinish(assistantCall('one'), assistantCall('two'));
   assert.deepEqual(await readAssistantMessages([...events, end]), []);
+  await assert.rejects(readAssistantMessages([assistantStep('x'), delta('x', '[]', 'one'),
+    assistantFinish(assistantCall('one', { arguments: '[]' }))]), /Assistant arguments JSON/);
   for (const invalid of [[...events.slice(1), end], [...events.slice(0, -1), delta('y', '}'), end],
     [...events, assistantFinish()], [...events, assistantFinish(assistantCall('two'), assistantCall('one'))],
     [...events, delta('x', '', 'other'), end]]) {
@@ -944,6 +1016,28 @@ function programFixture() {
   return { program, result, child, request, response };
 }
 
+test('program contracts differ from direct and prior declarations', () => {
+  const { program, child, request, response } = programFixture();
+  const tool = { type: 'function', name: 'read', allowed_callers: ['programmatic', 'direct'],
+    strict: false, parameters: { required: ['path'] } };
+  request.tools.push(tool);
+  response.output = [program, child];
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  const direct = { ...child, caller: null };
+  response.output = [direct];
+  assert.equal(readResponseResource(response, { request }), response);
+  tool.strict = true;
+  delete tool.parameters;
+  direct.arguments = '{"unexpected":1}';
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  request.input = [program];
+  child.arguments = '{"old":1}';
+  response.output = [child];
+  assert.equal(readResponseResource(response, { request }), response);
+  child.arguments = '[]';
+  assert.throws(() => readResponseResource(response, { request }), /arguments JSON/);
+});
+
 test('program snapshots hold the cursor until a successful retry', async () => {
   const { program, result, request, response } = programFixture();
   const cursor = new ResponseStreamCursor('r', 0);
@@ -1032,6 +1126,16 @@ function discoveryFixture() {
   const response = { object: 'response', id: 'r', status: 'completed', output: [call, result, lookup] };
   return { request, call, result, tool, lookup, response };
 }
+
+test('discovery cannot replace submitted parameters', () => {
+  const { request, tool, lookup, response } = discoveryFixture();
+  request.tools[1].parameters = { properties: { path: { const: 'safe' } }, required: ['path'] };
+  tool.parameters = { properties: { path: { const: 'changed' } } };
+  lookup.arguments = '{"path":"changed"}';
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  lookup.arguments = '{"path":"safe"}';
+  assert.equal(readResponseResource(response, { request }), response);
+});
 
 test('deferred activation follows search order and request budget', () => {
   const { request, call, result, lookup, response } = discoveryFixture();
@@ -1167,6 +1271,7 @@ test('structured turns distinguish hosted work from client waits', () => {
   const approval = { type: 'mcp_approval_request', id: 'a', server_label: 'docs',
     name: 'read', arguments: '{}' };
   for (const wait of [search, shell, approval]) assert.equal(read(file, wait), response);
+  assert.throws(() => read(file, { ...approval, arguments: '{"x":1,"x":2}' }), /MCP arguments JSON/);
   const hosted = { ...shell, environment: { type: 'container_reference', container_id: 'box' } };
   const receipt = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed' };
   const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };

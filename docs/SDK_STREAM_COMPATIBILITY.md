@@ -1,5 +1,11 @@
 # 官方 SDK 的流式兼容记录
 
+### 工具参数与调用交接
+
+Responses 源码读取器在提交游标前校验函数参数。六版 SDK 各保留 20 个正常案例、拒绝 100 个异常副本，44 个历史用量案例逐项一致。rev784 的实际调用正确，随包客户端尚缺这项校验。 [项目资料工具与回放](evidence/serve-function-arguments-20261215/README.md)
+
+传入初始请求，读取器会保存已声明的参数约束。延迟发现使用最初声明，历史程序按其已有封存处理。拒绝的流保持原游标。MCP 审批和 Assistants 待执行函数也要求参数为单个 JSON 对象。应用仍应检查完整业务约束、权限及去重。[检查边界](../tools/serve_responses/README.md#function-arguments)
+
 ### Responses 的用量与续读
 
 Responses 源码读取器在交出工具调用或提交游标前核对词元总数、缓存读写和推理用量。六版 SDK 各保留 20 个正常对照，拒绝 200 个异常副本，35 个历史案例逐项一致。rev784 的原始计数正确，随包读取器仍接受异常副本。 [用量与工具回放](evidence/serve-responses-usage-reader-20261215/README.md)

@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Responses executable function arguments, MCP approval and Assistant action JSON, SDK stream recovery",
+  "verify": "docs/evidence/serve-function-arguments-20261215/verify.py",
+  "inputs": {
+    "docs/evidence/serve-live-worker-memory-20261214/workers.json": "c7107cdee716d60f11fcb331cc9642ba68675980be5c315822cbb16b29c2ef94",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.mjs": "77faa12c92b3172bc81ba56681bd4b5098fdfe9cc9d9a8963c296803c1d16bec",
+    "docs/evidence/serve-responses-probability-reader-20261215/read.py": "16fb918aa8fb6f9398200f0e328644f074a9d773488c11274f41393094edc09f",
+    "docs/evidence/serve-responses-usage-reader-20261215/replay.py": "889f7b9c28a26189aad98757185de522ed6a5004d6ee015223c2e7a243d9a265",
+    "docs/evidence/serve-responses-usage-reader-20261215/tool-current.json": "62692c165862e40062e00dd97110a9dbec29708c042e934fbd7aa072381600db",
+    "docs/evidence/serve-runtime-safety-release-20261215/issued.json": "64bad014205b6df58f308c755a8763af823e828855e70663de93e18d60b63f80",
+    "docs/evidence/serve-runtime-safety-release-20261215/managed_mkv.py": "15515e4a03c76a59d20bcf10ae2299cc2378947c76694ae0898c29d6a51473fd",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/managed.http.tar.gz": "2887f02a99f00f0c659a7379245ce4745972b514d8e1f299a3f5f634c3f2c28e",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/mkv_error_matrix.py": "3f01aba13f356cb830b967fb09922046cd857151c5bf6ea2041980c2cfd4e45d",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/mkv_stream_matrix.py": "d7aff15166130cc046d8061c2a2547d2de3d18294b36ad42f9af175ce940b02d",
+    "docs/evidence/serve-runtime-safety-release-20261215/registration/packages.json": "e51d30fe2e76a6040385baab353cbb0f2c216b0f3c6ec27ce5eddef1b392c93c",
+    "include/q4t/server/request_json.h": "db921e7c75126b370d7dcde14ee6ed8108f5eb89618289b2564e4062783e3e3b",
+    "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",
+    "src/server/responses_program.cpp": "f56323602d3881b32a9b6b8d64db771c4c339e259384301b503ffac8d480e029",
+    "src/server/schema_decimal.cpp": "3931972b1ecfd38b0574c6794f447f6b05d1ef78d65e0f73a61eabcb1c2dee2f",
+    "src/server/schema_graph.cpp": "2f05428a190011fe020ee4d38a0918c9b49e4c13bdd312e4210858e1ae3c3bc0",
+    "tools/ci/release_preflight.py": "9af0b493dea01461a13321ad85bbd1f30aa9520c5ad4c889fc8b96d2812d6f3d",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+    "tools/serve_responses/stream_client.mjs": "c54a2bb7d484fd966cbfc70b21afa4178689e910c5371fc525e833b7dbb68cfd",
+    "tools/serve_responses/stream_client.py": "f3c23c8c316df72f3516c0cc9d7ec799a019bede7750108bafc7d76767cc386a",
+    "tools/serve_responses/test_stream_client.mjs": "34214e1b37ffbf922c15488c8fc22d93370ecb00e16e1391fd073c63ded05932",
+    "tools/serve_responses/test_stream_client.py": "32ed339bededed213aa07453640f9261419de4cf97e176642e6d9ff3a002099c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-function-arguments-20261215/base.txt": "f4476964b482621b2a8dd05112f6c9ffdd52d7e91e78e965fa96e447e42db1a1",
+    "docs/evidence/serve-function-arguments-20261215/before.json": "9cb5c7ac0e384e39b880f2282e311abf2c927bf92a813052bfaeda6355e35e80",
+    "docs/evidence/serve-function-arguments-20261215/bundled.json": "8aab1ba87c41e2ff99e02e44971e8ce0c42530d0ef1518c2f5614d9d110a8443",
+    "docs/evidence/serve-function-arguments-20261215/current.json": "3c8e594c701d645867b2c23d260a5d8922df83f3b7cae22da369512b5d784788",
+    "docs/evidence/serve-function-arguments-20261215/node.log": "90aa09af42100507898479ad673c6b3a16a9ef08bdbf67bfd3d409ced0009164",
+    "docs/evidence/serve-function-arguments-20261215/plan.json": "2e5c338a36b1d362ada9cbdad6db5292da3a1fdc270a950139224755af129e40",
+    "docs/evidence/serve-function-arguments-20261215/python.log": "7aa518392ef405fd947f268c2ccd00cd44a3e12d5de0eb69962681885fc08590",
+    "docs/evidence/serve-function-arguments-20261215/replay.py": "ad0ef2210c0e6d727f0a4a0aa63382cb7962d3d0e6b13d0966426f575512fdbe",
+    "docs/evidence/serve-function-arguments-20261215/usage.json": "db1897092c02008008562e3027f02f4e96628d64220306a444961b0f1f754746",
+    "docs/evidence/serve-function-arguments-20261215/verify.py": "93d141cb3b5594182f15031146e80c0b90bb48d95d3a993c411cf7780c6be444"
+  }
+}
