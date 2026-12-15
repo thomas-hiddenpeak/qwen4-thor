@@ -1,0 +1,13 @@
+method,path,role,sdk,device_error_context,replay_modes,error_class,status,code,checkpoint,extra_post,invalid_lookup_rejections
+GET,/responses/{response_id},primary,node-6.34.0,,node,NotFoundError,404,object_not_found,1,0,2
+GET,/responses/{response_id},primary,node-7.47.0,,node,NotFoundError,404,object_not_found,1,0,2
+GET,/responses/{response_id},primary,python-2.33.0,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},primary,python-2.8.1,cross_tenant/404/object_not_found,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},primary,python-3.42.1,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},primary,python-3.55.1,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},fallback,node-6.34.0,,node,NotFoundError,404,object_not_found,1,0,2
+GET,/responses/{response_id},fallback,node-7.47.0,,node,NotFoundError,404,object_not_found,1,0,2
+GET,/responses/{response_id},fallback,python-2.33.0,cross_tenant/404/object_not_found,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},fallback,python-2.8.1,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},fallback,python-3.42.1,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4
+GET,/responses/{response_id},fallback,python-3.55.1,,sync asynchronous,NotFoundError,404,object_not_found,1,0,4

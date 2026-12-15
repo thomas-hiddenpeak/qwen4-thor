@@ -1,0 +1,964 @@
+{
+  "archive": "3ede106177a1cf9b4a24972ee401d937086c91b5f039137d6e81f295882c14c4",
+  "input_sha256": "5cb3736848256c1a76eec69a102939b0c399e955f606c012c16aea553f7b4f1d",
+  "model_starts": 0,
+  "network": false,
+  "readers": {
+    "python": {
+      "name": "tools/serve_responses/stream_client.py",
+      "sha256": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee"
+    },
+    "node": {
+      "name": "tools/serve_responses/stream_client.mjs",
+      "sha256": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856"
+    },
+    "program": {
+      "name": "tools/serve_responses/program_client.py",
+      "sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+    }
+  },
+  "results": {
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "cases": {
+        "primary/denied": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "type": "invalid_request_error",
+            "param": null,
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "type": "invalid_request_error",
+            "param": null,
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "cases": {
+        "primary/denied": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "type": "invalid_request_error",
+            "param": null,
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "type": "invalid_request_error",
+            "param": null,
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "node": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "cases": {
+        "primary/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    },
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "cases": {
+        "primary/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "cases": {
+        "primary/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "cases": {
+        "primary/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "primary/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "primary/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_c75658709f6e5ba3cd4d98958a91e5d4",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/denied": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "NotFoundError",
+            "status": 404,
+            "code": "object_not_found",
+            "param": null,
+            "type": "invalid_request_error",
+            "body": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            }
+          }
+        },
+        "fallback/error_as_success": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        },
+        "fallback/wrong_owner_response": {
+          "sync": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          },
+          "asynchronous": {
+            "calls": [
+              "POST",
+              "GET"
+            ],
+            "position": 1,
+            "bound": "resp_cd108205c1721fc09dd3df3266528e33",
+            "saw_output": false,
+            "exception": "ResponseStreamProtocolError"
+          }
+        }
+      }
+    }
+  }
+}

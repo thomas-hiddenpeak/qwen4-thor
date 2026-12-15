@@ -1,0 +1,23 @@
+{
+  "level": 1,
+  "scope": "Replay both original cross-tenant denials after a partial response. Reject incorrect success bodies and verify the last safe cursor on six SDK versions.",
+  "verify": "docs/evidence/serve-response-lookup-errors-20261215/matrix.py",
+  "inputs": {
+    "docs/evidence/serve-guardian-readers-20261215/registration/managed.json": "6e19cc5924d3d082bf8cb3661c006d4872b021a179c7cbcc155d903f1e522e69",
+    "docs/evidence/serve-guardian-readers-20261215/registration/managed.http.tar.gz": "3ede106177a1cf9b4a24972ee401d937086c91b5f039137d6e81f295882c14c4",
+    "docs/evidence/serve-guardian-readers-20261215/registration/project_stream_python.py": "605249d4eeeeadd3b1ac9e06c56a7a963ebd2c7e3d20f0a88b66d7c203343593",
+    "docs/evidence/serve-guardian-readers-20261215/registration/project-stream-sdks.json": "a253914da4a1cb09f57d5e583cbfe89d3e3a09d5de7f0dff08119448a0c6abd1",
+    "docs/evidence/serve-guardian-readers-20261215/registration/packages.json": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+    "tools/serve_responses/stream_client.py": "b89f5b96f64b0d6394cd3a50d9c48545f4a55ea3a68cc05cfcbe99bc590e0eee",
+    "tools/serve_responses/stream_client.mjs": "80752728012eccd9382a4a76b8603e6fda88dbd0a08c5bc25acf00dcb66a2856",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-lookup-errors-20261215/lookup.csv": "6cb9725204e8681a7e97f87b2849476a5eb80156532155887673aea02b8fdb17",
+    "docs/evidence/serve-response-lookup-errors-20261215/matrix.py": "6b2f1a6587a0bbed076b1a0bff1538049e0eac8ef38357aa70dbe0ccc51e9349",
+    "docs/evidence/serve-response-lookup-errors-20261215/node.mjs": "92b0da567a98646bd82b2ead8469d7ecfd3749bb5da2ac0e8415b5f63ca1fe87",
+    "docs/evidence/serve-response-lookup-errors-20261215/observed.json": "ea2b5d5094645c509554027819ec0bc9cc1f6740893a49fcd248e6174a9f0e9b",
+    "docs/evidence/serve-response-lookup-errors-20261215/python.py": "092959949f50fc6349f5d149ccc05dc1501046dd5bbe521ae252983245083079",
+    "docs/evidence/serve-response-lookup-errors-20261215/replay.py": "ef745c745fff48bcf0b00a24f8d71baa95249634968b402e4b5f31a0d8371805"
+  }
+}
