@@ -75,7 +75,13 @@ def replay(records):
 def verify():
     host = report.read(HERE / 'thor.json')
     assert host['arch'] == 'aarch64' and 'Thor' in host['model'] and host['free'] >= 12 << 30
-    entry = report.read(HERE / 'preflight.json')
+    first = report.read(HERE / 'preflight.json')
+    entry = report.read(HERE / 'preflight-clean.json')
+    assert {k for k in entry if first[k] != entry[k]} == {
+        'source', 'changed_sources', 'check_only_copy'}
+    assert first['changed_sources'].keys() == entry['changed_sources'].keys()
+    assert [k for k, v in entry['changed_sources'].items()
+            if first['changed_sources'][k] != v] == ['tools/serve_soak/test_native_soak.py']
     assert entry['source_count'] == 769 and entry['protected_checked'] == 4
     assert entry['original_handoff_unchanged'] and entry['mode'] == 'check' and entry['exit_code'] == 0
     previous = HERE.parent / 'serve-runtime-safety-release-20261215' / 'registration' / 'operator-readback.json'
@@ -97,6 +103,10 @@ def verify():
     assert initial.count(' ... ok\n') == 41 and initial.count(' ... ERROR\n') == 1
     assert 'FileNotFoundError:' in initial and 'final-resources.json' in initial
     assert retry.split(' ... ok')[0] + ' ... ERROR' in initial and retry.endswith('OK\n')
+    clean = gzip.decompress((HERE / 'clean-original.log.gz').read_bytes()).decode()
+    assert clean.count('FileNotFoundError:') == 13 and 'FAILED (errors=13)' in clean
+    current = (HERE / 'clean-current.log').read_text()
+    assert current.count(' ... ok\n') == 27 and current.endswith('OK\n')
     records = json.loads(gzip.decompress((HERE / 'records.json.gz').read_bytes()))
     assert len(records) == 15
     replay(records)

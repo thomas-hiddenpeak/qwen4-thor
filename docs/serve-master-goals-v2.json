@@ -23584,7 +23584,10 @@
         "prior_short_reports": 5,
         "original_chat_wires": 75,
         "tool_continuations": 15,
-        "rejected_chat_copies": 150
+        "rejected_chat_copies": 150,
+        "clean_source": "27be299114c33a9c6055003c0c3b061899cbb99e",
+        "clean_suite": 27,
+        "original_missing_directory_errors": 13
       }
     }
   ],

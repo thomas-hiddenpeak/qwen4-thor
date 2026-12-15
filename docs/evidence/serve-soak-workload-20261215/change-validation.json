@@ -12,7 +12,7 @@
     "tools/serve_soak/native_report.py": "2472057d41a2542db3ec75e8d0a3fbc3b046b7555c59a83cd16327fcc375150c",
     "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b",
     "tools/serve_soak/test_native_audio.py": "a8c58473305c1985989f5da4e9b58c0f30982da3423434a7a825606a6a1c8cf6",
-    "tools/serve_soak/test_native_soak.py": "60cd8101d7c78b50d48336cd14b8248fbfb792b0f5caf86062f0600b991fde01",
+    "tools/serve_soak/test_native_soak.py": "3f95bb08f0dd9d9e908dab24cb4c3c1e0972a2eaccce96fa5cd3d771f78de0c2",
     "tools/examples/chat_client.py": "a3829a46c30defdf3e368e052e139202574e7ddf0c601dd8b09bb17e0019e833",
     "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
@@ -28,11 +28,14 @@
   },
   "artifacts": {
     "docs/evidence/serve-soak-workload-20261215/audit.json": "23102cc4f403733d2b81225f2c9a979724b68e0351f70dbd738729abac8f436d",
+    "docs/evidence/serve-soak-workload-20261215/clean-current.log": "547467c2ba550d76e9e7595151d3a62d71c0435fb8d9b706864553830e8cf9fe",
+    "docs/evidence/serve-soak-workload-20261215/clean-original.log.gz": "91b74a329fe4493d610e617cea286253de9ba563db4af54fb16270ed8a253e09",
+    "docs/evidence/serve-soak-workload-20261215/preflight-clean.json": "4262b0768c2846914496e71b290d7faa58c3998e47e97b4837385556fc32483b",
     "docs/evidence/serve-soak-workload-20261215/preflight.json": "8d2867a1ea4f521f42fd66475d6f77ce872138fae8b36653e1fc6454985377a6",
     "docs/evidence/serve-soak-workload-20261215/records.json.gz": "d2f9e9800b929ca9bbcdc92db4e6d08b0e2137a7338fb3eeb3d0bce2ce1941ee",
     "docs/evidence/serve-soak-workload-20261215/targeted-01.log": "36b4e6e6c0bd91b193ca1f3f93be23a983e35d00b952a3f94265f870deb926e7",
     "docs/evidence/serve-soak-workload-20261215/targeted-02.log": "1c3d99a960cdf688c30de0dde1a8a5bdfe5c448654e5cb3b4a5af416278617bc",
     "docs/evidence/serve-soak-workload-20261215/thor.json": "cc25bb2ede5c7152923723c57ade8e8412ac6b72d6c1fbe0d029f7a132700cc2",
-    "docs/evidence/serve-soak-workload-20261215/verify.py": "dd25d9092e653d280c77cdbec6a0eb2bc0a162724bc0e86d1f54d9576b263e09"
+    "docs/evidence/serve-soak-workload-20261215/verify.py": "a9731bb38c941e17c128a52ce39ff5f069ab98835ab04fc18dcc6497f4fc8898"
   }
 }
