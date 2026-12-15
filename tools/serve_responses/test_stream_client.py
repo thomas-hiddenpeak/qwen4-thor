@@ -228,6 +228,9 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
     def test_interrupted_generation_can_retain_partial_text(self):
         self.response['status'] = 'incomplete'
         events = self.events[:4] + [dict(type='response.incomplete', response=self.response)]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request)
+        events[-1]['sequence_number'] = 4
         self.assertIs(read_response_terminal(events, request=self.request), self.response)
 
     def scores(self):
@@ -747,6 +750,9 @@ class ResponseCallTests(unittest.TestCase):
         self.call.update(arguments='{', status='incomplete')
         self.response['status'] = 'incomplete'
         events = self.events[:2] + [dict(type='response.incomplete', response=self.response)]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request)
+        events[-1]['sequence_number'] = 2
         result = read_response_terminal(events, request=self.request)
         self.assertIs(result['output'][0], self.call)
 
@@ -1691,6 +1697,73 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
     delta = {'type': 'response.output_text.delta', 'delta': 'x', 'sequence_number': 1}
     final = {'type': 'response.completed', 'sequence_number': 2,
              'response': {'id': 'resp_a', 'status': 'completed'}}
+
+    def test_default_sequence_checks_apply_before_a_stored_lookup(self):
+        def unexpected(_):
+            self.fail('A rejected stream cannot fall back to GET')
+
+        for sequence in (0, 2, -1, True, 1.5, '1', None, 2**53):
+            bad = dict(self.delta, sequence_number=sequence)
+            with self.subTest(sequence=sequence), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([self.created, bad], retrieve_stored=unexpected)
+        for events in ([self.final], [self.created, self.final],
+                       [dict(type='response.created', response=dict(id='resp_a')), self.delta],
+                       [self.created, dict(type='response.output_text.delta', delta='x')]):
+            with self.subTest(events=events), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, retrieve_stored=unexpected)
+        self.assertIs(read_response_terminal([self.created, self.delta, self.final]),
+                      self.final['response'])
+
+    def test_reusing_cursor_preserves_verified_progress_across_disconnects(self):
+        cursor = ResponseStreamCursor()
+        running = dict(self.created, type='response.in_progress', sequence_number=1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'ended before'):
+            read_response_terminal([self.created, running], cursor=cursor)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'transition'):
+            read_response_terminal([dict(running, sequence_number=2),
+                                    dict(self.final, sequence_number=3)], cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 1)
+        self.assertIs(read_response_terminal([self.final], cursor=cursor), self.final['response'])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'after terminal'):
+            read_response_terminal([dict(self.final, sequence_number=3)], cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 2)
+
+    async def test_snapshot_integrity_transitions_and_replay(self):
+        active = dict(id='resp_a', object='response', status='in_progress', output=[], created_at=1)
+        start = dict(self.created, response=active)
+        running = dict(type='response.in_progress', sequence_number=1, response=active)
+        queued = dict(running, type='response.queued', response=dict(active, status='queued'))
+        queue = [dict(start, response=queued['response']), queued, dict(running, sequence_number=2),
+                 dict(self.final, sequence_number=3)]
+        self.assertIs(read_response_terminal(queue), self.final['response'])
+        self.assertIs(read_response_terminal(queue[1:], cursor=ResponseStreamCursor('resp_a', 0)),
+                      self.final['response'])
+        invalid = [queued, dict(start, sequence_number=1)]
+        invalid += [dict(running, response=dict(active, **patch)) for patch in (
+            dict(status='failed'), dict(status='queued'), dict(status=None), dict(output={}),
+            dict(object='thread'), dict(error={}), dict(completed_at=1), dict(incomplete_details={}))]
+        invalid += [dict(running, response={k: v for k, v in active.items() if k != omitted})
+                    for omitted in ('output', 'object', 'status')]
+
+        async def stream(event):
+            yield start
+            yield event
+
+        for event in invalid:
+            cursor = ResponseStreamCursor()
+            with self.subTest(event=event), self.assertRaises(ResponseStreamProtocolError) as exc:
+                await read_response_terminal_async(stream(event), cursor=cursor,
+                                                   retrieve_stored=lambda _: self.fail('unexpected GET'))
+            self.assertEqual((exc.exception.response_id, cursor.sequence_number), ('resp_a', 0))
+            self.assertIs(read_response_terminal([running, self.final], cursor=cursor), self.final['response'])
+        for prefix in ([dict(start, response=queued['response']), queued, dict(queued, sequence_number=2)],
+                       [start, running, dict(running, sequence_number=2)],
+                       [start, self.delta, dict(running, sequence_number=2)]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(prefix + [queue[-1]])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(type=start['type'], response=active),
+                                    dict(type=self.final['type'], response=self.final['response'])])
 
     def test_late_transport_error_can_replay_terminal_alone(self):
         failure = OSError('transport closed')

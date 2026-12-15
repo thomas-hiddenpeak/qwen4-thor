@@ -218,6 +218,8 @@ test('interrupted generation can retain partial text', async () => {
   const { events, request, response } = messageFixture();
   response.status = 'incomplete';
   const prefix = [...events.slice(0, 4), { type: 'response.incomplete', response }];
+  await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
+  prefix.at(-1).sequence_number = 4;
   assert.equal(await readResponseTerminal(prefix, { request }), response);
 });
 
@@ -763,8 +765,10 @@ test('truncated arguments remain available for diagnostics', async () => {
   const { request, call, response, events } = callFixture();
   Object.assign(call, { arguments: '{', status: 'incomplete' });
   response.status = 'incomplete';
-  const result = await readResponseTerminal([...events.slice(0, 2), { type: 'response.incomplete', response }],
-    { request });
+  const prefix = [...events.slice(0, 2), { type: 'response.incomplete', response }];
+  await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
+  prefix.at(-1).sequence_number = 2;
+  const result = await readResponseTerminal(prefix, { request });
   assert.equal(result.output[0], call);
 });
 
@@ -1066,7 +1070,10 @@ test('in-band errors preserve lookup details and transport errors propagate', as
   const response = { id: 'resp_1', status: 'completed' };
   const event = { type: 'error', code: 'object_commit_unknown', param: null,
     message: 'Retrieve resp_1 before retrying', sequence_number: 16 };
-  await assert.rejects(readResponseTerminal([{ type: 'response.created', response }, event]), error =>
+  await assert.rejects(readResponseTerminal([{ type: 'response.created', response }, event]),
+    ResponseStreamProtocolError);
+  const active = { type: 'response.created', response: { id: response.id, status: 'in_progress' } };
+  await assert.rejects(readResponseTerminal([active, event]), error =>
     error instanceof ResponseStreamError && error.event === event && error.response_id === 'resp_1'
     && error.message === event.message && error.code === event.code && error.sequence_number === 16 && error.param === null);
   await assert.rejects(readResponseTerminal([{ type: 'response.completed', response }, event]), error =>
@@ -1093,6 +1100,67 @@ test('a missing, duplicated or contradictory terminal cannot be committed', asyn
 const created = { type: 'response.created', response: { id: 'resp_a' }, sequence_number: 0 };
 const delta = { type: 'response.output_text.delta', delta: 'x', sequence_number: 1 };
 const final = { type: 'response.completed', response: { id: 'resp_a', status: 'completed' }, sequence_number: 2 };
+
+test('default sequence checks run before accepting success or looking it up', async () => {
+  const opts = { retrieveStored: () => assert.fail('unexpected GET') };
+  for (const sequence_number of [0, 2, -1, true, 1.5, '1', null, 2 ** 53]) {
+    await assert.rejects(readResponseTerminal([created, { ...delta, sequence_number }], opts),
+      ResponseStreamProtocolError);
+  }
+  for (const events of [[created, final], [{ type: created.type, response: created.response }, delta],
+    [created, { type: delta.type, delta: 'x' }]]) {
+    await assert.rejects(readResponseTerminal(events, opts), ResponseStreamProtocolError);
+  }
+  assert.equal(await readResponseTerminal([created, delta, final]), final.response);
+});
+
+test('reusing a cursor retains verified progress across disconnects', async () => {
+  const cursor = new ResponseStreamCursor();
+  const running = { ...created, type: 'response.in_progress', sequence_number: 1 };
+  await assert.rejects(readResponseTerminal([created, running], { cursor }), /ended before/);
+  await assert.rejects(readResponseTerminal([{ ...running, sequence_number: 2 },
+    { ...final, sequence_number: 3 }], { cursor }), /transition/);
+  assert.equal(cursor.sequence_number, 1);
+  assert.equal(await readResponseTerminal([final], { cursor }), final.response);
+  await assert.rejects(readResponseTerminal([{ ...final, sequence_number: 3 }], { cursor }), /after terminal/);
+  assert.equal(cursor.sequence_number, 2);
+});
+
+test('progress snapshots and transitions must be valid before the cursor advances', async () => {
+  const active = { id: 'resp_a', object: 'response', status: 'in_progress', output: [], created_at: 1 };
+  const start = { ...created, response: active };
+  const running = { type: 'response.in_progress', sequence_number: 1, response: active };
+  const queued = { ...running, type: 'response.queued', response: { ...active, status: 'queued' } };
+  const queue = [{ ...start, response: queued.response }, queued, { ...running, sequence_number: 2 },
+    { ...final, sequence_number: 3 }];
+  assert.equal(await readResponseTerminal(queue), final.response);
+  assert.equal(await readResponseTerminal(queue.slice(1),
+    { cursor: new ResponseStreamCursor('resp_a', 0) }), final.response);
+  const invalid = [queued, { ...start, sequence_number: 1 }];
+  for (const patch of [{ status: 'failed' }, { status: 'queued' }, { status: null }, { output: {} },
+    { object: 'thread' }, { error: {} }, { completed_at: 1 }, { incomplete_details: {} }]) {
+    invalid.push({ ...running, response: { ...active, ...patch } });
+  }
+  for (const omitted of ['status', 'object', 'output']) {
+    const response = { ...active };
+    delete response[omitted];
+    invalid.push({ ...running, response });
+  }
+  for (const bad of invalid) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([start, bad],
+      { cursor, retrieveStored: () => assert.fail('unexpected GET') }),
+    err => err instanceof ResponseStreamProtocolError && err.response_id === active.id);
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(await readResponseTerminal([running, final], { cursor }), final.response);
+  }
+  for (const prefix of [[queue[0], queued, { ...queued, sequence_number: 2 }], [start, running, queue[2]],
+    [start, delta, queue[2]]]) {
+    await assert.rejects(readResponseTerminal([...prefix, queue[3]]), ResponseStreamProtocolError);
+  }
+  await assert.rejects(readResponseTerminal([{ type: start.type, response: active },
+    { type: final.type, response: final.response }]), ResponseStreamProtocolError);
+});
 
 test('a late socket failure leaves the terminal eligible for explicit retrieval', async () => {
   const failure = Object.freeze(new Error('transport closed'));
@@ -1176,7 +1244,9 @@ test('only a matching stored Response with a terminal status can finish the stre
 
 test('lookup preserves transport, protocol, in-band and HTTP errors', async () => {
   const unexpected = () => assert.fail('unexpected lookup');
-  assert.equal(await readResponseTerminal([final], { retrieveStored: unexpected }), final.response);
+  await assert.rejects(readResponseTerminal([final], { retrieveStored: unexpected }), ResponseStreamProtocolError);
+  assert.equal(await readResponseTerminal([{ ...final, sequence_number: 0 }],
+    { retrieveStored: unexpected }), final.response);
   await assert.rejects(readResponseTerminal([], { retrieveStored: unexpected }), ResponseStreamProtocolError);
   for (const event of [null, {}, { type: [] }]) {
     await assert.rejects(readResponseTerminal([event], { responseId: 'resp_a', retrieveStored: unexpected }),

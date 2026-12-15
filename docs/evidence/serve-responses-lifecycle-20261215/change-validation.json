@@ -1,0 +1,32 @@
+{
+  "level": 1,
+  "scope": "Check Responses event order and progress before tool dispatch, resumption or a stored lookup. Compare rev788 and standalone readers on six SDKs.",
+  "verify": "docs/evidence/serve-responses-lifecycle-20261215/verify.py",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-guardian-readers-20261215/registration/managed.http.tar.gz": "3ede106177a1cf9b4a24972ee401d937086c91b5f039137d6e81f295882c14c4",
+    "docs/evidence/serve-guardian-readers-20261215/registration/packages.json": "c70dc316659f8ff4d4ca5b5c0556dfd69e58bbfcb00d6c6decd679b2b2493402",
+    "docs/evidence/serve-guardian-readers-20261215/registration/project-stream-sdks.json": "a253914da4a1cb09f57d5e583cbfe89d3e3a09d5de7f0dff08119448a0c6abd1",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-custom.request.json.gz": "6714ea02301bc9006602f772411a9cb1c93acb54c78b9bf0cfb10ffb9b2cee66",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-custom.wire.gz": "bcf2fad6e41328c609750e2a43b4e681715b14fdbc8345bb12f8538c269d5b06",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-function.request.json.gz": "6a9a4efe360de51aa95302f5a73379261d09cbff10d1a721d98b2f3d6c79ac44",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/namespace-function.wire.gz": "b3d217f3018f761d2f88d2abe0602339b14e526bfe9e28eb60b875fd3353cd3c",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/truncated.request.json.gz": "4b9fc7a1a0d5d936ed82af36d1afd80ff739f7c07b193898e5c4052e5a5a5a0e",
+    "docs/evidence/serve-tool-identity-business-20261112/business-03/truncated.wire.gz": "79be74e72e394251f827074054111f5c65cf76583b469b4f625c3043e7978416",
+    "src/server/native_responses_stream.cpp": "03e8de5a66592106ddf3fe82765652f9a1d1d96ae3a7c9da73e08c29714abff1",
+    "src/server/responses_output.cpp": "44cd695db864eed4f1c3e2f9e0f810c978e8a281026a140010af87227b42eea8",
+    "tools/serve_responses/stream_client.d.mts": "627343cbeddc690b21c4a344488db213c2c39aeeba1d9e56a5f5f82056bb523c",
+    "tools/serve_responses/stream_client.mjs": "96cdf50d7d876f00f816b2235a62e486adab8f4832ac1f4142aa595c1544546c",
+    "tools/serve_responses/stream_client.py": "a273834b3291e6c247130877ce3f2b92bfb0076f1359625dbd8264e9ddec0355",
+    "tools/serve_responses/test_stream_client.mjs": "b903c34410a11df6637396bdf34d1f60738dc1ed78e56e30fd0db706c1acd56d",
+    "tools/serve_responses/test_stream_client.py": "58e47c9f97442a2a35c1538f89a042c504bbea894b7e4d30c8b29c738794b6f9"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-lifecycle-20261215/README.md": "c069c78612a7371c874321c9988dc5755ba0c60505fbbe70b09d4bfb2e733b19",
+    "docs/evidence/serve-responses-lifecycle-20261215/node.mjs": "effb8f1032be88d107b9e202a031ff60e46f3123acdb8fcd9d29a4335ce04b71",
+    "docs/evidence/serve-responses-lifecycle-20261215/observed.json.gz": "969f486c8118414862840a2b4260ced144fc9d1a3610bccbc5e4f9d67e9078c5",
+    "docs/evidence/serve-responses-lifecycle-20261215/python.py": "79dd2de7087f7c24ec33a578de77f07110dd849eaba5ea19221fd8eaf8e4ce41",
+    "docs/evidence/serve-responses-lifecycle-20261215/replay.py": "07996f969b6f697c819e2c2c205a4ed4bccb03d5b0e53e240d87ec6deb2d3621",
+    "docs/evidence/serve-responses-lifecycle-20261215/verify.py": "e884fce3f650a7e90d351c69d079891a82d8310acf20a2d5b7cd302cf0dfedf4"
+  }
+}

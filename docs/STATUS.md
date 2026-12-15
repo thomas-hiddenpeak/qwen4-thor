@@ -1,5 +1,9 @@
 # 当前状态（2026-12-15）
 
+## rev788 后的独立客户端更新
+
+读取 Responses 流并据此调用工具的应用请使用[本次独立客户端](evidence/serve-responses-lifecycle-20261215/README.md)。rev788 随包版本在省略续读游标时可接受跳号，在进度损坏后也可能再次查询并返回成功。Python、Node 源码已修复，复用游标会保留验证过的进度。六版 SDK 的 120 次对照保留原结果，510 次异常均拒绝，其中 40 次坏前缀没有再触发 GET。205 项单测通过。设备保持原版本和停止状态，未增加综合发行。
+
 ## rev788 交付
 
 rev788 已登记，服务按原意图保持停止。主包 61ed0dfe31a5 和独立回退包 5b43be44ca04 都已更新。登记未启动模型，13 份受保护文件和原有恢复预算保持不变。 [发行记录](evidence/serve-guardian-readers-20261215/issued.json) · [前后清单与证据](evidence/serve-guardian-readers-20261215/registration/installed-conditions.json) · [实机验收](evidence/serve-guardian-readers-20261215/README.md) · [交接回读](evidence/serve-guardian-readers-20261215/registration/operator-readback.json)

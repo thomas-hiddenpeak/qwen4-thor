@@ -31204,7 +31204,30 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
-    "conditional_deployment_blockers": [],
+    "conditional_deployment_blockers": [
+      {
+        "condition": "Applications must use bundled Responses readers that verify event numbering without an explicit cursor and prevent corrupt progress from triggering tool dispatch or stored lookup.",
+        "observed_on_revision": 788,
+        "observed_packages": {
+          "primary": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+          "fallback": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0"
+        },
+        "package_status": "observed_on_installed_pair",
+        "readback": "evidence/serve-responses-lifecycle-20261215/observed.json.gz",
+        "source_qualified": "evidence/serve-responses-lifecycle-20261215/change-validation.json",
+        "remaining": "Use the verified standalone client now. At the next applicable integrated release verify both bundled readers and replay the same SDK cases."
+      }
+    ],
+    "responses_lifecycle_20261215": {
+      "tasks": ["A07", "A12", "Q01", "Q02"],
+      "level": 1,
+      "state": "standalone_qualified_bundled_pending",
+      "controls_per_version": 120,
+      "rejected_mutations": 510,
+      "invalid_lookups_prevented": 40,
+      "models_started": 0,
+      "handoff": "evidence/serve-responses-lifecycle-20261215/README.md"
+    },
     "resolved_rev776_conditional_deployment_blockers": [
       {
         "condition": "A prebuilt deployment needs a long foreground tool stream over a short read timeout.",
