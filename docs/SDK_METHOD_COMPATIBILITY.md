@@ -188,6 +188,12 @@ for item in page:
 
 Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。原生服务保留可见的域名和文件 ID，SDK 的工具声明、流终态、同 ID 读取和 Evals 运行资源均去除私有授权。Thor 真实采样通过了 1 次项目回执评分。Python 3.55.1 的标准客户端读取三个真实正文；严格 Evals 读取沿用项目可空类型。使用设备发行的客户需要取得包含这项修复的双包。 [运行与 SDK 记录](evidence/serve-container-tool-credentials-20261212/README.md)
 
+## 从托管 shell 回答下载文件
+
+[当前源码的实测结果](evidence/serve-shell-file-citations-20261216/README.md)适用于直接和程序内调用。模型回答中的 sandbox 地址匹配同一响应内唯一的已提交助手文件时，读取 output_text.annotations 中的 container_file_citation。实时流会先发 response.output_text.annotation.added。核对终态后使用同一客户的密钥访问 GET /v1/containers/{container_id}/files/{file_id}/content。标识来自引用，不能把回答中的路径当成本机路径。文件随后仍可能被更新或过期。
+
+rev790 随包服务缺少 shell 文件引用。旧执行记录缺少文件清单时只回放命令结果，不从当前工作区推断应下载的内容。需要确认历史版本时应保留原下载和摘要。不要为了重建引用重复执行可能产生副作用的命令。
+
 ## 程序调用离线 shell
 
 在 Responses 的 `tools` 中同时声明 `programmatic_tool_calling` 与带 `allowed_callers: ["programmatic"]` 的 `shell`，可在程序中 `await tools.shell({commands: ["cat report.txt"]})`，并通过 `r.output[0].stdout` 使用调用结果。支持自动创建与引用已有租户容器。`shell_call` 和 `shell_call_output` 的 `caller.caller_id` 对应父程序的 `call_id`；从中断的子调用续跑时保留原调用 ID。Python 2.8.1、2.33.0 使用项目配套的两个 Python 读取器解码混合流。Python 3.42.1、3.55.1 及 Node 6.34.0、7.47.0 也已实测。rev766 的主服务包与独立回退包均已实测程序调用，并各自通过官方 Node SDK 按原 ID 读回响应。 [真实回包及客户端](evidence/serve-program-shell-runtime-20261212/README.md)

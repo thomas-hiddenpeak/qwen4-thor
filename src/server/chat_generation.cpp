@@ -5066,7 +5066,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           return;
         }
         if (stream && !write_stream(citations)) return;
-        s = responses->CitePythonFiles(&citations);
+        s = responses->CiteContainerFiles(&citations);
         if (!s) {
           err_guard.ok = false;
           SendError(fd, 503, s.message(), {}, "response_file_citation_failed");
