@@ -62,6 +62,7 @@ python3 -IB tools/ci/work_checkpoint.py review client-review-01
 ```sh
 python3 -IB tools/ci/serve_handoff.py --check
 python3 -IB tools/ci/serve_handoff.py --json
+python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Iseconds)"
 ```
 
 * 默认固定 HEAD。从任务表定位发行回执，核对 Q02、主备清单、引擎、条件性部署记录和长稳归属。
@@ -70,6 +71,10 @@ python3 -IB tools/ci/serve_handoff.py --json
   `--check` 遇到冲突返回失败，预防 Realtime 和 Live 的既有文本读取器拿错版本。
   仅在已部署工作区显式加 `--installed build` 时，才按原交接工具只读复核停止态登记。
   这项检查不执行启动、切换或模型推理，也不证明长期运行。
+* `--as-of` 指定带时区的观察时刻。对当前仍列出的待随包条件，按指定提交的第一父历史，
+  逐份计算其源码验收回执最后一次变更到观察点的时间。先核对本地引用是否新鲜。
+  浅历史显示未知。回执更新时间不代表用户首次需要、整组就绪或首次可用的时间。
+  查看最早的记录，核实有没有用户被阻塞，再决定是否合批。按需运行，普通 CI 不遍历历史。
 * [变更选择器](../tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器或核对工具变化时运行这项 L1 检查。
   保留当前登记、任务概览和历史记录的次序。发生冲突先对照确切版本、主备身份和来源，
   禁止只改历史文字来通过。若读取协议升级，先用旧反例验证新入口再撤销旧匹配检查。

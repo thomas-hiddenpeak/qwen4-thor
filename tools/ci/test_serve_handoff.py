@@ -1,4 +1,5 @@
 """The handoff cannot infer installed capacity or revision from narrative history."""
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
@@ -104,7 +105,32 @@ class ServeHandoffTest(unittest.TestCase):
     def test_stale_operator_hours_are_not_current_progress(self):
         self.queue['current_soak_operator'] = dict(publication_revision=22, receipt=self.ref,
                                                    hours_run=24)
-        with self.assertRaisesRegex(ValueError, 'Long-run'):
+        with self.assertRaisesRegex(ValueError, 'Long-run handoff rev22.*registered rev24'):
+            handoff.check_identity(self.ledger, self.record)
+
+    def test_unversioned_queue_cannot_prove_current_work(self):
+        del self.queue['bounded_next']['registered_revision']
+        with self.assertRaisesRegex(ValueError, 'revisioned bounded queue'):
+            handoff.check_identity(self.ledger, self.record)
+
+    def test_recorded_owner_hours_and_plan_agree_with_q03(self):
+        common = dict(receipt=self.ref, hours_run=0, plan_sha256='d' * 64)
+        self.record['day'] = dict(plan_sha256=common['plan_sha256'])
+        current = dict(revision=24, owner='user', **common)
+        self.rows.append(dict(id='Q03', current_day_handoff=current))
+        self.queue['current_soak_operator'] = dict(publication_revision=24, owned_by='user',
+                                                   **common)
+        handoff.check_identity(self.ledger, self.record)
+        for key, value in [('owner', 'agent'), ('hours_run', 24), ('plan_sha256', 'e' * 64)]:
+            saved = current[key]
+            current[key] = value
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'Q03'):
+                handoff.check_identity(self.ledger, self.record)
+            current[key] = saved
+        del self.queue['current_soak_operator']['plan_sha256']
+        handoff.check_identity(self.ledger, self.record)
+        self.record['day']['plan_sha256'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'Q03'):
             handoff.check_identity(self.ledger, self.record)
 
     def test_no_claim_for_missing_deployment_evidence(self):
@@ -112,6 +138,34 @@ class ServeHandoffTest(unittest.TestCase):
         self.commit()
         with self.assertRaisesRegex(ValueError, 'Untracked'):
             handoff.snapshot(self.root, 'HEAD')
+
+    def test_age_is_for_pinned_proof_not_latest_note_or_future_commit(self):
+        ref = 'evidence/review/change-validation.json'
+        self.pending['source_qualified'] = ref
+        self.write('docs/' + ref, '{}')
+        first = self.commit()
+        when = int(self.git('show', '-s', '--format=%ct', first))
+        self.status += 'new note\n'
+        self.commit()
+        view = handoff.snapshot(self.root, 'HEAD', check=True)
+        repo = handoff.Snapshot(self.root)
+        handoff.add_evidence_ages(repo, view, datetime.fromtimestamp(when + 120, timezone.utc))
+        ages = view['deployment_conditions'][0]['evidence_age']
+        self.assertEqual(ages['docs/' + ref], dict(commit=first, seconds=120))
+        for wrong in (datetime.fromtimestamp(when), datetime.fromtimestamp(0, timezone.utc)):
+            with self.assertRaises(ValueError):
+                handoff.add_evidence_ages(repo, view, wrong)
+
+    def test_shallow_checkout_does_not_invent_a_date(self):
+        self.pending['source_qualified'] = 'evidence/review/change-validation.json'
+        self.write('docs/' + self.pending['source_qualified'], '{}')
+        self.commit()
+        other = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.git('clone', '-q', '--depth=1', self.root.as_uri(), str(other))
+        view = handoff.snapshot(other, 'HEAD', check=True)
+        handoff.add_evidence_ages(handoff.Snapshot(other), view, datetime.now(timezone.utc))
+        self.assertTrue(view['shallow_history'])
+        self.assertEqual(list(view['deployment_conditions'][0]['evidence_age'].values()), [None])
 
     def test_explicit_installed_comparison_requires_device_records(self):
         self.commit()
