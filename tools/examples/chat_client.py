@@ -184,27 +184,32 @@ def _arguments(value):
     return args
 
 
+_PROMPT_COUNTS = ("cached_tokens", "audio_tokens", "text_tokens", "image_tokens", "cache_write_tokens")
+_OUTPUT_COUNTS = ("reasoning_tokens", "audio_tokens", "text_tokens")
+_PREDICTION_COUNTS = ("accepted_prediction_tokens", "rejected_prediction_tokens")
+_USAGE_COUNTS = ("prompt_tokens", "completion_tokens", "total_tokens")
+
+
 def _usage(value, choice_count=1):
     require(isinstance(value, dict), "missing usage")
-    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
-        require(type(value.get(key)) is int and value[key] >= 0,
+    for key in _USAGE_COUNTS:
+        require(type(value.get(key)) is int and 0 <= value[key] < (1 << 53),
                 "invalid usage field: " + key)
     require(value["total_tokens"] ==
             value["prompt_tokens"] + value["completion_tokens"],
             "inconsistent usage total")
     details = value.get("completion_tokens_details")
-    if details is not None:
+    if "completion_tokens_details" in value:
         require(isinstance(details, dict), "invalid completion token details")
-        for key in ("reasoning_tokens", "audio_tokens"):
+        for key in _OUTPUT_COUNTS:
             if key in details:
                 require(type(details[key]) is int and
                         0 <= details[key] <= value["completion_tokens"],
                         "invalid completion token detail: " + key)
-        prediction_keys = ("accepted_prediction_tokens", "rejected_prediction_tokens")
-        if any(key in details for key in prediction_keys):
+        if any(key in details for key in _PREDICTION_COUNTS):
             require(all(type(details.get(key)) is int and details[key] >= 0
-                        for key in prediction_keys) and
-                    sum(details[key] for key in prediction_keys) <= value["completion_tokens"],
+                        for key in _PREDICTION_COUNTS) and
+                    sum(details[key] for key in _PREDICTION_COUNTS) <= value["completion_tokens"],
                     "invalid prediction token count")
     if "q4t_thinking_budget" in value:
         budget = value["q4t_thinking_budget"]
@@ -222,7 +227,7 @@ def _usage(value, choice_count=1):
     if "prompt_tokens_details" in value:
         details = value["prompt_tokens_details"]
         require(isinstance(details, dict), "invalid prompt token details")
-        for key in ("cached_tokens", "audio_tokens"):
+        for key in _PROMPT_COUNTS:
             if key in details:
                 require(type(details[key]) is int and
                         0 <= details[key] <= value["prompt_tokens"],
@@ -1054,10 +1059,38 @@ def _chat_metadata(value):
 
 def _wire_event(raw):
     event = load_json(raw)
-    if isinstance(event, dict) and type(event.get("created")) is float:
+    if not isinstance(event, dict) or "error" in event:
+        return event
+    # JSON Schema integers may use decimal or exponent notation. Recheck
+    # the original digits only for projected counters, never tool arguments.
+    exact = None
+
+    def integers(values, keys, path):
+        nonlocal exact
+        for key in keys:
+            if type(values.get(key)) is not float:
+                continue
+            if exact is None:
+                exact = load_json(raw, exact_numbers=True)
+            item = exact
+            for name in path:
+                item = item[name]
+            number = Decimal(str(item[key]))
+            require(0 <= number < (1 << 53) and number == number.to_integral_value(),
+                    "invalid usage field: " + key)
+            values[key] = int(number)
+
+    usage = event.get("usage")
+    if isinstance(usage, dict):
+        integers(usage, _USAGE_COUNTS, ("usage",))
+        for name, keys in (("prompt_tokens_details", _PROMPT_COUNTS),
+                           ("completion_tokens_details", _OUTPUT_COUNTS + _PREDICTION_COUNTS)):
+            if isinstance(usage.get(name), dict):
+                integers(usage[name], keys, ("usage", name))
+    if type(event.get("created")) is float:
         # JSON integers can use fractional or exponent notation. Inspect their
         # exact decimal value before accepting a timestamp rounded by binary64.
-        stamp = Decimal(str(load_json(raw, exact_numbers=True)["created"]))
+        stamp = Decimal(str((exact or load_json(raw, exact_numbers=True))["created"]))
         require(stamp == stamp.to_integral_value(), "invalid response creation time")
         event["created"] = int(stamp)
     return event

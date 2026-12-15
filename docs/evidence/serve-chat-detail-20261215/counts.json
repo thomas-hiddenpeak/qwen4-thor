@@ -1,0 +1,42 @@
+{
+  "reference": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "required": [
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens"
+  ],
+  "projection": {
+    "completion_tokens": {
+      "type": "integer",
+      "children": {}
+    },
+    "prompt_tokens": {
+      "type": "integer",
+      "children": {}
+    },
+    "total_tokens": {
+      "type": "integer",
+      "children": {}
+    },
+    "completion_tokens_details": {
+      "type": "object",
+      "children": {
+        "accepted_prediction_tokens": "integer",
+        "audio_tokens": "integer",
+        "reasoning_tokens": "integer",
+        "text_tokens": "integer",
+        "rejected_prediction_tokens": "integer"
+      }
+    },
+    "prompt_tokens_details": {
+      "type": "object",
+      "children": {
+        "audio_tokens": "integer",
+        "cached_tokens": "integer",
+        "text_tokens": "integer",
+        "image_tokens": "integer",
+        "cache_write_tokens": "integer"
+      }
+    }
+  }
+}

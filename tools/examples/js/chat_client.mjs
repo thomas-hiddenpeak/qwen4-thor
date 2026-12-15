@@ -186,9 +186,9 @@ function usage(value, choiceCount = 1) {
   }
   requireValue(value.total_tokens === value.prompt_tokens + value.completion_tokens, 'usage total mismatch');
   const details = value.completion_tokens_details, budget = value.q4t_thinking_budget;
-  if (details != null) {
+  if (Object.hasOwn(value, 'completion_tokens_details')) {
     requireValue(object(details), 'invalid completion token details');
-    for (const key of ['reasoning_tokens', 'audio_tokens']) if (Object.hasOwn(details, key))
+    for (const key of ['reasoning_tokens', 'audio_tokens', 'text_tokens']) if (Object.hasOwn(details, key))
       requireValue(integer(details[key]) && details[key] <= value.completion_tokens, 'completion token detail mismatch');
   }
   if (details && ('accepted_prediction_tokens' in details || 'rejected_prediction_tokens' in details)) {
@@ -202,11 +202,14 @@ function usage(value, choiceCount = 1) {
       budget.forced_closure_tokens <= 14 * choiceCount && budget.consumed + budget.forced_closure_tokens === details.reasoning_tokens,
     'thinking budget usage mismatch');
   }
-  if (value.prompt_tokens_details != null) {
+  if (Object.hasOwn(value, 'prompt_tokens_details')) {
     const prompt = value.prompt_tokens_details;
     requireValue(object(prompt), 'invalid prompt token details');
-    for (const key of ['cached_tokens', 'audio_tokens']) if (Object.hasOwn(prompt, key))
-      requireValue(integer(prompt[key]) && prompt[key] <= value.prompt_tokens, 'prompt token detail mismatch');
+    for (const key of ['cached_tokens', 'audio_tokens', 'text_tokens', 'image_tokens', 'cache_write_tokens']) {
+      if (Object.hasOwn(prompt, key)) {
+        requireValue(integer(prompt[key]) && prompt[key] <= value.prompt_tokens, 'prompt token detail mismatch');
+      }
+    }
   }
   const preparation = value.q4t_audio_preparation;
   if (Object.hasOwn(value, 'q4t_audio_preparation')) {

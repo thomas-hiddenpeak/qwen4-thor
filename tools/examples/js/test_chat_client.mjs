@@ -281,6 +281,34 @@ test('Chat audio rejects changed metadata, damaged data and incomplete streams',
   assert.throws(() => parseSseWire(encode(frames([audio]), false)), ProtocolError);
 });
 
+test('Chat usage checks prompt and completion details before accepting JSON or streamed results', () => {
+  const prompt = { text_tokens: 6, image_tokens: 4, cache_write_tokens: 5, cached_tokens: 3 };
+  const counts = { ...COUNTS, prompt_tokens_details: prompt, completion_tokens_details: { text_tokens: 2 } };
+  const json = usage => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), usage }))).result;
+  const stream = usage => {
+    const events = streamEvents();
+    events.at(-1).usage = usage;
+    return parseSseWire(encode(events)).result;
+  };
+  for (const read of [json, stream]) {
+    assert.deepEqual(read(counts).usage, counts);
+    for (const [side, keys, limit] of [['prompt_tokens_details', Object.keys(prompt), 10],
+      ['completion_tokens_details', ['text_tokens'], 2]]) {
+      assert.throws(() => read({ ...counts, [side]: null }), ProtocolError);
+      for (const key of keys) {
+        for (const bad of [null, -1, true, 0.1, '1', limit + 1]) {
+          assert.throws(() => read({ ...counts, [side]: { [key]: bad } }), ProtocolError);
+        }
+      }
+    }
+    assert.throws(() => read({ ...counts, prompt_tokens: 2 ** 53, total_tokens: 2 ** 53 + 2 }), ProtocolError);
+  }
+  const raw = JSON.stringify({ ...jsonResponse(), usage: counts });
+  const token = n => parseJsonWire(Buffer.from(raw.replace('"text_tokens":2', '"text_tokens":' + n)));
+  assert.deepEqual(token('20e-1').result.usage, counts);
+  for (const bad of ['2.000000000000000001', '1e-1000']) assert.throws(() => token(bad), ProtocolError);
+});
+
 test('audio-only usage preserves counts and rejects inconsistent synthesis detail', () => {
   const counts = { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30,
     completion_tokens_details: { audio_tokens: 6 }, prompt_tokens_details: { audio_tokens: 2 },

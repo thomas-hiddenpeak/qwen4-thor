@@ -296,6 +296,48 @@ class ClientContracts(unittest.TestCase):
             with self.subTest(field=field, changes=changes), self.assertRaises(client.ProtocolError):
                 read({**usage, field: changes})
 
+    def test_usage_details_are_bounded_before_returning_tools(self):
+        prompt = dict(image_tokens=4, text_tokens=6, cache_write_tokens=5, cached_tokens=3)
+        counts = dict(USAGE, prompt_tokens_details=prompt, completion_tokens_details=dict(text_tokens=4))
+        packets = stream(tool_deltas())
+
+        def read_json(value):
+            return client.read_json(io.BytesIO(json.dumps(dict(whole(), usage=value)).encode()))
+
+        def read_sse(value):
+            return client.read_sse(io.BytesIO(packets.replace(json.dumps(USAGE).encode(),
+                                                             json.dumps(value).encode())))
+
+        for read in (read_json, read_sse):
+            self.assertEqual(read(counts).usage, counts)
+            for side, keys, limit in (("prompt_tokens_details", ("image_tokens", "text_tokens",
+                                                                  "cache_write_tokens"), 10),
+                                      ("completion_tokens_details", ("text_tokens",), 4)):
+                with self.assertRaises(client.ProtocolError):
+                    read({**counts, side: None})
+                for key in keys:
+                    for bad in (None, -1, False, 0.1, "1", limit + 1):
+                        with self.subTest(side=side, key=key, bad=bad), self.assertRaises(client.ProtocolError):
+                            read({**counts, side: {key: bad}})
+            with self.assertRaises(client.ProtocolError):
+                read(dict(counts, prompt_tokens=2**53 - 1, total_tokens=2**53 + 3))
+
+    def test_wire_usage_integer_notation_never_rounds_a_counter(self):
+        usage = dict(prompt_tokens=10, completion_tokens=4, total_tokens=14,
+                     completion_tokens_details=dict(text_tokens="counter"))
+        raw = json.dumps(dict(whole(), usage=usage)).replace('"prompt_tokens": 10', '"prompt_tokens": 1e1')
+
+        def read(token):
+            return client.read_json(io.BytesIO(raw.replace('"counter"', token).encode())).usage
+
+        for token in ("4.0", "40e-1"):
+            counts = read(token)
+            self.assertIs(type(counts["prompt_tokens"]), int)
+            self.assertEqual(counts["completion_tokens_details"]["text_tokens"], 4)
+        for token in ("4.00000000000000000001", "1e-1000", "9007199254740992.0"):
+            with self.assertRaises(client.ProtocolError):
+                read(token)
+
     def test_preparation_and_thinking_usage_in_json_and_sse(self):
         fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/chat_usage_accounting.json"
         cases = json.loads(fixture.read_bytes())

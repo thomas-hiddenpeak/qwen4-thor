@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## rev788 后的应用侧更新
+
+[独立客户端](evidence/serve-chat-detail-20261215/README.md)覆盖 Chat JSON 和 SSE 的用量明细，以及 [Responses 流顺序与进度](evidence/serve-responses-lifecycle-20261215/README.md)。若应用据此调用工具，建议从该归档导入，或使用含本次改动的源码。rev788 还未包含这两组修改。
+
 ## rev788 当前随包读取器
 
 随包 Python、Node 读取器新增 Responses 推理与引用、MCP 目录、调用回执及审批条件核对，并检查 Assistants 消息正文、拒答和引用。调用方应传入原请求和实际选择的返回字段，保留同一 Run 的完整事件。若部分流后的查询返回 404，保留原响应 ID 和最后已核验的位置，核对租户与权限。不要自动重提可能包含工具的请求。 [两包六版 SDK](evidence/serve-guardian-readers-20261215/registration/readers.json) · [中断和跨租户错误](evidence/serve-response-lookup-errors-20261215/lookup.csv)
