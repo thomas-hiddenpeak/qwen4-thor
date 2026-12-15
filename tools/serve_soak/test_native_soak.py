@@ -255,7 +255,9 @@ class ContractTests(unittest.TestCase):
 
 class PrivateTests(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(dir=stage.ROOT/'.q4t-work')
+        root = stage.ROOT/'.q4t-work'
+        root.mkdir(mode=0o700, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(dir=root)
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name)
 
