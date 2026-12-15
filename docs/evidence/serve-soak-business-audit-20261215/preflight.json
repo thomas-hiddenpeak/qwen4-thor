@@ -1,0 +1,38 @@
+{
+  "revision": 784,
+  "source": "c628bafc0a8dcf64c4dbd8d7d5f39091adf8f7bc",
+  "original_plan": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
+  "original_handoff": "5359ddddb7e5a04d73c5f5e6e57ac309fcf0e3f625c8b79b8c3d6ef5f536071b",
+  "original_operator": "7718f8abd17f3606baf55690bf09fd699d0e59b4e7eca4e58548bf903ab7f5a2",
+  "checked_sources": 769,
+  "protected": 4,
+  "changed_sources": {
+    "tools/examples/chat_client.py": "b75aa11870407c1515a4900527994d028805de2c1d21ce493565547742e14cb3",
+    "tools/examples/js/chat_client.mjs": "cc7ba715ad5e7bfa55e53cbed03487998ba8ac357cbfd666c14799fd26db9795",
+    "tools/examples/js/test_chat_client.mjs": "381a6701197295634a934176663926a3855494190b0adbe962e64b26b6a76e60",
+    "tools/examples/test_chat_client.py": "beb825fdbdca1b50f82b7f9c7f8ed138191657bb01ea86597b5e35a5f9e3d219",
+    "tools/examples/test_tool_recovery.py": "c22bb43f7899098a2a6a052e9e07e8d8e3345cf1e4f90707b4420b88f6c91557",
+    "tools/serve_soak/README.md": "cdebf3ed2e53311162c6b81cebeffa70056f527ed7da2ba4d3c7a8e758e536c3",
+    "tools/serve_soak/native_audio.py": "e77d29d67a7990658d6ffa788d5f707ac0314a04b9e3e3872fee6d76ffe60b82",
+    "tools/serve_soak/native_contract.py": "54c3d6928259e10d1294dc92360a3cff2768e288add2d0b399449031f26451ad",
+    "tools/serve_soak/native_observations.py": "dea99e38f4bed519a06ef6b987795bfe64f82ed4e71fdb3ab3b98a1a16bacb8d",
+    "tools/serve_soak/native_report.py": "9fbbe49f4e54cc04238cee5008271dbc3ea42df44153d495228cbae702a205f7",
+    "tools/serve_soak/native_stage.py": "b45d6bcdc430b0993cf8c8251b653996ea9b572cc288ae02333d77356036466b",
+    "tools/serve_soak/test_native_audio.py": "f30d7a684ffaf40325d2c9a31ed89bf23a762e999f7f0b50e9253838c3925176",
+    "tools/serve_soak/test_native_observations.py": "dcdce9a3491be6a94fd590b2485b21925c034b2b2e57868683e41397b97442b6",
+    "tools/serve_soak/test_native_soak.py": "f874ea16545ed7417ea4b16ada61da6a55deb2f0ae1a7a5d8680489562181177"
+  },
+  "original_unchanged": true,
+  "check_only": "ae2b239ce9a6f633df769a541703995baebadc15f1341ce56026c6b5ab0d1e2b",
+  "mode": "check",
+  "exit_code": 0,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-runtime-safety-release-20261215/paired/primary/bundle",
+      "manifest_sha256": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

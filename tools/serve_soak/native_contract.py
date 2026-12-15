@@ -1,4 +1,6 @@
 """Pure bounded contracts for the native service soak, without deployment I/O."""
+from bisect import bisect_right
+from collections import deque
 import copy
 import hashlib
 import json
@@ -183,8 +185,70 @@ def checkpoint(profile, cycles, elapsed, *, final=False, audio=False):
     target = config['cycles'] if final else 3600//config['interval']
     seconds = config['seconds'] if final else 3600
     require((final or profile == 'day') and type(cycles) is int and
-            cycles == target and seconds <= elapsed <= seconds+900,
+            cycles == target and type(elapsed) in (int, float) and
+            seconds <= elapsed <= seconds+900,
             'soak checkpoint duration or cycle count incomplete')
     return dict(profile=profile, cycles=cycles, business_requests=business_count(config, cycles),
         actual_tool_executions=cycles, seconds=elapsed,
         day_scale_stability_proved=profile == 'day' and final)
+
+
+def budget_tail(config):
+    """Reconstruct the last 32 non-control reservations made by Stage."""
+    tail = deque([('starts', 'native-soak-model', 1, 0),
+                  ('chats', 'native-soak-self-check', 1, 0)], maxlen=32)
+    ordinal = 1
+    for cycle in range(1, config['cycles'] + 1):
+        labels = LABELS
+        if cycle in config.get('audio_cycles', ()):
+            labels += ('speech', 'asr')
+        for label in labels:
+            ordinal += 1
+            tail.append(('chats', f'cycle-{cycle:04d}-{label}', ordinal, cycle))
+    return tail
+
+
+def verify_timeline(config, *, lease_start, guard_seconds, run_seconds,
+                    result, ready, idle, progress, soak, hour):
+    """Find a possible common start for all observed cycles and checkpoints."""
+    cycles, step = config['cycles'], config['interval']
+    require(len(idle) == cycles and len(ready) > cycles and
+            lease_start <= ready[0] and
+            config['seconds'] <= progress <= soak <= result['seconds'] <=
+            guard_seconds <= run_seconds <= config['wall_seconds'],
+            'soak duration outside lifecycle or lease')
+    # The driver saves no start timestamp. The first ready sample precedes it,
+    # and the final progress write follows the last ready sample.
+    earliest = max(ready[0], ready[-1] - progress)
+    latest = lease_start + guard_seconds - soak
+    samples = [ready[0]]
+    for i, at in enumerate(idle):
+        latest = min(latest, at - i*step)
+        j = bisect_right(ready, at)
+        require(at > samples[-1] and j < len(ready),
+                'idle metrics lack a distinct following ready sample')
+        samples.append(ready[j])
+    if config['profile'] == 'day':
+        n = 3600 // step
+        # Cycle n has drained before the checkpoint; cycle n+1 has not.
+        earliest = max(earliest, samples[n] - hour)
+        latest = min(latest, idle[n] - hour)
+
+    budget = result['budget']
+    expected = budget_tail(config)
+    require(budget.get('event_tail_only') is True and
+            len(budget['events']) == len(expected) and
+            budget['counts']['controls'] >= len(ready) + cycles,
+            'incomplete native reservation history')
+    previous = lease_start
+    for row, (kind, label, ordinal, cycle) in zip(budget['events'], expected):
+        ns = row.get('monotonic_ns')
+        require(type(ns) is int and same_record(row, dict(kind=kind, label=label,
+                ordinal=ordinal, monotonic_ns=ns)), 'native reservation differs')
+        at = ns / 1e9
+        require(previous <= at and (samples[cycle-1] <= at <= idle[cycle-1]
+                if cycle else at <= ready[0]), 'reservation outside its cycle')
+        if cycle:
+            latest = min(latest, at - (cycle-1)*step)
+        previous = at
+    require(earliest <= latest, 'inconsistent cycle or checkpoint times')

@@ -1,0 +1,145 @@
+{
+  "original": [
+    {
+      "scope": "recorded native business and checkpoint timeline",
+      "plan_sha256": "ec387c27b1cff11d32da06156d97ea4e4ded01d29f75db5ec40f31604d4f0b6d",
+      "cycles": 3,
+      "business_requests": 15,
+      "chat_requests": 15,
+      "tool_executions": 3,
+      "audio_pairs": 0,
+      "first_hour_checked": false,
+      "new_model_actions": 0
+    },
+    {
+      "scope": "recorded native business and checkpoint timeline",
+      "plan_sha256": "c501bc2d52bab8c9e6e5cb6248a397dbe60f73d3507e4497addc2699aae2bcdb",
+      "cycles": 3,
+      "business_requests": 15,
+      "chat_requests": 15,
+      "tool_executions": 3,
+      "audio_pairs": 0,
+      "first_hour_checked": false,
+      "new_model_actions": 0
+    },
+    {
+      "scope": "recorded native business and checkpoint timeline",
+      "plan_sha256": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+      "cycles": 3,
+      "business_requests": 19,
+      "chat_requests": 15,
+      "tool_executions": 3,
+      "audio_pairs": 2,
+      "first_hour_checked": false,
+      "new_model_actions": 0
+    },
+    {
+      "scope": "recorded native business and checkpoint timeline",
+      "plan_sha256": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+      "cycles": 3,
+      "business_requests": 19,
+      "chat_requests": 15,
+      "tool_executions": 3,
+      "audio_pairs": 2,
+      "first_hour_checked": false,
+      "new_model_actions": 0
+    },
+    {
+      "scope": "recorded native business and checkpoint timeline",
+      "plan_sha256": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+      "cycles": 3,
+      "business_requests": 19,
+      "chat_requests": 15,
+      "tool_executions": 3,
+      "audio_pairs": 2,
+      "first_hour_checked": false,
+      "new_model_actions": 0
+    }
+  ],
+  "negative_copies": {
+    "duplicate_text": "tools.examples.chat_client.ProtocolError: invalid JSON: duplicate JSON key: text",
+    "nonfinite": "tools.examples.chat_client.ProtocolError: invalid JSON: non-JSON number: NaN",
+    "usage": "ValueError: invalid ASR token usage",
+    "wrong_text": "ValueError: ASR did not recover the spoken sentence",
+    "duplicate_http": "tools.examples.chat_client.ProtocolError: invalid JSON: duplicate JSON key: status",
+    "upload": "ValueError: ASR input differs from the synthesized clip",
+    "elapsed": "ValueError: soak duration outside lifecycle or lease",
+    "progress": "ValueError: soak duration outside lifecycle or lease",
+    "false_ready": "tools.serve_soak.evidence.EvidenceAbort: soak lost its ready generation",
+    "tail": "ValueError: native reservation differs",
+    "idle_time": "ValueError: idle metrics lack a distinct following ready sample",
+    "false_report": "ValueError: recomputed results differ from the original report"
+  },
+  "copy_control": true,
+  "short_speech": [
+    {
+      "plan_sha256": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+      "cycle": 1,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    },
+    {
+      "plan_sha256": "37838a72c86d95b2c39700685cdb19bb35e5a9150952a73f670bb9a3537f64ba",
+      "cycle": 3,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    },
+    {
+      "plan_sha256": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+      "cycle": 1,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    },
+    {
+      "plan_sha256": "2535047c5ba47f20801847c4f36642c3264afd19fb3af95b3d6baf75b59e6fe4",
+      "cycle": 3,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    },
+    {
+      "plan_sha256": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+      "cycle": 1,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    },
+    {
+      "plan_sha256": "01ca6177ea09db6942e89100e86cbe043156f77db0dfc63ee9a32e3020b4a32a",
+      "cycle": 3,
+      "text": "Hello, this is a native speech test.",
+      "speech_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+      "transcript_sha256": "396885b6a53dd541762170bdfe080269e80c367461598b107c1f35c0308c7255",
+      "wire": "{\"text\":\"Hello. This is a native speech test.\",\"languages\":[{\"code\":\"en\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":62,\"output_tokens\":13,\"total_tokens\":75,\"input_token_details\":{\"audio_tokens\":47,\"text_tokens\":15}}}"
+    }
+  ],
+  "day_plan_sha256": "99c889d80653ffa473f0595cce09dde49e52721a5adf04643f324b2e05a18f89",
+  "style_samples": [
+    {
+      "style": "fast",
+      "cycle": 1,
+      "text": "你好，会议下午三点开始。",
+      "speech_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+      "transcript_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a",
+      "wire": "{\"text\":\"你好，会议下午三点开始。\",\"languages\":[{\"code\":\"zh\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":44,\"output_tokens\":11,\"total_tokens\":55,\"input_token_details\":{\"audio_tokens\":29,\"text_tokens\":15}}}"
+    },
+    {
+      "style": "slow",
+      "cycle": 60,
+      "text": "你好，会议下午三点开始。",
+      "speech_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+      "transcript_sha256": "f9a808dd1d1fcc084ffe9f1ce905ce979d50a9b0e68e3c37ca7c067dd3e2c6a1",
+      "wire": "{\"text\":\"你好，会议下午三点开始。\",\"languages\":[{\"code\":\"zh\"}],\"usage\":{\"type\":\"tokens\",\"input_tokens\":84,\"output_tokens\":11,\"total_tokens\":95,\"input_token_details\":{\"audio_tokens\":69,\"text_tokens\":15}}}"
+    }
+  ],
+  "model_starts": 0,
+  "day_hours": 0
+}

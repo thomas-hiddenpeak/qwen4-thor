@@ -178,6 +178,45 @@ class ContractTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 contract.validate_request('answer', body, expected, set(), set())
 
+    def test_day_timeline_binds_first_hour_last_reservations_and_lease(self):
+        config = contract.configuration('day', audio=True)
+        idle = [20 + i*60 for i in range(1440)]
+        ready = [9] + [t + 0.1 for t in idle]
+        events = []
+        for cycle in range(1435, 1441):
+            labels = ('json', 'sse', 'schema', 'tool', 'answer')
+            if cycle == 1440:
+                labels += ('speech', 'asr')
+            for offset, label in enumerate(labels):
+                events.append(dict(kind='chats', ordinal=7220+len(events),
+                    label=f'cycle-{cycle:04d}-{label}',
+                    monotonic_ns=(10 + (cycle-1)*60 + offset)*10**9))
+        budget = dict(event_tail_only=True, events=events, counts=dict(controls=85000))
+        args = dict(lease_start=1, guard_seconds=86480, run_seconds=86500,
+                    result=dict(seconds=86450, budget=budget), ready=ready, idle=idle,
+                    progress=86400, soak=86401, hour=3600)
+        contract.verify_timeline(config, **args)
+        # Business can overrun a slot. A checkpoint can only follow its
+        # resource sample and must precede the next drain.
+        late = idle.copy()
+        late[59] += 55
+        delayed = dict(idle=late, ready=[9] + [t+0.1 for t in late])
+        contract.verify_timeline(config, **args | delayed | dict(hour=3606))
+        for change in (delayed, dict(hour=3650), dict(guard_seconds=86399),
+                       dict(soak=86500), dict(progress=86402),
+                       dict(ready=ready[:-1]), dict(idle=[20, 21] + idle[2:]),
+                       dict(ready=ready[:10]+ready[11:])):
+            with self.subTest(field=list(change)), self.assertRaises(ValueError):
+                contract.verify_timeline(config, **args | change)
+        for change in (dict(ordinal=7250), dict(label='cycle-1440-speech'),
+                       dict(monotonic_ns=1), dict(monotonic_ns=86410*10**9)):
+            with self.subTest(change=change), self.assertRaises(ValueError), \
+                    mock.patch.dict(events[-1], change):
+                contract.verify_timeline(config, **args)
+        events.pop(0)
+        with self.assertRaisesRegex(ValueError, 'reservation history'):
+            contract.verify_timeline(config, **args)
+
     def test_checkpoint_requires_real_time_and_all_cycles(self):
         for profile, cycles, elapsed, final in (
             ('short', 3, 59, True), ('short', 2, 60, True),
@@ -422,10 +461,11 @@ class PrivateTests(unittest.TestCase):
             automatic_request_replay=False, day_run_owner='user', output=str(self.path))
         (self.path/'plan.json').write_text(json.dumps(plan))
         digest = report.seal(self.path)['files']['plan.json']
-        with self.assertRaisesRegex(ValueError, 'unexpected native soak plan digest'):
-            report.audit_chat(self.path, '0'*64)
-        with self.assertRaisesRegex(ValueError, 'records missing'):
-            report.audit_chat(self.path, digest)
+        for audit in (report.audit_chat, report.audit_business):
+            with self.assertRaisesRegex(ValueError, 'unexpected native soak plan digest'):
+                audit(self.path, '0'*64)
+            with self.assertRaisesRegex(ValueError, 'records missing'):
+                audit(self.path, digest)
 
     def test_duplicate_plan_or_record_field_cannot_hide_another_value(self):
         path = self.path/'request.json'

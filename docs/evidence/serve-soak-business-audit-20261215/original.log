@@ -1,0 +1,12 @@
+original ACCEPT
+duplicate_text ACCEPT
+nonfinite ACCEPT
+false_total ACCEPT
+1 {'status': 'PASS', 'failure': None, 'capture_error': None, 'seconds': 115.52887325594202, 'exit_code': 0, 'profile': 'short', 'default_changed': False} True
+1 {'status': 'PASS', 'failure': None, 'capture_error': None, 'seconds': 105.03091848921031, 'exit_code': 0, 'profile': 'short', 'default_changed': False} True
+2 {'status': 'PASS', 'failure': None, 'capture_error': None, 'seconds': 252.07680108211935, 'exit_code': 0, 'profile': 'short', 'default_changed': False} True
+old_check_time_only True claimed 900 actual_guard 251.85342331789434
+2 {'status': 'PASS', 'failure': None, 'capture_error': None, 'seconds': 253.57188964821398, 'exit_code': 0, 'profile': 'short', 'default_changed': False} True
+old_check_time_only True claimed 900 actual_guard 253.30694152787328
+2 {'status': 'PASS', 'failure': None, 'capture_error': None, 'seconds': 255.05777745787054, 'exit_code': 0, 'profile': 'short', 'default_changed': False} True
+old_check_time_only True claimed 900 actual_guard 254.6212422796525
