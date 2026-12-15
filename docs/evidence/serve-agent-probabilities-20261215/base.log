@@ -1,0 +1,7 @@
+  CHECK failed: child.GetBool("logprobs") && child.GetInt("top_logprobs", -1) == top (line 262)
+[FAIL] responses_child_scores_follow_include_and_keep_own_bytes
+  CHECK failed: child.GetBool("logprobs") && child.GetInt("top_logprobs", -1) == top (line 262)
+[FAIL] responses_truncated_child_preserves_requested_top_logprobs
+  CHECK failed: !result.ok() && result.code == "agent_output_invalid" (line 249)
+[FAIL] responses_scored_child_requires_actual_rows_before_publication
+3 tests, 0 passed, 3 failed, 0 skipped

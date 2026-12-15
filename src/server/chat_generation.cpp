@@ -2002,8 +2002,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     const auto& constraints = step_plan.constraints;
     const auto& sampling = step_plan.sampling;
     const bool plain_greedy = sampling.PlainGreedy();
+    const bool scored_agent =
+        internal && internal->agent_message && internal->agent_probabilities;
     const bool visible_logprobs =
-        !internal_step && sampling.logprobs &&
+        (!internal_step || scored_agent) && sampling.logprobs &&
         (!completion || completion_plan.logprobs >= 0);
     const bool prediction_enabled = step_plan.prediction.enabled;
     const bool prewarm = cache_prewarm && !internal_step;
@@ -2206,11 +2208,12 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     }
     SampledToken selected_sample;
     TokenLogprobs token_logprobs(
-        collect_chat && !responses, completion,
+        collect_chat && !responses && !scored_agent, completion,
         completion && completion_plan.echo
             ? Utf8Characters(completion_prompt->echo_text)
             : 0,
-        responses != nullptr);
+        responses != nullptr || scored_agent);
+    size_t agent_score_bytes = 0;
     PredictionCursor prediction(prompt_budget.prediction_tokens);
     uint64_t prediction_pairs = 0;
     uint64_t prediction_pair_matches = 0;
@@ -3684,6 +3687,23 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         if (visible_logprobs) {
           response_status = token_logprobs.Emit(delta, &logprobs);
           if (!response_status) return false;
+          if (scored_agent && delta.kind == ResponseDelta::Kind::kContent) {
+            // Parse the same bounded fragments as primary Responses. Parsing
+            // a whole answer as one chat request would cap long top-k lists.
+            io::Json rows;
+            response_status =
+                responses_detail::Probabilities(logprobs, false, &rows);
+            if (!response_status) return false;
+            const auto added =
+                logprobs.size() + rows.array.size() * 8 * sizeof(io::Json);
+            if (added > TokenLogprobs::kStorageLimit - agent_score_bytes) {
+              response_status = Status::Fail("Agent token logprobs too large");
+              return false;
+            }
+            agent_score_bytes += added;
+            auto& collected = internal->agent_probabilities->array;
+            for (auto& row : rows.array) collected.push_back(std::move(row));
+          }
         }
         std::string response_chunk;
         if (responses) {
@@ -5155,12 +5175,17 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             work.structured_owner = &structured_lease;
             work.agent_message = message;
             work.agent_cache = agent_cache;
+            auto probabilities = Array();
+            if (child_request.GetBool("logprobs"))
+              work.agent_probabilities = &probabilities;
             if (planning_config.client_limits) {
               const uint64_t limit = planning_config.client_limits->max_prompt_tokens;
               work.remaining_input = limit - std::min(limit, prior_input);
             }
             auto reply = RunInternalModelStep(fd, &work, control);
             *complete = reply.ok() && work.finish_reason != "length";
+            if (reply.ok() && work.agent_probabilities)
+              reply.value = std::move(probabilities);
             return reply;
           };
           result = responses->RunAgents(response_parser.CompletedToolCalls(), run_agent, publish);

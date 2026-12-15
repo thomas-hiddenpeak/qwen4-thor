@@ -11,6 +11,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_item_shape.h"
+#include "responses_json.h"
 
 namespace q4t::server {
 using namespace object_detail;
@@ -35,7 +36,18 @@ Status ResponsesOutput::AppendAgentItem(const io::Json& item,
   if (type == "message" && (!item.GetArray("content") ||
                             item.GetArray("content")->array.size() != 1))
     return Status::Fail("Invalid agent answer");
-  if (status) status = Charge(OutputJson(item).size() + 8 * sizeof(io::Json));
+  const io::Json* scores = nullptr;
+  if (type == "message") {
+    const auto& part = item.GetArray("content")->array.front();
+    if (part.GetString("type") == "output_text") {
+      scores = part.GetArray("logprobs");
+      if (!scores) return Status::Fail("Missing agent probability array");
+    }
+  }
+  const auto rows = scores ? scores->array.size() : 0;
+  if (status)
+    status =
+        Charge(OutputJson(item).size() + (1 + rows) * 8 * sizeof(io::Json));
   if (!status) return status;
   const auto index = Items().array.size();
   Items().array.push_back(item);
@@ -53,13 +65,16 @@ Status ResponsesOutput::AppendAgentItem(const io::Json& item,
     const auto* value = part.Find(refusal ? "refusal" : "text");
     auto empty = part;
     Set(&empty, refusal ? "refusal" : "text", String(""));
+    if (scores) Set(&empty, "logprobs", Array());
     auto fields = Location(index, true);
     Set(&fields, "part", std::move(empty));
     Event("response.content_part.added", std::move(fields), wire);
     if (!value->str.empty()) {
       fields = Location(index, true);
       Set(&fields, "delta", *value);
-      if (!refusal) Set(&fields, "logprobs", Array());
+      if (scores)
+        Set(&fields, "logprobs",
+            responses_detail::EventProbabilities(*scores));
       Event(refusal ? "response.refusal.delta" : "response.output_text.delta",
             std::move(fields), wire);
     }
@@ -138,7 +153,7 @@ class AgentDispatch {
                 const ResponsesExecution::AgentModelStep& step,
                 const AgentEmit& emit, const AgentClaim& claim,
                 const LifecycleCall& lifecycle, const StateAccess& access,
-                size_t* used, size_t limit)
+                size_t* used, size_t limit, int top_logprobs)
       : tree_(tree),
         step_(step),
         emit_(emit),
@@ -146,7 +161,8 @@ class AgentDispatch {
         lifecycle_(lifecycle),
         access_(access),
         used_(*used),
-        limit_(limit) {}
+        limit_(limit),
+        top_logprobs_(top_logprobs) {}
 
   ObjectReply Call(const std::string& owner, const std::string& id,
                    std::string_view name, const std::string& bytes,
@@ -219,6 +235,18 @@ class AgentDispatch {
             refusal && refusal->IsString() && !refusal->str.empty();
         const auto answer =
             refused ? refusal->str : message.GetString("content");
+        auto rows = Array();
+        if (!refused && !reply.value.IsNull()) rows = std::move(reply.value);
+        const bool scored = !refused && !answer.empty() && top_logprobs_ >= 0;
+        if (!rows.IsArray() || scored != !rows.array.empty())
+          return Error(502, "agent_output_invalid",
+                       "Child token probabilities do not match the answer");
+        for (const auto& row : rows.array) {
+          const auto* top = row.GetArray("top_logprobs");
+          if (!top || top->array.size() > static_cast<size_t>(top_logprobs_))
+            return Error(502, "agent_output_invalid",
+                         "Invalid child top probabilities");
+        }
         auto status = tree_.Finish(turn, answer, completed);
         if (!status) return Error(503, "agent_state_invalid", status.message());
         auto part = refused ? Object({{"type", String("refusal")},
@@ -226,7 +254,7 @@ class AgentDispatch {
                             : Object({{"type", String("output_text")},
                                       {"text", String(answer)},
                                       {"annotations", Array()},
-                                      {"logprobs", Array()}});
+                                      {"logprobs", std::move(rows)}});
         return emit_(
             Object({{"id", String(detail::NewRequestId("msg_"))},
                     {"type", String("message")},
@@ -271,6 +299,7 @@ class AgentDispatch {
   const StateAccess& access_;
   size_t& used_;
   size_t limit_;
+  int top_logprobs_;  // -1 when the parent did not request scores.
 };
 }  // namespace
 
@@ -298,6 +327,10 @@ const PromptCacheOptions* ResponsesExecution::ConfigureAgentModelStep(
     messages.array.insert(messages.array.begin(), std::move(instructions));
   }
   Set(request, "messages", std::move(messages));
+  if (envelope_.logprobs) {
+    Set(request, "logprobs", Boolean(true));
+    Set(request, "top_logprobs", *envelope_.options.Find("top_logprobs"));
+  }
   if (allow_tools)
     Set(request, "tools",
         envelope_.managed_agent_tools ? agents_->ChildTools(turn.name)
@@ -446,8 +479,9 @@ ObjectReply ResponsesExecution::RunAgents(
                                available, result, publish);
     };
   }
-  AgentDispatch dispatch(*agents_, step, emit, claim, lifecycle, access_,
-                         &native_tool_calls_, limit);
+  AgentDispatch dispatch(
+      *agents_, step, emit, claim, lifecycle, access_, &native_tool_calls_,
+      limit, envelope_.logprobs ? envelope_.options.GetInt("top_logprobs") : -1);
   for (const auto& [index, call] : agent_pending_) {
     Json arguments;
     if (index >= completed_calls ||

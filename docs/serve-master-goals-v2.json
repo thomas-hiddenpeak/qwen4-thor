@@ -31236,7 +31236,10 @@
         "parent_answer_source_qualified": "evidence/serve-structured-agent-answer-20261215/change-validation.json",
         "text_state_condition": "Reject inconsistent terminal message states before commit, lookup, restore and continuation.",
         "text_state_readback": "evidence/serve-message-terminal-20261215/thor.json",
-        "text_state_source_qualified": "evidence/serve-message-terminal-20261215/change-validation.json"
+        "text_state_source_qualified": "evidence/serve-message-terminal-20261215/change-validation.json",
+        "agent_scores_condition": "Delegated Responses with selected output text probabilities or top candidates.",
+        "agent_scores_observation": "evidence/serve-agent-probabilities-20261215/capture.json",
+        "agent_scores_source_qualified": "evidence/serve-agent-probabilities-20261215/change-validation.json"
       },
       {
         "condition": "Applications must use bundled Responses readers that verify event numbering without an explicit cursor and prevent corrupt progress from triggering tool dispatch or stored lookup.",
@@ -31275,6 +31278,27 @@
         "remaining": "Use the standalone clients for applications or the complete source and explicit migration for durable tasks. Recheck the bundled readers together at the next applicable integrated release."
       }
     ],
+    "delegated_probabilities_20261215": {
+      "tasks": [
+        "A07",
+        "A08",
+        "A12",
+        "Q01",
+        "Q02"
+      ],
+      "level": 2,
+      "state": "native_candidate_verified_integrated_pair_pending",
+      "baseline_native_failures": 3,
+      "native_tests": 30,
+      "model_starts": 1,
+      "delegated_responses": 3,
+      "stored_queries": 15,
+      "other_tenant_404": 3,
+      "sdk_versions": 6,
+      "offline_accepted": 110,
+      "offline_rejected": 80,
+      "handoff": "evidence/serve-agent-probabilities-20261215/README.md"
+    },
     "message_terminal_20261215": {
       "tasks": [
         "A07",

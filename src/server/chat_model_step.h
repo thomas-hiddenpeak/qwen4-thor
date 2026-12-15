@@ -32,6 +32,8 @@ struct InternalModelStep {
   uint64_t remaining_input = UINT64_MAX;
   // Borrowed from the parent Responses execution for a delegated model call.
   const PromptCacheOptions* agent_cache = nullptr;
+  // Optional selected-token rows, kept separate from replayable chat history.
+  io::Json* agent_probabilities = nullptr;
 };
 using InternalModelExecutor = std::function<void(
     detail::ResponseState*, std::shared_ptr<RequestControl>)>;

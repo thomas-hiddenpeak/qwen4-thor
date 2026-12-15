@@ -2,6 +2,8 @@
 
 ## rev788 登记后的应用侧进度
 
+A07、A08、A12、Q01、Q02 · [委派回答的 token 概率](evidence/serve-agent-probabilities-20261215/README.md)通过 L2。显式索取正文概率或候选后，原生委派任务保留选中 token 与候选的原始分数。三轮真实业务及六版 SDK 复核通过。登记主备包在下一轮综合发行中合批核对。
+
 A07、A08、A12、Q01、Q02 · [Responses 终态一致性和截断回放](evidence/serve-message-terminal-20261215/README.md)完成原生 L2 与客户端 L1。验证消息和推理终态、截断内容、恢复与续聊、工具交付前置条件。保留取消和失败诊断、主备实包资格及其他未验的执行组合。
 
 A07、A08、A11、A12、Q01、Q02 · [子代理结束后的主回答和结构化读取](evidence/serve-structured-agent-answer-20261215/README.md)通过原生 L2 和客户端 L1。已结束的消息不再接受下一发言者的增量。主回答、子代理和客户端工具等待分开核验。设备 rev788 两包仍有混写风险，原生与随包读取器等综合发行，独立包已可用。

@@ -211,6 +211,104 @@ Q4T_TEST(responses_truncated_parent_cannot_change_completed_child) {
   return CheckParentAfterChild(false, true);
 }
 
+namespace {
+enum class ChildScores { kValid, kMissing, kExtraCandidate };
+
+bool CheckAgentScores(int top, bool completed,
+                      ChildScores mode = ChildScores::kValid) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  ResponsesExecution run(store);
+  const auto request = Parse(
+      R"({"input":"Delegate","stream":true,"max_tool_calls":1,
+          "multi_agent":{"enabled":true},)" +
+      std::string(top ? R"("top_logprobs":1})"
+                      : R"("include":["message.output_text.logprobs"]})"));
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kTool;
+  delta.call = {0, "call_spawn", "multi_agent_spawn_agent",
+                R"({"name":"reader","task":"read data"})"};
+  Q4T_CHECK(run.Append(delta, {}, &wire));
+  const auto scores = Parse(
+      R"([{"token":"z","bytes":[122],"logprob":-0.25,"top_logprobs":)" +
+      std::string(top || mode == ChildScores::kExtraCandidate
+                      ? R"([{"token":"a","bytes":[97],"logprob":-2}]}])"
+                      : R"([]}])"));
+  Json child = Parse("{}");
+  const auto step = [&](const auto& turn, bool tools, Json* message, bool* ok) {
+    run.ConfigureAgentModelStep(turn, tools, &child);
+    *message = Parse(R"({"role":"assistant","content":"z"})");
+    *ok = completed;
+    ObjectReply reply;
+    if (mode != ChildScores::kMissing) reply.value = scores;
+    return reply;
+  };
+  const auto result = run.RunAgents(1, step, {});
+  if (mode != ChildScores::kValid) {
+    Q4T_CHECK(!result.ok() && result.code == "agent_output_invalid");
+    const auto snapshot = run.PublicResponse();
+    for (const auto& item : snapshot.GetArray("output")->array)
+      Q4T_CHECK(item.GetString("type") != "message");
+    return true;
+  }
+  Q4T_CHECK(Ok(result));
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(12, config, {}, &next)));
+  Q4T_CHECK(OutputJson(next.generation_request).find("\"logprob\":") ==
+            std::string::npos);
+  Q4T_CHECK(run.Append(Text("y"),
+                       R"({"content":[{"token":"y","bytes":[121],
+                           "logprob":-0.5,"top_logprobs":[]}]})",
+                       &wire));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {40, 0, 20, 0}, 43, &wire)));
+  Q4T_CHECK(child.GetBool("logprobs") &&
+            child.GetInt("top_logprobs", -1) == top);
+  for (bool visible : {false, true}) {
+    auto path = "/v1/responses/" + run.Id() + "?stream=true";
+    if (visible) path += "&include%5B%5D=message.output_text.logprobs";
+    ResponsesReadPlan plan;
+    Q4T_CHECK(Ok(PlanResponsesRead("GET", path, "", &plan)));
+    ResponsesReplay replay;
+    auto saved = ReadResponsesState(store, plan, Access(), &replay);
+    Q4T_CHECK(Ok(saved) && replay.terminal);
+    const auto& items = saved.value.GetArray("output")->array;
+    Q4T_CHECK(items.size() >= 2);
+    const auto& agent = items[items.size() - 2];
+    Q4T_CHECK(agent.Has("agent") && !items.back().Has("agent"));
+    Q4T_CHECK(agent.GetString("status") ==
+              (completed ? "completed" : "incomplete"));
+    const auto& part = agent.GetArray("content")->array.front();
+    Q4T_CHECK(part.GetArray("logprobs") &&
+              OutputJson(*part.Find("logprobs")) ==
+                  (visible ? OutputJson(scores) : "[]"));
+    Q4T_CHECK((replay.wire.find("\"logprob\":-0.25") != replay.wire.npos) ==
+              visible);
+  }
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(responses_child_scores_follow_include_and_keep_own_bytes) {
+  return CheckAgentScores(0, true);
+}
+
+Q4T_TEST(responses_truncated_child_preserves_requested_top_logprobs) {
+  return CheckAgentScores(1, false);
+}
+
+Q4T_TEST(responses_scored_child_requires_actual_rows_before_publication) {
+  return CheckAgentScores(0, true, ChildScores::kMissing);
+}
+
+Q4T_TEST(responses_scored_child_rejects_unrequested_candidates) {
+  return CheckAgentScores(0, true, ChildScores::kExtraCandidate);
+}
+
 Q4T_TEST(responses_hosted_agents_interrupt_and_send_before_child_generation) {
   Fixture fixture;
   ObjectStore store(fixture.options);

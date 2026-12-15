@@ -188,6 +188,8 @@ class ResponsesExecution {
   Status CiteWebSearchSources(std::string* wire);
   bool HasWebSearch() const { return !web_bindings_.empty(); }
   bool PendingWebSearch() const { return !web_pending_.empty(); }
+  // On success, ObjectReply::value carries requested content probability
+  // rows separately from the message. Tool exchanges never inherit them.
   using AgentModelStep = std::function<ObjectReply(
       const ResponsesAgentTree::Turn&, bool allow_tools, io::Json*, bool*)>;
   ObjectReply RunAgents(size_t completed_calls, const AgentModelStep& step,

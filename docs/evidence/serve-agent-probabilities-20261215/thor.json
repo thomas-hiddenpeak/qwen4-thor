@@ -1,0 +1,131 @@
+{
+  "base": "13a5ae4ed059bffdde521729896b07e307391c92",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "registered": {
+    "primary": {
+      "manifest": "61ed0dfe31a505d4341ab4ca56da0458558553e3d4932aa6b5fda0a0debcbb09",
+      "engine": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "source_manifest_sha256": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "source_files": 1152,
+      "api_sha256": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9"
+    },
+    "fallback": {
+      "manifest": "5b43be44ca04116a89ab7ad2a3f9c2c60f3e1ffb9bf9f15cf94413ddb8b3ddd0",
+      "engine": "1212d14aa6baed4d52968b73b18cb661c1890172fd83bb67048abb571172b3e5",
+      "source_manifest_sha256": "ce516a79392f7181fde192a642088625b8c9d8d31d66ce789bd61edf95fb37f4",
+      "source_files": 1152,
+      "api_sha256": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9"
+    }
+  },
+  "builds": {
+    "base": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "694cac3581f8e9a8e973e6dfe8534109d7408dafbcf7eda41c86802c9b1ced3b",
+      "tests": {
+        "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+        "server_responses_api_test.cpp": "57f0cb07df8539cfe04048887ea37ee29f635a1304847896b85691452c517ed3",
+        "server_responses_state_test.cpp": "17b20ca8465659733d156497f8545a7287f0d4e2d0d27e69c7a15cb94485f6ca",
+        "server_responses_background_test.cpp": "cb9ca72ea1d7615d01c4301ae1aff4de38fbb9d258eef7f7e1d6e0c8f4e4d999",
+        "server_responses_execution_test.cpp": "f8adb03e18afb7f83ec1b8aad53e6d1bdb52f009f2d1e66369bffa7460a06c2e",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "responses_api.cpp": "34504f1a8b8374179bab69cfd872f5b1fd58e71ac1d46c59975f2366dd8c3a89",
+        "responses_output.cpp": "180cd8f8a441ce5ecf87a1487aab6d0743088cc5a7ffc2f77f563ee0432c2421",
+        "responses_state.cpp": "99b80cbbb8a5e40ca181e62e5ca31d87088b1170fbba93522eec497b57b3ab6a"
+      },
+      "changed": [
+        "src/server/responses_api.cpp",
+        "src/server/responses_output.cpp",
+        "src/server/responses_state.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    },
+    "fixed": {
+      "libraries": {
+        "libq4t_server.a": "5d3c0d889c170fe7b5e7f1cf72e3e6e2fd23b55b5fee35c3426d8c5a87c57310",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "57d73bab36eeb63ed6ab71326ac5a0985b43de09529ecbd168d3e35372dbc1c4",
+        "libq4t_quant.a": "4fc9bc9fa2a5185ea2c300100a8f29ef336ee699287ed2d7a86b742868fa2fae",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "program": "bab87f2d9cf6e90fa2f3bb5e2405def5454881e3bb880f99ccb7c1b0e9827396",
+      "tests": {
+        "entry.cpp": "b60b8a02d1a3482db16a02a132edc26dd1c19cd0b8383f8e7339242e16576085",
+        "server_responses_api_test.cpp": "57f0cb07df8539cfe04048887ea37ee29f635a1304847896b85691452c517ed3",
+        "server_responses_state_test.cpp": "17b20ca8465659733d156497f8545a7287f0d4e2d0d27e69c7a15cb94485f6ca",
+        "server_responses_background_test.cpp": "cb9ca72ea1d7615d01c4301ae1aff4de38fbb9d258eef7f7e1d6e0c8f4e4d999",
+        "server_responses_execution_test.cpp": "47d679dfcd0ee5f23c99066ddc39463d1d07e817fdd8ffae041d1c6b09f26f76",
+        "object_store.cpp": "22316bc367d19cacf91da8d435f91952e380d17de27e66c3b88f956be295db30",
+        "object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
+        "responses_api.cpp": "34504f1a8b8374179bab69cfd872f5b1fd58e71ac1d46c59975f2366dd8c3a89",
+        "responses_output.cpp": "eab96631956ef7c88adbf0afd63268a5defa23379f81b9fbede2458e61b14b86",
+        "responses_state.cpp": "99b80cbbb8a5e40ca181e62e5ca31d87088b1170fbba93522eec497b57b3ab6a",
+        "responses_agent_execution.cpp": "d20862ef555cd919748d877a96a67d67dca90f1b8afd9f018789f6ddff7f69af",
+        "server_responses_output_test.cpp": "bb049e28b7e83d2b683ba916d20ecd6f592fb08ec0ad837616c504bc4d223142",
+        "server_responses_plan_test.cpp": "8beaf321d38355885c44b5621a51f92a09f72c3ed771f624e09bdff36d3b553e",
+        "server_chat_sampling_response_test.cpp": "fa30650e6d6659a92bedbd76d6f88dc3023697cce38becc831a15e16b1cdf9ae"
+      },
+      "changed": [
+        "include/q4t/server/responses_execution.h",
+        "src/server/chat_generation.cpp",
+        "src/server/chat_model_step.h",
+        "src/server/responses_agent_execution.cpp",
+        "src/server/responses_api.cpp",
+        "src/server/responses_json.h",
+        "src/server/responses_output.cpp",
+        "src/server/responses_state.cpp"
+      ],
+      "inputs": 1152,
+      "sources": "f332c25cc31e9a0cab2505f10d41d0bc435adeed016a56b67b6eb8df39c384f7",
+      "protocol": "56b2549eca24d69daa4e34230a0398c0adc235ed990651ca26b1b50e422f38ca",
+      "production": "c15f6e44e8b0b1a48a521c55d4d722c3c75fb6e343328f573e5c8d4231a86500",
+      "compiler": "/usr/bin/g++-14"
+    }
+  },
+  "standalone": "d8a4e8923f8a86268bdb9c3b85d5084bf60d79fbdb588885232d1032c71d6dfa",
+  "sampling": [
+    "[sampling] request=resp_87a60a851356ddbd1c699314f116d64e choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_87a60a851356ddbd1c699314f116d64e choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=chatcmpl-auto-097f9dc54b0b99e151424a894c3e97dd choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_87a60a851356ddbd1c699314f116d64e choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_f2c6d1469fd4d5b14c56cadd6d645a7b choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_f2c6d1469fd4d5b14c56cadd6d645a7b choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=chatcmpl-auto-74904a24a7636e2945357c47ca192ff7 choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_f2c6d1469fd4d5b14c56cadd6d645a7b choice=0/1 temperature=0 top_p=1 logprobs=1 path=target_logits",
+    "[sampling] request=resp_27b422f2df8099f8c85c9c9717bfbee8 choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy",
+    "[sampling] request=resp_27b422f2df8099f8c85c9c9717bfbee8 choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy",
+    "[sampling] request=chatcmpl-auto-61adae6dec1fb9874ff025ebd803f684 choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy",
+    "[sampling] request=resp_27b422f2df8099f8c85c9c9717bfbee8 choice=0/1 temperature=0 top_p=1 logprobs=0 path=greedy"
+  ],
+  "gpu_capture": "5acbb811de093532a25dc78d2a40560c8c8dad03dc33a7074f92b5d9b75da55d",
+  "lease": "58912b986021a2dabe4a1ab87f0d4c594747351770af9cdfa6b0bd4e7d3fe1f8",
+  "candidate": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1"
+}
