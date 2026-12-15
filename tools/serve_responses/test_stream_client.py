@@ -9,6 +9,90 @@ from tools.serve_responses.stream_client import (
     read_response_resource, read_response_terminal, read_response_terminal_async)
 
 
+class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.cost = dict(input_tokens=8, output_tokens=2, total_tokens=10,
+                         input_tokens_details=dict(cached_tokens=5, cache_write_tokens=3),
+                         output_tokens_details=dict(reasoning_tokens=2))
+        self.response = dict(object='response', id='r', status='completed', created_at=1,
+                             output=[], prompt_cache_options={}, usage=self.cost)
+
+    def test_usage_and_legacy_projection(self):
+        for status in ('completed', 'incomplete'):
+            resource = dict(self.response, status=status)
+            self.assertIs(read_response_resource(resource), resource)
+            for key in ('input_tokens', 'output_tokens', 'total_tokens',
+                        'input_tokens_details', 'output_tokens_details'):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(resource, usage={k: v for k, v in self.cost.items() if k != key}))
+            for value in (None, [], dict(self.cost, total_tokens=11)):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(dict(resource, usage=value))
+            del resource['usage']
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource)
+        # SDK defaults do not mean an old stored object supplied cache options.
+        legacy = SimpleNamespace(**self.response, model_fields_set={'usage', 'created_at'})
+        legacy.usage = dict(self.cost, input_tokens_details=dict(cached_tokens=8))
+        self.assertIs(read_response_resource(legacy), legacy)
+        legacy.model_fields_set.add('prompt_cache_options')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(legacy)
+
+    def test_count_bounds_even_if_the_sum_matches(self):
+        for key, changes in (
+                ('input_tokens_details', dict(cached_tokens=6, cache_write_tokens=3)),
+                ('input_tokens_details', dict(cached_tokens=1, cache_write_tokens=None)),
+                ('input_tokens_details', dict(cached_tokens=False, cache_write_tokens=0)),
+                ('output_tokens_details', dict(reasoning_tokens=3)),
+                ('output_tokens_details', dict(reasoning_tokens=0.5))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, usage=dict(self.cost, **{key: changes})))
+        for output in (True, -1, 2**53 - 8, '2'):
+            bad = dict(self.cost, output_tokens=output, total_tokens=8 + int(output),
+                       output_tokens_details=dict(reasoning_tokens=0))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, usage=bad))
+
+    def test_non_success_may_have_unknown_usage(self):
+        for status in ('failed', 'cancelled'):
+            resource = dict(self.response, status=status, usage=None)
+            self.assertIs(read_response_resource(resource), resource)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(resource, usage=dict(self.cost, total_tokens=0)))
+        active = dict(self.response, status='in_progress', usage=None)
+        event = dict(type='response.created', response=active, sequence_number=0)
+        terminal = dict(type='response.completed', response=self.response, sequence_number=1)
+        self.assertIs(read_response_terminal([event, terminal]), self.response)
+        active['usage'] = dict(self.cost, total_tokens=11)
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([event, terminal], cursor=cursor)
+        self.assertIsNone(cursor.sequence_number)
+
+    async def test_bad_usage_does_not_commit_or_retry(self):
+        calls = []
+        cursor = ResponseStreamCursor('r', 4)
+        invalid = dict(self.response, usage=dict(self.cost, total_tokens=0))
+
+        async def retrieve(key):
+            calls.append(key)
+            return invalid
+
+        async def events(*resources):
+            for item in resources:
+                yield dict(type='response.completed', response=item, sequence_number=5)
+
+        for stream in (events(invalid), events()):
+            with self.assertRaises(ResponseStreamProtocolError) as caught:
+                await read_response_terminal_async(stream, cursor=cursor, retrieve_stored=retrieve)
+            self.assertEqual((caught.exception.response_id, cursor.sequence_number), ('r', 4))
+        self.assertEqual(calls, ['r'])
+        self.assertIs(await read_response_terminal_async(events(self.response), cursor=cursor),
+                      self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+
 class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.request = dict(extra_body={'stream': True})

@@ -4,6 +4,93 @@ import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, ResponseStreamProtocolError } from './stream_client.mjs';
 
+function usageFixture() {
+  return {
+    object: 'response', id: 'r', status: 'completed', created_at: 1,
+    output: [], prompt_cache_options: {}, usage: {
+      input_tokens: 8, output_tokens: 2, total_tokens: 10,
+      input_tokens_details: { cached_tokens: 5, cache_write_tokens: 3 },
+      output_tokens_details: { reasoning_tokens: 2 },
+    },
+  };
+}
+
+test('usage is required on completed and incomplete resources, including stored lookups', () => {
+  for (const status of ['completed', 'incomplete']) {
+    const response = { ...usageFixture(), status };
+    assert.equal(readResponseResource(response), response);
+    for (const key of Object.keys(response.usage)) {
+      const usage = { ...response.usage };
+      delete usage[key];
+      assert.throws(() => readResponseResource({ ...response, usage }), ResponseStreamProtocolError);
+    }
+    for (const usage of [null, [], { ...response.usage, total_tokens: 11 }]) {
+      assert.throws(() => readResponseResource({ ...response, usage }), ResponseStreamProtocolError);
+    }
+    delete response.usage;
+    assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  }
+  const legacy = usageFixture();
+  delete legacy.prompt_cache_options;
+  delete legacy.usage.input_tokens_details.cache_write_tokens;
+  assert.equal(readResponseResource(legacy), legacy);
+  legacy.prompt_cache_retention = 'in-memory';
+  assert.throws(() => readResponseResource(legacy), ResponseStreamProtocolError);
+});
+
+test('usage counts remain bounded even with a matching total', () => {
+  const response = usageFixture();
+  const invalid = [
+    { input_tokens_details: { cached_tokens: 6, cache_write_tokens: 3 } },
+    { input_tokens_details: { cached_tokens: 1, cache_write_tokens: null } },
+    { input_tokens_details: { cached_tokens: false, cache_write_tokens: 0 } },
+    { output_tokens_details: { reasoning_tokens: 3 } },
+    { output_tokens_details: { reasoning_tokens: 0.5 } },
+    ...[true, -1, 2 ** 53 - 8, '2'].map(n => ({
+      output_tokens: n, total_tokens: 8 + Number(n), output_tokens_details: { reasoning_tokens: 0 },
+    })),
+  ];
+  for (const patch of invalid) {
+    const usage = { ...response.usage, ...patch };
+    assert.throws(() => readResponseResource({ ...response, usage }), ResponseStreamProtocolError);
+  }
+});
+
+test('active, failed and cancelled resources may have unknown usage', async () => {
+  const response = usageFixture();
+  for (const status of ['failed', 'cancelled']) {
+    const resource = { ...response, status, usage: null };
+    assert.equal(readResponseResource(resource), resource);
+    resource.usage = { ...response.usage, total_tokens: 0 };
+    assert.throws(() => readResponseResource(resource), ResponseStreamProtocolError);
+  }
+  const active = { ...response, status: 'in_progress', usage: null };
+  const events = [{ type: 'response.created', response: active, sequence_number: 0 },
+    { type: 'response.completed', response, sequence_number: 1 }];
+  assert.equal(await readResponseTerminal(events), response);
+  active.usage = { ...response.usage, total_tokens: 11 };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(events, { cursor }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, null);
+});
+
+test('invalid terminal usage leaves the cursor replayable without an implicit retry', async () => {
+  const response = usageFixture();
+  const invalid = { ...response, usage: { ...response.usage, total_tokens: 0 } };
+  const cursor = new ResponseStreamCursor('r', 4);
+  const calls = [];
+  const retrieveStored = async id => { calls.push(id); return invalid; };
+  const event = { type: 'response.completed', sequence_number: 5, response };
+  for (const events of [[{ ...event, response: invalid }], []]) {
+    await assert.rejects(readResponseTerminal(events, { cursor, retrieveStored }),
+      err => err instanceof ResponseStreamProtocolError && err.response_id === 'r');
+    assert.equal(cursor.sequence_number, 4);
+  }
+  assert.deepEqual(calls, ['r']);
+  assert.equal(await readResponseTerminal([event], { cursor }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
 function messageFixture() {
   const message = { type: 'message', id: 'msg_a', role: 'assistant' };
   const content = [{ type: 'output_text', text: '答案🌱' }, { type: 'refusal', refusal: '拒绝' }];
