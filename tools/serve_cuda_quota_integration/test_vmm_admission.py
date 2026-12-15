@@ -1,5 +1,6 @@
 """Local supervisor tests without a CUDA context or an MPS server."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
@@ -38,6 +39,104 @@ class LeaseBudgetTests(unittest.TestCase):
         self.addCleanup(path.stop)
         self.first = admission.MappingBudget(admission.CHARGE)
         self.other = admission.MappingBudget(admission.CHARGE)
+
+    @contextmanager
+    def live_controller(self):
+        """Inert child processes. The controller exits before its normal refund."""
+        ctx = multiprocessing.get_context('fork')
+        parent, child = ctx.Pipe()
+
+        def worker():
+            parent.close()
+            with admission.MappingBudget(admission.CHARGE)._pair(self.fd) as (children, publish):
+                for role in ('owner', 'consumer'):
+                    children[role] = subprocess.Popen(['/bin/cat'], stdin=subprocess.PIPE,
+                                                      stdout=subprocess.DEVNULL)
+                child.send(dict(reservation=publish(),
+                                clients={k: dict(pid=v.pid) for k, v in children.items()}))
+                if not child.poll(8):
+                    raise TimeoutError
+                finish = child.recv()
+                for proc in children.values():
+                    proc.stdin.close()
+                    if proc.wait(3) != 0:
+                        raise ValueError('inert client failed')
+                if finish == 'crash':
+                    os._exit(0)
+
+        proc = ctx.Process(target=worker)
+        proc.start()
+        child.close()
+        try:
+            self.assertTrue(parent.poll(5))
+            row = parent.recv()
+            yield dict(lease=self.fd, controller=proc.pid, receipt=row), parent, proc
+        finally:
+            parent.close()
+            proc.join(5)
+            if proc.is_alive():
+                proc.kill()
+                proc.join(3)
+            proc.close()
+
+    def test_live_and_unreaped_controller_deny_then_exactly_one_observer_refunds(self):
+        with self.live_controller() as (params, pipe, proc), \
+                self.first.watch_pair(**params) as first, self.other.watch_pair(**params) as second:
+            self.assertFalse(first())
+            pipe.send('crash')
+            os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOWAIT)
+            self.assertFalse(first())
+            self.assertEqual(self.other.lease_used(self.fd), admission.CHARGE)
+            proc.join(3)
+            self.assertEqual(proc.exitcode, 0)
+            with ThreadPoolExecutor(max_workers=2) as group:
+                released = list(group.map(lambda f: f(), [first, second]))
+            self.assertCountEqual(released, [True, False])
+            with self.first.pair(lease=self.fd):
+                self.assertFalse(first())
+                self.assertEqual(self.other.lease_used(self.fd), admission.CHARGE)
+        with self.assertRaisesRegex(ValueError, 'inactive'):
+            second()
+
+    def test_normal_reap_never_returns_a_second_slot(self):
+        with self.live_controller() as (params, pipe, proc), self.first.watch_pair(**params) as reclaim:
+            pipe.send('normal')
+            proc.join(3)
+            self.assertEqual(proc.exitcode, 0)
+            self.assertEqual(self.first.lease_used(self.fd), 0)
+            self.assertFalse(reclaim())
+            with self.assertRaises((ValueError, OSError)):
+                with self.other.watch_pair(**params):
+                    self.fail('late observer attached')
+
+    def test_changed_mapping_and_wrong_process_family_cannot_be_watched(self):
+        with self.live_controller() as (params, pipe, proc):
+            original = params['receipt']
+            clients = original['clients']
+            for wrong in [dict(original, reservation='../invalid'),
+                          dict(original, reservation='0' * 32),
+                          dict(original, clients=dict(owner=clients['consumer'], consumer=clients['owner'])),
+                          dict(original, clients=dict(clients, owner=dict(pid=os.getpid())))]:
+                with self.assertRaises(ValueError), self.first.watch_pair(**dict(params, receipt=wrong)):
+                    self.fail('wrong reservation')
+            pipe.send('normal')
+
+    def test_replaced_slot_and_changed_lease_cannot_refund_credit(self):
+        with self.live_controller() as (params, pipe, proc), self.first.watch_pair(**params) as reclaim:
+            pipe.send('crash')
+            proc.join(3)
+            self.assertEqual(proc.exitcode, 0)
+            marker = next((self.root / 'vmm-reservations').glob('pair-*'))
+            original = self.root / 'old'
+            marker.rename(original)
+            marker.mkdir(mode=0o700)
+            with self.assertRaisesRegex(ValueError, 'slot changed'):
+                reclaim()
+            self.assertEqual(self.first.lease_used(self.fd), admission.CHARGE)
+            os.pwrite(self.fd, b' ', self.position)
+            with self.assertRaisesRegex(ValueError, 'lease or limit'):
+                reclaim()
+            self.assertTrue(marker.is_dir())
 
     def test_fresh_budget_never_launches_a_second_pair_when_full(self):
         with self.first.pair(lease=self.fd), patch.object(subprocess, 'Popen') as spawn:
