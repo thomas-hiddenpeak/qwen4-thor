@@ -1,0 +1,36 @@
+{
+  "level": 1,
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "bfc9c62d187203584542644b62ce0a52b1ccfdec31d80bb16e46b4b2e9023168",
+    "docs/evidence/serve-container-citation-checks-20261216/readback.json": "2baa07fdcd1427cb5a955003f52bfc523fecd3e00dc086f8557731454b9d4730",
+    "docs/evidence/serve-eval-sampling-memory-20261216/sources.json.gz": "54d154421760060b9b43dfb6ea08dc8bdba68dbac62a036c909bde9c9838d371",
+    "docs/evidence/serve-moe-stream-release-20261216/native.json": "023518a4b1210c969e763eceddc3c51ee2eee141c136e8dd98c5603248eb34e5",
+    "docs/evidence/serve-responses-group-20261215/issued.json": "b88ddce75f8eeaefb38d760062965e479d306e7e18c931a69c395eaa9b677f2c",
+    "docs/evidence/serve-responses-group-20261215/registration/packages.json": "1e81a1b17e39f0c26fc1782ebda862c892bac3a44f0b0dd3883db1b23ce5b1b0",
+    "tools/ci/check_change.py": "d5ad2605701ddfcedb340f45f6ad5b8c2098f8910e0a6398f4eff59ba0e74501",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/ci/release_evidence.py": "7eb191076c70ff6233eba640f347c3b36c9e87e2a57dd9e52b731725dfa97ceb",
+    "tools/ci/release_preflight.py": "6a8a526d77322488b88bf6908d1bd7dbb668bb4b1aae9f844502941bb5eba444",
+    "tools/ci/test_client_handoff.py": "436502a325a4dc4299923ffe76569a3bf3989037100ddac8a9f049bfe60d2053",
+    "tools/ci/test_release_preflight.py": "5130337dfbe5cd8de8e1dbaaea56006f7407eb46490e19ad98a0b867504cea1c",
+    "tools/project_tasks/compatible_protocols.json": "73ce149a7420ee8f1b1f6837efe978ee9a82e933d00f03d330fcdbd4c24c5aa0",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-deployment-review-20261216/README.md": "a0b9570a99ada2f4e89a1d087305c4880409643808c97b588f23865d47edc916",
+    "docs/evidence/serve-deployment-review-20261216/checks.json.gz": "d68cf11dbd5672e8b0b71292c968fa54f8344d52ed7e9759331895877c0777eb",
+    "docs/evidence/serve-deployment-review-20261216/client.json": "61f288d2d4ddc627a63a6a085251f41fc1a8453e5c4b81a6d16d65ced8e283fb",
+    "docs/evidence/serve-deployment-review-20261216/fallback-sources.json.gz": "5659f0c1bf4c85810075cbbcb4429fba4523130beda6bf8371e2af68dd7fa1a6",
+    "docs/evidence/serve-deployment-review-20261216/native-plan.json": "51e54b8300b83428f1fb5e991a8decce6ac91a795fd31f096a1cc9ab9ed3363b",
+    "docs/evidence/serve-deployment-review-20261216/primary-sources.json.gz": "fd88fa7d20cf147f9c7eb37109e2c1f9cd65df444677b93c246f8233ed88f9ba",
+    "docs/evidence/serve-deployment-review-20261216/projection.json": "c9f98458f10a393d0d59d96c30a0f4e270c311f3219a6799f2bc155c4532f0ea",
+    "docs/evidence/serve-deployment-review-20261216/review.json.gz": "c8731436b6bc7e2c68c8646ed6e8845844ee8d3dbee9b9c5c2f8c8024f5d7cf5",
+    "docs/evidence/serve-deployment-review-20261216/verify.py": "8cb75433232bab386e2e43d99c2d2f4fe0325e43d8d4059392f0c376b52fc491"
+  },
+  "verify": "docs/evidence/serve-deployment-review-20261216/verify.py"
+}
