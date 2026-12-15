@@ -3036,7 +3036,8 @@
         "evidence/serve-tool-history-handoff-20261216/README.md",
         "evidence/serve-tool-item-metadata-20261216/README.md",
         "evidence/serve-mcp-approval-correlation-20261216/README.md",
-        "evidence/serve-response-terminal-diagnostics-20261216/README.md"
+        "evidence/serve-response-terminal-diagnostics-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5218,7 +5219,8 @@
       },
       "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
       "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
-      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json"
+      "terminal_diagnostics_20261216": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "A08",
@@ -5413,7 +5415,8 @@
         "evidence/serve-eval-sampling-memory-20261216/README.md",
         "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
         "evidence/serve-stored-chat-replay-20261216/README.md",
-        "evidence/serve-chat-page-memory-20261216/README.md"
+        "evidence/serve-chat-page-memory-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -6700,7 +6703,8 @@
         "level": 2
       },
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
-      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json"
+      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "A09",
@@ -10194,7 +10198,8 @@
         "evidence/serve-guardian-readers-20261215/issued.json",
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
-        "evidence/serve-mcp-approval-correlation-20261216/README.md"
+        "evidence/serve-mcp-approval-correlation-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11441,7 +11446,8 @@
           "evidence": "evidence/serve-program-video-artifact-20261213/first-attempt.tar.gz"
         }
       },
-      "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json"
+      "mcp_approval_correlation_20261216": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "A12",
@@ -11804,7 +11810,8 @@
         "evidence/serve-chat-history-presence-20261216/README.md",
         "evidence/serve-stored-chat-association-20261216/README.md",
         "evidence/serve-stored-chat-replay-20261216/README.md",
-        "evidence/serve-chat-page-memory-20261216/README.md"
+        "evidence/serve-chat-page-memory-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14583,7 +14590,8 @@
       "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json",
       "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json",
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
-      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json"
+      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "N01",
@@ -17903,7 +17911,8 @@
         "evidence/serve-client-citation-history-20261216/README.md",
         "evidence/serve-response-terminal-diagnostics-20261216/README.md",
         "evidence/serve-stored-chat-replay-20261216/README.md",
-        "evidence/serve-chat-page-memory-20261216/README.md"
+        "evidence/serve-chat-page-memory-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -19905,7 +19914,8 @@
       },
       "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
-      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json"
+      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "Q02",
@@ -20227,7 +20237,8 @@
         "evidence/serve-chat-history-presence-20261216/README.md",
         "evidence/serve-stored-chat-association-20261216/README.md",
         "evidence/serve-stored-chat-replay-20261216/README.md",
-        "evidence/serve-chat-page-memory-20261216/README.md"
+        "evidence/serve-chat-page-memory-20261216/README.md",
+        "evidence/serve-shell-file-citations-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23007,7 +23018,8 @@
       "chat_history_association_20261216": "evidence/serve-chat-history-presence-20261216/change-validation.json",
       "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json",
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
-      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json"
+      "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+      "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json"
     },
     {
       "id": "Q03",
@@ -31465,7 +31477,7 @@
         "stored_replay_source_qualified": "evidence/serve-stored-chat-replay-20261216/change-validation.json"
       },
       {
-        "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending. Also covers deployments requiring memory admission for expanded stored Chat message pages.",
+        "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending. Also covers deployments requiring memory admission for expanded stored Chat message pages. Deployments relying on hosted shell file citations also need both package roles verified.",
         "observed_on_revision": 790,
         "observed_packages": {
           "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
@@ -31478,7 +31490,10 @@
         "reconciliation_source_qualified": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
         "chat_page_condition": "Check both roles for stored Chat message projection pressure, small-page and cross-tenant behavior, identical reread and same-model followup.",
         "chat_page_readback": "evidence/serve-chat-page-memory-20261216/thor.json",
-        "chat_page_source_qualified": "evidence/serve-chat-page-memory-20261216/change-validation.json"
+        "chat_page_source_qualified": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+        "shell_files_condition": "For hosted shell downloads, check both roles for committed direct and programmatic files, event and stored replay, legacy receipt handling, stale files, download bytes and isolation before deployment.",
+        "shell_files_readback": "evidence/serve-shell-file-citations-20261216/thor.json",
+        "shell_files_source_qualified": "evidence/serve-shell-file-citations-20261216/change-validation.json"
       }
     ],
     "delegated_probabilities_20261215": {
@@ -34038,6 +34053,22 @@
           "negative_controls": 4,
           "isolated_readers": 3,
           "service_wide_physical_limit_proven": false,
+          "whole_task_complete": false
+        },
+        "shell_file_citations": {
+          "level": 2,
+          "evidence": "evidence/serve-shell-file-citations-20261216/README.md",
+          "verification": "evidence/serve-shell-file-citations-20261216/change-validation.json",
+          "source_qualified_against_revision": 790,
+          "installed": false,
+          "original_regressions": 1,
+          "cpu_cases": 27,
+          "model_starts": 2,
+          "initial_driver_policy_errors": 1,
+          "tls_requests": 12,
+          "generations": 2,
+          "negative_controls": 7,
+          "offline_sdk_reads": 80,
           "whole_task_complete": false
         }
       }

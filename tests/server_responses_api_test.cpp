@@ -202,6 +202,61 @@ Q4T_TEST(responses_hosted_shell_streams_real_commands_and_resumes) {
   return true;
 }
 
+Q4T_TEST(responses_hosted_shell_cites_only_scoped_files_in_stored_output) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  auto request = Parse(R"({"input":"make a report","store":true,"stream":true,
+      "tools":[{"type":"shell"}],"tool_choice":{"type":"shell"}})");
+  ResponsesExecution run(objects);
+  auto prepared = run.Prepare(request, config, Access(), 42);
+  if (!prepared.ok()) {
+    const auto asset = fs::read_symlink("/proc/self/exe").parent_path() /
+                       "hosted-shell/shell.js";
+    Q4T_CHECK(!fs::exists(asset) && prepared.http_status == 503);
+    return true;
+  }
+  std::string wire;
+  ResponseDelta call;
+  call.kind = ResponseDelta::Kind::kTool;
+  call.call = {0, "call_file", kShellToolName,
+               R"({"commands":["printf report > '报告 a.txt'"]})"};
+  Q4T_CHECK(Ok(run.Begin(&wire)) && run.Append(call, "null", &wire) &&
+            Ok(run.RunShell(1, [](const auto&) { return true; })));
+  ResponsesGenerationPlan next;
+  ResponseDelta text;
+  text.kind = ResponseDelta::Kind::kContent;
+  text.text = "证😀(sandbox:/mnt/data/报告%20a.txt) (sandbox:/mnt/data/none)";
+  Q4T_CHECK(Ok(run.ContinueFileSearch(20, config, {}, &next)) &&
+            run.Append(text, "null", &wire) && run.CiteContainerFiles(&wire) &&
+            wire.find("response.output_text.annotation.added") != wire.npos &&
+            wire.find("blob_sha256") == wire.npos &&
+            run.CiteContainerFiles(&wire) && wire.empty() &&
+            Ok(run.Finish(false, 0, {5, 0, 2, 0}, 43, &wire)));
+  auto stored = Read(objects, "GET", "/v1/responses/" + run.Id());
+  Q4T_CHECK(Ok(stored));
+  const auto& items = stored.value.GetArray("output")->array;
+  const auto& refs =
+      items.back().GetArray("content")->array[0].GetArray("annotations")->array;
+  const auto owner =
+      items.front().Find("environment")->GetString("container_id");
+  Q4T_CHECK(refs.size() == 1 && refs[0].GetString("container_id") == owner &&
+            refs[0].GetString("filename") == "报告 a.txt" &&
+            refs[0].GetInt("start_index") == 3);
+  const auto path =
+      "/v1/containers/" + owner + "/files/" + refs[0].GetString("file_id");
+  auto file = HandleContainers(objects, Access(), "GET", path, "");
+  auto other = Access();
+  other.scope = "client:other";
+  Q4T_CHECK(Ok(file) && file.value.GetString("source") == "assistant" &&
+            file.value.GetString("path") == "/mnt/data/报告 a.txt" &&
+            HandleContainers(objects, other, "GET", path, "").http_status ==
+                404);
+  return true;
+}
+
 Q4T_TEST(responses_interpreter_outputs_follow_each_readers_include) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

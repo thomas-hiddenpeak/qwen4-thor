@@ -1041,6 +1041,117 @@ Q4T_TEST(responses_program_hosted_shell_replay_and_tenant_authority) {
   return true;
 }
 
+Q4T_TEST(responses_program_hosted_shell_binds_only_the_committed_file_version) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto request = HostedRequest(Parse(R"({"type":"container_auto"})"));
+  Set(&request, "max_tool_calls", Number(2));
+  ResponsesExecution first(objects);
+  auto prepared = first.Prepare(request, Config(), Access(), 42);
+  if (!HasHostedShell()) {
+    Q4T_CHECK(prepared.http_status == 503);
+    return true;
+  }
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(
+      Ok(prepared) && Ok(first.Begin(&wire)) &&
+      first.Append(Code("const r=await tools.shell({commands:['printf X "
+                        ">> count; cat count']});text(r.output[0].stdout);"),
+                   {}, &wire) &&
+      Ok(first.RunPrograms(1, &waiting, Silent)) && !waiting);
+  auto history = *first.PublicResponse().GetArray("output");
+  Q4T_CHECK(history.array.size() == 4 &&
+            history.array.back().GetString("result") == "X");
+  const auto& shell = history.array[1];
+  const auto owner = shell.Find("environment")->GetString("container_id");
+  const auto id = shell.GetString("call_id");
+  auto read = ReadProgramShell(objects, Access(), id);
+  Q4T_CHECK(Ok(read));
+  const auto* files = read.value.Find("data")->GetArray("generated_files");
+  Q4T_CHECK(files && files->array.size() == 1 &&
+            files->array[0].GetString("blob_sha256").size() == 64);
+  const auto file = files->array[0].GetString("id");
+  auto answer = [&](ResponsesExecution& run, bool cite) {
+    ResponsesGenerationPlan next;
+    Q4T_CHECK(Ok(run.ContinueFileSearch(12, Config(), {}, &next)) &&
+              run.Append(Text("证😀(sandbox:/mnt/data/count)"), {}, &wire) &&
+              run.CiteContainerFiles(&wire));
+    Q4T_CHECK((wire.find("response.output_text.annotation.added") !=
+               wire.npos) == cite &&
+              Ok(run.Finish(false, 1, {}, 46, &wire)));
+    const auto response = run.PublicResponse();
+    Q4T_CHECK(OutputJson(response).find("blob_sha256") == std::string::npos &&
+              OutputJson(response).find("generated_files") ==
+                  std::string::npos);
+    const auto& refs = response.GetArray("output")
+                           ->array.back()
+                           .GetArray("content")
+                           ->array[0]
+                           .GetArray("annotations")
+                           ->array;
+    Q4T_CHECK(refs.size() == (cite ? 1U : 0U));
+    if (cite) {
+      Q4T_CHECK(refs[0].GetString("container_id") == owner &&
+                refs[0].GetString("file_id") == file &&
+                refs[0].GetInt("start_index") == 3 &&
+                refs[0].GetInt("end_index") == 26);
+    }
+    return true;
+  };
+  auto replay = [&](size_t count, bool cite) {
+    auto prefix = history;
+    prefix.array.resize(count);
+    Set(&request, "input", std::move(prefix));
+    ResponsesExecution resumed(objects);
+    Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 44)) &&
+              Ok(resumed.Begin(&wire)) &&
+              Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting);
+    return answer(resumed, cite);
+  };
+  Q4T_CHECK(answer(first, true) && replay(1, true) && replay(2, true));
+  auto inspect = [&](const std::string& command, const std::string& expected) {
+    auto result = ExecuteContainerShell(objects, Access(), owner,
+                                        Array({String(command)}), 32);
+    Q4T_CHECK(Ok(result) && result.value.GetArray("output")->array[0].GetString(
+                                "stdout") == expected);
+    return true;
+  };
+  Q4T_CHECK(inspect("cat count", "X"));
+  ObjectRequest write;
+  write.kind = ObjectKind::kToolRun;
+  write.operation = ObjectOperation::kPut;
+  write.scope = Access().scope;
+  write.id = "program_shell_" + Digest(id);
+  write.expected_revision = read.value.GetInt("revision");
+  write.expires_at = read.value.GetInt("expires_at");
+  write.data = *read.value.Find("data");
+  // A legacy receipt can supply stdout but never evidence of a file.
+  std::erase_if(write.data.object, [](const auto& entry) {
+    return entry.first == "generated_files";
+  });
+  auto legacy = objects.Execute(write, Access().deadline);
+  Q4T_CHECK(Ok(legacy) && replay(1, false) && inspect("cat count", "X"));
+  write.expected_revision = legacy.value.GetInt("revision");
+  Set(&write.data, "generated_files", String("corrupt"));
+  auto malformed = objects.Execute(write, Access().deadline);
+  Q4T_CHECK(Ok(malformed) && ReadProgramShell(objects, Access(), id).code ==
+                                 "program_shell_state_invalid");
+  write.expected_revision = malformed.value.GetInt("revision");
+  write.data = *read.value.Find("data");
+  Q4T_CHECK(Ok(objects.Execute(write, Access().deadline)));
+  // An overwrite preserves both ID and byte count. Replay must not rerun
+  // the append or point to different bytes under that ID.
+  Q4T_CHECK(inspect("printf Y > count; cat count", "Y"));
+  const auto path = "/v1/containers/" + owner + "/files/" + file;
+  auto same = HandleContainers(objects, Access(), "GET", path, "");
+  Q4T_CHECK(Ok(same) && same.value.GetInt("bytes") == 1 && replay(2, false) &&
+            inspect("cat count", "Y") &&
+            Ok(HandleContainers(objects, Access(), "DELETE", path, "")) &&
+            replay(1, false));
+  return true;
+}
+
 Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -1102,9 +1213,14 @@ Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
             items.array.back().GetString("result") == "progressY");
   ReleaseProgramWorkspace(objects, first);
   ProgramWorkspaceClaim done;
-  Q4T_CHECK(Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &done)) &&
-            done.replay.IsArray() && done.replay.array.size() == 1 &&
-            done.replay.array[0].GetString("stdout") == "progressY");
+  Q4T_CHECK(
+      Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &done)) &&
+      done.replay.GetArray("output") &&
+      done.replay.GetArray("output")->array.size() == 1 &&
+      done.replay.GetArray("output")->array[0].GetString("stdout") ==
+          "progressY" &&
+      done.replay.GetArray("generated_files") &&
+      done.replay.GetArray("generated_files")->array.size() == 1);
   Q4T_CHECK(Ok(HandleContainers(objects, Access(), "DELETE",
                                 "/v1/containers/" + id, "")));
   Q4T_CHECK(OpenProgramShellContainer(objects, Access(), env, id, expires)

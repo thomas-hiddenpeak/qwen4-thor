@@ -187,7 +187,8 @@ class ResponsesExecution {
                 std::string* wire);
   Status AppendSummary(std::string_view text, std::string* wire);
   Status CiteFileSearchSources(std::string* wire);
-  Status CitePythonFiles(std::string* wire);
+  Status CiteContainerFiles(std::string* wire);
+  Status CitePythonFiles(std::string* wire) { return CiteContainerFiles(wire); }
   Status CiteWebSearchSources(std::string* wire);
   bool HasWebSearch() const { return !web_bindings_.empty(); }
   bool PendingWebSearch() const { return !web_pending_.empty(); }

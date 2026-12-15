@@ -118,7 +118,8 @@ ObjectReply ReadProgramShell(ObjectStore& objects, const StateAccess& access,
     return Error(503, "program_shell_state_invalid", "Invalid shell receipt");
   const auto state = data->GetString("state");
   if ((state != "running" && state != "interrupted" && state != "completed") ||
-      (state == "completed" && !data->GetArray("output")))
+      (state == "completed" && !data->GetArray("output")) ||
+      (data->Has("generated_files") && !data->GetArray("generated_files")))
     return Error(503, "program_shell_state_invalid", "Invalid shell receipt");
   return result;
 }
@@ -166,7 +167,15 @@ ObjectReply ClaimProgramWorkspace(ObjectStore& objects, const StateAccess& acces
     if (!SameProgramShellValue(*data.Find("intent"), intent))
       return Error(409, "invalid_program_state", "Workspace dispatch changed");
     if (data.GetString("state") == "completed") {
-      claim->replay = *data.Find(python ? "result" : "output");
+      if (python) {
+        claim->replay = *data.Find("result");
+      } else {
+        claim->replay = Object({{"output", *data.GetArray("output")}});
+        // Old shell receipts attest only to stdout/stderr. Do not infer
+        // files from the current contents of a possibly reused workspace.
+        if (const auto* files = data.GetArray("generated_files"))
+          Set(&claim->replay, "generated_files", *files);
+      }
       return {};
     }
     if (data.GetString("state") == "running" &&

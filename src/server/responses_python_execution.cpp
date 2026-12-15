@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 
+#include "containers_internal.h"
 #include "object_protocol.h"
 #include "program_shell.h"
 #include "shell_authority.h"
@@ -118,18 +119,8 @@ Status ResponsesOutput::EndPython(size_t index, const std::string& logs,
                                           &error, "code_interpreter_call");
   if (valid) valid = Charge(logs.size() + 4 * sizeof(io::Json));
   if (!valid) return valid;
-  python_files_.clear();
-  python_item_ = index;
-  if (generated) {
-    for (const auto& file : generated->array) {
-      if (file.GetString("container_id") != item.GetString("container_id"))
-        return Status::Fail(
-            "Interpreter file belongs to a different container");
-      auto charged = Charge(OutputJson(file).size() + 10 * sizeof(io::Json));
-      if (!charged) return charged;
-      python_files_.emplace(file.GetString("path"), file);
-    }
-  }
+  valid = TrackContainerFiles(index, item.GetString("container_id"), generated);
+  if (!valid) return valid;
   Items().array[index] = std::move(item);
   if (!failed)
     Event("response.code_interpreter_call.completed", Location(index), wire);
@@ -137,9 +128,9 @@ Status ResponsesOutput::EndPython(size_t index, const std::string& logs,
   return {};
 }
 
-Status ResponsesExecution::CitePythonFiles(std::string* wire) {
+Status ResponsesExecution::CiteContainerFiles(std::string* wire) {
   if (!begun_ || plan_.finished || commit_unknown_)
-    return Status::Fail("Response cannot accept interpreter file citations");
+    return Status::Fail("Response cannot accept container file citations");
   ResponsesOutput::ContainerFileExport save;
   if (!plan_.assistant_run_id.empty()) {
     save = [&](const std::string& message, const Json& file) {
@@ -147,7 +138,11 @@ Status ResponsesExecution::CitePythonFiles(std::string* wire) {
       return result.ok() ? Status{} : Status::Fail(result.ClientMessage());
     };
   }
-  return RecordOutput(output_.CitePythonFiles(save, wire), wire);
+  auto check = [&](const Json& file, bool* current) {
+    return container_detail::CheckGeneratedFile(objects_, access_, file,
+                                                current);
+  };
+  return RecordOutput(output_.CiteContainerFiles(save, wire, check), wire);
 }
 
 ObjectReply ResponsesExecution::RunPython(

@@ -83,15 +83,24 @@ class ResponsesOutput {
                     size_t* index, std::string* wire);
   Status ShellOutput(size_t index, size_t command, size_t count,
                      const io::Json& content, bool done, std::string* wire);
-  Status EndShell(size_t index, size_t count, std::string* wire);
+  Status EndShell(size_t index, size_t count, std::string* wire,
+                  const std::string& container = {},
+                  const io::Json* generated_files = nullptr);
   Status StartPython(std::string container, const std::string& code,
                      size_t* index, std::string* wire, std::string id = {});
   Status EndPython(size_t index, const std::string& logs, bool failed,
                    const io::Json* generated_files, std::string* wire);
   using ContainerFileExport =
       std::function<Status(const std::string& message, const io::Json& file)>;
+  using ContainerFileCheck =
+      std::function<Status(const io::Json& file, bool* current)>;
+  Status CiteContainerFiles(const ContainerFileExport& export_file,
+                            std::string* wire,
+                            const ContainerFileCheck& check = {});
   Status CitePythonFiles(const ContainerFileExport& export_file,
-                         std::string* wire);
+                         std::string* wire) {
+    return CiteContainerFiles(export_file, wire);
+  }
   Status StartFileSearch(size_t* index, std::string* wire);
   Status SearchFileSearch(size_t index, const io::Json& queries,
                           std::string* wire);
@@ -163,6 +172,8 @@ class ResponsesOutput {
   Status AddItem(ResponseDelta::Kind kind, const ResponseToolCall* call,
                  size_t* index, std::string* wire);
   Status ChargeItem(const io::Json& item);
+  Status TrackContainerFiles(size_t index, const std::string& container,
+                             const io::Json* files);
   void EmitItemAdded(size_t index, std::string* wire);
   void CloseItem(size_t index, bool incomplete, std::string* wire);
   bool CloseInterruptedMcp(size_t index, std::string* wire);
@@ -179,8 +190,11 @@ class ResponsesOutput {
   std::unordered_set<size_t> mcp_arguments_complete_;
   std::vector<size_t> call_indices_;
   std::unordered_set<size_t> closed_items_;
-  std::unordered_map<std::string, io::Json> python_files_;
-  size_t python_item_ = kMaxItems;
+  struct ContainerFiles {
+    size_t item = 0;
+    std::unordered_map<std::string, io::Json> files;
+  };
+  std::unordered_map<std::string, ContainerFiles> container_files_;
   size_t summary_item_ = kMaxItems;
   size_t compaction_item_ = kMaxItems;
   bool compaction_done_ = false;
