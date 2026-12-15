@@ -1,7 +1,6 @@
 #include "mcp_provider_graph.h"
 
 #include <algorithm>
-#include <charconv>
 
 #include "object_protocol.h"
 #include "q4t/server/input_contract.h"
@@ -152,7 +151,7 @@ ObjectReply List(bool calendar, std::string_view name, const Json& args,
                           &field)))
     return Invalid();
   int maximum = 0;
-  if (!Limit(args, 25, 1000, &maximum)) return Invalid();
+  if (!Limit(args, 25, kMaxOutlookPageSize, &maximum)) return Invalid();
   for (const auto& [key, limit] : {std::pair{"calendar_id", 2048U},
                                    {"folder_id", 2048U},
                                    {"time_min", 128U},
@@ -186,28 +185,23 @@ ObjectReply List(bool calendar, std::string_view name, const Json& args,
           : "/me/mailFolders/" + ProviderEscape(folder) + "/messages";
   std::string url = std::string(kGraph) + path;
   const auto cursor = Text(args, "next_page_token");
-  bool authenticated = false;
+  int page_limit = maximum;
   if (!cursor.empty()) {
-    std::map<std::string, std::string> continuation;
-    auto reply =
-        Cursor(cursor, path, &url, &continuation, context, &authenticated);
+    CursorQuery query;
+    auto reply = Cursor(cursor, path, &url, &query, context);
     if (!reply.ok()) return reply;
+    const auto& continuation = query.parameters;
+    const bool authenticated = query.authenticated;
+    // Enforce the size on this reply as well as on any successor. An
+    // authenticated cursor can carry a tighter limit than the Graph URL.
+    page_limit = query.top > 0 ? query.top : kMaxOutlookPageSize;
+    if (authenticated && context && context->limit > 0)
+      page_limit = std::min(page_limit, context->limit);
     if (!authenticated && context && !context->authority.empty()) {
       // Older raw URLs remain accepted for the exact resource. Carry their
       // actual limit into the protected continuation instead of inventing the
       // current tool default when the caller omitted max_results.
-      context->limit = 0;
-      if (const auto top = continuation.find("$top");
-          top != continuation.end()) {
-        int limit = 0;
-        const auto& raw = top->second;
-        const auto parsed =
-            std::from_chars(raw.data(), raw.data() + raw.size(), limit);
-        if (parsed.ec != std::errc{} || parsed.ptr != raw.data() + raw.size() ||
-            limit < 1 || limit > 1000)
-          return Invalid();
-        context->limit = limit;
-      }
+      context->limit = query.top;
     }
     if (!calendar && !authenticated) {
       for (const auto& [key, value] : continuation) {
@@ -277,13 +271,10 @@ ObjectReply List(bool calendar, std::string_view name, const Json& args,
   Json response;
   auto reply = fetch(Get(url, calendar, Text(args, "timezone_str")), &response);
   if (reply.ok() && !calendar) MailMetadata(&response);
-  const auto page_limit = cursor.empty() ? maximum
-                          : authenticated && context && context->limit > 0
-                              ? context->limit
-                              : 1000;
-  return reply.ok() ? Page(response, path, calendar ? "events" : "messages",
-                           page_limit, result, context)
-                    : reply;
+  return reply.ok()
+             ? Page(response, path, url, calendar ? "events" : "messages",
+                    page_limit, result, context)
+             : reply;
 }
 }  // namespace
 io::Json OutlookCatalog(bool calendar) {
@@ -313,7 +304,7 @@ io::Json OutlookCatalog(bool calendar) {
                                batch, Array({String("event_ids")})));
     Set(&props, "time_min", TextSchema(128));
     Set(&props, "time_max", TextSchema(128));
-    Set(&props, "max_results", LimitSchema(1000));
+    Set(&props, "max_results", LimitSchema(kMaxOutlookPageSize));
     Set(&props, "next_page_token", TextSchema(16384));
     tools.array.push_back(Tool(
         "list_events",
@@ -327,7 +318,7 @@ io::Json OutlookCatalog(bool calendar) {
     for (const auto* name :
          {"list_messages", "search_messages", "get_recent_emails"}) {
       auto props = Object({{"folder_id", TextSchema(2048)},
-                           {"max_results", LimitSchema(1000)},
+                           {"max_results", LimitSchema(kMaxOutlookPageSize)},
                            {"next_page_token", TextSchema(16384)}});
       auto required = Array();
       if (std::string_view(name) == "search_messages") {

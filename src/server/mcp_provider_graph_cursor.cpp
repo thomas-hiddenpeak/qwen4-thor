@@ -145,7 +145,7 @@ ObjectReply SealCursor(std::string_view url, std::string_view path,
                        const CursorContext& context, std::string* token) {
   if (!token || context.authority.empty() || context.binding.empty() ||
       url.empty() || url.size() > 8192 || context.limit < 0 ||
-      context.limit > 1000)
+      context.limit > kMaxOutlookPageSize)
     return Protocol();
   Key key(context.authority);
   CryptoNonce nonce;
@@ -208,9 +208,9 @@ ObjectReply OpenCursor(std::string_view token, std::string_view path,
   const auto* issued = payload.Find("issued_at");
   const auto uri = payload.GetString("url");
   if (!limit || !issued || !IsInputInteger(*limit) ||
-      !IsInputInteger(*issued) || limit->number < 0 || limit->number > 1000 ||
-      issued->number < Now() - 3600 || issued->number > Now() + 60 ||
-      uri.empty() || uri.size() > 8192 ||
+      !IsInputInteger(*issued) || limit->number < 0 ||
+      limit->number > kMaxOutlookPageSize || issued->number < Now() - 3600 ||
+      issued->number > Now() + 60 || uri.empty() || uri.size() > 8192 ||
       (context->explicit_limit && context->limit != limit->AsInt()))
     return Invalid();
   context->limit = limit->AsInt();

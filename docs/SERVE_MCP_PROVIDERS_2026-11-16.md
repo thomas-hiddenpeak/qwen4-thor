@@ -1,5 +1,16 @@
 # 原生连接器提供方适配
 
+## 当前已核对范围
+
+截至 2026-12-15，主备已登记 rev784。下文的版本号和候选结论均为各次
+验证时的历史状态。源码已对 [Google 和 Dropbox](evidence/serve-provider-pages-20261215/README.md)
+及 [Graph 分页](evidence/serve-graph-continue-20261215/README.md)做本机 L2 修复。
+Graph 不再签发指向同一 HTTP 目标的相邻游标。Outlook 续页当次就核对
+链接条数限制。Graph 搜索需要越过本地最大偏移量时返回容量错误。
+主备包未包含这些修复。实际供应商账号和记录仍待验。
+
+## 2026-11-16 实施起点
+
 本项延续A07/A11/A12、R01/R05/R06及Q01—Q03。PR28的MCP与原生隧道
 已经实际合main；将connector_id映射到外部MCP服务只是一种可选接入。
 本项让q4t原生执行提供方API，不能把必须另外部署适配器当作完成。

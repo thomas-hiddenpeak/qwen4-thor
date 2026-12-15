@@ -1,6 +1,7 @@
 #include "mcp_provider_graph.h"
 
 #include <algorithm>
+#include <charconv>
 
 #include "file_fetch_internal.h"
 #include "object_protocol.h"
@@ -10,6 +11,7 @@
 namespace q4t::server::mcp_detail::graph_detail {
 using namespace object_detail;
 using namespace provider_detail;
+constexpr int kMaxSearchOffset = 1000000;
 bool Id(std::string_view value) {
   return !value.empty() && value.size() <= 2048 && value != "." &&
          value != ".." &&
@@ -22,7 +24,7 @@ Json SearchSchema() {
        {"max_results", LimitSchema(500)},
        {"offset", Object({{"type", Array({String("integer"), String("null")})},
                           {"minimum", Number(0)},
-                          {"maximum", Number(1000000)}})}});
+                          {"maximum", Number(kMaxSearchOffset)}})}});
 }
 ObjectReply Search(std::string_view entity, const Json& args,
                    const ProviderFetch& fetch, Json* result, bool recent) {
@@ -34,7 +36,8 @@ ObjectReply Search(std::string_view entity, const Json& args,
     return Invalid();
   int64_t offset = 0;
   if (const auto* value = args.Find("offset"); value && !value->IsNull()) {
-    if (!IsInputInteger(*value) || value->number < 0 || value->number > 1000000)
+    if (!IsInputInteger(*value) || value->number < 0 ||
+        value->number > kMaxSearchOffset)
       return Invalid();
     offset = value->AsInt();
   }
@@ -70,6 +73,9 @@ ObjectReply Search(std::string_view entity, const Json& args,
         !resource->IsObject())
       return Protocol();
   }
+  // A local limit must not masquerade as end-of-results or produce an
+  // offset that the very same tool will refuse.
+  if (more->boolean && offset + maximum > kMaxSearchOffset) return Capacity();
   *result = response;
   Set(result, "hits", *hits);
   // Graph's total has resource-specific meaning; preserve it, never relabel
@@ -79,9 +85,9 @@ ObjectReply Search(std::string_view entity, const Json& args,
 }
 namespace {
 ObjectReply ReadCursor(std::string_view cursor, std::string_view path,
-                       std::string* url,
-                       std::map<std::string, std::string>* query,
-                       bool authenticated_alias) {
+                       std::string* url, CursorQuery* query,
+                       bool authenticated_alias,
+                       std::string_view requested_url = {}) {
   file_detail::Url parsed;
   if (!url || cursor.empty() || cursor.size() > 8192 ||
       cursor.find('#') != cursor.npos ||
@@ -94,6 +100,14 @@ ObjectReply ReadCursor(std::string_view cursor, std::string_view path,
                                      : parsed.target.find('?') - 5),
                   path, authenticated_alias))
     return Invalid();
+  if (!requested_url.empty()) {
+    // A new sealing nonce cannot advance a repeated HTTP request. Compare
+    // the actual targets, leaving opaque query bytes untouched.
+    file_detail::Url previous;
+    if (!file_detail::ParseUrl(requested_url, &previous) ||
+        parsed.target == previous.target)
+      return Invalid();
+  }
   const auto decode = [](std::string_view raw, std::string* value) {
     value->clear();
     const auto hex = [](char c) {
@@ -135,25 +149,33 @@ ObjectReply ReadCursor(std::string_view cursor, std::string_view path,
     rest.remove_prefix(end + 1);
     if (rest.empty()) return Invalid();
   }
-  if (query) *query = std::move(params);
+  int top = 0;
+  if (const auto it = params.find("$top");
+      it != params.end() && path.starts_with("/me/")) {
+    const auto& raw = it->second;
+    const auto end = raw.data() + raw.size();
+    const auto parsed_top = std::from_chars(raw.data(), end, top);
+    if (parsed_top.ec != std::errc{} || parsed_top.ptr != end || top < 1 ||
+        top > kMaxOutlookPageSize)
+      return Invalid();
+  }
+  if (query) *query = {std::move(params), top, authenticated_alias};
   *url = cursor;
   return {};
 }
 }  // namespace
 ObjectReply Cursor(std::string_view cursor, std::string_view path,
-                   std::string* url, std::map<std::string, std::string>* query,
-                   CursorContext* context, bool* authenticated) {
-  if (authenticated) *authenticated = false;
+                   std::string* url, CursorQuery* query,
+                   CursorContext* context) {
   if (!cursor.starts_with("q4t-graph-1."))
     return ReadCursor(cursor, path, url, query, false);
   std::string raw;
   auto reply = OpenCursor(cursor, path, context, &raw);
   if (!reply.ok()) return reply;
-  reply = ReadCursor(raw, path, url, query, true);
-  if (reply.ok() && authenticated) *authenticated = true;
-  return reply;
+  return ReadCursor(raw, path, url, query, true);
 }
-ObjectReply Page(const Json& raw, std::string_view path, const char* field,
+ObjectReply Page(const Json& raw, std::string_view path,
+                 std::string_view requested_url, const char* field,
                  size_t maximum, Json* result, CursorContext* context) {
   const auto* values = raw.GetArray("value");
   if (!raw.IsObject() || !values || values->array.size() > maximum)
@@ -165,8 +187,9 @@ ObjectReply Page(const Json& raw, std::string_view path, const char* field,
   if (cursor) {
     std::string ignored;
     const bool protect = context && !context->authority.empty();
-    if (!cursor->IsString() ||
-        !ReadCursor(cursor->str, path, &ignored, nullptr, protect).ok())
+    if (!cursor->IsString() || !ReadCursor(cursor->str, path, &ignored, nullptr,
+                                           protect, requested_url)
+                                    .ok())
       return Protocol();
     token = *cursor;
     if (protect) {

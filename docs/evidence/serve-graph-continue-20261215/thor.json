@@ -1,0 +1,68 @@
+{
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "arch": "aarch64",
+  "time": "2026-12-15T12:03:22.892872+08:00",
+  "base": "c3f031bfc00fa6ac3c0f2bf62be1220c2c8ca01c",
+  "registered_revision": 784,
+  "runtime_source": "e85f8814e26f7ee04c4504ad87cc291ff057bff6",
+  "registered": {
+    "primary": {
+      "package": "b578bc007cee1618bcb377f7b26c0a8dda2800a4070bd1379202fe0c5159ed00",
+      "original_sources": {
+        "src/server/mcp_provider_graph.cpp": "3ad1ee56951bd29cb6143f7cc1c4664c74f5c0eadb40d6a7a759646c161d3d2f",
+        "src/server/mcp_provider_graph.h": "d63301ab4180a188c27dd50b0ea1e1c7925b5dca38dfc2563b4ab2af631745a1",
+        "src/server/mcp_provider_graph_cursor.cpp": "5290542be6f246ade71c932fc61d309d27d4a3dcd8479ebf8893760fd03415ff",
+        "src/server/mcp_provider_outlook.cpp": "8ce45e15bf47b4526d1ca68ee455be8d2b70701e79bc00947aebca319ef353d0",
+        "src/server/mcp_provider_teams.cpp": "2d0bdcc8091eb691b2d70f7210e66690dd6da08dd62455354d7d532a17eadf0d"
+      }
+    },
+    "fallback": {
+      "package": "bcd3b8608773b93d3bd0cb65a5727d9b44a20dd160a1e5da0f518af3b148b85f",
+      "original_sources": {
+        "src/server/mcp_provider_graph.cpp": "3ad1ee56951bd29cb6143f7cc1c4664c74f5c0eadb40d6a7a759646c161d3d2f",
+        "src/server/mcp_provider_graph.h": "d63301ab4180a188c27dd50b0ea1e1c7925b5dca38dfc2563b4ab2af631745a1",
+        "src/server/mcp_provider_graph_cursor.cpp": "5290542be6f246ade71c932fc61d309d27d4a3dcd8479ebf8893760fd03415ff",
+        "src/server/mcp_provider_outlook.cpp": "8ce45e15bf47b4526d1ca68ee455be8d2b70701e79bc00947aebca319ef353d0",
+        "src/server/mcp_provider_teams.cpp": "2d0bdcc8091eb691b2d70f7210e66690dd6da08dd62455354d7d532a17eadf0d"
+      }
+    }
+  },
+  "primary_engine": "c51021dea929971f6f622b1c8eaef2105ebbb57756a98e7f947fb9371c674ba9",
+  "primary_server_library": "68ab114064949dfe4607900c550b709e685bf7cef0b6828b1be0cad7ae32b7db",
+  "tests": {
+    "before": "f3aa475bdf34cdee6196d092b9d36fc7aed75c44b7d304febc3e633d81025d45",
+    "after": "6336c0b11523968cb21becfdcef3550bc6f1ace1336afa7632046a00572ddeae"
+  },
+  "compiler": "g++-14 (Ubuntu 14.2.0-4ubuntu2~24.04.1) 14.2.0",
+  "flags": [
+    "-std=c++23",
+    "-O3",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "replaced_units": [
+    "src/server/mcp_http.cpp",
+    "src/server/mcp_policy.cpp",
+    "src/server/mcp_provider.cpp",
+    "src/server/mcp_provider_calendar.cpp",
+    "src/server/mcp_provider_common.cpp",
+    "src/server/mcp_provider_drive.cpp",
+    "src/server/mcp_provider_drive_lro.cpp",
+    "src/server/mcp_provider_dropbox.cpp",
+    "src/server/mcp_provider_gmail.cpp",
+    "src/server/mcp_provider_graph.cpp",
+    "src/server/mcp_provider_graph_cursor.cpp",
+    "src/server/mcp_provider_mail.cpp",
+    "src/server/mcp_provider_outlook.cpp",
+    "src/server/mcp_provider_sharepoint.cpp",
+    "src/server/mcp_provider_teams.cpp",
+    "src/server/mcp_provider_time.cpp",
+    "src/server/native_crypto.cpp"
+  ],
+  "model_starts": 0,
+  "live_accounts": 0,
+  "external_requests": 0,
+  "device_registration_changes": 0
+}

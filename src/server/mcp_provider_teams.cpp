@@ -52,7 +52,7 @@ ObjectReply TeamsRead(std::string_view name, const Json& args,
     }
     Json raw;
     auto reply = fetch({url}, &raw);
-    return reply.ok() ? Page(raw, path, "members", 65536, result, context)
+    return reply.ok() ? Page(raw, path, url, "members", 65536, result, context)
                       : reply;
   }
   if (name != "fetch" ||

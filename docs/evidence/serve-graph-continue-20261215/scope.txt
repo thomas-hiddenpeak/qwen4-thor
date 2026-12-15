@@ -1,0 +1,8 @@
+A11 A12 Q01 Q02. L2 Thor CPU on the native MCP provider boundary.
+Graph immediate repeated HTTP target for Outlook and Teams, including sealed
+transitions. Enforce an Outlook $top on the actual continuation page and reject
+invalid limits before handing out a cursor. Do not emit out-of-range next_offset.
+Maintain one upstream request, HTTP 502 for invalid provider pages, 413 for the
+existing local search limit. Preserve final/empty pages and exact opaque targets.
+Execute only affected provider tests with local loopback peer and retained libraries.
+No real accounts, model, GPU requests, registration or host changes.
