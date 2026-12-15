@@ -1,0 +1,36 @@
+{
+  "previous_commit": "dde4b28d2ef9bffd8f01284344bd2d1a1d6d1549",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "c54d399c0a121e9ffc40cb3671ab53fff9e967eebece31be7874e8e0ef39a154",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "8f54b43e6d99dec30ad16cb4197bb749f82d255ceb3c29a2a149e036bba66866",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "a3f6b9d7dafca42e59589af5220d0bccbf1a41f6ada944923dc4b81e98472feb",
+    "tools/serve_responses/stream_client.mjs": "4b12ce665c266cc892d396d822ee3c1bacb5e36940e989ff2cc7b121296c62f9",
+    "tools/serve_responses/stream_client.py": "08cfc89f91cc373d67b04d35fb57ffb190d0a2cbabf9102e8c256a15fa395187"
+  },
+  "previous_archive_sha256": "87461997d35db85bba68c350c78e1f9e4d15fcbf3e65b13d1e67dd3d0508d631",
+  "final_archive_sha256": "b9beadb9c8c7a94e3a9036ba77c06f9d6a53ac82bcd3609c83e95d9269a0d641",
+  "packages": {
+    "primary": {
+      "manifest_sha256": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "client_files": {
+        "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+        "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "client_files": {
+        "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+        "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+      }
+    }
+  },
+  "model_starts": 0,
+  "live_tool_requests": 0,
+  "native_executable_sha256": "61b2b2893b2988ce8695643cf6f4b0f017c21e2b11e0ffe721ef07bd657c198c",
+  "native_build_command": "TMPDIR=\"$w\" g++-14 -std=c++23 -Wall -Wextra -Werror -Iinclude -ffunction-sections -fdata-sections \"$w/history.cpp\" src/io/json.cpp src/server/{legacy_tools,chat_tool_history,input_contract,custom_tools,http_response}.cpp -Wl,--gc-sections -o \"$w/history\"",
+  "recorded_wire_sha256": "2f03a67412c2fc0e96ae5ed954eba7c67c11bcff46e5bcc652001ceb457858bd"
+}

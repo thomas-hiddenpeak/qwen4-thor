@@ -176,6 +176,19 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(reply["error"], "missing requested Chat audio")
         self.assertNotIn("pending_tool_calls", reply)
 
+    def test_saved_plan_cannot_authorize_an_unreturnable_tool_id(self):
+        self.planned()
+        # Model an old reader that persisted the same bad ID in all records.
+        for suffix in ("wire.bin", "response.json", "plan.json"):
+            path = self.directory / ("round-00-" + suffix)
+            data = path.read_bytes()
+            self.assertEqual(data.count(b'"call-0"'), 1)
+            path.write_bytes(data.replace(b'"call-0"', b'"' + b'x' * 257 + b'"'))
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertIn("256 bytes", result["error"])
+        self.assertFalse(result.get("pending_tool_calls"))
+
     def test_saved_plan_cannot_exceed_original_serial_request(self):
         self.request["parallel_tool_calls"] = False
         self.planned(dict(MESSAGE, tool_calls=[CALL, dict(deepcopy(CALL), id="b")]))

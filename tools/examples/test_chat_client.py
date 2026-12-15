@@ -83,6 +83,71 @@ class Response(io.BytesIO):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_chat_tool_identity_matches_history(self):
+        edge = "界" * 85 + "A"
+        for kind, name in (("function", edge), ("custom", "c" * 64),
+                           ("legacy", "l-" * 32)):
+            legacy = kind == "legacy"
+            finish = "function_call" if legacy else "tool_calls"
+            payload = dict(name=name, **({"input": ""} if kind == "custom"
+                                         else {"arguments": "{}"}))
+            call = dict(id=edge, type=kind, **{kind: payload})
+            body = dict(function_call=payload) if legacy else dict(tool_calls=[call])
+            message = dict(role="assistant", content=None, **body)
+            result = completion(message, finish)
+            key = name if legacy else edge
+            validators = {name: lambda _: None}
+            plan = client.prepare_tool_calls(result, validators, custom_validators=validators)
+            self.assertEqual(plan[0].call_id, key)
+            self.assertEqual(client.append_tool_results([], result, {key: "ok"})[0], message)
+
+            def deltas(end):
+                first = dict(payload, name=name[:-1])
+                suffix = dict(name=name[-1:] + end)
+                if legacy:
+                    return [dict(function_call=p) for p in (first, suffix)]
+                return [dict(tool_calls=[dict(call, index=0, **{kind: first})]),
+                        dict(tool_calls=[dict(index=0, **{kind: suffix})])]
+
+            wire = stream(deltas(""), finish=finish)
+            self.assertEqual(client.read_sse(io.BytesIO(wire)).message, message)
+            for suffix in ("x", "\n", "<"):
+                with self.assertRaises(client.ProtocolError):
+                    client.read_sse(io.BytesIO(stream(deltas(suffix), finish=finish)),
+                                    preserve_tool_arguments=True)
+            for bad in (name + "a", "a\n", "a<", "b>", "a\x7f",
+                        "a\x00" if kind == "function" else "界"):
+                payload["name"] = bad
+                with self.assertRaises(client.ProtocolError):
+                    completion(message, finish)
+            payload["name"] = name
+            if not legacy:
+                call["id"] += "a"
+                with self.assertRaises(client.ProtocolError):
+                    completion(message, finish)
+                with self.assertRaises(client.ProtocolError):
+                    client.read_sse(io.BytesIO(stream(deltas(""))))
+
+    def test_chat_tool_identity_precedes_dispatch_and_feedback(self):
+        result = completion()
+        bad = dict(deepcopy(CALL), id="🧰" * 64 + "x")
+        result.message["tool_calls"].append(bad)
+        validator = MagicMock(return_value=None)
+        with self.assertRaises(client.ProtocolError):
+            client.prepare_tool_calls(result, {"lookup": validator})
+        validator.assert_not_called()
+        for append in (client.append_tool_results, client.append_tool_errors):
+            with self.assertRaises(client.ProtocolError):
+                append([], result, {"call-0": "ok", bad["id"]: "ok"})
+        # Parallel legacy controls still constrain names on modern replies.
+        name = "search.records"
+        result = completion()
+        result.message["tool_calls"][0]["function"]["name"] = name
+        client.validate_tool_selection(dict(tools=[dict(type="function", function=dict(name=name))]), result)
+        with self.assertRaises(client.ProtocolError):
+            client.validate_tool_selection(dict(functions=[dict(name=name)], parallel_tool_calls=True), result)
+
+
     def test_empty_modern_list_on_legacy_call_is_only_omitted_in_history(self):
         legacy = dict(role="assistant", content=None,
                       function_call=dict(name="read", arguments="{}"))
