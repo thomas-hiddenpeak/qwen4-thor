@@ -272,7 +272,8 @@
         "evidence/serve-wire-string-boundaries-20261216/README.md",
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-grammar-step-deadline-20261216/README.md",
-        "evidence/serve-reader-formats-20261216/README.md"
+        "evidence/serve-reader-formats-20261216/README.md",
+        "evidence/serve-response-format-identity-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3066,7 +3067,8 @@
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-response-format-identity-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11885,7 +11887,8 @@
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-response-format-identity-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18022,7 +18025,8 @@
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-response-format-identity-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20372,7 +20376,8 @@
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-response-format-identity-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34398,6 +34403,19 @@
           "native_observations": 19,
           "scope": "Visible compaction windows, local reference and sealed tool history without granting new approvals.",
           "whole_task_complete": false
+        },
+        "response_text_echo": {
+          "level": 1,
+          "verification": "evidence/serve-response-format-identity-20261216/change-validation.json",
+          "evidence": "evidence/serve-response-format-identity-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "13d95a1c7bbb4da1a72b25b00b3be51df2beb3c4",
+          "installed": false,
+          "reader_tests": 303,
+          "sdk_accepted": 48,
+          "sdk_rejected": 252,
+          "scope": "Explicit Responses text options on projected and full SDK reads, tool dispatch and replay.",
+          "whole_task_complete": false
         }
       }
     },
@@ -36590,6 +36608,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-response-format-identity-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-reader-history-20261216/README.md",
+      "prior_sha256": "4cc2362f635225cf65eb28a0831212ec45ac4018ce3df6aa9cbc4d688026814a",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "7e5c4190703e1c2724bb9c5ec6bb04d400bed4d99561b5a4372fbf8452013521",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 72,
+      "simulated_get": 300,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-reader-history-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-reader-formats-20261216/README.md",
       "prior_sha256": "aaced837be0928ffc2a0072b923dfbf4ce158fa6c6550747e0caa7da58d850b9",
@@ -36600,21 +36633,6 @@
       "sdk_versions": 6,
       "simulated_post": 80,
       "simulated_get": 240,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-reader-formats-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-prompt-receipt-20261216/README.md",
-      "prior_sha256": "76f964eef3dba241ed9baa81ad0d75d96db8fe82ab1bd7bb5d032a731902cb8e",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "aaced837be0928ffc2a0072b923dfbf4ce158fa6c6550747e0caa7da58d850b9",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 200,
-      "simulated_get": 600,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -36700,7 +36718,8 @@
         "evidence/serve-chat-argument-budgets-20261216/change-validation.json",
         "evidence/serve-prompt-receipt-20261216/change-validation.json",
         "evidence/serve-reader-formats-20261216/change-validation.json",
-        "evidence/serve-reader-history-20261216/change-validation.json"
+        "evidence/serve-reader-history-20261216/change-validation.json",
+        "evidence/serve-response-format-identity-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

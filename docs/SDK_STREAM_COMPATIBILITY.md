@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[Responses 回显核验](evidence/serve-response-format-identity-20261216/README.md)覆盖直返、创建和执行中快照、终态、断线续读和同 ID 查回。同一对象可保存格式摘要，持久化数字游标的应用需保留原请求。
+
 [Responses 历史工具验证](evidence/serve-reader-history-20261216/README.md)覆盖可见压缩窗口与本地历史副本。将相同的 `tool_history` 或 `toolHistory` 传给读取和工具筛选入口。
 
 请先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文各阶段的包与回执用于核对相应版本。读取器升级后仍需传入原请求，并用业务账本确认工具是否已经执行。

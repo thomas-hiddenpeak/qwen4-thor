@@ -69,6 +69,18 @@ def _posted(request, response_id):
     return request
 
 
+def _json_digest(value, rid, label, default=None):
+    encoder = json.JSONEncoder(default=default, sort_keys=True, allow_nan=False,
+                               ensure_ascii=False, separators=(',', ':'))
+    digest = hashlib.sha256()
+    try:
+        for chunk in encoder.iterencode(value):
+            digest.update(chunk.encode())
+    except (TypeError, ValueError, RecursionError):
+        raise ResponseStreamProtocolError('Invalid ' + label, rid) from None
+    return digest.digest()
+
+
 def _prompt_signature(value, rid, *, resolved):
     """Retain only a digest of the ID and variables plus the selected version."""
     if value is None:
@@ -93,15 +105,7 @@ def _prompt_signature(value, rid, *, resolved):
 
     # SDKs can fill absent optional fields with None. Hash only supplied
     # fields, independent of object key order. Do not keep uploaded data.
-    encoder = json.JSONEncoder(default=supplied, sort_keys=True, allow_nan=False,
-                               ensure_ascii=False, separators=(',', ':'))
-    digest = hashlib.sha256()
-    try:
-        for chunk in encoder.iterencode([key, variables]):
-            digest.update(chunk.encode())
-    except (TypeError, ValueError, RecursionError):
-        raise ResponseStreamProtocolError('Invalid prompt variables', rid) from None
-    return digest.digest(), version
+    return _json_digest([key, variables], rid, 'prompt variables', supplied), version
 
 
 def _match_prompt(requested, actual, rid):
@@ -112,9 +116,37 @@ def _match_prompt(requested, actual, rid):
     raise ResponseStreamProtocolError('Response prompt differs from request or stream', rid)
 
 
-def _request_context(request, response_id, pinned=...):
+def _text_signature(text, rid, requested=None):
+    """Pin only explicitly requested settings and keep schemas out of cursors."""
+    fmt = _field(text, 'format')
+    verbosity = _field(text, 'verbosity')
+    if requested is not None:
+        if requested[0] is None:
+            fmt = None
+        if requested[1] is None:
+            verbosity = None
+    if verbosity is not None and verbosity not in ('low', 'medium', 'high'):
+        raise ResponseStreamProtocolError('Invalid response verbosity', rid)
+    if fmt is None:
+        return None, verbosity
+    fields = _supplied_fields(fmt, rid, 'response format')
+    # The Python SDK aliases the wire key "schema" to avoid a method of
+    # the same name. Never serialize a model's synthesized optional fields.
+    if not isinstance(fmt, Mapping) and 'schema_' in fields:
+        if 'schema' in fields:
+            raise ResponseStreamProtocolError('Ambiguous response format', rid)
+        fields['schema'] = fields.pop('schema_')
+    return _json_digest(dict(fields), rid, 'response format'), verbosity
+
+
+def _request_context(request, response_id, pinned=..., pinned_text=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {}
+    text = _text_signature(request.get('text'), response_id)
+    if pinned_text is not None and pinned_text != text:
+        raise ResponseStreamProtocolError('Request text settings changed on resume', response_id)
+    if text != (None, None):
+        expected['text'] = text
     if 'prompt' in request or 'input' in request:
         expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
     if pinned is not ...:
@@ -171,6 +203,11 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
         expected['prompt'] = actual
     for key, requested in expected.items():
         if key == 'prompt':
+            continue
+        if key == 'text':
+            if _progress_has(resource, key) or _progress_has(resource, 'created_at'):
+                if _text_signature(_field(resource, key), response_id, requested) != requested:
+                    raise ResponseStreamProtocolError('Response format differs from request', response_id)
             continue
         if snapshot and not _progress_has(resource, key):
             continue
@@ -2935,7 +2972,7 @@ def _check_projection(resource, rid):
 def _verify_answer(resource, rid, fmt, calls):
     if fmt is None or _field(resource, 'status') != 'completed':
         return
-    kind, schema = fmt
+    _, schema = fmt
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing structured response output', rid)
@@ -2956,9 +2993,6 @@ def _verify_answer(resource, rid, fmt, calls):
         raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
     if _refused([parent]):
         return
-    echo = _field(_field(resource, 'text'), 'format')
-    if echo is not None and _field(echo, 'type') != kind:
-        raise ResponseStreamProtocolError('Response format differs from request', rid)
     if any(tag != 'output_text' for tag, _, _ in parts):
         raise ResponseStreamProtocolError('Structured answer mixed with refusal', rid)
     text = ''.join(value for _, value, _ in parts)
@@ -3050,6 +3084,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
+    context = _request_context(request, response_id)
     fmt = _answer_format(request, response_id)
     if structured_text and fmt is None:
         raise ResponseStreamProtocolError('Original structured text format required', response_id)
@@ -3058,7 +3093,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
         messages = _Messages(False, scores, request.get('include'), retrieval_include)
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
-                            context=_request_context(request, response_id),
+                            context=context,
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=_calls_for(request, response_id=response_id,
                                                             mcp_approval_requests=mcp_approval_requests,
@@ -3116,6 +3151,7 @@ class ResponseStreamCursor:
         # also preserves the last verified transition across a disconnect.
         self._progress = 'resumed' if sequence_number is not None else None
         self._prompt = ...  # Unknown until a full snapshot has been checked.
+        self._text = None
 
     @property
     def response_id(self):
@@ -3187,7 +3223,8 @@ class _Terminal:
         self.response_id = cursor.response_id if cursor is not None else response_id
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
-        self.context = _request_context(request, self.response_id, cursor._prompt if cursor else ...)
+        self.context = _request_context(request, self.response_id, cursor._prompt if cursor else ...,
+                                        cursor._text if cursor else None)
         self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
@@ -3275,6 +3312,7 @@ class _Terminal:
                 self.terminal_sequence = sequence
             else:
                 self.cursor._prompt = self.context.get('prompt', ...)
+                self.cursor._text = self.context.get('text')
 
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
@@ -3293,12 +3331,14 @@ class _Terminal:
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True, progress='terminal')
             self.cursor._prompt = self.context['prompt']
+            self.cursor._text = self.context.get('text')
             if self.checkpoint is not None and self.cursor is not self.checkpoint:
                 self.checkpoint._bind(self.cursor.response_id)
                 self.checkpoint._sequence_number = self.cursor.sequence_number
                 self.checkpoint._saw_output = self.cursor.saw_output
                 self.checkpoint._progress = self.cursor._progress
                 self.checkpoint._prompt = self.cursor._prompt
+                self.checkpoint._text = self.cursor._text
         return self.response
 
 

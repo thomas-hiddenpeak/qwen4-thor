@@ -76,8 +76,16 @@ empty list when the GET omits the field. Use the same selection for an SSE
 replay and its fallback lookup. The reader compares opaque values as strings.
 Only the server verifies their cryptographic authenticity during continuation.
 
-Pass the submitted `text.format` on the direct JSON read as well as on every
-stream and same-ID lookup. With `json_object` or `json_schema`, a completed
+Pass the original `text` options on every direct read, stream and same-ID lookup.
+The standalone readers check the submitted `format` and any explicit `verbosity`
+on native progress and terminal resources, including refusals and tool-only turns.
+They check the entire format as exposed by the SDK, including the schema name,
+description, strictness and nested definitions. Object key order may vary.
+An ID-only projection can omit the envelope. Reuse the cursor object on
+disconnect to retain the format digest. Always persist the original options
+alongside a numeric position, which has no record of the earlier format.
+
+With `json_object` or `json_schema`, a completed
 answer must be one JSON object. The reader checks decoded duplicate keys
 at every depth, Unicode and the native JSON limits. For `json_schema` it
 also snapshots the original schema and checks nested field values with

@@ -992,6 +992,64 @@ function structuredFixture(...texts) {
   return { request, schema, response };
 }
 
+test('submitted format fields preserve types, nulls and ordered arrays', () => {
+  const { response, request } = structuredFixture('{"n":3}');
+  response.text = { ...structuredClone(request.text), verbosity: 'high' };
+  assert.equal(responseStructuredText(response, { request }), '{"n":3}');
+  Object.assign(request.text.format, { strict: null, description: 'amount in cents' });
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  response.text = structuredClone(request.text);
+  readResponseResource(response, { request });
+  for (const strict of [false, NaN, Infinity]) {
+    response.text.format.strict = strict;
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  response.text.format.strict = null;
+  response.text.format.schema.$defs['a/b~'].additionalProperties = 0;
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('tool dispatch, refusal and unfinished turns still check submitted text options', () => {
+  const tool = promptFrames().at(-1).response;
+  const request = { prompt: tool.prompt, text: { format: { type: 'json_object' } } };
+  const resource = { ...tool, text: structuredClone(request.text) };
+  assert.deepEqual(responseClientCalls(resource, { request }), tool.output);
+  assert.throws(() => responseClientCalls(tool, { request }), ResponseStreamProtocolError);
+  const { response } = structuredFixture();
+  response.output[0].content.push({ type: 'refusal', refusal: 'no' });
+  response.text = { format: { type: 'text' }, verbosity: 'low' };
+  readResponseResource(response, { request: { text: { verbosity: 'low' } } });
+  for (const text of [{ verbosity: 'high' }, request.text]) {
+    assert.throws(() => readResponseResource(response, { request: { text } }), ResponseStreamProtocolError);
+  }
+  for (const status of ['failed', 'incomplete', 'cancelled']) {
+    assert.throws(() => readResponseResource({ ...response, status }, { request: { text: request.text } }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('live resume cannot replace or omit the original format after a bad terminal', async () => {
+  const { request, response } = structuredFixture('{"n":3}');
+  const original = structuredClone(request);
+  const cursor = new ResponseStreamCursor();
+  const final = { type: 'response.completed', sequence_number: 1, response };
+  async function* changed() {
+    yield { type: 'response.created', sequence_number: 0,
+      response: { id: response.id, text: structuredClone(original.text) } };
+    request.text.format.name = 'edited';
+    response.text = request.text;
+    yield final;
+  }
+  await assert.rejects(readResponseTerminal(changed(), { cursor, request }), /format differs/);
+  assert.equal(cursor.sequence_number, 0);
+  for (const options of [request, undefined]) {
+    await assert.rejects(readResponseTerminal([final], { cursor, request: options }), /changed on resume/);
+  }
+  response.text = original.text;
+  assert.equal(await readResponseTerminal([final], { cursor, request: original }), response);
+  assert.equal(cursor.sequence_number, 1);
+});
+
 test('structured Responses require a complete object with the requested root keys', () => {
   const { response, request } = structuredFixture('{"n":', '9007199254740993}');
   assert.equal(readResponseResource(response, { request }), response);
