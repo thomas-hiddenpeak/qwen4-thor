@@ -81,6 +81,8 @@ Python 同步、异步和 Node 读取器会比对函数分片与最终动作。�
 
 ## Chat 显式取消
 
+创建与取消共用[请求凭据检查](evidence/serve-wire-string-boundaries-20261216/README.md)。如传入 `request_id`，使用 1 至 128 个 ASCII 字母、数字、下划线或连字符，避开 `chatcmpl-auto-`、`cmpl-auto-` 前缀。`cancel_token` 须为 64 个小写十六进制字符。两者均不允许尾随换行。不要修剪后重试，取消时应原样使用创建请求的凭据。
+
 Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别使用 `client.cancel(request)` 与 `await client.cancel(request)`。使用原请求的客户端身份、请求 ID 及取消令牌。两端均只转发两项凭据，要求 HTTP 202、JSON 和仅含 `cancel_requested: true` 的对象。不得据此断定槽位已释放。Node 的本地网络中止是独立操作。当前源码可配合 rev782，两份旧包中 Node 缺此入口，Python 对受理回执校验不足。[三种组合与旧包对照](evidence/serve-client-cancel-20261214/README.md)
 
 [Thor 实机复核](evidence/serve-mps-client-lifetime-20261214/README.md)使用 rev782 主程序与源码客户端。Python 与 Node 各自对已出字的原流发出控制，错误令牌返回 404，原令牌返回 202。原流各收到一次 `explicit_cancel` 与一个末尾 `[DONE]`，后续请求正常完成。

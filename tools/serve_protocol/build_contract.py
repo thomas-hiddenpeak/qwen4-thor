@@ -47,10 +47,36 @@ def legacy_tool_exclusion():
                 dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0)))))
 
 
+# A dollar anchor can match just before a final LF in Python. Reject a
+# forbidden character anywhere, including at the end, without consuming it.
+def ascii_identifier(limit=128):
+    return dict(type="string", minLength=1, maxLength=limit,
+                **{"not": dict(pattern="[^A-Za-z0-9_-]")})
+
+
+def hex64():
+    return dict(type="string", minLength=64, maxLength=64,
+                **{"not": dict(pattern="[^0-9a-f]")})
+
+
+def request_credentials():
+    # ValidateRequestCredentials shares the same reserved prefixes in Chat,
+    # Completions, Responses and explicit cancellation.
+    identifier = ascii_identifier()
+    identifier["not"] = dict(anyOf=[identifier["not"], dict(pattern="^(chatcmpl|cmpl)-auto-")])
+    return dict(request_id=identifier, cancel_token=hex64())
+
+
+def model_identifier():
+    return dict(type="string", minLength=1, maxLength=256,
+                **{"not": dict(pattern=r"[\u0000-\u0020\u007f]"),
+                   "x-q4t-max-utf8-bytes": 256, "x-q4t-registered-model-or-alias": True})
+
+
 def text_name(limit=256):
     return dict(type="string", minLength=1, maxLength=limit,
-                pattern=r"^[^\u0000-\u001f\u007f<>]+$",
-                **{"x-q4t-max-utf8-bytes": limit})
+                **{"not": dict(pattern=r"[\u0000-\u001f\u007f<>]"),
+                   "x-q4t-max-utf8-bytes": limit})
 
 
 def schema_node():
@@ -99,10 +125,7 @@ def schema_node():
 def chat_schema():
     from tools.serve_protocol.voice_contract import speech_voice_schema
     from tools.serve_responses.web_contract import chat_options
-    safe = dict(type="string", minLength=1, maxLength=64, pattern="^[A-Za-z0-9_-]+$")
-    hex64 = dict(type="string", pattern="^[0-9a-f]{64}$")
-    identifier = dict(type="string", minLength=1, maxLength=128,
-        pattern="^[A-Za-z0-9_-]+$", **{"not": dict(pattern="^(chatcmpl|cmpl)-auto-")})
+    safe = ascii_identifier(64)
     breakpoint = obj(dict(mode=dict(const="explicit"),
         ttl=dict(enum=["30m", "12h"])), ("mode",))
     text_part = obj(dict(type=dict(const="text"), text=dict(type="string"),
@@ -116,8 +139,9 @@ def chat_schema():
     citation = obj(dict(type=dict(const="url_citation"), url_citation=obj(dict(
         start_index=dict(type="integer", minimum=0),
         end_index=dict(type="integer", minimum=0), title=dict(type="string"),
-        url=dict(type="string", pattern=r"^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*$",
-                 **{"x-q4t-max-utf8-bytes": 8192})),
+        url=dict(type="string", pattern=r"^[A-Za-z][A-Za-z0-9+.-]*:",
+                 **{"not": dict(pattern=r"[\u0000-\u0020\u007f]"),
+                    "x-q4t-max-utf8-bytes": 8192})),
         ("start_index", "end_index", "title", "url"))),
         ("type", "url_citation"))
     content = dict(anyOf=[dict(type=["string", "null"]),
@@ -237,7 +261,7 @@ def chat_schema():
             items=dict(type="string", minLength=1, maxLength=256,
                        **{"x-q4t-max-utf8-bytes": 256}))]))
     properties = dict(
-        model=dict(type="string", **{"x-q4t-registered-model-or-alias": True}),
+        model=model_identifier(),
         prompt=dict(type="string", minLength=1),
         messages=dict(type="array", minItems=1, items=ref("message"),
                       **{"x-q4t-tool-results": True}),
@@ -263,7 +287,7 @@ def chat_schema():
         stream_options=nullable(obj(dict(include_usage=dict(type="boolean", default=False),
             include_obfuscation=dict(type="boolean", default=True)))),
         verbosity=dict(enum=["low", "medium", "high", None], default="medium"),
-        request_id=identifier, cancel_token=hex64,
+        **request_credentials(),
         request_timeout_ms=dict(type="integer", minimum=1, maximum=10800000),
         tools=nullable(dict(type="array", maxItems=128, items=ref("tool"))),
         functions=nullable(dict(type="array", minItems=1, maxItems=128, items=legacy_fn)),
@@ -282,7 +306,8 @@ def chat_schema():
             minimum=-9223372036854775808, maximum=9223372036854775807)), stop=stops,
         logprobs=nullable(dict(type="boolean", default=False)),
         top_logprobs=nullable(dict(type="integer", minimum=0, maximum=20)),
-        logit_bias=nullable(dict(type="object", propertyNames=dict(pattern="^[0-9]+$"),
+        logit_bias=nullable(dict(type="object",
+            propertyNames=dict(minLength=1, **{"not": dict(pattern="[^0-9]")}),
             additionalProperties=dict(type="number", minimum=-100, maximum=100))),
         prediction=nullable(obj(dict(type=dict(const="content"), content=dict(anyOf=[
             dict(type="string"), dict(type="array", minItems=1, items=ref("textPart"))])),
@@ -291,7 +316,7 @@ def chat_schema():
         safety_identifier=dict(type=["string", "null"], maxLength=128),
         service_tier=dict(enum=["auto", "default", "flex", "scale", "priority",
                                 "fast", None], default="auto"),
-        session_id=hex64, prefix_cache_scope=hex64,
+        session_id=hex64(), prefix_cache_scope=hex64(),
         prompt_cache_key=nullable(dict(type="string", maxLength=512)),
         prompt_cache_retention=nullable(dict(enum=["in_memory", "in-memory", "24h"])),
         prompt_cache_options=obj(dict(
@@ -383,9 +408,7 @@ def completion_schema():
     fields = {k: chat[k] for k in ("temperature", "top_p", "seed", "logit_bias",
         "presence_penalty", "frequency_penalty", "stop", "user",
         "request_id", "cancel_token", "request_timeout_ms")}
-    fields.update(model=dict(type="string", minLength=1, maxLength=256,
-        pattern="^[^\\x00-\\x20\\x7f]+$", **{"x-q4t-max-utf8-bytes": 256},
-        **{"x-q4t-registered-model-or-alias": True}), prompt=prompt,
+    fields.update(model=model_identifier(), prompt=prompt,
         n=nullable(dict(type="integer", minimum=1, maximum=128, default=1)),
         best_of=nullable(dict(type="integer", minimum=0, maximum=20, default=1)),
         echo=nullable(dict(type="boolean", default=False)),
@@ -462,11 +485,10 @@ def vision_schema():
         detail=dict(enum=["auto", "low", "high", "original"])), ("url",))])
     result["$defs"]["imagePart"] = obj(dict(type=dict(const="image_url"), image_url=image_url,
         prompt_cache_breakpoint=ref("cacheBreakpoint")), ("image_url",))
-    file = obj(dict(file_id=dict(type="string", minLength=1, maxLength=128,
-        pattern=r"^[A-Za-z0-9_-]+$"), file_data=dict(type="string"),
+    file = obj(dict(file_id=ascii_identifier(), file_data=dict(type="string"),
         filename=dict(type="string", minLength=1, maxLength=1024,
-            pattern=r"^[^\u0000-\u001f\u007f]+$",
-            **{"x-q4t-max-utf8-bytes": 1024})))
+            **{"not": dict(pattern=r"[\u0000-\u001f\u007f]"),
+               "x-q4t-max-utf8-bytes": 1024})))
     file["oneOf"] = [present("file_id"), present("file_data")]
     result["$defs"]["filePart"] = obj(dict(type=dict(const="file"), file=file,
         prompt_cache_breakpoint=ref("cacheBreakpoint")),
@@ -865,8 +887,7 @@ def openapi():
     chat = dict(anyOf=[external("serve-chat-request-v1.schema.json"),
                        external("serve-vision-request-v1.schema.json")],
         **{"x-q4t-media-profile": "Enable media with --allow-media --max-seq 1 and check runtime.media_enabled. The text MTP draft can be loaded. Requests with visual tokens use target-only decoding. video_frames and video_timestamps are Q4T extensions."})
-    cancel = obj(dict(request_id=chat_schema()["properties"]["request_id"],
-        cancel_token=dict(type="string", pattern="^[0-9a-f]{64}$")), ("request_id", "cancel_token"))
+    cancel = obj(request_credentials(), ("request_id", "cancel_token"))
     preflight = obj(dict(request=chat, include_prompt=dict(type="boolean", default=False),
                          include_token_ids=dict(type="boolean", default=False)), ("request",))
     paths = {}

@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## 请求控制字段与模板回归
+
+已对齐 Chat、Completions、Responses 创建及取消请求的控制字段，修正末尾换行、保留 ID 前缀、模型标签与文件标识等误收。[221 组 CPU 对照](evidence/serve-wire-string-boundaries-20261216/README.md)中原有 53 处差异，修正后均与原生结果一致。另核对 12 条历史模板和 33 项单测。模型别名仍需服务端确认，rev792 随包声明未变。
+
 ## Responses 在内存余量不足时的读取保护
 
 源码已为 Responses 的快照、输入分页和 SSE 回放加入共享内存检查。低余量时大读取返回 `response_read_memory_exhausted`，已开始的订阅单独收到错误事件。[Thor 短验](evidence/serve-responses-read-memory-20261216/README.md)在同一进程完成 14 条 TLS 请求。小页、另一客户生成和恢复后续答均正常。六版 SDK 离线回放 30 组，拒绝错误结果后都能从已核验的游标续读。rev792 未替换，整服务物理内存硬上限仍待解决。

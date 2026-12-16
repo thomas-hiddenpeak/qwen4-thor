@@ -489,11 +489,18 @@ def cases():
     for body, accepted in ((dict(request=base()), True), (dict(request=base(), include_prompt=True), True),
         (dict(request=base(), include_prompt=None), False), (dict(request=base(), unknown=True), False)):
         add("preflight-"+str(len(rows)), body, accepted, kind="preflight")
-    # Accepted template fixtures are reused only as request-shape/semantics
-    # inputs; no new tokenizer or model evidence is claimed.
+    # The November 3 archive predates ordered instructions and JSON-quoted
+    # participant names. Reuse its requests, preserving the original results.
+    # See tools/serve_chat_input/template_check.py for the rendering contract.
     prior = json.loads((ROOT / "docs/evidence/serve-preflight-20261103/cpu/template-diff/cases.json").read_text())
+    adapted = {
+        "mixed-system-first", "mixed-developer-first", "repeated-system",
+        "repeated-developer", "late-system", "late-developer",
+        "user-name", "empty-name", "tool-name",
+    }
     for row in prior:
-        add("reused-shape-"+row["id"], row["request"], "reject_param" not in row)
+        accepted = "reject_param" not in row or row["id"] in adapted
+        add("reused-shape-"+row["id"], row["request"], accepted)
     # An explicit null does not constrain output. Each entry point must
     # still enforce independently constrained tools and JSON requests.
     unparsed = dict(base(), parse_response=False)

@@ -7,6 +7,16 @@ from tools.serve_responses.test_contract import ROOT, SCHEMA, errors, resolve
 
 
 class RequestFieldsContract(unittest.TestCase):
+    def test_request_id_and_model_boundaries_match_the_envelope(self):
+        request = dict(input='hello\n', request_id='id_1', cancel_token='a' * 64)
+        for kind in ('response_create', 'agent_history_response_create'):
+            self.assertFalse(errors(dict(request, model='a' * 256), kind))
+            for change in (dict(model=''), dict(model='a' * 257), dict(model='alias\n'),
+                           dict(request_id='id_1\n'), dict(request_id='chatcmpl-auto-a'),
+                           dict(request_id='cmpl-auto-a'), dict(cancel_token='a' * 64 + '\n')):
+                with self.subTest(kind=kind, change=change):
+                    self.assertTrue(errors(dict(request, **change), kind))
+
     def test_complete_sdk_null_and_tier_vectors_match_schema(self):
         fixture = json.loads((ROOT / 'tests/fixtures/responses_fields/sdk_vectors.json').read_text())
         graph = (ROOT / 'docs/evidence/serve-input-tokens-cpu-20261110/application-types.json').read_bytes()

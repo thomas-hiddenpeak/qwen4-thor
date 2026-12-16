@@ -38,6 +38,29 @@ class StoredMessageProjection(unittest.TestCase):
                 allOf=[response['content']['application/json']['schema']]))}
         cls.companions = {name: Validator(v.schema) for name, v in cls.validators.items()}
 
+    def test_file_and_paging_fields_reject_terminal_line_feeds(self):
+        for name in ('stored_chat_query', 'stored_chat_messages_query'):
+            validator = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))
+            validator.validate(dict(after='msg_1'))
+            self.assertFalse(validator.is_valid(dict(after='msg_1\n')))
+        file = dict(file_id='file_a', filename='资料.pdf')
+        part = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/chat_input_filePart'}))
+        part.validate(dict(type='file', file=file))
+        for field in file:
+            invalid = {**file, field: file[field] + '\n'}
+            self.assertFalse(part.is_valid(dict(type='file', file=invalid)))
+
+    def test_stored_citation_keeps_multiline_text_but_checks_the_entire_url(self):
+        span = dict(start_index=0, end_index=1, title='a\nb', url='https://example.invalid/')
+        row = dict(role='assistant', id='msg_a', content='a\nb', content_parts=None,
+                   annotations=[dict(type='url_citation', url_citation=span)])
+        page = dict(object='list', data=[row], first_id='msg_a', last_id='msg_a', has_more=False)
+        for validator in [*self.validators.values(), *self.companions.values()]:
+            validator.validate(page)
+            invalid = deepcopy(page)
+            invalid['data'][0]['annotations'][0]['url_citation']['url'] += '\n'
+            self.assertFalse(validator.is_valid(invalid))
+
     def test_stored_definitions_follow_current_inputs(self):
         for name, shape in definitions().items():
             with self.subTest(definition=name):

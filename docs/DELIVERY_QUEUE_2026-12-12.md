@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**控制字段校验**　[独立声明和校验器 L1](evidence/serve-wire-string-boundaries-20261216/README.md)已通过，可在同一提交使用。服务端已执行对应限制。保留 rev792，随包差异在下一次综合发行核对。
+
 **Responses 读取保护**　[源码 L2 与 SDK 回放](evidence/serve-responses-read-memory-20261216/README.md)已通过。仅要求在低余量时拒绝大历史读取的部署需要新版原生程序。rev792 保持原状。随包核对并入下一次综合发行，另行排期。其他开发无需等候。
 
 **离线请求校验**　[助理历史的引用和推理别名](evidence/serve-assistant-history-relations-20261216/README.md)已完成源码 L1。可独立使用同一提交的校验器与声明。线上原生服务已拒绝这两类错误。rev792 随包声明仍为旧版，更新在下次综合发行一并核对。

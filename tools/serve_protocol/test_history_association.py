@@ -18,6 +18,42 @@ class HistoryAssociation(unittest.TestCase):
             self.chat.validate(body)
         self.assertEqual(list(caught.exception.absolute_path), ['messages', *path])
 
+    def test_credentials_match_cancel_and_both_generation_paths(self):
+        routes = load_validators()
+        credentials = dict(request_id='user_12-A', cancel_token='f' * 64)
+        for route in ('chat', 'completion', 'cancel', 'preflight'):
+            def wrap(pair):
+                if route == 'cancel':
+                    return pair
+                if route == 'completion':
+                    return dict(pair, prompt='q', model='registered')
+                body = dict(pair, messages=[dict(role='user', content='q')])
+                return dict(request=body) if route == 'preflight' else body
+            validator = routes[route]
+            validator.validate(wrap(credentials))
+            for key, value in [('request_id', 'id\n'), ('request_id', 'cmpl-auto-a'),
+                               ('request_id', 'chatcmpl-auto-a'), ('cancel_token', 'a' * 64 + '\n')]:
+                with self.subTest(route=route, field=key, value=value):
+                    self.assertFalse(validator.is_valid(wrap({**credentials, key: value})))
+
+    def test_final_lf_in_control_fields_is_not_a_string_boundary(self):
+        body = dict(messages=[dict(role='user', content='ordinary\n')])
+        self.chat.validate(dict(body, model='测' * 85, logit_bias={'12': 0}))
+        self.assertFalse(self.chat.is_valid(dict(body, model='测' * 86)))
+        for change in [dict(model='alias\n'), dict(session_id='f' * 64 + '\n'),
+                       dict(prefix_cache_scope='e' * 64 + '\n'), dict(logit_bias={'12\n': 0}),
+                       dict(tools=[cases.tool('read\n')]), dict(functions=[dict(name='read\n')])]:
+            with self.subTest(change=change):
+                request = dict(body, **change)
+                self.assertFalse(self.chat.is_valid(request))
+                self.assertFalse(Draft202012Validator(self.schema).is_valid(request))
+        msg = dict(role='assistant', content='answer\n', tool_calls=[
+            dict(function=dict(name='read', arguments='{}\n'))])
+        history = dict(messages=body['messages'] + [msg])
+        self.chat.validate(history)
+        msg['tool_calls'][0]['function']['name'] += '\n'
+        self.assertFalse(self.chat.is_valid(history))
+
     def test_companion_compares_both_reasoning_strings_exactly(self):
         msg = dict(role='assistant', content='answer', reasoning='é')
         body = dict(messages=[dict(role='user', content='question'), msg])
@@ -137,6 +173,19 @@ class HistoryAssociation(unittest.TestCase):
             self.assertEqual(valid('{"a":' + '1' * (16384 + n) + '}'), expected)
             self.assertEqual(valid('{"a":' + '[' * (63 + n) + ']' * (63 + n) + '}'), expected)
             self.assertEqual(valid('{"a":[' + '0,' * (65532 + n) + '0]}'), expected)
+
+    def test_reused_template_requests_follow_current_message_rules(self):
+        prior = {row['id'].removeprefix('reused-shape-'): row for row in cases.cases()
+                 if row['id'].startswith('reused-shape-')}
+        for name in ('mixed-system-first', 'mixed-developer-first', 'repeated-system',
+                     'repeated-developer', 'late-system', 'late-developer',
+                     'user-name', 'empty-name', 'tool-name', 'developer-media',
+                     'unknown-role', 'unknown-instruction-part'):
+            expected = name not in ('developer-media', 'unknown-role', 'unknown-instruction-part')
+            with self.subTest(request=name):
+                self.assertEqual(prior[name]['expected'], expected)
+                self.assertEqual(prior[name]['shape_expected'], expected)
+                self.assertEqual(self.chat.is_valid(strict_json(prior[name]['fixture']['raw'])), expected)
 
     def test_recorded_history_contracts_are_asserted(self):
         prefixes = ('custom-history', 'legacy-history-', 'history-', 'orphan-tool-id', 'reason-alias-')
