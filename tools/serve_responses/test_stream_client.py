@@ -381,7 +381,7 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                    filename='🌱 %20.txt', start_index=3, end_index=3 + len(marker))
         part = self.response['output'][1]['content'][0]
         part.update(text='证😀(' + marker + ')', annotations=[ref])
-        tool = dict(type='code_interpreter_call', id='ci', code='pass', outputs=[],
+        tool = dict(type='code_interpreter_call', id='ci', code='pass', outputs=None,
                     container_id='box', status='completed')
         self.response['output'][0] = tool
         self.assertIs(read_response_resource(self.response), self.response)
@@ -429,7 +429,8 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         caller = dict(type='program', caller_id='parent')
         call = dict(type='shell_call', id='sh', call_id='c', caller=caller, status='completed',
                     action=dict(commands=['pwd']), environment=dict(type='container_reference', container_id='box'))
-        result = dict(type='shell_call_output', id='out', call_id='c', caller=caller, status='completed')
+        result = dict(type='shell_call_output', id='out', call_id='c', caller=caller, status='completed',
+                      output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         parent = dict(type='program_output', call_id='parent', id='po', status='completed', result=url)
         program = dict(type='program', id='p', call_id='parent', code='text(42)', fingerprint='seal')
         self.response['output'] = [result, parent, message]
@@ -2132,7 +2133,8 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 class HostedCallTests(unittest.TestCase):
     def setUp(self):
         self.file = dict(type='file_search_call', id='fs_a', status='completed', queries=['q'], results=None)
-        self.web = dict(type='web_search_call', id='ws_a', status='completed')
+        self.web = dict(type='web_search_call', id='ws_a', status='completed',
+                        action=dict(type='search', query='q', queries=['q']))
         self.request = dict(max_tool_calls=1)
         self.response = dict(object='response', id='r', status='completed', max_tool_calls=64,
                              output=[self.file, self.web])
@@ -2188,7 +2190,7 @@ class HostedCallTests(unittest.TestCase):
         shell = dict(type='shell_call', id='s', call_id='c', status='completed',
                      action=dict(commands=['pwd']), environment=dict(type='local'))
         python = dict(type='code_interpreter_call', id='ci_p_' + '1' * 56, status='completed',
-                      container_id='box', code='pass', outputs=[])
+                      container_id='box', code='pass', outputs=None)
         tools = [program, dict(type='shell', allowed_callers=['direct', 'programmatic']),
                  dict(type='code_interpreter', allowed_callers=['programmatic'])]
         self.request.update(input='go', max_tool_calls=2, tools=tools, tool_choice=program)
@@ -2217,7 +2219,8 @@ class HostedCallTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP arguments JSON'):
             self.read(self.file, dict(approval, arguments='{"x":1,"x":2}'))
         hosted = dict(shell, environment=dict(type='container_reference', container_id='box'))
-        receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                       output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
         end = dict(type='program_output', id='po', call_id='p1', status='completed', result='{}')
         for output in ([self.file], [self.web], [hosted, receipt], [program, end],
@@ -2273,7 +2276,8 @@ class HostedCallTests(unittest.TestCase):
         local = dict(type='shell_call', id='s', call_id='c', status='completed',
                      action=dict(commands=['pwd']), environment=dict(type='local'))
         hosted = dict(local, environment=dict(type='container_reference', container_id='box'))
-        result = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        result = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                      output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         self.assertIs(self.read(self.file, local), self.response)
         self.assertIs(self.read(hosted, result), self.response)
         for items in ([hosted], [local, result], [hosted, dict(result, call_id='b')],
@@ -3362,3 +3366,192 @@ class FileSearchReceipts(unittest.TestCase):
                 read_response_terminal(events(), request=self.request, cursor=cursor)
             self.assertEqual(cursor.sequence_number, 0)
             self.assertFalse(cursor.terminal)
+
+
+class WebSearchReceipts(unittest.TestCase):
+    def setUp(self):
+        self.page = 'https://news.example.org/page'
+        self.hit = dict(type='image_result', image_url='https://cdn.test/one', source_website_url=self.page,
+                        thumbnail_url=None, thumbnail_width=64, image_height=720, caption='路线')
+        self.action = dict(type='search', query='路线', queries=['路线', 'PLE'],
+                           sources=[dict(type='url', url=self.page)])
+        self.item = dict(type='web_search_call', id='ws_x', status='completed', action=self.action, results=[self.hit])
+        self.resource = dict(object='response', id='r', status='completed', output=[self.item])
+        self.tool = dict(type='web_search', search_context_size='low', filters=dict(allowed_domains=['EXAMPLE.org.']),
+                         search_content_types=['text', 'image'], image_settings=dict(caption=True, max_results=1))
+        self.req = dict(input='query', tools=[self.tool], include=['web_search_call.action.sources',
+                                                                 'web_search_call.results'])
+
+    def read(self, **options):
+        return read_response_resource(self.resource, request=self.req, **options)
+
+    def test_independent_projections_and_metadata(self):
+        self.assertIs(self.read(), self.resource)
+        self.assertIs(read_response_resource(self.resource), self.resource)
+        for selection in ([], self.req['include'][:1], self.req['include'][1:]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(retrieval_include=selection)
+        for change in (dict(thumbnail_url='missing'), dict(thumbnail_width='64'), dict(image_height=True),
+                       dict(source_website_url=self.page + '2'), dict(caption='汉' * 1366), dict(extra=1)):
+            self.item['results'] = [dict(self.hit, **change)]
+            with self.subTest(change=next(iter(change))), self.assertRaises(ResponseStreamProtocolError):
+                self.read()
+        self.item['results'] = []
+        self.read()
+
+    def test_page_commands_and_skipped_search(self):
+        self.item['results'] = []
+        for kind in ('open_page', 'find_in_page'):
+            action = dict(type=kind, url=self.page)
+            if kind == 'find_in_page':
+                action['pattern'] = '查'
+            self.item['action'] = action
+            self.read()
+            for edit in (dict(sources=[]), dict(pattern=''), dict(url='file:///tmp/test'),
+                         dict(url='http://user@example.org/'), dict(url='https://example.org:0/'),
+                         dict(url='https://notexample.org/'), dict(url='https://example.org/a#b')):
+                self.item['action'] = dict(action, **edit)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    self.read()
+        self.item.update(action=dict(self.action, sources=[]), status='incomplete', results=None)
+        self.read()
+        self.item['results'] = []
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_entire_selected_declaration_applies(self):
+        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.test/two')]
+        self.req['tools'].append(dict(self.tool, image_settings=dict(max_results=2, caption=False)))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.req['tools'][1]['image_settings']['caption'] = True
+        self.read()
+        self.req['tool_choice'] = dict(type='web_search_preview')
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        del self.req['tool_choice']
+        self.req['tools'] = []
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_search_bounds_and_later_failure(self):
+        self.action['sources'] *= 5
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.action['sources'] = self.action['sources'][:1]
+        self.tool['filters']['blocked_domains'] = ['news.example.org']
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.tool['filters']['blocked_domains'] = []
+        self.resource.update(status='incomplete', incomplete_details=dict(reason='max_output_tokens'))
+        self.read()
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(retrieval_include=[])
+
+    def test_citation_markers_and_prior_context(self):
+        def marker(url):
+            return '[source](<' + url + '>)'
+
+        other = 'https://a.example.org/'
+        first, second = marker(self.page), marker(other)
+        text = '📄' + first + '、' + second
+        refs = [dict(type='url_citation', url=other, title='A', start_index=2+len(first), end_index=len(text)),
+                dict(type='url_citation', url=self.page, title='B', start_index=1, end_index=1+len(first))]
+        part = dict(type='output_text', text=text, annotations=refs)
+        self.resource['output'].append(dict(type='message', id='m', role='assistant',
+                                            status='completed', content=[part]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.req['previous_response_id'] = 'resp_prior'
+        self.resource['previous_response_id'] = 'resp_prior'
+        self.read()
+        del self.req['previous_response_id']
+        del self.resource['previous_response_id']
+        self.action['sources'].append(dict(type='url', url=other))
+        self.read()
+        refs[1]['start_index'] += 1
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_stream_pins_action_and_result_before_sdk_mutation(self):
+        def events():
+            yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+            yield dict(type='response.output_item.added', output_index=0, sequence_number=1,
+                       item=dict(self.item, action=dict(self.action, sources=[]),
+                                 results=None, status='in_progress'))
+            for i, phase in enumerate(('in_progress', 'searching', 'completed'), start=2):
+                yield dict(type='response.web_search_call.' + phase, output_index=0, item_id='ws_x', sequence_number=i)
+            yield dict(type='response.output_item.done', output_index=0, item=self.item, sequence_number=5)
+            self.hit['image_height'] += 1
+            yield dict(type='response.completed', sequence_number=6, response=self.resource)
+
+        cursor = ResponseStreamCursor('r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'snapshot'):
+            read_response_terminal(events(), request=self.req, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
+
+class ExecutionReceipts(unittest.TestCase):
+    def setUp(self):
+        self.request = dict(input='read', tools=[dict(type='shell', environment=dict(
+            type='container_reference', container_id='box'))])
+        self.rows = [dict(stdout='📄Q', stderr='!', outcome=dict(type='exit', exit_code=7)),
+                     dict(stdout='', stderr='', outcome=dict(type='timeout'))]
+        self.action = dict(commands=['one', 'two'], max_output_length=3, timeout_ms=50)
+        self.call = dict(type='shell_call', id='s', call_id='c', status='completed', action=self.action,
+                         environment=dict(type='container_reference', container_id='box'))
+        self.item = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                         output=self.rows, max_output_length=3)
+        self.end = dict(object='response', id='r', status='completed', output=[self.call, self.item])
+
+    def test_shell_command_pair_and_character_budget(self):
+        read_response_resource(self.end, request=self.request)
+        for edits in (dict(timeout_ms=None), dict(commands=['one']), dict(max_output_length=4)):
+            self.call['action'] = dict(self.action, **edits)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end, request=self.request)
+        self.call['action'] = self.action
+        self.rows[0]['stderr'] = '!!'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.end, request=self.request)
+
+    def test_shell_suffix_and_early_lookup(self):
+        def frame(step, i, command, **data):
+            return dict(type='response.shell_call_output_content.' + step, sequence_number=i,
+                        output_index=1, command_index=command, item_id='o', **data)
+
+        events = [frame('delta', 9, 0, delta=dict(stdout='Q', stderr='!')),
+                  frame('done', 10, 0, output=[self.rows[0]]),
+                  frame('done', 11, 1, output=[self.rows[1]]),
+                  dict(type='response.output_item.done', sequence_number=12, output_index=1, item=self.item),
+                  dict(type='response.completed', sequence_number=13, response=self.end)]
+        for n in (1, 2, 3, 4, 5):
+            cursor = ResponseStreamCursor('r', 8)
+            self.assertIs(read_response_terminal(events[:n], request=self.request, cursor=cursor,
+                                                 retrieve_stored=lambda _: self.end), self.end)
+            self.assertEqual(cursor.terminal, n == 5)
+        for delta in (dict(stdout='X'), dict(stdout=''), dict(stderr='?'), dict(other='!')):
+            cursor = ResponseStreamCursor('r', 8)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([dict(events[0], delta=delta), *events[1:]],
+                                       request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 8)
+
+    def test_interpreter_projection_owner_and_late_failure(self):
+        logs = [dict(type='logs', logs='异常\n')]
+        item = dict(type='code_interpreter_call', id='ci', code='raise Exception()', status='failed',
+                    container_id='box', outputs=logs)
+        req = dict(input='run', tools=[dict(type='code_interpreter', container='box')])
+        response = dict(self.end, output=[item])
+        selection = ['code_interpreter_call.outputs']
+        for terminal in ({}, dict(status='cancelled')):
+            resource = dict(response, **terminal)
+            read_response_resource(resource, request=req, retrieval_include=selection)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=req)
+        for edit in (dict(container_id='wrong'), dict(outputs=None), dict(outputs=logs * 2),
+                     dict(outputs=[dict(type='logs', logs='a' * ((68 << 10) + 1))])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(response, output=[dict(item, **edit)]),
+                                       request=req, retrieval_include=selection)

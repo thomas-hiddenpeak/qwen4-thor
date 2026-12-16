@@ -1281,7 +1281,8 @@ _HOSTED_EVENTS = {'response.' + tool + '.' + step: (tool, step)
 _HOSTED_EVENTS.update({'response.' + tag + '.' + step: (tool, step)
                        for tool, tag in (('mcp_call', 'mcp_call_arguments'),
                                          ('code_interpreter_call', 'code_interpreter_call_code'),
-                                         ('shell_call', 'shell_call_command'))
+                                         ('shell_call', 'shell_call_command'),
+                                         ('shell_call_output', 'shell_call_output_content'))
                        for step in ('delta', 'done')})
 _HOSTED_EVENTS['response.shell_call_command.added'] = ('shell_call', 'added')
 
@@ -1376,12 +1377,118 @@ def _mcp_receipt(item, rid, decision=None):
     return digest([output, error])
 
 
+def _interpreter_output(item, projection, rid):
+    status, outputs = _field(item, 'status'), _field(item, 'outputs')
+    complete = status in ('completed', 'failed')
+    if not complete and outputs is not None:
+        raise ResponseStreamProtocolError('Premature interpreter output', rid)
+    if complete and projection is not None and ('code_interpreter_call.outputs' in projection) != (outputs is not None):
+        raise ResponseStreamProtocolError('Wrong interpreter output visibility', rid)
+    if outputs is None:
+        return None
+    if not isinstance(outputs, list) or len(outputs) != 1:
+        raise ResponseStreamProtocolError('Invalid interpreter output', rid)
+    entry = _supplied_fields(outputs[0], rid, 'interpreter output')
+    logs = entry.get('logs')
+    if (set(entry) != {'type', 'logs'} or entry.get('type') != 'logs'
+            or (logs != '' and not _short_text(logs, 68 << 10))):
+        raise ResponseStreamProtocolError('Invalid interpreter logs', rid)
+    return hashlib.sha256(logs.encode()).hexdigest()
+
+
+def _shell_row(value, rid):
+    row = _supplied_fields(value, rid, 'shell result')
+    outcome = _supplied_fields(row.get('outcome'), rid, 'shell outcome')
+    code = outcome.get('exit_code')
+    if (set(row) != {'stdout', 'stderr', 'outcome'}
+            or any(row[k] != '' and not _short_text(row[k], 4 * 65536) for k in ('stdout', 'stderr'))
+            or len(row['stdout']) + len(row['stderr']) > 65536
+            or (outcome != {'type': 'timeout'} and not (
+                set(outcome) == {'type', 'exit_code'} and outcome['type'] == 'exit'
+                and _valid_sequence(code) and code <= 255))):
+        raise ResponseStreamProtocolError('Invalid shell command result', rid)
+    return row['stdout'], row['stderr'], code
+
+
+def _shell_output(item, rid):
+    rows, limit, status = (_field(item, k) for k in ('output', 'max_output_length', 'status'))
+    if (not isinstance(rows, list) or len(rows) > 64 or (not rows and status == 'completed')
+            or (limit is not None and (not _valid_sequence(limit) or limit > 2**31 - 1))):
+        raise ResponseStreamProtocolError('Invalid shell output', rid)
+    remaining, digests = 65536, []
+    for value in rows:
+        out, err, code = _shell_row(value, rid)
+        used = len(out) + len(err)
+        if used > remaining or (limit is not None and used > limit):
+            raise ResponseStreamProtocolError('Shell output exceeded character limit', rid)
+        remaining -= used
+        digests.append(_json_digest([out, err, code], rid, 'shell output').hex())
+    return limit, tuple(digests)
+
+
+def _shell_event(phases, event, step, rid):
+    index = _field(event, 'command_index')
+    if not _valid_sequence(index) or index >= 64:
+        raise ResponseStreamProtocolError('Invalid shell result index', rid)
+    if not phases or phases[-1]['done'] is not None:
+        if phases and index != phases[-1]['index'] + 1:
+            raise ResponseStreamProtocolError('Noncontiguous shell results', rid)
+        remaining = phases[-1]['remaining'] if phases else 65536
+        phases.append(dict(index=index, stdout=[], stderr=[], done=None, remaining=remaining))
+    part = phases[-1]
+    if part['index'] != index:
+        raise ResponseStreamProtocolError('Unfinished shell command', rid)
+    if step == 'done':
+        rows = _field(event, 'output')
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise ResponseStreamProtocolError('Expected one shell command result', rid)
+        value = _shell_row(rows[0], rid)
+        before = phases[-2]['remaining'] if len(phases) > 1 else 65536
+        part['remaining'] = before - len(value[0]) - len(value[1])
+        if part['remaining'] < 0:
+            raise ResponseStreamProtocolError('Shell output exceeded character limit', rid)
+        part['done'] = _json_digest(value, rid, 'shell output').hex()
+        return part['done']
+    delta = _supplied_fields(_field(event, 'delta'), rid, 'shell delta')
+    if not delta or set(delta) - {'stdout', 'stderr'}:
+        raise ResponseStreamProtocolError('Invalid shell output channel', rid)
+    for channel, text in delta.items():
+        if not _short_text(text, 4 * 65536) or len(text) > part['remaining']:
+            raise ResponseStreamProtocolError('Invalid shell output fragment', rid)
+        part['remaining'] -= len(text)
+        part[channel].append(text)
+    return ''.join(delta.values())
+
+
+def _verify_shell_events(seen, item, digests, begins, ends, rid):
+    rows = _field(item, 'output')
+    # A recovered program command may publish only its committed result.
+    replay = _field(_field(item, 'caller'), 'type') == 'program'
+    if not seen and not begins:
+        return  # The response was resumed after all command events.
+    if ((begins and seen and seen[0]['index'] != 0)
+            or (ends and (not seen or seen[-1]['index'] != len(rows) - 1 or seen[-1]['done'] is None))):
+        raise ResponseStreamProtocolError('Missing shell command output', rid)
+    for pos, part in enumerate(seen):
+        index = part['index']
+        if index >= len(rows) or (part['done'] is not None and part['done'] != digests[index]):
+            raise ResponseStreamProtocolError('Shell result differs from terminal', rid)
+        if replay and not part['stdout'] and not part['stderr']:
+            continue
+        for channel in ('stdout', 'stderr'):
+            if not _matches_segment(''.join(part[channel]), _field(rows[index], channel),
+                                    begins=begins or pos > 0, ends=part['done'] is not None):
+                raise ResponseStreamProtocolError('Shell fragment differs from terminal', rid)
+
+
 def _hosted_input(item, kind, rid):
     if kind == 'mcp_list_tools':
         return _mcp_directory(item, rid)
     if kind == 'shell_call':
         commands = _field(_field(item, 'action'), 'commands')
-        if not isinstance(commands, list) or not all(isinstance(c, str) for c in commands):
+        if (not isinstance(commands, list) or len(commands) > 64
+                or (not commands and _field(item, 'status') == 'completed')
+                or not all(c == '' or _short_text(c, 65536) for c in commands)):
             raise ResponseStreamProtocolError('Invalid shell commands', rid)
         return tuple(commands)
     if kind in ('mcp_call', 'mcp_approval_request', 'multi_agent_call'):
@@ -1410,6 +1517,8 @@ def _hosted_event(row, event, tool, step, rid):
         raise ResponseStreamProtocolError('Conflicting hosted event', rid)
     row['snapshot'] = True
     phases = row.setdefault('phases', [])
+    if tool == 'shell_call_output':
+        return _shell_event(phases, event, step, rid)
     if tool == 'shell_call':
         index = _field(event, 'command_index')
         data = _field(event, 'delta' if step == 'delta' else 'command')
@@ -1434,13 +1543,15 @@ def _hosted_event(row, event, tool, step, rid):
     return data
 
 
-def _verify_hosted(row, snapshot, rid):
+def _verify_hosted(row, snapshot, item, rid):
     kind, identifier, _, _, status, (_, data) = snapshot
     identity = (kind, None if kind == 'shell_call' else identifier)
     if row.get('hosted', identity) != identity:
         raise ResponseStreamProtocolError('Wrong hosted event identity', rid)
     seen = row.get('phases', [])
     begins, ends = 'start' in row, 'done' in row
+    if kind == 'shell_call_output':
+        return _verify_shell_events(seen, item, data[1], begins, ends, rid)
     if kind == 'shell_call':
         # Native shell emits each added/delta pair before the ordered done events.
         expected = [(i, phase, cmd if phase == 'delta' else '')
@@ -1459,6 +1570,10 @@ def _verify_hosted(row, snapshot, rid):
             if status == 'completed':
                 expected.append('completed')
         initial = row['start'][5][1] if begins else ''
+        if kind == 'code_interpreter_call':
+            data = data[0]
+            if begins:
+                initial = initial[0]
         if (row.get('end', data) != data or not _matches_segment(
                 initial + ''.join(row['parts']), data, begins=begins, ends='end' in row)):
             raise ResponseStreamProtocolError('Hosted input differs from terminal', rid)
@@ -1497,6 +1612,11 @@ def _hosted_identity(item, kind, rid):
                 raise ResponseStreamProtocolError('Invalid shell caller', rid)
         if kind == 'shell_call':
             env = _field(item, 'environment')
+            for key in ('max_output_length', 'timeout_ms'):
+                limit = _field(_field(item, 'action'), key)
+                if limit is not None and (not _valid_sequence(limit) or limit > 2**31 - 1):
+                    raise ResponseStreamProtocolError('Invalid shell action limit', rid)
+                fields += (str(limit),)
             fields += (_field(env, 'type'),)
             if fields[-1] == 'container_reference':
                 fields += (_field(env, 'container_id'),)
@@ -1515,7 +1635,7 @@ def _check_native_budget(output, limit, rid, managed):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = managed
     programs, exhausted, children = set(), set(), set()
-    shells, agents = {}, {}
+    shells, commands, agents = {}, {}, {}
     for item in output:
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
@@ -1549,7 +1669,16 @@ def _check_native_budget(output, limit, rid, managed):
                 raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
             if kind == 'shell_call':
                 shells[call] = None if _field(_field(item, 'environment'), 'type') == 'local' else owner
+                commands[call] = _field(item, 'action')
             else:
+                if call in commands:
+                    action = commands[call]
+                    rows = _field(item, 'output')
+                    if (len(rows) != len(_field(action, 'commands'))
+                            or _field(action, 'max_output_length') != _field(item, 'max_output_length')
+                            or (_field(action, 'timeout_ms') is None and any(
+                                _field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
+                        raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
                 # A recovered hosted dispatch can emit just its output.
                 shells[call] = None
                 used += 1
@@ -1805,6 +1934,207 @@ def _program_media(payload, rid):
             invalid()
 
 
+def _web_host(value, rid):
+    """Check the normalized form emitted by file_detail::Url::Text, without fetching it."""
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid web search URL', rid)
+
+    if (not isinstance(value, str) or not 1 <= len(value) <= 8193
+            or re.search(r'[^\x21-\x7e]|[#\\]', value)):
+        invalid()
+    match = re.fullmatch(r'https?://(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]+))?/.*', value)
+    if not match:
+        invalid()
+    host, port = match.groups()
+    if port is not None:
+        digits = port.lstrip('0')
+        if not digits or len(digits) > 5 or int(digits) > 65535:
+            invalid()
+    if host.startswith('['):
+        host = host[1:-1]
+        try:
+            socket.inet_pton(socket.AF_INET6, host)
+        except OSError:
+            invalid()
+    else:
+        if len(host) > 253:
+            invalid()
+        host = host.removesuffix('.')
+        if any(not 1 <= len(label) <= 63 or label.startswith('-') or label.endswith('-')
+               for label in host.split('.')):
+            invalid()
+    return host
+
+
+def _web_limit(tool, rid):
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid web search limits', rid)
+
+    def domains(key):
+        names = _field(_field(tool, 'filters'), key)
+        if names is None:
+            return ()
+        if not isinstance(names, (tuple, list)) or len(names) > 100:
+            invalid()
+        if any(not _short_text(name, 253) or re.search(r'[^A-Za-z0-9.-]', name) for name in names):
+            invalid()
+        return tuple(_web_host('https://' + name.lower() + '/', rid) for name in names)
+
+    size = _field(tool, 'search_context_size')
+    types = _field(tool, 'search_content_types')
+    settings = _field(tool, 'image_settings')
+    count, caption = _field(settings, 'max_results'), _field(settings, 'caption')
+    count = 10 if count is None else count
+    pages = {'low': 4, 'medium': 8, 'high': 16}
+    if ((size is not None and (not isinstance(size, str) or size not in pages))
+            or (types is not None and not isinstance(types, (list, tuple)))
+            or type(count) not in (int, float) or not 1 <= count <= 128 or count != int(count)
+            or (caption is not None and type(caption) is not bool)):
+        invalid()
+    preview = _field(tool, 'type').startswith('web_search_preview')
+    return (preview, pages.get(size, 8), count if types and 'image' in types else 0,
+            caption is True, domains('allowed_domains'), domains('blocked_domains'))
+
+
+def _web_receipt(item, rid, catalog, projection):
+    """Bind the opening action separately from the two independently selected result lists."""
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid web search receipt', rid)
+
+    if not catalog.web_limits and catalog.closed and catalog.has_input:
+        raise ResponseStreamProtocolError('Undeclared web search', rid)
+    action = _supplied_fields(_field(item, 'action'), rid, 'web action')
+    kind, status = action.get('type'), _field(item, 'status')
+    complete = status == 'completed'
+    if status not in ('in_progress', 'searching', 'completed', 'failed', 'incomplete'):
+        invalid()
+    sources = action.get('sources')
+    results = _field(item, 'results')
+    hosts, urls, images = set(), None, None
+    if kind == 'search':
+        queries = action.get('queries')
+        if (set(action) - {'type', 'query', 'queries', 'sources'}
+                or not isinstance(queries, list) or not 1 <= len(queries) <= 16
+                or action.get('query') != queries[0]
+                or any(not _short_text(q, 16384) or '\0' in q for q in queries)
+                or sum(len(q.encode()) for q in queries) > 16384):
+            invalid()
+        command = [kind, queries]
+        if projection is not None and ('web_search_call.action.sources' in projection) != (sources is not None):
+            invalid()
+        if sources is not None:
+            if not isinstance(sources, list) or len(sources) > 16 or (sources and not complete):
+                invalid()
+            urls = []
+            for entry in sources:
+                source = _supplied_fields(entry, rid, 'web source')
+                if set(source) != {'type', 'url'} or source['type'] != 'url':
+                    invalid()
+                hosts.add(_web_host(source['url'], rid))
+                urls.append(source['url'])
+    elif kind in ('open_page', 'find_in_page'):
+        expected = {'type', 'url'} if kind == 'open_page' else {'type', 'url', 'pattern'}
+        if set(action) != expected:
+            invalid()
+        hosts.add(_web_host(action['url'], rid))
+        pattern = action.get('pattern')
+        if kind == 'find_in_page' and (not _short_text(pattern, 4096) or '\0' in pattern):
+            invalid()
+        command = [kind, action['url'], pattern]
+    else:
+        invalid()
+    identity = _json_digest(command, rid, 'web action').hex()
+    if not complete:
+        if results is not None:
+            invalid()
+        return identity, None
+    if projection is not None and ('web_search_call.results' in projection) != (results is not None):
+        invalid()
+    captions = False
+    if results is not None:
+        if not isinstance(results, list) or len(results) > 128:
+            invalid()
+        dimensions = ('image_width', 'image_height', 'thumbnail_width', 'thumbnail_height')
+        fields = {'type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', *dimensions}
+        images = []
+        for entry in results:
+            image = _supplied_fields(entry, rid, 'web image')
+            if set(image) - fields or image.get('type') != 'image_result':
+                invalid()
+            page, src, caption = (image.get(k) for k in ('source_website_url', 'image_url', 'caption'))
+            hosts.add(_web_host(page, rid))
+            _web_host(src, rid)
+            if urls is not None and page not in urls:
+                invalid()
+            if caption is not None:
+                if not _short_text(caption, 4096) or '\0' in caption:
+                    invalid()
+                captions = True
+            if image.get('thumbnail_url') is not None:
+                _web_host(image['thumbnail_url'], rid)
+            for key in dimensions:
+                value = image.get(key)
+                if value is not None and (type(value) not in (int, float)
+                                          or not abs(value) < 2**53 or int(value) != value):
+                    invalid()
+            images.append(dict(image))
+
+    def permits(limit):
+        preview, pages, count, can_caption, allowed, blocked = limit
+        if catalog.action_choices is not None and not any(
+                k in _WEB_SEARCH_TYPES and k.startswith('web_search_preview') == preview
+                for k in catalog.action_choices):
+            return False
+        if len(urls or ()) > pages or len(images or ()) > count or (captions and not can_caption):
+            return False
+        for host in hosts:
+            def matches(domain):
+                return host == domain or host.endswith('.' + domain)
+            if (allowed and not any(map(matches, allowed))) or any(map(matches, blocked)):
+                return False
+        return True
+
+    if catalog.web_limits and not any(map(permits, catalog.web_limits)):
+        invalid()
+    return identity, _json_digest([urls, images], rid, 'web results').hex()
+
+
+def _check_web_citations(resource, rid, catalog):
+    output = _field(resource, 'output')
+    if not isinstance(output, list) or not any(_field(t, 'type') == 'web_search_call' for t in output):
+        return
+    # Prior turns and opened pages (including redirects) can supply other URLs.
+    known = catalog.closed and catalog.has_input and not catalog.prior_web
+    urls = set()
+    for item in output:
+        kind = _field(item, 'type')
+        if kind == 'web_search_call' and _field(item, 'status') == 'completed':
+            sources = _field(_field(item, 'action'), 'sources')
+            if sources is None:
+                known = False
+            else:
+                urls.update(_field(source, 'url') for source in sources)
+        parts = _field(item, 'content')
+        if kind != 'message' or not isinstance(parts, list):
+            continue
+        for part in parts:
+            text, refs = _field(part, 'text'), _field(part, 'annotations')
+            if not isinstance(refs, list):
+                continue
+            seen = set()
+            for ref in refs:
+                if _field(ref, 'type') != 'url_citation':
+                    continue
+                url, start, end = (_field(ref, k) for k in ('url', 'start_index', 'end_index'))
+                _web_host(url, rid)
+                marker = '[source](<' + url.replace('<', '%3C').replace('>', '%3E') + '>)'
+                if (not _valid_sequence(start) or not _valid_sequence(end) or end != start + len(marker)
+                        or not isinstance(text, str) or not text.startswith(marker, start)
+                        or start in seen or (known and url not in urls)):
+                    raise ResponseStreamProtocolError('Invalid web search citation', rid)
+                seen.add(start)
+
+
 def _check_file_citations(resource, rid):
     """Bind native [file:...] markers to preceding searches in output order."""
     output = _field(resource, 'output')
@@ -1843,12 +2173,12 @@ def _check_file_citations(resource, rid):
                 last = end
 
 
-def _file_projection(request, retrieval_include, probabilities):
+def _tool_projection(request, retrieval_include, probabilities):
     if probabilities is None:  # No original request. Still check shape and event identity.
         return None
     # The server retains search evidence even when the create projection hides it.
     selectors = request.get('include') if retrieval_include is None else retrieval_include
-    return 'file_search_call.results' in (selectors or ())
+    return frozenset(selectors or ())
 
 
 def _file_limit(tool, rid):
@@ -1916,7 +2246,7 @@ def _file_receipt(item, rid, catalog, visible):
     return _json_digest([queries, rows], rid, 'file search receipt').hex()
 
 
-def _snapshot_item(item, response_id, catalog=None, file_results=None):
+def _snapshot_item(item, response_id, catalog=None, projection=None):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
     if kind in _ACTION_TYPES:
@@ -1924,8 +2254,19 @@ def _snapshot_item(item, response_id, catalog=None, file_results=None):
     if kind in _HOSTED_TYPES:
         if not _short_text(identifier, 1024) or (kind not in _HOSTED_RUNNING and status is not None):
             raise ResponseStreamProtocolError('Invalid hosted snapshot', response_id)
-        data = (_file_receipt(item, response_id, catalog, file_results) if kind == 'file_search_call'
-                else _hosted_input(item, kind, response_id))
+        if kind == 'file_search_call':
+            visible = None if projection is None else 'file_search_call.results' in projection
+            data = _file_receipt(item, response_id, catalog, visible)
+        elif kind == 'web_search_call':
+            data = _web_receipt(item, response_id, catalog, projection)
+        elif kind == 'shell_call_output':
+            data = _shell_output(item, response_id)
+        elif kind == 'code_interpreter_call':
+            data = (_hosted_input(item, kind, response_id), _interpreter_output(item, projection, response_id))
+        else:
+            data = _hosted_input(item, kind, response_id)
+        if kind in ('code_interpreter_call', 'shell_call'):
+            catalog.verify_container(item, kind, response_id)
         payload = (_hosted_identity(item, kind, response_id), data)
         return kind, identifier, None, None, status, payload
     if kind in _PROGRAM_TYPES:
@@ -2172,6 +2513,10 @@ class _Catalog:
         self.ended_programs = set()
         self.direct_only = True
         self.file_limits = []
+        self.web_limits = []
+        self.prior_web = isinstance(inputs, (tuple, list)) and any(
+            _field(item, 'type') in ('web_search_call', 'item_reference') for item in inputs)
+        self.containers = {}
         self.actions = {}
         self.mcp = {}
         self.mcp_choices = None
@@ -2202,11 +2547,21 @@ class _Catalog:
             kind = _field(tool, 'type')
             if kind == 'file_search':
                 self.file_limits.append(_file_limit(tool, rid))
+            if kind in _WEB_SEARCH_TYPES:
+                self.web_limits.append(_web_limit(tool, rid))
             if kind == 'mcp':
                 label = _field(tool, 'server_label')
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP label', rid)
                 self.mcp[label] = _McpPolicy(tool, rid)
+            if kind == 'code_interpreter':
+                owner = _field(tool, 'container')
+                if isinstance(owner, str):
+                    self.containers['code_interpreter_call'] = owner
+            elif kind == 'shell':
+                env = _field(tool, 'environment')
+                if _field(env, 'type') == 'container_reference':
+                    self.containers['shell_call'] = _field(env, 'container_id')
             if kind in ('apply_patch', 'local_shell', 'shell', 'code_interpreter'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
@@ -2278,6 +2633,19 @@ class _Catalog:
         if owners is None:
             return not self.closed
         return ('programmatic' if parent is not None else 'direct') in owners
+
+    def verify_container(self, item, kind, rid):
+        owner = self.containers.get(kind)
+        if owner is None:
+            return
+        if kind == 'shell_call':
+            if _field(_field(item, 'caller'), 'type') == 'program':
+                return
+            item = _field(item, 'environment')
+        elif re.fullmatch(r'ci_p_[0-9a-f]{56}', _field(item, 'id')):
+            return  # A resumed child may use its own sealed workspace.
+        if _field(item, 'container_id') != owner:
+            raise ResponseStreamProtocolError('Tool container differs from request', rid)
 
     def permits_hosted(self, kind, identifier, parents):
         if kind == 'code_interpreter_call':
@@ -2421,7 +2789,7 @@ class _Catalog:
 
 
 def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
-               file_results=None):
+               projection=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
@@ -2486,7 +2854,7 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
             family == t and (target == name or (space and target == space + '.' + name))
             for t, target in selectors)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,
-                  prewarm=prewarm, plain=plain, file_results=file_results)
+                  prewarm=prewarm, plain=plain, projection=projection)
 
 
 def _refused(output):
@@ -2506,8 +2874,8 @@ def _refused(output):
 class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
-    def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain, file_results):
-        self.file_results = file_results
+    def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain, projection):
+        self.projection = projection
         self.catalog = catalog
         self.plain = plain
         self.permits = permits
@@ -2552,7 +2920,7 @@ class _Calls:
             if len(row) > 1 and ('snapshot' not in row or key == 'start'):
                 raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
             row['snapshot'] = True
-            row[key] = _snapshot_item(item, response_id, self.catalog, self.file_results)
+            row[key] = _snapshot_item(item, response_id, self.catalog, self.projection)
             if _field(item, 'type') == 'mcp_call':
                 # An interrupted item is diagnostic. The terminal budget check
                 # still forbids unfinished calls on a completed response.
@@ -2600,13 +2968,19 @@ class _Calls:
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
         if _field(resource, 'status') != 'completed':
-            # A later failure does not change the visibility of an earlier search.
+            # A later failure does not change the visibility of a completed tool.
             if isinstance(output, list):
                 for index, item in enumerate(output):
-                    if _field(item, 'type') == 'file_search_call':
-                        receipt = _snapshot_item(item, response_id, self.catalog, self.file_results)
-                        if self.rows.get(index, {}).get('done', receipt) != receipt:
-                            raise ResponseStreamProtocolError('File search differs from terminal', response_id)
+                    if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output'):
+                        receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
+                        row = self.rows.get(index, {})
+                        if row.get('done', receipt) != receipt:
+                            raise ResponseStreamProtocolError('Hosted result differs from terminal', response_id)
+                        if receipt[0] == 'web_search_call' and 'start' in row:
+                            identity, (action, _) = receipt[5]
+                            opened = receipt[:4] + ('in_progress', (identity, (action, None)))
+                            if row['start'] != opened:
+                                raise ResponseStreamProtocolError('Web action differs from terminal', response_id)
             return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
@@ -2667,7 +3041,7 @@ class _Calls:
             if pending or (row is not None and row.get('managed')):
                 raise ResponseStreamProtocolError('Missing managed function result', response_id)
             if _field(item, 'type') in _SNAPSHOT_TYPES:
-                snapshot = _snapshot_item(item, response_id, self.catalog, self.file_results)
+                snapshot = _snapshot_item(item, response_id, self.catalog, self.projection)
                 kind, _, _, call_id, _, _ = snapshot
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, parents, response_id)
@@ -2698,10 +3072,14 @@ class _Calls:
                         identity, data = snapshot[5]
                         if kind == 'file_search_call':
                             data = None
+                        elif kind == 'web_search_call':
+                            data = (data[0], None)
                         elif kind == 'shell_call':
                             data = ()
+                        elif kind == 'shell_call_output':
+                            data = (data[0], ())
                         elif kind == 'code_interpreter_call':
-                            data = ''
+                            data = ('', None)
                         elif kind == 'mcp_call' and 'start' in row and row['start'][0] == kind:
                             data = row['start'][5][1]  # Resumed calls can start with complete arguments.
                         start = snapshot[:4] + ('in_progress', (identity, data))
@@ -2710,7 +3088,7 @@ class _Calls:
                             or ('done' not in row and not stored)):
                         raise ResponseStreamProtocolError('Tool snapshot differs from terminal', response_id)
                     if kind in _HOSTED_TYPES:
-                        _verify_hosted(row, snapshot, response_id)
+                        _verify_hosted(row, snapshot, item, response_id)
                     elif 'hosted' in row:
                         raise ResponseStreamProtocolError('Hosted event replaces snapshot', response_id)
                     matched.add(index)
@@ -3450,6 +3828,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
         _check_file_citations(resource, response_id)
+        _check_web_citations(resource, response_id, calls.catalog)
     _check_text_states(resource, response_id)
     if probabilities is not None:
         probabilities.verify(resource, response_id)
@@ -3477,7 +3856,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                             speech=speech, calls=_calls_for(request, response_id=response_id,
                                                             mcp_approval_requests=mcp_approval_requests,
                                                             tool_history=tool_history,
-                                                            file_results=_file_projection(
+                                                            projection=_tool_projection(
                                                                 request, retrieval_include, scores)),
                             messages=messages, stored=True, shell_history=_shell_history(request))
 
@@ -3681,7 +4060,7 @@ class _Terminal:
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
-                                _file_projection(request, retrieval_include, self.probabilities))
+                                _tool_projection(request, retrieval_include, self.probabilities))
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None

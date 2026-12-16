@@ -379,6 +379,20 @@ Pass the original request even when receiving only the last event.
 
 ### Shared native tool budget
 
+Use the actual GET selection for `web_search_call.action.sources`,
+`web_search_call.results` and `code_interpreter_call.outputs`. These
+three choices are independent. For the native web tool the readers compare
+the action, ordered pages, image metadata and visible citations. They check
+the URL marker at its Unicode offsets even when a prior turn, a redirect or
+a hidden page list prevents a full attribution check. They never fetch URLs.
+
+For an interpreter call, the readers check the visibility and digest of the
+native log record, including Python exceptions. For a hosted shell, they
+check stdout and stderr separately, the exit code or timeout and the output
+limit in Unicode code points. A recovered program may publish only the
+committed command result. Direct calls bound to an existing container must
+report that container. Check the outcome before acting on any returned text.
+
 The source readers check the visible work in a completed turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
 MCP approvals and calls, interpreter runs, hosted shell executions, programs
