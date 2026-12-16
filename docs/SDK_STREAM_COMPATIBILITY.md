@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[程序媒体结果](evidence/serve-program-media-reader-20261216/README.md)在各处回包一致时仍核对时间戳、内联帧和数据类型。失败后保留此前的游标，修复来源后按原 ID 续读。
+
 [Responses 回显核验](evidence/serve-response-format-identity-20261216/README.md)覆盖直返、创建和执行中快照、终态、断线续读和同 ID 查回。同一对象可保存格式摘要，持久化数字游标的应用需保留原请求。
 
 [Responses 历史工具验证](evidence/serve-reader-history-20261216/README.md)覆盖可见压缩窗口与本地历史副本。将相同的 `tool_history` 或 `toolHistory` 传给读取和工具筛选入口。

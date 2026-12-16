@@ -296,12 +296,12 @@ function speechText(resource, id) {
   return '';
 }
 
-function pcm(encoded, limit, id) {
+function canonicalBytes(encoded, limit, id, label = 'audio') {
   if (typeof encoded === 'string' && encoded.length && encoded.length <= limit) {
     const data = Buffer.from(encoded, 'base64');
     if (data.toString('base64') === encoded) return data;
   }
-  throw new ResponseStreamProtocolError('Invalid canonical audio data', id);
+  throw new ResponseStreamProtocolError('Invalid canonical ' + label + ' data', id);
 }
 
 // A caller may enter on a suffix and/or finish via a stored GET.
@@ -335,7 +335,7 @@ class Speech {
       if (field === 'transcript.done') this.phase = 3;
     }
     if (field === 'delta' && this.phase <= 1) {
-      pcm(event.delta, 64 * 1024, id);
+      canonicalBytes(event.delta, 64 * 1024, id);
       this.data.push(event.delta);
       this.phase = 1;
     } else if (field === 'done' && this.phase === 1) {
@@ -380,7 +380,7 @@ function verifyAudio(resource, id, speech, stored) {
       audio.transcript !== text || !shortText(text, audioLimit)) {
     throw new ResponseStreamProtocolError('Missing or inconsistent speech receipt', id);
   }
-  const data = pcm(audio.data, audioLimit, id);
+  const data = canonicalBytes(audio.data, audioLimit, id);
   if (data.length % 2 || audio.sha256 !== createHash('sha256').update(data).digest('hex')) {
     throw new ResponseStreamProtocolError('Invalid speech samples or digest', id);
   }
@@ -1396,6 +1396,57 @@ function actionSnapshot(item, id) {
   return { type, id: item.id, parent, call, status, payload };
 }
 
+const programContent = 'q4t_program_content_v1\n';
+const pngHeader = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+const pngEnd = Buffer.from('0000000049454e44ae426082', 'hex');
+
+// Only check bytes already present in the published result. No URL resolution.
+function programMedia(payload, id) {
+  if (!payload.startsWith(programContent)) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid program media', id); };
+  function image(url, frame = false) {
+    if (typeof url !== 'string') invalid();
+    const comma = url.indexOf(',');
+    if (comma < 0) invalid();
+    const header = url.slice(0, comma);
+    const data = canonicalBytes(url.slice(comma + 1), 4 * 1024 * 1024, id, 'program media');
+    if (header === 'data:image/png;base64') {
+      if (data.length < 45 || !data.subarray(0, pngHeader.length).equals(pngHeader) ||
+          (frame && !data.subarray(-pngEnd.length).equals(pngEnd))) invalid();
+    } else if (frame) invalid();
+    else if (header === 'data:image/jpeg;base64' && data.subarray(0, 3).toString('hex') === 'ffd8ff') return;
+    else if (header === 'data:image/gif;base64' && ['GIF87a', 'GIF89a'].includes(data.toString('latin1', 0, 6))) return;
+    else invalid();
+  }
+  const parts = receiptJson(payload.slice(programContent.length), id, 'program media', Array.isArray);
+  if (parts.length > 256) invalid();
+  const limit = new DecimalToken('86400', invalid);
+  for (const part of parts) {
+    if (!object(part)) invalid();
+    const { type, detail = 'auto' } = part;
+    if (type === 'input_text') {
+      if (!keys(part, ['type', 'text']) || typeof part.text !== 'string') invalid();
+    } else if (type === 'input_image') {
+      if (Object.keys(part).some(k => !['type', 'detail', 'image_url'].includes(k)) ||
+          !['auto', 'low', 'high', 'original'].includes(detail)) invalid();
+      image(part.image_url);
+    } else if (type === 'input_video_frames') {
+      const { video_frames: frames, video_timestamps: times } = part;
+      if (Object.keys(part).some(k => !['type', 'detail', 'video_frames', 'video_timestamps'].includes(k)) ||
+          !['auto', 'low', 'high'].includes(detail) || !Array.isArray(frames) || !Array.isArray(times) ||
+          frames.length < 2 || frames.length > 16 || frames.length !== times.length) invalid();
+      let previous = -1;
+      for (const [i, time] of times.entries()) {
+        if (!(time instanceof DecimalToken) || time.sign < 0 || time.compare(limit) > 0) invalid();
+        const seconds = time.sign ? Number(time.digits + 'e' + time.power) : 0;
+        if (seconds <= previous || (time.sign && !seconds)) invalid();
+        previous = seconds;
+        image(frames[i], true);
+      }
+    } else invalid();
+  }
+}
+
 function snapshotItem(item, id) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
@@ -1423,6 +1474,7 @@ function snapshotItem(item, id) {
         (item.result !== '' && !shortText(item.result, 4 * 1024 * 1024))) {
       throw new ResponseStreamProtocolError('Invalid program result', id);
     }
+    programMedia(item.result, id);
     return { type, id: item.id, call, status, result: item.result };
   }
   if (!shortText(item.id, 1024) || !['server', 'client'].includes(execution) ||
@@ -2268,11 +2320,15 @@ class DecimalToken {
 }
 
 function jsonObject(text, id, label = 'structured response', exact = true) {
+  return receiptJson(text, id, label, object, exact);
+}
+
+function receiptJson(text, id, label, rootType, exact = true) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
   if (typeof text !== 'string') invalid();
-  try { if (!object(JSON.parse(text))) invalid(); }
+  try { if (!rootType(JSON.parse(text))) invalid(); }
   catch { invalid(); }
   let root;
   const stack = [];
