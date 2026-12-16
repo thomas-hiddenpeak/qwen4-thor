@@ -42,6 +42,76 @@ class StoredMessageProjection(unittest.TestCase):
         cls.companions['Python SDK helper'] = helper
         cls.validators['Python SDK helper'] = Draft202012Validator(helper.schema)
 
+    def test_mixed_refusals_preserve_separate_explanation_and_text(self):
+        page = deepcopy(self.first)
+        row = page['data'][1]
+        row['refusal'] = 'An explicit explanation'
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                invalid = deepcopy(page)
+                del invalid['data'][1]['refusal']
+                self.assertFalse(self.validators[name].is_valid(invalid))
+                invalid['data'][1]['refusal'] = None
+                self.assertFalse(self.validators[name].is_valid(invalid))
+                for key in ('content_parts', 'original_content_parts'):
+                    altered = deepcopy(page)
+                    altered['data'][1][key][0]['text'] = 'Updated. '
+                    self.assertFalse(check.is_valid(altered))
+                altered = deepcopy(page)
+                altered['data'][1]['content'] += '!'
+                self.assertFalse(check.is_valid(altered))
+
+    def test_stored_text_distinguishes_empty_missing_and_scalar(self):
+        row = dict(id='msg_1', role='user', content='', content_parts=[dict(type='text', text='')])
+        page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                self.assertFalse(check.is_valid(dict(page, data=[dict(row, content=None)])))
+                self.assertFalse(check.is_valid(dict(page, data=[dict(row, content='extra')])))
+                check.validate(dict(page, data=[dict(row, content='scalar', content_parts=None)]))
+                parts = [dict(type='text', text=t) for t in ('x', '', '😀')]
+                check.validate(dict(page, data=[dict(row, content='x😀', content_parts=parts)]))
+
+    def test_projected_video_preserves_image_urls_frame_order_and_last_marker(self):
+        marker = dict(mode='explicit', ttl='30m')
+        frame = dict(url='data:image/jpeg;base64,/9j/', detail='auto')
+        video = dict(type='video_frames', video_frames=['iVBORw0KGgo=', frame],
+                     prompt_cache_breakpoint=marker)
+        first = dict(type='image_url', image_url=dict(url='data:image/png;base64,iVBORw0KGgo='))
+        last = dict(type='image_url', image_url=frame, prompt_cache_breakpoint=marker)
+        row = dict(id='msg_1', role='user', content=None, content_parts=[first, last],
+                   original_content_parts=[video])
+        page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                before = deepcopy(page)
+                check.validate(page)
+                self.assertEqual(page, before)
+                for parts in (None, [], [first], [last, first], [first, last, last],
+                              [dict(first, prompt_cache_breakpoint=marker), last],
+                              [first, dict(type='image_url', image_url=frame)]):
+                    self.assertFalse(check.is_valid(dict(page, data=[dict(row, content_parts=parts)])))
+
+    def test_media_projection_checks_passthrough_and_malformed_sources(self):
+        for kind, original, replacement in (
+                ('file', dict(file_id='file_a'), dict(file_id='file_b')),
+                ('input_audio', dict(format='wav', data='AQ=='), dict(format='wav', data='Ag=='))):
+            media = {'type': kind, kind: original}
+            text = dict(type='text', text='t')
+            row = dict(id='msg_1', role='user', content='t', content_parts=[text, media],
+                       original_content_parts=[dict(text='t'), media])
+            page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+            for name, check in self.companions.items():
+                with self.subTest(route=name, kind=kind):
+                    check.validate(page)
+                    changed = dict(row, content_parts=[text, {'type': kind, kind: replacement}])
+                    self.assertFalse(check.is_valid(dict(page, data=[changed])))
+                    for malformed in (None, [], [None], [dict(video_frames=[None, {}])], [dict(text=[])]):
+                        bad = dict(row, original_content_parts=malformed)
+                        self.assertTrue(list(check.iter_errors(dict(page, data=[bad]))))
+
     def test_stored_video_keeps_one_source_and_checks_original_timeline(self):
         image = dict(type='image_url', image_url=dict(url='a'))
         video = dict(video_frames=['a'] * 10, video_timestamps=list(range(10)))

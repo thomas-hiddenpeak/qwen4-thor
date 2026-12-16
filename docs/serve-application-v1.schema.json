@@ -72547,6 +72547,7 @@
       ],
       "additionalProperties": false,
       "x-q4t-assistant-history": "stored",
+      "x-q4t-stored-projection": true,
       "allOf": [
         {
           "if": {
@@ -72589,9 +72590,15 @@
         }
       },
       "then": {
+        "required": [
+          "refusal"
+        ],
         "properties": {
           "role": {
             "const": "assistant"
+          },
+          "refusal": {
+            "type": "string"
           },
           "original_content_parts": {
             "items": {
