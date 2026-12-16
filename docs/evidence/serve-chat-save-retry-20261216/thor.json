@@ -1,0 +1,25 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "symbols": [
+    "generation references storage sender",
+    "storage defines sender",
+    "probe defines sender"
+  ],
+  "objects": {
+    "compiler": "g++-14",
+    "source_manifest": "b415bf1e359e724db824a4aa84c569f8a41f6400b52fb9f88c7c63ad24acacea",
+    "delta": {
+      "src/server/chat_generation.cpp": "ef75425eebeaa0af84e5696e1e27855d2774f4118db82f80a87fd11de8abf182",
+      "src/server/chat_storage.cpp": "78a2a62cba469c9fd1ec1716c14d305d07a387a48d6b8c1e6a5707f265dd159e",
+      "include/q4t/server/chat_storage.h": "6c55d69e1be96793ae8ecb0d2d88cdb69b0a003e8ceeaae664fb0ab78b2d62f3"
+    },
+    "before": "f15237798e11f9cdd3fc4e2a5e9c1b4b889fa0c6e9f58c3d3d02abe1916d4f1f",
+    "objects": {
+      "CMakeFiles/q4t_server.dir/src/server/chat_generation.cpp.o": "f95288021fb9b9c61cb1bf7aaf4c557d7beeece3d5b84c29eb38f4900641e2ba",
+      "CMakeFiles/q4t_server.dir/src/server/chat_storage.cpp.o": "f2cf78815e42cf91a82a7b4ebe79ec797174719ff5a0f9d190eb948f0f6ff1ee"
+    }
+  },
+  "unit": "1322d6311e81106667a97032cc13fa45fbd46df055a9a21e1ea7bb07e2187b71",
+  "model_starts": 0
+}

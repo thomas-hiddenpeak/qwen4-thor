@@ -600,8 +600,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         ((messages && HasFileInputs(*messages)) || search_web)) {
       if (original_request.GetBool("store") &&
           (!objects_ || !http || !http->Client().Allowed())) {
-        SendError(fd, 503, "Authenticated application state unavailable", {},
-                  "object_scope_unavailable", "store");
+        SendChatStorageError(fd, 503,
+                             "Authenticated application state unavailable",
+                             "object_scope_unavailable");
         return;
       }
       const auto deadline =
@@ -679,8 +680,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     }
     if (chat_storage.store &&
         (!objects_ || !http || !http->Client().Allowed())) {
-      SendError(fd, 503, "Authenticated application state unavailable", {},
-                "object_scope_unavailable", "store");
+      SendChatStorageError(fd, 503,
+                           "Authenticated application state unavailable",
+                           "object_scope_unavailable");
       return;
     }
   }
@@ -816,19 +818,19 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     const auto existing =
         StoredChats(*objects_).Retrieve(request_id, chat_state_access);
     if (existing.ok() || existing.http_status != 404) {
-      SendError(fd, existing.ok() ? 409 : existing.http_status,
-                existing.ok() ? "Stored completion ID already exists"
-                              : existing.message,
-                {}, existing.ok() ? "object_revision_conflict" : existing.code,
-                "store");
+      SendChatStorageError(
+          fd, existing.ok() ? 409 : existing.http_status,
+          existing.ok() ? "Stored completion ID already exists"
+                        : existing.message,
+          existing.ok() ? "object_revision_conflict" : existing.code);
       return;
     }
     const auto admitted =
         ReserveStoredChatInput(original_request, chat_save_memory);
     if (!admitted.ok()) {
       diagnostic.Outcome("error", admitted.ClientCode());
-      SendError(fd, admitted.http_status, admitted.ClientMessage(), {},
-                admitted.ClientCode(), "store");
+      SendChatStorageError(fd, admitted.http_status, admitted.ClientMessage(),
+                           admitted.ClientCode());
       return;
     }
   }
@@ -1504,9 +1506,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           chat_files.Published(access, stored.commit_unknown);
       }
       if (!stored.ok()) {
-        SendError(fd, stored.http_status,
-                  stored.ClientMessage() + "; completion_id=" + id, {},
-                  stored.ClientCode(), "store");
+        SendChatStorageError(fd, stored.http_status,
+                             stored.ClientMessage() + "; completion_id=" + id,
+                             stored.ClientCode());
         return false;
       }
       result = OutputJson(stored.value);
@@ -5473,9 +5475,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       }
       if (!stored.ok()) {
         err_guard.ok = false;
-        SendError(fd, stored.http_status,
-                  stored.ClientMessage() + "; completion_id=" + id, {},
-                  stored.ClientCode(), "store");
+        SendChatStorageError(fd, stored.http_status,
+                             stored.ClientMessage() + "; completion_id=" + id,
+                             stored.ClientCode());
         return;
       }
       stored_chat_response = OutputJson(stored.value);

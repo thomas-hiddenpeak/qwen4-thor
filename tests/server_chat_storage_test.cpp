@@ -91,7 +91,8 @@ ObjectReply ReadRecord(ObjectStore& objects, std::string id) {
   request.id = std::move(id);
   return objects.Execute(request, Clock::now() + 5s);
 }
-std::string ErrorWire(const ObjectReply& reply, bool stream) {
+template <class Send>
+std::string CaptureErrorWire(bool stream, Send send) {
   int sockets[2];
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets))
     throw std::runtime_error("error fixture socket");
@@ -103,8 +104,7 @@ std::string ErrorWire(const ObjectReply& reply, bool stream) {
     detail::HttpResponseContext context(sockets[1]);
     if (stream && !detail::BeginStreamingResponse(sockets[1], context.State()))
       throw std::runtime_error("error fixture SSE");
-    detail::SendError(sockets[1], reply.http_status, reply.ClientMessage(), {},
-                      reply.ClientCode(), "store");
+    send(sockets[1]);
   }
   shutdown(sockets[1], SHUT_WR);
   std::string wire;
@@ -116,6 +116,50 @@ std::string ErrorWire(const ObjectReply& reply, bool stream) {
       throw std::runtime_error("error fixture wire");
     wire.append(buffer, count);
   }
+}
+std::string ErrorWire(const ObjectReply& reply, bool stream) {
+  return CaptureErrorWire(stream, [&](int fd) {
+    detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
+                      reply.ClientCode(), "store");
+  });
+}
+
+Q4T_TEST(chat_storage_initial_post_retains_error_without_automatic_retry) {
+  struct Case {
+    int status;
+    const char* code;
+    bool suppress;
+  };
+  const std::string message = "save failed; completion_id=chatcmpl_test";
+  for (const auto& [status, code, suppress] :
+       {Case{503, "chat_save_memory_exhausted", true},
+        Case{503, "object_scope_unavailable", true},
+        Case{409, "object_revision_conflict", true},
+        Case{408, "request_timeout", true},
+        Case{429, "object_quota_exceeded", true},
+        Case{500, "object_io_error", true},
+        Case{504, "object_commit_unknown", true},
+        Case{400, "invalid_request", false},
+        Case{404, "object_not_found", false}}) {
+    const auto send = [&](int fd) {
+      SendChatStorageError(fd, status, message, code);
+    };
+    const auto json = CaptureErrorWire(false, send);
+    const auto split = json.find("\r\n\r\n");
+    Q4T_CHECK(split != json.npos);
+    const auto head = json.substr(0, split + 2);
+    Q4T_CHECK(head.starts_with("HTTP/1.1 " + std::to_string(status) + " "));
+    Q4T_CHECK(head.contains("X-Should-Retry: false\r\n") == suppress);
+    Q4T_CHECK(!head.contains("Retry-After:"));
+    Q4T_CHECK(json.substr(split + 4) ==
+              detail::ErrorJson(status, message, code, "store"));
+    const auto sse = CaptureErrorWire(true, send);
+    Q4T_CHECK(sse.starts_with("HTTP/1.1 200 ") &&
+              !sse.contains("X-Should-Retry:") && sse.contains(message) &&
+              sse.contains(code) && sse.contains("data: [DONE]") &&
+              !sse.contains("finish_reason"));
+  }
+  return true;
 }
 }  // namespace
 

@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+参见[Python 与 Node 单次创建示例](evidence/serve-chat-save-retry-20261216/README.md)。发送前保存全新 ID，使用 `max_retries=0` 或 `maxRetries: 0`。断线后单独读取已存结果。ID 冲突或 404 时不要自动再创建。
+
 使用 `store=true` 时先保留请求 ID，关闭生成的自动重试。[内存不足](evidence/serve-chat-save-memory-20261216/README.md)时，早期拒绝会直接返回 JSON，生成后失败可能已经发出部分增量。优先用原租户和 ID 查询。
 
 仓库内 Python SDK [已存工具历史](evidence/serve-stored-page-turns-20261216/README.md)支持单页正反序展示和完整升序续聊。用 `restore_stored_history` 核对分在不同页上的调用与结果。已知原输入条数时传 `expected_count`。
