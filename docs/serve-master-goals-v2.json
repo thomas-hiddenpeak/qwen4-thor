@@ -293,7 +293,8 @@
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
-        "evidence/serve-chat-answer-lookup-20261216/README.md"
+        "evidence/serve-chat-answer-lookup-20261216/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5520,7 +5521,8 @@
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
-        "evidence/serve-chat-answer-lookup-20261216/README.md"
+        "evidence/serve-chat-answer-lookup-20261216/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11986,7 +11988,8 @@
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
-        "evidence/serve-chat-answer-lookup-20261216/README.md"
+        "evidence/serve-chat-answer-lookup-20261216/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14800,7 +14803,8 @@
         "evidence/serve-body-headroom-20261214/README.md",
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
-        "evidence/serve-json-admission-20261215/README.md"
+        "evidence/serve-json-admission-20261215/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18157,7 +18161,8 @@
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
-        "evidence/serve-chat-answer-lookup-20261216/README.md"
+        "evidence/serve-chat-answer-lookup-20261216/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20537,7 +20542,8 @@
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
-        "evidence/serve-chat-answer-lookup-20261216/README.md"
+        "evidence/serve-chat-answer-lookup-20261216/README.md",
+        "evidence/serve-chat-creation-replay-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35112,6 +35118,26 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Single GET recovery for stored Chat answers. Four isolated upgrades from the unchanged PR 733 through 739 task runtime."
+        },
+        "chat_creation_retry": {
+          "level": 2,
+          "verification": "evidence/serve-chat-creation-replay-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "347b17c37230950f1594b418e299130ebd98b19f60e91e58a90261cca34bf086",
+          "protocol": "b4788ea3ceef2da67a2afecbd6dea1f62265205f826d5e61bde2aac7705ddf82",
+          "ingress": "4b759d81918a40ee383a989b93d8bae01e567a4c7c879c4c1077e003675d7eed",
+          "native_tests": 46,
+          "client_contracts": 35,
+          "model_starts": 1,
+          "tls_requests": 17,
+          "generations": 3,
+          "stored_completions": 2,
+          "sdk_retries_blocked": 2,
+          "other_marked_denials": 3,
+          "negative_checks": 21,
+          "scope": "Marked SDK retries of stored Chat creation after response loss. Disable automatic creation retries if the marker is absent or lost.",
+          "whole_task_complete": false
         }
       }
     },

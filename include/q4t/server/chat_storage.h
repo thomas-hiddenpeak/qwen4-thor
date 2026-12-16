@@ -38,6 +38,10 @@ ObjectReply ReserveStoredChatInput(const io::Json& request,
 void SendChatStorageError(int fd, int status, const std::string& message,
                           std::string_view code);
 
+// The first attempt may have committed even if the SDK got no headers.
+// Call after validation and before preparing files, search or generation.
+bool RejectRetriedStoredChat(int fd, const io::Json& request);
+
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
 // or replays a write after an uncertain receipt. An uncertain final put is

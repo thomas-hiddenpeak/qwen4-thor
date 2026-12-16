@@ -1,4 +1,8 @@
-# 当前状态（2026-12-16）
+# 当前状态（2026-12-17）
+
+## 避免断线后重复生成已存 Chat
+
+原生 TLS 入口现在转交重试标记。开启 [Chat 存储](evidence/serve-chat-creation-replay-20261217/README.md)时，带正重试次数的创建请求在生成前返回 409。Thor 上 Python 的 JSON 和 Node 的 SSE 各只生成一次，标记重发未增加 token，普通 Chat 正常。L2 源码验证通过。设备保持 rev792，外部代理可能丢弃标记，创建时仍须禁用自动重试。
 
 ## 断线后读回 Chat 回答
 
