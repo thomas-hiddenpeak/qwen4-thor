@@ -1,4 +1,5 @@
 """Public Chat history associations across standalone and OpenAPI schemas."""
+from decimal import Decimal
 import unittest
 
 from jsonschema import Draft202012Validator, ValidationError
@@ -17,6 +18,17 @@ class HistoryAssociation(unittest.TestCase):
         with self.assertRaises(ValidationError) as caught:
             self.chat.validate(body)
         self.assertEqual(list(caught.exception.absolute_path), ['messages', *path])
+
+    def test_sdk_json_numbers_keep_exact_constraints_and_ordinary_types(self):
+        text = '[1,0.125,1.00000000000000001,-1e-600,1e600]'
+        values = strict_json(text, native_numbers=True)
+        self.assertIs(type(values[0]), int)
+        self.assertIs(type(values[1]), float)
+        self.assertEqual(values[2:], [Decimal('1.00000000000000001'),
+                                      Decimal('-1e-600'), Decimal('1e600')])
+        self.assertTrue(all(type(v) is Decimal for v in strict_json(text)))
+        self.assertEqual(strict_json(text, argument_text=True),
+                         ['1', '0.125', '1.00000000000000001', '-1e-600', '1e600'])
 
     def test_frame_timeline_matches_native_double_and_count(self):
         schema = build_contract.vision_schema()

@@ -17,8 +17,8 @@ from tools.serve_protocol.prompt_validation import prompt_search_history, prompt
 ROOT = build_contract.ROOT
 
 
-def strict_json(raw, *, argument_text=False):
-    """Decode a request, or check embedded argument text without numeric coercion."""
+def strict_json(raw, *, argument_text=False, native_numbers=False):
+    """Decode exactly. SDK pages can keep ordinary numbers when lossless."""
     def pairs(items):
         result = {}
         for key, value in items:
@@ -35,6 +35,14 @@ def strict_json(raw, *, argument_text=False):
         value = Decimal(text)
         if not value.is_finite():
             raise ValueError("invalid or over-budget exact JSON number")
+        if native_numbers:
+            # Retain Decimal for values that would round across a schema
+            # boundary, including a fractional citation index or underflow.
+            if not any(c in text for c in '.eE'):
+                return int(text)
+            rounded = float(value)
+            if math.isfinite(rounded) and Decimal(str(rounded)) == value:
+                return rounded
         return value
     def invalid(_):
         raise ValueError("nonfinite JSON constant")

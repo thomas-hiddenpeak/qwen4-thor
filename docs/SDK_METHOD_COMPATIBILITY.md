@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+使用仓库内 [Python 已存消息助手](evidence/serve-stored-page-http-20261216/README.md)时，需保留完整的 HTTP 200、单一 application/json 类型与 UTF-8 正文。404 继续由 SDK 返回原生异常。重复 JSON 字段报错文字已更新，调用方应按异常类型处理。
+
 客户端退出后找回原结果时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。仅在目标路径已声明，且首次写入带有已保存的 `operation_key` 时使用[只查询模式](evidence/serve-stored-receipt-recovery-20261216/README.md)。以下示例沿用下方创建会话的键和原始内容。服务端找不到回执时，请核对实际记录，禁止移除标志后自动重发。该字段是 q4t 扩展，代理需完整透传请求体和键。
 
 ```python
