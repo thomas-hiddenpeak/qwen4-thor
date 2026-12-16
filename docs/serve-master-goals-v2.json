@@ -307,7 +307,8 @@
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-chat-audio-contract-20261217/README.md",
-        "evidence/serve-stored-audio-headers-20261217/README.md"
+        "evidence/serve-stored-audio-headers-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3130,7 +3131,8 @@
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
         "evidence/serve-history-text-metadata-20261217/README.md",
-        "evidence/serve-project-turn-recovery-20261217/README.md"
+        "evidence/serve-project-turn-recovery-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5567,7 +5569,8 @@
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-chat-audio-contract-20261217/README.md",
-        "evidence/serve-stored-audio-headers-20261217/README.md"
+        "evidence/serve-stored-audio-headers-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12058,7 +12061,8 @@
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-chat-audio-contract-20261217/README.md",
-        "evidence/serve-stored-audio-headers-20261217/README.md"
+        "evidence/serve-stored-audio-headers-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16808,7 +16812,8 @@
         "evidence/serve-response-cancel-memory-20261217/README.md",
         "evidence/serve-owned-response-cancel-20261217/README.md",
         "evidence/serve-durable-response-cancel-20261217/README.md",
-        "evidence/serve-dense-chat-page-20261217/README.md"
+        "evidence/serve-dense-chat-page-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18254,7 +18259,8 @@
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
-        "evidence/serve-stored-audio-headers-20261217/README.md"
+        "evidence/serve-stored-audio-headers-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20654,7 +20660,8 @@
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-chat-audio-contract-20261217/README.md",
-        "evidence/serve-stored-audio-headers-20261217/README.md"
+        "evidence/serve-stored-audio-headers-20261217/README.md",
+        "evidence/serve-dense-json-admission-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32528,7 +32535,8 @@
           "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json",
           "owned_response_cancel": "evidence/serve-owned-response-cancel-20261217/change-validation.json",
           "durable_response_cancel": "evidence/serve-durable-response-cancel-20261217/change-validation.json",
-          "dense_chat_page_memory": "evidence/serve-dense-chat-page-20261217/change-validation.json"
+          "dense_chat_page_memory": "evidence/serve-dense-chat-page-20261217/change-validation.json",
+          "dense_json_admission": "evidence/serve-dense-json-admission-20261217/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35694,6 +35702,25 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Check stored audio headers before replay, including multi-page GETs. Isolated task upgrades from the shared runtime of PRs 764 through 767."
+        },
+        "dense_json_admission": {
+          "level": 2,
+          "verification": "evidence/serve-dense-json-admission-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_base": "d20289bba85fc9cf9ecf817f450663b2fed7e415",
+          "source_engine": "760f8028a546b8b6a77258855c8643c557c2e6267d2ee31ce15b2b6076e7746b",
+          "protocol": "6e863b9836ae34638e3ead9909ff6e15740953c2e6a79eff92962b0a7c23ce7f",
+          "ingress": "ce11d35d552907de73168797ca2e82b3b827d43c8762fe3ac10870b9a65f9795",
+          "native_tests": 46,
+          "model_starts": 1,
+          "tls_requests": 7,
+          "generations": 3,
+          "negative_checks": 12,
+          "native_probes": 12,
+          "full_memory_limit": false,
+          "scope": "Guard dense short JSON at parse admission. Retain the small text path and verify recovery by operation key.",
+          "whole_task_complete": false
         }
       }
     },

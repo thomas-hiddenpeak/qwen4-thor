@@ -9,6 +9,7 @@
 #include <atomic>
 #include <barrier>
 #include <chrono>
+#include <cstdio>
 #include <limits>
 #include <memory>
 #include <string>
@@ -995,6 +996,97 @@ Q4T_TEST(http_json_workspace_obeys_route_value_caps_and_control_lanes) {
   Q4T_CHECK(cancel.SelectBudget(control) && cancel.Acquire(tokens.size()));
   Q4T_CHECK(cancel.ReserveJson("/v1/requests/cancel", tokens));
   Q4T_CHECK(control.Used() == tokens.size() && !unknown.Used());
+  return true;
+}
+
+Q4T_TEST(http_small_json_exemption_accounts_for_expansion_and_frame_copy) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  constexpr size_t member = sizeof(std::pair<std::string, q4t::io::Json>);
+  // [1,1,...] has n+1 estimated values and n+1 non-separator bytes.
+  constexpr size_t n = block / (4 * member + 4) - 1;
+  std::string tokens = "[1";
+  for (size_t i = 1; i < n; ++i) tokens += ",1";
+  tokens += ']';
+  OptionalMemoryBudget denied([](uint64_t) { return false; });
+  HttpBodyBudget budget(block, denied, HttpBodyBudget::Policy::kApplication);
+  {
+    std::optional<OptionalMemoryLease> workspace;
+    Q4T_CHECK(budget.ReserveJsonWorkspace(tokens, 65536, workspace));
+    Q4T_CHECK(!workspace);
+    Q4T_CHECK(!budget.ReserveJsonWorkspace(tokens, 65536, workspace, true));
+  }
+  tokens.insert(tokens.size() - 1, ",1");
+  {
+    HttpBodyLease lease(budget);
+    Q4T_CHECK(lease.Acquire(tokens.size()));
+    Q4T_CHECK(!lease.ReserveJson("/v1/embeddings", tokens));
+    Q4T_CHECK(!denied.Used() && budget.Used() == tokens.size());
+  }
+  // Punctuation inside strings must not make a small text query depend
+  // on the optional observer, even at the exact 64 KiB wire boundary.
+  std::string text = "\"";
+  while (text.size() < 65525) text += R"(\":,{}[\\])";
+  text.resize(65535, 'x');
+  text += '"';
+  q4t::io::Json decoded;
+  Q4T_CHECK(ParseJson(text, &decoded, true, kApplicationJsonLimits).ok());
+  HttpBodyLease plain(budget);
+  Q4T_CHECK(plain.Acquire(text.size()) &&
+            plain.ReserveJson("/v1/chat/completions", text));
+  Q4T_CHECK(!denied.Used());
+  return true;
+}
+
+Q4T_TEST(http_dense_small_json_shares_live_workspace_and_releases_on_exit) {
+  using namespace q4t::server;
+  constexpr size_t block = 1U << 20;
+  OptionalMemoryBudget shared([](uint64_t bytes) {
+    return bytes <= OptionalMemoryBudget::kMargin + 2 * block;
+  });
+  HttpBodyBudget budget(block, shared, HttpBodyBudget::Policy::kApplication);
+  std::string payload = R"({"input":[1)";
+  for (size_t i = 1; i < 3000; ++i) payload += ",1";
+  payload += "]}";
+  Q4T_CHECK(payload.size() < 65536);
+  const auto receive = [&](bool chunked, bool allowed) {
+    std::string wire = "POST /v1/embeddings HTTP/1.1\r\nHost: test\r\n";
+    if (chunked) {
+      char size[32];
+      std::snprintf(size, sizeof(size), "%zx", payload.size());
+      wire += "Transfer-Encoding: chunked\r\n\r\n";
+      wire += std::string(size) + "\r\n" + payload + "\r\n0\r\n\r\n";
+    } else {
+      wire += "Content-Length: " + std::to_string(payload.size()) +
+              "\r\n\r\n" + payload;
+    }
+    std::string_view source(wire);
+    auto read = [&](void* buf, size_t len, auto) -> ssize_t {
+      const auto n = source.copy(static_cast<char*>(buf), len);
+      source.remove_prefix(n);
+      return n;
+    };
+    HttpBodyLease lease(budget);
+    std::string method, path, body;
+    HttpRequestHeaders headers;
+    int status = 0;
+    const bool ok = ReadHttpRequest(-1, &method, &path, &body, 1000, &lease,
+                                    &status, &headers, {}, read);
+    return ok == allowed && source.empty() && body == payload &&
+           (ok || (status == 503 && headers.error_param == "body" &&
+                   headers.error_code == "body_capacity_exhausted"));
+  };
+  {
+    HttpBodyLease first(budget);
+    Q4T_CHECK(first.Acquire(payload.size()) &&
+              first.ReserveJson("/v1/embeddings", payload));
+    const auto held = shared.Used();
+    Q4T_CHECK(held > block && held < 2 * block);
+    Q4T_CHECK(receive(false, false) && receive(true, false));
+    Q4T_CHECK(shared.Used() == held && budget.Used() == payload.size());
+  }
+  Q4T_CHECK(receive(false, true) && receive(true, true));
+  Q4T_CHECK(!shared.Used() && !budget.Used());
   return true;
 }
 

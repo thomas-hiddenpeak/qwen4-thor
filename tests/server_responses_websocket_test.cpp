@@ -426,6 +426,16 @@ Q4T_TEST(responses_websocket_pressure_before_parse_and_at_dequeue) {
   const auto early = next();
   Q4T_CHECK(early.GetInt("status") == 503 && !early.Has("stream_id") &&
             !started && !inputs.Used() && !memory.Used());
+  std::string dense = R"({"type":"response.create","input":[1)";
+  for (int i = 1; i < 3000; ++i) dense += ",1";
+  dense += "]}";
+  Q4T_CHECK(dense.size() < 65536);
+  Q4T_CHECK(session.Message(WebSocketOpcode::kText, dense));
+  const auto rejected = next();
+  Q4T_CHECK(rejected.GetInt("status") == 503 && !rejected.Has("stream_id") &&
+            rejected.Find("error")->GetString("code") ==
+                "body_capacity_exhausted");
+  Q4T_CHECK(!started && !inputs.Used() && !memory.Used());
   Q4T_CHECK(send(1) && started == 1);
   extra = 4ULL << 20;
   Q4T_CHECK(send(100000) && started == 1 && memory.Used() == (1ULL << 20));

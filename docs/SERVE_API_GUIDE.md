@@ -10,6 +10,8 @@
 
 ## 生成、会话与请求参数
 
+当前源码会在解析前核对[密集 JSON 的内存余量](evidence/serve-dense-json-admission-20261217/README.md)。即使正文小于 64 KiB，大量短分段或数字也可能触发 `503 body_capacity_exhausted`。请先降低并发或等余量恢复。已有创建请求的结果不明时，保留原操作键，先只查询。
+
 [注册音色](evidence/serve-voice-delivery-20261119/README.md)已进入默认：
 真实授权与样本核验、Speech/Chat输出、历史、客户隔离与撤销，并验证
 原生入口及整包恢复。已有音色可[仅启用Base合成](evidence/serve-voice-consumer-business-20261119/README.md)，
