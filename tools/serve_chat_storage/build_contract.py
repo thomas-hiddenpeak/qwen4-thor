@@ -77,11 +77,14 @@ def definitions():
     stored = obj(props, ('id', 'role', 'content', 'content_parts'))
     # A page may split calls from results. Only enforce rules local to a row.
     stored['x-q4t-assistant-history'] = 'stored'
+    stored['x-q4t-stored-projection'] = True
     stored['allOf'] = [legacy_tool_exclusion()]
     refusal = ref('chat_input_refusalPart')
     stored['if'] = dict(required=['original_content_parts'], properties=dict(
         original_content_parts=dict(contains=refusal)))
-    stored['then'] = dict(properties=dict(role=dict(const='assistant'),
+    # An explicit top-level refusal can differ from the original fragments.
+    stored['then'] = dict(required=['refusal'], properties=dict(
+        role=dict(const='assistant'), refusal=dict(type='string'),
         original_content_parts=dict(items=dict(oneOf=[ref('chat_input_textPart'), refusal]))))
     result['stored_chat_message'] = stored
     for name, item in [('stored_chat_list', 'stored_chat'),

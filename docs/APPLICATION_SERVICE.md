@@ -118,6 +118,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+使用同一提交的声明和配套校验器，才能[核对展示内容与原始分段](evidence/serve-stored-projection-20261216/README.md)。若校验失败，保留上一页的成功位置，整页不用于续答。
+
 [读取余量检查](evidence/serve-stored-completion-memory-20261216/README.md)也适用于查询完成记录和列表。收到 503 后按相同 ID 或筛选条件重试读取，避免重发生成。
 
 仓库中的 Python 辅助函数已启用[配套校验](evidence/serve-chat-video-contract-20261216/README.md)。它按原视频计数并检查时间戳。应用合并多页时仍须核对完整历史，视觉来源合计最多 8 项。

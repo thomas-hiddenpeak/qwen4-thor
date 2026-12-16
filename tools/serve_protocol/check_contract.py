@@ -136,6 +136,73 @@ def visual_items(validator, options, messages, schema):
                 return
 
 
+def stored_image_url(image):
+    """Mirror StoredImageUrl without decoding an image or fetching its URL."""
+    if isinstance(image, str):
+        image = {"url": image}
+    if isinstance(image, dict) and isinstance(image.get("url"), str):
+        url = image["url"]
+        for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
+                             ("R0lGOD", "gif"), ("UklGR", "webp")):
+            if url.startswith(prefix):
+                return dict(image, url=f"data:image/{mime};base64,{url}")
+    return image
+
+
+def visible_parts(source):
+    """PublicStoredMessage expands frames in place and lifts refusal text."""
+    for part in source:
+        if not isinstance(part, dict) or part.get("type") == "refusal":
+            continue  # Structural errors are reported by the part schemas.
+        frames = part.get("video_frames")
+        if isinstance(frames, list):
+            for index, frame in enumerate(frames):
+                item = dict(type="image_url", image_url=stored_image_url(frame))
+                if index + 1 == len(frames) and "prompt_cache_breakpoint" in part:
+                    item["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
+                yield item
+        elif "image_url" in part:
+            yield dict(part, type="image_url", image_url=stored_image_url(part["image_url"]))
+        elif "text" in part:
+            yield dict(part, type="text")
+        else:
+            yield part
+
+
+def stored_projection(validator, enabled, row, schema):
+    """Check both public views before exposing any part of a stored turn."""
+    if not enabled or not isinstance(row, dict):
+        return
+    parts = row.get("content_parts")
+    source = row.get("original_content_parts", parts)
+    if not isinstance(source, list):
+        return  # Scalar content has no array projection.
+    text = row.get("content")
+    offset = 0
+    has_text = False
+    for part in source:
+        if isinstance(part, dict) and isinstance(part.get("text"), str):
+            has_text = True
+            if not isinstance(text, str) or not text.startswith(part["text"], offset):
+                yield ValidationError("stored text differs from its parts", path=["content"])
+                return
+            offset += len(part["text"])
+    if (has_text and offset != len(text)) or (not has_text and text is not None):
+        yield ValidationError("stored text differs from its parts", path=["content"])
+        return
+    if "original_content_parts" not in row:
+        return
+    count = 0
+    for item in visible_parts(source):
+        if not isinstance(parts, list) or count >= len(parts) or parts[count] != item:
+            yield ValidationError("stored part differs from its source",
+                                  path=["content_parts", count])
+            return
+        count += 1
+    if (count and count != len(parts)) or (not count and parts is not None):
+        yield ValidationError("stored part count differs from source", path=["content_parts"])
+
+
 def assistant_history(validator, source, message, schema):
     """Match ResolveMessageReasoning and ValidateAnnotations on a single turn."""
     if source not in ("input", "stored") or not isinstance(message, dict):
@@ -257,6 +324,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
+                "x-q4t-stored-projection": stored_projection,
                 "x-q4t-assistant-history": assistant_history,
                 "x-q4t-prompt-variables": prompt_variables,
                 "x-q4t-prompt-search-history": prompt_search_history,

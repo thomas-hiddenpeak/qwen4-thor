@@ -353,6 +353,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## Chat 的缺省与显式空值
 
+已存页没有文本分段时正文为 null，空文本分段对应空字符串。原始拒答分段与顶层说明可以不同。见[消息展示合同](evidence/serve-stored-projection-20261216/README.md)。
+
 省略视频时间戳时按 24 帧每秒计时。显式数组与帧数一致，按双精度秒值严格递增。参见[视觉合同及用例](evidence/serve-chat-video-contract-20261216/README.md)。
 
 开发时可使用[配套校验器和同版声明](evidence/serve-assistant-history-relations-20261216/README.md)检查助理历史。`reasoning` 与 `reasoning_content` 同时为字符串时必须一致。引用位置按原始分段的 Unicode 码点计算，已存消息应保留拒答分段。普通客户端只加载 JSON Schema 时仍需调用原生预检。

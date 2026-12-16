@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+配套校验器用 `x-q4t-stored-projection` 核对[原始分段与消息展示内容](../../docs/evidence/serve-stored-projection-20261216/README.md)。
+
 `x-q4t-video-timeline` 和 `x-q4t-visual-items` 在配套校验器中检查帧时间戳及视觉来源总数。见[使用示例与五个入口对照](../../docs/evidence/serve-chat-video-contract-20261216/README.md)。
 
 保存 Responses 或 Realtime 模板时，按[声明与校验用法](../../docs/evidence/serve-realtime-prompt-contract-20261216/README.md)核对变量替换、消息分段和检索结果。
