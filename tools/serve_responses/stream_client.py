@@ -3,6 +3,9 @@ import base64
 import hashlib
 import json
 import re
+import socket
+import unicodedata
+from datetime import date, timedelta
 import sys
 import urllib.parse
 from collections.abc import Mapping
@@ -1722,7 +1725,11 @@ class _Catalog:
         self.schemas = self.original_schemas.copy()
         self.active = [row for row in rows if not row[-1]]
         self.deferred = [row for row in rows if row[-1]]
-        self.loaded = set()
+        # A prompt or a prior turn may add other tools. It cannot waive a
+        # visible eager declaration at the client dispatch boundary. Later
+        # replacements and opaque input items still take effect in order.
+        self.loaded = {(name, space) for family, name, space, *_ in self.active
+                       if family != 'mcp'}
         self.execution = None
         self.program = None
         self.prior_programs = set()
@@ -2438,8 +2445,286 @@ def _multiple_of(value, divisor):
     return power >= base and left * pow(10, power - base, right) % right == 0
 
 
+# BEGIN shared receipt strings (also shipped as standalone Responses reader)
+# Match src/server/schema_string.cpp locally. No DNS, locale or network I/O.
+_LEAP_DATES = frozenset("""
+1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31 1977-12-31
+1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30 1985-06-30 1987-12-31
+1989-12-31 1990-12-31 1992-06-30 1993-06-30 1994-06-30 1995-12-31 1997-06-30
+1998-12-31 2005-12-31 2008-12-31 2012-06-30 2015-06-30 2016-12-31
+""".split())
+
+
+def _schema_clock(value, day=None):
+    match = re.fullmatch(r"([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?"
+                         r"(?:[Zz]|([+-])([0-9]{2}):([0-9]{2}))", value)
+    if not match:
+        return False
+    h, m, s, sign, oh, om = match.groups("0")
+    if int(h) > 23 or int(m) > 59 or int(oh) > 23 or int(om) > 59:
+        return False
+    if s != "60":
+        return int(s) < 60
+    offset = (int(oh) * 60 + int(om)) * (-1 if sign == "-" else 1)
+    shift, minute = divmod(int(h) * 60 + int(m) - offset, 1440)
+    return minute == 1439 and (day is None or (1972 <= day.year <= 2017 and
+                               (day + timedelta(days=shift)).isoformat() in _LEAP_DATES))
+
+
+_DURATION_UNIT = re.compile(r"[0-9]+([A-Z])")
+
+
+def _duration_part(text, order):
+    pos, last = 0, None
+    while pos < len(text):
+        match = _DURATION_UNIT.match(text, pos)
+        if not match:
+            return False
+        unit = order.find(match[1])
+        if unit < 0 or (last is not None and unit != last + 1):
+            return False
+        pos, last = match.end(), unit
+    return True
+
+
+def _schema_ip(value, version):
+    if not 0 < len(value) <= 45 or "%" in value or "\0" in value or not value.isascii():
+        return False
+    try:
+        socket.inet_pton(socket.AF_INET if version == 4 else socket.AF_INET6, value)
+        return True
+    except OSError:
+        return False
+
+
+# Unicode 15.1.0, Scripts, DerivedJoiningType, DerivedCoreProperties and
+# HangulSyllableType. Only needed for ASCII punycode labels (RFC 5892).
+# UNICODE LICENSE V3
+#
+# COPYRIGHT AND PERMISSION NOTICE
+#
+# Copyright © 1991-2023 Unicode, Inc.
+#
+# NOTICE TO USER: Carefully read the following legal agreement. BY
+# DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+# SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+# TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+# DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a
+# copy of data files and any associated documentation (the "Data Files") or
+# software and any associated documentation (the "Software") to deal in the
+# Data Files or Software without restriction, including without limitation
+# the rights to use, copy, modify, merge, publish, distribute, and/or sell
+# copies of the Data Files or Software, and to permit persons to whom the
+# Data Files or Software are furnished to do so, provided that either (a)
+# this copyright and permission notice appear with all copies of the Data
+# Files or Software, or (b) this copyright and permission notice appear in
+# associated Documentation.
+#
+# THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+# KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+# THIRD PARTY RIGHTS.
+#
+# IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+# BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+# OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+# WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+# ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+# FILES OR SOFTWARE.
+#
+# Except as contained in this notice, the name of a copyright holder shall
+# not be used in advertising or otherwise to promote the sale, use or other
+# dealings in these Data Files or Software without prior written
+# authorization of the copyright holder.
+_JOIN_LEFT = re.compile(
+    r"[\u0620\u0626\u0628\u062a-\u062e\u0633-\u063f\u0641-\u0647\u0649-\u064a\u066e-\u066f"
+    r"\u0678-\u0687\u069a-\u06bf\u06c1-\u06c2\u06cc\u06ce\u06d0-\u06d1\u06fa-\u06fc\u06ff"
+    r"\u0712-\u0714\u071a-\u071d\u071f-\u0727\u0729\u072b\u072d-\u072e\u074e-\u0758"
+    r"\u075c-\u076a\u076d-\u0770\u0772\u0775-\u0777\u077a-\u077f\u07ca-\u07ea\u0841-\u0845"
+    r"\u0848\u084a-\u0853\u0855\u0860\u0862-\u0865\u0868\u0886\u0889-\u088d\u08a0-\u08a9"
+    r"\u08af-\u08b0\u08b3-\u08b8\u08ba-\u08c8\u1807\u1820-\u1878\u1887-\u18a8\u18aa"
+    r"\ua840-\ua872\U00010ac0-\U00010ac4\U00010acd\U00010ad3-\U00010adc"
+    r"\U00010ade-\U00010ae0\U00010aeb-\U00010aee\U00010b80\U00010b82\U00010b86-\U00010b88"
+    r"\U00010b8a-\U00010b8b\U00010b8d\U00010b90\U00010bad-\U00010bae\U00010d00-\U00010d21"
+    r"\U00010d23\U00010f30-\U00010f32\U00010f34-\U00010f44\U00010f51-\U00010f53"
+    r"\U00010f70-\U00010f73\U00010f76-\U00010f81\U00010fb0\U00010fb2-\U00010fb3\U00010fb8"
+    r"\U00010fbb-\U00010fbc\U00010fbe-\U00010fbf\U00010fc1\U00010fc4\U00010fca-\U00010fcb"
+    r"\U0001e900-\U0001e943]")
+_JOIN_RIGHT = re.compile(
+    r"[\u0620\u0622-\u063f\u0641-\u064a\u066e-\u066f\u0671-\u0673\u0675-\u06d3\u06d5"
+    r"\u06ee-\u06ef\u06fa-\u06fc\u06ff\u0710\u0712-\u072f\u074d-\u077f\u07ca-\u07ea"
+    r"\u0840-\u0858\u0860\u0862-\u0865\u0867-\u086a\u0870-\u0882\u0886\u0889-\u088e"
+    r"\u08a0-\u08ac\u08ae-\u08c8\u1807\u1820-\u1878\u1887-\u18a8\u18aa\ua840-\ua871"
+    r"\U00010ac0-\U00010ac5\U00010ac7\U00010ac9-\U00010aca\U00010ace-\U00010ad6"
+    r"\U00010ad8-\U00010ae1\U00010ae4\U00010aeb-\U00010aef\U00010b80-\U00010b91"
+    r"\U00010ba9-\U00010bae\U00010d01-\U00010d23\U00010f30-\U00010f44\U00010f51-\U00010f54"
+    r"\U00010f70-\U00010f81\U00010fb0\U00010fb2-\U00010fb6\U00010fb8-\U00010fbf"
+    r"\U00010fc1-\U00010fc4\U00010fc9-\U00010fca\U0001e900-\U0001e943]")
+_GREEK = re.compile(
+    r"[\u0370-\u0373\u0375-\u0377\u037a-\u037d\u037f\u0384\u0386\u0388-\u038a\u038c\u038e-\u03a1"
+    r"\u03a3-\u03e1\u03f0-\u03ff\u1d26-\u1d2a\u1d5d-\u1d61\u1d66-\u1d6a\u1dbf\u1f00-\u1f15"
+    r"\u1f18-\u1f1d\u1f20-\u1f45\u1f48-\u1f4d\u1f50-\u1f57\u1f59\u1f5b\u1f5d\u1f5f-\u1f7d"
+    r"\u1f80-\u1fb4\u1fb6-\u1fc4\u1fc6-\u1fd3\u1fd6-\u1fdb\u1fdd-\u1fef\u1ff2-\u1ff4"
+    r"\u1ff6-\u1ffe\u2126\uab65\U00010140-\U0001018e\U000101a0\U0001d200-\U0001d245]")
+_HEBREW = re.compile(
+    r"[\u0591-\u05c7\u05d0-\u05ea\u05ef-\u05f4\ufb1d-\ufb36\ufb38-\ufb3c\ufb3e\ufb40-\ufb41"
+    r"\ufb43-\ufb44\ufb46-\ufb4f]")
+_KANA_HAN = re.compile(
+    r"[\u2e80-\u2e99\u2e9b-\u2ef3\u2f00-\u2fd5\u3005\u3007\u3021-\u3029\u3038-\u303b"
+    r"\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fd-\u30ff\u31f0-\u31ff\u32d0-\u32fe"
+    r"\u3300-\u3357\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufa6d\ufa70-\ufad9\uff66-\uff6f"
+    r"\uff71-\uff9d\U00016fe2-\U00016fe3\U00016ff0-\U00016ff1\U0001aff0-\U0001aff3"
+    r"\U0001aff5-\U0001affb\U0001affd-\U0001affe\U0001b000-\U0001b122\U0001b132"
+    r"\U0001b150-\U0001b152\U0001b155\U0001b164-\U0001b167\U0001f200\U00020000-\U0002a6df"
+    r"\U0002a700-\U0002b739\U0002b740-\U0002b81d\U0002b820-\U0002cea1\U0002ceb0-\U0002ebe0"
+    r"\U0002ebf0-\U0002ee5d\U0002f800-\U0002fa1d\U00030000-\U0003134a\U00031350-\U000323af]")
+_DISALLOWED = re.compile(
+    r"[\u00ad\u034f\u061c\u0640\u07fa\u1100-\u11ff\u17b4-\u17b5\u180b-\u180f\u200b-\u200f"
+    r"\u202a-\u202e\u2060-\u206f\u20d0-\u20ff\u302e-\u302f\u3031-\u3035\u303b\u3164"
+    r"\ua960-\ua97c\ud7b0-\ud7c6\ud7cb-\ud7fb\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8"
+    r"\U0001bca0-\U0001bca3\U0001d100-\U0001d24f\U000e0000-\U000e0fff]")
+
+
+def _join_context(word, i):
+    # RFC 5892 Appendix A. Transparent joining marks can surround ZWNJ.
+    if i and unicodedata.combining(word[i - 1]) == 9:
+        return True
+    if word[i] != "\u200c":
+        return False
+
+    def neighbour(step):
+        j = i + step
+        while 0 <= j < len(word):
+            c = word[j]
+            if unicodedata.category(c) not in ("Mn", "Me", "Cf") or c in "\u200c\u200d":
+                return c
+            j += step
+        return ""
+
+    return bool(_JOIN_LEFT.fullmatch(neighbour(-1)) and _JOIN_RIGHT.fullmatch(neighbour(1)))
+
+
+def _schema_alabel(label):
+    # Punycode, not the stdlib IDNA 2003 codec (which maps e.g. sharp S to ss).
+    try:
+        word = label[4:].encode("ascii").decode("punycode")
+    except (UnicodeError, OverflowError, IndexError):
+        return False
+    if (not word or word.isascii() or word.encode("punycode").decode("ascii") != label[4:]
+            or word[2:4] == "--" or word.startswith("-") or word.endswith("-")
+            or unicodedata.category(word[0]).startswith("M")
+            or not unicodedata.is_normalized("NFC", word)):
+        return False
+    if re.search("[٠-٩]", word) and re.search("[۰-۹]", word):
+        return False
+    for i, c in enumerate(word):
+        if c in "-ßς۽۾་〇":
+            continue
+        if c in "\u200c\u200d":
+            ok = _join_context(word, i)
+        elif c == "·":
+            ok = word[max(0, i-1):i+2] == "l·l"
+        elif c == "͵":
+            ok = _GREEK.fullmatch(word[i+1:i+2])
+        elif c in "׳״":
+            ok = i and _HEBREW.fullmatch(word[i-1])
+        elif c == "・":
+            ok = _KANA_HAN.search(word)
+        else:
+            normal = unicodedata.normalize("NFKC", c)
+            ok = (unicodedata.category(c) in ("Ll", "Lu", "Lo", "Nd", "Lm", "Mn", "Mc")
+                  and unicodedata.normalize("NFKC", normal.casefold()) == c
+                  and not _DISALLOWED.search(c))
+        if not ok:
+            return False
+    # RFC 5893, section 2, for labels containing right-to-left characters.
+    bidi = [unicodedata.bidirectional(c) for c in word]
+    if not {"R", "AL", "AN"}.intersection(bidi):
+        return True
+    return (bidi[0] in ("R", "AL") and not {"EN", "AN"}.issubset(bidi)
+            and set(bidi) <= {"R", "AL", "AN", "EN", "ES", "CS", "ET", "ON", "BN", "NSM"}
+            and next(b for b in reversed(bidi) if b != "NSM") in ("R", "AL", "EN", "AN"))
+
+
+def _schema_host(value):
+    if not 0 < len(value) <= 253 or not value.isascii():
+        return False
+    for label in value.lower().split("."):
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label):
+            return False
+        if label.startswith("xn--") and not _schema_alabel(label):
+            return False
+    return True
+
+
+def _schema_email(value):
+    if not 0 < len(value) <= 254 or not value.isascii():
+        return False
+    if value.startswith('"'):
+        prefix = re.match(r'"(?:[ !#-\[\]-~]|\\[ -~])*"@', value)
+        if not prefix:
+            return False
+        at = prefix.end() - 1
+    else:
+        at = value.find("@")
+        if not all(re.fullmatch(r"[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+", part)
+                   for part in value[:at].split(".")):
+            return False
+    if not 0 < at <= 64:
+        return False
+    domain = value[at+1:]
+    if not (domain.startswith("[") and domain.endswith("]")):
+        return _schema_host(domain)
+    literal = domain[1:-1]
+    if literal[:5].lower() == "ipv6:":
+        return _schema_ip(literal[5:], 6)
+    return _schema_ip(literal, 4) or bool(re.fullmatch(r"[0-9A-Za-z-]*[0-9A-Za-z]:[!-Z^-~]+", literal))
+
+
+def _schema_format_valid(fmt, value):
+    if fmt in ("date", "date-time"):
+        prefix = value[:10]
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", prefix):
+            return False
+        try:
+            year, month, day = map(int, prefix.split("-"))
+            parsed = date(year or 400, month, day)  # Gregorian year 0000 is a leap year.
+        except ValueError:
+            return False
+        if fmt == "date":
+            return len(value) == 10
+        return len(value) >= 20 and value[10] in "Tt" and _schema_clock(value[11:], parsed)
+    if fmt == "time":
+        return _schema_clock(value)
+    if fmt == "duration":
+        if len(value) < 3 or value[0] != "P":
+            return False
+        if value.endswith("W"):
+            return bool(re.fullmatch(r"P[0-9]+W", value))
+        days, sep, clock = value[1:].partition("T")
+        return _duration_part(days, "YMD") and (not sep or bool(clock) and _duration_part(clock, "HMS"))
+    if fmt == "uuid":
+        return bool(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value))
+    if fmt in ("ipv4", "ipv6"):
+        return _schema_ip(value, 4 if fmt == "ipv4" else 6)
+    if fmt == "hostname":
+        return _schema_host(value)
+    return fmt == "email" and _schema_email(value)
+
+
+def _literal_matches(value, pattern):
+    # Only compare anchored literals. Never compile an untrusted schema regex.
+    if not (pattern.startswith("^") and pattern.endswith("$") and
+            re.fullmatch(r"(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*", pattern[1:-1])):
+        return True
+    return value == re.sub(r"\\(.)", r"\1", pattern[1:-1])
+# END shared receipt strings
+
+
 def _check_schema_value(data, root, rid, reason):
-    """Check visible structural and numeric constraints. Pattern/format stay in the worker."""
+    """Validate against the request. General regex stays in the worker."""
     remaining = 8 << 20
 
     def charge(cost):
@@ -2495,8 +2780,11 @@ def _check_schema_value(data, root, rid, reason):
             return (node.get('minItems', 0) <= len(value) <= node.get('maxItems', len(value))
                     and all(matches(v, node.get('items', True)) for v in value))
         if isinstance(value, str):
-            charge(len(value))
-            return node.get('minLength', 0) <= len(value) <= node.get('maxLength', len(value))
+            pattern = node.get('pattern', '')
+            charge(len(value) + len(pattern))
+            return (node.get('minLength', 0) <= len(value) <= node.get('maxLength', len(value))
+                    and ('format' not in node or _schema_format_valid(node['format'], value))
+                    and _literal_matches(value, pattern))
         if isinstance(value, Decimal):
             return (('minimum' not in node or value >= Decimal(str(node['minimum'])))
                     and ('maximum' not in node or value <= Decimal(str(node['maximum'])))

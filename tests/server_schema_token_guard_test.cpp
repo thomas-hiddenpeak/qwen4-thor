@@ -535,17 +535,19 @@ Q4T_TEST(schema_worker_idna_and_exact_number_constraints_use_same_path) {
                                             R"({"v":"xn--a"})",
                                             R"({"v":1e400})",
                                             R"({"v":1e-400})",
-                                            R"({"v":1e399})"};
+                                            R"({"v":1e399})",
+                                            R"({"v":"xn--0-ymc5o"})"};
   for (int selected : {1, 3, 4}) {
     std::unique_ptr<StructuredDecoder> decoder;
     const auto created = StructuredDecoder::Create(
-        WorkerPlan(schema), vocabulary, 6, {0}, &decoder);
+        WorkerPlan(schema), vocabulary, vocabulary.size(), {0}, &decoder);
     if (!created) std::fprintf(stderr, "%s\n", created.message().c_str());
     Q4T_CHECK(created);
-    const std::vector<uint16_t> logits(6, Bf16(1));
+    const std::vector<uint16_t> logits(vocabulary.size(), Bf16(1));
     int32_t token = -1;
     Q4T_CHECK(!decoder->Select(logits, &token, 2));
     Q4T_CHECK(!decoder->Select(logits, &token, 5));
+    Q4T_CHECK(!decoder->Select(logits, &token, 6));
     Q4T_CHECK(decoder->Select(logits, &token, selected));
     Q4T_CHECK(decoder->Select(logits, &token, 0) && decoder->Terminated());
     SchemaReceipt expected;

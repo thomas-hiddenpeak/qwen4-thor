@@ -52,7 +52,7 @@ rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecyc
 
 Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md)
 
-JSON Schema 模式按初始请求检查字段类型、对象与数组内容、局部引用、枚举、长度和数值约束。纯 JSON 对象模式只要求合法对象。模式和格式由原生服务验证。版本和引用的真实性需按业务原件核对。rev784 随包版只检查根键。
+JSON Schema 模式按初始请求检查字段类型、对象与数组内容、局部引用、枚举、长度和数值约束。纯 JSON 对象模式只要求合法对象。[新版读取器](evidence/serve-reader-formats-20261216/README.md)还会核对 9 种字符串格式与锚定字面量，通用正则由原生服务检查。版本和引用的真实性需按业务原件核对。rev784 随包版只检查根键。
 
 ### 工具参数与调用交接
 
@@ -68,7 +68,7 @@ Responses 源码读取器在交出工具调用或提交游标前核对词元总�
 
 Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工具前核对声明的字段值。Python 与两版 Node SDK 分别拒绝 20 个异常副本，保留 7 个对照及 47 个既有结果。22 份异常日志未交出工具，4 种旧任务状态显式迁移后保持不变。[回放与迁移](evidence/serve-chat-schema-values-20261215/README.md)
 
-Python 与 Node 高层入口拼接 SSE 后核对全部候选。原有[根字段检查](evidence/serve-chat-structured-receipt-20261215/README.md)扩展到递归对象、数组、可空分支、枚举、精确数值和锚定字面量。函数参数按提交时的声明检查，显式关闭严格模式时保留建议语义。拒答和截断保持原有处理。原生服务继续验证通用正则及格式。应用执行工具前仍需授权。
+Python 与 Node 高层入口拼接 SSE 后核对全部候选。原有[根字段检查](evidence/serve-chat-structured-receipt-20261215/README.md)扩展到递归对象、数组、可空分支、枚举、精确数值和锚定字面量。函数参数按提交时的声明检查，显式关闭严格模式时保留建议语义。拒答和截断保持原有处理。[新版读取器](evidence/serve-reader-formats-20261216/README.md)会检查 9 种字符串格式。通用正则继续由原生服务验证。应用执行工具前仍需授权。
 
 托管工具流需保留原请求及公开游标。源码读取器在返回终态之前核对搜索阶段、MCP 参数、解释器代码和命令，恢复时对完整输出重新核算可见调用总数。Python SDK 只含 ID 的进度帧也可继续读取。已核验 416 个中断位置。审核授权仍由调用方决定。[真实回包与反例](evidence/serve-hosted-call-budget-20261214/README.md)
 

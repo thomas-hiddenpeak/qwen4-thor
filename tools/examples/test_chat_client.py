@@ -1737,6 +1737,29 @@ class ClientContracts(unittest.TestCase):
                         with self.assertRaises(client.ProtocolError):
                             client.validate_structured_receipt(request, answer)
 
+    def test_schema_formats_before_tool_dispatch(self):
+        folder = Path(__file__).resolve().parents[2] / "tests/fixtures/schema_formats"
+        for entry in json.loads((folder / "identity.json").read_bytes())["files"]:
+            if entry["file"] == "LICENSE":
+                continue
+            for group in json.loads((folder / entry["file"]).read_bytes()):
+                rule = dict(type="string", format=group["schema"]["format"])
+                schema = dict(type="object", properties=dict(value=rule), required=["value"])
+                spec = dict(name="lookup", parameters=schema, strict=True)
+                request = dict(tools=[dict(type="function", function=spec)])
+                for case in group["tests"]:
+                    if not isinstance(case["data"], str):
+                        continue
+                    raw = json.dumps(dict(value=case["data"]))
+                    call = dict(CALL, function=dict(name="lookup", arguments=raw))
+                    answer = completion(dict(role="assistant", content=None, tool_calls=[call]))
+                    with self.subTest(fmt=rule["format"], case=case["description"]):
+                        if case["valid"]:
+                            client.validate_tool_selection(request, answer)
+                        else:
+                            with self.assertRaisesRegex(client.ProtocolError, "arguments do not match"):
+                                client.validate_tool_selection(request, answer, preserve_tool_arguments=True)
+
     def test_declared_arguments_are_checked_before_selection_and_error_feedback(self):
         schema = dict(type="object", properties={"key": {"const": "different"}}, required=["key"])
         for legacy in (True, False):

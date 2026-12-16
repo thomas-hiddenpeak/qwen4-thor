@@ -1,5 +1,7 @@
 # Chat 工具客户端
 
+调用严格函数前检查[字符串格式和字面量](evidence/serve-reader-formats-20261216/README.md)。发现格式不符时停止派发。回填错误的选项只允许保留无法解析的原始参数，不会绕过已解析值的声明检查。
+
 接入时先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文的单项归档分别记录当时的测试版本。需要检查旧任务时，保留创建任务时使用的源码和原始回包。
 
 ## 从已存 Chat 恢复输入历史
@@ -10,7 +12,7 @@
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-prompt-receipt-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-reader-formats-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

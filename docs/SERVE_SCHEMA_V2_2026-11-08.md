@@ -1,5 +1,9 @@
 # A05：标准结构化输出与组合能力
 
+## 2026-12-16 的客户端和原生格式校验
+
+Python 和 Node [独立客户端](evidence/serve-reader-formats-20261216/README.md)在交出严格工具参数和结构化回答前检查 9 种字符串格式与锚定字面量。Responses 使用模板时也保留本轮显式工具的约束。原生校验器补齐双向文字域名的数字检查。四条读取路径各通过 2,541 个样本，六版 SDK 离线恢复 200 次。Thor 隔离账本保留四种任务状态。rev792 随包版本保持不变，原生修改待综合发行。系统库 libidn2 仅在检查国际化域名的 ASCII 编码标签时使用。下文早期阶段的开发模块状态保留作历史记录。
+
 A04已交付f8677aaf。继续总计划A05，下面是同一任务的实现顺序，
 不是删除剩余能力或停止总目标的理由。依据为2026-11-08抓取的
 [官方结构化输出指南](https://developers.openai.com/api/docs/guides/structured-outputs#supported-schemas)，

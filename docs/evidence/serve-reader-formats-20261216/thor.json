@@ -1,0 +1,15 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "time": "2026-12-16T12:57:27.888706+08:00",
+  "source": "a8eb805a60cb998fc5f5836d8f288f7d36745dbb",
+  "isolated_sqlite": true,
+  "real_ledger_modified": false,
+  "recorded_tls_messages": 12,
+  "model_starts": 0,
+  "live_tool_requests": 0,
+  "automatic_migration": false,
+  "approved_runtime": "6a6f399a7be701fbb3eaa098844f3e0257f759eeb124062693719c287b70947f",
+  "prior_snapshot": "636fe7670e8ce6940457377e7ba12ed3a4429bbbd5ae2b8c4851c49460b88896",
+  "repeated_reads": 0
+}

@@ -10,6 +10,22 @@ from tools.serve_responses.stream_client import (
     response_structured_text)
 
 
+class StandaloneReaderTests(unittest.TestCase):
+    def test_shared_string_checks_stay_identical(self):
+        # Both readers also ship on their own. No import of a sibling client.
+        from pathlib import Path
+        tools = Path(__file__).resolve().parents[1]
+
+        def shared(path):
+            text = path.read_text()
+            start = text.index('BEGIN shared receipt strings')
+            return text[start:text.index('END shared receipt strings', start)]
+
+        for chat, response in [('chat_client.py', 'stream_client.py'),
+                               ('js/chat_client.mjs', 'stream_client.mjs')]:
+            self.assertEqual(shared(tools/'examples'/chat), shared(tools/'serve_responses'/response))
+
+
 class PromptBindingTests(unittest.TestCase):
     @staticmethod
     def frames():
@@ -36,6 +52,27 @@ class PromptBindingTests(unittest.TestCase):
                         dict(extra_body=dict(prompt=dict(id='wrong')))):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(resource, request=request)
+
+    def test_prompt_keeps_explicit_tool_bindings_and_subsequent_replacements(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        tool = deepcopy(final['tools'][0])
+        tool['strict'] = True
+        request = dict(prompt=dict(final['prompt']), tools=[tool])
+        self.assertEqual(response_client_calls(final, request=request), final['output'])
+        tool['parameters']['properties']['path'] = dict(type='string', format='hostname')
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+        request['input'] = [dict(type='additional_tools', tools=final['tools'])]
+        self.assertEqual(response_client_calls(final, request=request), final['output'])
+        del request['input']
+        tool.update(strict=False, allowed_callers=['programmatic'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
 
     def test_resume_and_lookup_preserve_the_default_version(self):
         frames = self.frames()
@@ -694,6 +731,21 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         item = dict(type='message', role='assistant', status='completed', content=content)
         return dict(object='response', id='resp_x', status='completed', output=[item])
 
+    def test_format_and_literal_apply_through_references(self):
+        rule = dict(type='string', format='hostname', pattern=r'^docs\.test$')
+        self.schema['properties']['n'] = dict(anyOf=[dict(type='null'), rule])
+        for text in ['null', '"docs.test"']:
+            read_response_resource(self.response('{"n":' + text + '}'), request=self.request)
+        for text in ['"docsXtest"', '"other.test"', '"xn--0-ymc5o"']:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response('{"n":' + text + '}'), request=self.request)
+        del rule['pattern']
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response('{"n":"xn--0-ymc5o"}'), request=self.request)
+        rule.update(format='duration', pattern='^P[0-9]+Y$')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response('{"n":"P' + '9'*65536 + '"}'), request=self.request)
+
     def test_complete_object_and_key_limits(self):
         item = self.response('{"n":', '9007199254740993}')
         self.assertIs(read_response_resource(item, request=self.request), item)
@@ -1073,6 +1125,22 @@ class ResponseCallTests(unittest.TestCase):
             self.call['arguments'] = text
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
                 read_response_resource(self.response, request=self.request)
+
+    def test_format_failure_does_not_release_call_or_advance_cursor(self):
+        rule = dict(type='string', format='date')
+        params = dict(type='object', properties=dict(at=rule), required=['at'])
+        self.request['tools'][0].update(strict=True, parameters=params)
+        raw = '{"at":"1900-02-29"}'
+        self.call['arguments'] = self.events[2]['delta'] = self.events[3]['arguments'] = raw
+        self.events[4]['item']['arguments'] = raw
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(self.events, request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response, request=self.request)
+        self.request['tools'][0]['strict'] = False
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
 
     def test_parameters_are_pinned_before_the_first_fragment(self):
         schema = dict(type='object', required=['path'], properties=dict(path=dict(const='safe')))
