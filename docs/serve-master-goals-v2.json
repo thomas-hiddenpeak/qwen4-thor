@@ -277,7 +277,8 @@
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
-        "evidence/serve-chat-video-contract-20261216/README.md"
+        "evidence/serve-chat-video-contract-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5472,7 +5473,8 @@
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-reader-history-20261216/README.md",
         "evidence/serve-program-inline-files-20261216/README.md",
-        "evidence/serve-chat-video-contract-20261216/README.md"
+        "evidence/serve-chat-video-contract-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11914,7 +11916,8 @@
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
-        "evidence/serve-chat-video-contract-20261216/README.md"
+        "evidence/serve-chat-video-contract-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16648,7 +16651,8 @@
         "evidence/serve-moe-stream-release-20261216/README.md",
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-        "evidence/serve-responses-read-memory-20261216/README.md"
+        "evidence/serve-responses-read-memory-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18060,7 +18064,8 @@
         "evidence/serve-program-state-migration-20261216/README.md",
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
-        "evidence/serve-response-checkpoint-20261216/README.md"
+        "evidence/serve-response-checkpoint-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20418,7 +20423,8 @@
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
-        "evidence/serve-chat-video-contract-20261216/README.md"
+        "evidence/serve-chat-video-contract-20261216/README.md",
+        "evidence/serve-stored-completion-memory-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34595,6 +34601,23 @@
           "installed_openapi": "8fb3ee04e0a6e1d8f7dd86892c95d38fc5fe54aabc5fc30043a8de4f4dfa771a",
           "sdk_simulated_get": 120,
           "distribution": "Use the matching companion validator and Python stored page helper. Check the bundled declarations at the next grouped release.",
+          "whole_task_complete": false
+        },
+        "stored_completion_memory": {
+          "level": 2,
+          "verification": "evidence/serve-stored-completion-memory-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "82bb15ef8b53d56c745ef45e0379a651bd1236066243302eaaad5f22573f2807",
+          "protocol": "a8992e40112f8cca758c22236280a2b3d05175854a85c049b4920d92b9923984",
+          "cpu_contracts": 25,
+          "pressure_probes": 3,
+          "model_starts": 1,
+          "tls_requests": 13,
+          "generations": 3,
+          "sdk_gets": 54,
+          "aggregate_physical_limit": false,
+          "scope": "Stored Chat completion and filtered list. Recheck with both packages at the next integrated release.",
           "whole_task_complete": false
         }
       }

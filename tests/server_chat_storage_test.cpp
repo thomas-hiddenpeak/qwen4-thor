@@ -356,6 +356,165 @@ Q4T_TEST(chat_storage_projects_native_parts_without_losing_media_or_text) {
   return true;
 }
 
+Q4T_TEST(chat_storage_admits_completion_list_and_lookup_before_encoding) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  const auto save = [&](const std::string& id, int age, size_t bytes) {
+    auto resource = Output(id, age);
+    Set(&resource, "choices",
+        Parse(R"([{"index":0,"finish_reason":"stop","message":{"role":)"
+              R"("assistant","content":")" +
+              std::string(bytes, 'z') + R"("}}])"));
+    return chats.Save(Input(), resource, Access());
+  };
+  Q4T_CHECK(Ok(save("chatcmpl_small", 0, 16)));
+  Q4T_CHECK(Ok(save("chatcmpl_big", 10, 75000)));
+  Q4T_CHECK(Ok(save("chatcmpl_last", 20, 78000)));
+  const auto original = ReadRecord(objects, "chatcmpl_big");
+  Q4T_CHECK(Ok(original));
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  const auto get = [&](std::string suffix, OptionalMemoryLease& lease,
+                       std::string tenant = "client:a") {
+    return HandleStoredChatRequest(objects, "GET",
+                                   "/v1/chat/completions" + suffix, "",
+                                   Access(tenant), &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get("?limit=1&order=desc", small);
+  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more") &&
+            first.value.GetString("last_id") == "chatcmpl_small");
+  Q4T_CHECK(Ok(get("/chatcmpl_small", small)));
+  const auto filtered = get("?model=another", small);
+  Q4T_CHECK(Ok(filtered) && filtered.value.GetArray("data")->array.empty());
+  Q4T_CHECK(get("/chatcmpl_big", small, "client:b").http_status == 404);
+  Q4T_CHECK(!budget.Used());
+  bool both_rejected = true;
+  for (const auto& path : {"/chatcmpl_big", "?order=desc"}) {
+    OptionalMemoryLease declined(budget);
+    const auto failed = get(path, declined);
+    std::printf("read=%s status=%d code=%s held=%lu\n", path,
+                failed.http_status, failed.code.c_str(), budget.Used());
+    both_rejected &= failed.http_status == 503 && !failed.commit_unknown &&
+                     failed.code == "chat_page_memory_exhausted" &&
+                     failed.value.IsNull() && !budget.Used();
+  }
+  Q4T_CHECK(both_rejected);
+  const std::string list = "?order=desc&after=chatcmpl_small";
+  available = 1ULL << 30;
+  uint64_t held;
+  std::string expected;
+  {
+    OptionalMemoryLease page(budget);
+    auto result = get(list, page);
+    Q4T_CHECK(Ok(result) && !result.value.GetBool("has_more"));
+    Q4T_CHECK(result.value.GetString("first_id") == "chatcmpl_big");
+    Q4T_CHECK(result.value.GetString("last_id") == "chatcmpl_last");
+    expected = OutputJson(result.value);
+    held = budget.Used();
+    Q4T_CHECK(held >= 6 * expected.size());
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(get("/chatcmpl_big", competing).http_status == 503);
+    Q4T_CHECK(Ok(get("/chatcmpl_small", competing)));
+    Q4T_CHECK(budget.Used() == held);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    OptionalMemoryLease retry(budget);
+    const auto result = get(list, retry);
+    Q4T_CHECK(Ok(result) && OutputJson(result.value) == expected);
+    Q4T_CHECK(budget.Used() == held);
+  }
+  {
+    OptionalMemoryLease single(budget);
+    const auto result = get("/chatcmpl_big", single);
+    Q4T_CHECK(Ok(result) &&
+              budget.Used() >= 6 * OutputJson(result.value).size());
+    Q4T_CHECK(OutputJson(result.value) ==
+              OutputJson(*original.value.Find("data")->Find("response")));
+  }
+  Q4T_CHECK(!budget.Used());
+  Q4T_CHECK(OutputJson(ReadRecord(objects, "chatcmpl_big").value) ==
+            OutputJson(original.value));
+  return true;
+}
+
+Q4T_TEST(chat_storage_filtered_list_holds_credit_across_object_pages) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  // The store returns at most 100 records. Only the first and last match.
+  for (int i = 0; i <= 100; ++i) {
+    auto output = Output("chatcmpl_row" + std::to_string(i), i);
+    if (i == 0 || i == 100) {
+      Set(&output, "choices",
+          Parse(R"([{"index":0,"finish_reason":"stop","message":{"role":)"
+                R"("assistant","content":")" +
+                std::string(36000, 'x') + R"("}}])"));
+    } else {
+      Set(&output, "model", String("other"));
+    }
+    Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  }
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  const auto get = [&](int limit, OptionalMemoryLease& lease) {
+    return HandleStoredChatRequest(
+        objects, "GET",
+        "/v1/chat/completions?order=desc&model=q4t&limit=" +
+            std::to_string(limit),
+        "", Access(), &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get(1, small);
+  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more") &&
+            first.value.GetString("last_id") == "chatcmpl_row0");
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease denied(budget);
+  const auto reply = get(2, denied);
+  std::printf("cross_page status=%d code=%s held=%lu\n", reply.http_status,
+              reply.code.c_str(), budget.Used());
+  Q4T_CHECK(reply.http_status == 503 && reply.value.IsNull() &&
+            reply.code == "chat_page_memory_exhausted" && !budget.Used());
+  available = 1ULL << 30;
+  OptionalMemoryLease retry(budget);
+  const auto page = get(2, retry);
+  Q4T_CHECK(Ok(page) && !page.value.GetBool("has_more") &&
+            page.value.GetString("first_id") == "chatcmpl_row0" &&
+            page.value.GetString("last_id") == "chatcmpl_row100" &&
+            budget.Used() >= 6 * OutputJson(page.value).size());
+  return true;
+}
+
+Q4T_TEST(chat_storage_completion_growth_preserves_concurrent_reservations) {
+  static thread_local uint64_t available;
+  available = OptionalMemoryBudget::kMargin + 120;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  {
+    OptionalMemoryLease pending(budget);
+    Q4T_CHECK(!pending.GrowGuardedTo(0));
+    Q4T_CHECK(pending.GrowGuardedTo(60));
+    {
+      OptionalMemoryLease other(budget);
+      Q4T_CHECK(other.AcquireExact(40));
+      Q4T_CHECK(!other.GrowGuardedTo(45));
+      Q4T_CHECK(!pending.GrowGuardedTo(81) && budget.Used() == 100);
+      Q4T_CHECK(pending.GrowGuardedTo(80) && budget.Used() == 120);
+    }
+    Q4T_CHECK(pending.GrowGuardedTo(70) && budget.Used() == 80);
+    Q4T_CHECK(!pending.GrowGuardedTo(UINT64_MAX) && budget.Used() == 80);
+    Q4T_CHECK(pending.GrowGuardedTo(120) && budget.Used() == 120);
+  }
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease metadata(budget);
+  Q4T_CHECK(metadata.Acquire(0) && !metadata.GrowGuardedTo(1));
+  return true;
+}
+
 Q4T_TEST(chat_storage_admits_selected_page_before_expanding_refusals) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

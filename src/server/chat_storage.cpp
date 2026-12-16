@@ -1,6 +1,7 @@
 #include "q4t/server/chat_storage.h"
 
 #include <algorithm>
+#include <array>
 #include <ctime>
 #include <optional>
 #include <span>
@@ -138,6 +139,33 @@ bool ReservePage(std::span<const Json> rows, OptionalMemoryLease& lease) {
   // Allow for escaping, string growth, nested serialization temporaries
   // and the fixed-length HTTP response. This is an admission estimate.
   return wire <= (64U << 10) || lease.Acquire(tree + 6 * wire);
+}
+
+// The object worker accounts for one IPC reply at a time. The HTTP response
+// outlives it and can contain selected completions from many such replies.
+class CompletionRead {
+ public:
+  explicit CompletionRead(OptionalMemoryLease* lease) : lease_(lease) {
+    if (!lease_) {
+      if (auto budget = OptionalMemoryBudget::Service())
+        lease_ = &local_.emplace(budget);
+    }
+  }
+
+  bool Admit(uint64_t wire, uint64_t tree) {
+    constexpr uint64_t kSmall = 64U << 10;
+    return !lease_ || (wire <= kSmall && tree <= kSmall) ||
+           lease_->GrowGuardedTo(tree + 6 * wire);
+  }
+
+ private:
+  std::optional<OptionalMemoryLease> local_;
+  OptionalMemoryLease* lease_;
+};
+
+ObjectReply CompletionPressure() {
+  return Error(503, "chat_page_memory_exhausted",
+               "Insufficient memory to prepare stored completions");
 }
 
 // Project on read so existing records keep their IDs and original disk bytes.
@@ -353,11 +381,18 @@ ObjectReply StoredChats::Read(const std::string& id,
   return Completion(result.value) ? result : StateError();
 }
 ObjectReply StoredChats::Retrieve(const std::string& id,
-                                  const StateAccess& access) {
+                                  const StateAccess& access,
+                                  OptionalMemoryLease* page_memory) {
+  CompletionRead memory(page_memory);
   auto result = Read(id, access);
   if (result.ok()) {
-    auto response = *Completion(result.value);
-    result.value = std::move(response);
+    // Read has validated ownership and the full envelope. Detach the
+    // selected child before replacing its parent.
+    auto& response = Field(Field(result.value, "data"), "response");
+    const auto size = MeasureInputJson(response);
+    if (!memory.Admit(size.encoded, size.capacity)) return CompletionPressure();
+    auto selected = std::move(response);
+    result.value = std::move(selected);
   }
   return result;
 }
@@ -398,31 +433,49 @@ ObjectReply StoredChats::Erase(const std::string& id,
   return result;
 }
 ObjectReply StoredChats::List(const ChatListOptions& options,
-                              const StateAccess& access) {
+                              const StateAccess& access,
+                              OptionalMemoryLease* page_memory) {
   if (!ValidOptions(options, false))
     return Invalid("Invalid list options", "query");
   auto request = Request(ObjectOperation::kList, "", access);
   request.limit = 100;
   request.after = options.after;
   request.descending = options.descending;
+  CompletionRead memory(page_memory);
   Json items = Array();
-  size_t bytes = 0;
+  const size_t limit = options.limit;
+  items.array.reserve(limit);
+  size_t bytes = 0, tree = items.array.capacity() * sizeof(Json);
   for (;;) {
     auto result = objects_.Execute(request, access.deadline, access.cancelled);
     if (!result.ok()) return result;
-    const auto* rows = result.value.GetArray("data");
-    if (!rows) return StateError();
-    for (const auto& row : rows->array) {
+    if (!result.value.GetArray("data")) return StateError();
+    // Keep references into this single reply until the selected slice is
+    // admitted. Get one budget observation per contributing batch.
+    std::array<Json*, 100> selected;
+    size_t count = 0;
+    bool full = false;
+    for (auto& row : Field(result.value, "data").array) {
       const auto* response = Completion(row);
       if (!response) return StateError();
       if (!Matches(*response, options)) continue;
-      const auto size = OutputJson(*response).size();
-      if (items.array.size() == static_cast<size_t>(options.limit) ||
-          (!items.array.empty() && bytes + size > kMaxFrame / 2))
-        return Result(Page(std::move(items), true));
-      items.array.push_back(*response);
-      bytes += size;
+      const auto size = MeasureInputJson(*response);
+      const size_t total = items.array.size() + count;
+      if (total == limit || (total && bytes + size.encoded > kMaxFrame / 2)) {
+        full = true;
+        break;
+      }
+      selected[count++] = &Field(Field(row, "data"), "response");
+      bytes += size.encoded;
+      tree += size.capacity - sizeof(Json);
     }
+    if (count) {
+      const auto wire = 384 + bytes + items.array.size() + count;
+      if (!memory.Admit(wire, tree)) return CompletionPressure();
+      for (size_t i = 0; i < count; ++i)
+        items.array.push_back(std::move(*selected[i]));
+    }
+    if (full) return Result(Page(std::move(items), true));
     if (!result.value.GetBool("has_more"))
       return Result(Page(std::move(items), false));
     const auto cursor = result.value.GetString("last_id");
@@ -538,9 +591,9 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
     return Invalid("Query is not allowed", "query");
   }
   StoredChats chats(objects);
-  if (collection) return chats.List(options, access);
+  if (collection) return chats.List(options, access, page_memory);
   if (messages) return chats.Messages(id, options, access, page_memory);
-  if (method == "GET") return chats.Retrieve(id, access);
+  if (method == "GET") return chats.Retrieve(id, access, page_memory);
   if (method == "DELETE") return chats.Erase(id, access);
   Json request;
   auto status = io::ParseJson(body, &request, true, kSchemaJsonLimits);
