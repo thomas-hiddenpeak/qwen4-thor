@@ -77,7 +77,7 @@ class ChatAudio(unittest.TestCase):
         body = dict(messages=[user, user])
         size = len(b64decode(WAV))
         limits['max_bytes'] = 2*size
-        with patch('tools.serve_protocol.audio_validation.b64decode', wraps=b64decode) as decode:
+        with patch.object(chat_client.base64, 'b64decode', wraps=b64decode) as decode:
             Validator(schema).validate(body)
             self.assertTrue(decode.called)
             self.assertLess(max(len(c.args[0]) for c in decode.call_args_list), len(WAV))

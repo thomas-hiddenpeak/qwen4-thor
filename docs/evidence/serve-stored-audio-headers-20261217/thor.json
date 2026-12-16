@@ -1,0 +1,47 @@
+{
+  "writer": "3a990077d171cb21f2d6b63b084f713f1627238b668f35e12743ea5a19020439",
+  "reader_digest": "e072cfcc1e6d835d77a25ec70d1fbe93c8fb501888f76960a2b54d780f0d1a31",
+  "checked": {
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  },
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "isolated_sqlite": true,
+  "standalone": "c1db15fbd9965aadd673edfd24fc63a70392051e35a6cabbe265aba8523818e0",
+  "common_sources": {
+    "764": "d6b37e6f25a526dfda42b8df0b5d9a37666b2832",
+    "765": "083e4464ee25a888d7043915c165b00041395ec3",
+    "766": "4c09efc885311972a57f2ccaa1b63b53c2fa5cdc",
+    "767": "4123a63e4d1a9110d0fa7df37787cf66cc716010"
+  }
+}

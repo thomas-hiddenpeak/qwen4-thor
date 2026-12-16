@@ -75,6 +75,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 断线后找回已存 Chat 回答
 
+恢复带录音的历史时使用[已核验的独立包](evidence/serve-stored-audio-headers-20261217/README.md)。如果录音与声明的容器格式不符，客户端报 `ProtocolError`。此时请保留原始页排查，避免将残缺历史送入下一轮。
+
 [项目查询示例](evidence/serve-project-turn-recovery-20261217/README.md)会在连续中断后保留已核对且信息更完整的工具事件。保留整个私有目录。单份 `received` 文件上限 1 MiB，替换时需为新旧两份留足空间。冲突时停止分派并核对原操作。旧任务可续接，无法补回过去未保存的片段。
 
 如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
@@ -97,7 +99,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-stored-audio-headers-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，

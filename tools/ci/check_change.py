@@ -190,10 +190,11 @@ def select(paths, root=ROOT):
         jobs.add(INVENTORY_CONTRACT)
     if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
         jobs.add(unit_for(HISTORY_SUITE))
-    if {AUDIO_VALIDATOR, CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py'}.intersection(paths):
+    # Standalone Python and schema validation share the container reader.
+    audio_inputs = {AUDIO_VALIDATOR, 'tools/examples/chat_client.py', 'tools/serve_protocol/check_contract.py'}
+    if (audio_inputs | {CONTRACT_BUILDER}).intersection(paths):
         jobs.add(unit_for(AUDIO_SUITE))
-    if (STORED_HISTORY_SOURCES | {'tools/serve_chat_storage/python_client.py',
-                                  'tools/serve_protocol/check_contract.py', AUDIO_VALIDATOR}).intersection(paths):
+    if (STORED_HISTORY_SOURCES | audio_inputs | {'tools/serve_chat_storage/python_client.py'}).intersection(paths):
         jobs.add(unit_for(STORED_HISTORY_SUITE))
     if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):
         jobs.add(REQUEST_CHECK)

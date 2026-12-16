@@ -15,6 +15,7 @@ import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES,
 
 const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
 const MODEL = 'qwen3.8-flash-next', ID = 'js-unit', HEX = 'a'.repeat(64);
+const WAV = 'UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICAgICAgICAgICAgICAgICAgA==', MP3_HEADER = 'SUQzAAAAAAAAAAAA';
 const COUNTS = { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 };
 const request = stream => makeRequest([{ role: 'user', content: 'q' }], {
   stream, request_id: ID, cancel_token: HEX, max_completion_tokens: 128 });
@@ -79,15 +80,17 @@ test('stored media checks sources and cache markers before replay', () => {
     assert.deepEqual(restoreStoredMessages(id, [page]), [{ role: 'user', content: [part] }]);
   };
   const marker = { mode: 'explicit', ttl: '12h' };
-  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'wav' } };
+  const audio = { type: 'input_audio', input_audio: { data: WAV, format: 'wav' } };
   restore({ ...audio, prompt_cache_breakpoint: marker });
   restore({ type: 'file', file: { file_id: 'f-1', filename: '资料.pdf' } });
   restore({ type: 'file', file: { file_data: 'data:application/pdf;base64,AAA=' } });
   for (const file of [{}, { file_id: 'f', file_data: 'AQ==' }, { file_id: 'f', filename: '中'.repeat(342) },
     { file_id: 'f/1' }, { file_data: 'AAB=' }, { file_data: 'data:x,AQ==' }])
     assert.throws(() => restore({ type: 'file', file }), ProtocolError);
-  for (const input_audio of [{ format: 'ogg', data: 'AQ==' }, { format: 'mp3', data: 'AB==' },
-    { format: 'wav', data: 'AQ==', extra: null }])
+  for (const input_audio of [{ format: 'ogg', data: WAV }, { format: 'mp3', data: 'AB==' },
+    { format: 'wav', data: WAV, extra: null }, { format: 'wav', data: 'AQ==' },
+    { format: 'wav', data: MP3_HEADER }, { format: 'mp3', data: WAV },
+    { format: 'wav', data: WAV.slice(0, -4) }, { format: 'mp3', data: '//EAAAAAAAAAAAAA' }])
     assert.throws(() => restore({ type: 'input_audio', input_audio }), ProtocolError);
   for (const bad of [null, {}, { ...marker, ttl: null }, { ...marker, mode: 'implicit' }])
     assert.throws(() => restore({ ...audio, prompt_cache_breakpoint: bad }), ProtocolError);
@@ -97,7 +100,7 @@ test('visual limit counts sources across pages instead of projected frames', () 
   const { id, pages } = storedTrace();
   const url = 'data:image/png;base64,AQ==';
   const image = { type: 'image_url', image_url: { url } };
-  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  const audio = { type: 'input_audio', input_audio: { data: MP3_HEADER, format: 'mp3' } };
   for (const page of pages) page.data = page.data.map(row => ({
     id: row.id, role: 'user', content: null, content_parts: [image, audio],
   }));
@@ -155,7 +158,7 @@ test('stored argument limits keep identified errors only', () => {
 
 test('audio limit spans stored pages', () => {
   const { id, pages } = storedTrace();
-  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  const audio = { type: 'input_audio', input_audio: { data: MP3_HEADER, format: 'mp3' } };
   for (const page of pages) page.data = page.data.map(row => ({
     id: row.id, role: 'user', content: null, content_parts: [audio],
   }));

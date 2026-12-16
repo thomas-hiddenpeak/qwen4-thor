@@ -18,6 +18,8 @@ import chat_client as client
 from test_deadline_http import DeadlineTests
 
 
+WAV = "UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICAgICAgICAgICAgICAgICAgA=="
+MP3_HEADER = "SUQzAAAAAAAAAAAA"
 USAGE = dict(prompt_tokens=10, completion_tokens=4, total_tokens=14,
              prompt_tokens_details=dict(cached_tokens=3))
 LOOKUP_TOOLS = [dict(type="function", function=dict(name="lookup"))]
@@ -131,7 +133,7 @@ class StoredChatRecovery(unittest.TestCase):
                              [dict(role="user", content=[part])])
 
         marker = dict(mode="explicit", ttl="12h")
-        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="wav"))
+        audio = dict(type="input_audio", input_audio=dict(data=WAV, format="wav"))
         restore(dict(audio, prompt_cache_breakpoint=marker))
         restore(dict(type="file", file=dict(file_id="f-1", filename="资料.pdf")))
         restore(dict(type="file", file=dict(file_data="data:application/pdf;base64,AAA=")))
@@ -139,8 +141,10 @@ class StoredChatRecovery(unittest.TestCase):
                       dict(file_id="f/1"), dict(file_data="AAB="), dict(file_data="data:x,AQ==")):
             with self.assertRaises(client.ProtocolError):
                 restore(dict(type="file", file=value))
-        for data in (dict(format="ogg", data="AQ=="), dict(format="mp3", data="AB=="),
-                     dict(format="wav", data="AQ==", extra=None)):
+        for data in (dict(format="ogg", data=WAV), dict(format="mp3", data="AB=="),
+                     dict(format="wav", data=WAV, extra=None), dict(format="wav", data="AQ=="),
+                     dict(format="wav", data=MP3_HEADER), dict(format="mp3", data=WAV),
+                     dict(format="wav", data=WAV[:-4]), dict(format="mp3", data="//EAAAAAAAAAAAAA")):
             with self.assertRaises(client.ProtocolError):
                 restore(dict(type="input_audio", input_audio=data))
         for bad in (None, {}, dict(marker, ttl=None), dict(marker, mode="implicit")):
@@ -151,7 +155,7 @@ class StoredChatRecovery(unittest.TestCase):
         cid, pages, _ = self.capture()
         url = "data:image/png;base64,AQ=="
         image = dict(type="image_url", image_url=dict(url=url))
-        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        audio = dict(type="input_audio", input_audio=dict(data=MP3_HEADER, format="mp3"))
         for page in pages:
             page["data"] = [dict(id=row["id"], role="user", content=None,
                                  content_parts=[image, audio]) for row in page["data"]]
@@ -191,7 +195,7 @@ class StoredChatRecovery(unittest.TestCase):
 
     def test_audio_limit_spans_stored_pages(self):
         cid, pages, _ = self.capture()
-        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        audio = dict(type="input_audio", input_audio=dict(data=MP3_HEADER, format="mp3"))
         for page in pages:
             for row in page["data"]:
                 key = row["id"]

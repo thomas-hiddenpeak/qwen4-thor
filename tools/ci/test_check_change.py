@@ -47,6 +47,7 @@ class ImpactTests(unittest.TestCase):
         paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
         jobs, _, needs = gate.select(paths, self.root)
         self.assertCountEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py'),
+                                     gate.unit_for(gate.AUDIO_SUITE), gate.unit_for(gate.STORED_HISTORY_SUITE),
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
