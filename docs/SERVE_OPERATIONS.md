@@ -15,6 +15,10 @@ CA交接和Key轮换使用各自入口。迁移不证明目标已部署，不自
 
 ## 收集诊断
 
+主线源码出现 `constraint_step_timeout` 时，在同一份脱敏日志中按 `id_hash` 关联 `grammar-step` 和请求结束记录。`step` 从 1 计数。`phase` 可为发送令牌 `send`、等待回复头 `reply`、读取掩码 `mask`、读取语义回执 `receipts` 或最终核验 `verify`。该记录只补充诊断，不能把它与 HTTP、请求结束记录相加计算失败次数。rev792 仍使用原日志。
+
+`elapsed_us` 与 `phase_us` 分别是单步及最后阶段的观察时间，不含回收。`max_poll_gap_us` 表示父进程观察到的最大轮询间隔。超过 100 毫秒才尝试采样子进程时钟，后续间隔至少 200 毫秒。`sampled_us` 和 `worker_cpu_us` 是有效采样窗口与其中的子进程 CPU 增量，缺少两次有效读数均记 -1。等待回包头包含语法匹配，不能从这一阶段或单个零值判断阻塞原因。保留原始 503 和[恢复证据](evidence/serve-grammar-step-deadline-20261216/README.md)，不要自动重发工具请求。
+
 先确认自己负责的服务 PID 与端口，记录业务是否仍在输出。不要用同名
 进程匹配结果直接 kill；PID、启动 ticks、boot ID、监听 socket 归属与
 ELF SHA 必须一致。开发验证仍遵守 GPU 独占约定，诊断工具不会获取或

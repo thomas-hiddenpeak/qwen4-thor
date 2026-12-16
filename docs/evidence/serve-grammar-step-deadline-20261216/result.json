@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "model_starts": 1,
+  "pid": 1768541,
+  "profile": "light",
+  "role": "source-light",
+  "model_requests": 3,
+  "public_calls": 6,
+  "model_restarts": 0,
+  "fault_injections": 1,
+  "exit": 0,
+  "ports_released": true,
+  "protected_unchanged": true,
+  "seconds": 78.28559351246804
+}

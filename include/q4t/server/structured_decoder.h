@@ -31,6 +31,18 @@ int MaybeRunGrammarWorker(int argc, char** argv);
 // response decoder; empty/special and padded ids are never normal text.
 class StructuredDecoder {
  public:
+  // Last observed transport phase. A reply wait includes matching and any
+  // scheduling delay. CPU deltas cover only the sampled part of a slow step.
+  struct StepTimeout {
+    const char* phase = "send";
+    uint64_t step = 0;
+    int64_t elapsed_us = 0;
+    int64_t phase_us = 0;
+    int64_t max_poll_gap_us = 0;
+    int64_t sampled_us = -1;
+    int64_t worker_cpu_us = -1;
+  };
+
   ~StructuredDecoder();
   static Status Create(const OutputConstraints& plan,
                        const std::vector<std::string>& decoded_vocab,
@@ -49,6 +61,7 @@ class StructuredDecoder {
                 std::span<const uint8_t> additional_mask = {});
   bool Terminated() const;
   GrammarFailure Failure() const;
+  const StepTimeout* TimedOutStep() const;
   // Read after Select/termination on the request's owning thread. Receipt
   // production never loads optional validation libraries in the parent.
   const std::vector<SchemaReceipt>& Receipts() const;

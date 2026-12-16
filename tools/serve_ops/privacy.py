@@ -50,7 +50,11 @@ INTEGERS = {'instance', 'seq', 'released', 'status', 'system_error', 'poll_event
 TIMINGS = {'elapsed_ms', 'slot_wait_ms', 'model_lock_ms', 'tokenizer_lock_ms',
            'scheduler_completion_ms', 'stream_write_ms', 'input_wait_ms'}
 IDS = {'id', 'trace_id', 'completion_id'}
-KINDS = {'request', 'http', 'http-receive', 'http-write', 'memory-admission'}
+KINDS = {'request', 'http', 'http-receive', 'http-write', 'memory-admission',
+         'grammar-step'}
+STEP_PHASES = {'send', 'reply', 'mask', 'receipts', 'verify'}
+STEP_NUMBERS = {'step', 'elapsed_us', 'phase_us', 'max_poll_gap_us',
+                'sampled_us', 'worker_cpu_us'}
 
 
 def project(raw, *, salt=None):
@@ -69,6 +73,19 @@ def project(raw, *, salt=None):
                 bad = True
                 break
             seen.add(key)
+            if match[1] == 'grammar-step':
+                if key == 'phase' and value in STEP_PHASES:
+                    row[key] = value
+                    continue
+                if key in STEP_NUMBERS and re.fullmatch(r'-?[0-9]{1,16}', value):
+                    number = int(value)
+                    minimum = -1 if key in {'sampled_us', 'worker_cpu_us'} else 0
+                    if minimum <= number <= 2**53-1:
+                        row[key] = number
+                        continue
+                if key != 'id':
+                    bad = True
+                    break
             if key in IDS and re.fullmatch(r'[a-zA-Z0-9_.:-]{1,128}', value):
                 row[key+'_hash'] = hmac.new(salt, value.encode(), hashlib.sha256).hexdigest()
             elif key in ENUMS:
@@ -84,6 +101,13 @@ def project(raw, *, salt=None):
                     row[key] = number
             else:
                 unknown += 1
+        if match[1] == 'grammar-step':
+            bad = (bad or not STEP_NUMBERS.issubset(row) or 'phase' not in row
+                   or 'id_hash' not in row or row['step'] == 0
+                   or row['phase_us'] > row['elapsed_us']
+                   or row['max_poll_gap_us'] > row['elapsed_us']
+                   or row['sampled_us'] > row['elapsed_us']
+                   or (row['sampled_us'] == -1) != (row['worker_cpu_us'] == -1))
         if bad or len(row) == 1:
             omitted += 1
         else:

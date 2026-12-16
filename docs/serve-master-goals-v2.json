@@ -270,7 +270,8 @@
         "evidence/serve-chat-argument-budgets-20261216/README.md",
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3060,7 +3061,8 @@
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -11872,7 +11874,8 @@
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15362,7 +15365,8 @@
         "evidence/serve-observer-thread-capacity-20261213/README.md",
         "evidence/serve-observer-mov-release-20261213/issued.json",
         "evidence/serve-structured-timeout-ops-20261216/README.md",
-        "evidence/serve-structured-timeout-ops-20261216/report.json"
+        "evidence/serve-structured-timeout-ops-20261216/report.json",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -15609,7 +15613,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-guardian-readers-20261215/issued.json",
         "evidence/serve-structured-timeout-ops-20261216/README.md",
-        "evidence/serve-structured-timeout-ops-20261216/report.json"
+        "evidence/serve-structured-timeout-ops-20261216/report.json",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": {
         "engine_sha256": "c6285915be1dda92601b268c869e6645eb967689a408f4a2619984acfbd9ca20",
@@ -18004,7 +18009,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-chat-argument-budgets-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20351,7 +20357,8 @@
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-grammar-step-deadline-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34319,6 +34326,23 @@
           "restored_cursors": 30,
           "scope": "Responses and Realtime prompt references. Responses tool dispatch and stream identity with original request and saved version.",
           "whole_task_complete": false
+        },
+        "grammar_step_deadline": {
+          "level": 2,
+          "verification": "evidence/serve-grammar-step-deadline-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "5606ab95e901085007d4260cd071221d1ed8b4fcf74fdf0b54389d61cc6ba6b0",
+          "protocol": "3daaf2ffa0196f39089cbbba18520339249408675ce6690de33376ac2c6d0bdd",
+          "decoder_cases": 19,
+          "ops_tests": 40,
+          "driver_controls": 2,
+          "model_starts": 1,
+          "tls_requests": 6,
+          "model_requests": 3,
+          "model_restarts": 0,
+          "step_ms": 2000,
+          "natural_cause_confirmed": false
         }
       }
     },
@@ -36439,7 +36463,9 @@
       "natural_cause_confirmed": false,
       "deadline_ms": 2000,
       "reader_delivery": "source",
-      "next": "On a new occurrence, distinguish time spent sending the token, matching, replying and waiting for CPU. Preserve the original HTTP 503."
+      "next": "On natural recurrence collect step and phase, parent poll gap and worker CPU sample. Preserve 503. A delayed success is fixed separately. A reply wait alone cannot locate the stall inside the worker.",
+      "late_reply_regression": "evidence/serve-grammar-step-deadline-20261216/README.md",
+      "timeout_sample": "evidence/serve-grammar-step-deadline-20261216/timing.json"
     },
     "phase_host_contracts": {
       "state": "targeted_native_and_dispatch_checks_passed",
