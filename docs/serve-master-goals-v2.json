@@ -3115,7 +3115,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
-        "evidence/serve-recovery-request-binding-20261217/README.md"
+        "evidence/serve-recovery-request-binding-20261217/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5535,7 +5536,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
-        "evidence/serve-recovery-request-binding-20261217/README.md"
+        "evidence/serve-recovery-request-binding-20261217/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10345,7 +10347,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12008,7 +12011,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
-        "evidence/serve-nested-presence-review-20261217/README.md"
+        "evidence/serve-nested-presence-review-20261217/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18188,7 +18192,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
-        "evidence/serve-recovery-request-binding-20261217/README.md"
+        "evidence/serve-recovery-request-binding-20261217/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20574,7 +20579,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
-        "evidence/serve-recovery-request-binding-20261217/README.md"
+        "evidence/serve-recovery-request-binding-20261217/README.md",
+        "evidence/serve-project-receipt-recovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35277,6 +35283,29 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Nested messages, content parts and tool history presence. CPU admission only."
+        },
+        "project_response_receipt_recovery": {
+          "level": 2,
+          "verification": "evidence/serve-project-receipt-recovery-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "9341478f0740c3323d9b75b368008a4cea8cda331a4c6aa3be5104429a5e4870",
+          "client_archive": "dfef7aca686c129b1f97bb959c218895b594d78c6a6b912dac1a0086ee3f6b6f",
+          "aborted_model_starts": 1,
+          "aborted_tls_requests": 0,
+          "aborted_reason": "ENV_ABORT NVML query timeout",
+          "model_starts": 1,
+          "tls_requests": 29,
+          "generations": 2,
+          "unread_creations": 2,
+          "sdk_versions": 6,
+          "fresh_process_lookups": 20,
+          "project_record_reads": 1,
+          "answer": "792",
+          "unit_tests": 9,
+          "negative_checks": 19,
+          "scope": "Two stored background turns. Reopen a private receipt after losing each HTTPS response. No unconfirmed tool re-execution.",
+          "whole_task_complete": false
         }
       }
     },
