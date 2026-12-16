@@ -2052,9 +2052,9 @@ def _stored_image(image, *, frame=False):
         header = re.match(r"data:image/(png|jpeg|gif|webp);base64,", url)
         require(header and (not frame or header[1] != "webp") and header.end() < len(url),
                 "invalid stored image data URI")
-        _stored_base64(url[header.end():])
+        canonical_media_size(url[header.end():])
         return result
-    _stored_base64(url)
+    canonical_media_size(url)
     for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
                          ("R0lGOD", "gif"), ("UklGR", "webp")):
         if url.startswith(prefix):
@@ -2073,15 +2073,73 @@ def _cache_breakpoint(part):
             "invalid cache breakpoint")
 
 
-def _stored_base64(data):
+def canonical_media_size(data):
     # Standard alphabet, final padding only, and zero unused bits. Avoid
     # materializing another decoded copy of an entire media attachment.
-    require(len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", data),
+    require(data and len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", data),
             "invalid stored media base64")
+    size = len(data) // 4 * 3
     if data.endswith("=="):
         require(data[-3] in "AQgw", "invalid stored media padding")
-    elif data.endswith("="):
+        return size - 2
+    if data.endswith("="):
         require(data[-2] in "AEIMQUYcgkosw048", "invalid stored media padding")
+        return size - 1
+    return size
+
+
+def _audio_header(data, offset, count):
+    # Only decode the quanta covering this header. Never copy a whole clip.
+    first, skip = divmod(offset, 3)
+    end = (offset + count + 2) // 3
+    return base64.b64decode(data[first*4:end*4], validate=True)[skip:skip+count]
+
+
+def _audio_little(value):
+    return int.from_bytes(value, "little")
+
+
+def matches_audio_container(data, size, fmt):
+    """Mirror audio_detail::Detect and WaveTag in src/server/file_audio.cpp."""
+    if fmt not in ("wav", "mp3") or size < 12:
+        return False
+    header = _audio_header(data, 0, 12)
+    if fmt == "mp3":
+        if header[4:8] == b"ftyp":
+            return False
+        return header.startswith(b"ID3") or (
+            header[0] == 0xff and header[1] & 0xe0 == 0xe0
+            and header[1] & 0xf6 != 0xf0 and header[1] & 0x06 != 0)
+    if (header[:4] != b"RIFF" or header[8:] != b"WAVE"
+            or _audio_little(header[4:8]) != size - 8):
+        return False
+    offset, tag, chunks, samples = 12, 0, 0, False
+    while offset < size:
+        chunks += 1
+        if chunks > 4096 or size - offset < 8:
+            return False
+        head = _audio_header(data, offset, 8)
+        length = _audio_little(head[4:])
+        offset += 8
+        padded = length + (length & 1)
+        if padded > size - offset:
+            return False
+        if head[:4] == b"fmt ":
+            if tag or length < 16:
+                return False
+            fields = _audio_header(data, offset, min(40, length))
+            tag = _audio_little(fields[:2])
+            if tag == 0xfffe:
+                if (length < 40 or _audio_little(fields[16:18]) < 22
+                        or fields[26:40] != bytes.fromhex("000000001000800000aa00389b71")):
+                    return False
+                tag = _audio_little(fields[24:26])
+        elif head[:4] == b"data":
+            if samples or not length:
+                return False
+            samples = True
+        offset += padded
+    return samples and tag != 0
 
 
 def _stored_file(value):
@@ -2103,7 +2161,7 @@ def _stored_file(value):
                               data[5:comma], re.ASCII | re.IGNORECASE)
         require(header and len(header[1]) <= 255, "invalid stored file media type")
         data = data[comma+1:]
-    _stored_base64(data)
+    canonical_media_size(data)
 
 
 def _stored_content(row):
@@ -2170,7 +2228,10 @@ def _stored_content(row):
                     audio = part[kind]
                     require(set(audio) == {"format", "data"} and audio["format"] in ("wav", "mp3"),
                             "invalid stored audio format")
-                    _stored_base64(_text(audio["data"], "missing stored audio data", True))
+                    data = _text(audio["data"], "missing stored audio data", True)
+                    size = canonical_media_size(data)
+                    require(matches_audio_container(data, size, audio["format"]),
+                            "stored audio container and format differ")
                     audio_parts += 1
                 projected.append(part)
     require(same_json_value(parts, projected or None) and

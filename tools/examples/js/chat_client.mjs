@@ -1476,6 +1476,50 @@ function storedBase64(data) {
   requireValue(data.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(data), 'invalid stored media base64');
   if (data.endsWith('==')) requireValue('AQgw'.includes(data.at(-3)), 'invalid stored media padding');
   else if (data.endsWith('=')) requireValue('AEIMQUYcgkosw048'.includes(data.at(-2)), 'invalid stored media padding');
+  return data.length / 4 * 3 - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0);
+}
+
+// Mirror audio_detail::Detect and WaveTag. Decode only the aligned Base64
+// quanta covering each header, regardless of the length of the sample data.
+function matchesAudioContainer(data, size, format) {
+  if (size < 12) return false;
+  function read(offset, count) {
+    const start = Math.floor(offset / 3) * 4, end = Math.ceil((offset + count) / 3) * 4;
+    const bytes = Buffer.from(data.slice(start, end), 'base64');
+    return bytes.subarray(offset % 3, offset % 3 + count);
+  }
+  const header = read(0, 12);
+  if (format === 'mp3') {
+    if (header.toString('latin1', 4, 8) === 'ftyp') return false;
+    return header.toString('latin1', 0, 3) === 'ID3' ||
+      (header[0] === 0xff && (header[1] & 0xe0) === 0xe0 &&
+        (header[1] & 0xf6) !== 0xf0 && (header[1] & 0x06) !== 0);
+  }
+  if (header.toString('latin1', 0, 4) !== 'RIFF' || header.toString('latin1', 8) !== 'WAVE' ||
+    header.readUInt32LE(4) !== size - 8) return false;
+  let offset = 12, chunks = 0, tag = 0, samples = false;
+  while (offset < size) {
+    if (++chunks > 4096 || size - offset < 8) return false;
+    const chunk = read(offset, 8), type = chunk.toString('latin1', 0, 4);
+    const length = chunk.readUInt32LE(4), padded = length + (length & 1);
+    offset += 8;
+    if (padded > size - offset) return false;
+    if (type === 'fmt ') {
+      if (tag || length < 16) return false;
+      const info = read(offset, Math.min(length, 40));
+      tag = info.readUInt16LE(0);
+      if (tag === 0xfffe) {
+        if (length < 40 || info.readUInt16LE(16) < 22 ||
+          info.toString('hex', 26, 40) !== '000000001000800000aa00389b71') return false;
+        tag = info.readUInt16LE(24);
+      }
+    } else if (type === 'data') {
+      if (samples || !length) return false;
+      samples = true;
+    }
+    offset += padded;
+  }
+  return samples && tag !== 0;
 }
 
 function storedFile(value) {
@@ -1561,7 +1605,9 @@ function storedContent(row) {
         else {
           fields(part.input_audio, ['format', 'data']);
           requireValue(['wav', 'mp3'].includes(part.input_audio.format), 'invalid stored audio format');
-          storedBase64(text(part.input_audio.data, 'missing stored audio data', true));
+          const data = text(part.input_audio.data, 'missing stored audio data', true);
+          requireValue(matchesAudioContainer(data, storedBase64(data), part.input_audio.format),
+            'stored audio container and format differ');
           audioParts++;
         }
         projected.push(part);

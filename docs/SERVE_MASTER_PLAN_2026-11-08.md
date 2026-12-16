@@ -28,6 +28,8 @@
 
 ## A01 和 A12 的消息字段组合
 
+独立包 `c1db15fbd996` 在[恢复已存 Chat 历史](evidence/serve-stored-audio-headers-20261217/README.md)前检查 WAV 和 MP3 容器头。旧版误放行的 21 种错误来源均已拦截。Python 和两版 Node SDK 共 348 组本地与 GET 配对结果和原生一致。设备 rev792 保持原状。旧任务显式升级时保留四种状态，无重复工具读取。
+
 [Chat 输入音频和已存页](evidence/serve-chat-audio-contract-20261217/README.md)的 L1 对照覆盖 62 组输入。配套校验器修复 41 组不同输入的误接收，802 次核对结果与原生一致。四版 Python SDK 完成 248 次模拟 GET。未执行音频解码或 ASR。设备仍为 rev792。
 
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。设备仍为 rev792。其余条件字段、媒体输入和模型投影继续保留。
