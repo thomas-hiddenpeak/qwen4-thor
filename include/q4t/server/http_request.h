@@ -63,6 +63,9 @@ struct HttpRequestHeaders {
   bool chatkit_beta = false;
   bool realtime_beta = false;
   ResponsesSdkLanguage sdk_language = ResponsesSdkLanguage::kOther;
+  // Untrusted POST retry hint. It can prevent a second mutation, never
+  // authorize a request or prove that an earlier request committed.
+  unsigned sdk_retry_count = 0;
   std::string agent_event_key;
   std::string client_id;
   std::string gateway_token;

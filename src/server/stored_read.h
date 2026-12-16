@@ -96,6 +96,15 @@ struct ReadFootprint {
   }
 };
 
+// An SDK retry count has no durable operation identity. A previous attempt
+// could have committed before the connection failed, even if the current
+// revision differs. The caller needs to reconcile, not write that revision.
+inline ObjectReply StoredWriteReplay() {
+  return object_detail::Error(
+      409, "stored_write_outcome_unknown",
+      "Automatic retry skipped. Check the previous write before resubmitting");
+}
+
 // A metadata patch rewrites the whole record, including private history.
 // Decide before staging any change. The object worker separately guards its
 // IPC frames and confirms the write using the original revision.

@@ -16,6 +16,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
                                       const std::string& body,
                                       const StateAccess& access,
                                       ConversationCompaction* compact = nullptr,
-                                      OptionalMemoryLease* memory = nullptr);
+                                      OptionalMemoryLease* memory = nullptr,
+                                      bool sdk_retry = false);
 
 }  // namespace q4t::server

@@ -445,11 +445,13 @@ ObjectReply ConversationState::Retrieve(const std::string& id,
 ObjectReply ConversationState::Update(const std::string& id,
                                       const Json& metadata,
                                       const StateAccess& access,
-                                      OptionalMemoryLease* memory) {
+                                      OptionalMemoryLease* memory,
+                                      bool sdk_retry) {
   auto normalized = NormalizeConversationMetadata(metadata);
   if (!normalized.ok()) return normalized;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
+  if (sdk_retry) return StoredWriteReplay();
   std::optional<OptionalMemoryLease> local;
   auto& data = Field(existing.value, "data");
   auto admitted =

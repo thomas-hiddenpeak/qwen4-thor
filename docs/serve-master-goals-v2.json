@@ -281,7 +281,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3085,7 +3086,8 @@
         "evidence/serve-response-checkpoint-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5483,7 +5485,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11932,7 +11935,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14989,7 +14993,8 @@
         "evidence/serve-vector-batch-presentation-20261130/native-checks.json",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -18086,7 +18091,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20450,7 +20456,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-stored-write-replay-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34733,6 +34740,24 @@
           "sdk_requests": 72,
           "aggregate_physical_limit": false,
           "scope": "Stored Chat and Conversations metadata admission before mutation, isolation and retry. Verify both roles in the next integrated release.",
+          "whole_task_complete": false
+        },
+        "stored_write_replay": {
+          "level": 2,
+          "verification": "evidence/serve-stored-write-replay-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "2c9a32e81b8b9db23d860313b08684513f35490a6d8f467d2a203a4196faa21f",
+          "protocol": "b09f45c753cc12bb8ad98647d346b60045195d5fff8648e9614e39ea15d5a9dc",
+          "ingress": "27cfad66f73882804d5cd22c83253ed7ff6715ab7199b75dfa60e594296b2f60",
+          "cpu_contracts": 60,
+          "gateway_contracts": 12,
+          "matched_gateway_cases": 52,
+          "model_starts": 2,
+          "tls_requests": 116,
+          "generations": 4,
+          "guarded_replays": 11,
+          "scope": "Paired engine and ingress protect four stored POSTs with a positive SDK retry count. Optional nginx also forwards Agent keys on two writes. No recovery of a lost creation ID or deduplication of unmarked writes.",
           "whole_task_complete": false
         }
       }
