@@ -1,5 +1,7 @@
 # 持久项目查询任务
 
+[本次独立客户端和升级记录](../../docs/evidence/serve-chat-answer-lookup-20261216/README.md)覆盖 #733 至 #739 共用的运行时。旧任务可保持原版。需要升级时先备份，核对来源后显式规划和应用。
+
 [当前传输与直接升级](../../docs/evidence/serve-http-framing-20261216/README.md)覆盖 #730、#731、#732。三种来源均可通过一次显式规划和应用直达本版。先核验备份，无需按提交顺序重复迁移。
 
 [两版来源的迁移与传输验收](../../docs/evidence/serve-task-reply-integrity-20261216/README.md)覆盖 #730 和 #731。旧任务升级前先备份，按下文使用 `plan-migration` 和 `apply-migration`。若预检响应截断，先排查代理和连接后再显式续跑。若生成回包不完整，保留 `REQUEST_UNKNOWN` 并核对远端实际结果。独立客户端包不包含此任务管理器。

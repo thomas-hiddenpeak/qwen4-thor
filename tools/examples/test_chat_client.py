@@ -1539,6 +1539,45 @@ class ClientContracts(unittest.TestCase):
         self.assertEqual(first["messages"][0]["content"], "你好")
         self.assertEqual(first["tools"][0]["function"]["name"], "lookup")
 
+    def test_stored_completion_reads_once_and_checks_the_original_turn(self):
+        body = dict(model="qwen3.8-flash-next", store=True, stream=True,
+                    request_id="request-1", tools=deepcopy(LOOKUP_TOOLS))
+        api = client.ChatClient("http://localhost:18096/v1", api_key="fixture")
+        api.opener = MagicMock()
+        def read(value, options=body, *, mime="application/json", status=200):
+            api.opener.reset_mock()
+            api.opener.open.return_value = Response(json.dumps(value).encode(), mime, status)
+            try:
+                return api.stored_completion("request-1", options)
+            finally:
+                api.opener.open.assert_called_once()
+                sent = api.opener.open.call_args.args[0]
+                self.assertEqual(sent.get_method(), "GET")
+                self.assertEqual(sent.full_url, "http://localhost:18096/v1/chat/completions/request-1")
+                self.assertIsNone(sent.data)
+                self.assertEqual(sent.get_header("Authorization"), "Bearer fixture")
+        self.assertEqual(read(whole()).message, MESSAGE)
+        self.assertEqual(read(whole(), dict(body, cancel_token="a"*64)).message, MESSAGE)
+        for patch in (dict(id="other"), dict(model="other"), dict(usage=None),
+                      dict(choices=[]), dict(object="chat.completion.chunk")):
+            with self.assertRaises(client.ProtocolError):
+                read(dict(whole(), **patch))
+        for patch in (dict(n=2), dict(tools=[]), dict(tool_choice="none"),
+                      dict(include_reasoning=False)):
+            with self.assertRaises(client.ProtocolError):
+                read(whole(), dict(body, **patch))
+        for response in (dict(mime="text/event-stream"), dict(status=206)):
+            with self.assertRaises(client.ProtocolError):
+                read(whole(), **response)
+        api.opener.reset_mock()
+        for ident in ("", "a/b", "a?b", "a\n", "a"*129, None):
+            with self.assertRaises(client.ProtocolError):
+                api.stored_completion(ident, dict(model=body["model"], store=True))
+        for patch in (dict(store=False), dict(request_id="wrong"), dict(parse_response=False)):
+            with self.assertRaises(client.ProtocolError):
+                api.stored_completion("request-1", dict(body, **patch))
+        api.opener.open.assert_not_called()
+
     def test_transport_single_post_and_matching_identity(self):
         request = client.make_request([{"role": "user", "content": "q"}], [])
         for base in ("http://localhost:18096", "http://localhost:18096/v1/"):

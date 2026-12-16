@@ -292,7 +292,8 @@
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
-        "evidence/serve-chat-save-retry-20261216/README.md"
+        "evidence/serve-chat-save-retry-20261216/README.md",
+        "evidence/serve-chat-answer-lookup-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5518,7 +5519,8 @@
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
-        "evidence/serve-chat-save-retry-20261216/README.md"
+        "evidence/serve-chat-save-retry-20261216/README.md",
+        "evidence/serve-chat-answer-lookup-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11983,7 +11985,8 @@
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-stored-page-turns-20261216/README.md",
-        "evidence/serve-chat-save-retry-20261216/README.md"
+        "evidence/serve-chat-save-retry-20261216/README.md",
+        "evidence/serve-chat-answer-lookup-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18153,7 +18156,8 @@
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
-        "evidence/serve-chat-save-retry-20261216/README.md"
+        "evidence/serve-chat-save-retry-20261216/README.md",
+        "evidence/serve-chat-answer-lookup-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20532,7 +20536,8 @@
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
-        "evidence/serve-chat-save-retry-20261216/README.md"
+        "evidence/serve-chat-save-retry-20261216/README.md",
+        "evidence/serve-chat-answer-lookup-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35088,6 +35093,25 @@
           "negative_cases": 12,
           "scope": "Native Chat creation storage errors, HTTP 504 and six offline SDK clients. No headers can protect a response lost before delivery.",
           "whole_task_complete": false
+        },
+        "chat_answer_lookup": {
+          "level": 2,
+          "client_level": 1,
+          "verification": "evidence/serve-chat-answer-lookup-20261216/change-validation.json",
+          "evidence": "evidence/serve-chat-answer-lookup-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "da43e806abf9b5c7823c5e751602f259d4e05852",
+          "installed": false,
+          "tests": 327,
+          "node_sdks": 2,
+          "accepted": 6,
+          "missing": 12,
+          "rejected": 66,
+          "sqlite_cases": 4,
+          "runtime": "8998a1d5ab1bb14c72315d8ad9075dac8ea049edfe3a638a4b3fb5c1694a80aa",
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Single GET recovery for stored Chat answers. Four isolated upgrades from the unchanged PR 733 through 739 task runtime."
         }
       }
     },
@@ -37280,6 +37304,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-chat-answer-lookup-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-agent-result-readers-20261216/README.md",
+      "prior_sha256": "ad4b6a90f0ccb36d9b0bfe194735ef53d445502dba734901131e5e488ceb0ebb",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "17d570fc8f1aad44b3f2867629e641b1a15299329fa3ab9925e06a68668eeed8",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 2,
+      "simulated_post": 0,
+      "simulated_get": 84,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-agent-result-readers-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-hosted-output-readers-20261216/README.md",
       "prior_sha256": "5b014f4c930e726e876291b87055827db9ad0d0ca2a49eef0b3d8b9adbe67209",
@@ -37290,21 +37329,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 396,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-hosted-output-readers-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-file-search-receipts-20261216/README.md",
-      "prior_sha256": "3120c7abba4dcea03490f0f230be049a29fa07fb60b5e8b7d64c8e4d5bf2449f",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "5b014f4c930e726e876291b87055827db9ad0d0ca2a49eef0b3d8b9adbe67209",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 72,
-      "simulated_get": 822,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -37401,7 +37425,8 @@
         "evidence/serve-http-framing-20261216/change-validation.json",
         "evidence/serve-file-search-receipts-20261216/change-validation.json",
         "evidence/serve-hosted-output-readers-20261216/change-validation.json",
-        "evidence/serve-agent-result-readers-20261216/change-validation.json"
+        "evidence/serve-agent-result-readers-20261216/change-validation.json",
+        "evidence/serve-chat-answer-lookup-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

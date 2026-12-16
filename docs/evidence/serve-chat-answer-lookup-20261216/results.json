@@ -1,0 +1,596 @@
+{
+  "python": [
+    {
+      "name": "json-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "json-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "sse-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    }
+  ],
+  "node-6.34.0": [
+    {
+      "name": "json-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "json-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "sse-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    }
+  ],
+  "node-7.47.0": [
+    {
+      "name": "json-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "json-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "json-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "json-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-exact",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "42"
+    },
+    {
+      "name": "sse-absent",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-different-client",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "missing"
+    },
+    {
+      "name": "sse-partial",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-count",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-tool-required",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-structured",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-truncated",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-id",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-model",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-usage",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-choice",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-object",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "sse-wrong-finish",
+      "calls": [
+        "GET"
+      ],
+      "outcome": "invalid"
+    }
+  ]
+}

@@ -555,6 +555,46 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+test('stored completion uses one GET and checks the original output contract', async () => {
+  const input = { ...request(true), store: true };
+  const read = (payload, options) => client(Buffer.from(JSON.stringify(payload)), { apiKey: 'fixture', ...options });
+  const { api, requests } = read(jsonResponse());
+  const result = await api.storedCompletion(ID, input);
+  assert.equal(result.message.content, '中文710003');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].method, 'GET');
+  assert.equal(requests[0].url, 'http://127.0.0.1:8080/v1/chat/completions/' + ID);
+  assert.equal(requests[0].body == null, true);
+  assert.equal(new Headers(requests[0].headers).get('authorization'), 'Bearer fixture');
+  for (const patch of [{id:'wrong'}, {model:'wrong'}, {usage:null}, {choices:[]},
+    {object:'chat.completion.chunk'}]) {
+    await assert.rejects(read({...jsonResponse(), ...patch}).api.storedCompletion(ID, input), ProtocolError);
+  }
+  const tool = jsonResponse({role:'assistant',content:null,tool_calls:[
+    {id:'call_1',type:'function',function:{name:'read',arguments:'{}'}}]}, 'tool_calls');
+  const rules = {...readRequest(true),store:true};
+  const recovered = await read(tool).api.storedCompletion(ID, rules);
+  assert.equal(recovered.message.tool_calls[0].function.name, 'read');
+  for (const patch of [{n:2},{tools:[]},{tool_choice:'none'}]) {
+    await assert.rejects(read(tool).api.storedCompletion(ID, {...rules,...patch}), ProtocolError);
+  }
+  for (const opts of [{status:206},{contentType:'text/event-stream'},{extraHeaders:[['content-range','bytes 0-9/10']]}]) {
+    await assert.rejects(read(jsonResponse(), opts).api.storedCompletion(ID, input), ProtocolError);
+  }
+  for (const id of ['', 'a/b', 'a?b', 'a\n', 'a'.repeat(129), null]) {
+    await assert.rejects(api.storedCompletion(id, {model:MODEL,store:true}), ProtocolError);
+  }
+  for (const patch of [{store:false},{request_id:'wrong'},{parse_response:false}]) {
+    await assert.rejects(api.storedCompletion(ID, {...input,...patch}), ProtocolError);
+  }
+  await assert.rejects(api.storedCompletion(ID, input, {signal:AbortSignal.abort()}));
+  assert.equal(requests.length, 1);
+  const absent = read({error:{code:'object_not_found'}}, {status:404});
+  await assert.rejects(absent.api.storedCompletion(ID, input), {status:404});
+  assert.equal(absent.requests.length, 1);
+  assert.equal(absent.requests[0].method, 'GET');
+});
+
 test('thinking limit, visible field and prediction counters belong to the submitted Chat', async () => {
   const frames = streamEvents();
   frames[1].choices[0].delta.reasoning = 'sample';

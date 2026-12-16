@@ -1558,10 +1558,14 @@ function checkStoredTurns(messages) {
   requireValue(!pending?.size && legacy === null, 'missing stored tool results');
 }
 
+function checkStoredId(completionId) {
+  requireValue(typeof completionId === 'string' && completionId.length >= 1 && completionId.length <= 128 &&
+    !/[^A-Za-z0-9_-]/.test(completionId), 'invalid stored completion ID');
+}
+
 class StoredMessages {
   constructor(completionId, expectedCount) {
-    requireValue(typeof completionId === 'string' && completionId.length >= 1 && completionId.length <= 128 &&
-      !/[^A-Za-z0-9_-]/.test(completionId), 'invalid stored completion ID');
+    checkStoredId(completionId);
     requireValue(expectedCount === undefined || (integer(expectedCount) && expectedCount >= 1 && expectedCount <= 4096),
       'invalid expected message count');
     this.completionId = completionId;
@@ -1932,6 +1936,21 @@ export class ChatClient {
     }
   }
 
+  // The initial POST may have streamed. Retrieval always returns one final JSON.
+  async storedCompletion(completionId, input, { signal, preserveToolArguments = false } = {}) {
+    checkStoredId(completionId);
+    requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
+    const request = clone(input);
+    requireValue(object(request) && request.store === true && request.model === this.model &&
+      (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
+      (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
+    'expected the original stored Chat request');
+    const response = await this.transaction((sdk, abort) =>
+      sdk.chat.completions.retrieve(completionId, { signal: abort, maxRetries: 0 }),
+    { signal }, MAX_RESPONSE_BYTES, 'application/json');
+    return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments);
+  }
+
   async storedMessages(completionId, { pageSize = 100, expectedCount, signal } = {}) {
     const history = new StoredMessages(completionId, expectedCount);
     requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
@@ -2022,7 +2041,6 @@ export class ChatClient {
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
-    const streamOptions = request.stream_options;
     const response = await this.transaction(async (sdk, signal) => {
       const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });
       if (!request.stream) return result;
@@ -2030,11 +2048,15 @@ export class ChatClient {
       for await (const event of result) events.push(event);
       return events;
     }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
+    return this.#checkedCompletion(request, response, credentials?.request_id, request.stream, preserveToolArguments);
+  }
+
+  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments) {
     try {
-      const parsed = request.stream
-        ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true, preserveToolArguments })
+      const parsed = stream
+        ? parseSseWire(response.raw, { requireUsage: request.stream_options?.include_usage === true, preserveToolArguments })
         : parseJsonWire(response.raw, { preserveToolArguments });
-      if (request.stream) {
+      if (stream) {
         requireValue(parsed.events.length === response.value.length &&
           parsed.events.every((event, i) => sdkStreamEventMatches(event, response.value[i])),
         'SDK/wire interpretation differs');
@@ -2044,7 +2066,8 @@ export class ChatClient {
         requireValue(isDeepStrictEqual([interpreted], parsed.events), 'SDK/wire interpretation differs');
       }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
-      requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
+      requireValue(parsed.result.model === request.model && (expectedId === undefined || parsed.result.id === expectedId),
+        'request/response identity mismatch');
       validateOutputReceipts(request, parsed.result);
       validateToolSelection(request, parsed.result, { preserveToolArguments });
       return { ...parsed.result, raw: response.raw, headers: response.headers };

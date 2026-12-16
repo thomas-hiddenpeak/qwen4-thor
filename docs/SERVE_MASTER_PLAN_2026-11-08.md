@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A01、A08、A12、Q01 和 Q02 的回答查回
+
+Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。当前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
+
 ## A01、A08、A12、Q01、Q02 的 Chat 失败处理
 
 修正[创建 Chat 时的保存错误](evidence/serve-chat-save-retry-20261216/README.md)。六版 SDK 的 36 组 503、409、429 对照由两次发送降为一次，另 24 组保持一次。504 现返回正确的 Gateway Timeout 状态行，保留已有业务错误码。响应头前断线仍要关闭创建的自动重试，并按原 ID 查询。404 保留结果未知。Thor 主机验证通过，设备仍登记 rev792。
