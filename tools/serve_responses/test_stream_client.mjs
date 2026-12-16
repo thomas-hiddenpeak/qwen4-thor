@@ -2580,8 +2580,8 @@ test('program parent counts once and only the exact exhaustion receipt is skippe
 test('agent receipts cannot be reassigned or recounted', () => {
   const { file, response, read } = hostedFixture();
   const ident = { call_id: 'c', agent: { agent_name: 'main' }, action: 'wait_agent' };
-  const call = { ...ident, type: 'multi_agent_call', id: 'a', arguments: '{}' };
-  const part = { type: 'output_text', text: '{}' };
+  const call = { ...ident, type: 'multi_agent_call', id: 'a', arguments: '{"target":"main/reader"}' };
+  const part = { type: 'output_text', text: '{"agent_name":"main/reader","parent":"main","status":"interrupted"}' };
   const result = { ...ident, type: 'multi_agent_call_output', id: 'b', output: [part] };
   assert.equal(read(call, result), response);
   for (const items of [[call], [result], [call, { ...result, action: 'send_input' }],
@@ -3306,4 +3306,72 @@ test('interpreter logs respect projection and container even on late failure', (
     assert.throws(() => readResponseResource({ ...response, output: [{ ...item, ...edit }] }, options),
       ResponseStreamProtocolError);
   }
+});
+
+test('signed agent settings must match before any lookup', async () => {
+  const settings = { enabled: true, max_concurrent_subagents: 2 };
+  const cursor = await checkpointPrefix([], { input: 'delegate', multi_agent: settings });
+  const token = cursor.checkpoint(auth);
+  for (const change of [{}, { multi_agent: { enabled: false } },
+    { multi_agent: { ...settings, max_concurrent_subagents: 1 } }]) {
+    const restored = restoreCursor(token);
+    await assert.rejects(readResponseTerminal([], { cursor: restored, request: { input: 'delegate', ...change },
+      retrieveStored: () => assert.fail('unexpected lookup') }), /tool settings changed/);
+    assert.equal(restored.checkpoint(auth), token);
+  }
+});
+
+function delegatedFixture() {
+  const request = { input: 'delegate', multi_agent: { enabled: true } };
+  const target = 'root/reader';
+  const done = { agent_name: target, parent: 'root', status: 'completed', output: '37' };
+  const child = { type: 'message', id: 'm', role: 'assistant', status: 'completed',
+    agent: { agent_name: target }, content: [{ type: 'output_text', text: '37', annotations: [] }] };
+  function pair(action, args, value, owner = 'root') {
+    const ident = { action, call_id: action, agent: { agent_name: owner } };
+    const part = { type: 'output_text', text: typeof value === 'string' ? value : JSON.stringify(value) };
+    return [{ ...ident, type: 'multi_agent_call', id: 'a_' + action, arguments: JSON.stringify(args) },
+      { ...ident, type: 'multi_agent_call_output', id: 'b_' + action, output: [part] }];
+  }
+  function read(...output) {
+    const end = { object: 'response', id: 'r', status: 'completed', output };
+    assert.equal(readResponseResource(end, { request }), end);
+  }
+  return { target, done, child, pair, read };
+}
+
+test('wait matches the visible answer and rejects duplicate result keys', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  const [call, result] = pair('wait_agent', { target }, done);
+  read(call, child, result);
+  for (const value of [{ ...done, output: '88' }, { ...done, parent: 'other' },
+    { ...done, agent_name: 'root/other' }, '{"error":"a","error":"b"}']) {
+    const [, wrong] = pair('wait_agent', { target }, value);
+    assert.throws(() => read(call, child, wrong), ResponseStreamProtocolError);
+  }
+  const partial = { ...child, status: 'incomplete', content: [{ type: 'refusal', refusal: 'no' }] };
+  const [, receipt] = pair('wait_agent', { target }, { ...done, status: 'incomplete', output: 'no' });
+  read(call, partial, receipt);
+});
+
+test('new task cannot reuse an old answer', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  const wait = pair('wait_agent', { target }, done);
+  read(...wait);
+  for (const [action, args] of [['spawn_agent', { name: 'reader', task: 'read' }],
+    ['followup_task', { target, task: 'retry' }]]) {
+    const start = pair(action, args, { agent_name: target, parent: 'root', status: 'queued' });
+    read(...start, child, ...wait);
+    assert.throws(() => read(...start, ...wait), ResponseStreamProtocolError);
+  }
+});
+
+test('agent list, interruption and delivery are distinct', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  read(child, ...pair('list_agents', {}, { agents: [done] }));
+  assert.throws(() => read(...pair('list_agents', {}, { agents: [done, done] })), ResponseStreamProtocolError);
+  read(...pair('interrupt_agent', { target }, { agent_name: target, parent: 'root', status: 'interrupted' }));
+  const args = { target: 'root', message: 'ok' };
+  read(...pair('send_message', args, { target: 'root', status: 'delivered' }, target));
+  assert.throws(() => read(...pair('send_message', args, done, target)), ResponseStreamProtocolError);
 });

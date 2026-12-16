@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A07、A08、A11、A12、Q01、Q02 的多代理回答
+
+Python 和 Node [Responses 客户端](evidence/serve-agent-result-readers-20261216/README.md)核对委派目标、可见子任务回答和流式回执。六版 SDK 保留 72 次正常读取，拒绝 270 个反例，其中前版误收 264 个。369 项定向测试通过，另 1,086 次工具回放判断不变。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
+
 ## A07、A08、A11、A12、Q01、Q02 的托管工具输出
 
 Python 和 Node [Responses 客户端](evidence/serve-hosted-output-readers-20261216/README.md)核对网页来源和图片、解释器日志、Shell 输出及退出状态。六版 SDK 离线保留 300 次正常读取，拒绝前版放行的 486 个反例，另 300 次文件检索判断不变。361 项定向测试通过。

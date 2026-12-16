@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import json
 import unittest
 from copy import deepcopy
 from types import SimpleNamespace
@@ -143,6 +144,18 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
     def restore(self, token, **changes):
         options = dict(self.auth, response_id='resp_a')
         return ResponseStreamCursor.from_checkpoint(token, **{**options, **changes})
+
+    def test_signed_agent_settings_precede_lookup(self):
+        settings = dict(enabled=True, max_concurrent_subagents=2)
+        request = dict(input='delegate', multi_agent=settings)
+        token = self.prefix(request=request).checkpoint(**self.auth)
+        for change in ({}, dict(multi_agent=dict(enabled=False)),
+                       dict(multi_agent=dict(settings, max_concurrent_subagents=1))):
+            restored = self.restore(token)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal([], request=dict(input='delegate', **change), cursor=restored,
+                                       retrieve_stored=lambda _: self.fail('unexpected lookup'))
+            self.assertEqual(restored.checkpoint(**self.auth), token)
 
     def test_signed_vector_requires_verified_origin_and_trusted_bindings(self):
         cursor = self.prefix()
@@ -2261,8 +2274,8 @@ class HostedCallTests(unittest.TestCase):
 
     def test_agent_receipts_cannot_be_reassigned_or_recounted(self):
         ident = dict(call_id='c', agent=dict(agent_name='main'), action='wait_agent')
-        call = dict(ident, type='multi_agent_call', id='a', arguments='{}')
-        part = dict(type='output_text', text='{}')
+        call = dict(ident, type='multi_agent_call', id='a', arguments='{"target":"main/reader"}')
+        part = dict(type='output_text', text='{"agent_name":"main/reader","parent":"main","status":"interrupted"}')
         result = dict(ident, type='multi_agent_call_output', id='b', output=[part])
         self.assertIs(self.read(call, result), self.response)
         for items in ([call], [result], [call, dict(result, action='send_input')],
@@ -3555,3 +3568,55 @@ class ExecutionReceipts(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(dict(response, output=[dict(item, **edit)]),
                                        request=req, retrieval_include=selection)
+
+
+class DelegatedResultTests(unittest.TestCase):
+    request = dict(input='delegate', multi_agent=dict(enabled=True))
+    target = 'root/reader'
+    done = dict(agent_name=target, parent='root', status='completed', output='37')
+    child = dict(type='message', id='m', status='completed', role='assistant',
+                 agent=dict(agent_name=target), content=[dict(type='output_text', text='37', annotations=[])])
+
+    def pair(self, action, args, value, owner='root'):
+        ident = dict(call_id=action, agent=dict(agent_name=owner), action=action)
+        call = dict(ident, type='multi_agent_call', id='a_' + action, arguments=json.dumps(args))
+        part = dict(type='output_text', text=value if isinstance(value, str) else json.dumps(value))
+        return call, dict(ident, type='multi_agent_call_output', id='b_' + action, output=[part])
+
+    def read(self, *items):
+        end = dict(object='response', id='r', status='completed', output=list(items))
+        self.assertIs(read_response_resource(end, request=self.request), end)
+
+    def test_wait_matches_visible_answer_and_rejects_duplicate_keys(self):
+        call, result = self.pair('wait_agent', dict(target=self.target), self.done)
+        self.read(call, self.child, result)
+        for value in (dict(self.done, output='88'), dict(self.done, parent='other'),
+                      dict(self.done, agent_name='root/other'), '{"error":"a","error":"b"}'):
+            _, wrong = self.pair('wait_agent', dict(target=self.target), value)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(call, self.child, wrong)
+        partial = dict(self.child, status='incomplete', content=[dict(type='refusal', refusal='no')])
+        _, receipt = self.pair('wait_agent', dict(target=self.target),
+                               dict(self.done, status='incomplete', output='no'))
+        self.read(call, partial, receipt)
+
+    def test_new_task_cannot_reuse_old_answer(self):
+        wait = self.pair('wait_agent', dict(target=self.target), self.done)
+        self.read(*wait)  # Already finished in a prior session turn.
+        for action, args in [('spawn_agent', dict(name='reader', task='read')),
+                             ('followup_task', dict(target=self.target, task='retry'))]:
+            start = self.pair(action, args, dict(agent_name=self.target, parent='root', status='queued'))
+            self.read(*start, self.child, *wait)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*start, *wait)
+
+    def test_list_interruption_and_delivery_are_distinct(self):
+        self.read(self.child, *self.pair('list_agents', {}, dict(agents=[self.done])))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(*self.pair('list_agents', {}, dict(agents=[self.done, self.done])))
+        self.read(*self.pair('interrupt_agent', dict(target=self.target),
+                            dict(agent_name=self.target, parent='root', status='interrupted')))
+        args = dict(target='root', message='ok')
+        self.read(*self.pair('send_message', args, dict(target='root', status='delivered'), self.target))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(*self.pair('send_message', args, self.done, self.target))

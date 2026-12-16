@@ -152,7 +152,7 @@ def _tool_pin(request, rid, history, proposals):
     # with the same tools. Bind the options that select those checks too.
     keys = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
             'previous_response_id', 'conversation', 'agent', 'session',
-            'model', 'stream', 'q4t_audio', 'moderation', 'top_logprobs',
+            'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs',
             'include', 'prompt_cache_options')
     values = {key: request[key] for key in keys if request.get(key) is not None}
     inputs = _tool_inputs(request.get('input'), history, rid)
@@ -1481,6 +1481,85 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
                 raise ResponseStreamProtocolError('Shell fragment differs from terminal', rid)
 
 
+def _agent_result(item, rid):
+    parts = _field(item, 'output')
+    if not isinstance(parts, list) or len(parts) != 1:
+        raise ResponseStreamProtocolError('Invalid agent output', rid)
+    part = _supplied_fields(parts[0], rid, 'agent result')
+    if (part.get('type') != 'output_text' or set(part) - {'type', 'text', 'annotations', 'logprobs'}
+            or part.get('annotations', []) != [] or part.get('logprobs', []) != []
+            or not _short_text(part.get('text'), 16 << 20)):
+        raise ResponseStreamProtocolError('Invalid agent output', rid)
+    return part['text']
+
+
+def _agent_charge(call, item, answers, rid):
+    """Validate one native action result, including the answer of a visible child."""
+    def invalid():
+        raise ResponseStreamProtocolError('Agent result conflicts with call or child answer', rid)
+
+    action = _field(call, 'action')
+    owner = _field(_field(call, 'agent'), 'agent_name')
+    args = _json_object(_field(call, 'arguments'), rid, 'agent arguments')
+    text = _agent_result(item, rid)
+    result = _json_object(text, rid, 'agent result')
+    if action not in ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
+                      'followup_task', 'interrupt_agent'):
+        invalid()
+    # An invalid request can legitimately receive an executor error.
+    if set(result) == {'error'} and _short_text(result['error'], 1 << 20):
+        return int(text != '{"error":"tool_call_budget_exhausted"}')
+
+    def description(value):
+        if not isinstance(value, dict):
+            invalid()
+        name, state = value.get('agent_name'), value.get('status')
+        finished = state in ('completed', 'incomplete')
+        fields = {'agent_name', 'parent', 'status'}
+        if finished:
+            fields.add('output')
+        if (set(value) != fields or not isinstance(name, str) or '/' not in name
+                or name.rsplit('/', 1)[0] != value['parent']
+                or any(not re.fullmatch('[A-Za-z0-9_-]{1,64}', leaf) for leaf in name.split('/'))
+                or state not in ('queued', 'running', 'completed', 'incomplete', 'closed', 'interrupted')):
+            invalid()
+        if finished and (not isinstance(value['output'], str) or (
+                name in answers and answers[name] != (state, value['output']))):
+            invalid()
+        return name
+
+    if action == 'list_agents':
+        entries = result.get('agents')
+        if (args or set(result) != {'agents'} or not isinstance(entries, list) or len(entries) > 512
+                or len({description(v) for v in entries}) != len(entries)):
+            invalid()
+        return 1
+
+    expected = {'target'}
+    if action == 'spawn_agent':
+        expected = {'name', 'task'}
+    elif action in ('followup_task', 'send_message'):
+        expected.add('task' if action == 'followup_task' else 'message')
+    if set(args) != expected or not all(isinstance(v, str) and v for v in args.values()):
+        invalid()
+    if action == 'send_message' and args['target'] == 'root' and owner != 'root':
+        if result != {'target': 'root', 'status': 'delivered'}:
+            invalid()
+        return 1
+    name = description(result)
+    target = owner + '/' + args['name'] if action == 'spawn_agent' else args['target']
+    if (target != name or (action != 'send_message' and not name.startswith(owner + '/'))
+            or (action == 'spawn_agent' and result['parent'] != owner)):
+        invalid()
+    if action in ('spawn_agent', 'followup_task'):
+        if result['status'] != 'queued':
+            invalid()
+        # A queued turn cannot reuse its preceding answer. A visible child
+        # message must arrive before this turn can report a finished state.
+        answers[name] = None
+    return 1
+
+
 def _hosted_input(item, kind, rid):
     if kind == 'mcp_list_tools':
         return _mcp_directory(item, rid)
@@ -1498,11 +1577,7 @@ def _hosted_input(item, kind, rid):
         if text is None and _field(item, 'status') == 'in_progress':
             return ''
     elif kind == 'multi_agent_call_output':
-        parts = _field(item, 'output')
-        if not (isinstance(parts, list) and len(parts) == 1 and _field(parts[0], 'type') == 'output_text'
-                and isinstance(_field(parts[0], 'text'), str)):
-            raise ResponseStreamProtocolError('Invalid agent output', rid)
-        return _field(parts[0], 'text') == '{"error":"tool_call_budget_exhausted"}'
+        return hashlib.sha256(_agent_result(item, rid).encode()).hexdigest()
     else:
         return None
     if not isinstance(text, str):
@@ -1635,7 +1710,7 @@ def _check_native_budget(output, limit, rid, managed):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = managed
     programs, exhausted, children = set(), set(), set()
-    shells, commands, agents = {}, {}, {}
+    shells, commands, agents, answers = {}, {}, {}, {}
     for item in output:
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
@@ -1682,16 +1757,22 @@ def _check_native_budget(output, limit, rid, managed):
                 # A recovered hosted dispatch can emit just its output.
                 shells[call] = None
                 used += 1
+        elif kind == 'message' and _field(item, 'agent') is not None:
+            name = _field(_field(item, 'agent'), 'agent_name')
+            parts = _field(item, 'content')
+            if isinstance(name, str) and isinstance(parts, list) and len(parts) == 1:
+                key = 'refusal' if _field(parts[0], 'type') == 'refusal' else 'text'
+                answers[name] = (status, _field(parts[0], key))
         elif kind == 'multi_agent_call':
             if call in agents:
                 raise ResponseStreamProtocolError('Duplicate agent call', rid)
-            agents[call] = _hosted_identity(item, kind, rid)
+            agents[call] = item
         elif kind == 'multi_agent_call_output':
-            if agents.get(call) != _hosted_identity(item, kind, rid):
+            source = agents.get(call)
+            if source is None or _hosted_identity(source, kind, rid) != _hosted_identity(item, kind, rid):
                 raise ResponseStreamProtocolError('Invalid agent result', rid)
+            used += _agent_charge(source, item, answers, rid)
             agents[call] = None
-            if not _hosted_input(item, kind, rid):
-                used += 1
     if any(owner is not None for owner in shells.values()) or any(agents.values()):
         raise ResponseStreamProtocolError('Missing hosted result', rid)
     if used + len((programs - exhausted) | children) > limit:
@@ -2254,6 +2335,8 @@ def _snapshot_item(item, response_id, catalog=None, projection=None):
     if kind in _HOSTED_TYPES:
         if not _short_text(identifier, 1024) or (kind not in _HOSTED_RUNNING and status is not None):
             raise ResponseStreamProtocolError('Invalid hosted snapshot', response_id)
+        if kind in ('multi_agent_call', 'multi_agent_call_output') and not catalog.agent_enabled:
+            raise ResponseStreamProtocolError('Undeclared multi-agent action', response_id)
         if kind == 'file_search_call':
             visible = None if projection is None else 'file_search_call.results' in projection
             data = _file_receipt(item, response_id, catalog, visible)
@@ -2523,6 +2606,10 @@ class _Catalog:
         self.prior_directories = {}
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
         self.has_input = inputs is not None
+        # A managed session or a prompt can supply its own configuration.
+        self.agent_enabled = request.get('tool_choice') != 'none' and (
+            _field(request.get('multi_agent'), 'enabled') is True or (
+                'multi_agent' not in request and not (self.closed and self.has_input)))
         self.action_choices = None
         self._options(tools, response_id)
         # A projected options object can omit the entire input history.
@@ -2921,6 +3008,9 @@ class _Calls:
                 raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
             row['snapshot'] = True
             row[key] = _snapshot_item(item, response_id, self.catalog, self.projection)
+            if _field(item, 'type') in ('multi_agent_call', 'multi_agent_call_output'):
+                if _field(_field(event, 'agent'), 'agent_name') != _field(_field(item, 'agent'), 'agent_name'):
+                    raise ResponseStreamProtocolError('Agent event owner differs from item', response_id)
             if _field(item, 'type') == 'mcp_call':
                 # An interrupted item is diagnostic. The terminal budget check
                 # still forbids unfinished calls on a completed response.
@@ -2971,10 +3061,13 @@ class _Calls:
             # A later failure does not change the visibility of a completed tool.
             if isinstance(output, list):
                 for index, item in enumerate(output):
-                    if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output'):
+                    if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
+                                                 'multi_agent_call', 'multi_agent_call_output'):
                         receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
                         row = self.rows.get(index, {})
-                        if row.get('done', receipt) != receipt:
+                        if (row.get('done', receipt) != receipt or (
+                                receipt[0] in ('multi_agent_call', 'multi_agent_call_output')
+                                and row.get('start', receipt) != receipt)):
                             raise ResponseStreamProtocolError('Hosted result differs from terminal', response_id)
                         if receipt[0] == 'web_search_call' and 'start' in row:
                             identity, (action, _) = receipt[5]

@@ -142,6 +142,19 @@ and use the verified terminal before acting on the answer.
 
 ### Cross-process checkpoints
 
+For delegated work, both readers bind `multi_agent` to the original
+request and compare the native action, target, event owner and visible
+answer. A queued task invalidates its previous answer. A result carried
+over from an earlier turn may have no visible message to compare.
+
+For requests with explicit non-null `multi_agent`, finish outstanding
+streams with the reader version that signed the checkpoint. This applies
+in both upgrade and rollback directions across the change that added this
+setting to the signature. Keep the checkpoint intact. If the response was
+stored, a separate GET of the same ID can be checked with the original
+request and the actual retrieval selection. Never retry the creation to
+recover a stream or drop settings to make a signature match.
+
 Use a fresh `ResponseStreamCursor()` from the start of a numbered stream.
 After a disconnect, save its checkpoint privately once it has a verified
 position. Load the response ID and tenant/workflow scope independently.

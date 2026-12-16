@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[委派回答](evidence/serve-agent-result-readers-20261216/README.md)按调用者和目标核对本轮可见子任务消息。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
+
 [托管工具读取](evidence/serve-hosted-output-readers-20261216/README.md)按命令序号检查标准输出、标准错误与退出状态。续读只核对可见片段，协议冲突时停止派发。
 
 [文件检索的完成事件](evidence/serve-file-search-receipts-20261216/README.md)须与终态或同 ID 查询的内容一致。回放与补查选用相同的 include，遇到冲突保留最后可信位置。
