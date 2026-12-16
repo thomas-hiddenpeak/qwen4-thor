@@ -1,0 +1,33 @@
+{
+  "level": 1,
+  "scope": "Creation retry and lookup-only behavior across six SDK versions",
+  "inputs": {
+    "docs/evidence/serve-chat-creation-replay-20261217/change-validation.json": "84629ba94916b8d2083446a0d638479b16c440f14de65102bcb7a1f78082dbbd",
+    "docs/evidence/serve-chat-creation-replay-20261217/observation.json.gz": "bb9347eae4dd6cd2020eba73d8a88deff6bedc40b3a9375c34745b5f243df7b8",
+    "docs/evidence/serve-eval-client-contract-20261207/matrix.csv": "4ccdc52f3ed2b8887dbd4fdcc96a9e5963f095fa119779bc4250310560cfa6e2",
+    "docs/evidence/serve-response-creation-replay-20261217/change-validation.json": "be49c0d918f4d51694232ca767140f1a86d7c005ba029250214fc0c10bcc4bb7",
+    "docs/evidence/serve-response-creation-replay-20261217/observation.json.gz": "868d973fe6b295e31dbbbd20dbe3330d0bcfddf59cd35d2acb982e4d402c20e9",
+    "docs/evidence/serve-responses-creation-receipt-20261217/change-validation.json": "8de8d3673266cc103bbc73d3d03bbafc4d355c72449d0461f81db2b61a6ba2e3",
+    "docs/evidence/serve-responses-creation-receipt-20261217/observation.json.gz": "e632f37b259e49189534e8b3cd780ddbf94dbb3dca186c25679a53535744f229",
+    "docs/evidence/serve-responses-receipt-client-20261217/cases.py": "e1d2aaed825f1daa957a50bcce2a492e05ff4c2d1545b40094c13fca251a72cc",
+    "docs/evidence/serve-responses-receipt-client-20261217/change-validation.json": "22b7757c5cb4352377848b300071dfe834ef3cde96a0ce746b053a9ca9ecac8f",
+    "docs/evidence/serve-responses-receipt-client-20261217/results.json": "4df78c6752ce258bbe70642f29c38bd70a1ec6e69cb976893dc2e61b2b72b24b",
+    "tools/serve_audit/creation_recovery_matrix.py": "883573c48d420c74c0dc2de51024df71d7d89d7916b68a61fca82dde36bccfe0",
+    "tools/serve_audit/test_creation_recovery_matrix.py": "ab0740f4546d7cb876e75ccaf6d8aedeb6db068f3332b42f0b7df028cf9a9a9c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-creation-recovery-matrix-20261217/README.md": "849a154e4285077542e1c5105e9d0bed8b5ed9f4bd28dfcb6e24b491b0dbbddc",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/base.txt": "249901bab00cf7ac172072cd2744b0a02ba770b83a450604c199ae0d1ef0d167",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/chat.mjs": "4028380b53a54e7667468d506656c2e77c3d433b1a0c25692b2f09c7616b47df",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/chat.py": "31e4e8689d61bfb34ba301f9f1e8ac15315a5d23c2428d97d1f9ca630e111154",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/keyed.mjs": "b51cddcfe27a53c839a737722665cfec6dba0cf5f783f6130fb2ecf5f59c6946",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/keyed.py": "4281278cfdc5a597403b83f92fa426bfa2cf2eb9a287351c4ce3501497f21f4b",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/matrix.csv": "7d203bb8e4fc60861674ba9339b8905b1c3de2eb4e3ade7b84dd4e3e6106ee89",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/replays.json": "23110fdb12bfed94ca08b037555961e743a895160a71d4ae46e311babef2bf5b",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/response.mjs": "6c16d8c6e8c80c4ee9a93e7e2ea346e4cfa8dfea46ead311b8b464e37a744a40",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/response.py": "952c46601f71326c6d456cc5e7d2e648e749b27b7a4f1e79e7c44786beb84167",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/tests.txt": "f79e558ce3d3a0f3516d7258fb5ee642f7c87c84a1c214606a046f4c2268bc31",
+    "docs/evidence/serve-creation-recovery-matrix-20261217/verify.py": "bb7337ef066606d30dc5fe74461d66b7fe93baeae1ac1e47f889e454b4b426d4"
+  },
+  "verify": "docs/evidence/serve-creation-recovery-matrix-20261217/verify.py"
+}

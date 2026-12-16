@@ -1,0 +1,13 @@
+test_attempt_is_bound_to_original (test_creation_recovery_matrix.RecoveryMatrixTest.test_attempt_is_bound_to_original) ... ok
+test_explicit_requires_complete_single_attempt (test_creation_recovery_matrix.RecoveryMatrixTest.test_explicit_requires_complete_single_attempt) ... ok
+test_id_and_sse_must_match (test_creation_recovery_matrix.RecoveryMatrixTest.test_id_and_sse_must_match) ... ok
+test_matrix (test_creation_recovery_matrix.RecoveryMatrixTest.test_matrix) ... ok
+test_replay_binding (test_creation_recovery_matrix.RecoveryMatrixTest.test_replay_binding) ... ok
+test_replay_missing_or_also_live (test_creation_recovery_matrix.RecoveryMatrixTest.test_replay_missing_or_also_live) ... ok
+test_retry_must_not_generate (test_creation_recovery_matrix.RecoveryMatrixTest.test_retry_must_not_generate) ... ok
+test_unknown_requires_no_retry (test_creation_recovery_matrix.RecoveryMatrixTest.test_unknown_requires_no_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.047s
+
+OK

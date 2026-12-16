@@ -10,6 +10,8 @@
 
 Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。独立包 `3c069d23f96c` 已通过 L1。需要创建回执的配套入口和引擎。设备 rev792 暂无此能力。
 
+A01、A07、A08、A12、Q01 和 Q02 复用三组实机记录，并在[创建恢复矩阵](evidence/serve-creation-recovery-matrix-20261217/README.md)中补齐其余自动重试的 SDK 与格式组合。显式查询的 140 次离线结果单列。其他客户端、工具和故障组合继续保留。
+
 ## A07、A08、A12、N01、Q01 和 Q02 的 Responses 创建回执
 
 [创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)让客户端在首次响应丢失、尚无回答 ID 时按原键找回结果。Thor 上 Python 后台 JSON 与 Node SSE 均找回同一回答，重试和显式查询没有增加生成量。L2 源码短验通过，设备保持 rev792。

@@ -1,0 +1,177 @@
+method,path,sdk,sdk_access,operation,format,case,source,http_attempts,retry_counts,outcome,evidence
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,json,unkeyed,thor_tls,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,sse,unkeyed,thor_tls,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,background,unkeyed,thor_tls,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,sse,unkeyed,thor_tls,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,background,stored_key,thor_tls,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,sse,stored_key,thor_tls,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
