@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "../src/server/responses_json.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
@@ -18,6 +19,7 @@
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_python.h"
+#include "q4t/server/responses_web_search.h"
 #include "q4t/server/speech_output.h"
 #include "q4t/test.h"
 
@@ -1648,5 +1650,150 @@ Q4T_TEST(responses_read_repeated_include_projects_once_on_stored_routes) {
                                 "", &plan)
                   .http_status == 400);
   }
+  return true;
+}
+
+Q4T_TEST(responses_read_reserves_only_the_selected_input_range) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution run(store);
+  auto request = Parse(R"({"input":[{"role":"user","content":"small"},
+                           {"role":"user","content":[]}],"store":true})");
+  auto& parts = Field(Field(request, "input").array.back(), "content");
+  parts.array.assign(175, Parse(R"({"type":"input_text","text":"x"})"));
+  ChatPlanConfig config;
+  config.model = "cpu";
+  std::string wire;
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Finish(&run, &wire));
+  const auto record = ResponsesState(store).ReadRecord(run.Id(), Access());
+  Q4T_CHECK(Ok(record) && OutputJson(record.value).size() < 65536);
+  ResponsesReadPlan plan;
+  plan.operation = ResponsesReadPlan::Operation::kInputItems;
+  plan.id = run.Id();
+  plan.view.limit = 1;
+  ResponsesReplay replay;
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget(
+      [](uint64_t bytes) { return bytes <= available; });
+  const auto get = [&](OptionalMemoryLease& lease) {
+    return ReadResponsesState(store, plan, Access(), &replay, &lease);
+  };
+  OptionalMemoryLease denied(budget);
+  plan.view.descending = false;
+  const auto first = get(denied);
+  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more") && !budget.Used());
+  plan.view.after = "unknown";
+  Q4T_CHECK(get(denied).http_status == 400);
+  plan.view.after = first.value.GetString("last_id");
+  const auto rejected = get(denied);
+  Q4T_CHECK(rejected.http_status == 503 && rejected.value.IsNull() &&
+            rejected.code == "response_read_memory_exhausted" &&
+            !rejected.commit_unknown && !budget.Used());
+  plan.view.descending = true;
+  plan.view.after.clear();
+  Q4T_CHECK(get(denied).code == rejected.code);
+  std::string last;
+  {
+    available = 4ULL << 30;
+    OptionalMemoryLease active(budget);
+    const auto held = get(active);
+    Q4T_CHECK(Ok(held) && budget.Used() > 65536);
+    last = held.value.GetString("last_id");
+    available = OptionalMemoryBudget::kMargin + budget.Used();
+    Q4T_CHECK(get(denied).code == rejected.code);
+    plan.view.after = last;
+    Q4T_CHECK(OutputJson(get(denied).value.GetArray("data")->array.front()) ==
+              OutputJson(first.value.GetArray("data")->array.front()));
+  }
+  Q4T_CHECK(!budget.Used());
+  plan.view.after.clear();
+  const auto retried = get(denied);
+  Q4T_CHECK(Ok(retried) && retried.value.GetString("last_id") == last);
+  return true;
+}
+
+Q4T_TEST(responses_read_charges_delta_padding_only_after_resume_position) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution run(store);
+  std::string wire;
+  Q4T_CHECK(Begin(&run, &wire));
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kContent;
+  delta.text = "x";
+  for (size_t i = 0; i < 160; ++i) Q4T_CHECK(run.Append(delta, "null", &wire));
+  Q4T_CHECK(Finish(&run, &wire));
+  ResponsesReadPlan plan;
+  plan.id = run.Id();
+  plan.stream = true;
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease lease(budget);
+  ResponsesReplay replay;
+  const auto get = [&] {
+    return ReadResponsesState(store, plan, Access(), &replay, &lease);
+  };
+  plan.obfuscation = false;
+  Q4T_CHECK(Ok(get()) && replay.terminal && !replay.wire.empty() &&
+            replay.wire.size() < 65536);
+  const auto last = replay.last_sequence;
+  plan.obfuscation = true;
+  Q4T_CHECK(get().code == "response_read_memory_exhausted");
+  Q4T_CHECK(replay.wire.empty() && !replay.terminal &&
+            replay.last_sequence == -1 && !budget.Used());
+  plan.starting_after = last - 1;
+  Q4T_CHECK(Ok(get()) && replay.terminal && replay.last_sequence == last &&
+            replay.wire.starts_with("event: response.completed\r\n"));
+  plan.starting_after = last;
+  Q4T_CHECK(Ok(get()) && replay.terminal && replay.wire.empty());
+  ++plan.starting_after;
+  Q4T_CHECK(get().http_status == 400 && replay.wire.empty());
+  return true;
+}
+
+Q4T_TEST(responses_read_charges_repeated_image_sources_only_when_included) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution run(store);
+  std::string wire;
+  Q4T_CHECK(Begin(&run, &wire) && Finish(&run, &wire));
+  ObjectRequest request;
+  request.scope = Access().scope;
+  request.id = run.Id();
+  auto row = store.Execute(request, Clock::now() + 5s);
+  Q4T_CHECK(Ok(row));
+  request.operation = ObjectOperation::kPut;
+  request.expected_revision = row.value.GetInt("revision");
+  request.data = *row.value.Find("data");
+  auto item = Parse(R"({"type":"web_search_call","id":"ws_test",
+       "status":"completed","action":{"type":"search","query":"test"}})");
+  WebExecutionResult web;
+  web.sources.emplace_back();
+  auto& page = web.sources.front();
+  page.url = "https://example.com/" + std::string(1200, 'x');
+  page.source_sha256 = std::string(64, 'a');
+  web.context = Parse(R"({"results":[{"images":[]}]})");
+  auto& result = Field(web.context, "results").array.front();
+  Field(result, "url") = String(page.url);
+  Field(result, "source_sha256") = String(page.source_sha256);
+  Field(result, "images")
+      .array.assign(60, Parse(R"({"url":"https://example.com/image"})"));
+  Q4T_CHECK(Ok(BindWebContext(item, web, &Field(request.data, "web_content"))));
+  Field(request.data, "history").array.push_back(std::move(item));
+  Q4T_CHECK(OutputJson(request.data).size() < 65536);
+  Q4T_CHECK(Ok(store.Execute(request, Clock::now() + 5s)));
+  ResponsesReadPlan plan;
+  plan.id = run.Id();
+  plan.operation = ResponsesReadPlan::Operation::kInputItems;
+  ResponsesReplay replay;
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease lease(budget);
+  Q4T_CHECK(Ok(ReadResponsesState(store, plan, Access(), &replay, &lease)));
+  plan.view.include.push_back("web_search_call.results");
+  Q4T_CHECK(ReadResponsesState(store, plan, Access(), &replay, &lease).code ==
+            "response_read_memory_exhausted");
+  const auto allowed = ReadResponsesState(store, plan, Access(), &replay);
+  Q4T_CHECK(Ok(allowed) && OutputJson(allowed.value).size() > 65536);
   return true;
 }

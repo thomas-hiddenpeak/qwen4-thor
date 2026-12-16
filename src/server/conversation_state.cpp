@@ -231,7 +231,8 @@ ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
 }
 
 ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
-                            StoredItemView view, const Json* web_content) {
+                            StoredItemView view, const Json* web_content,
+                            const StoredPageAdmission& admit) {
   if (!items.IsArray()) return StateError();
   if (options.limit < 1 || options.limit > 100)
     return Invalid("limit requires an integer between 1 and 100", "limit");
@@ -247,8 +248,14 @@ ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
     const auto index = static_cast<size_t>(found - items.array.begin());
     start = options.descending ? size - index : index + 1;
   }
-  auto page = Array();
   const auto end = std::min(size, start + options.limit);
+  if (admit) {
+    const auto first = options.descending ? size - end : start;
+    auto result = admit(std::span(items.array).subspan(first, end - start));
+    if (!result.ok()) return result;
+  }
+  auto page = Array();
+  page.array.reserve(end - start);
   for (size_t i = start; i < end; ++i)
     page.array.push_back(
         ProjectStoredItem(items.array[options.descending ? size - 1 - i : i],

@@ -30,10 +30,12 @@ void NormalizeResponsesPostTarget(std::string_view method, std::string& target);
 // Native read/delete protocol, independently testable without a model.
 ObjectReply PlanResponsesRead(std::string_view method, std::string_view target,
                               std::string_view body, ResponsesReadPlan* plan);
+// An HTTP caller owns the lease through the last write of this poll.
 ObjectReply ReadResponsesState(ObjectStore& objects,
                                const ResponsesReadPlan& plan,
                                const StateAccess& access,
-                               ResponsesReplay* replay);
+                               ResponsesReplay* replay,
+                               class OptionalMemoryLease* memory = nullptr);
 // Follow retained events until a terminal or this subscriber's own deadline.
 // Disconnect never cancels or rewrites the underlying generation.
 void ServeResponsesState(int fd, ObjectStore& objects, std::string_view method,
