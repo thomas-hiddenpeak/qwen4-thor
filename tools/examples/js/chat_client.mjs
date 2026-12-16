@@ -1028,11 +1028,16 @@ export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
 }
 
 export function parseSseWire(raw, { requireUsage = true, preserveToolArguments = false } = {}) {
+  return readStream(raw, requireUsage, preserveToolArguments, false);
+}
+
+function readStream(raw, requireUsage, preserveToolArguments, prefix) {
   requireValue(typeof requireUsage === 'boolean', 'requireUsage must be boolean');
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   // Keep the leading BOM until its original bytes have been counted.
-  const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
-  requireValue(source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const source = decoder.decode(raw, { stream: prefix });
+  requireValue(prefix || source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
   let data = [], eventBytes = 0, done = false, identity, counts = null;
   const states = new Map(), events = [];
   let metadata = {}, serviceTier;
@@ -1047,7 +1052,7 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
         'response service_tier changed mid-stream');
       serviceTier ??= event.service_tier;
     }
-    events.push(event);
+    if (!prefix) events.push(event);
     if (event.choices.length === 0 && event.moderation != null) {
       requireValue(finished() && counts === null && metadata.moderation === undefined, 'unexpected moderation terminal');
       metadata = moderationMetadata(event);
@@ -1161,26 +1166,101 @@ export function parseSseWire(raw, { requireUsage = true, preserveToolArguments =
       const value = line.slice(5); data.push(value.startsWith(' ') ? value.slice(1) : value);
     } else throw new ProtocolError('unsupported SSE field');
   }
+  if (prefix) {
+    // Only a blank line commits an SSE event, even when a UTF-8 character was cut.
+    const tail = raw.length - Buffer.byteLength(source.slice(0, start));
+    requireValue(eventBytes + tail <= MAX_EVENT_BYTES && (!done || (!data.length && !tail)),
+      'invalid received SSE tail');
+    return { identity, states, counts, metadata, serviceTier, done };
+  }
   requireValue(done && !data.length && identity && finished(), 'incomplete SSE terminal');
   const choices = [...states.entries()].map(([index, state]) => {
-    const { calls, content, reasoning, reasoningField } = state;
-    requireValue(state.role, 'choice missing role');
-    const msg = { role: 'assistant', content: (calls.length || state.functionCall || state.refusal !== null || state.audio) && !content ? null : content };
-    if (state.audio) {
-      const { id, expires_at, transcript, data } = state.audio;
-      requireValue(transcript.length > 0, 'missing audio transcript');
-      msg.audio = { id, expires_at, transcript: transcript.join(''), data: data.join('') };
-    }
-    if (state.refusal !== null) msg.refusal = state.refusal;
-    if (state.annotations !== null) msg.annotations = state.annotations;
-    if (reasoning) msg[reasoningField] = reasoning;
-    if (calls.length) msg.tool_calls = calls;
-    if (state.functionCall) msg.function_call = state.functionCall;
-    return { index, message: msg, finish_reason: state.finish, logprobs: state.logprobs };
+    return { index, message: streamMessage(state), finish_reason: state.finish, logprobs: state.logprobs };
   });
   metadata.created = identity[2];
   if (serviceTier !== undefined) metadata.service_tier = serviceTier;
   return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, { requireUsage, preserveToolArguments }), events };
+}
+
+function streamMessage(state) {
+  const { calls, content, reasoning, reasoningField } = state;
+  requireValue(state.role, 'choice missing role');
+  const nullable = calls.length || state.functionCall || state.refusal !== null || state.audio;
+  const msg = { role: 'assistant', content: nullable && !content ? null : content };
+  if (state.audio) {
+    const { id, expires_at, transcript, data } = state.audio;
+    requireValue(transcript.length > 0, 'missing audio transcript');
+    msg.audio = { id, expires_at, transcript: transcript.join(''), data: data.join('') };
+  }
+  if (state.refusal !== null) msg.refusal = state.refusal;
+  if (state.annotations !== null) msg.annotations = state.annotations;
+  if (reasoning) msg[reasoningField] = reasoning;
+  if (calls.length) msg.tool_calls = calls;
+  if (state.functionCall) msg.function_call = state.functionCall;
+  return msg;
+}
+
+function receivedStream(raw, request, expectedId) {
+  if (raw === undefined) return;
+  requireValue(raw instanceof Uint8Array && raw.length > 0 && request.stream === true,
+    'expected captured Chat SSE bytes');
+  const state = readStream(raw, request.stream_options?.include_usage === true, false, true);
+  const { states, identity, counts, done, metadata } = state;
+  requireValue(states.size && identity[1] === request.model &&
+    (expectedId === undefined || identity[0] === expectedId), 'received Chat identity mismatch');
+  const count = request.n ?? 1;
+  requireValue(integer(count) && Math.max(...states.keys()) < count && count <= 128 &&
+    (!(counts || done || metadata.moderation) || states.size === count), 'received Chat choice mismatch');
+  return state;
+}
+
+function checkReceivedStream(state, result) {
+  if (!state) return;
+  const mismatch = 'stored Chat conflicts with received stream';
+  const starts = (value, prefix) =>
+    requireValue(typeof value === 'string' && value.startsWith(prefix), mismatch);
+  const items = (value, prefix) => requireValue(Array.isArray(value) &&
+    isDeepStrictEqual(value.slice(0, prefix.length), prefix), mismatch);
+  function checkCall(actual, seen) {
+    const key = Object.hasOwn(seen, 'input') ? 'input' : 'arguments';
+    starts(actual?.[key], seen[key]);
+    if (seen[key]) requireValue(actual.name === seen.name, mismatch);
+    else starts(actual.name, seen.name);
+  }
+  requireValue(isDeepStrictEqual(state.identity, [result.id, result.model, result.created]), mismatch);
+  for (const [key, value] of Object.entries({ service_tier: state.serviceTier,
+    usage: state.counts, ...state.metadata })) {
+    requireValue(value == null || isDeepStrictEqual(value, result[key]), mismatch);
+  }
+  const choices = result.choices ?? [result];
+  for (const [index, part] of state.states) {
+    const choice = choices[index], msg = choice.message;
+    if (part.finish !== null) {
+      const finished = streamMessage(part);
+      // Filtered GETs use null where the stream has no content delta.
+      if (part.finish === 'content_filter' && finished.content === '' && msg.content === null) finished.content = null;
+      requireValue(part.finish === choice.finish_reason && isDeepStrictEqual(finished, msg) &&
+        isDeepStrictEqual(part.logprobs, choice.logprobs ?? null), mismatch);
+      continue;
+    }
+    if (part.content) starts(msg.content, part.content);
+    if (part.reasoning) starts(msg[part.reasoningField], part.reasoning);
+    if (part.refusal !== null) starts(msg.refusal, part.refusal);
+    if (part.annotations) items(msg.annotations, part.annotations);
+    for (const [key, values] of Object.entries(part.logprobs ?? {})) {
+      if (values !== null) items(choice.logprobs?.[key], values);
+    }
+    for (const [key, value] of Object.entries(part.audio ?? {})) {
+      if (Array.isArray(value)) starts(msg.audio?.[key], value.join(''));
+      else requireValue(msg.audio?.[key] === value, mismatch);
+    }
+    if (part.functionCall) checkCall(msg.function_call, part.functionCall);
+    for (const [pos, call] of part.calls.entries()) {
+      const other = msg.tool_calls?.[pos], kind = call.type;
+      requireValue(other?.id === call.id && other.type === kind, mismatch);
+      checkCall(other[kind], call[kind]);
+    }
+  }
 }
 
 export function prepareToolCalls(result, validators, customValidators = {}) {
@@ -1955,7 +2035,7 @@ export class ChatClient {
   }
 
   // The initial POST may have streamed. Retrieval always returns one final JSON.
-  async storedCompletion(completionId, input, { signal, preserveToolArguments = false } = {}) {
+  async storedCompletion(completionId, input, { signal, preserveToolArguments = false, receivedSse } = {}) {
     checkStoredId(completionId);
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
@@ -1963,10 +2043,11 @@ export class ChatClient {
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
     'expected the original stored Chat request');
+    const received = receivedStream(receivedSse, request, completionId);
     const response = await this.transaction((sdk, abort) =>
       sdk.chat.completions.retrieve(completionId, { signal: abort, maxRetries: 0 }),
     { signal }, MAX_RESPONSE_BYTES, 'application/json');
-    return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments);
+    return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments, false, received);
   }
 
   async storedMessages(completionId, { pageSize = 100, expectedCount, signal } = {}) {
@@ -2060,12 +2141,13 @@ export class ChatClient {
     return this.#chat(input, options, { key, capabilities, lookup: false });
   }
 
-  async recoverStoredCompletion(input, { key, capabilities, completionId, ...options } = {}) {
-    return this.#chat(input, options, { key, capabilities, completionId, lookup: true });
+  async recoverStoredCompletion(input, { key, capabilities, completionId, receivedSse, ...options } = {}) {
+    return this.#chat(input, options, { key, capabilities, completionId, receivedSse, lookup: true });
   }
 
   async #chat(input, options, receipt) {
     const { preserveToolArguments = false } = options;
+    requireValue(!Object.hasOwn(options, 'receivedSse'), 'receivedSse requires a recovery request');
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
     const credentials = checkRequestOptions(request);
@@ -2079,6 +2161,8 @@ export class ChatClient {
       headers['Idempotency-Key'] = receipt.key;
       if (receipt.lookup) request.q4t_replay_only = true;
     }
+    const expectedId = credentials?.request_id ?? receipt?.completionId;
+    const received = receivedStream(receipt?.receivedSse, request, expectedId);
     const response = await this.transaction(async (sdk, signal) => {
       const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0, headers });
       if (!request.stream) return result;
@@ -2086,12 +2170,11 @@ export class ChatClient {
       for await (const event of result) events.push(event);
       return events;
     }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
-    const expectedId = credentials?.request_id ?? receipt?.completionId;
     return this.#checkedCompletion(request, response, expectedId, request.stream, preserveToolArguments,
-      receipt !== undefined && !credentials);
+      receipt !== undefined && !credentials, received);
   }
 
-  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments, generatedId = false) {
+  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments, generatedId, received) {
     try {
       const parsed = stream
         ? parseSseWire(response.raw, { requireUsage: request.stream_options?.include_usage === true, preserveToolArguments })
@@ -2111,6 +2194,7 @@ export class ChatClient {
       requireValue(!generatedId || /^chatcmpl-auto-[0-9a-f]{32}$/.test(parsed.result.id), 'unexpected generated Chat ID');
       validateOutputReceipts(request, parsed.result);
       validateToolSelection(request, parsed.result, { preserveToolArguments });
+      checkReceivedStream(received, parsed.result);
       return { ...parsed.result, raw: response.raw, headers: response.headers };
     } catch (error) {
       error.capture = [{ raw: response.raw, status: response.status, headers: response.headers,

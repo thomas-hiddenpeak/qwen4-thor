@@ -588,6 +588,72 @@ test('stored Chat creation and explicit recovery keep the same key and request',
   }
 });
 
+test('Chat recovery compares complete received events before returning a replay or a GET', async () => {
+  const input = { ...request(true), store: true };
+  const parts = [event({ role: 'assistant' }), event({ content: '中' })];
+  const prefix = encode(parts, false);
+  const complete = encode(streamEvents());
+  for (const lookup of [true, false]) {
+    const { api, requests } = client(lookup ? complete : Buffer.from(JSON.stringify(jsonResponse())),
+      { stream: lookup });
+    function recover(receivedSse) {
+      requests.length = 0;
+      return lookup ? api.recoverStoredCompletion(input, { ...creationOptions(), receivedSse })
+        : api.storedCompletion(ID, input, { receivedSse });
+    }
+    for (const captured of [prefix, Buffer.concat([prefix, Buffer.from('data: '), Buffer.of(0xe4)]), complete]) {
+      const answer = await recover(captured);
+      assert.equal(answer.message.content, '中文710003');
+      assert.equal(requests.length, 1);
+    }
+    for (const captured of [encode([parts[0], event({ content: '文' })], false),
+      encode([parts[0], event({ content: '中' }, 'stop')], false),
+      encode([parts[0], event({ refusal: '中' })], false),
+      encode([parts[0], event({ reasoning: '中' })], false),
+      encode([{ ...parts[0], created: 43 }], false),
+      encode([{ ...parts[0], service_tier: 'flex' }], false),
+      Buffer.from(complete.toString().replace('"stop"', '"length"'))]) {
+      await assert.rejects(recover(captured), /conflicts/);
+      assert.equal(requests.length, 1);
+    }
+    for (const captured of [Buffer.alloc(0), Buffer.from('data: {'), encode([], false),
+      Buffer.concat([prefix, Buffer.from('data: }\n\n')]), encode([{ ...parts[0], id: 'wrong' }], false),
+      Buffer.concat([complete, Buffer.from('data: {')])]) {
+      await assert.rejects(recover(captured), ProtocolError);
+      assert.equal(requests.length, 0);
+    }
+  }
+});
+
+test('received Chat tool identity and argument prefixes are pinned before awaiting the GET', async () => {
+  const call = { id: 'c', type: 'function', function: { name: 'read', arguments: '{"q":1}' } };
+  const answer = jsonResponse({ role: 'assistant', content: null, tool_calls: [call] }, 'tool_calls');
+  const input = { ...readRequest(true), store: true };
+  const { api } = client(Buffer.from(JSON.stringify(answer)));
+  for (const [id, args, valid] of [['c', '{"q":', true], ['d', '{"q":', false], ['c', '{"x":', false]]) {
+    const tool = { ...call, id, index: 0, function: { name: 'read', arguments: args } };
+    const captured = encode([event({ role: 'assistant', tool_calls: [tool] })], false);
+    const result = api.storedCompletion(ID, input, { receivedSse: captured });
+    captured.fill(0);
+    if (valid) assert.deepEqual((await result).message.tool_calls, [call]);
+    else await assert.rejects(result, /conflicts/);
+  }
+});
+
+test('only filtered empty SSE output matches null GET content', async () => {
+  const input = { ...request(true), store: true };
+  function recover(content, finish, seen) {
+    const value = jsonResponse({ role: 'assistant', content }, finish);
+    const { api } = client(Buffer.from(JSON.stringify(value)));
+    const receivedSse = encode([event({ role: 'assistant', content: seen }), event({}, finish)], false);
+    return api.storedCompletion(ID, input, { receivedSse });
+  }
+  assert.equal((await recover(null, 'content_filter', '')).message.content, null);
+  await assert.rejects(recover(null, 'stop', ''), /conflicts/);
+  await assert.rejects(recover('x', 'content_filter', ''), /conflicts/);
+  await assert.rejects(recover(null, 'content_filter', 'x'), /conflicts/);
+});
+
 test('invalid Chat creation capability, key or request never sends', async () => {
   const { api, requests } = client(Buffer.from(JSON.stringify(jsonResponse())));
   const input = { ...request(false), store: true };
