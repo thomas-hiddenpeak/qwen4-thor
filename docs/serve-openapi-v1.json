@@ -612,6 +612,9 @@
                       },
                       {
                         "$ref": "serve-vision-request-v1.schema.json#/allOf/19"
+                      },
+                      {
+                        "$ref": "serve-vision-request-v1.schema.json#/allOf/20"
                       }
                     ],
                     "x-q4t-tool-selection": true

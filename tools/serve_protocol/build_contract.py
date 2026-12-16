@@ -235,12 +235,15 @@ def chat_schema():
     legacy_active = dict(anyOf=[present(key, {"not": dict(type="null")})
                                for key in ("functions", "function_call")])
     node = schema_node()
-    root_schema = dict(allOf=[ref("schemaNode"), {"not": present("anyOf")},
-        dict(anyOf=[present("$ref"), present("type", dict(const="object"))])])
+    # The effective root after following local references must be an object.
+    # A reference itself may carry sibling constraints, including anyOf.
+    root_schema = dict(allOf=[ref("schemaNode"), dict(anyOf=[present("$ref"),
+        dict(allOf=[present("type", dict(const="object")), {"not": present("anyOf")}])])])
+    output = obj(dict(name=safe, description=dict(type="string"),
+        strict=dict(type=["boolean", "null"]), schema=root_schema), ("name", "schema"))
+    output["x-q4t-generation-schema"] = "schema"
     response_format = nullable(dict(oneOf=[obj(dict(type=dict(enum=["text", "json_object"])), ("type",)),
-        obj(dict(type=dict(const="json_schema"), json_schema=obj(dict(name=safe,
-            description=dict(type="string"), strict=dict(type=["boolean", "null"]),
-            schema=root_schema), ("name", "schema"))), ("type", "json_schema"))]))
+        obj(dict(type=dict(const="json_schema"), json_schema=output), ("type", "json_schema"))]))
     template = obj(dict(enable_thinking=dict(type="boolean", default=True),
         preserve_thinking=dict(type="boolean", default=True),
         reasoning_effort=dict(enum=["none", "minimal", "low", "medium", "high",
@@ -269,8 +272,12 @@ def chat_schema():
     # definition before filtering, including names outside the subset.
     skip_tools = present("tool_choice", dict(anyOf=[dict(const="none"),
         dict(type="object", **present("allowed_tools", present("tools", dict(maxItems=0))))]))
+    # Only compiled strict functions use the closed generation dialect.
+    # Non-strict neighbours may validate an open schema at completion.
+    strict_parameters = when(present("strict", dict(const=True)),
+        {"properties": dict(parameters=root_schema), "x-q4t-generation-schema": "parameters"})
     compiled = dict(properties=dict(tools=dict(items=dict(properties=dict(
-        function=dict(properties=dict(name=safe)))))))
+        function=dict(properties=dict(name=safe), **strict_parameters))))))
     stops = nullable(dict(anyOf=[dict(type="string", minLength=1, maxLength=256,
         **{"x-q4t-max-utf8-bytes": 256}), dict(type="array", maxItems=4,
             items=dict(type="string", minLength=1, maxLength=256,
@@ -398,6 +405,8 @@ def chat_schema():
                 present("allowed_tools", present("mode", dict(const="required")))])),
                 present("tool_choice", present("allowed_tools", present("tools", dict(minItems=1))))),
             when(constrained, dict(allOf=[parsed, {"if": skip_tools, "else": compiled}])),
+            {"if": present("function_call", dict(const="none")),
+             "else": dict(properties=dict(functions=dict(items=strict_parameters)))},
             when(dict(anyOf=[present(key, {"not": dict(type="null")})
                 for key in ("prompt_cache_key", "prompt_cache_retention", "prompt_cache_options")]),
                  {"not": dict(required=["prefix_cache_scope"])}),

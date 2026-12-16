@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+[生成结构校验](../../docs/evidence/serve-nested-chat-fields-20261217/README.md)中的 `x-q4t-generation-schema` 核对当前回答或严格函数自己的引用、必填字段、长度、嵌套深度和枚举总量。普通 JSON Schema 库会忽略此扩展。
+
 [生成请求检查](../../docs/evidence/serve-candidate-inputs-20261217/README.md)需要同版声明和配套校验器。`x-q4t-tool-selection` 对照本轮声明，`x-q4t-distinct-token-ids` 按十进制值去重，`x-q4t-completion-candidates` 计算整批候选总数。
 
 `x-q4t-audio-items` 用于[音频输入和存储页](../../docs/evidence/serve-chat-audio-contract-20261217/README.md)。同一请求最多 8 段，共享 25 MiB 源数据上限。用配套校验器检查跨消息数量、编码和容器头。

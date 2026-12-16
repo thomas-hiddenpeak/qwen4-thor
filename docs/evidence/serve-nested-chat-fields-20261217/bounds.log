@@ -1,0 +1,8 @@
+properties-limit None None
+enum-limit None None
+characters-limit None None
+large-enum-limit None None
+properties-over response_format.json_schema.schema.properties.b.properties schema exceeds 5000 properties
+enum-over response_format.json_schema.schema.properties.b.enum schema exceeds 1000 enum values
+characters-over response_format.json_schema.schema.properties.x schema exceeds 120000 constrained characters
+large-enum-over response_format.json_schema.schema.properties.x.enum large enum exceeds 15000 characters

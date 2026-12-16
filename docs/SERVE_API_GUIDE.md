@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+[严格函数和回答结构的发送前检查](evidence/serve-nested-chat-fields-20261217/README.md#使用)需要同一提交的配套校验器。严格对象要关闭额外属性，并把每个字段列入 `required`。可以用包含 `null` 的类型表示允许空值。非空工具白名单在编译后才筛选，名单外的严格函数也须提供合法参数结构。
+
 [工具选择与增量流](SERVE_TOOL_STREAM_2026-11-08.md)支持
 allowed_tools和严格/多调用的逐片参数；仅成功终态及EOF后执行工具。
 `messages`默认解析；`parse_response: false`保留原始输出，`prompt`

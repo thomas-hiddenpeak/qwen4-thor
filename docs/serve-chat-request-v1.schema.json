@@ -790,16 +790,6 @@
                           "$ref": "#/$defs/schemaNode"
                         },
                         {
-                          "not": {
-                            "required": [
-                              "anyOf"
-                            ],
-                            "properties": {
-                              "anyOf": {}
-                            }
-                          }
-                        },
-                        {
                           "anyOf": [
                             {
                               "required": [
@@ -810,14 +800,28 @@
                               }
                             },
                             {
-                              "required": [
-                                "type"
-                              ],
-                              "properties": {
-                                "type": {
-                                  "const": "object"
+                              "allOf": [
+                                {
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "properties": {
+                                    "type": {
+                                      "const": "object"
+                                    }
+                                  }
+                                },
+                                {
+                                  "not": {
+                                    "required": [
+                                      "anyOf"
+                                    ],
+                                    "properties": {
+                                      "anyOf": {}
+                                    }
+                                  }
                                 }
-                              }
+                              ]
                             }
                           ]
                         }
@@ -828,7 +832,8 @@
                     "name",
                     "schema"
                   ],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "x-q4t-generation-schema": "schema"
                 }
               },
               "required": [
@@ -3776,6 +3781,64 @@
                               "pattern": "[^A-Za-z0-9_-]"
                             }
                           }
+                        },
+                        "if": {
+                          "required": [
+                            "strict"
+                          ],
+                          "properties": {
+                            "strict": {
+                              "const": true
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "parameters": {
+                              "allOf": [
+                                {
+                                  "$ref": "#/$defs/schemaNode"
+                                },
+                                {
+                                  "anyOf": [
+                                    {
+                                      "required": [
+                                        "$ref"
+                                      ],
+                                      "properties": {
+                                        "$ref": {}
+                                      }
+                                    },
+                                    {
+                                      "allOf": [
+                                        {
+                                          "required": [
+                                            "type"
+                                          ],
+                                          "properties": {
+                                            "type": {
+                                              "const": "object"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "not": {
+                                            "required": [
+                                              "anyOf"
+                                            ],
+                                            "properties": {
+                                              "anyOf": {}
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "x-q4t-generation-schema": "parameters"
                         }
                       }
                     }
@@ -3785,6 +3848,84 @@
             }
           }
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "function_call"
+        ],
+        "properties": {
+          "function_call": {
+            "const": "none"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "functions": {
+            "items": {
+              "if": {
+                "required": [
+                  "strict"
+                ],
+                "properties": {
+                  "strict": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "parameters": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/schemaNode"
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "$ref"
+                            ],
+                            "properties": {
+                              "$ref": {}
+                            }
+                          },
+                          {
+                            "allOf": [
+                              {
+                                "required": [
+                                  "type"
+                                ],
+                                "properties": {
+                                  "type": {
+                                    "const": "object"
+                                  }
+                                }
+                              },
+                              {
+                                "not": {
+                                  "required": [
+                                    "anyOf"
+                                  ],
+                                  "properties": {
+                                    "anyOf": {}
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "x-q4t-generation-schema": "parameters"
+              }
+            }
+          }
+        }
       }
     },
     {

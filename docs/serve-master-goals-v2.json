@@ -310,7 +310,8 @@
         "evidence/serve-stored-audio-headers-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
-        "evidence/serve-candidate-inputs-20261217/README.md"
+        "evidence/serve-candidate-inputs-20261217/README.md",
+        "evidence/serve-nested-chat-fields-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2631,7 +2632,8 @@
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
-        "evidence/serve-http-framing-20261216/README.md"
+        "evidence/serve-http-framing-20261216/README.md",
+        "evidence/serve-nested-chat-fields-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -2750,7 +2752,8 @@
         "evidence/serve-worker-inheritance-20261214/README.md",
         "evidence/serve-optional-high-20261214/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
-        "evidence/serve-reader-formats-20261216/README.md"
+        "evidence/serve-reader-formats-20261216/README.md",
+        "evidence/serve-nested-chat-fields-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "46d7bf70b59c811466d1e34e3d51acf5fa9eaee0d6dcae57e67f399afeba699e",
@@ -12073,7 +12076,8 @@
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-candidate-inputs-20261217/README.md",
-        "evidence/serve-project-answer-prefix-20261217/README.md"
+        "evidence/serve-project-answer-prefix-20261217/README.md",
+        "evidence/serve-nested-chat-fields-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20677,7 +20681,8 @@
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-candidate-inputs-20261217/README.md",
-        "evidence/serve-project-answer-prefix-20261217/README.md"
+        "evidence/serve-project-answer-prefix-20261217/README.md",
+        "evidence/serve-nested-chat-fields-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35803,6 +35808,32 @@
           "committed_events": 6,
           "whole_task_complete": false,
           "scope": "Compare stored answers against durable Responses events after process exit in the Python project lookup. Preserve ID lookup for v1 jobs."
+        },
+        "chat_generation_graph": {
+          "level": 1,
+          "verification": "evidence/serve-nested-chat-fields-20261217/change-validation.json",
+          "evidence": "evidence/serve-nested-chat-fields-20261217/README.md",
+          "source_base": "f799e148ce1572c4652ccd77a17968d7f1029880",
+          "registered_revision": 792,
+          "installed": false,
+          "cases": 270,
+          "accepted": 90,
+          "refused": 180,
+          "comparisons": 810,
+          "prior_false_accepts": 164,
+          "prior_false_rejects": 2,
+          "receipt_checks": 405,
+          "bounds": 8,
+          "nested_inputs": 394,
+          "scoped_audio_reads": 6,
+          "denied_audio_reads": 6,
+          "existing_cases": 55,
+          "strengthened": 3,
+          "contracts": 100,
+          "changed_runtime": false,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Chat response and compiled strict tool schema relationships. Nested fields checked against the native CPU planner with private audio history resolved separately."
         }
       }
     },
