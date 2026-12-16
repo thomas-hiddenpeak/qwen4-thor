@@ -3720,6 +3720,37 @@ export class ResponsePending extends Error {
   }
 }
 
+function checkRecoveryBinding(resource, original, responseId) {
+  // The application may have no ID until this lookup. Check even the snapshots
+  // that yield a pending ID, without relying on object member order.
+  const background = original.background ?? false;
+  const tags = original.metadata ?? {};
+  const actual = resource?.metadata;
+  const record = value => value != null && typeof value === 'object' &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value));
+  if (typeof background !== 'boolean' || resource?.background !== background || resource.store !== true ||
+      (!background && resource.status === 'queued') || !record(tags) || !record(actual) ||
+      Object.keys(tags).length !== Object.keys(actual).length ||
+      Object.entries(tags).some(([k, v]) => typeof v !== 'string' || !Object.hasOwn(actual, k) || actual[k] !== v)) {
+    throw new ResponseStreamProtocolError('Stored Response differs from original operation', responseId);
+  }
+  // Prompts can provide omitted settings. Default output limits depend on the deployment.
+  for (const name of ['max_output_tokens', 'temperature', 'top_p', 'instructions']) {
+    const expected = original[name];
+    if (expected == null) continue;
+    if (typeof expected !== (name === 'instructions' ? 'string' : 'number') || resource[name] !== expected) {
+      throw new ResponseStreamProtocolError('Stored Response differs from original settings', responseId);
+    }
+  }
+}
+
+async function* recoveryEvents(events, original, responseId) {
+  for await (const event of events) {
+    if (snapshots.has(event?.type)) checkRecoveryBinding(event.response, original, responseId);
+    yield event;
+  }
+}
+
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false,
   responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
@@ -3746,12 +3777,14 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
   const reply = await client.responses.create({ ...original, q4t_replay_only: true },
     { headers, maxRetries: 0, signal });
-  const resource = original.stream ? await readResponseTerminal(reply, checks) : reply;
+  const resource = original.stream
+    ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
   const id = resource?.id;
   if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
-      (responseId != null && id !== responseId) || resource.object !== 'response' || resource.store !== true) {
+      (responseId != null && id !== responseId) || resource.object !== 'response') {
     throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
   }
+  checkRecoveryBinding(resource, original, responseId);
   if (resource.status === 'queued' || resource.status === 'in_progress') {
     checkContext(resource, id, requestContext(original, id));
     checkProgress('response.created', resource, id, null, false, null);

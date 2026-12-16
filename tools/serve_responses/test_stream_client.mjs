@@ -4,12 +4,52 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
-  recoverStoredResponse } from './stream_client.mjs';
+  recoverStoredResponse, ResponsePending } from './stream_client.mjs';
+
+const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
+  lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
+  missing_receipt: 'stored_write_outcome_unknown' };
+const lookup = { key: 'k', capabilities: { responses: { creation_receipt: receipt } } };
+
+test('only the original operation can yield a pending ID', async () => {
+  const request = { input: 'Q', background: true, metadata: { run: '02', key: '会话' },
+    instructions: 'Read only', max_output_tokens: 32, temperature: 0, top_p: 0.7 };
+  const pending = { ...request, id: 'resp_pending', object: 'response', status: 'queued', store: true,
+    output: [], metadata: { key: '会话', run: '02' } };
+  for (const fields of [{}, { background: 1 }, { background: false }, { metadata: null },
+    { metadata: { key: '会话', run: '01' } }, { metadata: [] }, { instructions: 'Changed' },
+    { temperature: false }, { top_p: 0.5 }, { max_output_tokens: 31 }]) {
+    let attempts = 0;
+    const client = { responses: { create: async (body, options) => {
+      assert.equal(++attempts, 1);
+      assert.equal(options.maxRetries, 0);
+      assert.deepEqual(body, { ...request, q4t_replay_only: true });
+      return { ...pending, ...fields };
+    } } };
+    await assert.rejects(recoverStoredResponse(client, request, lookup), error =>
+      Object.keys(fields).length ? error instanceof ResponseStreamProtocolError && error.response_id == null
+        : error instanceof ResponsePending && error.response_id === pending.id);
+    assert.equal(attempts, 1);
+  }
+});
+
+test('a foreign receipt closes the stream before any later tool output', async () => {
+  let closed = false;
+  async function* events() {
+    try {
+      yield { type: 'response.created', sequence_number: 0, response: {
+        id: 'resp_other', background: false, store: true, metadata: { run: 'other' } } };
+      assert.fail('Continued after foreign snapshot');
+    } finally {
+      closed = true;
+    }
+  }
+  await assert.rejects(recoverStoredResponse({ responses: { create: events } },
+    { stream: true, metadata: { run: 'original' } }, lookup), /original operation/);
+  assert.equal(closed, true);
+});
 
 test('unavailable or invalid receipt lookup never contacts the SDK', async () => {
-  const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
-    lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
-    missing_receipt: 'stored_write_outcome_unknown' };
   const caps = { responses: { creation_receipt: receipt } };
   const cases = [[{}, 'key', {}], [{}, 'key', { responses: {} }]];
   for (const field of Object.keys(receipt)) {
