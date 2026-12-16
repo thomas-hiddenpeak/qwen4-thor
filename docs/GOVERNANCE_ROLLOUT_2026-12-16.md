@@ -75,9 +75,22 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
   逐份计算其源码验收回执最后一次变更到观察点的时间。先核对本地引用是否新鲜。
   浅历史显示未知。回执更新时间不代表用户首次需要、整组就绪或首次可用的时间。
   查看最早的记录，核实有没有用户被阻塞，再决定是否合批。按需运行，普通 CI 不遍历历史。
-* [变更选择器](../tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器或核对工具变化时运行这项 L1 检查。
+* [变更选择器](../tools/ci/check_change.py)在状态页、总表、发行回执、摘要生成器、核对工具及其 CI 入口变化时运行这项 L1 检查。
   保留当前登记、任务概览和历史记录的次序。发生冲突先对照确切版本、主备身份和来源，
   禁止只改历史文字来通过。若读取协议升级，先用旧反例验证新入口再撤销旧匹配检查。
+
+## 主线生效复核
+
+查看 PR 的 `Change verification` → `host-contracts`，核对拟合入的两个父提交和执行日志中的
+`serve_handoff.py --check`。成功时作业摘要列出登记版本、仍有剩余工作的任务数、条件性部署记录数
+和下次发行单列条件数。两类条件可能重叠，按适用场景阅读，不相加推算工作量或完成率。
+合入后核对主线包含已验提交并读取交接。下一次相关 PR 复核实际触发及误报。
+
+在 [#740](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/740) 的快照 `30f3ac6d5`，
+历史文字使读者取到 rev572，而[回执](evidence/serve-storage-guard-release-20261216/issued.json)登记 rev792。
+用 `python3 -IB tools/ci/serve_handoff.py --ref 30f3ac6d5 --check` 复现，预期退出 2。
+集成提交 `316ac84f9` 核对到 rev792，包含本机停止态比对。常规随包列表为空时仍应读到
+下次发行中程序状态迁移与工具选择的两项条件。按需验证主备与回退，沿用原发行窗口。
 
 ## 首轮试行结果
 

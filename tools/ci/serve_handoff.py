@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -37,6 +38,10 @@ def check_identity(ledger, record):
     if (queue['registered_baseline'] != revision or
             queue['bounded_next']['registered_revision'] != revision):
         raise ValueError('Queue and registration revisions differ')
+    upcoming = queue.get('next_integrated_release') or {}
+    if (upcoming.get('state') == 'not_scheduled' and
+            upcoming.get('registered_parent', revision) != revision):
+        raise ValueError('Next release queue refers to a different registered parent')
     soak = queue.get('current_soak_operator')
     if soak and (soak['publication_revision'] != revision or soak['receipt'] != ref):
         raise ValueError(f"Long-run handoff rev{soak['publication_revision']} or its receipt "
@@ -156,6 +161,23 @@ def snapshot(root, ref, *, check=False, installed=None):
                 long_run=queue.get('current_soak_operator'))
 
 
+def release_conditions(view):
+    """Extra conditions on the next release can exist without a pending package."""
+    release = view['next_release'] or {}
+    return {name: item for name, item in release.items()
+            if isinstance(item, dict) and item.get('condition')}
+
+
+def job_summary(view):
+    # Keep PR-supplied narrative and links out of the rendered Markdown.
+    revision = view['publication']['publication_revision']
+    return (f"### Serve 交接核对通过 · rev{revision}\n\n"
+            f"仍有剩余工作的任务 {len(view['remaining'])} 项，"
+            f"条件性部署记录 {len(view['deployment_conditions'])} 项，"
+            f"下次发行单列条件 {len(release_conditions(view))} 项。\n\n"
+            "核对范围为拟合入的 Git 快照。设备现状和业务验收另查对应回执。\n\n")
+
+
 def describe(view):
     pub = view['publication']
     print(f"{view['commit'][:12]} · Serve {view['goal']} · 登记 rev{pub['publication_revision']}"
@@ -169,6 +191,10 @@ def describe(view):
     print('可并行 ·', view['independent'])
     release = view['next_release'] or {}
     print('综合发行 ·', release.get('state', '未知'), release.get('gate', ''))
+    for name, item in release_conditions(view).items():
+        print('- 下次发行 ·', name, '·', item.get('status', '未知'), '·', item['condition'])
+        if item.get('dependency'):
+            print(' ', item['dependency'])
     for item in view['deployment_conditions']:
         print('-', item['condition'], item['package_status'])
         print(' ', item['remaining'])
@@ -202,6 +228,10 @@ def main():
         print(json.dumps(view, ensure_ascii=False, indent=2))
     else:
         describe(view)
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if args.check and args.ref == 'HEAD' and summary and os.environ.get('GITHUB_ACTIONS') == 'true':
+        with Path(summary).open('a', encoding='utf-8') as stream:
+            stream.write(job_summary(view))
 
 
 if __name__ == '__main__':

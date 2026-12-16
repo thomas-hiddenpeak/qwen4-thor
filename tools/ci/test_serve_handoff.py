@@ -1,10 +1,13 @@
 """The handoff cannot infer installed capacity or revision from narrative history."""
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.ci import serve_handoff as handoff
 
@@ -69,6 +72,35 @@ class ServeHandoffTest(unittest.TestCase):
         self.assertIn('rev12', current['summary_warning'])
         with self.assertRaisesRegex(ValueError, 'rev12'):
             handoff.snapshot(self.root, 'HEAD', check=True)
+
+    def test_next_release_conditions_are_visible_even_without_pending_packages(self):
+        self.queue['conditional_deployment_blockers'] = []
+        self.queue['next_integrated_release'] = dict(
+            state='not_scheduled', registered_parent=24,
+            program_state_handoff=dict(condition='Both versions', status='required_before_switch'),
+            program_choice=dict(condition='Both builds', dependency='Check rollback'),
+            other=dict(note='not a condition'))
+        self.commit()
+        summary = self.root / 'summary.md'
+        summary.write_text('Earlier step\n')
+        output = StringIO()
+        with patch.object(handoff, 'ROOT', self.root), patch('sys.argv', ['handoff', '--check']), \
+                patch.dict('os.environ', GITHUB_STEP_SUMMARY=str(summary), GITHUB_ACTIONS='true'), \
+                redirect_stdout(output), redirect_stderr(StringIO()):
+            handoff.main()
+            success = summary.read_text()
+            self.assertTrue(success.startswith('Earlier step\n'))
+            self.assertIn('rev24', success)
+            self.assertIn('条件性部署记录 0 项，下次发行单列条件 2 项', success)
+            for text in ('Both versions', 'required_before_switch', 'Both builds', 'Check rollback'):
+                self.assertIn(text, output.getvalue())
+                self.assertNotIn(text, success)
+            self.queue['next_integrated_release']['registered_parent'] = 22
+            self.commit()
+            with self.assertRaises(SystemExit) as failure:
+                handoff.main()
+            self.assertEqual(failure.exception.code, 2)
+            self.assertEqual(summary.read_text(), success)
 
     def test_status_cannot_replace_the_structured_facts(self):
         pub = self.record['publication']

@@ -164,6 +164,8 @@ def affects_semantics(paths, root):
 
 HANDOFF_CHECK = ('python3', '-IB', 'tools/ci/serve_handoff.py', '--check')
 HANDOFF_INPUTS = {'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
+                  '.github/workflows/change-checks.yml', 'tools/ci/check_change.py',
+                  'tools/ci/release_conditions.py', 'tools/ci/release_evidence.py',
                   'tools/serve_audit/refresh_release_handoff.py', 'tools/ci/serve_handoff.py'}
 
 
