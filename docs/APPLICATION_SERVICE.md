@@ -367,6 +367,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+源码候选在[初次保存 Chat](evidence/serve-chat-save-memory-20261216/README.md)时可能返回 `503 chat_save_memory_exhausted`。可在生成前拒绝，也可能在生成后核对答案和快照时失败。客户端要保留完成 ID 并先核对历史，避免自动重发。
+
 需要在客户端重启后[只查询已提交结果](evidence/serve-stored-receipt-recovery-20261216/README.md)时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。原请求须带持久化的 `Idempotency-Key`。在原请求中仅增加 `"q4t_replay_only":true`。回执有 24 小时有效期，按租户计入对象配额，不延长资源有效期。缺失或过期返回 `409 stored_write_outcome_unknown`，不得去掉标志重新写入。只读查询不触发新压缩任务。旧版设备继续按下文关闭重试并核实实际状态。
 
 新版引擎写入[会话条目或压缩历史](evidence/serve-conversation-write-memory-20261216/README.md)时，`503 conversation_write_memory_exhausted` 表示本次尚未发布会话变更。短追加和移除成员也可能重写整段历史。余量恢复后先核对并发改动，再以原键和相同请求重试。压缩可能已执行过模型计算。提交状态未知时仍须单独核实。

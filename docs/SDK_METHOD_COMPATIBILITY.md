@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+使用 `store=true` 时先保留请求 ID，关闭生成的自动重试。[内存不足](evidence/serve-chat-save-memory-20261216/README.md)时，早期拒绝会直接返回 JSON，生成后失败可能已经发出部分增量。优先用原租户和 ID 查询。
+
 仓库内 Python SDK [已存工具历史](evidence/serve-stored-page-turns-20261216/README.md)支持单页正反序展示和完整升序续聊。用 `restore_stored_history` 核对分在不同页上的调用与结果。已知原输入条数时传 `expected_count`。
 
 [委派回答和签名检查点](evidence/serve-agent-result-readers-20261216/README.md)已在 Python 和 Node 间双向验证。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。

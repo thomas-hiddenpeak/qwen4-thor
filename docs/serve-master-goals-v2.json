@@ -290,7 +290,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-stored-page-turns-20261216/README.md"
+        "evidence/serve-stored-page-turns-20261216/README.md",
+        "evidence/serve-chat-save-memory-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5514,7 +5515,8 @@
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
-        "evidence/serve-stored-page-turns-20261216/README.md"
+        "evidence/serve-stored-page-turns-20261216/README.md",
+        "evidence/serve-chat-save-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16718,7 +16720,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
-        "evidence/serve-conversation-write-memory-20261216/README.md"
+        "evidence/serve-conversation-write-memory-20261216/README.md",
+        "evidence/serve-chat-save-memory-20261216/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18145,7 +18148,8 @@
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-chat-save-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20522,7 +20526,8 @@
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
-        "evidence/serve-stored-page-turns-20261216/README.md"
+        "evidence/serve-stored-page-turns-20261216/README.md",
+        "evidence/serve-chat-save-memory-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32391,7 +32396,8 @@
           "watched_import_recovery": "evidence/serve-mps-reclaim-20261215/change-validation.json",
           "eval_sampling_admission": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
           "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
-          "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json"
+          "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json",
+          "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35046,6 +35052,22 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Stored Chat SDK page associations and complete ascending history recovery, with no new generation."
+        },
+        "chat_save_memory": {
+          "level": 2,
+          "verification": "evidence/serve-chat-save-memory-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "ea3cc83d9bf37f2775f70a57f83fe437be62f206c7d5367a3c132b6502ff16e5",
+          "protocol": "726937a09b371490e0ae9e7883c81513667777770f3971e3eeced0b546684c6c",
+          "ingress": "e5396e88385e0ab269b8675beb6dacfc8cf98cac68153d6a9f520fdc631d1aa8",
+          "native_tests": 39,
+          "model_starts": 1,
+          "tls_requests": 16,
+          "generations": 5,
+          "pressure_refusals": 2,
+          "scope": "Initial stored Chat creation. Dense input admission before generation on Thor. Post-generation output and snapshot recheck on CPU.",
+          "whole_task_complete": false
         }
       }
     },

@@ -10,6 +10,7 @@
 #include "q4t/server/application_query.h"
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_file_inputs.h"
+#include "q4t/server/http_request.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/request_json.h"
@@ -96,6 +97,37 @@ Json StoredText(const Json& parts) {
     has_text = true;
   }
   return has_text ? String(std::move(text)) : Json();
+}
+
+ObjectReply SavePressure() {
+  return Error(503, "chat_save_memory_exhausted",
+               "Insufficient memory to save the Chat completion");
+}
+
+// A short wire input can contain thousands of nodes. Each stored row also
+// holds a generated ID, extra fields and the concatenated text of its parts.
+// Measure the original public input, never the expanded model prompt.
+ReadFootprint SaveInputCost(const Json& request) {
+  ReadFootprint cost;
+  if (const auto* metadata = request.Find("metadata")) cost.Add(*metadata);
+  if (const auto* rows = request.GetArray("messages")) {
+    cost.Add(*rows);
+    cost.tree += rows->array.size() * (8 * sizeof(Json) + 128);
+    cost.wire += rows->array.size() * 160;
+    for (const auto& row : rows->array) {
+      const auto* parts = row.GetArray("content");
+      if (!parts) continue;
+      for (const auto& part : parts->array) {
+        const auto* text = part.Find("text");
+        if (!text || !text->IsString()) continue;
+        cost.tree += 2 * text->str.size();
+        cost.wire += MeasureInputJson(*text).encoded;
+      }
+    }
+  } else if (const auto* prompt = request.Find("prompt")) {
+    cost.Add(*prompt);
+  }
+  return cost;
 }
 
 const Json* RefusalPart(const Json& part, bool assistant) {
@@ -289,9 +321,18 @@ ObjectReply ParseOptions(const Json& query, bool messages,
 }
 }  // namespace
 
+ObjectReply ReserveStoredChatInput(const Json& request,
+                                   OptionalMemoryLease& memory) {
+  if (!request.GetBool("store")) return {};
+  const auto bytes = SaveInputCost(request).GuardedBytes();
+  if (bytes && !memory.GrowGuardedTo(bytes)) return SavePressure();
+  return {};
+}
+
 ObjectReply StoredChats::Save(const Json& request, const Json& response,
                               const StateAccess& access,
-                              const Json& input_snapshots) {
+                              const Json& input_snapshots,
+                              OptionalMemoryLease* memory) {
   ChatStorageOptions options;
   std::string param;
   auto status = ParseChatStorageOptions(request, &options, &param);
@@ -304,21 +345,16 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   if (!options.store)
     return Invalid("Persistent completion requires store=true", "store");
   const auto* messages = request.Find("messages");
-  Json prompt_messages;
-  if (!messages && request.Find("prompt") &&
-      request.Find("prompt")->IsString()) {
-    prompt_messages = Array({Object(
-        {{"role", String("user")}, {"content", *request.Find("prompt")}})});
-    messages = &prompt_messages;
-  }
+  const auto* prompt = request.Find("prompt");
   const auto id = response.GetString("id");
   const auto* created = response.Find("created");
   const auto* choices = response.GetArray("choices");
   if (!ValidId(id) || response.GetString("object") != "chat.completion" ||
       !created || !IsInputInteger(*created) || created->number <= 0 ||
       created->number > std::time(nullptr) || !choices ||
-      choices->array.empty() || !messages || !messages->IsArray() ||
-      messages->array.size() > 4096)
+      choices->array.empty() ||
+      (messages ? !messages->IsArray() || messages->array.size() > 4096
+                : !prompt || !prompt->IsString()))
     return Invalid("Invalid generated completion or input messages", "store");
   for (const auto& choice : choices->array) {
     const auto finish = choice.GetString("finish_reason");
@@ -328,17 +364,37 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
          finish != "function_call" && finish != "content_filter"))
       return Invalid("Only complete generated choices can be stored", "store");
   }
+  std::optional<OptionalMemoryLease> local;
+  if (auto* lease = ReadLease(local, memory)) {
+    auto cost = SaveInputCost(request);
+    cost.Add(response);
+    cost.Add(input_snapshots);
+    const auto bytes = cost.GuardedBytes();
+    // Headroom can fall during decoding, even without a larger claim.
+    if (bytes && (!lease->GrowGuardedTo(bytes) ||
+                  !lease->CheckRemaining(bytes)))
+      return SavePressure();
+  }
+  Json prompt_messages;
+  if (!messages) {
+    prompt_messages = Array(
+        {Object({{"role", String("user")}, {"content", *prompt}})});
+    messages = &prompt_messages;
+  }
   Json stored_messages = Array(), original_items = Array();
+  stored_messages.array.reserve(messages->array.size());
+  const bool bind = input_snapshots.IsArray() && !input_snapshots.array.empty();
+  if (bind) original_items.array.reserve(messages->array.size());
   for (size_t index = 0; index < messages->array.size(); ++index) {
     auto message = messages->array[index];
     if (!message.IsObject())
       return Invalid("Invalid input message", "messages");
     Set(&message, "id", String(StoredChatMessageId(id, index)));
-    original_items.array.push_back(message);
+    if (bind) original_items.array.push_back(message);
     if (!message.Has("name")) Set(&message, "name", Json());
     const auto* content = message.Find("content");
     if (content && content->IsArray()) {
-      auto parts = *content;
+      auto parts = std::move(Field(message, "content"));
       Set(&message, "content", StoredText(parts));
       Set(&message, "content_parts", std::move(parts));
     } else {
@@ -351,9 +407,9 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   Set(&resource, "metadata", options.metadata);
   auto write = Request(ObjectOperation::kPut, id, access);
   write.created_at = created->AsInt();
-  write.data = Object({{"version", Number(1)},
-                       {"response", resource},
-                       {"messages", std::move(stored_messages)}});
+  write.data = Object({{"version", Number(1)}});
+  Set(&write.data, "response", resource);
+  Set(&write.data, "messages", std::move(stored_messages));
   Json attribution =
       Object({{"requested_service_tier",
                String(request.GetString("service_tier", "auto"))}});
@@ -540,11 +596,22 @@ ObjectReply StoredChats::Messages(const std::string& id,
 ObjectReply FinalizeStoredChat(ObjectStore* objects, const Json& request,
                                const std::string& response,
                                const StateAccess& access,
-                               const Json& input_snapshots) {
+                               const Json& input_snapshots,
+                               OptionalMemoryLease* memory) {
   ChatStorageOptions options;
   std::string param;
   auto status = ParseChatStorageOptions(request, &options, &param);
   if (!status) return Invalid(status.message(), param);
+  std::optional<OptionalMemoryLease> parsing;
+  if (options.store) {
+    if (auto budget = OptionalMemoryBudget::Service()) {
+      const HttpBodyBudget workspace(kMaxFrame, *budget,
+                                     HttpBodyBudget::Policy::kApplication);
+      // Match the value limit in object_detail::Parse.
+      if (!workspace.ReserveJsonWorkspace(response, 2 * 1024 * 1024, parsing))
+        return SavePressure();
+    }
+  }
   Json value;
   status = Parse(response, &value);
   if (!status) return StateError();
@@ -552,7 +619,8 @@ ObjectReply FinalizeStoredChat(ObjectStore* objects, const Json& request,
     if (!objects)
       return Error(503, "object_scope_unavailable",
                    "Application state unavailable");
-    return StoredChats(*objects).Save(request, value, access, input_snapshots);
+    return StoredChats(*objects).Save(request, value, access, input_snapshots,
+                                      memory);
   }
   if (options.has_metadata) Set(&value, "metadata", options.metadata);
   return Result(std::move(value));
