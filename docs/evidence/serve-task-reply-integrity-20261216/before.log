@@ -1,0 +1,366 @@
+test_body_drips_and_error_body_use_same_deadline (test_transport_deadline.Deadlines.test_body_drips_and_error_body_use_same_deadline) ... ok
+test_buffered_response_is_not_accepted_after_expiry (test_transport_deadline.Deadlines.test_buffered_response_is_not_accepted_after_expiry) ... ok
+test_chunk_size_lines_and_trailers_share_deadline (test_transport_deadline.Deadlines.test_chunk_size_lines_and_trailers_share_deadline) ... ok
+test_complete_and_chunked_responses_close_all_io_references (test_transport_deadline.Deadlines.test_complete_and_chunked_responses_close_all_io_references) ... ok
+test_connect_and_tls_do_not_each_receive_a_new_budget (test_transport_deadline.Deadlines.test_connect_and_tls_do_not_each_receive_a_new_budget) ... ok
+test_dripping_status_and_headers_share_request_deadline (test_transport_deadline.Deadlines.test_dripping_status_and_headers_share_request_deadline) ... ok
+test_interim_responses_do_not_restart_header_deadline (test_transport_deadline.Deadlines.test_interim_responses_do_not_restart_header_deadline) ... ok
+test_partial_tls_writes_share_the_original_deadline (test_transport_deadline.Deadlines.test_partial_tls_writes_share_the_original_deadline) ... ok
+test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) ...
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Range: bytes 0-1/8\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Type: text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b' , text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Length: 778\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Length: +778\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'ambiguous'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'short'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'unfinished'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Range: bytes 0-1/8\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Type: text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b' , text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Length: 17\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Length: +17\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'ambiguous'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'short'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'unfinished'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Range: bytes 0-1/8\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Type: text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b' , text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Length: 429\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Length: +429\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'ambiguous'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'short'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'unfinished'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Range: bytes 0-1/8\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Type: text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b' , text/plain\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Length: 1086\r\n'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Length: +1086\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'ambiguous'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'short'}) ... FAIL
+  test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'unfinished'}) ... FAIL
+test_complete_tool_json_in_short_body_is_never_dispatched (test_transport_deadline.TaskState.test_complete_tool_json_in_short_body_is_never_dispatched) ... FAIL
+test_generation_timeout_keeps_unknown_and_does_not_retry (test_transport_deadline.TaskState.test_generation_timeout_keeps_unknown_and_does_not_retry) ... ok
+test_missing_chunk_trailer_does_not_authorize_generation (test_transport_deadline.TaskState.test_missing_chunk_trailer_does_not_authorize_generation) ... FAIL
+test_preflight_timeout_never_submits_generation (test_transport_deadline.TaskState.test_preflight_timeout_never_submits_generation) ... ok
+test_registered_previous_source_migrates_without_tool_replay (test_transport_deadline.TaskState.test_registered_previous_source_migrates_without_tool_replay) ... ok
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Range: bytes 0-1/8\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Type: text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b' , text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Length: 778\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Content-Length: +778\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'ambiguous'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'short'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='capabilities', option={'framing': 'unfinished'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Range: bytes 0-1/8\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Type: text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b' , text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Length: 17\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Content-Length: +17\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'ambiguous'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'short'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='preflight', option={'framing': 'unfinished'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Range: bytes 0-1/8\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Type: text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b' , text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Length: 429\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Content-Length: +429\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'ambiguous'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'short'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='json', option={'framing': 'unfinished'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Range: bytes 0-1/8\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Type: text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b' , text/plain\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Length: 1086\r\n'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Content-Length: +1086\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'extra': b'Transfer-Encoding: gzip\r\n', 'framing': 'close'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'ambiguous'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'short'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) (name='sse', option={'framing': 'unfinished'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 213, in test_typed_replies_require_unambiguous_complete_http
+    with self.assertRaises((store.ContractError, ConnectionError)):
+AssertionError: (<class 'tools.project_tasks.errors.ContractError'>, <class 'ConnectionError'>) not raised
+
+======================================================================
+FAIL: test_complete_tool_json_in_short_body_is_never_dispatched (test_transport_deadline.TaskState.test_complete_tool_json_in_short_body_is_never_dispatched)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 235, in test_complete_tool_json_in_short_body_is_never_dispatched
+    with self.assertRaises(ConnectionError):
+AssertionError: ConnectionError not raised
+
+======================================================================
+FAIL: test_missing_chunk_trailer_does_not_authorize_generation (test_transport_deadline.TaskState.test_missing_chunk_trailer_does_not_authorize_generation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/project_tasks/test_transport_deadline.py", line 252, in test_missing_chunk_trailer_does_not_authorize_generation
+    self.assertEqual((result['state'], result['requests'], self.count()),
+AssertionError: Tuples differ: ('COMPLETED', 2, 1) != ('PREFLIGHT_REJECTED', 0, 0)
+
+First differing element 0:
+'COMPLETED'
+'PREFLIGHT_REJECTED'
+
+- ('COMPLETED', 2, 1)
++ ('PREFLIGHT_REJECTED', 0, 0)
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.237s
+
+FAILED (failures=38)

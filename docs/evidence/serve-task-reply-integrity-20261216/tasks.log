@@ -1,0 +1,31 @@
+test_actual_process_death_saved_result_then_new_process_resume (test_tasks.Tasks.test_actual_process_death_saved_result_then_new_process_resume) ... ok
+test_actual_process_death_unknown_read_is_not_reexecuted (test_tasks.Tasks.test_actual_process_death_unknown_read_is_not_reexecuted) ... ok
+test_actual_transaction_death_rolls_back_uncommitted_event (test_tasks.Tasks.test_actual_transaction_death_rolls_back_uncommitted_event) ... ok
+test_actual_wire_process_death_keeps_bytes_without_promoting_response (test_tasks.Tasks.test_actual_wire_process_death_keeps_bytes_without_promoting_response) ... ok
+test_capability_failure_precedes_any_submission (test_tasks.Tasks.test_capability_failure_precedes_any_submission) ... ok
+test_complete_then_duplicate_is_read_only (test_tasks.Tasks.test_complete_then_duplicate_is_read_only) ... ok
+test_content_length_eof_after_connection_close_does_not_touch_retired_socket (test_tasks.Tasks.test_content_length_eof_after_connection_close_does_not_touch_retired_socket) ... ok
+test_deadline_reader_checks_each_partial_read_and_eof (test_tasks.Tasks.test_deadline_reader_checks_each_partial_read_and_eof) ... ok
+test_expected_source_error_is_unverified_business_result (test_tasks.Tasks.test_expected_source_error_is_unverified_business_result) ... ok
+test_explicit_resolution_cannot_extend_budgets (test_tasks.Tasks.test_explicit_resolution_cannot_extend_budgets) ... ok
+test_independent_tasks_can_progress_while_one_writer_is_active (test_tasks.Tasks.test_independent_tasks_can_progress_while_one_writer_is_active) ... ok
+test_key_conflict_scope_and_config_binding (test_tasks.Tasks.test_key_conflict_scope_and_config_binding) ... ok
+test_length_and_bad_citation_never_succeed (test_tasks.Tasks.test_length_and_bad_citation_never_succeed) ... ok
+test_missing_requested_review_cannot_commit_a_tool_turn (test_tasks.Tasks.test_missing_requested_review_cannot_commit_a_tool_turn) ... ok
+test_private_files_links_and_task_capacity (test_tasks.Tasks.test_private_files_links_and_task_capacity) ... ok
+test_profile_is_private_tls_bound_and_secret_free_projection (test_tasks.Tasks.test_profile_is_private_tls_bound_and_secret_free_projection) ... ok
+test_saved_tool_result_reused_after_source_changes (test_tasks.Tasks.test_saved_tool_result_reused_after_source_changes) ... ok
+test_serial_request_rejects_legacy_name_in_place_of_call_id (test_tasks.Tasks.test_serial_request_rejects_legacy_name_in_place_of_call_id) ... ok
+test_serial_request_rejects_two_valid_calls_before_a_read (test_tasks.Tasks.test_serial_request_rejects_two_valid_calls_before_a_read) ... ok
+test_task_read_authority_depends_on_this_turn (test_tasks.Tasks.test_task_read_authority_depends_on_this_turn) ... ok
+test_unknown_read_requires_explicit_new_read_and_keeps_attempt (test_tasks.Tasks.test_unknown_read_requires_explicit_new_read_and_keeps_attempt) ... ok
+test_unknown_request_discard_consumes_budget_fresh_ids_and_keeps_wire (test_tasks.Tasks.test_unknown_request_discard_consumes_budget_fresh_ids_and_keeps_wire) ... ok
+test_unrequested_audio_cannot_commit_a_project_read (test_tasks.Tasks.test_unrequested_audio_cannot_commit_a_project_read) ... ok
+test_unrequested_probabilities_never_commit_or_repeat_a_project_read (test_tasks.Tasks.test_unrequested_probabilities_never_commit_or_repeat_a_project_read) ... ok
+test_whole_tool_batch_checked_before_any_execution (test_tasks.Tasks.test_whole_tool_batch_checked_before_any_execution) ... ok
+test_wires_and_event_corruption_refuse_resume (test_tasks.Tasks.test_wires_and_event_corruption_refuse_resume) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.848s
+
+OK

@@ -287,7 +287,8 @@
         "evidence/serve-stored-write-keys-20261216/README.md",
         "evidence/serve-stored-receipt-recovery-20261216/README.md",
         "evidence/serve-stored-page-http-20261216/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2605,7 +2606,8 @@
         "evidence/serve-legacy-parallel-20261214/README.md",
         "evidence/serve-shared-contract-probe-20261214/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -5500,7 +5502,8 @@
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-stored-receipt-recovery-20261216/README.md",
         "evidence/serve-stored-page-http-20261216/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11955,7 +11958,8 @@
         "evidence/serve-stored-write-keys-20261216/README.md",
         "evidence/serve-stored-receipt-recovery-20261216/README.md",
         "evidence/serve-stored-page-http-20261216/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18117,7 +18121,8 @@
         "evidence/serve-stored-write-keys-20261216/README.md",
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-stored-receipt-recovery-20261216/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20488,7 +20493,8 @@
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-stored-receipt-recovery-20261216/README.md",
         "evidence/serve-stored-page-http-20261216/README.md",
-        "evidence/serve-chat-reply-integrity-20261216/README.md"
+        "evidence/serve-chat-reply-integrity-20261216/README.md",
+        "evidence/serve-task-reply-integrity-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34890,6 +34896,28 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Require unambiguous content type and full response before returning Chat tool turns, history and cancellation receipts."
+        },
+        "project_task_reply_integrity": {
+          "level": 2,
+          "verification": "evidence/serve-task-reply-integrity-20261216/change-validation.json",
+          "evidence": "evidence/serve-task-reply-integrity-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "1f1c9b018c7031b9ff8dd436a0ab9779b120d0a2",
+          "installed": false,
+          "task_tests": 58,
+          "registered_sources": {
+            "730": "a220902b021c39635aeb7eaec7a14cffbb932356",
+            "731": "1f1c9b018c7031b9ff8dd436a0ab9779b120d0a2"
+          },
+          "sqlite_cases": 8,
+          "runtime": "8dbccb7af104686ef9b21020946fe0dfd22d120e5e0f72c708bb005a9cd6f252",
+          "repeated_tool_reads": 0,
+          "recorded_tls_replies": 12,
+          "accepted": 24,
+          "rejected": 60,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Require a complete response for durable project calls and allow explicit migration from two exact sources."
         }
       }
     },

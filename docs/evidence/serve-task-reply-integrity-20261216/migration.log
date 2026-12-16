@@ -1,0 +1,23 @@
+test_accepted_archive_verifiers_still_reconstruct_actual_old_tasks (test_migration.Migrations.test_accepted_archive_verifiers_still_reconstruct_actual_old_tasks) ... ok
+test_actual_historical_formats_preserve_saved_result_and_gain_preflight (test_migration.Migrations.test_actual_historical_formats_preserve_saved_result_and_gain_preflight) ... ok
+test_changed_unknown_wire_invalidates_reviewed_plan (test_migration.Migrations.test_changed_unknown_wire_invalidates_reviewed_plan) ... ok
+test_exclusive_writer_blocks_plan_and_apply (test_migration.Migrations.test_exclusive_writer_blocks_plan_and_apply) ... ok
+test_historical_source_extraction_matches_registered_bytes (test_migration.Migrations.test_historical_source_extraction_matches_registered_bytes) ... ok
+test_historical_unknown_state_needs_explicit_resolution (test_migration.Migrations.test_historical_unknown_state_needs_explicit_resolution) ... ok
+test_identity_scope_cannot_change (test_migration.Migrations.test_identity_scope_cannot_change) ... ok
+test_key_rotation_preserves_meta_history_budget_and_idempotency (test_migration.Migrations.test_key_rotation_preserves_meta_history_budget_and_idempotency) ... ok
+test_migration_count_is_bounded_and_run_count_never_reset (test_migration.Migrations.test_migration_count_is_bounded_and_run_count_never_reset) ... ok
+test_no_change_plan_and_unknown_runtime_refused (test_migration.Migrations.test_no_change_plan_and_unknown_runtime_refused) ... ok
+test_pending_approval_is_rechecked_after_migration (test_migration.Migrations.test_pending_approval_is_rechecked_after_migration) ... ok
+test_real_death_before_and_after_commit_is_recoverable (test_migration.Migrations.test_real_death_before_and_after_commit_is_recoverable) ... ok
+test_runtime_and_profile_cannot_change_after_plan (test_migration.Migrations.test_runtime_and_profile_cannot_change_after_plan) ... ok
+test_target_spec_cannot_expand_budget_or_change_question (test_migration.Migrations.test_target_spec_cannot_expand_budget_or_change_question) ... ok
+test_task_and_store_destination_bound (test_migration.Migrations.test_task_and_store_destination_bound) ... ok
+test_terminal_tasks_retain_answer_and_do_not_execute (test_migration.Migrations.test_terminal_tasks_retain_answer_and_do_not_execute) ... ok
+test_unknown_model_or_tool_never_replayed_by_migration (test_migration.Migrations.test_unknown_model_or_tool_never_replayed_by_migration) ... ok
+test_wrong_digest_and_stale_revision_refused (test_migration.Migrations.test_wrong_digest_and_stale_revision_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.467s
+
+OK

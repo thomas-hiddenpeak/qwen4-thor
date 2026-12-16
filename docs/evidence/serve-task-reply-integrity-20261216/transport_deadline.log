@@ -1,0 +1,19 @@
+test_body_drips_and_error_body_use_same_deadline (test_transport_deadline.Deadlines.test_body_drips_and_error_body_use_same_deadline) ... ok
+test_buffered_response_is_not_accepted_after_expiry (test_transport_deadline.Deadlines.test_buffered_response_is_not_accepted_after_expiry) ... ok
+test_chunk_size_lines_and_trailers_share_deadline (test_transport_deadline.Deadlines.test_chunk_size_lines_and_trailers_share_deadline) ... ok
+test_complete_and_chunked_responses_close_all_io_references (test_transport_deadline.Deadlines.test_complete_and_chunked_responses_close_all_io_references) ... ok
+test_connect_and_tls_do_not_each_receive_a_new_budget (test_transport_deadline.Deadlines.test_connect_and_tls_do_not_each_receive_a_new_budget) ... ok
+test_dripping_status_and_headers_share_request_deadline (test_transport_deadline.Deadlines.test_dripping_status_and_headers_share_request_deadline) ... ok
+test_interim_responses_do_not_restart_header_deadline (test_transport_deadline.Deadlines.test_interim_responses_do_not_restart_header_deadline) ... ok
+test_partial_tls_writes_share_the_original_deadline (test_transport_deadline.Deadlines.test_partial_tls_writes_share_the_original_deadline) ... ok
+test_typed_replies_require_unambiguous_complete_http (test_transport_deadline.Integrity.test_typed_replies_require_unambiguous_complete_http) ... ok
+test_complete_tool_json_in_short_body_is_never_dispatched (test_transport_deadline.TaskState.test_complete_tool_json_in_short_body_is_never_dispatched) ... ok
+test_generation_timeout_keeps_unknown_and_does_not_retry (test_transport_deadline.TaskState.test_generation_timeout_keeps_unknown_and_does_not_retry) ... ok
+test_missing_chunk_trailer_does_not_authorize_generation (test_transport_deadline.TaskState.test_missing_chunk_trailer_does_not_authorize_generation) ... ok
+test_preflight_timeout_never_submits_generation (test_transport_deadline.TaskState.test_preflight_timeout_never_submits_generation) ... ok
+test_registered_previous_source_migrates_without_tool_replay (test_transport_deadline.TaskState.test_registered_previous_source_migrates_without_tool_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.177s
+
+OK
