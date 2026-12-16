@@ -9,6 +9,8 @@
 
 namespace q4t::server {
 
+class OptionalMemoryLease;
+
 struct ItemViewOptions {
   int limit = 20;
   bool descending = true;
@@ -81,11 +83,14 @@ class ConversationState {
                                const io::Json& resolved_input,
                                const io::Json& sealed_item,
                                const StateAccess& access);
+  // The HTTP owner holds the read reservation through the last socket write.
   ObjectReply ListItems(const std::string& id, const ItemViewOptions& options,
-                        const StateAccess& access);
+                        const StateAccess& access,
+                        OptionalMemoryLease* memory = nullptr);
   ObjectReply RetrieveItem(const std::string& id, const std::string& item_id,
                            const ItemViewOptions& options,
-                           const StateAccess& access);
+                           const StateAccess& access,
+                           OptionalMemoryLease* memory = nullptr);
   // Removes membership from this conversation. Other histories and references
   // to the same item are independent and are not retroactively rewritten.
   ObjectReply EraseItem(const std::string& id, const std::string& item_id,

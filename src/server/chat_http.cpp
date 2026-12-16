@@ -1034,7 +1034,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       }
     }
     ConversationCompaction compact;
-    OptionalMemoryLease chat_page_memory(optional_memory_);
+    OptionalMemoryLease stored_read_memory(optional_memory_);
     auto reply =
         IsVectorStoreTarget(path)
             ? HandleVectorStoreRequest(
@@ -1087,9 +1087,9 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                                   PlanningConfig(fd), access)
         : IsStoredChatTarget(path)
             ? HandleStoredChatRequest(*objects_, method, path, body, access,
-                                      &chat_page_memory)
+                                      &stored_read_memory)
             : HandleConversationRequest(*objects_, method, path, body, access,
-                                        &compact);
+                                        &compact, &stored_read_memory);
     if (reply.ok() && compact.input.IsArray()) {
       auto request = object_detail::Object({
           {"model", object_detail::String(model_name_)},

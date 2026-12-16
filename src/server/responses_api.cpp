@@ -21,6 +21,7 @@
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_output.h"
 #include "q4t/trace/sha256.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
@@ -810,72 +811,10 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
   return !expect_end && audio.Finished(receipt, status);
 }
 
-// Object IPC admission ends at decode. A short record can still contain a
-// large tree of tiny values, or expand while rendering images or a replay.
-// Size the selected view before copying any rows or encoding any events.
-struct ReadFootprint {
-  uint64_t tree = 0;
-  uint64_t wire = 0;
-
-  void Add(const Json& value) {
-    const auto size = MeasureInputJson(value);
-    tree += size.capacity;
-    wire += size.encoded;
-  }
-
-  void ItemExtras(const Json& item, const Json* images) {
-    const auto type = item.GetString("type");
-    if (type == "message" || type == "multi_agent_call_output") {
-      const auto* parts =
-          item.GetArray(type == "message" ? "content" : "output");
-      if (!parts) return;
-      for (const auto& part : parts->array) {
-        if (part.GetString("type") == "output_text" && !part.Has("logprobs")) {
-          tree += 2 * sizeof(Json);
-          wire += 16;
-        }
-      }
-    } else if (type == "web_search_call" && images) {
-      // ProjectWebImageResults repeats the page URL once per image. Match
-      // by ID for sizing only; rendering still verifies the full identity.
-      for (const auto& binding : images->array) {
-        if (binding.GetString("item_id") != item.GetString("id")) continue;
-        const auto* context = binding.Find("context");
-        const auto* pages = context ? context->GetArray("results") : nullptr;
-        if (!pages) continue;
-        for (const auto& page : pages->array) {
-          const auto* entries = page.GetArray("images");
-          const auto* source = page.Find("url");
-          if (!entries || !source || !source->IsString()) continue;
-          const auto url = MeasureInputJson(*source);
-          Add(*entries);
-          tree += entries->array.size() * (url.capacity + 8 * sizeof(Json));
-          wire += entries->array.size() * (url.encoded + 96);
-        }
-      }
-    } else if (type == "mcp_call" &&
-               detail::HttpResponseContext::LegacyMcpError()) {
-      // Stringifying the error object escapes quotes and backslashes again.
-      if (const auto* error = item.Find("error"); error && error->IsObject())
-        Add(*error);
-    }
-  }
-
-  void OutputExtras(const Json& value, const Json* images) {
-    if (const auto* output = value.GetArray("output"))
-      for (const auto& item : output->array) ItemExtras(item, images);
-  }
-
-  ObjectReply Reserve(OptionalMemoryLease& lease) const {
-    // Single 64 MiB object frame. Allow for projected copies, temporary
-    // serialization buffers, growth of the replay and the HTTP response.
-    constexpr uint64_t small = 64U << 10;
-    if ((tree <= small && wire <= small) || lease.Acquire(2 * tree + 6 * wire))
-      return {};
-    return Error(503, "response_read_memory_exhausted",
-                 "Insufficient memory to render stored response");
-  }
-};
+ObjectReply ReadPressure() {
+  return Error(503, "response_read_memory_exhausted",
+               "Insufficient memory to render stored response");
+}
 
 ReadFootprint ReadSize(const Json& snapshot, const std::vector<Json>& events,
                        const ResponsesReadPlan& plan, const Json* images) {
@@ -1085,13 +1024,9 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
                            : nullptr;
   if (plan.operation == ResponsesReadPlan::Operation::kInputItems) {
     const auto admit = [&](std::span<const Json> rows) -> ObjectReply {
-      if (!memory) return {};
-      ReadFootprint cost{8 * sizeof(Json), 384};
-      for (const auto& row : rows) {
-        cost.Add(row);
-        cost.ItemExtras(row, images);
-      }
-      return cost.Reserve(*memory);
+      if (memory && !ReadFootprint::Items(rows, images, true).Admit(*memory))
+        return ReadPressure();
+      return {};
     };
     return PageStoredItems(Field(stored.value, "history"), plan.view,
                            StoredItemView::kInputList, web, admit);
@@ -1108,10 +1043,8 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
       return Error(503, "response_events_unavailable",
                    "Original response events are not available");
   }
-  if (memory) {
-    auto admitted = ReadSize(snapshot, events, plan, images).Reserve(*memory);
-    if (!admitted.ok()) return admitted;
-  }
+  if (memory && !ReadSize(snapshot, events, plan, images).Admit(*memory))
+    return ReadPressure();
   if (plan.stream) {
     if (!ValidJournal(snapshot, events))
       return Error(503, "response_state_invalid",

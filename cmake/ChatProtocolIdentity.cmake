@@ -733,6 +733,7 @@ set(protocol_inputs
   src/server/application_query.cpp
   include/q4t/server/conversation_state.h
   src/server/conversation_state.cpp
+  src/server/stored_read.h
   include/q4t/server/conversation_api.h
   include/q4t/server/application_routes.h
   include/q4t/server/object_store_options.h

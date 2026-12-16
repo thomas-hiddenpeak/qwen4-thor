@@ -48,7 +48,8 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
                                       std::string_view target,
                                       const std::string& body,
                                       const StateAccess& access,
-                                      ConversationCompaction* compact) {
+                                      ConversationCompaction* compact,
+                                      OptionalMemoryLease* memory) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsConversationTarget(path))
@@ -126,7 +127,8 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     return conversations.Create(normalized.value, resolved.value, access);
   }
   if (item_collection) {
-    if (method == "GET") return conversations.ListItems(id, view, access);
+    if (method == "GET")
+      return conversations.ListItems(id, view, access, memory);
     auto fields = CheckFields(request, {"items"});
     if (!fields.ok()) return fields;
     const auto* items = request.Find("items");
@@ -143,7 +145,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
   }
   if (!item_id.empty())
     return method == "GET"
-               ? conversations.RetrieveItem(id, item_id, view, access)
+               ? conversations.RetrieveItem(id, item_id, view, access, memory)
                : conversations.EraseItem(id, item_id, access);
   if (method == "GET") return conversations.Retrieve(id, access);
   if (method == "DELETE") return conversations.Erase(id, access);
