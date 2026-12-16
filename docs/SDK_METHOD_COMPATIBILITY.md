@@ -2,13 +2,15 @@
 
 ## 选择和核验客户端
 
+[委派回答和签名检查点](evidence/serve-agent-result-readers-20261216/README.md)已在 Python 和 Node 间双向验证。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
+
 [网页、解释器和 Shell 结果](evidence/serve-hosted-output-readers-20261216/README.md)可随独立包更新。用本次 GET 的实际选择核对网页来源、图片和日志。工具结果一致后仍需检查退出状态。
 
 [文件检索核验](evidence/serve-file-search-receipts-20261216/README.md)使用原请求和本次查询选择。GET 未选命中时明确传空列表。结果可见时还检查引用文件和命中的对应关系。
 
 Python 标准库客户端遇到重复长度、长度和分块冲突或无效分块边界时会报告 `http.client.HTTPException`。业务应停止派发并按原操作核对结果。[读取边界和旧任务升级](evidence/serve-http-framing-20261216/README.md)
 
-[当前独立客户端](evidence/serve-hosted-output-readers-20261216/README.md)先检查范围标记与媒体类型。代理需返回完整响应，Content-Type 只保留一个值。工具调用与取消失败时请核对真实状态。仓库内独立的 Python SDK 单页助手仍通过源码使用。
+[当前独立客户端](evidence/serve-agent-result-readers-20261216/README.md)先检查范围标记与媒体类型。代理需返回完整响应，Content-Type 只保留一个值。工具调用与取消失败时请核对真实状态。仓库内独立的 Python SDK 单页助手仍通过源码使用。
 
 使用仓库内 [Python 已存消息助手](evidence/serve-stored-page-http-20261216/README.md)时，需保留完整的 HTTP 200、单一 application/json 类型与 UTF-8 正文。404 继续由 SDK 返回原生异常。重复 JSON 字段报错文字已更新，调用方应按异常类型处理。
 
@@ -69,7 +71,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 
 保留窗口的工具声明可直接核对。引用项及省略的密封前缀可使用[本地历史参数](../tools/serve_responses/README.md#local-tool-history)。传给读取器的副本由应用按租户保存。服务端检查密文和来源。
 
-使用 [Chat 和 Responses 独立包](evidence/serve-hosted-output-readers-20261216/README.md)时，请给读取器传入完整的原请求。本轮显式工具与模板同时存在时，读取器仍检查参数和调用方。工具声明来自不可见历史时，请先核对实际生效的版本。
+使用 [Chat 和 Responses 独立包](evidence/serve-agent-result-readers-20261216/README.md)时，请给读取器传入完整的原请求。本轮显式工具与模板同时存在时，读取器仍检查参数和调用方。工具声明来自不可见历史时，请先核对实际生效的版本。
 
 使用提示模板的 Responses 应用应向读取器传入原请求。将 `cursor.prompt_version` 与响应 ID、已核验的序号、`saw_output` 和原请求引用一起保存。跨进程续读时把该版本填入传给读取器的 `request.prompt.version`，只查询原响应。单次 GET 无法还原此前选择的默认版本。详见[续读示例与工具回包反例](evidence/serve-prompt-receipt-20261216/README.md)。
 
@@ -78,7 +80,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-hosted-output-readers-20261216/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
+| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-agent-result-readers-20261216/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。

@@ -114,7 +114,7 @@ function toolPin(request, id, history, proposals) {
   // Changing the reader mode could suppress event reconciliation on resume.
   for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
     'previous_response_id', 'conversation', 'agent', 'session',
-    'model', 'stream', 'q4t_audio', 'moderation', 'top_logprobs', 'include', 'prompt_cache_options']) {
+    'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs', 'include', 'prompt_cache_options']) {
     if (request[key] != null) values[key] = request[key];
   }
   const input = toolInputs(request.input, history, id);
@@ -1325,6 +1325,72 @@ function verifyShellEvents(seen, item, digests, begins, ends, id) {
   }
 }
 
+function agentResult(item, id) {
+  const parts = item.output;
+  const part = parts?.[0];
+  if (!Array.isArray(parts) || parts.length !== 1 || part?.type !== 'output_text' ||
+      Object.keys(part).some(k => !['type', 'text', 'annotations', 'logprobs'].includes(k)) ||
+      ['annotations', 'logprobs'].some(k => Object.hasOwn(part, k) &&
+        (!Array.isArray(part[k]) || part[k].length)) || !shortText(part.text, 16 << 20)) {
+    throw new ResponseStreamProtocolError('Invalid agent output', id);
+  }
+  return part.text;
+}
+
+function agentCharge(call, item, answers, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Agent result conflicts with call or child answer', id); };
+  const { action, agent: { agent_name: owner } } = call;
+  const args = jsonObject(call.arguments, id, 'agent arguments');
+  const text = agentResult(item, id);
+  const result = jsonObject(text, id, 'agent result');
+  if (!['list_agents', 'spawn_agent', 'wait_agent', 'send_message', 'followup_task', 'interrupt_agent'].includes(action)) {
+    invalid();
+  }
+  // An invalid request can legitimately receive an executor error.
+  if (keys(result, ['error']) && shortText(result.error, 1 << 20)) {
+    return text === '{"error":"tool_call_budget_exhausted"}' ? 0 : 1;
+  }
+
+  function description(value) {
+    const name = value?.agent_name;
+    const state = value?.status;
+    const finished = state === 'completed' || state === 'incomplete';
+    const fields = ['agent_name', 'parent', 'status'];
+    if (finished) fields.push('output');
+    if (!keys(value, fields) || typeof name !== 'string' || !name.includes('/') ||
+        name.slice(0, name.lastIndexOf('/')) !== value.parent ||
+        name.split('/').some(leaf => !/^[A-Za-z0-9_-]{1,64}$/.test(leaf)) ||
+        !['queued', 'running', 'completed', 'incomplete', 'closed', 'interrupted'].includes(state)) invalid();
+    if (finished && (typeof value.output !== 'string' ||
+        (answers.has(name) && !isDeepStrictEqual(answers.get(name), [state, value.output])))) invalid();
+    return name;
+  }
+
+  if (action === 'list_agents') {
+    if (!keys(args, []) || !keys(result, ['agents']) || !Array.isArray(result.agents) ||
+        result.agents.length > 512 || new Set(result.agents.map(description)).size !== result.agents.length) invalid();
+    return 1;
+  }
+  const expected = action === 'spawn_agent' ? ['name', 'task'] : ['target'];
+  if (action === 'followup_task') expected.push('task');
+  if (action === 'send_message') expected.push('message');
+  if (!keys(args, expected) || Object.values(args).some(v => typeof v !== 'string' || !v)) invalid();
+  if (action === 'send_message' && args.target === 'root' && owner !== 'root') {
+    if (!keys(result, ['target', 'status']) || result.target !== 'root' || result.status !== 'delivered') invalid();
+    return 1;
+  }
+  const name = description(result);
+  const target = action === 'spawn_agent' ? owner + '/' + args.name : args.target;
+  if (target !== name || (action !== 'send_message' && !name.startsWith(owner + '/')) ||
+      (action === 'spawn_agent' && result.parent !== owner)) invalid();
+  if (action === 'spawn_agent' || action === 'followup_task') {
+    if (result.status !== 'queued') invalid();
+    // A queued turn needs its own message before it can report an answer.
+    answers.set(name, null);
+  }
+  return 1;
+}
+
 function hostedInput(item, id) {
   if (item.type === 'mcp_list_tools') return mcpDirectory(item, id);
   if (item.type === 'shell_call') {
@@ -1342,10 +1408,7 @@ function hostedInput(item, id) {
     text = item.code;
     if (text == null && item.status === 'in_progress') return '';
   } else if (item.type === 'multi_agent_call_output') {
-    const parts = item.output;
-    if (!Array.isArray(parts) || parts.length !== 1 || parts[0]?.type !== 'output_text' ||
-        typeof parts[0].text !== 'string') throw new ResponseStreamProtocolError('Invalid agent output', id);
-    return parts[0].text === '{"error":"tool_call_budget_exhausted"}';
+    return createHash('sha256').update(agentResult(item, id)).digest('hex');
   } else return null;
   if (typeof text !== 'string') throw new ResponseStreamProtocolError('Invalid hosted input', id);
   return text;
@@ -1471,7 +1534,7 @@ function hostedIdentity(item, id) {
 function checkNativeBudget(output, limit, id, managed) {
   let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
-  const shells = new Map(), commands = new Map(), agents = new Map();
+  const shells = new Map(), commands = new Map(), agents = new Map(), answers = new Map();
   for (const item of output) {
     const { type, status, call_id: call, caller } = item ?? {};
     if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
@@ -1511,15 +1574,20 @@ function checkNativeBudget(output, limit, id, managed) {
         shells.set(call, null);
         used++;
       }
+    } else if (type === 'message' && item.agent?.agent_name &&
+        Array.isArray(item.content) && item.content.length === 1) {
+      const part = item.content[0];
+      answers.set(item.agent.agent_name, [status, part?.type === 'refusal' ? part.refusal : part?.text]);
     } else if (type === 'multi_agent_call') {
       if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
-      agents.set(call, hostedIdentity(item, id));
+      agents.set(call, item);
     } else if (type === 'multi_agent_call_output') {
-      if (!isDeepStrictEqual(agents.get(call), hostedIdentity(item, id))) {
+      const source = agents.get(call);
+      if (!source || !isDeepStrictEqual(hostedIdentity(source, id), hostedIdentity(item, id))) {
         throw new ResponseStreamProtocolError('Invalid agent result', id);
       }
+      used += agentCharge(source, item, answers, id);
       agents.set(call, null);
-      if (!hostedInput(item, id)) used++;
     }
   }
   if ([...shells.values()].some(owner => owner !== null) || [...agents.values()].some(Boolean)) {
@@ -1979,6 +2047,9 @@ function snapshotItem(item, id, catalog, projection) {
       throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
     }
     let data;
+    if (['multi_agent_call', 'multi_agent_call_output'].includes(type) && !catalog.agentEnabled) {
+      throw new ResponseStreamProtocolError('Undeclared multi-agent action', id);
+    }
     if (type === 'file_search_call') {
       data = fileReceipt(item, id, catalog, projection?.has('file_search_call.results'));
     } else if (type === 'web_search_call') data = webReceipt(item, id, catalog, projection);
@@ -2216,6 +2287,9 @@ class Catalog {
     this.priorDirectories = new Map();
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
+    // A managed session or a prompt can supply its own configuration.
+    this.agentEnabled = request.tool_choice !== 'none' && (request.multi_agent?.enabled === true ||
+      (!Object.hasOwn(request, 'multi_agent') && !(this.closed && this.hasInput)));
     this.actionChoices = null;
     this.options(tools, id);
     // A projected options object can omit the entire input history.
@@ -2598,6 +2672,10 @@ class Calls {
       }
       row.snapshot = true;
       row[key] = snapshotItem(event.item, id, this.catalog, this.projection);
+      if (['multi_agent_call', 'multi_agent_call_output'].includes(event.item.type) &&
+          event.agent?.agent_name !== event.item.agent?.agent_name) {
+        throw new ResponseStreamProtocolError('Agent event owner differs from item', id);
+      }
       if (event.item.type === 'mcp_call') {
         // Interrupted items remain diagnostic. Completed responses still
         // reject unfinished calls in checkNativeBudget.
@@ -2643,10 +2721,12 @@ class Calls {
       // A later failure does not change the visibility of a completed tool.
       if (Array.isArray(resource.output)) {
         for (const [index, item] of resource.output.entries()) {
-          if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output'].includes(item?.type)) continue;
+          if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
+            'multi_agent_call', 'multi_agent_call_output'].includes(item?.type)) continue;
           const receipt = snapshotItem(item, id, this.catalog, this.projection);
           const { start, done } = this.rows.get(index) ?? {};
-          if (done && !isDeepStrictEqual(done, receipt)) {
+          if ((done && !isDeepStrictEqual(done, receipt)) || (start &&
+              ['multi_agent_call', 'multi_agent_call_output'].includes(item.type) && !isDeepStrictEqual(start, receipt))) {
             throw new ResponseStreamProtocolError('Hosted result differs from terminal', id);
           }
           if (start && receipt.type === 'web_search_call') {
