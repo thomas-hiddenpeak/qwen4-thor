@@ -1040,6 +1040,8 @@ const programTypes = ['program', 'program_output'];
 const actionTypes = ['apply_patch_call', 'local_shell_call'];
 const directTools = ['function', 'custom', 'apply_patch', 'local_shell'];
 const hostedSearch = ['file_search_call', 'web_search_call'];
+const webSearchTypes = ['web_search', 'web_search_2025_08_26',
+  'web_search_preview', 'web_search_preview_2025_03_11'];
 const hostedRunning = [...hostedSearch, 'mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output'];
 const mcpTypes = ['mcp_list_tools', 'mcp_approval_request', 'mcp_call'];
 const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
@@ -1239,7 +1241,14 @@ function hostedIdentity(item, id) {
     fields = [item.container_id];
   } else if (['shell_call', 'shell_call_output'].includes(item.type)) {
     fields = [item.call_id];
-    if (item.caller?.type === 'program') fields.push(item.caller.caller_id);
+    if (item.caller?.type === 'program') {
+      if (!keys(item.caller, ['type', 'caller_id']) || !shortText(item.caller.caller_id, 256)) {
+        throw new ResponseStreamProtocolError('Invalid shell parent', id);
+      }
+      fields.push(item.caller.caller_id);
+    } else if (item.caller != null && (!keys(item.caller, ['type']) || item.caller.type !== 'direct')) {
+      throw new ResponseStreamProtocolError('Invalid shell caller', id);
+    }
     if (item.type === 'shell_call') {
       fields.push(item.environment?.type);
       if (item.environment?.type === 'container_reference') fields.push(item.environment.container_id);
@@ -1704,7 +1713,7 @@ class Catalog {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
       }
-      if (['apply_patch', 'local_shell'].includes(tool?.type)) {
+      if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
         if (declared.has(tool.type) || !Array.isArray(owners) || !owners.length || owners.length > 2 ||
             owners.some(t => !['direct', 'programmatic'].includes(t)) ||
@@ -1775,6 +1784,20 @@ class Catalog {
     const owners = this.actions.get(family);
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
+  }
+  permitsHosted(type, identifier, parents) {
+    if (type === 'code_interpreter_call') {
+      // Native program Python items carry an invocation ID, no caller.
+      // A visible history must have an open program at this position.
+      if (/^ci_p_[0-9a-f]{56}$/.test(identifier)) {
+        if (!parents.size) return !this.closed;
+        return [...parents].some(parent => this.permitsAction(type, parent));
+      }
+      return this.permitsAction(type, null);
+    }
+    if (!this.actionChoices) return true;
+    if (type === 'web_search_call') return this.actionChoices.some(t => webSearchTypes.includes(t));
+    return this.actionChoices.includes(type.slice(0, -'_call'.length));
   }
   activate(rows, schemas) {
     // SameSlot replaces function/custom by name within the same namespace.
@@ -1913,13 +1936,12 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory)
   // A hosted action or program can satisfy required without a direct call.
   let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
   if (choice === 'none') selectors = [];
-  else if (named || choice?.type === 'mcp') selectors = [choice];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
     required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
   } else if (choice?.type != null) {
-    catalog.actionChoices = [];
-    if (choice.type !== 'programmatic_tool_calling') catalog.mcpChoices = [];
+    // A forced hosted tool is also an allowlist for new direct calls.
+    selectors = [choice];
   }
   if (selectors) {
     catalog.mcpChoices = selectors.filter(t => t?.type === 'mcp').map(t => [t.server_label, t.name]);
@@ -2175,6 +2197,16 @@ class Calls {
           if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent) ||
               (this.single && direct > 1)) {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
+          }
+        } else if (item.type === 'shell_call') {
+          const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+          if (parent != null) requireParent(parent);
+          if (!this.catalog.permitsAction(item.type, parent)) {
+            throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
+          }
+        } else if (hostedSearch.includes(item.type) || item.type === 'code_interpreter_call') {
+          if (!this.catalog.permitsHosted(item.type, item.id, parents)) {
+            throw new ResponseStreamProtocolError('Hosted call conflicts with request', id);
           }
         } else if (item.type === 'program') {
           if (this.catalog.program === false || (this.catalog.closed && !this.catalog.program)) {

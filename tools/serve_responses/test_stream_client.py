@@ -1895,6 +1895,69 @@ class HostedCallTests(unittest.TestCase):
         self.response['output'] = list(items)
         return read_response_resource(self.response, request=self.request)
 
+    def test_forced_program_does_not_open_direct_dispatch_after_resume(self):
+        choice = dict(type='programmatic_tool_calling')
+        tool = dict(type='function', name='read', allowed_callers=['direct', 'programmatic'])
+        direct = dict(type='function_call', id='f', call_id='c', name='read', arguments='{}')
+        parent = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(direct, caller=dict(type='program', caller_id='run'))
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        self.request.update(input='run', tools=[choice, tool], tool_choice=choice)
+        self.assertIs(self.read(parent, child), self.response)
+        self.assertIs(self.read(parent, end), self.response)
+        for items in ([direct], [parent, end, direct], [parent, end, child]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        self.request.update(input=[parent])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts'):
+            self.read(end, direct)
+        self.request['tool_choice'] = dict(type='allowed_tools', mode='auto', tools=[choice, tool])
+        self.assertIs(self.read(end, direct), self.response)
+        self.request['tool_choice'] = 'none'
+        self.assertIs(self.read(child), self.response)
+
+    def test_selector_failure_on_lookup_preserves_only_progress(self):
+        self.request['tool_choice'] = dict(type='programmatic_tool_calling')
+        self.response['output'] = [self.file]
+        events = [dict(type='response.created', response=dict(id='r'), sequence_number=0),
+                  dict(type='response.in_progress', response=dict(id='r'), sequence_number=1),
+                  dict(type='response.output_item.added', item=dict(self.file, status='in_progress'),
+                       output_index=0, sequence_number=2)]
+        for count in (2, 3):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                read_response_terminal(events[:count], cursor=cursor, request=self.request,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 1)
+
+    def test_hosted_selection_checks_callers_and_web_aliases(self):
+        for name in ('web_search', 'web_search_2025_08_26', 'web_search_preview',
+                     'web_search_preview_2025_03_11'):
+            self.request['tool_choice'] = dict(type=name)
+            self.assertIs(self.read(self.web), self.response)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(self.file)
+        program = dict(type='programmatic_tool_calling')
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        shell = dict(type='shell_call', id='s', call_id='c', status='completed',
+                     action=dict(commands=['pwd']), environment=dict(type='local'))
+        python = dict(type='code_interpreter_call', id='ci_p_' + '1' * 56, status='completed',
+                      container_id='box', code='pass', outputs=[])
+        tools = [program, dict(type='shell', allowed_callers=['direct', 'programmatic']),
+                 dict(type='code_interpreter', allowed_callers=['programmatic'])]
+        self.request.update(input='go', max_tool_calls=2, tools=tools, tool_choice=program)
+        child = dict(shell, caller=dict(type='program', caller_id='run'))
+        self.assertIs(self.read(run, child), self.response)
+        self.assertIs(self.read(run, python), self.response)
+        for items in ([run, shell], [child], [python], [run, dict(python, id='ci_direct')],
+                      [run, dict(shell, caller=dict(type='direct', caller_id='run'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        tools[1]['allowed_callers'] = tools[2]['allowed_callers'] = ['direct']
+        for item in (child, python):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(run, item)
+
     def test_structured_turn_distinguishes_hosted_work_from_client_waits(self):
         self.request.update(max_tool_calls=3, text=dict(format=dict(type='json_object')))
         search = dict(type='tool_search_call', id='s', execution='client', call_id='client',

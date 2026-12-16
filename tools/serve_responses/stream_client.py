@@ -1182,6 +1182,8 @@ _PROGRAM_TYPES = ('program', 'program_output')
 _ACTION_TYPES = ('apply_patch_call', 'local_shell_call')
 _DIRECT_TOOLS = ('function', 'custom', 'apply_patch', 'local_shell')
 _HOSTED_SEARCH = ('file_search_call', 'web_search_call')
+_WEB_SEARCH_TYPES = ('web_search', 'web_search_2025_08_26',
+                     'web_search_preview', 'web_search_preview_2025_03_11')
 _HOSTED_RUNNING = _HOSTED_SEARCH + ('mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output')
 _MCP_TYPES = ('mcp_list_tools', 'mcp_approval_request', 'mcp_call')
 _HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_list_tools', 'mcp_approval_request',
@@ -1408,8 +1410,14 @@ def _hosted_identity(item, kind, rid):
     elif kind in ('shell_call', 'shell_call_output'):
         fields = (_field(item, 'call_id'),)
         caller = _field(item, 'caller')
-        if _field(caller, 'type') == 'program':
-            fields += (_field(caller, 'caller_id'),)
+        if caller is not None:
+            owner = _supplied_fields(caller, rid, 'shell caller')
+            if owner.get('type') == 'program':
+                if set(owner) != {'type', 'caller_id'} or not _short_text(owner['caller_id'], 256):
+                    raise ResponseStreamProtocolError('Invalid shell parent', rid)
+                fields += (owner['caller_id'],)
+            elif owner != {'type': 'direct'}:
+                raise ResponseStreamProtocolError('Invalid shell caller', rid)
         if kind == 'shell_call':
             env = _field(item, 'environment')
             fields += (_field(env, 'type'),)
@@ -1941,7 +1949,7 @@ class _Catalog:
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP label', rid)
                 self.mcp[label] = _McpPolicy(tool, rid)
-            if kind in ('apply_patch', 'local_shell'):
+            if kind in ('apply_patch', 'local_shell', 'shell', 'code_interpreter'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
                     owners = ('direct',)
@@ -2012,6 +2020,22 @@ class _Catalog:
         if owners is None:
             return not self.closed
         return ('programmatic' if parent is not None else 'direct') in owners
+
+    def permits_hosted(self, kind, identifier, parents):
+        if kind == 'code_interpreter_call':
+            # Native program Python items carry an invocation ID, no caller.
+            # A visible history must have an open program at this position.
+            if re.fullmatch(r'ci_p_[0-9a-f]{56}', identifier):
+                if not parents:
+                    return not self.closed
+                return any(self.permits_action(kind, parent) for parent in parents)
+            return self.permits_action(kind, None)
+        choices = self.action_choices
+        if choices is None:
+            return True
+        if kind == 'web_search_call':
+            return any(t in _WEB_SEARCH_TYPES for t in choices)
+        return kind.removesuffix('_call') in choices
 
     def _activate(self, rows, schemas):
         # SameSlot in responses_tool_catalog_history.cpp replaces a function
@@ -2146,17 +2170,14 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     required = named or (choice == 'required' and catalog.closed and catalog.direct_only)
     if choice == 'none':
         selectors = ()
-    elif named or _field(choice, 'type') == 'mcp':
-        selectors = [choice]
     elif _field(choice, 'type') == 'allowed_tools':
         allowed = _field(choice, 'tools')
         selectors = allowed if isinstance(allowed, (tuple, list)) else ()
         required = _field(choice, 'mode') == 'required' and all(
             _field(t, 'type') in _DIRECT_TOOLS for t in selectors)
     elif _field(choice, 'type') is not None:
-        catalog.action_choices = ()
-        if _field(choice, 'type') != 'programmatic_tool_calling':
-            catalog.mcp_choices = ()
+        # A forced hosted tool is also an allowlist for new direct calls.
+        selectors = [choice]
     if selectors is not None:
         catalog.mcp_choices = tuple((_field(t, 'server_label'), _field(t, 'name'))
                                     for t in selectors if _field(t, 'type') == 'mcp')
@@ -2429,6 +2450,16 @@ class _Calls:
                     if (snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent)
                             or (self.single and direct > 1)):
                         raise ResponseStreamProtocolError('Client action conflicts with request', response_id)
+                elif kind == 'shell_call':
+                    caller = _field(item, 'caller')
+                    parent = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else None
+                    if parent is not None:
+                        require_parent(parent)
+                    if not self.catalog.permits_action(kind, parent):
+                        raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
+                elif kind in (*_HOSTED_SEARCH, 'code_interpreter_call'):
+                    if not self.catalog.permits_hosted(kind, identifier, parents):
+                        raise ResponseStreamProtocolError('Hosted call conflicts with request', response_id)
                 elif kind == 'program':
                     if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
                         raise ResponseStreamProtocolError('Unexpected new program', response_id)
