@@ -14,9 +14,11 @@
 #include <thread>
 
 #include "object_protocol.h"
+#include "response_checkpoint.h"
 #include "q4t/server/application_payload.h"
 #include "q4t/server/grammar_process.h"
 #include "q4t/server/http_request.h"
+#include "q4t/server/responses_owner.h"
 
 namespace q4t::server {
 namespace {
@@ -598,6 +600,35 @@ ObjectReply ObjectStore::Execute(const ObjectRequest& request,
     if (!restored.ok()) return restored;
   }
   return reply;
+}
+
+ObjectReply ObjectStore::CancelResponseCheckpoint(
+    const std::string& scope, const std::string& id,
+    const DeferredResponseCancel& cancel, Clock::time_point deadline) {
+  if (state_->options.domain != ObjectStoreDomain::kApplication ||
+      scope.empty() || scope.size() > 256 || !ValidId(id) ||
+      cancel.revision <= 0 || cancel.revision >= (1LL << 53) - 1 ||
+      (cancel.usage && !ValidActualUsage(*cancel.usage)))
+    return Error(400, "invalid_object_request", "Invalid cancel checkpoint");
+  auto wire = OutputJson(Object(
+      {{"operation", String("cancel_response")},
+       {"kind", String("response")},
+       {"id", String(id)},
+       {"owner", String(Digest(scope))},
+       {"execution_owner", CurrentResponseOwner()},
+       {"revision", Number(cancel.revision)},
+       {"usage", CancelUsage(cancel)},
+       {"eval_shutdown", Boolean(cancel.eval_shutdown)}}));
+  // The private command and its acknowledgement carry no application data.
+  if (wire.size() > 4096)
+    return Error(413, "object_too_large", "Cancel checkpoint exceeds limit");
+  auto result = Dispatch(std::move(wire), true, deadline, {});
+  if (result.ok() && (result.value.GetString("id") != id ||
+                      result.value.GetInt("revision") != cancel.revision + 1 ||
+                      result.value.GetString("status") != "cancelled"))
+    return Error(503, "object_transport_error",
+                 "Invalid cancel checkpoint receipt", true);
+  return result;
 }
 
 ObjectReply ObjectStore::ScanResponses(std::string after,

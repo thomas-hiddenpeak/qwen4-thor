@@ -1091,14 +1091,26 @@ ObjectReply ResponsesExecution::Cancel(bool server_shutdown,
                                  result.code == "object_quota_exceeded"))
     result = BindMutationResult(
         state_.FailWithinReservation(candidate.Snapshot(), cleanup, &plan_));
-  // Only the pre-dispatch workspace guard proves the write never started.
-  // Do not infer a cancellation from an unknown commit or failed MCP close.
+  // Both the previous-payload read and the write workspace checks precede
+  // dispatch of the parent mutation. Never retry an unknown commit.
   if (deferred && !result.commit_unknown &&
-      result.code == "object_write_memory_exhausted") {
-    if (actual_usage_ || output_.Snapshot().GetString("status") == "queued")
-      deferred->usage = *candidate.Snapshot().Find("usage");
+      (result.code == "object_write_memory_exhausted" ||
+       result.code == "object_reply_memory_exhausted")) {
+    deferred->usage = actual_usage_;
+    if (!actual_usage_ && output_.Snapshot().GetString("status") == "queued")
+      deferred->usage = ActualUsage{};
     deferred->eval_shutdown = plan_.eval_shutdown;
     deferred->revision = plan_.response_revision;
+    // The owner has drained. Seal only the committed checkpoint, even if
+    // the parent cannot afford to read it back. If this receipt is lost,
+    // the existing reconciler will read the actual revision before acting.
+    auto receipt = BindMutationResult(objects_.CancelResponseCheckpoint(
+        plan_.scope, plan_.id, *deferred, cleanup.deadline));
+    if (receipt.ok()) {
+      ++plan_.response_revision;
+      plan_.finished = true;
+    }
+    return receipt;
   }
   if (result.ok()) output_ = std::move(candidate);
   return result;

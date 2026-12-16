@@ -25,6 +25,7 @@
 
 #include "agent_environment_journal.h"
 #include "object_protocol.h"
+#include "response_checkpoint.h"
 #include "q4t/server/voice_request.h"
 #include "q4t/server/application_payload.h"
 #include "q4t/server/grammar_process.h"
@@ -546,6 +547,8 @@ class DiskStore {
     }
     Json record;
     if (!ReadKnown(name, found->second, &record)) return IoError();
+    if (operation == "cancel_response")
+      return CancelResponseCheckpoint(request, std::move(record));
     ObjectReply result;
     if (operation == "get") {
       result.value = Public(record);
@@ -579,6 +582,76 @@ class DiskStore {
   }
 
  private:
+  ObjectReply CancelResponseCheckpoint(const Json& request, Json record) {
+    const auto id = request.GetString("id");
+    const auto owner = request.GetString("owner");
+    const auto revision = request.GetInt("revision");
+    if (revision <= 0 || record.GetInt("revision") != revision)
+      return Error(409, "object_revision_conflict", "Object revision changed");
+    auto& data = Field(record, "data");
+    auto& response = Field(data, "response");
+    const auto* continuation = data.Find("continuation");
+    const auto* authority =
+        continuation ? continuation->Find("owner") : nullptr;
+    const auto* caller = request.Find("execution_owner");
+    const auto status = response.GetString("status");
+    if (record.GetString("kind") != "response" || !authority || !caller ||
+        !ValidResponseOwner(*authority) || !ValidResponseOwner(*caller) ||
+        Digest(continuation->GetString("scope")) != owner ||
+        !data.GetArray("events") || !data.GetArray("history") ||
+        !data.GetArray("own_input") || !data.Has("request") ||
+        !data.Find("request")->IsObject() ||
+        response.GetString("object") != "response" ||
+        !response.GetBool("background") || !response.GetArray("output") ||
+        response.GetString("id") != id || !request.Has("usage") ||
+        (status != "queued" && status != "in_progress"))
+      return Error(409, "response_state_invalid",
+                   "Response is not an active background checkpoint");
+    // A restored queue entry can still name a dead predecessor. Running
+    // entries always carry the current owner from StartRunning.
+    if (OutputJson(RecoveryOwner(authority)) != OutputJson(*caller) &&
+        (status != "queued" ||
+         ResponseOwnerStatus(*authority) != ResponseOwnerState::kGone))
+      return Error(409, "response_owner_changed", "Execution owner changed");
+    const bool ephemeral = continuation->GetBool("ephemeral");
+    CloseInterruptedItems(response);
+    Set(&response, "status", String("cancelled"));
+    Set(&response, "error", Json());
+    Set(&response, "usage", *request.Find("usage"));
+    std::erase_if(data.object, [](const auto& field) {
+      return field.first == "terminal_reserve" ||
+             field.first == "shell_authority";
+    });
+    if (data.Has("assistant_thread_id"))
+      Set(&data, "assistant_finished_at", Number(Now()));
+    if (data.Has("agent_session_id"))
+      Set(&data, "agent_turn_finished_at", Number(Now()));
+    if (data.Has("eval_run_id") && request.GetBool("eval_shutdown"))
+      Set(&data, "eval_shutdown", Boolean(true));
+    // Keep the durable payload paths, tool bindings and exact journal. Use
+    // the ordinary transaction for CAS, private references, quotas, notices
+    // and fsync. Only the small receipt crosses the worker boundary.
+    const auto expires = ephemeral ? -1 : record.GetInt("expires_at");
+    auto write = Object({{"operation", String("put")},
+                         {"kind", String("response")},
+                         {"owner", String(owner)},
+                         {"id", String(id)},
+                         {"revision", Number(revision)},
+                         {"ttl", Number(ephemeral ? 600 : 0)},
+                         {"expires_at", Number(expires)}});
+    Set(&write, "data", std::move(data));
+    auto writes = Array();
+    writes.array.push_back(std::move(write));
+    auto transaction = Object();
+    Set(&transaction, "mutations", std::move(writes));
+    auto result = Batch(transaction);
+    if (result.ok())
+      result.value = Object({{"id", String(id)},
+                             {"revision", Number(revision + 1)},
+                             {"status", String("cancelled")}});
+    return result;
+  }
+
   // Older workers could expose a short marker during their first write.
   // Repair only an unused store. A journal, object, or unknown file makes
   // the cause ambiguous. A prior repair may itself have left a staging file.

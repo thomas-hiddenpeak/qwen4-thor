@@ -5542,7 +5542,8 @@
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-response-cancel-memory-20261217/README.md",
         "evidence/serve-cancel-recovery-matrix-20261217/README.md",
-        "evidence/serve-owned-response-cancel-20261217/README.md"
+        "evidence/serve-owned-response-cancel-20261217/README.md",
+        "evidence/serve-durable-response-cancel-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16765,7 +16766,8 @@
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-response-cancel-memory-20261217/README.md",
-        "evidence/serve-owned-response-cancel-20261217/README.md"
+        "evidence/serve-owned-response-cancel-20261217/README.md",
+        "evidence/serve-durable-response-cancel-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -32464,7 +32466,8 @@
           "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json",
           "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json",
           "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json",
-          "owned_response_cancel": "evidence/serve-owned-response-cancel-20261217/change-validation.json"
+          "owned_response_cancel": "evidence/serve-owned-response-cancel-20261217/change-validation.json",
+          "durable_response_cancel": "evidence/serve-durable-response-cancel-20261217/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35393,6 +35396,21 @@
           "tls_requests": 10,
           "negative_checks": 20,
           "scope": "Signal the admitted tenant during decode and recover cancelled state after a local write refusal. Same-process recovery preserves the committed prefix and actual token usage.",
+          "whole_task_complete": false
+        },
+        "durable_response_cancel": {
+          "level": 2,
+          "verification": "evidence/serve-durable-response-cancel-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "27ecad7d14acaf25bef7fbc263b4a7897b345bad2e7f58501fbff40a5a0460e1",
+          "protocol": "590097b3e6a56cb5470a2216e4553e008d2430bc9dfccf7686e9014a53f045f2",
+          "ingress": "c891cbff2341050c61876176f0b4ec0af999295bbdacd584d4d4e31cf50d5da7",
+          "native_tests": 53,
+          "model_starts": 1,
+          "tls_requests": 10,
+          "negative_checks": 26,
+          "scope": "Commit the cancelled checkpoint in the object worker under memory pressure, verify a real process replacement on CPU and a durable decode interruption on Thor.",
           "whole_task_complete": false
         }
       }

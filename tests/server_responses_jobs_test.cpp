@@ -2930,6 +2930,106 @@ Q4T_TEST(responses_jobs_cancel_checks_caller_before_signal_and_during_drain) {
   return true;
 }
 
+Q4T_TEST(responses_jobs_checkpoint_cancel_rejects_stale_and_foreign_writes) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const auto id = Interrupted(store, true, "client:alpha", false);
+  auto before = Raw(store, id);
+  Q4T_CHECK(Ok(before));
+  DeferredResponseCancel cancel;
+  const auto revision = before.value.GetInt("revision");
+  auto write = [&](const std::string& scope = "client:alpha") {
+    return store.CancelResponseCheckpoint(scope, id, cancel, Clock::now() + 5s);
+  };
+  Q4T_CHECK(write().http_status == 400);
+  cancel.revision = revision;
+  cancel.usage = ActualUsage{2, 3, 4};
+  Q4T_CHECK(write().http_status == 400);
+  cancel.usage = ActualUsage{8, 4, 2, 1};
+  Q4T_CHECK(write("client:beta").http_status == 404);
+  --cancel.revision;
+  Q4T_CHECK(write().code == "object_revision_conflict");
+  Q4T_CHECK(Raw(store, id).value.GetInt("revision") == revision);
+  ++cancel.revision;
+  auto receipt = write();
+  Q4T_CHECK(Ok(receipt) && receipt.value.object.size() == 3 &&
+            receipt.value.GetString("id") == id &&
+            receipt.value.GetInt("revision") == revision + 1 &&
+            receipt.value.GetString("status") == "cancelled");
+  Q4T_CHECK(write().code == "object_revision_conflict");
+  ++cancel.revision;
+  Q4T_CHECK(write().code == "response_state_invalid");
+  const auto after = Raw(store, id);
+  Q4T_CHECK(Ok(after) && after.value.GetInt("revision") == revision + 1);
+  Q4T_CHECK(after.value.GetInt("expires_at") ==
+            before.value.GetInt("expires_at"));
+  const auto& response = *after.value.Find("data")->Find("response");
+  Q4T_CHECK(response.GetString("status") == "cancelled" &&
+            response.Find("usage")->GetInt("total_tokens") == 12 &&
+            OutputJson(response).contains("original partial output"));
+  const auto different = Interrupted(store, true);
+  cancel.revision = Raw(store, different).value.GetInt("revision");
+  const auto rejected = store.CancelResponseCheckpoint(
+      Access().scope, different, cancel, Clock::now() + 5s);
+  Q4T_CHECK(rejected.code == "response_owner_changed");
+  Q4T_CHECK(Raw(store, different).value.GetInt("revision") == cancel.revision);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_checkpoint_cancel_preserves_ephemeral_poll_window) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ResponsesExecution run(store);
+  auto request = Parse(R"({"input":"private","background":true,"store":false,
+                            "reasoning":{"effort":"none"}})");
+  Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), std::time(nullptr),
+                           true)));
+  std::string out;
+  Q4T_CHECK(Ok(run.Begin(&out)));
+  const auto row = Raw(store, run.Id());
+  Q4T_CHECK(Ok(row));
+  DeferredResponseCancel cancel;
+  cancel.revision = row.value.GetInt("revision");
+  cancel.usage = ActualUsage{};
+  const auto start = std::time(nullptr);
+  Q4T_CHECK(Ok(store.CancelResponseCheckpoint(Access().scope, run.Id(), cancel,
+                                              Clock::now() + 5s)));
+  auto after = Raw(store, run.Id());
+  Q4T_CHECK(Ok(after) && after.value.GetInt("expires_at") >= start + 600 &&
+            after.value.GetInt("expires_at") <= std::time(nullptr) + 600);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_checkpoint_cancel_recovers_a_lost_commit_receipt) {
+  Fixture f;
+  std::string id;
+  DeferredResponseCancel cancel;
+  {
+    ObjectStore first(f.options);
+    id = Interrupted(first, false);
+    const auto row = Raw(first, id);
+    Q4T_CHECK(Ok(row));
+    cancel.revision = row.value.GetInt("revision");
+    cancel.usage = ActualUsage{};
+  }
+  ObjectWorkerEntryForTesting("--q4t-object-worker-commit-pause");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  {
+    ObjectStore lost(f.options);
+    Q4T_CHECK(Ok(Raw(lost, id)));
+    auto result = lost.CancelResponseCheckpoint(Access().scope, id, cancel,
+                                                 Clock::now() + 500ms);
+    Q4T_CHECK(!result.ok() && result.commit_unknown);
+  }
+  reset.Run();
+  ObjectStore reopened(f.options);
+  const auto row = Raw(reopened, id);
+  Q4T_CHECK(Ok(row) && row.value.GetInt("revision") == cancel.revision + 1);
+  Q4T_CHECK(row.value.Find("data")->Find("response")->GetString("status") ==
+            "cancelled");
+  return true;
+}
+
 Q4T_TEST(responses_jobs_deferred_cancel_binds_revision_and_committed_prefix) {
   Fixture f;
   ObjectStore store(f.options);
@@ -2947,6 +3047,9 @@ Q4T_TEST(responses_jobs_deferred_cancel_binds_revision_and_committed_prefix) {
   Q4T_CHECK(recover(Access()).code == "response_state_invalid");
   Q4T_CHECK(Raw(store, id).value.GetInt("revision") == revision);
   pending.revision = revision;
+  pending.usage = ActualUsage{0, 2, 0, 3};
+  Q4T_CHECK(recover(Access()).code == "response_state_invalid");
+  pending.usage.reset();
   const auto cancelled = recover(Access());
   Q4T_CHECK(Ok(cancelled) && cancelled.value.GetString("status") == "cancelled");
   Q4T_CHECK(OutputJson(cancelled.value).contains("original partial output"));

@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "object_protocol.h"
+#include "response_checkpoint.h"
 #include "q4t/audio/tts_config.h"
 #include "q4t/io/base64.h"
 #include "q4t/server/http_response.h"
@@ -958,16 +959,9 @@ Status ResponsesOutput::SetUsage(const ResponsesUsage& usage) {
       usage.input_tokens > INT64_MAX - usage.output_tokens)
     return Status::Fail("invalid Responses actual usage");
   Set(&response_, "usage",
-      Object(
-          {{"input_tokens", Number(usage.input_tokens)},
-           {"input_tokens_details",
-            Object({{"cached_tokens", Number(usage.cached_tokens)},
-                    {"cache_write_tokens", Number(usage.cache_write_tokens)}})},
-           {"output_tokens", Number(usage.output_tokens)},
-           {"output_tokens_details",
-            Object({{"reasoning_tokens", Number(usage.reasoning_tokens)}})},
-           {"total_tokens",
-            Number(usage.input_tokens + usage.output_tokens)}}));
+      ResponseTokenUsage(usage.input_tokens, usage.cached_tokens,
+                         usage.output_tokens, usage.reasoning_tokens,
+                         usage.cache_write_tokens));
   return {};
 }
 
