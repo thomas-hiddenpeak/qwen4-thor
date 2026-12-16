@@ -71,9 +71,11 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 断线后找回 Responses 回答
 
+需要取消时，从可信任务记录确认租户和回答 ID。使用[单次取消](evidence/serve-cancel-recovery-matrix-20261217/README.md)。Python 调用 `cancel_background_response` 或 `cancel_background_response_async`，Node 调用 `cancelBackgroundResponse`。保留原请求中的 `background=true`。接收实际状态，断线或返回 503 后按同一 ID 查询，不再提交。
+
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-stored-response-read-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-cancel-recovery-matrix-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，

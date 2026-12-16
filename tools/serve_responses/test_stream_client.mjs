@@ -4,7 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
-  recoverStoredResponse, retrieveStoredResponse, ResponsePending } from './stream_client.mjs';
+  recoverStoredResponse, retrieveStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
   lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
@@ -26,6 +26,49 @@ test('known ID rejects unsafe requests before GET', async () => {
     await assert.rejects(retrieveStoredResponse(client, body, {responseId: 'resp_a'}), ResponseStreamProtocolError);
   }
   assert.equal(sent, 0);
+});
+
+test('cancellation validates the background request and ID before contacting the SDK', async () => {
+  let sent = 0;
+  const client = { responses: { cancel() { sent++; } } };
+  for (const responseId of [null, 'resp_', 'resp_x/extra', 'x', 'resp_x\n']) {
+    await assert.rejects(cancelBackgroundResponse(client, {background: true}, {responseId}),
+      ResponseStreamProtocolError);
+  }
+  for (const request of [{}, {background: 1}, {background: false}, {background: true, store: false},
+    {background: true, model: ''}, {background: true, extra_headers: {}},
+    {background: true, conversation: 'conv_a', previous_response_id: 'resp_b'}]) {
+    await assert.rejects(cancelBackgroundResponse(client, request, {responseId: 'resp_a'}),
+      ResponseStreamProtocolError);
+  }
+  await assert.rejects(cancelBackgroundResponse(client, {background: true},
+    {responseId: 'resp_a', multiAgent: 1}), ResponseStreamProtocolError);
+  assert.equal(sent, 0);
+});
+
+test('cancellation returns a checked snapshot or the original error without a followup', async () => {
+  const signal = new AbortController().signal;
+  const lost = new Error('disconnected');
+  for (const [edit, failure] of [[{}, null], [{id: 'resp_other'}, ResponseStreamProtocolError],
+    [{metadata: {job: 'wrong'}}, ResponseStreamProtocolError], [{store: false}, ResponseStreamProtocolError],
+    [{status: 'in_progress'}, ResponsePending], [{}, lost]]) {
+    const request = {input: 'Q', background: true, stream: true, metadata: {job: 'one'}};
+    const snapshot = {id: 'resp_a', object: 'response', status: 'cancelled', store: true,
+      background: true, output: [], metadata: {job: 'one'}, ...edit};
+    let sent = 0;
+    const client = { responses: { cancel: async (...args) => {
+      assert.equal(++sent, 1);
+      assert.deepEqual(args, ['resp_a', {maxRetries: 0, signal,
+        headers: {'OpenAI-Beta': 'responses_multi_agent=v1'}}]);
+      request.metadata.job = 'changed';
+      if (failure === lost) throw lost;
+      return snapshot;
+    }} };
+    const result = cancelBackgroundResponse(client, request, {responseId: 'resp_a', multiAgent: true, signal});
+    if (failure) await assert.rejects(result, failure === lost ? e => e === lost : failure);
+    else assert.equal(await result, snapshot);
+    assert.equal(sent, 1);
+  }
 });
 
 test('one known-ID GET pins the context, projection and cancellation signal', async () => {

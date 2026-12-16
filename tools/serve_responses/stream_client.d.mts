@@ -239,6 +239,21 @@ export function retrieveStoredResponse<R extends Resource = Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
+/** Cancel one known background ID. An HTTP error does not trigger another request. */
+export function cancelBackgroundResponse<R extends Resource = Resource,
+  B extends { background: true } = { background: true; [key: string]: unknown }>(
+  client: { responses: { cancel(id: string, options: {
+    headers?: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+  }): PromiseLike<unknown> } },
+  request: B,
+  options: Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests'> & {
+    responseId: string; multiAgent?: boolean; signal?: AbortSignal;
+  },
+): Promise<R & ResponseReviewUsage & ResponseSpeech & {
+  object: 'response'; store: true; background: true;
+  status: 'completed' | 'cancelled' | 'incomplete' | 'failed';
+}>;
+
 interface AssistantErrorEvent {
   event: 'error';
   data: { message?: string; code?: string | null; param?: string | null };

@@ -10,13 +10,67 @@ from tools.serve_responses.stream_client import (
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
     response_structured_text, recover_stored_response, recover_stored_response_async,
-    retrieve_stored_response, retrieve_stored_response_async)
+    retrieve_stored_response, retrieve_stored_response_async,
+    cancel_background_response, cancel_background_response_async)
 
 
 class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
     receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
+
+    async def test_cancel_rejects_unsafe_target_before_sdk(self):
+        from unittest.mock import Mock
+        client = Mock()
+        for change in [dict(response_id=rid) for rid in (None, 'resp_', 'resp_x/other', 'x', 'resp_x\n')] + [
+                dict(multi_agent='true'), dict(request={}), dict(request={'background': 1}),
+                dict(request={'background': False}), dict(request={'background': True, 'store': False}),
+                dict(request={'background': True, 'extra_headers': {}}),
+                dict(request={'background': True, 'model': ''}),
+                dict(request={'background': True, 'previous_response_id': 'resp_b', 'conversation': 'conv_a'})]:
+            args = dict(request={'background': True}, response_id='resp_a')
+            args.update(change)
+            with self.subTest(change=change):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    cancel_background_response(client, **args)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await cancel_background_response_async(client, **args)
+        self.assertFalse(client.mock_calls)
+
+    async def test_cancel_binds_receipt_and_never_polls_or_retries(self):
+        from unittest.mock import Mock, AsyncMock
+        for asynchronous in (False, True):
+            for change, failure in [({}, None), ({'id': 'resp_other'}, ResponseStreamProtocolError),
+                                    ({'store': False}, ResponseStreamProtocolError),
+                                    ({'metadata': {'job': 'wrong'}}, ResponseStreamProtocolError),
+                                    ({'status': 'in_progress'}, ResponsePending),
+                                    ({}, ConnectionError)]:
+                request = dict(input='Q', background=True, stream=True, metadata={'job': 'one'})
+                reply = dict(id='resp_a', object='response', background=True, store=True,
+                             status='cancelled', output=[], metadata={'job': 'one'})
+                reply.update(change)
+                def send(*args, **kwargs):
+                    request['metadata']['job'] = 'changed'
+                    if failure is ConnectionError:
+                        raise ConnectionError('disconnected')
+                    return reply
+                client = Mock()
+                sdk = client.with_options.return_value.responses
+                sdk.cancel = (AsyncMock if asynchronous else Mock)(side_effect=send)
+                async def cancel():
+                    args = dict(response_id='resp_a', multi_agent=True)
+                    if asynchronous:
+                        return await cancel_background_response_async(client, request, **args)
+                    return cancel_background_response(client, request, **args)
+                if failure:
+                    with self.assertRaises(failure):
+                        await cancel()
+                else:
+                    self.assertIs(await cancel(), reply)
+                client.with_options.assert_called_once_with(max_retries=0)
+                sdk.cancel.assert_called_once_with('resp_a', extra_headers={'OpenAI-Beta': 'responses_multi_agent=v1'})
+                sdk.create.assert_not_called()
+                sdk.retrieve.assert_not_called()
 
     async def test_known_id_rejects_unsafe_requests_before_get(self):
         from unittest.mock import Mock

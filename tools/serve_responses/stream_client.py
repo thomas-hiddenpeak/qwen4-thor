@@ -4414,22 +4414,30 @@ _RETRIEVAL_FIELDS = frozenset((
     'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE))
 
 
-def _retrieval(request, response_id, multi_agent, include, tool_history, approvals):
+def _known_response(request, response_id, multi_agent, tool_history, approvals):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ResponseStreamProtocolError('Expected a stored response ID', None)
-    if (type(multi_agent) is not bool or not isinstance(include, (list, tuple))
-            or any(not isinstance(k, str) or k not in _RETRIEVAL_FIELDS for k in include)):
+    if type(multi_agent) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
     original = _stored_request(request, response_id)
-    selectors = tuple(dict.fromkeys(include))
-    # A GET has its own projection. Never post the original input, tools or key.
     options = {}
-    if selectors:
-        options['include'] = list(selectors)
     if multi_agent:
         options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
-    checks = dict(request=original, response_id=response_id, retrieval_include=selectors,
+    checks = dict(request=original, response_id=response_id,
                   tool_history=deepcopy(tool_history), mcp_approval_requests=deepcopy(approvals))
+    return options, checks
+
+
+def _retrieval(request, response_id, multi_agent, include, tool_history, approvals):
+    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals)
+    if (not isinstance(include, (list, tuple))
+            or any(not isinstance(k, str) or k not in _RETRIEVAL_FIELDS for k in include)):
+        raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
+    # A GET has its own projection. Cancel returns the original snapshot.
+    selectors = tuple(dict.fromkeys(include))
+    if selectors:
+        options['include'] = list(selectors)
+    checks['retrieval_include'] = selectors
     return options, checks
 
 
@@ -4453,6 +4461,32 @@ async def retrieve_stored_response_async(client, request, *, response_id, multi_
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
     reply = await client.with_options(max_retries=0).responses.retrieve(response_id, **options)
+    return _retrieved(reply, checks)
+
+
+def _cancellation(request, response_id, multi_agent, tool_history, approvals):
+    options, checks = _known_response(request, response_id, multi_agent, tool_history, approvals)
+    original = checks['request']
+    if original.get('background') is not True:
+        raise ResponseStreamProtocolError('Expected a background request', response_id)
+    _request_context(original, response_id, history=checks['tool_history'],
+                     proposals=checks['mcp_approval_requests'])
+    return options, checks
+
+
+def cancel_background_response(client, request, *, response_id, multi_agent=False,
+                               tool_history=None, mcp_approval_requests=None):
+    """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
+    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
+    reply = client.with_options(max_retries=0).responses.cancel(response_id, **options)
+    return _retrieved(reply, checks)
+
+
+async def cancel_background_response_async(client, request, *, response_id, multi_agent=False,
+                                           tool_history=None, mcp_approval_requests=None):
+    """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
+    options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
+    reply = await client.with_options(max_retries=0).responses.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
