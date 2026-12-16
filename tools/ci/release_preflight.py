@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -239,7 +240,38 @@ def plan_native(registration, packages, repositories, commit, manifest, reposito
                 preview=preview)
 
 
-def verify_native(plan, role, repository, commit):
+def verify_export(root, tree):
+    """Check the actual compiler input files, including paths outside the protocol manifest."""
+    # Archive filters, stale exports and extra headers can all change compiler
+    # inputs without changing the verified Git objects. Only build/ is output.
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError('Expected a native source export directory')
+    directories = {parent.as_posix() for name in tree for parent in PurePosixPath(name).parents}
+    pending, found = [root], set()
+    while pending:
+        for path in pending.pop().iterdir():
+            name = path.relative_to(root).as_posix()
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                if name == 'build':
+                    continue
+                if name not in directories:
+                    raise ValueError(f'Unexpected native source directory: {name}')
+                pending.append(path)
+                continue
+            if not stat.S_ISREG(mode) or name not in tree:
+                raise ValueError(f'Unexpected native source file: {name}')
+            expected = tree[name]
+            executable = bool(mode & stat.S_IXUSR)
+            if executable != (expected['mode'] == '100755') or package.sha(path) != expected['sha256']:
+                raise ValueError(f'Native source export differs from commit: {name}')
+            found.add(name)
+    if missing := tree.keys() - found:
+        raise ValueError(f'Missing native source file: {min(missing)}')
+    return len(found)
+
+
+def verify_native(plan, role, repository, commit, *, export_root=None):
     """Check the candidate commit and its immediate registered parent before compilation."""
     if plan.get('format') != 'q4t-native-source-plan-v1' or plan.get('roots') != list(NATIVE_ROOTS):
         raise ValueError('Expected a native source plan for these build roots')
@@ -253,8 +285,11 @@ def verify_native(plan, role, repository, commit):
             raise ValueError('Unexpected native source parent')
     if len(tree) != expected['files'] or _tree_digest(tree) != expected['candidate_sha256']:
         raise ValueError(f'{role} native export differs from frozen source')
-    return dict(source_commit=commit, role=role, parent=parent, files=len(tree),
-                sha256=expected['candidate_sha256'])
+    result = dict(source_commit=commit, role=role, parent=parent, files=len(tree),
+                  sha256=expected['candidate_sha256'])
+    if export_root is not None:
+        result['exported_files'] = verify_export(export_root, tree)
+    return result
 
 
 def protocol_identity(root, manifest):
@@ -401,7 +436,9 @@ def verify_live_workers(bundle, service, expected):
     return dict(engine=binary, files=selection['files'], record_sha256=expected['sha256'])
 
 
-def plan_distribution(registration, packages, commit, repository=ROOT, *, live_worker_record=None):
+def plan_distribution(registration, packages, commit, repository=ROOT, *,
+                      live_worker_record=None, client_commit=None):
+    """Freeze installed paths independently when clients ship on a different schedule."""
     previous = registration.get('publication', registration)
     if previous['primary'] == previous['fallback']:
         raise ValueError('Expected independent primary and fallback manifests')
@@ -419,9 +456,15 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *, live_w
     # After the optional engine directory, remove the installed "source/" or "clients/" prefix.
     paths = {member: member.removeprefix('engine/').split('/', 1)[1]
              for row in roles.values() for member in row['files']}
-    frozen = source_hashes(repository, commit, set(paths.values()))
+    clients = {member for member in paths if member.startswith('engine/clients/')}
+    if client_commit is not None and not clients:
+        raise ValueError('No packaged clients for a separate client commit')
+    separate = clients if client_commit is not None else set()
+    frozen = source_hashes(repository, commit, {paths[p] for p in paths.keys() - separate})
+    readers = source_hashes(repository, client_commit, {paths[p] for p in separate}) if separate else {}
+    pins = {p: (readers if p in separate else frozen)[path] for p, path in paths.items()}
     for row in roles.values():
-        expected = {member: frozen[paths[member]] for member in sorted(row['files'])}
+        expected = {member: pins[member] for member in sorted(row['files'])}
         row['changes'] = {member: old for member, old in sorted(row['files'].items()) if old != expected[member]}
         row['files'] = expected
     plan = dict(format='q4t-incremental-distribution-v1', source_commit=commit,
@@ -430,18 +473,30 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *, live_w
         # Older readers must reject a plan whose media checks they cannot perform.
         plan['format'] = 'q4t-incremental-distribution-v2'
         plan['live_workers'] = live_worker_plan(repository, commit, live_worker_record)
+    if client_commit is not None:
+        plan.update(format='q4t-incremental-distribution-v3', client_commit=client_commit,
+                    require_live_workers=live_worker_record is not None)
     return plan
 
 
 def verify_distribution(bundle, service, plan, role):
-    media = plan.get('format') == 'q4t-incremental-distribution-v2'
-    if ((not media and plan.get('format') != 'q4t-incremental-distribution-v1') or
-            role not in ('primary', 'fallback') or media != ('live_workers' in plan)):
+    version = plan.get('format')
+    separate = version == 'q4t-incremental-distribution-v3'
+    media = plan.get('require_live_workers') if separate else version == 'q4t-incremental-distribution-v2'
+    if ((not separate and not media and version != 'q4t-incremental-distribution-v1') or
+            separate != ('client_commit' in plan) or separate != ('require_live_workers' in plan) or
+            role not in ('primary', 'fallback') or media is not ('live_workers' in plan)):
         raise ValueError('Expected an incremental distribution plan and package role')
     row = plan['roles'][role]
     release, actual = distribution_files(bundle, service)
+    metadata = package.read(checked(bundle / 'engine/q4t.release.json', release))
+    if separate:
+        client = plan['client_commit']
+        if (not isinstance(client, str) or not re.fullmatch('[0-9a-f]{40}', client) or
+                metadata.get('client_distribution_source_commit') != client or
+                not any(p.startswith('engine/clients/') for p in actual)):
+            raise ValueError('Packaged clients differ from reviewed client commit')
     if release != row['release']:
-        metadata = package.read(bundle / 'engine/q4t.release.json')
         if metadata.get('inherited_release', {}).get('sha256') != row['release']:
             raise ValueError(f'Engine release does not descend from registered {role}')
     expected = row['files']
@@ -462,6 +517,8 @@ def verify_distribution(bundle, service, plan, role):
                 raise ValueError(f'Undeclared distribution member: {path.relative_to(bundle)}')
     result = dict(role=role, predecessor=row['manifest'], source_commit=plan['source_commit'],
                   members=len(expected))
+    if separate:
+        result['client_commit'] = client
     if media:
         result['live_workers'] = verify_live_workers(bundle, service, plan['live_workers'])
     return result
@@ -565,10 +622,14 @@ def main():
     verify.add_argument('--role', choices=('primary', 'fallback'), required=True)
     verify.add_argument('--repository', required=True, type=Path)
     verify.add_argument('--commit', required=True)
+    verify.add_argument('--export-root', type=Path,
+                        help='Also check the isolated compiler source directory, excluding build/')
     planned = commands.add_parser('plan-distribution', help='Freeze an incremental two-package distribution')
     planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
     planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
     planned.add_argument('--source-commit', required=True, help='Full reviewed commit for the distributed clients and modules')
+    planned.add_argument('--client-commit',
+                         help='Optional separate full commit for engine/clients only')
     planned.add_argument('--live-worker-record',
                          help='Optional tracked docs/evidence JSON with reviewed Live worker binaries for both roles')
     sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
@@ -602,11 +663,11 @@ def main():
                              args.source_commit, args.sources)
     elif args.command == 'verify-native':
         result = verify_native(package.read(checked(args.plan, args.plan_sha256)), args.role,
-                               args.repository, args.commit)
+                               args.repository, args.commit, export_root=args.export_root)
         result['plan_sha256'] = args.plan_sha256
     elif args.command == 'plan-distribution':
         result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit,
-                                   live_worker_record=args.live_worker_record)
+                                   live_worker_record=args.live_worker_record, client_commit=args.client_commit)
     elif args.command == 'verify-seal':
         parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]
         if any(parts) and not all(parts):

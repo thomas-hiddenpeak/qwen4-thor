@@ -262,6 +262,73 @@ class TaskTransitionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'frozen source|source parent'):
                 preflight.verify_native(plan, 'fallback', self.root, commit)
 
+    def export_fixture(self):
+        self.native_fixture()
+        plan = self.plan()
+        folder = self.root / 'export'
+        folder.mkdir()
+        for name in preflight.NATIVE_ROOTS:
+            path = self.root / name
+            if path.is_dir():
+                shutil.copytree(path, folder / name)
+            elif path.is_file():
+                shutil.copyfile(path, folder / name)
+        (folder / 'tools/check').chmod(0o700)
+        return folder, lambda: preflight.verify_native(
+            plan, 'primary', self.root, self.tip, export_root=folder)
+
+    def test_verify_actual_export_includes_nonprotocol_files_and_modes(self):
+        folder, verify = self.export_fixture()
+        (folder / 'build').mkdir()
+        (folder / 'build/generated').write_bytes(b'output')
+        result = verify()
+        self.assertEqual(result['files'], result['exported_files'])
+        (folder / 'tools/check').chmod(0o600)
+        with self.assertRaisesRegex(ValueError, 'differs.*tools/check'):
+            verify()
+        (folder / 'tools/check').chmod(0o700)
+        (folder / 'include/work.h').write_bytes(b'stale')
+        with self.assertRaisesRegex(ValueError, 'differs.*work.h'):
+            verify()
+        (folder / 'include/work.h').unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing.*work.h'):
+            verify()
+
+    def test_export_rejects_new_headers_and_undeclared_roots(self):
+        folder, verify = self.export_fixture()
+        for relative in ('include/shadow.h', 'config.h', 'src/old'):
+            with self.subTest(relative=relative):
+                extra = folder / relative
+                extra.write_bytes(b'old')
+                with self.assertRaisesRegex(ValueError, 'Unexpected native source'):
+                    verify()
+                extra.unlink()
+        (folder / 'foreign').mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected native source directory'):
+            verify()
+
+    def test_export_rejects_links_including_root_and_output(self):
+        folder, verify = self.export_fixture()
+        folder.rename(self.root / 'saved')
+        folder.symlink_to(self.root / 'saved', target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'export directory'):
+            verify()
+        folder.unlink()
+        (self.root / 'saved').rename(folder)
+        for relative in ('build', 'src', 'tools/check'):
+            with self.subTest(relative=relative):
+                path = folder / relative
+                if path.is_dir():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink(missing_ok=True)
+                path.symlink_to(self.root / relative)
+                with self.assertRaisesRegex(ValueError, 'Unexpected native source file'):
+                    verify()
+                path.unlink()
+                if relative == 'src':
+                    shutil.copytree(self.root / relative, path)
+
     def test_native_plan_rejects_unlisted_role_difference(self):
         self.native_fixture(fallback_header=b'role-private')
         with self.assertRaisesRegex(ValueError, 'role-specific'):
@@ -423,7 +490,7 @@ class ReleasePreflightTest(unittest.TestCase):
             self.packages[role] = {'package': str(package), 'manifest_sha256': pin}
         return preflight.plan_distribution(self.registration, self.packages, self.commit, self.repo)
 
-    def reseal(self, role, *, omit=None, extra=None):
+    def reseal(self, role, *, omit=None, extra=None, client_commit=None):
         package = self.root / role
         engine = package / 'engine'
         service = preflight.package.read(package / 'manifest.json')
@@ -442,10 +509,64 @@ class ReleasePreflightTest(unittest.TestCase):
             service['files'][extra] = self.write(package / extra, b'extra source')
         # A rebuilt program records which role's release it inherited.
         release = preflight.package.read(engine / 'q4t.release.json')
+        if client_commit is not None:
+            release['client_distribution_source_commit'] = client_commit
         release['inherited_release'] = {'sha256': core['files']['q4t.release.json']}
         core['files']['q4t.release.json'] = self.write(engine / 'q4t.release.json', release)
         service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
         return self.write(package / 'manifest.json', service)
+
+    def test_independent_client_pin_excludes_later_reader_and_keeps_manager(self):
+        old = self.distribution_pair()
+        self.write(self.repo / self.module, b'new manager')
+        self.write(self.repo / self.reader, b'later reader')
+        git = ['git', '-C', str(self.repo)]
+        subprocess.run([*git, '-c', 'user.name=Test', '-c', 'user.email=test@localhost',
+                        'commit', '-qam', 'next stage'], check=True)
+        newer = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+        plan = preflight.plan_distribution(self.registration, self.packages, newer,
+                                           self.repo, client_commit=self.commit)
+        self.assertEqual(plan['format'], 'q4t-incremental-distribution-v3')
+        member = 'engine/clients/' + self.reader
+        for role in self.packages:
+            files = plan['roles'][role]['files']
+            self.assertEqual(files[member], old['roles'][role]['files'][member])
+            for prefix in ('source/', 'engine/source/'):
+                self.assertEqual(files[prefix + self.module], hashlib.sha256(b'new manager').hexdigest())
+        pin = self.reseal('primary', client_commit=self.commit)
+        with self.assertRaisesRegex(ValueError, 'distribution differs'):
+            preflight.verify_seal(self.root / 'primary', pin, self.docs, distribution=plan, role='primary')
+        self.write(self.repo / self.reader, b'qualified reader')
+        pin = self.reseal('fallback', client_commit=self.commit)
+        result = preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=plan, role='fallback')
+        self.assertEqual(result['distribution']['client_commit'], self.commit)
+        self.assertEqual(result['distribution']['source_commit'], newer)
+        for bad in (dict(plan, client_commit=newer), dict(plan, client_commit=None),
+                    dict(plan, format=old['format']), dict(plan, require_live_workers=True)):
+            with self.assertRaises(ValueError):
+                preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=bad, role='fallback')
+
+    def test_split_pins_do_not_allow_moving_references_or_skip_live_workers(self):
+        self.media_plan()
+        with self.assertRaisesRegex(ValueError, 'full source commit'):
+            preflight.plan_distribution(self.registration, self.packages, self.commit,
+                                        self.repo, client_commit='HEAD')
+        head = subprocess.check_output(['git', '-C', str(self.repo), 'rev-parse', 'HEAD'],
+                                       text=True).strip()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo,
+                                           live_worker_record=self.review, client_commit=self.commit)
+        self.assertTrue(plan['require_live_workers'])
+        self.assertEqual(plan['live_workers']['sha256'], self.record)
+        pin = self.media_bundle('fallback', client_commit=self.commit)
+        verified = preflight.verify_seal(self.root / 'fallback', pin, self.docs,
+                                         distribution=plan, role='fallback')
+        self.assertEqual(verified['distribution']['live_workers']['record_sha256'], self.record)
+        stale = self.media_bundle('primary', client_commit=self.commit, stale=True)
+        with self.assertRaises(ValueError):
+            preflight.verify_seal(self.root / 'primary', stale, self.docs, distribution=plan, role='primary')
+        del plan['live_workers']
+        with self.assertRaisesRegex(ValueError, 'incremental distribution'):
+            preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=plan, role='fallback')
 
     def test_registered_bytes_are_compared_to_committed_sources_and_verified_after_reseal(self):
         plan = self.distribution_pair()
@@ -553,8 +674,9 @@ class ReleasePreflightTest(unittest.TestCase):
         return preflight.plan_distribution(self.registration, self.packages, tip, self.repo,
                                            live_worker_record=self.review)
 
-    def media_bundle(self, role, *, stale=False, owner=None, alter_selection=False, alter_release=False):
-        self.reseal(role)
+    def media_bundle(self, role, *, stale=False, owner=None, alter_selection=False,
+                     alter_release=False, client_commit=None):
+        self.reseal(role, client_commit=client_commit)
         bundle = self.root / role
         engine = bundle / 'engine'
         outer = preflight.package.read(bundle / 'manifest.json')

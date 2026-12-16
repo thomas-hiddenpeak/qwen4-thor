@@ -1,0 +1,84 @@
+{
+  "primary": {
+    "original_receipt": "685f94c69325b263cb3a2e08c48d1040702f821510fc76c3fbab203763e3b8c9",
+    "selected_receipt": "22fc504961d4a5c31409aa71c97f28e5128b72f203837b43a70bd8a7e825f78f",
+    "inherited_from": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+    "inputs_verified": 86,
+    "probe_runs": 0,
+    "unchanged": {
+      "guardian_sha256": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+      "cuda_probe_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+      "device_control_sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+      "ingress_sha256": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078"
+    },
+    "changed_test_registration": {
+      "before": {
+        "mode": "100644",
+        "sha256": "97d26a18cab7acf590d82badfb78d12e30c0df42f6f54989bdff7b6ffd678836"
+      },
+      "after": {
+        "mode": "100644",
+        "sha256": "cf99d20eeca16964c5cb5914878b1bc6d29a92511fbdfdb3f429106b675a4a73"
+      }
+    },
+    "graphs": {
+      "q4t-guardian": {
+        "commands": 28,
+        "normalized_equal": true
+      },
+      "q4t-device-control": {
+        "commands": 24,
+        "normalized_equal": true
+      },
+      "q4t-cuda-probe": {
+        "commands": 2,
+        "normalized_equal": true
+      },
+      "q4t-ingress": {
+        "commands": 52,
+        "normalized_equal": true
+      }
+    }
+  },
+  "fallback": {
+    "original_receipt": "7de436aab3709a2d3566e1f519ef4e167ce670e71dda53c62957b6fc6b173fef",
+    "selected_receipt": "0c01b50c87cbba58c29efe7ec29e6a7c0f1dc96b478e30de456cee8a0facf40e",
+    "inherited_from": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+    "inputs_verified": 86,
+    "probe_runs": 0,
+    "unchanged": {
+      "guardian_sha256": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+      "cuda_probe_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+      "device_control_sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+      "ingress_sha256": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078"
+    },
+    "changed_test_registration": {
+      "before": {
+        "mode": "100644",
+        "sha256": "97d26a18cab7acf590d82badfb78d12e30c0df42f6f54989bdff7b6ffd678836"
+      },
+      "after": {
+        "mode": "100644",
+        "sha256": "cf99d20eeca16964c5cb5914878b1bc6d29a92511fbdfdb3f429106b675a4a73"
+      }
+    },
+    "graphs": {
+      "q4t-guardian": {
+        "commands": 28,
+        "normalized_equal": true
+      },
+      "q4t-device-control": {
+        "commands": 24,
+        "normalized_equal": true
+      },
+      "q4t-cuda-probe": {
+        "commands": 2,
+        "normalized_equal": true
+      },
+      "q4t-ingress": {
+        "commands": 52,
+        "normalized_equal": true
+      }
+    }
+  }
+}
