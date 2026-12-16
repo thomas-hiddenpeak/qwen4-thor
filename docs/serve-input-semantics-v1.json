@@ -65,7 +65,7 @@
         "src/server/responses_execution.cpp",
         "src/server/responses_tokens.cpp"
       ],
-      "contract": "Responses create rejects explicit null for access_programs/input/model/prompt_cache_options/text/tool_choice/tools and reasoning.mode. The deprecated user field accepts a string or null; null uses the same effective options as omission. Input type and original envelope are checked before prompt state lookup, then expanded requests are checked against effective client limits. Count and compact normalize only their separately nullable SDK fields. All seven SDK service-tier values are accepted; execution reports the actual default scheduler tier without claiming hosted pricing, dedicated capacity or latency guarantees."
+      "contract": "A positive X-Stainless-Retry-Count on Responses creation is rejected with 409 response_creation_outcome_unknown before prompt expansion or execution when the validated envelope requests storage (default true), background, a conversation, previous response, prompt, nonempty tools, multi-agent settings or native audio. An original request_id is not the response resource ID. Responses create rejects explicit null for access_programs/input/model/prompt_cache_options/text/tool_choice/tools and reasoning.mode. The deprecated user field accepts a string or null; null uses the same effective options as omission. Input type and original envelope are checked before prompt state lookup, then expanded requests are checked against effective client limits. Count and compact normalize only their separately nullable SDK fields. All seven SDK service-tier values are accepted; execution reports the actual default scheduler tier without claiming hosted pricing, dedicated capacity or latency guarantees."
     },
     {
       "id": "responses-input-tokens",
@@ -727,7 +727,7 @@
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
-    "src/server/chat_capabilities.cpp": "df1c2bfbfdf7d9beadb0dd7f61b8e480dd1adaf55cb2db3f380afe28d759cc8c",
+    "src/server/chat_capabilities.cpp": "cf335258aad414d9ecdbc9e3e0cde970f5e8ac7ee78d74af5826cd1b8225e98f",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
@@ -735,7 +735,7 @@
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
     "src/server/chat_generation.cpp": "2fb363f4ef76f8b80e3daf834b44fb12f1b370e050d7a0abc553f3a77dacd8de",
     "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
-    "src/server/chat_http.cpp": "dda3bc9024065f2283a63cf1c7ef57f96e0078b6be059c5f38d70c15786b7048",
+    "src/server/chat_http.cpp": "e2012efda553483bf0a9e441ff580067f9b692b8b3a0ef609091ebba5a0e30c5",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",
@@ -797,7 +797,7 @@
     "src/server/prompt_cache_policy.cpp": "67a1731982d5845893638578c0d7200acdbb914cabf9afe9883a2fbffe8889a9",
     "src/server/reasoning_options.cpp": "b66d6696a1cd3668cfd5335e8ee15b92511a6868995e86bfe5b78fa7182da0ef",
     "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
-    "src/server/responses_api.cpp": "97ca893a3df56556953e676e22c9d278dc3637ff90ba5a7692052841331746f7",
+    "src/server/responses_api.cpp": "42c7157b88c1decab94a93beea0cde1dbddf2eb4fca8cb81d54a2e869569be23",
     "src/server/responses_execution.cpp": "a6573f514492b0bf700dafd30e210c05581c0049f235a59ab3b4ff98fd4033b8",
     "src/server/responses_execution_inputs.cpp": "01a0c9c4ae86918f0a6d53cf4b69d1613a7aa2d2cd0465cb776ccbfcc4f14795",
     "src/server/responses_jobs.cpp": "d835861bf7868df3b8227c7be1357590a1a00c7f33c5dc1cec295804ec1473c4",
@@ -820,7 +820,7 @@
     "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
     "src/server/thinking_budget.cpp": "05410d285b3cd6bbdb1d5e19282655f89b5d17a3205a35529e99ec2ec1f60962",
     "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
-    "src/service/ingress_main.cpp": "961a57d6dcd4ed466fac76770005b4203e4fa743a6b521a9475a70612fb33528",
+    "src/service/ingress_main.cpp": "32d4b5d6a7351c22543c2f2a7080ad45f2f56548d4b935fc166a9f76e510750e",
     "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",

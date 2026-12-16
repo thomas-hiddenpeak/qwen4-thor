@@ -500,6 +500,40 @@ Q4T_TEST(responses_api_query_contract_and_routes_before_storage) {
   return true;
 }
 
+Q4T_TEST(responses_creation_retry_checks_original_envelope_before_state) {
+  ChatPlanConfig config;
+  config.model = "cpu";
+  for (const char* body : {
+           R"({"input":"Q"})",
+           R"({"input":"Q","store":null,"stream":true})",
+           R"({"input":"Q","store":true,"background":true})",
+           R"({"input":"Q","store":false,"background":true})",
+           R"({"input":"Q","store":false,"conversation":"conv_missing"})",
+           R"({"input":"Q","store":false,"previous_response_id":"resp_x"})",
+           R"({"input":"Q","store":false,"prompt":{"id":"pmpt_missing"}})",
+           R"({"input":"Q","store":false,"tools":[{"type":"web_search"}]})"}) {
+    const auto reply = CheckResponseCreationRetry(body, config);
+    Q4T_CHECK(reply.http_status == 409 && !reply.commit_unknown &&
+              reply.ClientCode() == "response_creation_outcome_unknown" &&
+              !reply.value.Has("response_id"));
+  }
+  for (const char* body : {
+           R"({"input":"Q","store":false})",
+           R"({"input":"Q","store":false,"stream":true,"tools":[]})",
+           R"({"store":false,"background":null,"conversation":null})"})
+    Q4T_CHECK(CheckResponseCreationRetry(body, config).ok());
+  const auto invalid = CheckResponseCreationRetry(
+      R"({"input":"Q","store":1})", config);
+  Q4T_CHECK(invalid.http_status == 400 &&
+            invalid.value.GetString("param") == "store");
+  Q4T_CHECK(CheckResponseCreationRetry(R"({"model":"absent"})", config)
+                .http_status == 404);
+  Q4T_CHECK(CheckResponseCreationRetry(R"({"store":true,"store":false})",
+                                       config)
+                .ClientCode() == "invalid_json");
+  return true;
+}
+
 Q4T_TEST(responses_beta_selector_preserves_commands_and_read_options) {
   for (const std::string path : {"/v1/responses", "/v1/responses/compact",
                                  "/v1/responses/input_tokens"}) {

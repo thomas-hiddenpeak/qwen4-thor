@@ -613,6 +613,16 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             responses->GetBool("store_default") &&
             !responses->GetBool("chat_done_sentinel", true));
   Q4T_CHECK(responses->GetString("beta_query_selector") == "beta=true");
+  const auto* creation = responses->Find("creation_retry");
+  Q4T_CHECK(creation &&
+            creation->GetString("header") == "X-Stainless-Retry-Count" &&
+            creation->GetString("positive_count") ==
+                "stateless_foreground_only" &&
+            creation->GetInt("status") == 409 &&
+            creation->GetString("code") == "response_creation_outcome_unknown" &&
+            !creation->GetBool("request_id_is_response_id", true) &&
+            creation->GetArray("protected") &&
+            creation->GetArray("protected")->array.size() == 8);
   const auto* agents = responses->Find("multi_agent");
   Q4T_CHECK(agents && agents->GetString("selector") == "responses_multi_agent=v1" &&
             agents->GetInt("default_max_concurrent_subagents") == 3 &&

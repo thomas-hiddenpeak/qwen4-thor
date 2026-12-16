@@ -45,6 +45,10 @@
 [首轮试行](GOVERNANCE_ROLLOUT_2026-12-16.md#首轮试行结果)已核对登记、历史冲突和独立客户端。
 下次相关发行复核合批等待、主备交接和误报，不启动用户的长稳计划。
 
+## Responses 创建重试与后台任务
+
+[Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)收到 SDK 的正重试次数时，先核对是否会保存结果、排入后台或涉及上下文与工具。Thor 上后台 JSON 与前台 SSE 重发都返回 409，未重复生成。无状态前台对照、计数与已知 ID 查询正常。L2 源码短验通过，设备保持 rev792。
+
 ## 避免断线后重复生成已存 Chat
 
 原生 TLS 入口现在转交重试标记。开启 [Chat 存储](evidence/serve-chat-creation-replay-20261217/README.md)时，带正重试次数的创建请求在生成前返回 409。Thor 上 Python 的 JSON 和 Node 的 SSE 各只生成一次，标记重发未增加 token，普通 Chat 正常。L2 源码验证通过。设备保持 rev792，外部代理可能丢弃标记，创建时仍须禁用自动重试。

@@ -367,6 +367,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+查询 `GET /v1/capabilities` 的 `responses.creation_retry`。对 [Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)，正数 `X-Stainless-Retry-Count` 在默认存储、后台、会话、上个回答、提示模板、非空工具、多代理配置或语音输出时会收到 `409 response_creation_outcome_unknown`。如已知原 `resp_…`，在同一租户查询。首发的 `request_id` 不能当作回答 ID。
+
 在 `GET /v1/capabilities` 中查看 `application_state.stored_chat_creation_retry`。对 `store=true` 的 Chat 创建请求，正数 `X-Stainless-Retry-Count` 触发[生成前拒绝](evidence/serve-chat-creation-replay-20261217/README.md)。客户端收到 `409 stored_chat_outcome_unknown` 时仅凭原已知 ID 查询。404 或缺少 ID 时保留未知，不自动再次生成。标记仅用于保守拒绝，不能佐证首发已经执行。
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。调用 `stored_completion` 或 `storedCompletion`，提供原完成 ID 和请求约束。结果未知时不要再次创建。
