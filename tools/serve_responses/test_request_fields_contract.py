@@ -62,7 +62,7 @@ class RequestFieldsContract(unittest.TestCase):
                 format='pcm16', voice='Ryan')), kind))
 
     def test_saved_prompt_does_not_supply_create_defaults(self):
-        definition = resolve(SCHEMA['$defs']['prompt_definition'])
+        definition = resolve(SCHEMA['$defs']['prompt_responses_definition'])
         properties = definition['properties']['request']['properties']
         for key in ('temperature', 'top_p', 'parallel_tool_calls', 'truncation'):
             self.assertNotIn('default', properties[key])

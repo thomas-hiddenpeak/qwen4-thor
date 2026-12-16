@@ -684,7 +684,8 @@ def schema(graph):
     from tools.serve_chat_storage.build_contract import definitions as chat_definitions
     definitions.update(chat_definitions())
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
-    definitions.update(prompt_definitions(request['properties']))
+    session = definitions['realtime_'+str(realtime['roots']['session'])]
+    definitions.update(prompt_definitions(request['properties'], session['properties']))
     # Prompt definitions are templates. Apply the model label constraints
     # to actual create requests after copying the template fields.
     request['properties']['model'].update(model_identifier())
@@ -1024,6 +1025,10 @@ def add_openapi(paths, response, error):
         parameters = [dict(name=part[1:-1], **{'in': 'path'}, required=True,
                            schema=dict(type='string', minLength=1))
                       for part in path.split('/') if part.startswith('{')]
+        if path.startswith('/v1/prompts/'):
+            fields = shape('prompt_version')['properties']
+            for param in parameters:
+                param['schema'] = fields['id' if param['name'] == 'prompt_id' else 'version']
         if path.startswith('/v1/safety/'):
             parameters[0]['schema']['maxLength'] = 38 if result == 'safety_alert' else 128
         if query:

@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A07、A08、A10、A11、A12、Q02 的模板注册与读取
+
+独立应用声明已支持显式 Responses 和 Realtime 提示模板的创建、追加与版本读回。配套校验器检查变量替换、分段上限和 Responses 工具检索配对。[207 组 CPU 对照](evidence/serve-realtime-prompt-contract-20261216/README.md)与原生结果一致，45 项单测和 20 份历史回包通过。只使用普通 JSON Schema 仍会漏过 35 组错误。rev792 未改。
+
 ## A01、A07、A08、A12、Q02 的请求校验
 
 已对齐 Chat、Completions、Responses 创建及取消请求的控制字段，修正末尾换行、保留 ID 前缀、模型标签与文件标识等误收。[221 组 CPU 对照](evidence/serve-wire-string-boundaries-20261216/README.md)中原有 53 处差异，修正后均与原生结果一致。另核对 12 条历史模板和 33 项单测。模型别名仍需服务端确认，rev792 随包声明未变。

@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+原生 `/v1/prompts` 可保存 Responses 和 Realtime 版本。旧版声明可能拒绝服务已保存的有效版本。按[模板校验示例](evidence/serve-realtime-prompt-contract-20261216/README.md)使用同一提交的声明和配套校验器。省略 `api` 时使用 Responses。追加与切换前读取最新修订号，遇到 409 后先重读。
+
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
