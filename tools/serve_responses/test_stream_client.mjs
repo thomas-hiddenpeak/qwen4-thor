@@ -1,8 +1,71 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError } from './stream_client.mjs';
+
+function failedFixture() {
+  return { id: 'r', object: 'response', status: 'failed', output: [], usage: null,
+    error: { code: 'server_error', type: 'background_execution_interrupted', message: 'Execution owner ended' },
+    completed_at: null, incomplete_details: null };
+}
+
+test('terminal diagnostics keep public causes and projections', async () => {
+  for (const [code, type] of [['server_error', 'background_execution_interrupted'],
+    ['server_error', 'original'], ['invalid_prompt', 'context_length_exceeded'],
+    ['rate_limit_exceeded', 'client_tpm_exhausted'], ['image_file_not_found']]) {
+    const error = { code, message: 'detail', ...(type && { type }) };
+    const resource = { ...failedFixture(), error };
+    assert.equal(readResponseResource(resource), resource);
+    assert.deepEqual(responseClientCalls(resource), []);
+  }
+  const response = { id: 'r', status: 'failed', error: { code: 'server_error' } };
+  assert.equal(await readResponseTerminal([{ type: 'response.failed', response }]), response);
+  for (const incomplete_details of [{}, { reason: 'max_output_tokens' }, { reason: 'content_filter' }]) {
+    const resource = { id: 'r', object: 'response', status: 'incomplete', output: [], error: null, incomplete_details };
+    assert.equal(readResponseResource(resource), resource);
+  }
+});
+
+test('terminal diagnostics reject contradictions before dispatch', () => {
+  const source = failedFixture();
+  const missing = failedFixture();
+  delete missing.error;
+  const bad = [{ error: null }, { error: [] }, { error: {} }, { status: 'cancelled' },
+    { completed_at: 1 }, { incomplete_details: {} }, { status: 'incomplete' },
+    { status: 'cancelled', error: null, incomplete_details: {} }];
+  for (const patch of [{ code: 'background_execution_interrupted' }, { code: [] }, { type: 3 },
+    { type: '' }, { message: false }, { message: null }]) bad.push({ error: { ...source.error, ...patch } });
+  const stripped = { id: 'r', object: 'response', status: 'failed', output: [], store: true, created_at: 1 };
+  for (const resource of [missing, stripped, { ...source, error: { code: 'server_error' } },
+    ...bad.map(patch => ({ ...source, ...patch }))]) {
+    assert.throws(() => responseClientCalls(resource),
+      err => err instanceof ResponseStreamProtocolError && err.response_id === 'r');
+  }
+  for (const incomplete_details of [null, [], 'reason', { reason: 'length' }, { reason: false }]) {
+    assert.throws(() => readResponseResource({ id: 'r', object: 'response', status: 'incomplete',
+      output: [], error: null, incomplete_details }), ResponseStreamProtocolError);
+  }
+});
+
+test('terminal diagnostics preserve cursor and unknown event', async () => {
+  const cursor = new ResponseStreamCursor('r', 2);
+  const calls = [];
+  const opts = { cursor, retrieveStored: async id => { calls.push(id); return { ...failedFixture(), error: null }; } };
+  const event = { type: 'response.failed', sequence_number: 3, response: { ...failedFixture(), error: null } };
+  await assert.rejects(readResponseTerminal([event], opts), ResponseStreamProtocolError);
+  assert.deepEqual([cursor.sequence_number, calls], [2, []]);
+  await assert.rejects(readResponseTerminal([], opts), ResponseStreamProtocolError);
+  assert.deepEqual([cursor.sequence_number, calls], [2, ['r']]);
+  const unknown = { type: 'error', code: 'object_commit_unknown', message: 'Read r', sequence_number: 3 };
+  await assert.rejects(readResponseTerminal([unknown], opts),
+    err => err instanceof ResponseStreamError && err.event === unknown && err.response_id === 'r');
+  assert.deepEqual([cursor.sequence_number, calls], [2, ['r']]);
+  const response = failedFixture();
+  assert.equal(await readResponseTerminal([{ ...event, response }], opts), response);
+  assert.equal(cursor.sequence_number, 3);
+});
 
 function usageFixture() {
   return {
@@ -142,6 +205,80 @@ test('reasoning summary stays replayable through an asynchronous lookup', async 
   }
   assert.equal(await readResponseTerminal(events, { request, cursor }), response);
   assert.equal(cursor.sequence_number, 10);
+});
+
+test('sandbox uses Unicode offsets and decodes exactly once', async () => {
+  const { events, response } = messageFixture();
+  const marker = 'sandbox:/mnt/data/报告%2F%F0%9F%8C%B1%20%2520.txt';
+  const ref = { type: 'container_file_citation', container_id: 'box', file_id: 'f',
+    filename: '🌱 %20.txt', start_index: 3, end_index: 3 + [...marker].length };
+  const part = response.output[1].content[0];
+  Object.assign(part, { text: '证😀(' + marker + ')', annotations: [ref] });
+  response.output[0] = { type: 'code_interpreter_call', id: 'ci', code: 'pass', outputs: null,
+    container_id: 'box', status: 'completed' };
+  assert.equal(readResponseResource(response), response);
+  const second = marker.replace('%2F', '/');
+  part.text += ' ' + second;
+  const again = { ...ref, start_index: [...part.text].length - [...second].length, end_index: [...part.text].length };
+  part.annotations.push(again);
+  assert.equal(readResponseResource(response), response);
+  for (const patch of [{ file_id: 'other' }, { start_index: 3, end_index: ref.end_index },
+    { container_id: 'missing' }, { filename: '../report' }]) {
+    part.annotations[1] = { ...again, ...patch };
+    assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  }
+  part.annotations = [ref];
+  for (const path of ['%FF', 'broken%', 'broken%1', 'a%0A', '../x', 'a/%2e%2e/x', 'a//b', 'a:b', 'a\\b',
+    'a%00b', 'a%2fb/', 'a b', 'x'.repeat(1025), 'other.txt']) {
+    part.text = '证😀(sandbox:/mnt/data/' + path + ')';
+    ref.end_index = [...part.text].length - 1;
+    ref.filename = path === 'other.txt' ? 'expected.txt' : path.split('/').at(-1) || 'b';
+    assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  }
+  part.text = 'sandbox:/mnt/data/' + '界'.repeat(340) + '.txt';
+  Object.assign(ref, { filename: '界'.repeat(340) + '.txt', start_index: 0, end_index: [...part.text].length });
+  assert.equal(readResponseResource(response), response);
+  part.text += 'x';
+  assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
+  part.text = part.text.slice(0, -1);
+  const cursor = new ResponseStreamCursor('resp_a');
+  ref.container_id = 'unrelated';
+  await assert.rejects(readResponseTerminal([events[0], { type: 'response.completed', sequence_number: 1, response }],
+    { cursor }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 0);
+});
+
+test('container source must precede the message and survive recovery', async () => {
+  const { events, response } = messageFixture();
+  const url = 'sandbox:/mnt/data/report.txt';
+  const ref = { type: 'container_file_citation', container_id: 'box', file_id: 'f',
+    filename: 'report.txt', start_index: 0, end_index: url.length };
+  const message = response.output[1];
+  Object.assign(message.content[0], { text: url, annotations: [ref] });
+  const caller = { type: 'program', caller_id: 'parent' };
+  const call = { type: 'shell_call', id: 'sh', call_id: 'c', caller, status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'container_reference', container_id: 'box' } };
+  const result = { type: 'shell_call_output', id: 'out', call_id: 'c', caller, status: 'completed',
+    output: [{ stdout: 'ok', stderr: '', outcome: { type: 'exit', exit_code: 0 } }] };
+  const parent = { type: 'program_output', call_id: 'parent', id: 'po', status: 'completed', result: url };
+  const program = { type: 'program', id: 'p', call_id: 'parent', code: 'text(42)', fingerprint: 'seal' };
+  response.output = [result, parent, message];
+  const request = { input: [program, call] };
+  assert.equal(readResponseResource(response, { request }), response);
+  assert.equal(readResponseResource(response), response);
+  for (const output of [[message, call, result, parent], [call, message], [result, message],
+    [{ ...call, environment: { type: 'local' } }, result, parent, message],
+    [result, { ...parent, call_id: 'other' }, message]]) {
+    assert.throws(() => readResponseResource({ ...response, output }), ResponseStreamProtocolError);
+  }
+  async function* frames() {
+    call.environment.container_id = 'changed';
+    yield events[0];
+  }
+  assert.equal(await readResponseTerminal(frames(), { request, retrieveStored: () => response }), response);
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  message.content.push({ type: 'output_text', text: url, annotations: [{ ...ref, container_id: 'other' }] });
+  assert.throws(() => readResponseResource(response), ResponseStreamProtocolError);
 });
 
 test('citation URI in terminal stream and retrieval', async () => {
@@ -608,6 +745,132 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('resume cannot change tools even if the new receipt agrees', async () => {
+  const { request, response, events } = callFixture();
+  Object.assign(request, { tool_choice: { type: 'function', name: 'lookup' },
+    parallel_tool_calls: false, max_tool_calls: 1 });
+  Object.assign(request.tools[0], { parameters: { type: 'object', properties: {} }, strict: true });
+  const original = structuredClone(request);
+  const cursor = new ResponseStreamCursor();
+  async function* interrupt() {
+    request.tools[0].strict = false;
+    yield events[0];
+  }
+  await assert.rejects(readResponseTerminal(interrupt(), { cursor, request }), /before a terminal/);
+  for (const modified of [request, { ...original, tool_choice: 'auto' }, { ...original, max_tool_calls: 2 },
+    { ...original, parallel_tool_calls: true }, {}, undefined]) {
+    await assert.rejects(readResponseTerminal(events.slice(1), { cursor, request: modified,
+      retrieveStored: () => assert.fail('unexpected lookup') }), /tool settings changed/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  response.tool_choice = 'auto';
+  await assert.rejects(readResponseTerminal(events.slice(1), { cursor, request: original }), /tool choice/);
+  assert.equal(cursor.sequence_number, 0);
+  response.tool_choice = { name: 'lookup', type: 'function' };
+  assert.equal(await readResponseTerminal(events.slice(1), { cursor, request: original }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('tool choice preserves native projections and supplied fields', () => {
+  const { response } = callFixture();
+  Object.assign(response, { status: 'incomplete', output: [] });
+  for (const type of ['local_shell', 'web_search', 'web_search_2025_08_26']) {
+    const choice = { type };
+    const expected = { type: 'allowed_tools', mode: 'required', tools: [choice] };
+    const request = { tool_choice: choice };
+    response.tool_choice = expected;
+    assert.equal(readResponseResource(response, { request }), response);
+    for (const bad of [choice, { ...expected, mode: 'auto' }, { ...expected, tools: [choice, choice] },
+      { ...expected, tools: [{ ...choice, name: null }] }]) {
+      assert.throws(() => readResponseResource({ ...response, tool_choice: bad }, { request }), /tool choice/);
+    }
+  }
+  for (const type of ['web_search_preview', 'web_search_preview_2025_03_11']) {
+    response.tool_choice = { type };
+    assert.equal(readResponseResource(response, { request: { tool_choice: { type } } }), response);
+  }
+});
+
+test('native limits are checked before progress and dispatch', async () => {
+  const { request, response, events } = callFixture();
+  Object.assign(request, { parallel_tool_calls: false, max_tool_calls: 1 });
+  for (const patch of [{ max_tool_calls: true }, { parallel_tool_calls: 0 },
+    { max_tool_calls: null }, { parallel_tool_calls: true }]) {
+    const value = { ...response, created_at: 1, ...request, ...patch };
+    assert.throws(() => responseClientCalls(value, { request }), /tool limits/);
+    const cursor = new ResponseStreamCursor();
+    Object.assign(value, { output: [], status: 'in_progress' });
+    await assert.rejects(readResponseTerminal([{ ...events[0], response: value }], { cursor, request }), /tool limits/);
+    assert.equal(cursor.sequence_number, null);
+  }
+});
+
+test('compaction keeps known tools and replacements in order', async () => {
+  const { request, response, call, events } = callFixture();
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  const strict = { ...request.tools[0], strict: true, parameters: {
+    type: 'object', required: ['path'], properties: { path: { type: 'string' } } } };
+  const add = { type: 'additional_tools', id: 'a', role: 'developer', tools: [strict] };
+  const next = { ...add, id: 'b', tools: request.tools };
+  for (const input of [[add, seal], [next, add, seal], [next, seal, add]]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { request: { input }, cursor }), /differ from declaration/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  for (const input of [[add, next, seal], [add, seal, next], [seal]])
+    assert.deepEqual(responseClientCalls(response, { request: { input } }), [call]);
+  assert.throws(() => responseClientCalls(response, { request: { input: [{ role: 'user', content: 'q' }, seal] } }),
+    ResponseStreamProtocolError);
+});
+
+test('bind references and sealed prefix before lookup', async () => {
+  const { request, response, call, events } = callFixture();
+  const strict = { ...request.tools[0], strict: true, parameters: {
+    type: 'object', required: ['path'], properties: { path: { type: 'string' } } } };
+  const add = { type: 'additional_tools', id: 'a', role: 'developer', tools: [strict] };
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  for (const ref of [{ id: 'a' }, { id: 'a', type: null }, { id: 'a', type: 'item_reference' }]) {
+    const original = { input: [ref, seal] }, saved = structuredClone(original);
+    const toolHistory = { referenced_items: [structuredClone(add)] };
+    async function* partial() {
+      toolHistory.referenced_items[0].tools[0].parameters.required.length = 0;
+      yield events[0];
+    }
+    await assert.rejects(readResponseTerminal(partial(), { request: original, toolHistory,
+      retrieveStored: () => response }), /differ from declaration/);
+    assert.deepEqual(original, saved);
+  }
+  for (const record of [seal, { ...seal, type: 'reasoning', summary: [] }]) {
+    const options = { request: { input: [record] },
+      toolHistory: { sealed_prefix: { encrypted_content: 'sealed', items: [add] } } };
+    assert.throws(() => responseClientCalls(response, options), /differ from declaration/);
+    call.arguments = '{"path":"docs/MODEL.md"}';
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    call.arguments = '{}';
+  }
+});
+
+test('local history must bind exactly before lookup', async () => {
+  const { events } = callFixture();
+  const ref = { type: 'item_reference', id: 'a' };
+  const item = { type: 'message', id: 'a', role: 'user', content: 'hello' };
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  const references = (...referenced_items) => ({ referenced_items });
+  const sealed = (items = [item], encrypted_content = 'sealed') => ({ sealed_prefix: { items, encrypted_content } });
+  for (const [input, toolHistory] of [
+    [[ref], {}], [[ref], references()], [[ref], references(ref)], [[ref], references({ ...item, id: 'b' })],
+    [[ref, ref], references(item)], [[ref], references(item, item)], [[ref, item], references(item)],
+    [[ref], { referenced_items: Array(4097).fill(item) }], [[{ ...ref, tools: [] }], references(item)],
+    [[seal], sealed([item], 'other')], [[seal], sealed([ref])], [[item, seal], sealed()],
+    [[item], sealed()], [[seal], sealed(Array(4096).fill(item))]
+  ]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { request: { input }, cursor, toolHistory,
+      retrieveStored: () => assert.fail('lookup') }), /local tool history/);
+    assert.equal(cursor.response_id, null);
+  }
+});
+
 test('tool item metadata must be replayable', () => {
   const { response, call } = callFixture();
   const boundary = '项'.repeat(85) + 'a';
@@ -695,6 +958,36 @@ test('executable arguments must be an unambiguous object even without a request'
   assert.equal(readResponseResource(response), response);
 });
 
+test('format failure does not release a call or advance a cursor', async () => {
+  const { request, call, response, events } = callFixture();
+  const parameters = { type: 'object', required: ['at'], properties: { at: { type: 'string', format: 'date' } } };
+  Object.assign(request.tools[0], { strict: true, parameters });
+  const raw = '{"at":"1900-02-29"}';
+  call.arguments = events[2].delta = events[3].arguments = events[4].item.arguments = raw;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(events, { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.throws(() => responseClientCalls(response, { request }), ResponseStreamProtocolError);
+  request.tools[0].strict = false;
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+});
+
+test('format and literal apply through references', () => {
+  const check = value => {
+    const { schema, response, request } = structuredFixture(JSON.stringify({ n: value }));
+    const rule = { type: 'string', format: 'hostname', pattern: '^docs\\.test$' };
+    schema.properties.n = { anyOf: [{ type: 'null' }, rule] };
+    return () => readResponseResource(response, { request });
+  };
+  for (const value of [null, 'docs.test']) check(value)();
+  for (const value of ['docsXtest', 'other.test']) assert.throws(check(value), ResponseStreamProtocolError);
+  for (const [format, value] of [['hostname', 'xn--0-ymc5o'], ['duration', 'P' + '9'.repeat(65536)]]) {
+    const { schema, response, request } = structuredFixture(JSON.stringify({ n: value }));
+    schema.properties.n = { type: 'string', format };
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+});
+
 test('nested parameters use exact decimal values, typed equality and local references', () => {
   const { request, call, response } = callFixture();
   const leaf = { type: 'number', minimum: -2, exclusiveMaximum: 3, multipleOf: 0.25 };
@@ -729,6 +1022,12 @@ test('parameters are pinned before the first fragment', async () => {
   }
   await assert.rejects(readResponseTerminal(stream(), { request, cursor }), /differ from declaration/);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal(events.slice(1), { request, cursor }), /tool settings changed/);
+  assert.equal(cursor.sequence_number, 0);
+  schema.required.push('path');
+  const value = '{"path":"safe"}';
+  events[2].delta = events[3].arguments = value;
+  events[4].item.arguments = response.output[0].arguments = value;
   assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
   assert.equal(cursor.sequence_number, 5);
 });
@@ -759,6 +1058,64 @@ function structuredFixture(...texts) {
   const response = { object: 'response', id: 'resp_x', status: 'completed', output: [message] };
   return { request, schema, response };
 }
+
+test('submitted format fields preserve types, nulls and ordered arrays', () => {
+  const { response, request } = structuredFixture('{"n":3}');
+  response.text = { ...structuredClone(request.text), verbosity: 'high' };
+  assert.equal(responseStructuredText(response, { request }), '{"n":3}');
+  Object.assign(request.text.format, { strict: null, description: 'amount in cents' });
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  response.text = structuredClone(request.text);
+  readResponseResource(response, { request });
+  for (const strict of [false, NaN, Infinity]) {
+    response.text.format.strict = strict;
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  response.text.format.strict = null;
+  response.text.format.schema.$defs['a/b~'].additionalProperties = 0;
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('tool dispatch, refusal and unfinished turns still check submitted text options', () => {
+  const tool = promptFrames().at(-1).response;
+  const request = { prompt: tool.prompt, text: { format: { type: 'json_object' } } };
+  const resource = { ...tool, text: structuredClone(request.text) };
+  assert.deepEqual(responseClientCalls(resource, { request }), tool.output);
+  assert.throws(() => responseClientCalls(tool, { request }), ResponseStreamProtocolError);
+  const { response } = structuredFixture();
+  response.output[0].content.push({ type: 'refusal', refusal: 'no' });
+  response.text = { format: { type: 'text' }, verbosity: 'low' };
+  readResponseResource(response, { request: { text: { verbosity: 'low' } } });
+  for (const text of [{ verbosity: 'high' }, request.text]) {
+    assert.throws(() => readResponseResource(response, { request: { text } }), ResponseStreamProtocolError);
+  }
+  for (const status of ['failed', 'incomplete', 'cancelled']) {
+    assert.throws(() => readResponseResource({ ...response, status }, { request: { text: request.text } }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('live resume cannot replace or omit the original format after a bad terminal', async () => {
+  const { request, response } = structuredFixture('{"n":3}');
+  const original = structuredClone(request);
+  const cursor = new ResponseStreamCursor();
+  const final = { type: 'response.completed', sequence_number: 1, response };
+  async function* changed() {
+    yield { type: 'response.created', sequence_number: 0,
+      response: { id: response.id, text: structuredClone(original.text) } };
+    request.text.format.name = 'edited';
+    response.text = request.text;
+    yield final;
+  }
+  await assert.rejects(readResponseTerminal(changed(), { cursor, request }), /format differs/);
+  assert.equal(cursor.sequence_number, 0);
+  for (const options of [request, undefined]) {
+    await assert.rejects(readResponseTerminal([final], { cursor, request: options }), /changed on resume/);
+  }
+  response.text = original.text;
+  assert.equal(await readResponseTerminal([final], { cursor, request: original }), response);
+  assert.equal(cursor.sequence_number, 1);
+});
 
 test('structured Responses require a complete object with the requested root keys', () => {
   const { response, request } = structuredFixture('{"n":', '9007199254740993}');
@@ -1055,8 +1412,33 @@ test('a caller mutating its selector cannot change the policy of an active strea
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(stream(), { request, cursor }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal(events.slice(1), { request, cursor }), /tool settings changed/);
+  assert.equal(cursor.sequence_number, 0);
+  selector.name = 'other';
+  events[1].item.name = events[4].item.name = response.output[0].name = 'other';
   assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
   assert.equal(cursor.sequence_number, 5);
+});
+
+test('resume binds history tools and approval evidence', async () => {
+  const { request, events } = callFixture();
+  const add = { type: 'additional_tools', id: 'a', tools: request.tools };
+  const original = { input: [{ type: 'item_reference', id: 'a' }] };
+  const history = { referenced_items: [add] };
+  const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
+  const proposal = { type: 'mcp_approval_request', id: 'auth', server_label: 'docs', name: 'read', arguments: '{}' };
+  for (const [opts, changed] of [
+    [{ request: { input: [add] } }, { request: { input: [] } }],
+    [{ request: original, toolHistory: history }, { request: original }],
+    [{ request: { input: [decision] } }, { request: { input: [{ ...decision, approve: true }] } }],
+    [{ request: { input: [decision] }, mcpApprovalRequests: [proposal] },
+      { request: { input: [decision] }, mcpApprovalRequests: [{ ...proposal, name: 'other' }] }],
+  ]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events.slice(0, 1), { cursor, ...opts }), /before a terminal/);
+    await assert.rejects(readResponseTerminal(events.slice(1), { cursor, ...changed }), /tool settings changed/);
+    assert.equal(cursor.sequence_number, 0);
+  }
 });
 
 test('completed calls need a matching declaration and direct selector', () => {
@@ -1595,6 +1977,42 @@ function programFixture() {
   return { program, result, child, request, response };
 }
 
+test('program output checks prepared frames while keeping literal text intact', () => {
+  const { request, response, result } = programFixture();
+  const prefix = 'q4t_program_content_v1\n';
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAA' +
+    'CQd1PeAAAADElEQVR4nGPYoiECAAKEAPFkHeRLAAAAAElFTkSuQmCC';
+  const video = { type: 'input_video_frames', video_frames: [png, png], video_timestamps: [0, 86400] };
+  const text = { type: 'input_text', text: prefix + '{}' };
+  const image = { type: 'input_image', image_url: png, detail: 'original' };
+  for (const parts of [[text, video, image], Array(256).fill(text)]) {
+    result.result = prefix + JSON.stringify(parts);
+    assert.equal(readResponseResource(response, { request }), response);
+  }
+  for (const times of [[false, 1], [1, 1], [-1, 0], [0], [1, 86401], [1, '2']]) {
+    result.result = prefix + JSON.stringify([{ ...video, video_timestamps: times }]);
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  result.result = prefix + JSON.stringify([video]).replace('86400', '1e-999');
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('bad program media blocks tool dispatch and leaves a corrected terminal replayable', async () => {
+  const { request, response, result, child } = programFixture();
+  request.tools.push({ type: 'function', name: 'read' });
+  response.output.push({ ...child, caller: null });
+  result.result = 'q4t_program_content_v1\n[{"type":"input_file","file_id":"f"}]';
+  assert.throws(() => responseClientCalls(response, { request }), /program media/);
+  response.output.pop();
+  const cursor = new ResponseStreamCursor('r', 4);
+  const terminal = { type: 'response.completed', sequence_number: 5, response };
+  await assert.rejects(readResponseTerminal([terminal], { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 4);
+  result.result = 'literal q4t_program_content_v1\n{}';
+  assert.equal(await readResponseTerminal([terminal], { cursor, request }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
 test('program contracts differ from direct and prior declarations', () => {
   const { program, child, request, response } = programFixture();
   const tool = { type: 'function', name: 'read', allowed_callers: ['programmatic', 'direct'],
@@ -1710,10 +2128,68 @@ test('discovery cannot replace submitted parameters', () => {
   const { request, tool, lookup, response } = discoveryFixture();
   request.tools[1].parameters = { properties: { path: { const: 'safe' } }, required: ['path'] };
   tool.parameters = { properties: { path: { const: 'changed' } } };
-  lookup.arguments = '{"path":"changed"}';
+  for (const path of ['safe', 'changed']) {
+    lookup.arguments = JSON.stringify({ path });
+    assert.throws(() => readResponseResource(response, { request }), /Discovery differs/);
+  }
+  tool.parameters = structuredClone(request.tools[1].parameters);
   assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
   lookup.arguments = '{"path":"safe"}';
   assert.equal(readResponseResource(response, { request }), response);
+});
+
+test('search preserves explicit constraints and server defaults', () => {
+  const { request, tool, lookup, response } = discoveryFixture();
+  const check = () => readResponseResource(response, { request });
+  const declared = request.tools[1];
+  declared.parameters = { type: 'object', properties: {
+    set: { type: 'array', items: { type: 'object', properties: { ok: { type: 'boolean' } } } } } };
+  lookup.arguments = '{"set":[{"ok":true}]}';
+  const nested = { type: 'object', properties: { ok: { type: 'boolean' } },
+    additionalProperties: false, required: ['ok'] };
+  tool.strict = true;
+  tool.parameters = { type: 'object', properties: { set: { type: 'array', items: nested } },
+    additionalProperties: false, required: ['set'] };
+  const before = structuredClone(request);
+  assert.equal(check(), response);
+  assert.deepEqual(request, before);
+  lookup.arguments = '{"set":[{}]}';
+  assert.throws(check, /differ from declaration/);
+  lookup.arguments = '{"set":[{"ok":true}]}';
+  nested.required = [];
+  assert.throws(check, /Discovery differs/);
+  declared.parameters = { type: 'object', additionalProperties: true };
+  assert.throws(check, /Discovery differs/);
+  tool.strict = false;
+  tool.parameters = structuredClone(declared.parameters);
+  assert.equal(check(), response);
+  declared.strict = false;
+  declared.output_schema = { type: 'object', required: ['source'] };
+  tool.output_schema = structuredClone(declared.output_schema);
+  assert.equal(check(), response);
+  for (const [key, value] of [['output_schema', null], ['output_schema', {}], ['strict', true],
+    ['parameters', {}], ['strict', 0]]) {
+    const changed = structuredClone(response);
+    changed.output[1].tools[0][key] = value;
+    assert.throws(() => readResponseResource(changed, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('search default empty arguments and custom grammar', () => {
+  const { request, tool, result, response } = discoveryFixture();
+  tool.strict = true;
+  tool.parameters = { type: 'object', properties: {}, additionalProperties: false, required: [] };
+  assert.equal(readResponseResource(response, { request }), response);
+  response.output[2].arguments = '{"extra":42}';
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  response.output.pop();
+  const custom = { type: 'custom', name: 'read', defer_loading: true,
+    format: { type: 'grammar', syntax: 'regex', definition: 'read' } };
+  result.tools = [custom];
+  request.tools[1] = structuredClone(custom);
+  assert.equal(readResponseResource(response, { request }), response);
+  custom.format.definition = 'write';
+  assert.throws(() => readResponseResource(response, { request }), /Discovery differs/);
 });
 
 test('deferred activation follows search order and request budget', () => {
@@ -1838,6 +2314,14 @@ function approvalFixture() {
   return { proposal, decision, request, call, response, read };
 }
 
+test('local catalog history cannot issue an approval', () => {
+  const { proposal, decision, request, response } = approvalFixture();
+  request.input = [proposal, { id: 'decision' }];
+  const options = { request, toolHistory: { referenced_items: [{ ...decision, id: 'decision' }] } };
+  assert.throws(() => readResponseResource(response, options), ResponseStreamProtocolError);
+  readResponseResource({ ...response, output: [] }, options);
+});
+
 test('MCP approval binds the proposal and requires exactly one receipt', () => {
   const { request, call, read, decision, response } = approvalFixture();
   read(call);
@@ -1930,24 +2414,32 @@ test('MCP approval snapshots survive mutation and reject a bad prefix before GET
   const cursor = new ResponseStreamCursor();
   const event = { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
   const options = { cursor, request, mcpApprovalRequests: [proposal] };
+  const original = proposal.arguments;
   await assert.rejects(readResponseTerminal([event], { ...options, retrieveStored() {
     proposal.arguments = call.arguments = '{"line":2}';
     return response;
   } }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal([], { ...options,
+    retrieveStored() { assert.fail('unexpected GET'); } }), /tool settings changed/);
+  proposal.arguments = call.arguments = original;
   const change = { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
     item: { ...call, name: 'other', status: 'in_progress', output: null } };
   await assert.rejects(readResponseTerminal([change], { ...options,
     retrieveStored() { assert.fail('unexpected GET'); } }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
   request.input = [proposal, decision];
+  await assert.rejects(readResponseTerminal([], { ...options,
+    retrieveStored() { assert.fail('unexpected GET'); } }), /tool settings changed/);
+  request.input = [decision];
   assert.equal(await readResponseTerminal([], { ...options,
     retrieveStored() { decision.approve = false; return response; } }), response);
 });
 
 function hostedFixture() {
-  const file = { type: 'file_search_call', id: 'fs_a', status: 'completed' };
-  const web = { type: 'web_search_call', id: 'ws_a', status: 'completed' };
+  const file = { type: 'file_search_call', id: 'fs_a', status: 'completed', queries: ['q'], results: null };
+  const web = { type: 'web_search_call', id: 'ws_a', status: 'completed',
+    action: { type: 'search', query: 'q', queries: ['q'] } };
   const request = { max_tool_calls: 1 };
   const response = { object: 'response', id: 'r', status: 'completed', max_tool_calls: 64, output: [file, web] };
   function read(...items) {
@@ -1956,6 +2448,74 @@ function hostedFixture() {
   }
   return { file, web, request, response, read };
 }
+
+test('forced program does not open direct dispatch after resume', () => {
+  const { request, response, read } = hostedFixture();
+  const choice = { type: 'programmatic_tool_calling' };
+  const tool = { type: 'function', name: 'read', allowed_callers: ['direct', 'programmatic'] };
+  const direct = { type: 'function_call', id: 'f', call_id: 'c', name: 'read', arguments: '{}' };
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'run()', fingerprint: 'seal' };
+  const child = { ...direct, caller: { type: 'program', caller_id: 'run' } };
+  const end = { type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' };
+  Object.assign(request, { input: 'run', tools: [choice, tool], tool_choice: choice });
+  assert.equal(read(parent, child), response);
+  assert.equal(read(parent, end), response);
+  for (const items of [[direct], [parent, end, direct], [parent, end, child]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  request.input = [parent];
+  assert.throws(() => read(end, direct), /conflicts/);
+  request.tool_choice = { type: 'allowed_tools', mode: 'auto', tools: [choice, tool] };
+  assert.equal(read(end, direct), response);
+  request.tool_choice = 'none';
+  assert.equal(read(child), response);
+});
+
+test('selector failure on lookup preserves only progress', async () => {
+  const { file, request, response } = hostedFixture();
+  request.tool_choice = { type: 'programmatic_tool_calling' };
+  response.output = [file];
+  const events = [
+    { type: 'response.created', response: { id: 'r' }, sequence_number: 0 },
+    { type: 'response.in_progress', response: { id: 'r' }, sequence_number: 1 },
+    { type: 'response.output_item.added', item: { ...file, status: 'in_progress', queries: [] },
+      output_index: 0, sequence_number: 2 },
+  ];
+  for (const count of [2, 3]) {
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(events.slice(0, count),
+      { cursor, request, retrieveStored: () => response }), /Hosted call/);
+    assert.equal(cursor.sequence_number, 1);
+  }
+});
+
+test('hosted selection checks callers and web aliases', () => {
+  const { file, web, request, response, read } = hostedFixture();
+  for (const type of ['web_search', 'web_search_2025_08_26', 'web_search_preview',
+    'web_search_preview_2025_03_11']) {
+    request.tool_choice = { type };
+    assert.equal(read(web), response);
+    assert.throws(() => read(file), /Hosted call/);
+  }
+  const program = { type: 'programmatic_tool_calling' };
+  const run = { type: 'program', id: 'p', call_id: 'run', code: 'run()', fingerprint: 'seal' };
+  const shell = { type: 'shell_call', id: 's', call_id: 'c', status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'local' } };
+  const python = { type: 'code_interpreter_call', id: 'ci_p_' + '1'.repeat(56), status: 'completed',
+    container_id: 'box', code: 'pass', outputs: null };
+  const tools = [program, { type: 'shell', allowed_callers: ['direct', 'programmatic'] },
+    { type: 'code_interpreter', allowed_callers: ['programmatic'] }];
+  Object.assign(request, { input: 'go', max_tool_calls: 2, tools, tool_choice: program });
+  const child = { ...shell, caller: { type: 'program', caller_id: 'run' } };
+  assert.equal(read(run, child), response);
+  assert.equal(read(run, python), response);
+  for (const items of [[run, shell], [child], [python], [run, { ...python, id: 'ci_direct' }],
+    [run, { ...shell, caller: { type: 'direct', caller_id: 'run' } }]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  tools[1].allowed_callers = tools[2].allowed_callers = ['direct'];
+  for (const item of [child, python]) assert.throws(() => read(run, item), ResponseStreamProtocolError);
+});
 
 test('structured turns distinguish hosted work from client waits', () => {
   const { file, web, request, response, read } = hostedFixture();
@@ -1970,7 +2530,8 @@ test('structured turns distinguish hosted work from client waits', () => {
   for (const wait of [search, shell, approval]) assert.equal(read(file, wait), response);
   assert.throws(() => read(file, { ...approval, arguments: '{"x":1,"x":2}' }), /MCP arguments JSON/);
   const hosted = { ...shell, environment: { type: 'container_reference', container_id: 'box' } };
-  const receipt = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed' };
+  const receipt = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed',
+    output: [{ stdout: 'ok', stderr: '', outcome: { type: 'exit', exit_code: 0 } }] };
   const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
   const end = { type: 'program_output', id: 'po', call_id: 'p1', status: 'completed', result: '{}' };
   for (const items of [[file], [web], [hosted, receipt], [program, end], [{ ...search, status: 'incomplete' }]]) {
@@ -2019,8 +2580,8 @@ test('program parent counts once and only the exact exhaustion receipt is skippe
 test('agent receipts cannot be reassigned or recounted', () => {
   const { file, response, read } = hostedFixture();
   const ident = { call_id: 'c', agent: { agent_name: 'main' }, action: 'wait_agent' };
-  const call = { ...ident, type: 'multi_agent_call', id: 'a', arguments: '{}' };
-  const part = { type: 'output_text', text: '{}' };
+  const call = { ...ident, type: 'multi_agent_call', id: 'a', arguments: '{"target":"main/reader"}' };
+  const part = { type: 'output_text', text: '{"agent_name":"main/reader","parent":"main","status":"interrupted"}' };
   const result = { ...ident, type: 'multi_agent_call_output', id: 'b', output: [part] };
   assert.equal(read(call, result), response);
   for (const items of [[call], [result], [call, { ...result, action: 'send_input' }],
@@ -2036,7 +2597,8 @@ test('local and hosted shell receipts', () => {
   const local = { type: 'shell_call', id: 's', call_id: 'c', status: 'completed',
     action: { commands: ['pwd'] }, environment: { type: 'local' } };
   const hosted = { ...local, environment: { type: 'container_reference', container_id: 'box' } };
-  const result = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed' };
+  const result = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed',
+    output: [{ stdout: 'ok', stderr: '', outcome: { type: 'exit', exit_code: 0 } }] };
   assert.equal(read(file, local), response);
   assert.equal(read(hosted, result), response);
   for (const items of [[hosted], [local, result], [hosted, { ...result, call_id: 'b' }],
@@ -2053,7 +2615,7 @@ test('limit is pinned before iteration and retrieval holds the public cursor', a
     request.max_tool_calls = 2;
     yield { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
     yield { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
-      item: { ...file, status: 'in_progress' } };
+      item: { ...file, status: 'in_progress', queries: [] } };
   }
   const cursor = new ResponseStreamCursor('r');
   await assert.rejects(readResponseTerminal(events(), { cursor, request, retrieveStored: () => response }), /budget/);
@@ -2293,4 +2855,523 @@ test('a resumed managed result must match before advancing the cursor', async ()
   events[0].item = receipt;
   assert.equal(await readResponseTerminal(events, { cursor, request }), response);
   assert.equal(cursor.sequence_number, 6);
+});
+
+function promptFrames() {
+  const url = new URL('../../docs/evidence/serve-prompts-business-20261110/background-replay.wire', import.meta.url);
+  return readFileSync(url, 'utf8').split(/\r?\n/).filter(line => line.startsWith('data:'))
+    .map(line => JSON.parse(line.slice(5)));
+}
+
+test('prompts keep explicit tool bindings and subsequent replacements', async () => {
+  const frames = promptFrames();
+  const final = frames.at(-1).response;
+  const tool = structuredClone(final.tools[0]);
+  tool.strict = true;
+  const request = { prompt: final.prompt, tools: [tool] };
+  assert.deepEqual(responseClientCalls(final, { request }), final.output);
+  tool.parameters.properties.path = { type: 'string', format: 'hostname' };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 2);
+  assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
+  request.input = [{ type: 'additional_tools', tools: final.tools }];
+  assert.deepEqual(responseClientCalls(final, { request }), final.output);
+  delete request.input;
+  Object.assign(tool, { strict: false, allowed_callers: ['programmatic'] });
+  assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
+});
+
+test('tool dispatch requires the original prompt and selected version', () => {
+  const resource = promptFrames().at(-1).response;
+  const request = { prompt: resource.prompt };
+  assert.deepEqual(responseClientCalls(resource, { request }).map(c => c.name), ['read_project_record']);
+  for (const change of [{ id: 'other' }, { version: '2' }, { version: '1\n' }, { version: null },
+    { variables: { x: 'changed' } }, { unknown: true }]) {
+    assert.throws(() => responseClientCalls({ ...resource, prompt: { ...resource.prompt, ...change } },
+      { request }), ResponseStreamProtocolError);
+  }
+  for (const prompt of [null, undefined]) {
+    assert.throws(() => responseClientCalls({ ...resource, prompt }, { request }), ResponseStreamProtocolError);
+  }
+  for (const other of [{ input: 'question' }, { prompt: null }]) {
+    assert.throws(() => responseClientCalls(resource, { request: other }), ResponseStreamProtocolError);
+  }
+});
+
+const auth = { key: Uint8Array.from({ length: 32 }, (_, i) => i), scope: '团队/a' };
+const signedVector = 'q4t_rc1.0.0.created.u.-.-.-.' +
+  '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.' +
+  '12531ed02c3b384720355cab7e69b83f0a1fa750f4b6ee9042b99efc85934470';
+function restoreCursor(token, options = {}) {
+  return ResponseStreamCursor.fromCheckpoint(token, { ...auth, responseId: 'resp_a', ...options });
+}
+async function checkpointPrefix(events = [], request) {
+  const cursor = new ResponseStreamCursor();
+  const start = { type: 'response.created', response: { id: 'resp_a' }, sequence_number: 0 };
+  await assert.rejects(readResponseTerminal([start, ...events], { request, cursor }), /before a terminal/);
+  return cursor;
+}
+
+test('signed Python and Node vector requires verified origin and trusted bindings', async () => {
+  const cursor = await checkpointPrefix();
+  assert.equal(cursor.checkpoint(auth), signedVector);
+  assert.equal(restoreCursor(signedVector).checkpoint(auth), signedVector);
+  for (const fresh of [new ResponseStreamCursor(), new ResponseStreamCursor('resp_a', 0)]) {
+    assert.throws(() => fresh.checkpoint(auth), TypeError);
+  }
+  for (const bad of [{ key: Buffer.alloc(31) }, { key: 'x'.repeat(32) }, { scope: '' }, { scope: 'x\0y' },
+    { scope: '界'.repeat(171) }, { scope: '\udfff' }]) {
+    assert.throws(() => cursor.checkpoint({ ...auth, ...bad }), TypeError);
+  }
+  for (const bad of [{ key: Buffer.alloc(32) }, { scope: '团队/b' }, { responseId: 'other' }]) {
+    assert.throws(() => restoreCursor(signedVector, bad), ResponseStreamProtocolError);
+  }
+  for (const bad of [null, signedVector.slice(0, -1), signedVector + '\n', signedVector + '.x', 'x'.repeat(513), '错',
+    signedVector.replace('.0.0.', '.8.1.'), signedVector.replace('created', 'terminal')]) {
+    assert.throws(() => restoreCursor(bad), ResponseStreamProtocolError);
+  }
+});
+
+test('authenticated but malformed checkpoint fields fail closed', () => {
+  for (const [index, value] of ['v2', '01', 'yes', 'resumed', 'Z', '1', 'bad', 'loud', ''].entries()) {
+    const fields = signedVector.split('.').slice(0, -1);
+    fields[index] = value;
+    const body = fields.join('.');
+    const tag = createHmac('sha256', auth.key).update('q4t.responses.cursor.v1\0团队/a\0resp_a\0' + body).digest('hex');
+    assert.throws(() => restoreCursor(body + '.' + tag), ResponseStreamProtocolError);
+  }
+});
+
+test('a pending call preserves prompt version and the verified terminal is closed', async () => {
+  const frames = promptFrames(), final = frames.at(-1).response;
+  const request = { prompt: { id: final.prompt.id }, stream: true };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0, -1), { request, cursor }), /before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes(final.prompt.id));
+  const restored = restoreCursor(token, { responseId: final.id });
+  assert.deepEqual([restored.sequence_number, restored.prompt_version, restored.terminal], [2, '1', false]);
+  const other = { ...final, prompt: { ...final.prompt, version: '2' } };
+  await assert.rejects(readResponseTerminal([], { cursor: restored, request, retrieveStored: () => other }), /prompt/);
+  assert.equal(restored.checkpoint(auth), token);
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor: restored }), final);
+  const done = restoreCursor(restored.checkpoint(auth), { responseId: final.id });
+  assert.equal(done.terminal, true);
+  await assert.rejects(readResponseTerminal(null, { request, cursor: done,
+    retrieveStored: () => assert.fail('unexpected GET') }), /after terminal/);
+});
+
+test('checkpoints retain output markers and request verification modes', async () => {
+  const running = { type: 'response.in_progress', response: { id: 'resp_a' }, sequence_number: 1 };
+  const delta = { type: 'response.output_text.delta', sequence_number: 1, delta: 'secret' };
+  for (const event of [running, delta]) {
+    const cursor = restoreCursor((await checkpointPrefix([event])).checkpoint(auth));
+    assert.equal(cursor.saw_output, event === delta);
+    await assert.rejects(readResponseTerminal([{ ...running, sequence_number: 2 }], { cursor }), /transition/);
+  }
+  const request = { stream: true, text: { format: { type: 'json_object' }, verbosity: 'low' } };
+  const token = (await checkpointPrefix([], request)).checkpoint(auth);
+  for (const [key, value] of Object.entries({ stream: false, include: [], moderation: {}, model: 'new',
+    top_logprobs: 1, q4t_audio: {}, prompt_cache_options: {}, text: null, tools: [] })) {
+    await assert.rejects(readResponseTerminal([], { request: { ...request, [key]: value }, cursor: restoreCursor(token),
+      retrieveStored: () => assert.fail('unexpected GET') }), /changed/);
+  }
+});
+
+test('a resumed stream keeps the default version through rejected lookups', async () => {
+  const frames = promptFrames(), final = frames.at(-1).response;
+  const request = { prompt: { id: final.prompt.id }, stream: true };
+  const other = { ...final, prompt: { ...final.prompt, version: '2' } };
+  const cursor = new ResponseStreamCursor();
+  assert.equal(cursor.prompt_version, null);
+  await assert.rejects(readResponseTerminal(frames.slice(0,-1), {
+    request, cursor, retrieveStored: async () => other,
+  }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [2, '1']);
+  const bad = [...frames.slice(3,-1), { ...frames.at(-1), response: other }];
+  await assert.rejects(readResponseTerminal(bad, { cursor, request }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [2, '1']);
+  const restored = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number);
+  const pinned = { ...request, prompt: { ...request.prompt, version: cursor.prompt_version } };
+  await assert.rejects(readResponseTerminal(bad, { cursor: restored, request: pinned }), /prompt/);
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor }), final);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [30, '1']);
+});
+
+test('rejecting a progress snapshot keeps the previous prompt checkpoint', async () => {
+  const frames = promptFrames(), cursor = new ResponseStreamCursor();
+  const first = frames[0].response;
+  const bad = { ...first.prompt, version: '2' };
+  await assert.rejects(readResponseTerminal([{ ...frames[0], response: { ...first, prompt: bad } }],
+    { cursor, request: { prompt: first.prompt } }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [null, null]);
+  const next = { ...frames[1], response: { ...frames[1].response, prompt: bad } };
+  await assert.rejects(readResponseTerminal([frames[0], next], { cursor }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [0, '1']);
+});
+
+test('freeze the prompt variables before the first event', async () => {
+  const prompt = { id: 'prompt_a', variables: { a: { type: 'input_text', text: 'hello' } } };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [],
+    prompt: { id: 'prompt_a', variables: { a: { text: 'hello', type: 'input_text' } }, version: '3' } };
+  assert.equal(readResponseResource(response, { request: { prompt } }), response);
+  async function* changed() {
+    prompt.variables.a.text = 'other';
+    response.prompt.variables.a.text = 'other';
+    yield { type: 'response.completed', response };
+  }
+  await assert.rejects(readResponseTerminal(changed(), { request: { prompt } }), /prompt/);
+});
+
+function fileSearchReceipt() {
+  const tool = { type: 'file_search', vector_store_ids: ['vs_a'], max_num_results: 2,
+    ranking_options: { score_threshold: 0.75 } };
+  const request = { input: 'Find PLE', tools: [tool], include: ['file_search_call.results'] };
+  const hit = { file_id: 'file_x', filename: '模型.md', text: 'PLE', score: 0.9,
+    attributes: { approved: true, rank: 1, source: 'a' } };
+  const item = { type: 'file_search_call', id: 'fs_a', status: 'completed',
+    queries: ['PLE SSD'], results: [hit] };
+  const end = overrides => ({ object: 'response', id: 'r', status: 'completed',
+    output: [{ ...item, ...overrides }] });
+  return { tool, request, hit, item, end };
+}
+
+test('stored file results use the selected GET projection', () => {
+  const { request, hit, end } = fileSearchReceipt();
+  const hidden = { ...request, include: [] };
+  for (const [options, results] of [[{ request: hidden }, null], [{ request }, [hit]],
+    [{ request: hidden, retrievalInclude: request.include }, [hit]], [{ request, retrievalInclude: [] }, null]]) {
+    const resource = end({ results });
+    assert.equal(readResponseResource(resource, options), resource);
+    assert.throws(() => readResponseResource(end({ results: results == null ? [] : null }), options),
+      ResponseStreamProtocolError);
+  }
+  readResponseResource(end({ results: [] }), { request });
+  readResponseResource(end({ results: null, status: 'incomplete' }), { request });
+  assert.throws(() => readResponseResource(end({ status: 'incomplete' }), { request }), ResponseStreamProtocolError);
+});
+
+test('file results honor query, result and per-declaration limits', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  for (const queries of [[], [''], Array(17).fill('a'), ['你'.repeat(21846)], [false], ['x', '\ud800']]) {
+    assert.throws(() => readResponseResource(end({ queries }), { request }), ResponseStreamProtocolError);
+  }
+  for (const change of [{ file_id: 'f' }, { filename: '' }, { score: true }, { score: -0.1 },
+    { score: 1.1 }, { score: 0.7 }, { text: '' }, { text: 3 }, { attributes: { nested: {} } },
+    { attributes: { key: '𐀀'.repeat(513) } }]) {
+    assert.throws(() => readResponseResource(end({ results: [{ ...hit, ...change }] }), { request }),
+      ResponseStreamProtocolError);
+  }
+  const results = [hit, { ...hit, text: 'second', score: 0.85, attributes: null }];
+  readResponseResource(end({ results }), { request });
+  for (const tools of [[], [{ ...tool, max_num_results: 1 },
+    { ...tool, ranking_options: { score_threshold: 0.95 } }]]) {
+    assert.throws(() => readResponseResource(end({ results }), { request: { ...request, tools } }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('partial terminal does not relax file visibility', () => {
+  const { request, end } = fileSearchReceipt();
+  for (const terminal of [{ status: 'failed', error: { code: 'server_error', message: 'failure' } },
+    { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }, { status: 'cancelled' }]) {
+    const resource = { ...end(), ...terminal };
+    readResponseResource(resource, { request });
+    assert.throws(() => readResponseResource(resource, { request, retrievalInclude: [] }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('file citations use preceding hits and Unicode positions', () => {
+  const { request, end } = fileSearchReceipt();
+  const text = '📄 模型[file:file_x]。';
+  const ref = { type: 'file_citation', file_id: 'file_x', filename: '模型.md', index: [...text].length - 1 };
+  const part = { type: 'output_text', text, annotations: [ref] };
+  const resource = end();
+  resource.output.push({ type: 'message', id: 'm', role: 'assistant', status: 'completed', content: [part] });
+  readResponseResource(resource, { request });
+  for (const change of [{ index: text.length - 1 }, { filename: 'other' }, { file_id: 'file_other' }]) {
+    part.annotations = [{ ...ref, ...change }];
+    assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+  }
+  part.annotations = [ref];
+  resource.output.reverse();
+  assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+});
+
+test('file search holds its cursor if an SDK object changes after done', async () => {
+  for (const field of ['queries', 'text', 'score', 'attributes', 'filename']) {
+    const { request, item, end } = fileSearchReceipt();
+    function* events() {
+      yield { type: 'response.created', response: { id: 'r' }, sequence_number: 0 };
+      yield { type: 'response.output_item.added', output_index: 0, sequence_number: 1,
+        item: { ...item, queries: [], results: null, status: 'in_progress' } };
+      for (const [i, phase] of ['in_progress', 'searching', 'completed'].entries()) {
+        yield { type: 'response.file_search_call.' + phase, output_index: 0, item_id: 'fs_a', sequence_number: i + 2 };
+      }
+      yield { type: 'response.output_item.done', output_index: 0, item, sequence_number: 5 };
+      if (field === 'queries') item.queries[0] = 'changed';
+      else if (field === 'attributes') item.results[0].attributes.rank = 3;
+      else item.results[0][field] = field === 'score' ? 0.8 : 'changed';
+      yield { type: 'response.completed', sequence_number: 6, response: end(item) };
+    }
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(events(), { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(cursor.terminal, false);
+  }
+});
+
+function webSearchReceipt() {
+  const page = 'https://news.example.org/page';
+  const hit = { type: 'image_result', image_url: 'https://cdn.test/one', source_website_url: page,
+    thumbnail_url: null, thumbnail_width: 64, image_height: 720, caption: '路线' };
+  const action = { type: 'search', query: '路线', queries: ['路线', 'PLE'], sources: [{ type: 'url', url: page }] };
+  const item = { type: 'web_search_call', id: 'ws_x', status: 'completed', action, results: [hit] };
+  const resource = { object: 'response', id: 'r', status: 'completed', output: [item] };
+  const tool = { type: 'web_search', search_context_size: 'low', filters: { allowed_domains: ['EXAMPLE.org.'] },
+    search_content_types: ['text', 'image'], image_settings: { caption: true, max_results: 1 } };
+  const request = { input: 'query', tools: [tool], include: ['web_search_call.action.sources', 'web_search_call.results'] };
+  const read = retrievalInclude => readResponseResource(resource, { request, retrievalInclude });
+  return { page, hit, action, item, resource, tool, request, read };
+}
+
+test('web pages and images are independently projected with optional dimensions', () => {
+  const { request, resource, read, item, hit, page } = webSearchReceipt();
+  assert.equal(read(), resource);
+  assert.equal(readResponseResource(resource), resource);
+  for (const selection of [[], request.include.slice(0, 1), request.include.slice(1)]) {
+    assert.throws(() => read(selection), ResponseStreamProtocolError);
+  }
+  for (const change of [{ thumbnail_url: 'missing' }, { thumbnail_width: '64' }, { image_height: true },
+    { source_website_url: page + '2' }, { caption: '汉'.repeat(1366) }, { extra: 1 }]) {
+    item.results = [{ ...hit, ...change }];
+    assert.throws(read, ResponseStreamProtocolError);
+  }
+  item.results = [];
+  read();
+});
+
+test('web page commands and budget-skipped queries retain their action', () => {
+  const { page, action, item, read } = webSearchReceipt();
+  item.results = [];
+  for (const type of ['open_page', 'find_in_page']) {
+    const base = { type, url: page, ...(type === 'find_in_page' ? { pattern: '查' } : {}) };
+    item.action = base;
+    read();
+    for (const edit of [{ sources: [] }, { pattern: '' }, { url: 'file:///tmp/test' },
+      { url: 'http://user@example.org/' }, { url: 'https://example.org:0/' },
+      { url: 'https://notexample.org/' }, { url: 'https://example.org/a#b' }]) {
+      item.action = { ...base, ...edit };
+      assert.throws(read, ResponseStreamProtocolError);
+    }
+  }
+  Object.assign(item, { action: { ...action, sources: [] }, status: 'incomplete', results: null });
+  read();
+  item.results = [];
+  assert.throws(read, ResponseStreamProtocolError);
+});
+
+test('a single selected web declaration must account for all visible results', () => {
+  const { request, tool, item, hit, read } = webSearchReceipt();
+  item.results = [hit, { ...hit, image_url: 'https://cdn.test/two' }];
+  request.tools.push({ ...tool, image_settings: { max_results: 2, caption: false } });
+  assert.throws(read, ResponseStreamProtocolError);
+  request.tools[1].image_settings.caption = true;
+  read();
+  request.tool_choice = { type: 'web_search_preview' };
+  assert.throws(read, ResponseStreamProtocolError);
+  delete request.tool_choice;
+  request.tools = [];
+  assert.throws(read, ResponseStreamProtocolError);
+});
+
+test('web source limits also apply to a search followed by a failure', () => {
+  const { resource, action, tool, read } = webSearchReceipt();
+  action.sources = Array(5).fill(action.sources[0]);
+  assert.throws(read, ResponseStreamProtocolError);
+  action.sources.length = 1;
+  tool.filters.blocked_domains = ['news.example.org'];
+  assert.throws(read, ResponseStreamProtocolError);
+  tool.filters.blocked_domains = [];
+  Object.assign(resource, { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } });
+  read();
+  assert.throws(() => read([]), ResponseStreamProtocolError);
+});
+
+test('web citations support URL order, Unicode and earlier turns', () => {
+  const { page, resource, request, action, read } = webSearchReceipt();
+  const other = 'https://a.example.org/';
+  const first = '[source](<' + page + '>)';
+  const text = '📄' + first + '、[source](<' + other + '>)';
+  const annotations = [{ type: 'url_citation', url: other, title: 'A',
+    start_index: 2 + first.length, end_index: [...text].length },
+  { type: 'url_citation', url: page, title: 'B', start_index: 1, end_index: 1 + first.length }];
+  resource.output.push({ type: 'message', id: 'm', role: 'assistant', status: 'completed',
+    content: [{ type: 'output_text', text, annotations }] });
+  assert.throws(read, ResponseStreamProtocolError);
+  request.previous_response_id = resource.previous_response_id = 'resp_prior';
+  read();
+  delete request.previous_response_id;
+  delete resource.previous_response_id;
+  action.sources.push({ type: 'url', url: other });
+  read();
+  annotations[1].start_index++;
+  assert.throws(read, ResponseStreamProtocolError);
+});
+
+test('web stream freezes opening action and image details even with reused SDK objects', async () => {
+  const { request, resource, action, hit, item } = webSearchReceipt();
+  function* events() {
+    yield { type: 'response.created', response: { id: 'r' }, sequence_number: 0 };
+    yield { type: 'response.output_item.added', output_index: 0, sequence_number: 1,
+      item: { ...item, action: { ...action, sources: [] }, results: null, status: 'in_progress' } };
+    for (const [i, phase] of ['in_progress', 'searching', 'completed'].entries()) {
+      yield { type: 'response.web_search_call.' + phase, output_index: 0, item_id: 'ws_x', sequence_number: i + 2 };
+    }
+    yield { type: 'response.output_item.done', output_index: 0, item, sequence_number: 5 };
+    hit.image_height++;
+    yield { type: 'response.completed', sequence_number: 6, response: resource };
+  }
+  const cursor = new ResponseStreamCursor('r');
+  await assert.rejects(readResponseTerminal(events(), { request, cursor }), /snapshot/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
+function executionReceipt() {
+  const environment = { type: 'container_reference', container_id: 'box' };
+  const request = { input: 'read', tools: [{ type: 'shell', environment }] };
+  const rows = [{ stdout: '📄Q', stderr: '!', outcome: { type: 'exit', exit_code: 7 } },
+    { stdout: '', stderr: '', outcome: { type: 'timeout' } }];
+  const action = { commands: ['one', 'two'], max_output_length: 3, timeout_ms: 50 };
+  const call = { type: 'shell_call', id: 's', call_id: 'c', status: 'completed', environment, action };
+  const item = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed',
+    output: rows, max_output_length: 3 };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [call, item] };
+  return { request, rows, action, call, item, response };
+}
+
+test('shell receipts bind command count, timeout and character budget', () => {
+  const { request, response, action, call, rows } = executionReceipt();
+  const read = () => readResponseResource(response, { request });
+  read();
+  for (const change of [{ timeout_ms: null }, { commands: ['one'] }, { max_output_length: 4 }]) {
+    call.action = { ...action, ...change };
+    assert.throws(read, ResponseStreamProtocolError);
+  }
+  call.action = action;
+  rows[0].stderr = '!!';
+  assert.throws(read, ResponseStreamProtocolError);
+});
+
+test('resume inside a shell command and check both channels across fallback', async () => {
+  const { request, response, item, rows } = executionReceipt();
+  const frame = (step, sequence_number, command_index, data) => ({
+    type: 'response.shell_call_output_content.' + step, output_index: 1, command_index, sequence_number,
+    item_id: 'o', ...data });
+  const events = [frame('delta', 9, 0, { delta: { stdout: 'Q', stderr: '!' } }),
+    frame('done', 10, 0, { output: [rows[0]] }), frame('done', 11, 1, { output: [rows[1]] }),
+    { type: 'response.output_item.done', output_index: 1, sequence_number: 12, item },
+    { type: 'response.completed', sequence_number: 13, response }];
+  for (const count of [1, 2, 3, 4, 5]) {
+    const cursor = new ResponseStreamCursor('r', 8);
+    assert.equal(await readResponseTerminal(events.slice(0, count), {
+      request, cursor, retrieveStored: () => response }), response);
+    assert.equal(cursor.terminal, count === 5);
+  }
+  for (const delta of [{ stdout: 'X' }, { stdout: '' }, { stderr: '?' }, { other: '!' }]) {
+    const cursor = new ResponseStreamCursor('r', 8);
+    await assert.rejects(readResponseTerminal([{ ...events[0], delta }, ...events.slice(1)], { request, cursor }),
+      ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 8);
+  }
+});
+
+test('interpreter logs respect projection and container even on late failure', () => {
+  const logs = [{ type: 'logs', logs: '异常\n' }];
+  const item = { type: 'code_interpreter_call', id: 'ci', code: 'raise Exception()', status: 'failed',
+    container_id: 'box', outputs: logs };
+  const request = { input: 'run', tools: [{ type: 'code_interpreter', container: 'box' }] };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [item] };
+  const options = { request, retrievalInclude: ['code_interpreter_call.outputs'] };
+  for (const status of ['completed', 'cancelled']) {
+    const resource = { ...response, status };
+    readResponseResource(resource, options);
+    assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+  }
+  for (const edit of [{ container_id: 'wrong' }, { outputs: null }, { outputs: [...logs, ...logs] },
+    { outputs: [{ type: 'logs', logs: 'a'.repeat((68 << 10) + 1) }] }]) {
+    assert.throws(() => readResponseResource({ ...response, output: [{ ...item, ...edit }] }, options),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('signed agent settings must match before any lookup', async () => {
+  const settings = { enabled: true, max_concurrent_subagents: 2 };
+  const cursor = await checkpointPrefix([], { input: 'delegate', multi_agent: settings });
+  const token = cursor.checkpoint(auth);
+  for (const change of [{}, { multi_agent: { enabled: false } },
+    { multi_agent: { ...settings, max_concurrent_subagents: 1 } }]) {
+    const restored = restoreCursor(token);
+    await assert.rejects(readResponseTerminal([], { cursor: restored, request: { input: 'delegate', ...change },
+      retrieveStored: () => assert.fail('unexpected lookup') }), /tool settings changed/);
+    assert.equal(restored.checkpoint(auth), token);
+  }
+});
+
+function delegatedFixture() {
+  const request = { input: 'delegate', multi_agent: { enabled: true } };
+  const target = 'root/reader';
+  const done = { agent_name: target, parent: 'root', status: 'completed', output: '37' };
+  const child = { type: 'message', id: 'm', role: 'assistant', status: 'completed',
+    agent: { agent_name: target }, content: [{ type: 'output_text', text: '37', annotations: [] }] };
+  function pair(action, args, value, owner = 'root') {
+    const ident = { action, call_id: action, agent: { agent_name: owner } };
+    const part = { type: 'output_text', text: typeof value === 'string' ? value : JSON.stringify(value) };
+    return [{ ...ident, type: 'multi_agent_call', id: 'a_' + action, arguments: JSON.stringify(args) },
+      { ...ident, type: 'multi_agent_call_output', id: 'b_' + action, output: [part] }];
+  }
+  function read(...output) {
+    const end = { object: 'response', id: 'r', status: 'completed', output };
+    assert.equal(readResponseResource(end, { request }), end);
+  }
+  return { target, done, child, pair, read };
+}
+
+test('wait matches the visible answer and rejects duplicate result keys', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  const [call, result] = pair('wait_agent', { target }, done);
+  read(call, child, result);
+  for (const value of [{ ...done, output: '88' }, { ...done, parent: 'other' },
+    { ...done, agent_name: 'root/other' }, '{"error":"a","error":"b"}']) {
+    const [, wrong] = pair('wait_agent', { target }, value);
+    assert.throws(() => read(call, child, wrong), ResponseStreamProtocolError);
+  }
+  const partial = { ...child, status: 'incomplete', content: [{ type: 'refusal', refusal: 'no' }] };
+  const [, receipt] = pair('wait_agent', { target }, { ...done, status: 'incomplete', output: 'no' });
+  read(call, partial, receipt);
+});
+
+test('new task cannot reuse an old answer', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  const wait = pair('wait_agent', { target }, done);
+  read(...wait);
+  for (const [action, args] of [['spawn_agent', { name: 'reader', task: 'read' }],
+    ['followup_task', { target, task: 'retry' }]]) {
+    const start = pair(action, args, { agent_name: target, parent: 'root', status: 'queued' });
+    read(...start, child, ...wait);
+    assert.throws(() => read(...start, ...wait), ResponseStreamProtocolError);
+  }
+});
+
+test('agent list, interruption and delivery are distinct', () => {
+  const { target, done, child, pair, read } = delegatedFixture();
+  read(child, ...pair('list_agents', {}, { agents: [done] }));
+  assert.throws(() => read(...pair('list_agents', {}, { agents: [done, done] })), ResponseStreamProtocolError);
+  read(...pair('interrupt_agent', { target }, { agent_name: target, parent: 'root', status: 'interrupted' }));
+  const args = { target: 'root', message: 'ok' };
+  read(...pair('send_message', args, { target: 'root', status: 'delivered' }, target));
+  assert.throws(() => read(...pair('send_message', args, done, target)), ResponseStreamProtocolError);
 });

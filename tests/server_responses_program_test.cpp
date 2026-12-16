@@ -86,6 +86,39 @@ ObjectReply Run(StateCipher& cipher, const Json& history, Json* output) {
 }
 }  // namespace
 
+Q4T_TEST(responses_program_replay_uses_authenticated_emitter_version) {
+  Fixture f;
+  ObjectStore store(f.options);
+  StateCipher cipher(store);
+  auto parent = Create(cipher, "text(typeof file);");
+  const StateCipherBinding binding{
+      Config().model,
+      Digest(std::string(identity::kTemplateReference) + ':' +
+             identity::kRenderer),
+      "responses.program.v1", parent.GetString("id")};
+  std::string plain, sealed;
+  Q4T_CHECK(Ok(
+      cipher.Open(parent.GetString("fingerprint"), binding, Access(), &plain)));
+  auto payload = Parse(plain);
+  Json emitted;
+  Q4T_CHECK(payload.GetInt("version") == 2 &&
+            Ok(Run(cipher, Array({parent}), &emitted)) &&
+            emitted.array.at(0).GetString("result") == "function");
+  for (int version : {1, 3}) {
+    Set(&payload, "version", Number(version));
+    Q4T_CHECK(Ok(cipher.Seal(OutputJson(payload), binding, Access(), &sealed)));
+    Set(&parent, "fingerprint", String(sealed));
+    auto result = Run(cipher, Array({parent}), &emitted);
+    if (version == 1) {
+      Q4T_CHECK(Ok(result) &&
+                emitted.array.at(0).GetString("result") == "undefined");
+    } else {
+      Q4T_CHECK(result.http_status == 400);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_program_callers_are_exact_and_default_direct) {
   auto tool = Object();
   Q4T_CHECK(ResponsesToolAllows(tool, "direct") &&

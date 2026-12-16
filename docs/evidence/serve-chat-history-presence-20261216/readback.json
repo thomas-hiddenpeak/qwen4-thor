@@ -1,0 +1,37 @@
+{
+  "previous_commit": "fd6e38caa480f5e7781d479ba71810af19ef1735",
+  "packages": {
+    "primary": {
+      "manifest_sha256": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "declarations": {
+        "message": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+        "openapi": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+      "declarations": {
+        "message": "0b70809316955c4f1e120f853ba5c4f06eef38f3e288615c295b4e3868856ab5",
+        "openapi": "6a3e7136eab59177a5c54d1c171ef87ac5a7ae576eacd4c347c8523aafeb5b60"
+      }
+    }
+  },
+  "revision": 790,
+  "sources_with_previous_hash": {
+    "src/server/chat_generation.cpp": "e56db4f0867397262653ad80b20f9ac335c15c6806426dbb9fdc91f337559c11",
+    "src/server/responses_execution.cpp": "b320a5962927b9a166b107638f0c559e81df322bd79cbaffdd463a543e72d7eb",
+    "src/server/responses_jobs.cpp": "7ef086c476dd754b1d3dcfe8634416459eef5cef88d75d792745d730dd9cce1d",
+    "tools/examples/chat_client.py": "a1df4dac0d5bc103a6be149565b0e7f64cac84af2bfd63b000383592c1024633",
+    "tools/examples/js/chat_client.mjs": "35fc02aa07719b7c8dde08288318709fdd217e1bd09f9a0cc5a79cc888bf57bc"
+  },
+  "files": {
+    "docs/serve-message-profile-v3.schema.json": "841c0f426603a4528b4a8a945b2af7591de78af8ce6fdc27e5be278e5c755dbb",
+    "docs/serve-openapi-bundle-v1.json": "27a4227019bb28a40bb689f78976d889c48627d9f273b5934641020fcf1b1fcb",
+    "docs/serve-input-semantics-v1.json": "5706ca831fade9871ecd3f3e1bffd33ff6ec1a03dba6eb540dacc953e3da8d9e",
+    "docs/serve-chat-request-v1.schema.json": "f25573d9acfdb508e22fe674b41c25661a9ac9ececd5c8c555573be5a16effbb",
+    "docs/serve-vision-request-v1.schema.json": "8d7c8492e5d80094bb79d1ba7b7d8a447de176a86ea925efd6f48b891fb6b394"
+  },
+  "live_requests": 0,
+  "model_starts": 0,
+  "installed": false
+}

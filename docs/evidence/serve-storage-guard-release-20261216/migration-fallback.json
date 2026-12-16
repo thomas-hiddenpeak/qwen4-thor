@@ -1,0 +1,17 @@
+{
+  "role": "fallback",
+  "manager": "e90e75030e3b7107e04c40e5c72b4c839c91d530017280efd91958b4866f6a68",
+  "previous": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6",
+  "target": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+  "permit_format": "q4t-profile-migration-permit-v1",
+  "permit_sha256": "4232f5d2ec0270756118d497b90a64efe12021de7c117338c721ec589732ca0b",
+  "verified": {
+    "reverse": "0c910e2d8455db4cb01997e7f5e7ac8ea547c5399a8a53cd15dea782b698bd3e",
+    "auto_forward": "05d18bf1ca8cc2cbf37230ef625ec6659c89541406b3e19058fec1a2bb1c8d71",
+    "auto_reverse": "066f4312f74e450120271eacdde8642e832faa4524fa078b348cf2f18b25745d"
+  },
+  "peer": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+  "automatic_peer_sha256": "8c1b8a985b5ce58822cbac19de02a18b152dfbea9afe15cb8052af1452c524b5",
+  "malformed_refused": true,
+  "model_starts": 0
+}

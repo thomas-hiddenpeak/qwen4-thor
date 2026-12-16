@@ -1,0 +1,110 @@
+[
+  {
+    "origin": "main",
+    "boundary": "request",
+    "grants": [
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664"
+    ],
+    "refused_extra": "task_budget",
+    "final": "REQUEST_UNKNOWN",
+    "new_generations": 0,
+    "reads": 0
+  },
+  {
+    "origin": "main",
+    "boundary": "tool_started",
+    "grants": [
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664"
+    ],
+    "refused_extra": "task_budget",
+    "final": "TOOL_UNKNOWN",
+    "new_generations": 0,
+    "reads": 0
+  },
+  {
+    "origin": "main",
+    "boundary": "tool_result",
+    "grants": [
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664"
+    ],
+    "refused_extra": "task_budget",
+    "final": "COMPLETED",
+    "new_generations": 1,
+    "reads": 1
+  },
+  {
+    "origin": "reserve",
+    "boundary": "request",
+    "grants": [
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89"
+    ],
+    "refused_extra": "task_budget",
+    "final": "REQUEST_UNKNOWN",
+    "new_generations": 0,
+    "reads": 0
+  },
+  {
+    "origin": "reserve",
+    "boundary": "tool_started",
+    "grants": [
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89"
+    ],
+    "refused_extra": "task_budget",
+    "final": "TOOL_UNKNOWN",
+    "new_generations": 0,
+    "reads": 0
+  },
+  {
+    "origin": "reserve",
+    "boundary": "tool_result",
+    "grants": [
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89",
+      "pair-reserve-main-4d4149664",
+      "pair-main-reserve-530352b89"
+    ],
+    "refused_extra": "task_budget",
+    "final": "COMPLETED",
+    "new_generations": 1,
+    "reads": 1
+  }
+]

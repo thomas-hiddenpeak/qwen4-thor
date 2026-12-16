@@ -48,8 +48,10 @@ def evaluate(data):
     require(timing["q4t_response_seconds_count"] == 4 and timing["q4t_response_seconds_sum"] > 0,
             "bounded server timing missing")
     cases, totals, usages = {}, dict(preflights=0, requests=0, responses=0, tools=0, capabilities=0), {}
-    parent = BASE / "offline-verification"; parent.mkdir(exist_ok=True, mode=0o700)
-    with tempfile.TemporaryDirectory(dir=parent) as temp:
+    # Verification may run from an archive alone. Leave the run tree untouched.
+    scratch = ROOT / ".q4t-work"
+    scratch.mkdir(exist_ok=True, mode=0o700)
+    with tempfile.TemporaryDirectory(prefix="task-verify-", dir=scratch) as temp:
         for case, client, tokens in (("negative", "beta", 512), ("alpha", "alpha", 512), ("beta", "beta", 64)):
             exported = get(case + "-ledger.json")
             task_id = exported["meta"]["task_id"]

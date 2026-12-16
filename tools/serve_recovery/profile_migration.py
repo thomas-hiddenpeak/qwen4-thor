@@ -421,6 +421,39 @@ def realtime_prompt_capabilities(value):
     chat['output_modalities'] = {kind: True for kind in chat['output_modalities']}
 
 
+def program_capabilities(responses):
+    """Keep the original VM and the versioned file emitter as complete contracts."""
+    if type(responses) is not dict:
+        return
+    items = responses.get('output_items', [])
+    pair = {'program', 'program_output'}
+    program = responses.get('programmatic_tools')
+    if ('programmatic_tools' not in responses and
+            not (type(items) is list and any(item in items for item in pair))):
+        return
+    ledger.require(type(items) is list and all(item in items for item in pair) and
+        type(program) is dict and
+        program.get('profile') == 'q4t-programmatic-tools-v1' and
+        program.get('caller_binding') == 'program_call_id' and
+        program.get('schema_binding') == 'invocation_time' and
+        all(program.get(key) is True for key in ('enabled',
+            'allowed_callers', 'authenticated_continuation',
+            'isolated_worker', 'loaded_tools_only')) and
+        program.get('automatic_tool_replay') is False and
+        program.get('model_restart_on_error') is False,
+        'program outputs lack their implementation capability')
+    # Old releases have none of these keys. Once v2 can be issued, a peer
+    # must still read v1 with its original globals, even for text-only code.
+    extension = dict(inline_file_output='data_url', max_vm_output_bytes=1048576,
+                     program_state_versions=[1, 2], new_program_state_version=2)
+    if extension.keys() & program.keys():
+        expected = dict(extension, output_media='q4t_program_content_v1',
+                        shared_media_budget=True, shared_output_budget=True,
+                        shared_native_call_budget=True, direct_network_or_filesystem=False)
+        ledger.require(package.same_json({key: program.get(key) for key in expected}, expected),
+                       'invalid program file output or state continuation contract')
+
+
 def semantic_capabilities(value):
     """Separate reviewed implementation identities from promised behavior.
 
@@ -445,6 +478,7 @@ def semantic_capabilities(value):
     realtime_pending_capabilities(result)
     realtime_prompt_capabilities(result)
     responses = result.get('responses')
+    program_capabilities(responses)
     agents = responses.get('multi_agent') if type(responses) is dict else None
     if type(agents) is dict and 'output_items' in agents:
         from tools.serve_recovery import profile_live_reuse as live
@@ -516,20 +550,6 @@ def semantic_capabilities(value):
                 all(discovery.get(key) is True for key in ('defer_loading',
                     'server_paths', 'client_search', 'additional_tools')),
                 'tool discovery outputs lack their implementation capability')
-        program_items = {'program', 'program_output'}
-        if program_items.intersection(items):
-            program = responses.get('programmatic_tools')
-            ledger.require(program_items.issubset(items) and
-                type(program) is dict and
-                program.get('profile') == 'q4t-programmatic-tools-v1' and
-                program.get('caller_binding') == 'program_call_id' and
-                program.get('schema_binding') == 'invocation_time' and
-                all(program.get(key) is True for key in ('enabled',
-                    'allowed_callers', 'authenticated_continuation',
-                    'isolated_worker', 'loaded_tools_only')) and
-                program.get('automatic_tool_replay') is False and
-                program.get('model_restart_on_error') is False,
-                'program outputs lack their implementation capability')
         mcp_items = {'mcp_list_tools', 'mcp_approval_request', 'mcp_call'}
         if mcp_items.intersection(items):
             mcp = responses.get('mcp')
@@ -603,6 +623,9 @@ def extends(previous, target):
     if type(previous) is dict:
         return all(key in target and extends(value, target[key])
                    for key, value in previous.items())
+    if type(previous) is list:
+        # Even inside an array of objects, True cannot stand in for 1.
+        return package.same_json(previous, target)
     return previous == target
 
 
@@ -861,7 +884,7 @@ def permit(previous, target, previous_evidence, target_evidence,
     first = observations(previous, previous_evidence)
     second = observations(target, target_evidence)
     old_contract, new_contract = map(semantic_capabilities, (first, second))
-    extension = old_contract != new_contract
+    extension = not package.same_json(old_contract, new_contract)
     ledger.require(type(allow_capability_extension) is bool and
         (not extension or (allow_capability_extension and not automatic and
                            explicit_extension(old_contract, new_contract))),

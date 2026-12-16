@@ -17,6 +17,8 @@ ObjectReply Read(ObjectStore& objects, const StateAccess& access,
                  std::string_view id, Stored* state);
 ObjectReply OpenWorkspace(ObjectStore& objects, const StateAccess& access,
                           Stored* state);
+Status CheckGeneratedFile(ObjectStore& objects, const StateAccess& access,
+                          const io::Json& file, bool* current);
 ObjectReply Commit(ObjectStore& objects, const StateAccess& access,
                    Stored state, std::vector<ObjectRequest> extra = {});
 ObjectReply Public(const io::Json& record, int64_t now);

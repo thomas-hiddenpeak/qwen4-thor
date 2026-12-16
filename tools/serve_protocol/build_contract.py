@@ -41,10 +41,42 @@ def when(condition, consequence):
     return {"if": condition, "then": consequence}
 
 
+def legacy_tool_exclusion():
+    """Ignore an unused modern list, but never admit two active dialects."""
+    return when(present("function_call", dict(type="object")),
+                dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0)))))
+
+
+# A dollar anchor can match just before a final LF in Python. Reject a
+# forbidden character anywhere, including at the end, without consuming it.
+def ascii_identifier(limit=128):
+    return dict(type="string", minLength=1, maxLength=limit,
+                **{"not": dict(pattern="[^A-Za-z0-9_-]")})
+
+
+def hex64():
+    return dict(type="string", minLength=64, maxLength=64,
+                **{"not": dict(pattern="[^0-9a-f]")})
+
+
+def request_credentials():
+    # ValidateRequestCredentials shares the same reserved prefixes in Chat,
+    # Completions, Responses and explicit cancellation.
+    identifier = ascii_identifier()
+    identifier["not"] = dict(anyOf=[identifier["not"], dict(pattern="^(chatcmpl|cmpl)-auto-")])
+    return dict(request_id=identifier, cancel_token=hex64())
+
+
+def model_identifier():
+    return dict(type="string", minLength=1, maxLength=256,
+                **{"not": dict(pattern=r"[\u0000-\u0020\u007f]"),
+                   "x-q4t-max-utf8-bytes": 256, "x-q4t-registered-model-or-alias": True})
+
+
 def text_name(limit=256):
     return dict(type="string", minLength=1, maxLength=limit,
-                pattern=r"^[^\u0000-\u001f\u007f<>]+$",
-                **{"x-q4t-max-utf8-bytes": limit})
+                **{"not": dict(pattern=r"[\u0000-\u001f\u007f<>]"),
+                   "x-q4t-max-utf8-bytes": limit})
 
 
 def schema_node():
@@ -93,10 +125,7 @@ def schema_node():
 def chat_schema():
     from tools.serve_protocol.voice_contract import speech_voice_schema
     from tools.serve_responses.web_contract import chat_options
-    safe = dict(type="string", minLength=1, maxLength=64, pattern="^[A-Za-z0-9_-]+$")
-    hex64 = dict(type="string", pattern="^[0-9a-f]{64}$")
-    identifier = dict(type="string", minLength=1, maxLength=128,
-        pattern="^[A-Za-z0-9_-]+$", **{"not": dict(pattern="^(chatcmpl|cmpl)-auto-")})
+    safe = ascii_identifier(64)
     breakpoint = obj(dict(mode=dict(const="explicit"),
         ttl=dict(enum=["30m", "12h"])), ("mode",))
     text_part = obj(dict(type=dict(const="text"), text=dict(type="string"),
@@ -110,8 +139,9 @@ def chat_schema():
     citation = obj(dict(type=dict(const="url_citation"), url_citation=obj(dict(
         start_index=dict(type="integer", minimum=0),
         end_index=dict(type="integer", minimum=0), title=dict(type="string"),
-        url=dict(type="string", pattern=r"^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*$",
-                 **{"x-q4t-max-utf8-bytes": 8192})),
+        url=dict(type="string", pattern=r"^[A-Za-z][A-Za-z0-9+.-]*:",
+                 **{"not": dict(pattern=r"[\u0000-\u0020\u007f]"),
+                    "x-q4t-max-utf8-bytes": 8192})),
         ("start_index", "end_index", "title", "url"))),
         ("type", "url_citation"))
     content = dict(anyOf=[dict(type=["string", "null"]),
@@ -143,9 +173,11 @@ def chat_schema():
         annotations=nullable(dict(type="array", items=citation)),
         function_call=nullable(legacy_call),
         reasoning=dict(type=["string", "null"]), reasoning_content=dict(type=["string", "null"]),
-        tool_calls=nullable(dict(type="array", maxItems=128, items=ref("historyCall"))),
+        tool_calls=nullable(dict(type="array", maxItems=128, items=ref("historyCall"),
+            **when(dict(contains=present("id")), dict(items=present("id"))))),
         tool_call_id=dict(type="string", minLength=1, maxLength=256,
                           **{"x-q4t-max-utf8-bytes": 256})), ("role",))
+    message["x-q4t-assistant-history"] = "input"
     message["allOf"] = [
         when(present("role", {"not": dict(const="user")}),
             dict(properties=dict(content=dict(anyOf=[dict(type=["string", "null"]),
@@ -164,8 +196,7 @@ def chat_schema():
                         present("function_call", dict(type="object"))])])}]),
             dict(required=["content"],
                  properties=dict(content=dict(type=["string", "array"])))),
-        when(present("function_call", dict(type="object")),
-            dict(properties=dict(tool_calls=nullable(dict(type="array", maxItems=0))))),
+        legacy_tool_exclusion(),
         when(present("role", dict(const="function")),
             dict(required=["name", "content"], properties=dict(
                 name=safe, content=dict(type=["string", "null"])),
@@ -230,9 +261,10 @@ def chat_schema():
             items=dict(type="string", minLength=1, maxLength=256,
                        **{"x-q4t-max-utf8-bytes": 256}))]))
     properties = dict(
-        model=dict(type="string", **{"x-q4t-registered-model-or-alias": True}),
+        model=model_identifier(),
         prompt=dict(type="string", minLength=1),
-        messages=dict(type="array", minItems=1, items=ref("message")),
+        messages=dict(type="array", minItems=1, items=ref("message"),
+                      **{"x-q4t-tool-results": True}),
         modalities=nullable(dict(type="array", minItems=1, maxItems=2,
             uniqueItems=True, items=dict(enum=["text", "audio"]))),
         audio=nullable(obj(dict(voice=speech_voice_schema(),
@@ -255,7 +287,7 @@ def chat_schema():
         stream_options=nullable(obj(dict(include_usage=dict(type="boolean", default=False),
             include_obfuscation=dict(type="boolean", default=True)))),
         verbosity=dict(enum=["low", "medium", "high", None], default="medium"),
-        request_id=identifier, cancel_token=hex64,
+        **request_credentials(),
         request_timeout_ms=dict(type="integer", minimum=1, maximum=10800000),
         tools=nullable(dict(type="array", maxItems=128, items=ref("tool"))),
         functions=nullable(dict(type="array", minItems=1, maxItems=128, items=legacy_fn)),
@@ -274,7 +306,8 @@ def chat_schema():
             minimum=-9223372036854775808, maximum=9223372036854775807)), stop=stops,
         logprobs=nullable(dict(type="boolean", default=False)),
         top_logprobs=nullable(dict(type="integer", minimum=0, maximum=20)),
-        logit_bias=nullable(dict(type="object", propertyNames=dict(pattern="^[0-9]+$"),
+        logit_bias=nullable(dict(type="object",
+            propertyNames=dict(minLength=1, **{"not": dict(pattern="[^0-9]")}),
             additionalProperties=dict(type="number", minimum=-100, maximum=100))),
         prediction=nullable(obj(dict(type=dict(const="content"), content=dict(anyOf=[
             dict(type="string"), dict(type="array", minItems=1, items=ref("textPart"))])),
@@ -283,7 +316,7 @@ def chat_schema():
         safety_identifier=dict(type=["string", "null"], maxLength=128),
         service_tier=dict(enum=["auto", "default", "flex", "scale", "priority",
                                 "fast", None], default="auto"),
-        session_id=hex64, prefix_cache_scope=hex64,
+        session_id=hex64(), prefix_cache_scope=hex64(),
         prompt_cache_key=nullable(dict(type="string", maxLength=512)),
         prompt_cache_retention=nullable(dict(enum=["in_memory", "in-memory", "24h"])),
         prompt_cache_options=obj(dict(
@@ -359,7 +392,8 @@ def chat_schema():
             model_omitted="effective served model", output_omitted_or_null="effective configured output default",
             deadline_omitted="effective configured request deadline",
             exact_decimal_data=True, finite_numeric_controls=True,
-            duplicate_keys="reject at every JSON object, including historical argument text")})
+            duplicate_keys="reject in JSON objects and unlabelled native argument mappings. "
+                           "Identified and legacy API calls retain rejected argument text as data.")})
     return result
 
 
@@ -374,9 +408,7 @@ def completion_schema():
     fields = {k: chat[k] for k in ("temperature", "top_p", "seed", "logit_bias",
         "presence_penalty", "frequency_penalty", "stop", "user",
         "request_id", "cancel_token", "request_timeout_ms")}
-    fields.update(model=dict(type="string", minLength=1, maxLength=256,
-        pattern="^[^\\x00-\\x20\\x7f]+$", **{"x-q4t-max-utf8-bytes": 256},
-        **{"x-q4t-registered-model-or-alias": True}), prompt=prompt,
+    fields.update(model=model_identifier(), prompt=prompt,
         n=nullable(dict(type="integer", minimum=1, maximum=128, default=1)),
         best_of=nullable(dict(type="integer", minimum=0, maximum=20, default=1)),
         echo=nullable(dict(type="boolean", default=False)),
@@ -453,11 +485,10 @@ def vision_schema():
         detail=dict(enum=["auto", "low", "high", "original"])), ("url",))])
     result["$defs"]["imagePart"] = obj(dict(type=dict(const="image_url"), image_url=image_url,
         prompt_cache_breakpoint=ref("cacheBreakpoint")), ("image_url",))
-    file = obj(dict(file_id=dict(type="string", minLength=1, maxLength=128,
-        pattern=r"^[A-Za-z0-9_-]+$"), file_data=dict(type="string"),
+    file = obj(dict(file_id=ascii_identifier(), file_data=dict(type="string"),
         filename=dict(type="string", minLength=1, maxLength=1024,
-            pattern=r"^[^\u0000-\u001f\u007f]+$",
-            **{"x-q4t-max-utf8-bytes": 1024})))
+            **{"not": dict(pattern=r"[\u0000-\u001f\u007f]"),
+               "x-q4t-max-utf8-bytes": 1024})))
     file["oneOf"] = [present("file_id"), present("file_data")]
     result["$defs"]["filePart"] = obj(dict(type=dict(const="file"), file=file,
         prompt_cache_breakpoint=ref("cacheBreakpoint")),
@@ -465,11 +496,12 @@ def vision_schema():
     result["$defs"]["videoPart"] = obj(dict(type=dict(const="video_frames"),
         prompt_cache_breakpoint=ref("cacheBreakpoint"),
         video_frames=dict(type="array", minItems=2, maxItems=32, items=url),
-        video_timestamps=dict(type="array", minItems=2, maxItems=32,
+        video_timestamps=dict(type="array", minItems=2, maxItems=32, uniqueItems=True,
             items=dict(type="number", minimum=0, maximum=86400),
             description="One strictly increasing seconds value per source frame. Omission means 24fps from zero."),
         detail=dict(enum=["auto", "low", "high"],
             description="auto/low preserve checkpoint video preprocessing; high requests at least 65536 pixels per frame within the existing aggregate media budget.")), ("video_frames",))
+    result["$defs"]["videoPart"]["x-q4t-video-timeline"] = True
     message = result["$defs"]["message"]
     message["properties"]["content"]["anyOf"][1]["items"] = dict(oneOf=[
         ref("textPart"), ref("refusalPart"), ref("imagePart"), ref("videoPart"),
@@ -487,6 +519,8 @@ def vision_schema():
         media_chunked_prefill=True,
         unsupported=["direct_chat_video_container_part", "visual_request_mtp",
                      "multiple_execution_slots"])
+    result["properties"]["messages"]["x-q4t-visual-items"] = dict(
+        source="input", limit=result["x-q4t"]["max_media_items"])
     return result
 
 
@@ -502,7 +536,7 @@ def message_schema():
         "x-q4t": dict(profile="qwen3.8-openai-v4",
             developer_mapping="ordered system ChatML messages",
             name="JSON quoted participant; angle brackets escaped",
-            annotations="assistant url_citation history; original content Unicode character offsets; cross-field bounds require native preflight; metadata is data, no automatic fetch",
+            annotations="assistant url_citation history; original content Unicode character offsets; the companion checks bounds before native preflight; no automatic fetch",
             name_max_utf8_bytes=4096, user_message_required=False,
             full_request_validation=False)}
 
@@ -568,7 +602,9 @@ def semantics():
         ("utf8-byte-length", ["src/server/input_contract.cpp", "src/server/text_stop.cpp"],
          "x-q4t-max-utf8-bytes counts encoded bytes, not codepoints/UTF-16. Historical names/parameter keys forbid C0, DEL and angle brackets; stop valid UTF-8 1..256 bytes, up to4."),
         ("message-profile", ["src/server/chat_template.cpp", "src/server/chat_prompt.cpp"],
-         "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked."),
+         "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked. "
+         "The x-q4t-assistant-history companion checks reasoning aliases and citation spans against "
+         "the original Unicode code points, including refusal parts, before trimming."),
         ("reasoning-aliases", ["src/server/reasoning_options.cpp",
          "src/server/moderation.cpp", "src/server/eval_trajectory.cpp",
          "src/server/eval_stored_inputs.cpp", "src/server/eval_sampling.cpp"],
@@ -578,8 +614,12 @@ def semantics():
          "A retry retains the saved sampling request. Hidden output preserves computation and usage."),
         ("historical-arguments", ["src/server/chat_tool_history.cpp", "src/server/chat_template.cpp"],
          "Identified API history and deprecated function_call preserve argument strings, including rejected input. Decodable objects use the native mapping when it preserves parameter types. Identified flat-XML history whose parameter types would collapse uses the JSON-quoted original arguments. Other strings are carried verbatim in a JSON-quoted assistant history record associated with the tool result. Unidentified native forms still require a mapping. Argument keys are JSON data, not function identifiers. Exact decimals, arbitrary keys and null/string identity survive rendering, with JSON wrapper and escaped markers when native XML is ambiguous. No silent parameter dropping."),
-        ("historical-batches", ["src/server/chat_tool_history.cpp"],
-         "Any ID in a batch requires all nested calls to have valid unique IDs and type=function. Exactly one contiguous result for every ID; no orphan/duplicate/missing/mixed IDs. Text results may reorder. Unlabelled native legacy has distinct preserved rules; IDs are unique per batch, not globally."),
+        ("historical-batches", ["src/server/chat_tool_history.cpp", "src/server/legacy_tools.cpp"],
+         "In Chat, any ID in a batch requires valid unique IDs on all function and custom calls. "
+         "Exactly one result per ID must follow in a contiguous group, in any order. "
+         "IDs may repeat in later batches. Unlabelled native calls allow multiple unlabelled results. "
+         "A legacy function_call requires an immediate function result with the same name. "
+         "The x-q4t-tool-results companion checks these associations across messages."),
         ("tool-definitions", ["src/server/input_contract.cpp", "src/server/output_constraints.cpp"],
          "Function names unique. allowed_tools references declared unique names, filters template and grammar, and is checked again on actual output; required needs a nonempty subset, auto may be empty. Incremental tool fragments are provisional until successful whole-response terminal and EOF. Auto/raw parameter schemas advisory, but parameters/properties must be objects. A named choice must exist when compiling tool arguments; none mode removes tools and intentionally does not compile their argument schemas."),
         ("constraint-combinations", ["src/server/output_constraints.cpp", "src/server/text_stop.cpp"],
@@ -681,6 +721,15 @@ def semantics():
         "src/server/chat_http.cpp", "src/server/chat_metrics.cpp",
         "src/server/client_request.cpp", "src/service/ingress_main.cpp"],
         "Raw Completions execute strings, homogeneous prompt batches, exact token IDs and token batches. Empty/null document uses one actual endoftext seed. Default/null max_tokens16, zero allowed. n/best_of independent candidates share one request/cancel/quota; at most128 batch candidates. best_of>=n and selection cannot stream; rank by full actual mean generated-token logprob including EOS, stable candidate-order ties; all work charged. No Chat template or reasoning/tool stripping. Echo preserves original string with NFC source offsets or repaired decoded IDs; prompt probabilities are teacher-forced from real target logits in bounded16-row readbacks, first unconditional token null. Sampled probability is full raw distribution, independent of Chat's top20 sentinel. Suffix uses actual model FIM tokens, preserving raw prefix IDs. JSON/SSE text_completion carries parallel probability arrays and Unicode character offsets; successful final usage/DONE only after all choices and cleanup. Optional stream obfuscation defaults on. Models register stable process-lifetime created and explicit aliases; no per-query timestamp. GET detail percent-decodes once; unknown404; loaded base model DELETE403 and never modifies read-only assets. Alias lookup shared by Chat/preflight/Completions; served name/aliases configurable, no external gateway required."))
+    rules.append(("stored-write-receipts", [
+        "include/q4t/server/stored_write.h", "src/server/stored_write.cpp",
+        "src/server/chat_storage.cpp", "src/server/conversation_api.cpp",
+        "src/server/conversation_state.cpp", "src/server/object_retention.cpp",
+        "src/server/chat_capabilities.cpp"],
+        "Stored Chat metadata and conversation create, update and append support "
+        "24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true "
+        "requires the original key, target and body. A missing or expired receipt "
+        "cannot authorize a new write. Receipts do not pin resources or items."))
     rules.append(("native-responses-conversations", [
         "src/server/responses_plan.cpp", "src/server/responses_execution.cpp",
         "src/server/responses_api.cpp", "src/server/responses_state.cpp",
@@ -850,8 +899,7 @@ def openapi():
     chat = dict(anyOf=[external("serve-chat-request-v1.schema.json"),
                        external("serve-vision-request-v1.schema.json")],
         **{"x-q4t-media-profile": "Enable media with --allow-media --max-seq 1 and check runtime.media_enabled. The text MTP draft can be loaded. Requests with visual tokens use target-only decoding. video_frames and video_timestamps are Q4T extensions."})
-    cancel = obj(dict(request_id=chat_schema()["properties"]["request_id"],
-        cancel_token=dict(type="string", pattern="^[0-9a-f]{64}$")), ("request_id", "cancel_token"))
+    cancel = obj(request_credentials(), ("request_id", "cancel_token"))
     preflight = obj(dict(request=chat, include_prompt=dict(type="boolean", default=False),
                          include_token_ids=dict(type="boolean", default=False)), ("request",))
     paths = {}
@@ -1028,10 +1076,39 @@ def runtime_routes(spec):
     return declared
 
 
+def sync_stored_chat(path, check):
+    """Keep the application projection between request and OpenAPI publication."""
+    from tools.serve_chat_storage.build_contract import definitions
+    from tools.serve_responses.build_contract import application_document
+
+    document = json.loads(path.read_bytes())
+    stored = definitions()
+    changed = sorted(key for key, value in stored.items() if document["$defs"].get(key) != value)
+    if not changed:
+        return
+    if check:
+        raise ValueError("stale stored Chat definitions: " + ", ".join(changed))
+
+    # Never replace unrelated application edits or silently change SDK graphs.
+    # The canonical publisher must produce exactly the intended projection.
+    graph = ROOT / "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json"
+    generated = application_document(graph)
+    document["$defs"].update(stored)
+    if document != generated:
+        raise ValueError("review application schema and pinned type graph before updating Chat")
+    publish(path, generated, False)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--check", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--check-semantics", action="store_true",
+                      help="Check only the source-bound input rules")
     args = ap.parse_args()
+    if args.check_semantics:
+        publish(ROOT / "docs/serve-input-semantics-v1.json", semantics(), True)
+        return
     schema = chat_schema()
     inventory = json.loads((ROOT / "tools/serve_audit/inventory.json").read_text())
     assert set(schema["properties"]) == set(inventory["fields"]), "uncatalogued field"
@@ -1041,6 +1118,7 @@ def main():
     publish(ROOT / "docs/serve-vision-request-v1.schema.json", vision_schema(), args.check)
     publish(ROOT / "docs/serve-message-profile-v3.schema.json", message_schema(), args.check)
     publish(ROOT / "docs/serve-input-semantics-v1.json", semantics(), args.check)
+    sync_stored_chat(ROOT / "docs/serve-application-v1.schema.json", args.check)
     spec = openapi()
     declared = runtime_routes(spec)
     assert declared == set(inventory["routes"]), declared ^ set(inventory["routes"])

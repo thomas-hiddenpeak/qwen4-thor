@@ -6,19 +6,93 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**可部署范围**　rev790 的原生 TLS、分客户密钥、Chat 与 Responses、项目工具回填和同机回退已验。使用这些路径可以继续开发和受控部署。服务保持停止，未代用户启动常驻实例。以下七项只影响表中对应保证。要求随包内置新版客户端或 Eval 采样准入修复的部署，另有以下两项合批条件。
+**当前独立客户端**　Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。读取合同 L1 和账本迁移 L2 已验。新会话可直接使用，旧任务继续用原版本或显式迁移。包核对约 10 分钟，设备同步共用综合发行。
 
-**独立客户端**　可按[客户端核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)从已审提交生成或只读核对独立包。从[独立客户端与验证记录](evidence/serve-client-citation-history-20261216/README.md)更新 Python 和 Node，预计 10 分钟。Python 和 Node 读取器在工具派发前检查引用地址。Chat 校验历史分段的字符范围，Responses 对缺少原请求的消息也核对已收到的引用和存储结果。Python 的只读恢复工具同时检查初始历史和每轮回执。继续覆盖[Chat 工具调用标识](evidence/serve-chat-tool-identity-20261216/README.md)。同一包包含 Responses 的[审批回执](evidence/serve-mcp-approval-correlation-20261216/README.md)、[输出项和调用方](evidence/serve-tool-item-metadata-20261216/README.md)、[载荷和异步标记](evidence/serve-tool-history-handoff-20261216/README.md)检查。通过 ID 续接审批且需要检查提案内容时，应用要保留已核实的原提案。L1 已通过。要求内置新版的客户依赖下一次综合发行，一起核对两个角色的 Python、Node 和 TypeScript 文件。
+**Chat 错误响应**　修正[创建 Chat 时的保存错误](evidence/serve-chat-save-retry-20261216/README.md)。六版 SDK 的 36 组 503、409、429 对照由两次发送降为一次，另 24 组保持一次。504 现返回正确的 Gateway Timeout 状态行，保留已有业务错误码。响应头前断线仍要关闭创建的自动重试，并按原 ID 查询。404 保留结果未知。Thor 主机验证通过，设备仍登记 rev792。客户端选项现可采用。响应头与主备在同一 15 分钟压力窗口核对，无独立发行。
 
-**后台评测**　[准入规则、失败记录与实机回执](evidence/serve-eval-sampling-memory-20261216/README.md) 已通过 L2。rev790 主备两包都未计入采样子任务的父记录副本。依赖此保护的部署等下一次综合发行，核对两包的计量、永久超限终态和压力恢复，并与客户端更新共用一次 L3。两项源码互不依赖。合批窗口确定且设备可用后，预计半个到一个工作日完成资格、回退与登记，出现新失败另估。当前未安排发行。
+**首次保存 Chat**　开启[Chat 保存](evidence/serve-chat-save-memory-20261216/README.md)时，密集历史在生成前预留内存，发布前再核对答案和快照。Thor 低余量下 JSON 和 SSE 都返回 503，未生成或落库。另一租户可保存并读回答案，恢复余量后原请求均成功。L2 源码验证通过。设备仍登记 rev792，R08 整机物理内存硬约束未完成。只影响需要该保护的部署。与会话写入共用下次主备压力验证窗口，约 15 分钟，无独立发行。
 
-**故障跟踪**　离线诊断可以区分语法编译超时与解码单步超时。8 份历史日志中仅首轮回退包轻量档命中单步超时。该包实机注入同类故障后，首个请求返回 503，原模型继续完成新的工具请求和流式回填。三个语法子进程都已回收。原始偶发超时的原因仍待定位。 [诊断与同进程恢复](evidence/serve-structured-timeout-ops-20261216/README.md) 运维读取为 L1，同进程恢复为 L2，均已通过。复发时先保存同一实例的阶段、子进程和请求证据，预计半天初判。无需单独发版。
+**已存工具历史**　仓库内的 [Python SDK 助手](evidence/serve-stored-page-turns-20261216/README.md)核对同页工具回填，并可用 `restore_stored_history` 读取完整续聊输入。四版 SDK 保留 96 个合法页面，拒绝前版放行的 160 个异常页面。整段读取保留 60 条历史，拒绝 168 条，其中 32 条只有联查多页才能识别。51 项定向测试通过，236 次原有读取判断不变。L1 源码可直接使用，需同版配套校验器，不依赖设备升级。
 
-rev790 已登记，保持原停止意图。主包 `f1aea36cd491`，独立回退包 `2a55f246e7eb`。三组需求共用一次综合发行。两包都包含新版 Chat 与 Responses 读取器，已存流核对工具内容、消息归属和终态，受委派子代理的回答可返回独立 token 概率。 [设备回执](evidence/serve-responses-group-20261215/issued.json) · [三组部署条件](evidence/serve-responses-group-20261215/registration/conditions.json) · [六向续答](evidence/serve-responses-task-continuity-20261216/README.md)
+**上一版独立客户端**　Python 和 Node [Responses 客户端](evidence/serve-agent-result-readers-20261216/README.md)核对委派目标、可见子任务回答和流式回执。六版 SDK 保留 72 次正常读取，拒绝 270 个反例，其中前版误收 264 个。369 项定向测试通过，另 1,086 次工具回放判断不变。读取合同 L1 和检查点 L2 已交付。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。新会话可直接使用，归档核对约 10 分钟。随包同步留到综合发行。
 
-四个容量组合在同一严格租约完成 28 条 TLS 请求、10 次生成。两份签封服务在隔离回环上另做 8 条请求、4 次生成。另有 12 条 TLS Chat 覆盖六次中断和恢复，实际读取六次。首次资格租约中回退包轻量档曾有一次语法单步超时 503，原配置补验通过，根因尚未确定。
+**托管工具回包**　Python 和 Node [Responses 客户端](evidence/serve-hosted-output-readers-20261216/README.md)核对网页来源和图片、解释器日志、Shell 输出及退出状态。六版 SDK 离线保留 300 次正常读取，拒绝前版放行的 486 个反例，另 300 次文件检索判断不变。361 项定向测试通过。L1 已交付。需要准确的原请求和本次 GET 选择，核验归档约 10 分钟。独立采用不依赖设备升级，随包同步留到综合发行。
 
-登记时 13 份受保护记录保持一致，新增模型启动为 0。两包核对 219/231 个成功响应声明。12 个媒体生成和来源检测方法仍待真实资源，私有供应商、R07、R08、R09、听感和用户长稳继续开放。
+**文件检索**　Python 和 Node [Responses 读取器](evidence/serve-file-search-receipts-20261216/README.md)核对文件检索的查询、命中、引用及断线补查。六版 SDK 离线保留 72 次正常读取，拒绝 228 个异常回包，其中 222 个前版会放行。343 项定向测试通过。L1 已交付。需要保留原请求并注明 GET 的选择，核对摘要预留 10 分钟。无需更换服务，随包同步留到下次综合发行。
+
+**共用传输检查**　Python [独立客户端与持久任务](evidence/serve-http-framing-20261216/README.md)现在共用 HTTP 长度和分块检查。新旧归档对照保留 12 个正常回包，拒绝旧包放行的 40 个故障回包。177 项定向测试通过。#730、#731、#732 可直接规划到本版，Thor 上 12 组显式迁移均未重复读取资料。独立包 L1 可直接采用，核对摘要预留 10 分钟。任务管理器使用完整源码，L2 已通过，沿用下方逐任务升级预算。两者都无需等待发行。
+
+**持久任务升级**　[持久项目查询](evidence/serve-task-reply-integrity-20261216/README.md)现在拒绝有歧义或截断的 HTTP 回包。两版源码、每版四种任务状态通过显式升级验证。已保存的结果没有重复读取，未决任务没有自动重发。Thor 上通过 58 项定向测试，六个真实场景的离线回放保留 24 个完整回包，拒绝 60 个故障回包。L2 已通过。需要接续 #730 或 #731 的任务时，先核验私有备份，逐项复核并应用迁移计划。小账本预留 10 至 20 分钟，未决结果的人工核对另计。无需等待设备发行。
+
+**Chat 回包**　独立包里的 Python 和 Node [Chat 客户端](evidence/serve-chat-reply-integrity-20261216/README.md)现在拒绝带范围标记或冲突媒体类型的成功回包。工具 JSON、SSE、已存历史和取消回执保留 12 个正常对照，拒绝旧版放行的 36 个反例。278 项定向测试通过。L1 已交付。核对摘要后即可采用，预留 10 分钟。随包版本在下次综合发行更新。
+
+**已存页面的 HTTP 核验**　[Python 单页助手](evidence/serve-stored-page-http-20261216/README.md)现在校验完整的 200 JSON 响应及 UTF-8，引用位置在校验前不丢失精度。四版 SDK 均复现并拒绝 10 类异常，152 次原有分页回放的判断不变，45 项定向测试通过。仓库内 L1 可直接使用，无设备前置条件。
+
+**客户端重启后的恢复**　[已存写入回执](evidence/serve-stored-receipt-recovery-20261216/README.md)可在客户端重启后只查询原结果。修复了回执阻止同租户过期对象释放、导致创建返回 429 的问题。Thor 上六版 SDK 找回全部 11 次丢失确认，保留 6 次后续修改，3 次追加只增加 3 条。L2 源码验证通过，设备仍登记 rev792，保持停止意图。依赖新入口与引擎配套。下次 L3 在既有写入恢复时间内核对主备回执互读及过期配额，与原低余量检查并行准备。[R07 交接](SERVE_COLD_START_2026-11-12.md)继续保留，未安排维护。
+
+**会话变更**　[会话写入内存保护](evidence/serve-conversation-write-memory-20261216/README.md)覆盖创建、追加、移除成员和压缩。Thor 低余量下四次大写入均在提交前返回 503。小会话可写，旧回执可读，另一租户答出 43。恢复余量后原历史未变，创建、追加、幂等回放和删除通过。L2 源码验证通过，设备仍登记 rev792。整服务物理内存硬上限仍待解决。需要低余量写保护的部署依赖新引擎，与已有写重试保护共用综合发行窗口，主备低余量核对预留约 15 分钟。
+
+**写入结果恢复**　[四个已存写入接口](evidence/serve-stored-write-keys-20261216/README.md)现在可以通过同一租户的 `Idempotency-Key` 找回首次提交的结果。六版 SDK 在 Thor 上丢失 11 次确认后，均找回原回包，保留了 6 次后续更新，3 次追加只增加 3 条。L2 源码验证通过。设备仍登记 rev792，保持停止意图。仅依赖丢失确认后按原键找回结果的部署需要新版入口和引擎。与下方重试保护共用下次综合发行的 L3 窗口和 15 至 30 分钟主备复核预算，不独立建包。可选 nginx 部署需重新生成配置。
+
+**已存 Chat 单页读取**　[Python 已存消息分页](evidence/serve-stored-page-identity-20261216/README.md)按 Chat ID、游标、方向和页长检查每个条目，拒绝重复 JSON 字段。四版 SDK 离线回放 152 次，保留 64 份合法页面和 8 次原生 404，拒绝 80 份错误页面。已知输入条数时还可检查首尾截断。49 项定向测试通过。仓库内 L1 已交付，可立即采用。接入已有记录的输入条数约需 10 分钟。无须设备发行。
+
+**自动重试**　[四个已存对象写接口](evidence/serve-stored-write-replay-20261216/README.md)会在 SDK 标明自动重试时阻止重复执行。六版 SDK 在 Thor 上模拟首次成功回包丢失，修复后 6 次更新保留后来写入的值，3 次追加各写一项，2 次创建未重复。两次 GET 重试正常。原生入口和受管 nginx 的重试计数与 Agent 幂等键转发结果一致。设备保持 rev792 和停止意图。L2 源码短验已通过。只有需要自动拦截这四项重复写入的部署才依赖新版入口和引擎。当前版本先禁用这些 POST 的自动重试。下次综合发行共用 L3 窗口，预留 15 至 30 分钟复核主备失联重试与主动更新。可选代理独立核对。
+
+**存储更新**　[Chat 和 Conversations 的元数据更新](evidence/serve-stored-metadata-memory-20261216/README.md)会按整条历史预留内存。Thor 一次启动、20 条 TLS 请求、2 次生成。余量不足时两次大更新均在写入前返回 503，小更新和另一租户的问答正常。余量恢复后原值未变，再次更新成功，历史逐字节一致。32 项原生测试和六版 SDK 的 72 次离线操作通过。设备保持 rev792 和停止意图。源码 L2 已验。只在需要随包交付时与读取保护共用同一次 L3，预留 15 分钟核对主备两端的拒绝、重试及历史保留。
+
+**工具发现约束**　Python 和 Node 现在会核对[工具发现的参数、结果约束及语法](evidence/serve-discovery-bindings-20261216/README.md)，并按原请求推导出的严格默认值检查调用。六版 SDK 离线保留 78 次合法读取，拒绝旧版放行的 174 次错误变体。333 项定向测试通过。设备保持 rev792。L1 已交付。单独核验约 10 分钟，需要应用保留原始请求。随包同步并入下次综合发行。
+
+**随包源码准备**　[主备源码预检](evidence/serve-protocol-export-20261216/README.md)可分别核对 CMake 新增和移除的协议输入。L1 已完成。独立客户端可继续使用。综合发行暂未排期。若部署需要 #721 所含源码，复核两份清单和随包变动约 15 分钟。两包构建与阶段 CI 可并行，业务、容量、回退及登记共用一个 L3 窗口，具备空间和设备条件后预计半天到一个工作日。
+
+**Conversations 读取**　[会话单项和分页](evidence/serve-conversation-read-memory-20261216/README.md)会在复制前按所选内容预留内存。Thor 实测 1 次启动、20 条 TLS 请求、2 次生成。低余量下三项大读取返回 503，另一租户仍能完成 Chat。恢复后重读逐字节一致，原会话续答正确读出登记版本 792。28 项原生测试和六版 SDK 的 102 次离线 GET 通过。设备保持 rev792 和停止意图。源码 L2 已验。随包需要这项能力时，在同一次综合发行中与 Chat 和 Responses 的读取余量检查合并验证，预留 15 分钟。
+
+**Chat 历史展示**　[已存消息的展示内容](evidence/serve-stored-projection-20261216/README.md)现逐项核对原始分段、文本、拒答、媒体和缓存标记。四版 Python SDK 离线回放 104 次读取，保留 36 次合法结果，拒绝 68 次不一致结果。普通声明仍须配套校验。设备保持 rev792。L1 已通过。仓库内可独立使用，随包同步复用下次综合发行的声明检查。
+
+**Chat 回答读取**　[存储回答及列表](evidence/serve-stored-completion-memory-20261216/README.md)在低余量时先拒绝大结果，小查询和其他租户的问答仍可用。Thor 实测 1 次启动、13 条原生 TLS 请求、3 次生成，余量恢复后两份回包逐字节一致。25 项 CPU 检查及六版 SDK 的 54 次离线 GET 通过。rev792 设备保持停止，随包升级留到综合发行。源码 L2 已验。要求随包支持的部署需核对两个角色的拒绝、重读和业务连续性。综合发行内预留半小时。
+
+**Chat 视频输入**　[视频时间戳和视觉来源总数](evidence/serve-chat-video-contract-20261216/README.md)已在 Chat、预检及已存消息等五个入口核对。28 组 CPU 对照中，各入口原先漏过的 11 组现均被配套校验器拒绝。四版 Python SDK 离线读取 120 页，44 次通过，76 次拒绝。普通声明仍须配合校验器或原生预检。设备保持 rev792。L1 已交付，同版源码可独立使用。随包核对并入下次综合发行，预留 10 分钟。
+
+**签名检查点**　Python 和 Node 可以通过[签名检查点](evidence/serve-response-checkpoint-20261216/README.md)跨进程续读 Responses。六版 SDK 保留 18 次合法续读，拒绝 72 次工具策略、读取模式、输出格式或模板变更。329 项定向测试和 TypeScript 检查通过。应用须保存可信原请求、最新位置和调用账本。设备保持 rev792。L1 已交付。独立包核验约 10 分钟，接入需应用提供密钥及持久化存储。随包升级留到综合发行。
+
+**工具授权延续**　Python 和 Node 在[断线重连](evidence/serve-tool-policy-resume-20261216/README.md)时核对原工具声明、选择、调用限制和 MCP 审批。原请求和回包同时放宽选择时，六版 SDK 均拒绝直接调用，游标保持在 1。321 项定向测试通过。单独保存数字序号的应用仍须从可信存储加载原请求和审批资料。设备保持 rev792。L1 已交付，可单独更新，核验预留 10 分钟。服务端仍按原定综合发行窗口交付。
+
+**程序调用选择**　Python 和 Node [独立客户端](evidence/serve-program-choice-20261216/README.md)在交出工具结果前检查选择范围。313 项测试通过。六版 SDK 保留 198 次合法读取，拦截旧版放过的 234 次异常调用。L1 已交付。传入完整原请求，验包预留 10 分钟，无需更换服务。
+
+**程序续答时的工具选择**　[程序化工具选择](evidence/serve-program-choice-20261216/README.md)在续答时保留原范围。函数同时允许两类调用时，强制程序执行后仍不能直接调用它。13 项原生测试通过。Thor 实测一次启动、两次生成，读取真实发行记录并返回 792，18 个流式事件和同租户存储一致。L2 源码已通过。设备保持 rev792。必须保留双调用方且依赖服务端限制的部署等下一次综合发行。在已计划的程序接续检查中共用 30 至 60 分钟的 L3 窗口。现有版本可将工具调用方限定为仅程序，并移除无关工具。
+
+**工具等待回填时的版本切换**　[程序迁移检查](evidence/serve-program-state-migration-20261216/README.md)现要求完整声明新旧状态版本、输出上限和访问约束，数组中的布尔值也不能代替整数。源码 L2 已通过，rev792 主备之间的既有许可未变。将此管理修复并入下述原生文件能力的同一次 L3，复用其 30 至 60 分钟窗口核对新主备包。要求能回退到 rev792 的部署暂不签发 v2。普通文本部署与独立客户端不受影响。
+
+**程序媒体结果**　Python 和 Node [独立读取器](evidence/serve-program-media-reader-20261216/README.md)在交付程序化工具结果前核对文档、图片、视频帧和时间戳。六版 SDK 离线回放保留 120 次有效读取，拒绝了上一版放过的 504 次异常结果。原实机业务组的 156 个判定一致。307 项客户端测试通过。未改 rev792 和任务账本。L1 已交付，可独立更新，验包预留 10 分钟。原生 `file` 函数的部署仍需下述 L3 接续验证。
+
+**程序化工具的内联文件**　程序化工具可用 `file(dataURL)` 回填文档和视频。[Thor 短验](evidence/serve-program-inline-files-20261216/README.md)用 1 次启动、2 次生成核对工具回填、7 帧视频、首尾颜色、存储和跨租户隔离。23 项原生测试和六版 SDK 的 156 次离线读取通过。候选可续接 v1，rev792 不能执行新签发的 v2。设备保持 rev792，部署此功能前主备包都需验证两版接续。L2 源码通过。只阻塞启用该能力的设备切换，下次 L3 发行给跨包回填写入和恢复预留 30 至 60 分钟，合并到既有主备窗口。
+
+**格式回显**　Responses [独立客户端](evidence/serve-response-format-identity-20261216/README.md)在提交游标或交出工具调用前，核对显式输出格式及详细程度。六版 SDK 离线回放保留了 48 次有效读取，拒绝了上一版放过的 252 次异常回包。303 项定向测试通过。设备随包版本仍为 rev792。L1 已交付，可单独更新，验包预留 10 分钟。仅有数字游标时需重新提供原请求。
+
+**压缩与工具历史**　Responses [独立客户端](evidence/serve-reader-history-20261216/README.md)在压缩后保留可见的工具约束。遇到引用或省略的密封前缀，应用可提供同租户保存的原件。本地原件不随请求发送，不能批准 MCP 调用。19 条原生观察、297 项客户端测试和六版 SDK 的 80 轮离线恢复通过。Chat 和持久任务运行文件未变，设备保留 rev792。L1 已交付，可独立更新，验包预留 10 分钟。需要核对省略历史时还需应用保留可信原件。
+
+**字符串与工具声明**　Python 和 Node [独立客户端](evidence/serve-reader-formats-20261216/README.md)在交出严格工具参数和结构化回答前检查 9 种字符串格式与锚定字面量。Responses 使用模板时也保留本轮显式工具的约束。原生校验器补齐双向文字域名的数字检查。四条读取路径各通过 2,541 个样本，六版 SDK 离线恢复 200 次。Thor 隔离账本保留四种任务状态。rev792 随包版本保持不变，原生修改待综合发行。客户端合同 L1 已完成，可独立升级，预留约 10 分钟验包。持久任务接续 L2 已在隔离副本通过，实际切换需单独审阅迁移计划。无需等待新发行。
+
+**语法截止时间**　旧版在读取最后一段掩码后被延迟，2,050 毫秒仍交出令牌。[源码修复和 Thor 验收](evidence/serve-grammar-step-deadline-20261216/README.md)保持 2 秒上限，越时不再提交结果。受控暂停语法子进程后请求返回 503，原模型继续完成项目资料查询和 51 个流式事件。新增回包阶段和慢步骤 CPU 采样。最初自然超时原因仍待查，rev792 尚无此修改。要求严格拒绝最后一段迟到回包的部署依赖新版原生程序。L2 源码短验已通过，下一次综合发行再核对两包。
+
+**模板回包检查**　Python 和 Node [独立客户端](evidence/serve-prompt-receipt-20261216/README.md)在交出 Responses 工具调用或推进游标前，核对模板 ID、变量及已选版本。新包拒绝了旧包放过的 30 个异常回包，6 个正常回包均选出正确工具。80 次原生 CPU 引用对照、315 项定向测试、六版 SDK 的 150 次离线恢复通过。持久任务的 18 个运行文件未变。rev792 随包版本未换。本次 L1 交付包摘要为 `76f964eef3dba241ed9baa81ad0d75d96db8fe82ab1bd7bb5d032a731902cb8e`。应用可按[核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)独立更新，无需等待综合发行。
+
+**提示模板**　[声明和配套校验器 L1](evidence/serve-realtime-prompt-contract-20261216/README.md)已核对 Realtime 与 Responses 模板。21 次原生注册表操作覆盖跨租户隔离、冲突和重开读回。可独立使用，随包版本留待综合发行。
+
+**控制字段校验**　[独立声明和校验器 L1](evidence/serve-wire-string-boundaries-20261216/README.md)已通过，可在同一提交使用。服务端已执行对应限制。保留 rev792，随包差异在下一次综合发行核对。
+
+**Responses 读取保护**　[源码 L2 与 SDK 回放](evidence/serve-responses-read-memory-20261216/README.md)已通过。仅要求在低余量时拒绝大历史读取的部署需要新版原生程序。rev792 保持原状。随包核对并入下一次综合发行，另行排期。其他开发无需等候。
+
+**离线请求校验**　[助理历史的引用和推理别名](evidence/serve-assistant-history-relations-20261216/README.md)已完成源码 L1。可独立使用同一提交的校验器与声明。线上原生服务已拒绝这两类错误。rev792 随包声明仍为旧版，更新在下次综合发行一并核对。
+
+**参数预算检查**　Python 和 Node 的[独立客户端](evidence/serve-chat-argument-budgets-20261216/README.md)现按原生层数、键与值总数以及 UTF-8 字节数检查函数参数。整批参数合法后才调用校验回调。带 ID 的历史错误文本可原样回填，不直接执行。75 组原生对照、275 项定向合同、六版 SDK 的 102 次模拟重提通过。另在 Thor 完成 L2 源码迁移核对，四种旧任务状态保持不变，12 条原始 TLS 回包重放通过。离线核对 411 和 263 条历史归档记录无需原运行目录。rev792 随包客户端和服务未改。 需要上述检查的应用按[独立包核对说明](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)固定版本。普通受控部署无需等待下次发行。
+
+**可部署范围**　rev792 已登记，设备保持停止。主包 `cd5cc50f5bbf`，独立回退包 `ca62959a2a09`。两包都已更新工具历史校验、流式读取、文件引用、存储回执恢复和内存准入。服务析构时已结清 MoE 辅助流分配。 [设备回执](evidence/serve-storage-guard-release-20261216/issued.json) · [两组条件](evidence/serve-storage-guard-release-20261216/registration/conditions.json) · [六向续答](evidence/serve-storage-task-continuity-20261216/README.md)
+
+原生 TLS、分客户密钥、Chat、Responses、工具回填与同机回退可继续使用。本轮两组随包需求已交付。对上述受控部署，未发现必须等待下轮发行的阻塞项。
+
+随包客户端固定在 `74e3915e4`，管理程序固定在 `acc5808f9`。之后的[音频、文件与缓存标记](evidence/serve-stored-media-contracts-20261216/README.md)和[图片地址与跨页视觉预算](evidence/serve-stored-vision-contracts-20261216/README.md)仍通过独立客户端提供。需要这些校验的应用继续使用独立版。其他修复可独立开发。下一次综合发行未排期。
+
+登记本身未启动模型，13 份受保护记录未变。219/231 是成功响应声明数，不能据此认定完整接口兼容。私有供应商、R07 冷启动、R08 整服务物理内存硬上限、R09 宿主重启、12 个媒体及来源方法、语音听感和用户长稳继续开放。上一轮语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
 
 除下表七项外，[总任务表](serve-master-goals-v2.json)的 `remaining_required` 还保留了协议与客户端组合。其中 A01 仍需核对其他嵌套消息和运行时投影，A07、A08、A11、A12 保留内建工具、持久化和客户端故障组合。可独立复现的字段差异按 L1 处理，涉及执行、存储和恢复的组合按 L2。它们不阻塞当前已验部署。
 
@@ -84,7 +158,51 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 冻结版本与验收结论
 
-### rev790 当前部署
+### rev792 当前部署
+
+主备各两档合计 52 条 TLS 请求、14 次生成。另在隔离回环口核实两份受管服务，8 条请求、4 次生成，均已停止。12 条 TLS Chat 验证了 6 个中断任务，每个只读一次项目资料。存储故障注入曾过早触发退避，同进程的 Eval 扫描错误计数也曾增加，缺少逐条关联。重新打开后两包计数均为零。两份失败记录保留在[专项复核](evidence/serve-storage-guard-release-20261216/README.md)。
+
+[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49687853249/job/153053680987) 用时 41.3 分钟，4,419 项合同通过，失败和跳过均为零。停机登记用时 47.0 分钟。从合格容量租约开始到登记完成共 112.9 分钟。受监护业务和任务迁移合计有 11.3 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 4.3 分钟，发布事务约 23.9 分钟。这些间隔包括校验和进程等待。SDK 流式回放在登记前完成。 [时间依据](evidence/serve-storage-guard-release-20261216/registration/registration-intervals.json)
+
+两包各核对 203 个分发文件，变更集中在 5 个客户端文件和 1 个资格读取模块。旧任务须按原客户身份显式迁移。 [分发检查](evidence/serve-storage-guard-release-20261216/registration/condition-match.json) · [SDK 回放](evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json)
+
+### rev792 登记前的范围与预计时间
+
+**可部署范围**　rev790 的原生 TLS、分客户密钥、Chat 与 Responses、项目工具回填和同机回退已验。使用这些路径可以继续开发和受控部署。服务保持停止，未代用户启动常驻实例。以下七项只影响表中对应保证。要求随包内置新版客户端与声明，或依赖停机时结清 MoE 工作区、托管 shell 文件引用、后台内存、消息页展开和存储确认修复的部署，另有以下两项合批条件。
+
+**合批范围已冻结**　[只读预检与排期](evidence/serve-deployment-review-20261216/README.md)以 `74e3915e4` 为产品提交。两组共 15 份来源回执，另核对 3 份共享检查。L1 预检和独立包核对已完成。两组条件共用一次 L3，当前进度见下表。后续独立源码不依赖本轮发行。
+
+**已核对迁移**　rev790 两个角色的只读项目任务均可显式迁移到任一新包，新包之间也可双向迁移。实际中断 6 个任务并恢复，12 条 TLS Chat 共读取 6 次项目资料，未重复读取。不会自动迁移服务外的 SQLite 任务。 [六个迁移方向](evidence/serve-storage-task-continuity-20261216/README.md)
+
+**候选已签封**　[双包资格](evidence/serve-storage-guard-release-20261216/README.md)已补齐两包实际构建、104 × 2 项合同、四档 TLS、丢回执、重开、分页和 Eval。客户端发行来源与管理代码分开核验。主备现有 rev790 身份未变。仅上述两组需求的随包启用依赖下表。
+
+| 余项 | 级别和前提 | 预计时间 |
+|---|---|---|
+| 精确提交 CI 和合并保护 | L3，依赖资格提交。与隔离服务和客户端检查并行 | 约 30 至 60 分钟，另计排队 |
+| 两包受管运行、六向业务续读和客户端回归 | L2 实机与 L3 发行核对，依赖签封包及对应许可。GPU 实测按租约互斥 | 均已通过。六向续答用时 216.14 秒 |
+| 设备登记、回退核验和交接 | L3，依赖以上两行、停止状态、空间和回退包。未满足时维持 rev790 | 约 20 至 40 分钟 |
+
+从候选形成起预计 1.5 至 3 小时，具体失败按影响范围重新估算。下方外部与专项任务、独立客户端的更新不参与本轮登记。
+
+**客户端与声明**　[Chat 历史合同](evidence/serve-chat-history-presence-20261216/README.md)已完成 L1，可直接使用源码中的配套校验。普通 schema 仍需原生预检来核对跨消息的结果归属。[已存消息的两页回放](evidence/serve-stored-chat-association-20261216/README.md)也通过 L1。rev790 消息、应用和 OpenAPI 声明均为旧版，在下次综合发行与下列客户端一并核对。独立客户端包保持八个文件，未加入开发校验依赖。
+
+**独立客户端**　可按[客户端核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)从已审提交生成或只读核对独立包。从[已存回答](evidence/serve-chat-answer-lookup-20261216/README.md)定位当前独立包。保留[委派回答](evidence/serve-agent-result-readers-20261216/README.md)。保留[托管工具输出](evidence/serve-hosted-output-readers-20261216/README.md)。保留[文件检索核验](evidence/serve-file-search-receipts-20261216/README.md)。保留[共用传输检查](evidence/serve-http-framing-20261216/README.md)。保留[HTTP 响应检查](evidence/serve-chat-reply-integrity-20261216/README.md)。保留[工具发现约束](evidence/serve-discovery-bindings-20261216/README.md)。保留[跨进程检查点](evidence/serve-response-checkpoint-20261216/README.md)。保留[重连工具选择](evidence/serve-tool-policy-resume-20261216/README.md)。保留[程序化工具选择](evidence/serve-program-choice-20261216/README.md)。保留[程序媒体结果核验](evidence/serve-program-media-reader-20261216/README.md)。保留[格式回显核验](evidence/serve-response-format-identity-20261216/README.md)。保留[历史工具核验](evidence/serve-reader-history-20261216/README.md)。保留[字符串与工具声明核验](evidence/serve-reader-formats-20261216/README.md)。保留[模板回包核验](evidence/serve-prompt-receipt-20261216/README.md)。保留[已存视觉项核验](evidence/serve-stored-vision-contracts-20261216/README.md)。此项与[已存媒体核验](evidence/serve-stored-media-contracts-20261216/README.md)均为合批范围冻结后的独立 L1 交付，随包分发留到后续批次。保留[容器引用核验](evidence/serve-container-citation-checks-20261216/README.md)，更新 Python 和 Node 预计 10 分钟。保留[已存 Chat 续聊](evidence/serve-stored-chat-replay-20261216/README.md)。旧任务保持原工具绑定。[失败回执与续读记录](evidence/serve-response-terminal-diagnostics-20261216/README.md)保留矛盾终态拒绝和游标续读检查。保留[引用与历史恢复](evidence/serve-client-citation-history-20261216/README.md)检查。Python 和 Node 读取器在工具派发前检查引用地址。Chat 校验历史分段的字符范围，Responses 对缺少原请求的消息也核对已收到的引用和存储结果。Python 的只读恢复工具同时检查初始历史和每轮回执。继续覆盖[Chat 工具调用标识](evidence/serve-chat-tool-identity-20261216/README.md)。同一包包含 Responses 的[审批回执](evidence/serve-mcp-approval-correlation-20261216/README.md)、[输出项和调用方](evidence/serve-tool-item-metadata-20261216/README.md)、[载荷和异步标记](evidence/serve-tool-history-handoff-20261216/README.md)检查。通过 ID 续接审批且需要检查提案内容时，应用要保留已核实的原提案。L1 已通过。要求内置新版的客户依赖下一次综合发行，一起核对两个角色的 Python、Node 和 TypeScript 文件。
+
+**托管 shell 文件**　[直接及程序内调用的文件下载](evidence/serve-shell-file-citations-20261216/README.md)已完成源码 L2。要求回复直接带文件引用的部署，需在同一次综合发行核对主备包的下载、JSON、SSE、旧回执和租户隔离。rev790 原有命令执行和容器文件列表仍可用。并入下列运行时条件，不另排发行。
+
+**MoE 停机回收**　[生产服务停止与重建](evidence/serve-moe-stream-release-20261216/README.md)已通过源码 L2。rev790 在服务析构回执后仍需进程退出回收这部分工作区。要求显式清账的部署并入内存与存储的同一发行条件，在主备两个角色核对辅助流清理和最终配额。没有增加运行时可用容量。
+
+**内存与存储确认**　[已存 Chat 消息页准入](evidence/serve-chat-page-memory-20261216/README.md)已完成 L2。rev790 尚未按展开后的页预留余量。[Responses 释放输入和保留写入原因](evidence/serve-response-reconcile-memory-20261216/README.md)已完成 L2。rev790 在回执未确认时仍会持有已退出任务的输入，自动保存错误可能记成解析失败。[准入规则、失败记录与实机回执](evidence/serve-eval-sampling-memory-20261216/README.md) 已通过 L2。rev790 主备两包都未计入采样子任务的父记录副本。依赖此保护的部署等下一次综合发行，核对两包的计量、永久超限终态、压力恢复、回执丢失、已提交成功的保留和停机移交，并与客户端更新共用一次 L3。三项源码可独立开发。合批窗口确定且设备可用后，预计半个到一个工作日完成资格、回退与登记，出现新失败另估。当前未安排发行。
+
+**故障跟踪**　离线诊断可以区分语法编译超时与解码单步超时。8 份历史日志中仅首轮回退包轻量档命中单步超时。该包实机注入同类故障后，首个请求返回 503，原模型继续完成新的工具请求和流式回填。三个语法子进程都已回收。原始偶发超时的原因仍待定位。 [诊断与同进程恢复](evidence/serve-structured-timeout-ops-20261216/README.md) 运维读取为 L1，同进程恢复为 L2，均已通过。复发时先保存同一实例的阶段、子进程和请求证据，预计半天初判。无需单独发版。
+
+rev790 已登记，保持原停止意图。主包 `f1aea36cd491`，独立回退包 `2a55f246e7eb`。三组需求共用一次综合发行。两包都包含新版 Chat 与 Responses 读取器，已存流核对工具内容、消息归属和终态，受委派子代理的回答可返回独立 token 概率。 [设备回执](evidence/serve-responses-group-20261215/issued.json) · [三组部署条件](evidence/serve-responses-group-20261215/registration/conditions.json) · [六向续答](evidence/serve-responses-task-continuity-20261216/README.md)
+
+四个容量组合在同一严格租约完成 28 条 TLS 请求、10 次生成。两份签封服务在隔离回环上另做 8 条请求、4 次生成。另有 12 条 TLS Chat 覆盖六次中断和恢复，实际读取六次。首次资格租约中回退包轻量档曾有一次语法单步超时 503，原配置补验通过，根因尚未确定。
+
+登记时 13 份受保护记录保持一致，新增模型启动为 0。两包核对 219/231 个成功响应声明。12 个媒体生成和来源检测方法仍待真实资源，私有供应商、R07、R08、R09、听感和用户长稳继续开放。
+
+### rev790 历史部署
 
 [首轮作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152689976973) 运行 41.7 分钟，主合同在 600 秒处中止，已报告 4,211 项通过。[保留失败记录](evidence/serve-responses-group-20261215/registration/phase-incomplete.json)。原提交与时限均未变。[第二次阶段作业](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/49585987308/job/152724307724) 用时 39.6 分钟，4,407 项合同通过。签封业务与 CI 重叠 7.4 分钟。停止态登记用时 46.7 分钟。从合格容量租约开始到登记完成共 141.4 分钟。受监护业务和任务迁移合计有 11.5 分钟与阶段 CI 并行。按登记回执落盘时刻估算，版本归档约 4.3 分钟，发布事务约 23.7 分钟。这些间隔包括校验和进程等待。SDK 流式回放在登记前完成。 [时间依据](evidence/serve-responses-group-20261215/registration/registration-intervals.json)
 
@@ -532,26 +650,26 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-rev790 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 12.64 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-responses-group-20261215/registration/operator-readback.json) · [归档摘要](evidence/serve-responses-group-20261215/issued.json)
+rev792 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 13.13 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-storage-guard-release-20261216/registration/operator-readback.json) · [归档摘要](evidence/serve-storage-guard-release-20261216/issued.json)
 
 在 Thor 上执行只读检查。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求。第一小时检查点为 304 个业务请求。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 原入口完成并写出通过的报告后，在新版源码根目录运行一次[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat、其中 1,440 次工具回填、另 50 条语音请求、首小时与最终检查点、服务身份和停止清理。已包含[原 Chat 复核](evidence/serve-soak-workload-20261215/README.md)，无需重复。命令只读，不启动模型。24 小时尚未实跑。
 
 ```sh
 python3 -IB tools/serve_soak/native_report.py \
-  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-group-20261215/responses-group-operator-be9890505ec2/source/.q4t-work/day-01 \
-  --audit-business-plan-sha256 bc2db5a91fbab51bf3301d2722108a7b4b157652cdf8da3e66a055ad6ec05f25
+  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01 \
+  --audit-business-plan-sha256 07cee55c345e710c4d95eb0dcc1d39a99fc0c81abb6f67fff36a27fa2edce607
 ```
 
 ## 执行规则

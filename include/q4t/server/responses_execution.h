@@ -187,7 +187,8 @@ class ResponsesExecution {
                 std::string* wire);
   Status AppendSummary(std::string_view text, std::string* wire);
   Status CiteFileSearchSources(std::string* wire);
-  Status CitePythonFiles(std::string* wire);
+  Status CiteContainerFiles(std::string* wire);
+  Status CitePythonFiles(std::string* wire) { return CiteContainerFiles(wire); }
   Status CiteWebSearchSources(std::string* wire);
   bool HasWebSearch() const { return !web_bindings_.empty(); }
   bool PendingWebSearch() const { return !web_pending_.empty(); }
@@ -319,6 +320,9 @@ class ResponsesExecution {
   bool Prepared() const { return prepared_; }
   bool Finished() const { return plan_.finished; }
   bool CommitUnknown() const { return commit_unknown_; }
+  // Appending a valid delta may fail while saving its checkpoint. Return the
+  // recorded cause before falling back to a parser or grammar diagnostic.
+  ObjectReply RecordedFailure() const;
   static std::string RenderStreamError(void* owner, int status,
                                        const std::string& message,
                                        std::string_view code,

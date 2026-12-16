@@ -7,6 +7,7 @@
 
 #include "../src/server/object_protocol.h"
 #include "../src/server/program_shell.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
@@ -504,6 +505,65 @@ Q4T_TEST(responses_program_api_truncated_code_never_dispatches) {
   return true;
 }
 
+Q4T_TEST(responses_program_api_forced_choice_keeps_its_scope_after_execution) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  using Choice = OutputConstraints::ToolChoice;
+  const auto program = Object({{"type", String("programmatic_tool_calling")}});
+  const auto mixed = Parse(R"({"type":"allowed_tools","mode":"required",
+    "tools":[{"type":"programmatic_tool_calling"},
+             {"type":"function","name":"read"}]})");
+  bool matched = true;
+  for (const auto& selection : {program, mixed, String("auto"),
+                                String("required")}) {
+    for (int limit : {1, 2}) {
+      auto request = Request();
+      Set(&Field(request, "tools").array[1], "allowed_callers",
+          Parse(R"(["direct","programmatic"])"));
+      Set(&request, "tool_choice", selection);
+      Set(&request, "max_tool_calls", Number(limit));
+      const bool forced =
+          selection.GetString("type") == "programmatic_tool_calling";
+      ResponsesExecution run(objects);
+      Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 42)));
+      const auto& initial = run.Generation().chat.constraints;
+      Q4T_CHECK(initial.AllowsTool(kResponsesProgramModelName) &&
+                initial.AllowsTool("read") == !forced);
+      std::string wire;
+      bool waiting;
+      Q4T_CHECK(Ok(run.Begin(&wire)) &&
+                run.Append(Code("text(6*7);"), {}, &wire) &&
+                Ok(run.RunPrograms(1, &waiting, Silent)) && !waiting);
+      ResponsesGenerationPlan next;
+      Q4T_CHECK(Ok(run.ContinueFileSearch(12, Config(), {}, &next)));
+      const auto& rules = next.chat.constraints;
+      const auto visible = ConstraintTemplateRequest(
+          next.chat.Request(next.generation_request), rules);
+      Q4T_CHECK(visible.GetArray("tools"));
+      const auto rendered = OutputJson(*visible.Find("tools"));
+      std::printf("choice=%s limit=%d direct=%d rendered=%d active=%d\n",
+                  OutputJson(selection).c_str(), limit,
+                  rules.AllowsTool("read"),
+                  rendered.find("\"name\":\"read\"") != std::string::npos,
+                  rules.AllowsTool(kResponsesProgramModelName));
+      matched &= rules.AllowsTool("read") == !forced &&
+                 (rules.choice == Choice::kNone ||
+                  rules.choice == Choice::kAuto) &&
+                 (rendered.find("\"name\":\"read\"") != std::string::npos) ==
+                     !forced;
+      if (limit == 2)
+        Q4T_CHECK(rules.AllowsTool(kResponsesProgramModelName));
+      else if (forced)
+        matched &= rules.choice == Choice::kNone;
+      Q4T_CHECK(run.Append(Text("42"), {}, &wire) &&
+                Ok(run.Finish(false, 1, {5, 0, 13, 0}, 44, &wire)));
+      Q4T_CHECK(OutputJson(*run.PublicResponse().Find("tool_choice")) ==
+                OutputJson(selection));
+    }
+  }
+  return matched;
+}
+
 Q4T_TEST(responses_program_api_no_tool_program_continues_under_shared_budget) {
   Fixture f;
   ObjectStore objects(f.options);
@@ -651,6 +711,106 @@ Q4T_TEST(
             Ok(resumed.Finish(false, 0, {}, 47, &wire)));
   Q4T_CHECK(resumed.PublicResponse().GetArray("output")->array[0].GetString(
                 "result") == "42");
+  return true;
+}
+
+Q4T_TEST(responses_program_api_inline_document_and_video_are_frozen) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto request = Request();
+  auto path = std::filesystem::path(__FILE__).parent_path() /
+              "fixtures/file_video/vp9.webm";
+  std::ifstream input(path, std::ios::binary);
+  Q4T_CHECK(input);
+  std::string data;
+  const std::string bytes(std::istreambuf_iterator<char>(input), {});
+  Q4T_CHECK(q4t::io::EncodeBase64(bytes, 65536, &data));
+  ResponsesExecution run(objects);
+  std::string wire;
+  bool waiting;
+  auto code = "file('data:text/plain;base64,dGhvcjQy');"
+              "file('data:video/webm;base64," + data + "');";
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)) &&
+            Ok(run.Begin(&wire)) && run.Append(Code(code), {}, &wire) &&
+            Ok(run.RunPrograms(1, &waiting, Silent)) && !waiting);
+  const auto output = *run.PublicResponse().GetArray("output");
+  Json parts;
+  Q4T_CHECK(output.array.size() == 2);
+  const auto result = output.array.back().GetString("result");
+  Q4T_CHECK(DecodeResponsesProgramOutput(result, &parts) &&
+            parts.array.size() >= 2);
+  const auto& video = parts.array.back();
+  Q4T_CHECK(OutputJson(parts).find("thor42") != std::string::npos &&
+            OutputJson(parts).find(data) == std::string::npos &&
+            video.GetString("type") == "input_video_frames" &&
+            video.GetArray("video_frames")->array.size() == 6 &&
+            video.GetArray("video_timestamps")->array.at(5).number == 2.5);
+  ModerationContent review;
+  ChatPlanError error;
+  Q4T_CHECK(CollectModerationOutput(output, &review, &error) &&
+            review.images.array.size() == 1 &&
+            review.images.array[0].GetString("type") == "video_frames");
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(0, config, {}, &next)));
+  std::string prompt;
+  std::vector<VisionItem> media;
+  Q4T_CHECK(PrepareChatPrompt(next.generation_request, {}, &prompt, &media,
+                              &error.param, &error.code, nullptr, false,
+                              next.input.async_tool_call_ids, true) &&
+            media.size() == 1 && media[0].kind == VisionItem::kVideo &&
+            media[0].frames.size() == 6 &&
+            prompt.find("thor42") != prompt.npos);
+  Q4T_CHECK(Ok(run.Finish(false, 1, {}, 44, &wire)));
+  Set(&request, "previous_response_id", *run.PublicResponse().Find("id"));
+  Set(&request, "input", String("Describe that recording"));
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.Prepare(request, config, Access(), 45)) &&
+            !restored.PendingProgramResume());
+  Json frozen;
+  Q4T_CHECK(Ok(restored.FreezeInputs(&frozen)));
+  ResponsesExecution queued(objects);
+  Q4T_CHECK(Ok(queued.RestoreInputs(frozen, config, Access(), 46)));
+  media.clear();
+  Q4T_CHECK(PrepareChatPrompt(queued.Generation().generation_request, {},
+                              &prompt, &media, &error.param, &error.code,
+                              nullptr, false, {}, true) &&
+            media.size() == 1 && media[0].frames.size() == 6 &&
+            prompt.find("thor42") != prompt.npos);
+  return true;
+}
+
+Q4T_TEST(responses_program_api_inline_files_reject_external_and_over_budget) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  for (const auto* source :
+       {"file:///etc/passwd", "file_123", "https://example.invalid/file",
+        "data:video/webm;base64,eA==", "data:text/plain;base64,!",
+        "data:text/plain;base64,dGhvcjQy"}) {
+    auto config = Config();
+    config.allow_media = true;
+    auto options = std::make_shared<FileExpansionOptions>();
+    options->max_source_bytes = 5;
+    config.file_inputs = options;
+    ResponsesExecution run(objects);
+    std::string wire;
+    bool waiting;
+    auto code = std::string("text('prefix');file('") + source + "');";
+    Q4T_CHECK(Ok(run.Prepare(Request(), config, Access(), 42)) &&
+              Ok(run.Begin(&wire)) && run.Append(Code(code), {}, &wire));
+    auto result = run.RunPrograms(1, &waiting, Silent);
+    Q4T_CHECK(!result.ok() &&
+              run.Output().Snapshot().GetArray("output")->array.empty());
+    if (std::string_view(source).ends_with("dGhvcjQy"))
+      Q4T_CHECK(result.http_status == 413);
+    if (!std::string_view(source).starts_with("data:"))
+      Q4T_CHECK(result.http_status == 502 &&
+                result.code == "program_output_invalid");
+    ResponsesExecution::ObserveError(&run, 502, "Invalid file",
+                                     "program_output_invalid");
+    Q4T_CHECK(Ok(run.CloseUnfinished()));
+  }
   return true;
 }
 
@@ -1041,6 +1201,117 @@ Q4T_TEST(responses_program_hosted_shell_replay_and_tenant_authority) {
   return true;
 }
 
+Q4T_TEST(responses_program_hosted_shell_binds_only_the_committed_file_version) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto request = HostedRequest(Parse(R"({"type":"container_auto"})"));
+  Set(&request, "max_tool_calls", Number(2));
+  ResponsesExecution first(objects);
+  auto prepared = first.Prepare(request, Config(), Access(), 42);
+  if (!HasHostedShell()) {
+    Q4T_CHECK(prepared.http_status == 503);
+    return true;
+  }
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(
+      Ok(prepared) && Ok(first.Begin(&wire)) &&
+      first.Append(Code("const r=await tools.shell({commands:['printf X "
+                        ">> count; cat count']});text(r.output[0].stdout);"),
+                   {}, &wire) &&
+      Ok(first.RunPrograms(1, &waiting, Silent)) && !waiting);
+  auto history = *first.PublicResponse().GetArray("output");
+  Q4T_CHECK(history.array.size() == 4 &&
+            history.array.back().GetString("result") == "X");
+  const auto& shell = history.array[1];
+  const auto owner = shell.Find("environment")->GetString("container_id");
+  const auto id = shell.GetString("call_id");
+  auto read = ReadProgramShell(objects, Access(), id);
+  Q4T_CHECK(Ok(read));
+  const auto* files = read.value.Find("data")->GetArray("generated_files");
+  Q4T_CHECK(files && files->array.size() == 1 &&
+            files->array[0].GetString("blob_sha256").size() == 64);
+  const auto file = files->array[0].GetString("id");
+  auto answer = [&](ResponsesExecution& run, bool cite) {
+    ResponsesGenerationPlan next;
+    Q4T_CHECK(Ok(run.ContinueFileSearch(12, Config(), {}, &next)) &&
+              run.Append(Text("证😀(sandbox:/mnt/data/count)"), {}, &wire) &&
+              run.CiteContainerFiles(&wire));
+    Q4T_CHECK((wire.find("response.output_text.annotation.added") !=
+               wire.npos) == cite &&
+              Ok(run.Finish(false, 1, {}, 46, &wire)));
+    const auto response = run.PublicResponse();
+    Q4T_CHECK(OutputJson(response).find("blob_sha256") == std::string::npos &&
+              OutputJson(response).find("generated_files") ==
+                  std::string::npos);
+    const auto& refs = response.GetArray("output")
+                           ->array.back()
+                           .GetArray("content")
+                           ->array[0]
+                           .GetArray("annotations")
+                           ->array;
+    Q4T_CHECK(refs.size() == (cite ? 1U : 0U));
+    if (cite) {
+      Q4T_CHECK(refs[0].GetString("container_id") == owner &&
+                refs[0].GetString("file_id") == file &&
+                refs[0].GetInt("start_index") == 3 &&
+                refs[0].GetInt("end_index") == 26);
+    }
+    return true;
+  };
+  auto replay = [&](size_t count, bool cite) {
+    auto prefix = history;
+    prefix.array.resize(count);
+    Set(&request, "input", std::move(prefix));
+    ResponsesExecution resumed(objects);
+    Q4T_CHECK(Ok(resumed.Prepare(request, Config(), Access(), 44)) &&
+              Ok(resumed.Begin(&wire)) &&
+              Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting);
+    return answer(resumed, cite);
+  };
+  Q4T_CHECK(answer(first, true) && replay(1, true) && replay(2, true));
+  auto inspect = [&](const std::string& command, const std::string& expected) {
+    auto result = ExecuteContainerShell(objects, Access(), owner,
+                                        Array({String(command)}), 32);
+    Q4T_CHECK(Ok(result) && result.value.GetArray("output")->array[0].GetString(
+                                "stdout") == expected);
+    return true;
+  };
+  Q4T_CHECK(inspect("cat count", "X"));
+  ObjectRequest write;
+  write.kind = ObjectKind::kToolRun;
+  write.operation = ObjectOperation::kPut;
+  write.scope = Access().scope;
+  write.id = "program_shell_" + Digest(id);
+  write.expected_revision = read.value.GetInt("revision");
+  write.expires_at = read.value.GetInt("expires_at");
+  write.data = *read.value.Find("data");
+  // A legacy receipt can supply stdout but never evidence of a file.
+  std::erase_if(write.data.object, [](const auto& entry) {
+    return entry.first == "generated_files";
+  });
+  auto legacy = objects.Execute(write, Access().deadline);
+  Q4T_CHECK(Ok(legacy) && replay(1, false) && inspect("cat count", "X"));
+  write.expected_revision = legacy.value.GetInt("revision");
+  Set(&write.data, "generated_files", String("corrupt"));
+  auto malformed = objects.Execute(write, Access().deadline);
+  Q4T_CHECK(Ok(malformed) && ReadProgramShell(objects, Access(), id).code ==
+                                 "program_shell_state_invalid");
+  write.expected_revision = malformed.value.GetInt("revision");
+  write.data = *read.value.Find("data");
+  Q4T_CHECK(Ok(objects.Execute(write, Access().deadline)));
+  // An overwrite preserves both ID and byte count. Replay must not rerun
+  // the append or point to different bytes under that ID.
+  Q4T_CHECK(inspect("printf Y > count; cat count", "Y"));
+  const auto path = "/v1/containers/" + owner + "/files/" + file;
+  auto same = HandleContainers(objects, Access(), "GET", path, "");
+  Q4T_CHECK(Ok(same) && same.value.GetInt("bytes") == 1 && replay(2, false) &&
+            inspect("cat count", "Y") &&
+            Ok(HandleContainers(objects, Access(), "DELETE", path, "")) &&
+            replay(1, false));
+  return true;
+}
+
 Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -1102,9 +1373,14 @@ Q4T_TEST(responses_program_hosted_shell_cancel_fences_files_and_receipt) {
             items.array.back().GetString("result") == "progressY");
   ReleaseProgramWorkspace(objects, first);
   ProgramWorkspaceClaim done;
-  Q4T_CHECK(Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &done)) &&
-            done.replay.IsArray() && done.replay.array.size() == 1 &&
-            done.replay.array[0].GetString("stdout") == "progressY");
+  Q4T_CHECK(
+      Ok(ClaimProgramWorkspace(objects, Access(), intent, expires, &done)) &&
+      done.replay.GetArray("output") &&
+      done.replay.GetArray("output")->array.size() == 1 &&
+      done.replay.GetArray("output")->array[0].GetString("stdout") ==
+          "progressY" &&
+      done.replay.GetArray("generated_files") &&
+      done.replay.GetArray("generated_files")->array.size() == 1);
   Q4T_CHECK(Ok(HandleContainers(objects, Access(), "DELETE",
                                 "/v1/containers/" + id, "")));
   Q4T_CHECK(OpenProgramShellContainer(objects, Access(), env, id, expires)

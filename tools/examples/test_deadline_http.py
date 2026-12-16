@@ -86,7 +86,7 @@ class Context:
 
 class DeadlineTests(unittest.TestCase):
     def run_request(self, raw, *, timeout=.25, step=.01, fragment=1,
-                    connect=0, handshake=0, send=0, resolve=0, consume=None):
+                    connect=0, handshake=0, send=0, resolve=0, consume=None, invoke=None):
         self.clock=Clock();self.peer=Peer(self.clock,raw,step=step,fragment=fragment)
         self.peer.send_seconds=send;self.peer.send_fragment=32 if send else 65536
         self.peer.connect=lambda _address:self.peer.advance(connect)
@@ -99,6 +99,8 @@ class DeadlineTests(unittest.TestCase):
         with patch.object(t.time,'monotonic',self.clock.monotonic), \
              patch.object(t,'resolve',addresses), \
              patch.object(t.socket,'socket',lambda *_:self.peer):
+            if invoke:
+                return invoke(self.api)
             with self.api._open(urllib.request.Request(self.api.base+'/models'),10) as response:
                 return (consume or (lambda response:response.read(10)))(response)
 
@@ -169,6 +171,42 @@ class DeadlineTests(unittest.TestCase):
 
     def test_close_delimited_http_body_remains_supported(self):
         self.assertEqual(self.run_request(b'HTTP/1.0 200 OK\r\n\r\nok',step=0),b'ok')
+
+    def test_conflicting_or_invalid_response_lengths(self):
+        for headers in (b'Content-Length: 2\r\nContent-Length: 2',
+                        b'Content-Length: 2\r\nContent-Length: 3',
+                        b'Content-Length: 2, 2', b'Content-Length: +2',
+                        b'Content-Length: 2\r\nTransfer-Encoding: chunked',
+                        b'Transfer-Encoding: gzip', b'Transfer-Encoding: gzip, chunked',
+                        b'Transfer-Encoding: chunked\r\nTransfer-Encoding: gzip'):
+            body = b'2\r\n{}\r\n0\r\n\r\n' if b': chunked' in headers else b'{}'
+            with self.subTest(headers=headers):
+                with self.assertRaises(http.client.HTTPException):
+                    self.run_request(b'HTTP/1.1 200 OK\r\n' + headers +
+                                     b'\r\n\r\n' + body, step=0)
+                self.assertTrue(self.peer.closed)
+                self.assertTrue(all(f.closed for f in self.peer.files))
+
+    def test_chunked_requires_valid_boundaries_even_after_complete_json(self):
+        head = b'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n'
+        for body in (b'+2\r\n{}\r\n0\r\n\r\n', b'0x2\r\n{}\r\n0\r\n\r\n',
+                     b'2\n{}\r\n0\r\n\r\n', b'2\r\n{}xx0\r\n\r\n',
+                     b'2\r\n{}\r\n+0\r\n\r\n', b'2\r\n{}\r\n0\r\n\n',
+                     b'2\r\n{}\r\n0\r\nContent-Length: 1\r\n\r\n',
+                     b'2\r\n{}\r\n0\r\nContent-Range: bytes 0-1/8\r\n\r\n',
+                     b'2\r\n{}\r\n0\r\nContent-Type: text/plain\r\n\r\n'):
+            with self.subTest(body=body):
+                with self.assertRaises(http.client.HTTPException):
+                    self.run_request(head + body, step=0, fragment=3)
+                self.assertTrue(self.peer.closed)
+                self.assertTrue(all(f.closed for f in self.peer.files))
+
+    def test_chunk_extensions_and_non_authoritative_trailers(self):
+        raw = (b'HTTP/1.1 200 OK\r\nTransfer-Encoding: Chunked\r\n\r\n'
+               b'1;tag=x\r\n{\r\n01\r\n}\r\n0\r\nX-Counter: 2\r\n\r\n')
+        self.assertEqual(self.run_request(raw, step=0), b'{}')
+        self.assertTrue(self.peer.closed)
+        self.assertTrue(all(f.closed for f in self.peer.files))
 
     def test_deadline_late_consumer_is_not_committed(self):
         def consume(response):

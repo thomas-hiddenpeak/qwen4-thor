@@ -1,5 +1,15 @@
 # 持久项目查询任务
 
+[本次独立客户端和升级记录](../../docs/evidence/serve-chat-answer-lookup-20261216/README.md)覆盖 #733 至 #739 共用的运行时。旧任务可保持原版。需要升级时先备份，核对来源后显式规划和应用。
+
+[当前传输与直接升级](../../docs/evidence/serve-http-framing-20261216/README.md)覆盖 #730、#731、#732。三种来源均可通过一次显式规划和应用直达本版。先核验备份，无需按提交顺序重复迁移。
+
+[两版来源的迁移与传输验收](../../docs/evidence/serve-task-reply-integrity-20261216/README.md)覆盖 #730 和 #731。旧任务升级前先备份，按下文使用 `plan-migration` 和 `apply-migration`。若预检响应截断，先排查代理和连接后再显式续跑。若生成回包不完整，保留 `REQUEST_UNKNOWN` 并核对远端实际结果。独立客户端包不包含此任务管理器。
+
+[#708 之后的来源核验](../../docs/evidence/serve-reader-formats-20261216/README.md)覆盖字符串格式更新。迁移必须精确匹配 18 个旧文件，复核时保留未决状态和已保存结果。安装独立客户端包不会迁移旧任务。
+
+Python 读取器更新会改变任务源码摘要。使用 [#700 来源的四状态复核](../../docs/evidence/serve-chat-argument-budgets-20261216/README.md)核对旧任务。旧任务可继续使用旧源码，升级前先保存备份，按下文显式规划并应用。客户身份、协议和预算不随本次源码升级改变，未知结果仍需人工核实。
+
 Chat 读取器的用量核对改变了任务运行时的源码身份。[兼容登记与四状态迁移](../../docs/evidence/serve-chat-detail-20261215/README.md)已覆盖主线 80a1ea9e6 的旧写入端。升级任务时使用完整源码和下文的显式迁移流程。独立客户端归档仅供普通应用导入。
 
 每轮只授权一个现代工具调用。单次返回多个调用、收到旧式无 ID 调用或禁用工具后仍要求读取时，执行器在读取前记录 `response_or_business_contract`。迁移前已保存的超额计划不能继续读取。若其结果未知，保留 `TOOL_UNKNOWN`，只允许放弃，不能用 `repeat-read` 重试。既有任务按下文的源码升级流程显式迁移。[旧函数迁移和任务恢复](../../docs/evidence/serve-legacy-migration-20261214/README.md)
@@ -172,6 +182,8 @@ Conversations。三条路径分别在 Thor 上验证迁移、恢复、身份与�
 已保存的结果继续使用，结果未知的任务保持待确认。 [验证记录](../../docs/evidence/serve-history-alias-projection-20261214/README.md)
 
 ### 双包切换前检查
+
+rev792 主包 `4d414966` 与回退包 `530352b8` 可双向显式迁移，rev790 的两个角色均可迁往任一新包。 [六向实机记录](../../docs/evidence/serve-storage-task-continuity-20261216/README.md)仅覆盖主模型名下的只读项目任务。先确认完整协议摘要。保留旧任务快照和原始预算。服务自动回退不会把新任务迁回 rev790。
 
 rev790 主包 `8a846f54` 与回退包 `a618c9cc` 可双向显式迁移，rev788 的两个角色均可迁往任一新包。 [六向实机记录](../../docs/evidence/serve-responses-task-continuity-20261216/README.md)仅覆盖主模型名下的只读项目任务。先确认完整协议摘要。保留旧任务快照和原始预算。服务自动回退不会把新任务迁回 rev788。
 

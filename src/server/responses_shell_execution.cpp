@@ -89,14 +89,17 @@ Status ResponsesOutput::ShellOutput(size_t index, size_t command, size_t count,
   return {};
 }
 
-Status ResponsesOutput::EndShell(size_t index, size_t count,
-                                 std::string* wire) {
+Status ResponsesOutput::EndShell(size_t index, size_t count, std::string* wire,
+                                 const std::string& container,
+                                 const io::Json* generated_files) {
   wire->clear();
   if (!started_ || terminal_ || index >= Items().array.size() ||
       closed_items_.contains(index) ||
       Items().array[index].GetString("type") != "shell_call_output" ||
       Items().array[index].GetArray("output")->array.size() != count)
     return Status::Fail("Incomplete shell output");
+  auto tracked = TrackContainerFiles(index, container, generated_files);
+  if (!tracked) return tracked;
   CloseItem(index, false, wire);
   return {};
 }
@@ -198,8 +201,10 @@ ObjectReply ResponsesExecution::RunShellAction(
   const auto done = [&](const Json& row) {
     return emit(output_.ShellOutput(index, command++, count, row, true, &wire));
   };
+  const auto container = call.Find("environment")->GetString("container_id");
+  Json generated;
   if (replay) {
-    for (const auto& row : replay->array)
+    for (const auto& row : replay->GetArray("output")->array)
       if (!done(row)) return transport;
   } else {
     std::optional<size_t> duration;
@@ -207,16 +212,20 @@ ObjectReply ResponsesExecution::RunShellAction(
       duration = action.GetInt("timeout_ms");
     const size_t budget = action.GetInt("max_output_length", kMaxShellOutput);
     auto run = ExecuteContainerShell(
-        objects_, access_, call.Find("environment")->GetString("container_id"),
-        commands, kMaxShellOutput, done,
+        objects_, access_, container, commands, kMaxShellOutput, done,
         [&](size_t n, const Json& part) {
           return emit(output_.ShellOutput(index, n, count, part, false, &wire));
         },
         budget, duration, claim, cipher_config_.shell_network.get());
     if (!transport.ok()) return transport;
     if (!run.ok()) return run;
+    if (!run.value.GetArray("generated_files"))
+      return Error(503, "shell_output_invalid", "Missing workspace snapshot");
+    generated = std::move(Field(run.value, "generated_files"));
   }
-  if (!emit(output_.EndShell(index, count, &wire))) return transport;
+  const auto* files = replay ? replay->GetArray("generated_files") : &generated;
+  if (!emit(output_.EndShell(index, count, &wire, container, files)))
+    return transport;
   return {};
 }
 
@@ -256,7 +265,7 @@ ObjectReply ResponsesExecution::ExecuteProgramShell(
   ProgramWorkspaceClaim claim;
   auto held = ClaimProgramWorkspace(objects_, access_, intent, expires, &claim);
   if (!held.ok()) return held;
-  if (claim.replay.IsArray())
+  if (claim.replay.IsObject())
     return RunShellAction(call, nullptr, &claim.replay, include_call, publish);
   ScopeExit release([&] { ReleaseProgramWorkspace(objects_, std::move(claim)); });
   auto env = BoundContainerToolOptions(definition, program.shell_authority);

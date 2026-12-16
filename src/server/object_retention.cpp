@@ -14,6 +14,7 @@
 #include "q4t/server/batch_state.h"
 #include "q4t/server/input_snapshot.h"
 #include "q4t/server/batch_checkpoint.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/trace/sha256.h"
 
 namespace q4t::server {
@@ -678,7 +679,10 @@ ObjectRetentionInfo InspectObjectRetention(std::string_view kind,
     inspector.value.collect_when_unreferenced = true;
   } else if (kind == "tool_run") {
     const auto format = data.GetString("format");
-    if (format == "q4t.container_workspace.v1") {
+    if (format == StoredWrite::kFormat) {
+      // Replay consults live resources. A receipt must never extend their TTL.
+      inspector.value.uncertain = !StoredWrite::ValidReceipt(data);
+    } else if (format == "q4t.container_workspace.v1") {
       const auto* files = data.GetArray("files");
       if (!files)
         inspector.value.uncertain = true;

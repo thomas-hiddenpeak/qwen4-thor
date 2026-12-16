@@ -3222,6 +3222,130 @@ Q4T_TEST(responses_jobs_executor_exception_does_not_stop_following_work) {
   return true;
 }
 
+Q4T_TEST(responses_jobs_uncertain_finish_releases_input_but_keeps_ownership) {
+  ObjectWorkerEntryForTesting("--q4t-object-worker-commit-pause");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  options.max_jobs = 2;
+  options.max_client_jobs = 1;
+  background_room = 8ULL << 20;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  std::atomic<int> attempted{0}, lost{0};
+  std::weak_ptr<RequestControl> first;
+  ResponsesJobs jobs(objects, options, [&](auto& job) {
+    if (++attempted == 1) {
+      first = job.control;
+      // Leave room for one input, not two. A second tenant can only
+      // progress if the drained owner gives up its input reservation.
+      background_room = budget->Used() + 1024;
+    }
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kContent;
+    delta.text = "completed before lost receipt";
+    std::string wire;
+    if (!job.run->Append(delta, "null", &wire))
+      throw std::runtime_error("background append");
+    // The worker stops after committing the transaction journal.
+    job.run->BindCancellation(Clock::now() + 250ms, {});
+    auto result =
+        job.run->Finish(false, 0, {5, 0, 2, 0}, std::time(nullptr), &wire);
+    if (result.commit_unknown) ++lost;
+  });
+  const auto alpha = f.Submit(jobs, objects);
+  Q4T_CHECK(Ok(alpha) && Wait([&] { return jobs.Health().uncertain == 1; }));
+  const auto id = alpha.value.GetString("id");
+  const auto held = jobs.Health();
+  Q4T_CHECK(lost == 1 && held.owned == 1 && !held.running && !held.queued);
+  Q4T_CHECK(!held.input_bytes && !held.input_reserved_bytes && !budget->Used());
+  // The control is still indexed. The execution's references to it are gone.
+  Q4T_CHECK(first.use_count() == 1 && !f.clients.Usage(0).data_active);
+  Q4T_CHECK(!jobs.RequestCancel("client:beta", id));
+  Q4T_CHECK(jobs.RequestCancel("client:alpha", id));
+  Q4T_CHECK(f.Submit(jobs, objects).code == "background_capacity_exhausted");
+  const auto beta = f.Submit(jobs, objects, "beta");
+  Q4T_CHECK(Ok(beta) && Wait([&] { return !jobs.Health().owned; }));
+  Q4T_CHECK(attempted == 2 && lost == 2 && first.expired() && !budget->Used());
+  for (const auto& item :
+       {std::pair{&alpha, "alpha"}, std::pair{&beta, "beta"}}) {
+    const auto response = ResponsesState(objects).Retrieve(
+        item.first->value.GetString("id"), Access(item.second));
+    Q4T_CHECK(Ok(response) && response.value.GetString("status") == "completed");
+    Q4T_CHECK(
+        OutputJson(response.value).contains("completed before lost receipt"));
+  }
+  Q4T_CHECK(!jobs.Health().input_memory_rejections && !jobs.Health().failed);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_unknown_begin_drops_payload_before_reconciliation) {
+  ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  background_room = 8ULL << 20;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  std::atomic<int> calls{0};
+  ResponsesJobs jobs(objects, options, [&](auto&) { ++calls; });
+  auto run = std::make_unique<ResponsesExecution>(objects);
+  Q4T_CHECK(Ok(run->Prepare(Parse(R"({"input":"question","background":true})"),
+                            Config(), Access(), std::time(nullptr), true)));
+  const auto id = run->Id();
+  const auto client = f.Identity();
+  ClientLease permit;
+  Q4T_CHECK(permit.Acquire(f.clients, client, ClientLane::kData));
+  const auto reply = jobs.Submit(std::move(run), client, [&](ClientLease& next) {
+    return permit.TransferTo(next);
+  });
+  Q4T_CHECK(reply.commit_unknown && permit.Holds(client, ClientLane::kData));
+  const auto health = jobs.Health();
+  Q4T_CHECK(health.owned == 1 && health.uncertain == 1 && !health.input_bytes &&
+            !health.input_reserved_bytes && !budget->Used());
+  Q4T_CHECK(Wait([&] { return !jobs.Health().owned; }));
+  const auto result = ResponsesState(objects).Retrieve(id, Access());
+  Q4T_CHECK(Ok(result) && result.value.GetString("status") == "failed");
+  Q4T_CHECK(result.value.Find("error")->GetString("code") ==
+            "background_execution_interrupted");
+  Q4T_CHECK(!jobs.Health().failed && !calls && !budget->Used());
+  return true;
+}
+
+Q4T_TEST(responses_jobs_stop_during_transfer_retrieves_drained_identity) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesJobsOptions options;
+  background_room = 8ULL << 20;
+  auto budget = std::make_shared<OptionalMemoryBudget>(HasJobMemory);
+  options.input_memory = budget;
+  std::atomic<int> calls{0};
+  ResponsesJobs jobs(objects, options, [&](auto&) { ++calls; });
+  auto run = std::make_unique<ResponsesExecution>(objects);
+  Q4T_CHECK(Ok(run->Prepare(Parse(R"({"input":"question","background":true})"),
+                            Config(), Access(), std::time(nullptr), true)));
+  const auto id = run->Id();
+  const auto client = f.Identity();
+  ClientLease permit;
+  Q4T_CHECK(permit.Acquire(f.clients, client, ClientLane::kData));
+  const auto reply = jobs.Submit(std::move(run), client, [&](ClientLease& next) {
+    jobs.RequestStop();
+    return permit.TransferTo(next);
+  });
+  jobs.Join();
+  Q4T_CHECK(Ok(reply) && reply.value.GetString("status") == "cancelled" &&
+            reply.value.GetString("id") == id);
+  const auto saved = ResponsesState(objects).Retrieve(id, Access());
+  Q4T_CHECK(Ok(saved) && OutputJson(saved.value) == OutputJson(reply.value));
+  const auto health = jobs.Health();
+  Q4T_CHECK(!calls && !health.failed && !health.owned && health.stopping &&
+            !health.input_bytes && !health.input_reserved_bytes &&
+            !budget->Used() && !f.clients.Usage(0).data_active);
+  return true;
+}
+
 Q4T_TEST(responses_jobs_unknown_start_is_reconciled_without_execution) {
   struct Reset {
     ~Reset() { ObjectWorkerEntryForTesting({}); }
@@ -3753,6 +3877,52 @@ Q4T_TEST(responses_foreground_unknown_success_preserves_committed_result) {
   Q4T_CHECK(after.value.Find("data")->Find("response")->GetString("status") ==
             "completed");
   Q4T_CHECK(jobs.Health().foreground_reconciled == 1 && !jobs.Health().failed);
+  return true;
+}
+
+Q4T_TEST(responses_output_checkpoint_distinguishes_unknown_and_local_timeout) {
+  for (const bool lost : {false, true}) {
+    ResetForegroundWorker reset;
+    if (lost)
+      ObjectWorkerEntryForTesting("--q4t-object-worker-second-put-lost-ack");
+    Fixture f;
+    ObjectStore objects(f.options);
+    ResponsesJobs jobs(objects, {}, [](auto&) {
+      throw std::runtime_error("unexpected execution");
+    });
+    ResponsesExecution run(objects, &jobs, true);
+    Q4T_CHECK(PrepareForeground(run));
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)) && run.RecordedFailure().ok());
+    // Cross the automatic checkpoint threshold with a valid text delta.
+    // Expire before dispatch, or lose the reply after the second put.
+    auto text = ForegroundText();
+    text.text.assign(70 * 1024, 'x');
+    run.BindCancellation(Clock::now() + (lost ? 300ms : -1ms), {});
+    Q4T_CHECK(!run.Append(text, "null", &wire) && wire.empty());
+    const auto failure = run.RecordedFailure();
+    Q4T_CHECK(!failure.ok() && failure.commit_unknown == lost);
+    Q4T_CHECK(failure.http_status == 504 || (lost && failure.http_status == 503));
+    Q4T_CHECK(failure.ClientCode() ==
+              (lost ? "object_commit_unknown" : "object_timeout"));
+    if (lost) {
+      Q4T_CHECK(failure.value.GetString("response_id") == run.Id());
+      Q4T_CHECK(failure.ClientMessage().contains(run.Id()));
+    }
+    const auto terminal = ResponsesExecution::RenderStreamError(
+        &run, failure.http_status, failure.ClientMessage(), failure.ClientCode(),
+        {});
+    Q4T_CHECK(terminal.contains(failure.ClientCode()));
+    Q4T_CHECK(terminal.contains("event: response.failed") == !lost);
+    Q4T_CHECK(terminal.contains("event: error") == lost);
+    run.BindCancellation(Clock::now() + 5s, {});
+    Q4T_CHECK(Ok(run.CloseUnfinished()));
+    Q4T_CHECK(Wait([&] { return jobs.Health().foreground_owned == 0; }));
+    const auto saved = ResponsesState(objects).Retrieve(run.Id(), Access());
+    Q4T_CHECK(Ok(saved) && saved.value.GetString("status") == "failed");
+    Q4T_CHECK(saved.value.Find("error")->GetString("code") ==
+              (lost ? "response_execution_interrupted" : "object_timeout"));
+  }
   return true;
 }
 

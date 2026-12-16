@@ -1,6 +1,34 @@
 # Chat 工具客户端
 
+调用严格函数前检查[字符串格式和字面量](evidence/serve-reader-formats-20261216/README.md)。发现格式不符时停止派发。回填错误的选项只允许保留无法解析的原始参数，不会绕过已解析值的声明检查。
+
 接入时先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文的单项归档分别记录当时的测试版本。需要检查旧任务时，保留创建任务时使用的源码和原始回包。
+
+## 从已存 Chat 恢复输入历史
+
+参数不是可执行对象时，可保留带 ID 的原始调用，用错误结果关闭这一轮。不要调用工具。无 ID 的旧历史中，参数字符串必须能按原生规则解析为对象。这一区分也适用于跨页恢复。[边界和反例](evidence/serve-chat-argument-budgets-20261216/README.md)
+
+恢复时核对音频格式与跨页数量、文件来源、内联编码和缓存标记。文件授权及解码仍由服务端负责。
+
+整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
+
+使用[当前独立包](evidence/serve-chat-answer-lookup-20261216/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+
+```python
+messages = api.stored_messages(completion_id, page_size=3, expected_count=6)
+```
+
+```js
+const messages = await api.storedMessages(completionId, {
+  pageSize: 3, expectedCount: 6,
+});
+```
+
+已有原始 JSON 分页时，按升序交给 Python 的 `restore_stored_messages(completion_id, pages, expected_count=6)` 或 Node 的 `restoreStoredMessages(completionId, pages, { expectedCount: 6 })`。使用从头开始的完整 q4t 消息页，保留原始数值精度。只返回输入消息，不会补入这次生成的答案、调用工具或自动提交新请求。续聊时由应用核实并按需追加已生成的回答及后续消息，重新指定所需请求选项。旧任务继续按原账本恢复。
+
+在线读取按升序分页，共用一个网络时限，每页 1 至 100 条。最多还原 4,096 条，累计限 32 MiB，Node 单次 GET 另限 8 MiB。发起新请求时仍适用原请求大小限制。两端按记录 ID 和序号核对行标识，检查内容投影和跨页工具结果。发现异常不会返回部分历史。若服务恰在合法前缀上提前报告结束，只有提供独立的原始消息数才能查出少行。消息标识不能证明内容可信，媒体和文件引用仍需有效授权。
+
+读取时收到 `503 chat_page_memory_exhausted` 表示当前页展开余量不足。保留原始 completion_id，待余量恢复后再调用读取入口。可缩小每页条数。若是 `object_reply_memory_exhausted`，存储帧可能在分页前就已超过可用余量。两种情况都不要重发原 Chat 或工具操作。见[实机续聊及中断回放](evidence/serve-chat-page-memory-20261216/README.md)。[rev792 主备包](evidence/serve-storage-guard-release-20261216/README.md)均按展开后的页面预留余量，rev790 尚未包含此检查。
 
 ## Chat 工具回填前的 ID 和名称检查
 
@@ -60,7 +88,7 @@ selected = reply.select(index)
 
 调用方取消或达到 `timeoutMs` 时，本次调用会拒绝，即使 `sink` 或自定义 Fetch 仍在等待。异常的 `capture` 保留已经读取的原始前缀和 `transport_eof`，客户端不会重试生成。回调自身已发起的文件或网络写入由应用收尾。只从成功返回的完整响应提取和执行工具。 [合同与失败反例](../tools/examples/js/test_chat_client.mjs)
 
-Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。已登记 rev762 中的客户端会随下次综合封包更新。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
+Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。此项已随后续版本交付。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
 
 ## 2026 年 11 月 2 至 3 日的开发与验收记录
 

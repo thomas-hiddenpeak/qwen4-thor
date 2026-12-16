@@ -6,6 +6,10 @@
 #include <iterator>
 #include <thread>
 
+#include "../src/server/responses_json.h"
+#include "q4t/server/auxiliary_resources.h"
+#include "q4t/server/conversation_api.h"
+#include "q4t/server/responses_web_search.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/grammar_process.h"
@@ -82,7 +86,8 @@ ObjectReply ItemRecord(ObjectStore& store, std::string id) {
 }
 }  // namespace
 
-Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
+namespace {
+bool LostCreationReceipt(bool keyed) {
   ObjectWorkerEntryForTesting("--q4t-object-worker-commit-pause");
   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
   Fixture f;
@@ -97,7 +102,11 @@ Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
   };
   // The worker pauses after publishing its transaction. Cancel only once that
   // decision exists, without imposing a tiny I/O timeout on later recovery.
-  const auto created = states.Create(Json(), Parse("[]"), interrupted);
+  const auto created = keyed
+      ? HandleConversationRequest(objects, "POST", "/v1/conversations", "{}",
+                                  interrupted, nullptr, nullptr, false,
+                                  "lost-before-ack")
+      : states.Create(Json(), Parse("[]"), interrupted);
   const auto cleanup_deadline = Clock::now() + 2s;
   while (Clock::now() < cleanup_deadline) {
     detail::PollIsolatedWorkers(IsolatedWorkerDomain::kObjects);
@@ -121,8 +130,24 @@ Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
             std::string::npos);
   const auto confirmed = states.Retrieve(id, Access());
   Q4T_CHECK(Ok(confirmed) && confirmed.value.GetString("id") == id);
+  if (keyed) {
+    const auto retry = HandleConversationRequest(
+        objects, "POST", "/v1/conversations", "{}", Access(), nullptr,
+        nullptr, true, "lost-before-ack");
+    Q4T_CHECK(Ok(retry) &&
+              OutputJson(retry.value) == OutputJson(confirmed.value));
+  }
   Q4T_CHECK(!fs::exists(journal) && objects.Health().workers_started == 2);
   return true;
+}
+}  // namespace
+
+Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
+  return LostCreationReceipt(false);
+}
+
+Q4T_TEST(conversation_keyed_create_recovers_after_journal_commit_interruption) {
+  return LostCreationReceipt(true);
 }
 
 Q4T_TEST(conversation_state_crud_restart_and_item_retention) {
@@ -719,5 +744,172 @@ Q4T_TEST(conversation_state_large_item_survives_membership_shift_and_restart) {
   Q4T_CHECK(Ok(resolved) && resolved.value.array.size() == 1 &&
             resolved.value.array[0].GetArray("content")->array[0].GetString(
                 "file_data") == bytes);
+  return true;
+}
+
+Q4T_TEST(conversation_item_reads_keep_the_claim_until_the_http_owner_exits) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto items = Items({"msg_a", "msg_b", "msg_c"});
+  auto parts = Parse("[]");
+  parts.array.assign(175, Parse(R"({"type":"input_text","text":"x"})"));
+  Set(&items.array[1], "content", std::move(parts));
+  auto created = ConversationState(store).Create(Json(), items, Access());
+  Q4T_CHECK(Ok(created));
+  const auto path =
+      "/v1/conversations/" + created.value.GetString("id") + "/items";
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget(
+      [](uint64_t bytes) { return bytes <= available; });
+  auto read = [&](const std::string& suffix, OptionalMemoryLease& lease,
+                  StateAccess access = Access()) {
+    return HandleConversationRequest(store, "GET", path + suffix, "", access,
+                                     nullptr, &lease);
+  };
+  OptionalMemoryLease denied(budget);
+  auto small = read("?limit=1", denied);
+  Q4T_CHECK(Ok(small) && small.value.GetString("last_id") == "msg_c" &&
+            small.value.GetBool("has_more"));
+  Q4T_CHECK(read("?after=missing", denied).http_status == 400);
+  Q4T_CHECK(read("/missing", denied).http_status == 404);
+  Q4T_CHECK(read("/msg_b", denied, Access("client:b")).http_status == 404);
+  Q4T_CHECK(read("", denied, Access("client:b")).http_status == 404);
+  for (const auto* suffix : {"/msg_b", "?order=asc&after=msg_a&limit=1",
+                             "?after=msg_c&limit=1", ""}) {
+    auto result = read(suffix, denied);
+    Q4T_CHECK(result.http_status == 503 && result.value.IsNull() &&
+              !result.commit_unknown && !budget.Used() &&
+              result.code == "conversation_read_memory_exhausted");
+  }
+  std::string wire;
+  {
+    available = 1ULL << 30;
+    OptionalMemoryLease active(budget);
+    const auto held = read("/msg_b", active);
+    Q4T_CHECK(Ok(held) && budget.Used() > 65536);
+    const auto reserved = budget.Used();
+    wire = OutputJson(held.value);
+    Q4T_CHECK(wire.size() < 65536);
+    available = OptionalMemoryBudget::kMargin + reserved;
+    Q4T_CHECK(read("/msg_b", denied).http_status == 503);
+    Q4T_CHECK(Ok(read("?limit=1&order=asc", denied)));
+    Q4T_CHECK(budget.Used() == reserved);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    OptionalMemoryLease retry(budget);
+    auto result = read("/msg_b", retry);
+    Q4T_CHECK(Ok(result) && OutputJson(result.value) == wire && budget.Used());
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
+Q4T_TEST(conversation_page_charges_the_combined_selected_items) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ConversationState states(store);
+  auto items = Items({"msg_first", "msg_last"});
+  for (auto& item : items.array) {
+    auto parts = Parse("[]");
+    parts.array.assign(90, Parse(R"({"type":"input_text","text":"a"})"));
+    Set(&item, "content", std::move(parts));
+  }
+  auto created = states.Create(Json(), items, Access());
+  Q4T_CHECK(Ok(created));
+  auto id = created.value.GetString("id");
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease denied(budget);
+  for (bool descending : {false, true}) {
+    ItemViewOptions view;
+    view.descending = descending;
+    auto page = [&] { return states.ListItems(id, view, Access(), &denied); };
+    Q4T_CHECK(page().code == "conversation_read_memory_exhausted");
+    view.limit = 1;
+    auto first = page();
+    Q4T_CHECK(Ok(first) && first.value.GetBool("has_more"));
+    view.after = first.value.GetString("last_id");
+    auto last = page();
+    Q4T_CHECK(Ok(last) && !last.value.GetBool("has_more") &&
+              last.value.GetString("last_id") != view.after);
+    view.after = last.value.GetString("last_id");
+    auto empty = page();
+    Q4T_CHECK(Ok(empty) && empty.value.GetArray("data")->array.empty() &&
+              !budget.Used());
+  }
+  return true;
+}
+
+Q4T_TEST(conversation_reads_charge_web_image_expansion_only_when_selected) {
+  using responses_detail::Field;
+  Fixture f;
+  ObjectStore store(f.options);
+  ConversationState states(store);
+  auto items = Parse(R"([{"type":"web_search_call","id":"ws_test",
+       "status":"completed","action":{"type":"search","query":"test"}}])");
+  auto created = states.Create(Json(), items, Access());
+  Q4T_CHECK(Ok(created));
+  auto id = created.value.GetString("id");
+  ObjectRequest request;
+  request.kind = ObjectKind::kConversation;
+  request.scope = Access().scope;
+  request.id = id;
+  auto row = store.Execute(request, Clock::now() + 5s);
+  Q4T_CHECK(Ok(row));
+  request.operation = ObjectOperation::kPut;
+  request.expected_revision = row.value.GetInt("revision");
+  request.data = *row.value.Find("data");
+  WebExecutionResult web;
+  auto& source = web.sources.emplace_back();
+  source.url = "https://example.invalid/" + std::string(1200, 'x');
+  source.source_sha256 = std::string(64, 'a');
+  web.context = Parse(R"({"results":[{"images":[]}]})");
+  auto& result = Field(web.context, "results").array.front();
+  Field(result, "url") = String(source.url);
+  Field(result, "source_sha256") = String(source.source_sha256);
+  Field(result, "images")
+      .array.assign(60, Parse(R"({"url":"https://example.invalid/image"})"));
+  Q4T_CHECK(Ok(BindWebContext(items.array[0], web,
+                              &Field(request.data, "web_content"))));
+  Q4T_CHECK(OutputJson(request.data).size() < 65536);
+  Q4T_CHECK(Ok(store.Execute(request, Clock::now() + 5s)));
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease denied(budget);
+  ItemViewOptions view;
+  auto get = [&] {
+    return states.RetrieveItem(id, "ws_test", view, Access(), &denied);
+  };
+  Q4T_CHECK(Ok(get()) && Ok(states.ListItems(id, view, Access(), &denied)));
+  view.include.emplace_back("web_search_call.results");
+  Q4T_CHECK(get().code == "conversation_read_memory_exhausted");
+  Q4T_CHECK(states.ListItems(id, view, Access(), &denied).http_status == 503);
+  auto shown = states.RetrieveItem(id, "ws_test", view, Access());
+  Q4T_CHECK(Ok(shown) && OutputJson(shown.value).size() > 65536);
+
+  // Importing the item into a different conversation discovers the image
+  // context only after resolving its independently stored bindings.
+  ObjectRequest imported;
+  imported.kind = ObjectKind::kConversationItem;
+  imported.scope = Access().scope;
+  imported.id = "ws_test";
+  auto saved = store.Execute(imported, Access().deadline);
+  Q4T_CHECK(Ok(saved));
+  imported.operation = ObjectOperation::kPut;
+  imported.expected_revision = saved.value.GetInt("revision");
+  imported.data = *saved.value.Find("data");
+  Field(imported.data, "web_content") = *request.data.Find("web_content");
+  Q4T_CHECK(Ok(store.Execute(imported, Access().deadline)));
+  ConversationState guarded(store, &denied);
+  auto other = guarded.Create(Json(), Parse("[]"), Access());
+  Q4T_CHECK(Ok(other));
+  const auto to = other.value.GetString("id");
+  auto refusal = guarded.Append(to, items, view, Access());
+  Q4T_CHECK(refusal.code == "conversation_write_memory_exhausted" &&
+            !budget.Used());
+  auto empty = states.ListItems(to, {}, Access());
+  Q4T_CHECK(Ok(empty) && empty.value.GetArray("data")->array.empty());
+  auto recovered = states.Append(to, items, view, Access());
+  Q4T_CHECK(Ok(recovered) && OutputJson(recovered.value).size() > 65536);
   return true;
 }

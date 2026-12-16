@@ -2,9 +2,39 @@
 
 ### 工具流接入
 
+[委派回答](evidence/serve-agent-result-readers-20261216/README.md)按调用者和目标核对本轮可见子任务消息。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
+
+[托管工具读取](evidence/serve-hosted-output-readers-20261216/README.md)按命令序号检查标准输出、标准错误与退出状态。续读只核对可见片段，协议冲突时停止派发。
+
+[文件检索的完成事件](evidence/serve-file-search-receipts-20261216/README.md)须与终态或同 ID 查询的内容一致。回放与补查选用相同的 include，遇到冲突保留最后可信位置。
+
+Python [分块响应检查](evidence/serve-http-framing-20261216/README.md)还要求合法的块长与结束行。存在冲突的传输边界时，即使已经收到 DONE 也保留未知结果。
+
+[Chat 工具回包](evidence/serve-chat-reply-integrity-20261216/README.md)若带 Content-Range 或冲突的 Content-Type，即使正文出现 DONE 也不能据此执行工具。捕获字节保留作排查。
+
+[工具发现事件](evidence/serve-discovery-bindings-20261216/README.md)的开始、结束和最终快照须保持同一组约束。以完整原请求核对终态后再派发。断流时沿用最后已核实的游标。
+
+[跨进程续读](evidence/serve-response-checkpoint-20261216/README.md)保留已核实的序号、进度、输出标记、模板版本和校验摘要。恢复失败时保留原记录。不要自动退回数字游标。签名无法防止重放旧记录，应用须原子保存最新位置和按调用 ID 去重的执行记录。参见[两种语言的接入示例](../tools/serve_responses/README.md#cross-process-checkpoints)。
+
+[游标与工具授权](evidence/serve-tool-policy-resume-20261216/README.md)在接收下一段流之前拒绝改写原请求中的工具规则或审批。原生进度快照和终态还需回显显式选择及限制，只有 ID 的通知可省略这些字段。
+
+[程序调用选择](evidence/serve-program-choice-20261216/README.md)在回查和续读时继续限制直接调用。回查验证失败时保留已核对的进度，未核验的工具事件不推进公开游标。
+
+[程序媒体结果](evidence/serve-program-media-reader-20261216/README.md)在各处回包一致时仍核对时间戳、内联帧和数据类型。失败后保留此前的游标，修复来源后按原 ID 续读。
+
+[Responses 回显核验](evidence/serve-response-format-identity-20261216/README.md)覆盖直返、创建和执行中快照、终态、断线续读和同 ID 查回。同一对象可保存格式摘要，持久化数字游标的应用需保留原请求。
+
+[Responses 历史工具验证](evidence/serve-reader-history-20261216/README.md)覆盖可见压缩窗口与本地历史副本。将相同的 `tool_history` 或 `toolHistory` 传给读取和工具筛选入口。
+
 请先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文各阶段的包与回执用于核对相应版本。读取器升级后仍需传入原请求，并用业务账本确认工具是否已经执行。
 
 [引用与中断恢复](evidence/serve-client-citation-history-20261216/README.md)覆盖旧投影、缺少原请求和只读回部分事件的场景。若已收到的引用、消息归属或工具标识与最终结果不符，停止派发并保留原响应 ID。未收到的内容仍需通过原始回包和业务证据核实。
+
+### Responses 写入未确认
+
+[独立读取器](evidence/serve-response-terminal-diagnostics-20261216/README.md)会在推进终态游标前检查错误码、消息、未完成原因及互斥字段。收到矛盾回包时，保留响应 ID 和最后核验的游标，向同一客户的原存储查询。精简事件可能缺少诊断，不能据此推断操作成功。
+
+收到 `object_commit_unknown` 时，保存原响应 ID 和工具账本，通过同一客户读取原对象，避免再次创建任务或派发工具。前台流在写入结果未知时可返回 `error`。后台创建成功后，读取可能返回 HTTP 200 且 `status=failed`。执行中断的公开字段是 `error.code=server_error` 和 `error.type=background_execution_interrupted`。已经提交的成功结果仍可读回。[rev792 主备复核](evidence/serve-storage-guard-release-20261216/README.md)已覆盖[写入结果未知时的检查点诊断](evidence/serve-response-reconcile-memory-20261216/README.md)。升级前的 rev790 缺少此项修复。
 
 ### 委派回答的分数
 
@@ -46,7 +76,7 @@ rev788 后的 [Python 与 Node 独立读取器](evidence/serve-responses-lifecyc
 
 Responses 源码读取器现校验结构化答案的字段值与嵌套约束。六版 SDK 每版通过 8 个正常对照，拒绝 32 个类型错误的副本，120 个工具参数案例与游标不变。[项目查询的 43 帧与恢复记录](evidence/serve-response-schema-values-20261215/README.md)
 
-JSON Schema 模式按初始请求检查字段类型、对象与数组内容、局部引用、枚举、长度和数值约束。纯 JSON 对象模式只要求合法对象。模式和格式由原生服务验证。版本和引用的真实性需按业务原件核对。rev784 随包版只检查根键。
+JSON Schema 模式按初始请求检查字段类型、对象与数组内容、局部引用、枚举、长度和数值约束。纯 JSON 对象模式只要求合法对象。[新版读取器](evidence/serve-reader-formats-20261216/README.md)还会核对 9 种字符串格式与锚定字面量，通用正则由原生服务检查。版本和引用的真实性需按业务原件核对。rev784 随包版只检查根键。
 
 ### 工具参数与调用交接
 
@@ -62,7 +92,7 @@ Responses 源码读取器在交出工具调用或提交游标前核对词元总�
 
 Chat 源码客户端在交出工具调用、结构化答案或恢复待执行工具前核对声明的字段值。Python 与两版 Node SDK 分别拒绝 20 个异常副本，保留 7 个对照及 47 个既有结果。22 份异常日志未交出工具，4 种旧任务状态显式迁移后保持不变。[回放与迁移](evidence/serve-chat-schema-values-20261215/README.md)
 
-Python 与 Node 高层入口拼接 SSE 后核对全部候选。原有[根字段检查](evidence/serve-chat-structured-receipt-20261215/README.md)扩展到递归对象、数组、可空分支、枚举、精确数值和锚定字面量。函数参数按提交时的声明检查，显式关闭严格模式时保留建议语义。拒答和截断保持原有处理。原生服务继续验证通用正则及格式。应用执行工具前仍需授权。
+Python 与 Node 高层入口拼接 SSE 后核对全部候选。原有[根字段检查](evidence/serve-chat-structured-receipt-20261215/README.md)扩展到递归对象、数组、可空分支、枚举、精确数值和锚定字面量。函数参数按提交时的声明检查，显式关闭严格模式时保留建议语义。拒答和截断保持原有处理。[新版读取器](evidence/serve-reader-formats-20261216/README.md)会检查 9 种字符串格式。通用正则继续由原生服务验证。应用执行工具前仍需授权。
 
 托管工具流需保留原请求及公开游标。源码读取器在返回终态之前核对搜索阶段、MCP 参数、解释器代码和命令，恢复时对完整输出重新核算可见调用总数。Python SDK 只含 ID 的进度帧也可继续读取。已核验 416 个中断位置。审核授权仍由调用方决定。[真实回包与反例](evidence/serve-hosted-call-budget-20261214/README.md)
 
@@ -72,7 +102,7 @@ Responses 函数和自定义调用需要将含有非空 `tools` 的原请求传�
 
 使用 Responses 审核策略时，Python 传入 `read_response_terminal(stream, request=body, cursor=cursor)` 或 `await read_response_terminal_async(stream, request=body, cursor=cursor)`。Node 使用 `await readResponseTerminal(stream, { request: body, cursor })`。在终态通过前不要按中间事件执行工具。已知响应 ID 且流正常耗尽时可以选用一次存储查询，查询结果也要通过原请求的审核检查。
 
-持久化游标时同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
+使用旧数字游标的应用同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
 
 Assistants 客户端可从 `tools/serve_responses/stream_client` 读取同一轮 Run 的最终消息。Python 用 `read_assistant_messages(stream)` 或 `await read_assistant_messages_async(stream)`，Node 用 `await readAssistantMessages(stream)`。三种入口都保留正常完成和中断时的实际 SDK 消息；工具等待或生成前取消返回空列表。须从流的开始读取。旧服务若漏发已开始消息的结束事件，读取器会报告错误。源码修复支持四版 Python、两版 Node，rev774 的主包与独立回退包均已携带该修复。 [客户端源码与逐版本回包](evidence/serve-assistant-client-readers-20261213/README.md)
 

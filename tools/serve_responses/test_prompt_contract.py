@@ -4,7 +4,9 @@ import os
 from pathlib import Path
 import unittest
 
-from tools.serve_responses.test_contract import errors
+from jsonschema import Draft202012Validator
+
+from tools.serve_responses.test_contract import ROOT, errors
 
 
 class PromptContract(unittest.TestCase):
@@ -29,8 +31,100 @@ class PromptContract(unittest.TestCase):
             self.assertFalse(errors(request, 'response_create'))
         self.assertTrue(errors(dict(prompt=dict(id='prompt_a', variables=dict(x=42))), 'response_create'))
 
+    def test_realtime_definition_on_create_append_and_read(self):
+        samples = json.loads((ROOT/'tools/serve_realtime/prompt_definitions.json').read_bytes())
+        self.assertEqual(set(samples), {'first', 'second', 'file', 'image', 'tool'})
+        for name, definition in samples.items():
+            with self.subTest(name=name):
+                self.assertFalse(errors(dict(definition=definition), 'prompt_create'))
+                self.assertFalse(errors(dict(definition=definition, expected_revision=2), 'prompt_append'))
+                version = dict(id='prompt_1', object='prompt.version', version='2',
+                               created_at=1, definition=definition)
+                self.assertFalse(errors(version, 'prompt_version'))
+                for mode in ('responses', 'unknown', None):
+                    self.assertTrue(errors(dict(definition, api=mode), 'prompt_definition'))
+                self.assertTrue(errors(dict(request=definition['request'],
+                                            variables=definition['variables']), 'prompt_definition'))
+
+    def test_session_and_response_fields_remain_distinct(self):
+        def valid(api, **request):
+            return not errors(dict(api=api, request=request, variables={}), 'prompt_definition')
+        for n in (1, 4096, 'inf'):
+            self.assertTrue(valid('realtime', max_output_tokens=n))
+        for n in (0, 4097, 1.5, False, '1', None):
+            self.assertFalse(valid('realtime', max_output_tokens=n))
+        self.assertTrue(valid('responses', max_output_tokens=4097, temperature=0))
+        self.assertFalse(valid('responses', max_output_tokens='inf'))
+        self.assertTrue(valid('realtime', type='realtime', input=None, tracing=None,
+                              audio=dict(input=dict(transcription=None, noise_reduction=None))))
+        self.assertFalse(valid('responses', input=None))
+        for request in (dict(type='transcription'), dict(audio=dict(input=dict(unknown=True))),
+                        dict(output_modalities=['video']), dict(temperature=0), dict(prompt=None)):
+            self.assertFalse(valid('realtime', **request))
+        for mode in ('responses', 'realtime'):
+            self.assertFalse(valid(mode, store=False))
+            self.assertFalse(valid(mode, input=[dict(role='user', content='x')]*513))
+
+    def test_request_credentials_do_not_belong_to_templates(self):
+        mcp = dict(type='mcp', server_label='docs', server_url='https://example.test/mcp')
+        for mode in ('responses', 'realtime'):
+            def invalid(**request):
+                return bool(errors(dict(api=mode, request=request, variables={}), 'prompt_definition'))
+            self.assertFalse(invalid(tools=[mcp]))
+            self.assertFalse(invalid(tools=[dict(mcp, headers={})]))
+            self.assertFalse(invalid(tools=[dict(mcp, authorization='')]))
+            for private in (dict(authorization='dummy'), dict(headers={'X-Test':'fixture'})):
+                tools = [dict(mcp, **private)]
+                self.assertTrue(invalid(tools=tools))
+                self.assertTrue(invalid(input=[dict(type='additional_tools', role='developer', tools=tools)]))
+                self.assertTrue(invalid(input=[dict(type='tool_search_output', call_id='s', tools=tools)]))
+        for kind, field, label in [('shell', 'environment', 'container_auto'),
+                                   ('code_interpreter', 'container', 'auto')]:
+            policy = dict(type='allowlist', allowed_domains=['example.test'],
+                          domain_secrets=[dict(domain='example.test', name='KEY', value='dummy')])
+            tool = dict(type=kind, **{field: dict(type=label, network_policy=policy)})
+            definition = dict(request=dict(tools=[tool]), variables={})
+            self.assertTrue(errors(definition, 'prompt_definition'))
+            self.assertFalse(errors(dict(tools=[tool]), 'response_create'))
+
+    def test_paths_versions_and_query_identifiers(self):
+        path = '/v1/prompts/{prompt_id}/versions/{version}'
+        for source in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            spec = json.loads((ROOT/'docs'/source).read_bytes())
+            params = {p['name']: Draft202012Validator(p['schema'])
+                      for p in spec['paths'][path]['get']['parameters']}
+            self.assertTrue(params['prompt_id'].is_valid('p_1'))
+            self.assertFalse(params['prompt_id'].is_valid('p_1\n'))
+            for value in ('1', '123456789', '', '0', '01', '1\n', '1234567890'):
+                expected = value in ('1', '123456789')
+                self.assertEqual(params['version'].is_valid(value), expected)
+                body = dict(default_version=value, expected_revision=1)
+                self.assertEqual(not errors(body, 'prompt_select'), expected)
+        self.assertTrue(errors(dict(after='id\n'), 'prompt_query'))
+
+    def test_consumer_references_and_resolved_versions(self):
+        valid = dict(id='p1', version='1', variables={'q':dict(type='input_text', text='{{x}}')})
+        for kind in ('response_create', 'agent_history_response_create', 'realtime_session'):
+            def ok(prompt):
+                body = dict(prompt=prompt)
+                if kind == 'realtime_session':
+                    body['type'] = 'realtime'
+                return not errors(body, kind)
+            self.assertTrue(ok(valid))
+            self.assertTrue(ok(None))
+            self.assertTrue(ok(dict(id='p1', version=None, variables=None)))
+            for change in (dict(id='a\n'), dict(id='x'*129), dict(id='é'), dict(version=''),
+                           dict(version='01'), dict(version='1\n'), dict(variables={'x y':'a'}),
+                           dict(variables={str(k):'a' for k in range(65)})):
+                with self.subTest(kind=kind, change=change):
+                    self.assertFalse(ok(dict(valid, **change)))
+        self.assertFalse(errors(valid,'prompt_resolved'))
+        self.assertTrue(errors(dict(id='p1'),'prompt_resolved'))
+        self.assertTrue(errors(dict(valid,version=None),'prompt_resolved'))
+
     def test_actual_native_resources_response_and_events(self):
-        path = Path(os.environ['Q4T_PROMPT_WIRE'])
+        path = Path(os.environ.get('Q4T_PROMPT_WIRE', str(ROOT/
+            'docs/evidence/serve-prompt-output-fix-20261110/fixtures/prompt-wire.jsonl')))
         checked = 0
         for line in path.read_text().splitlines():
             value = json.loads(line)

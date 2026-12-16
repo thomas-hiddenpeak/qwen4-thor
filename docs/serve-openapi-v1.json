@@ -358,7 +358,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true
@@ -662,14 +664,24 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$",
                     "not": {
-                      "pattern": "^(chatcmpl|cmpl)-auto-"
+                      "anyOf": [
+                        {
+                          "pattern": "[^A-Za-z0-9_-]"
+                        },
+                        {
+                          "pattern": "^(chatcmpl|cmpl)-auto-"
+                        }
+                      ]
                     }
                   },
                   "cancel_token": {
                     "type": "string",
-                    "pattern": "^[0-9a-f]{64}$"
+                    "minLength": 64,
+                    "maxLength": 64,
+                    "not": {
+                      "pattern": "[^0-9a-f]"
+                    }
                   }
                 },
                 "required": [
@@ -17038,7 +17050,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true
@@ -17049,7 +17065,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true
@@ -17113,7 +17133,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17173,7 +17197,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17252,7 +17280,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17323,7 +17355,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17404,7 +17440,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           },
           {
@@ -17413,7 +17453,12 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 9,
+              "pattern": "^[1-9]",
+              "not": {
+                "pattern": "[^0-9]"
+              }
             }
           }
         ],
@@ -18460,7 +18505,22 @@
     "/v1/conversations": {
       "post": {
         "operationId": "post_v1_conversations",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -18604,6 +18664,20 @@
             "schema": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
             }
           }
         ],
@@ -18774,6 +18848,20 @@
             "style": "form",
             "explode": true,
             "x-q4t-alias-for": "include"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -19194,6 +19282,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -19351,7 +19453,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true

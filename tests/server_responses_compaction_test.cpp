@@ -11,6 +11,7 @@
 
 #include "q4t/server/output_schema.h"
 #include "q4t/server/application_routes.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/responses_api.h"
 #include "q4t/server/responses_crypto.h"
 #include "q4t/server/responses_execution.h"
@@ -1179,6 +1180,47 @@ bool RunConversationCompact(ResponsesExecution* run,
 }
 }  // namespace
 
+Q4T_TEST(conversation_keyed_compaction_replays_without_another_model_plan) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = ExecutionInput();
+  items.array.push_back(Parse(R"({"type":"compaction_trigger"})"));
+  auto body = Parse(R"({"items":[]})");
+  Field(&body, "items") = items;
+  std::string path = "/v1/conversations";
+  for (auto key : {"create-compact", "append-compact"}) {
+    const auto request = [&](ConversationCompaction* plan, bool retry) {
+      return HandleConversationRequest(objects, "POST", path, OutputJson(body),
+                                       Access(), plan, nullptr, retry, key);
+    };
+    const auto lookup = [&](ConversationCompaction* plan) {
+      return HandleConversationRequest(
+          objects, "POST", path,
+          R"({"q4t_replay_only":true,)" + OutputJson(body).substr(1), Access(),
+          plan, nullptr, false, key);
+    };
+    ConversationCompaction plan;
+    Q4T_CHECK(lookup(&plan).code == "stored_write_outcome_unknown" &&
+              !plan.input.IsArray());
+    Q4T_CHECK(Ok(request(&plan, false)) && plan.input.IsArray());
+    ResponsesExecution run(objects, nullptr, false, true);
+    Q4T_CHECK(RunConversationCompact(&run, plan));
+    auto saved = run.CommitConversationCompaction(plan);
+    Q4T_CHECK(Ok(saved));
+    ConversationCompaction again;
+    auto replay = request(&again, true);
+    Q4T_CHECK(Ok(replay) && !again.input.IsArray() &&
+              OutputJson(replay.value) == OutputJson(saved.value));
+    const auto manual = lookup(&again);
+    Q4T_CHECK(Ok(manual) && !again.input.IsArray() &&
+              OutputJson(manual.value) == OutputJson(saved.value));
+    path += "/" + saved.value.GetString("id") + "/items";
+    body = Parse(R"({"items":[{"role":"user","content":"Remember this"},
+                              {"type":"compaction_trigger"}]})");
+  }
+  return true;
+}
+
 Q4T_TEST(conversation_compact_create_reopens_sealed_history) {
   Fixture f;
   ObjectStore objects(f.options);
@@ -1209,6 +1251,51 @@ Q4T_TEST(conversation_compact_create_reopens_sealed_history) {
   Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 12)));
   Q4T_CHECK(OutputJson(resumed.Generation().input.items)
                 .find("The project result is 42.") != std::string::npos);
+  return true;
+}
+
+Q4T_TEST(conversation_compact_commit_rechecks_pressure_after_generation) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ConversationState states(objects);
+  auto history = ExecutionInput();
+  auto& content = Field(&history.array[1], "content");
+  content = Parse("[]");
+  content.array.assign(175, Parse(R"({"type":"input_text","text":"x"})"));
+  auto created =
+      ConversationPost(objects, "/v1/conversations", history, nullptr);
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  const auto path = "/v1/conversations/" + id + "/items";
+  const auto original = states.ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(original));
+  static thread_local bool available;
+  available = true;
+  auto budget = std::make_shared<OptionalMemoryBudget>(
+      [](uint64_t) { return available; });
+  {
+    auto memory = std::make_shared<OptionalMemoryLease>(budget);
+    ConversationCompaction plan;
+    const std::string body = R"({"items":[{"role":"user","content":"now"},
+        {"type":"compaction_trigger"}]})";
+    auto ready = HandleConversationRequest(objects, "POST", path, body,
+                                           Access(), &plan, memory.get());
+    Q4T_CHECK(Ok(ready) && budget->Used() > 65536);
+    plan.reservation = std::move(memory);
+    ResponsesExecution run(objects, nullptr, false, true);
+    Q4T_CHECK(RunConversationCompact(&run, plan));
+    available = false;
+    const auto refused = run.CommitConversationCompaction(plan);
+    Q4T_CHECK(refused.code == "conversation_write_memory_exhausted" &&
+              !refused.commit_unknown);
+    Q4T_CHECK(OutputJson(states.ListItems(id, {}, Access()).value) ==
+              OutputJson(original.value));
+    available = true;
+    auto accepted = run.CommitConversationCompaction(plan);
+    Q4T_CHECK(Ok(accepted) &&
+              accepted.value.GetArray("data")->array.size() == 2);
+  }
+  Q4T_CHECK(!budget->Used());
   return true;
 }
 

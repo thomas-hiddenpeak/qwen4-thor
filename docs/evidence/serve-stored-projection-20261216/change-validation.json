@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Match stored Chat message text and visible parts to original inputs",
+  "inputs": {
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/durable/requests.jsonl": "5e4b53238d875d428bce65c892eb56b66bbf6267f1f4a6d3bd790f039c6765ce",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/errors/requests.jsonl": "018997353844cb617f1064785e3c12f066c3cb0f16ab107a2216be8de46b87b0",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/stream/requests.jsonl": "8a8d3f47f3f4bbd940145202d83ba214cbb588af193e581ce5339848a99f1afb",
+    "docs/evidence/serve-chat-storage-20261109/sdk-03/native/pagination/requests.jsonl": "b654c781d9df72496eb84930f4ed26e9914445c968e579a789ce2214946cc823",
+    "docs/evidence/serve-chat-video-contract-20261216/observations.json.gz": "68189aa23aef3b034ce6cc7517b4244700c323ffb3ae13124def7e261111b073",
+    "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "docs/evidence/serve-stored-content-parts-20261126/business.json": "4ba61dea4666e64dc776841163a747794b9b9ccf27ab0dfe91b029b3269844ad",
+    "docs/serve-application-v1.schema.json": "07b374f77da9a5082c4260e1c4fefa396c15628436635f887b152e9f372dfe34",
+    "docs/serve-openapi-bundle-v1.json": "b38bad599e763342a42511c30729f70f54746986f5cfdafd1419b34aca837e56",
+    "docs/serve-transport-v1.schema.json": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+    "src/server/chat_storage.cpp": "3dc2b8999c6c93d9f115300a6db29eb80f30db7531004d0d4b14758651fe10b9",
+    "tools/ci/selected_unit.py": "e939978e671558ed04f47918897683370c091961cffd5093cc76ab2e0621b109",
+    "tools/serve_chat_storage/build_contract.py": "277b35f19bfb72e92896428f762f251584bfb3eac125c463586b34a12034c73f",
+    "tools/serve_chat_storage/python_client.py": "39c2e466131f7db3ccad5b61603d7c6e8bf2c3e18edfc7e96b242c4b1b3c0e78",
+    "tools/serve_chat_storage/test_contract.py": "3f023e7368937f67f38fd202b92cae0efe0394e47a61116ce6a4cf0048e7cb6a",
+    "tools/serve_protocol/build_contract.py": "9569b0b87f872399ea0e02b0e7ef45103525f31c3e1664100a583f43a0b59ce4",
+    "tools/serve_protocol/check_contract.py": "a4c12fb8392bac605a59d15fdf3bacdf3403ea2864b2022583a0c39974f6b86f",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_history_association.py": "4308cf37f26b3c20289f8f59067dec1f3384a0859fc4343e4a934c59ac10c001",
+    "tools/serve_protocol/test_stored_history.py": "66cc92f9c6280aa22352706f21713146c59a88ef5f98cb4175406222991456b7",
+    "tools/serve_responses/build_contract.py": "8c1948eaa14b73306fe2b88f78dff27d5696efc2d0ba35e8ee97d4b6e258bcc7",
+    "tools/serve_responses/test_contract.py": "9ce7b4330fb32801cd09097d6458cfcc8b9a4a9978a36f3c39c5a54f6df3b8a1"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-projection-20261216/README.md": "eb4fe0b66b9e324ffcab4838bfcee938086045968e3e1f8a2e1204f2ca582fa7",
+    "docs/evidence/serve-stored-projection-20261216/base.txt": "a866105e3eca4317eafe7246c21ea507980e4e6b6d911896b2c0bdbf28459cac",
+    "docs/evidence/serve-stored-projection-20261216/compare.py": "d5229a9716738edb843ef7cc30505fae71103c552aec97a989e58b652a59d610",
+    "docs/evidence/serve-stored-projection-20261216/observations.json.gz": "abef5a58872f375efb4406510aca55e560ba856c494e15e4165136f2744163b4",
+    "docs/evidence/serve-stored-projection-20261216/pages.py": "1aae9d350dc65c0db9fc416f7ef0ddb811aac6577c534fe8386ad53137ac3b35",
+    "docs/evidence/serve-stored-projection-20261216/samples.py": "6c43dc8f23b21d954ca9da361b0ae2b400bb9117fa97b261695597c7896c2f44",
+    "docs/evidence/serve-stored-projection-20261216/sdk.py": "e86576b9b0d72dab3e51f8cc6ac3c98d23c78850f1c930c606ef145f75fdc7b3",
+    "docs/evidence/serve-stored-projection-20261216/verify.py": "273c4f46995b4fc6097cbc6b74359f6f3ba6e86fa5a4c55a777def8177095223"
+  },
+  "verify": "docs/evidence/serve-stored-projection-20261216/verify.py"
+}

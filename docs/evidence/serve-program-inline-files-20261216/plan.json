@@ -1,0 +1,39 @@
+{
+  "limits": {
+    "model_starts": 1,
+    "transient_stops": 0,
+    "public_calls": 5,
+    "generation_submissions": 2,
+    "seconds": 480
+  },
+  "protected": {
+    "build/service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "build/service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "build/service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "build/service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "build/service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "build/service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "build/service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "build/service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "build/service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "build/service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "build/service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "build/service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa",
+    "build/service-native-state/service-publication/policy.json": "341271a76df41b06e67f6733ac49da98c4a9d06266322e06fd391472b4859756",
+    "build/service-native-state/version-selection/policy.json": "3d9d891a4b5a62d3ce8944780748609018d06f62971b56fe88d204a97414890b",
+    "build/service-native-state/profile-selection/policy.json": "75e62176330ae0fa1a178b1a17fac9aa6e3997f756b6dfa88ac4a78ceaecabe0",
+    "build/q4t": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+    "build/q4t.release.json": "21d0fa37b571c0ef6e9a9903385b4914ab47aa5753fc7955648854e1392a8aee",
+    "build/service.release.json": "a0d0615907af01053ebf7958fdc254f9c4dd283693ceca42f4f40b5117fb938b",
+    "build/service/manifest.json": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f"
+  },
+  "target": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+  "binary": "ca14c4e3e6cfe9e0fdea319d2ecaf3c36419ea326a65764e4e23ccd77ab037b7",
+  "protocol": "430659e7be856778f9541d6e28c088822fa4bcab1b202c6248f231448f5aee3a",
+  "previous": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+  "origin": "06e0b4c05ae255006311327584f593b110f6c77b2ffe22903738afac90ef1c5c",
+  "source": "bcdcb01b0a47f631c5246849e3de37d08fdeb9504a0f0f135662b5e858ecd04f",
+  "driver": "97fb52f2b122b39b00c3683bd344ed010022a50936231539928e06e51206e383",
+  "actor": "e88798c9a1749cf6995ed1bafe9a58cd6d1ea9986c8fb797fdc8842b565736f0"
+}

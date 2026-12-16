@@ -50,8 +50,42 @@ class ImpactTests(unittest.TestCase):
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
-                         (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
+                         (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT,
+                                  gate.SEMANTIC_CHECK]), set(), {}))
         self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
+
+    def test_input_pins_are_checked_without_changing_risk_or_rebuilding(self):
+        source = 'src/server/responses_jobs.cpp'
+        self.write(gate.SEMANTICS, json.dumps({'sources_sha256': {source: 'old'}}))
+        for path, level in ((source, 2), (gate.SEMANTICS, 1)):
+            jobs, _, needs = gate.select([path], self.root)
+            self.assertIn(gate.SEMANTIC_CHECK, jobs)
+            self.assertNotIn(gate.REQUEST_CHECK, jobs)
+            self.assertEqual(needs, {path: level})
+        self.assertEqual(gate.select(['docs/STATUS.md'], self.root)[0], [gate.HANDOFF_CHECK])
+        for path in (gate.CONTRACT_BUILDER, *gate.CHAT_SCHEMAS):
+            jobs, _, needs = gate.select([path, source], self.root)
+            self.assertIn(gate.REQUEST_CHECK, jobs)
+            self.assertIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+            self.assertNotIn(gate.SEMANTIC_CHECK, jobs)
+            self.assertEqual(needs[source], 2)
+        for source in ('tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py'):
+            self.assertIn(gate.unit_for(gate.HISTORY_SUITE), gate.select([source], self.root)[0])
+
+    def test_stored_chat_selects_both_sides_of_the_generated_dependency(self):
+        for source in gate.STORED_HISTORY_SOURCES:
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertIn(gate.REQUEST_CHECK, jobs)
+                self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+                self.assertEqual(needs[source], 1)
+        jobs, _, _ = gate.select(['docs/serve-chat-request-v1.schema.json'], self.root)
+        self.assertNotIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+        self.assertIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+        for source in ('tools/serve_chat_storage/python_client.py', 'tools/serve_protocol/check_contract.py'):
+            jobs, _, _ = gate.select([source], self.root)
+            self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+            self.assertNotIn(gate.REQUEST_CHECK, jobs)
 
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
@@ -147,7 +181,8 @@ class ImpactTests(unittest.TestCase):
             self.assertIn(bridge, jobs)
             self.assertNotIn(receipts, jobs)
         jobs, _, _ = gate.select(['docs/serve-transport-v1.schema.json'], self.root)
-        self.assertEqual(jobs, [receipts])
+        self.assertCountEqual(jobs, [receipts, gate.unit_for(gate.STORED_HISTORY_SUITE),
+                                     gate.REQUEST_CHECK])
         for path in ['docs/STATUS.md', 'tools/examples/vision_query.py', 'src/runtime/scheduler.cpp']:
             jobs, _, _ = gate.select([path], self.root)
             self.assertTrue({bridge, receipts}.isdisjoint(jobs))
@@ -350,6 +385,8 @@ class ImpactTests(unittest.TestCase):
         self.assertIn(suite, gate.verify_receipt(self.root, name)[1])
 
     def test_schema_setup_is_limited_to_affected_protocol_suites(self):
+        self.assertTrue(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_contract.py')))
+        self.assertFalse(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_acceptance.py')))
         for module in ('chat_moderation', 'chat_output_contract', 'chat_annotations'):
             path = Path('tools/serve_protocol/test_' + module + '.py')
             self.assertTrue(selected_unit.schema_suite(path))

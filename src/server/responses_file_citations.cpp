@@ -5,6 +5,8 @@
 #include <set>
 #include <unordered_map>
 
+#include "file_package.h"
+#include "q4t/server/application_routes.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/completion_response.h"
 #include "responses_json.h"
@@ -116,13 +118,46 @@ std::string SandboxPath(std::string_view uri) {
 }
 }  // namespace
 
-Status ResponsesOutput::CitePythonFiles(const ContainerFileExport& export_file,
-                                        std::string* wire) {
+Status ResponsesOutput::TrackContainerFiles(size_t index,
+                                            const std::string& container,
+                                            const io::Json* files) {
+  if (!files || (files->IsArray() && files->array.empty())) {
+    container_files_.erase(container);
+    return {};
+  }
+  if (!files->IsArray() || !ValidApplicationId(container))
+    return Status::Fail("Invalid workspace snapshot");
+  constexpr std::string_view root = "/mnt/data/";
+  ContainerFiles snapshot;
+  snapshot.item = index;
+  std::set<std::string> ids;
+  for (const auto& file : files->array) {
+    const auto path = file.GetString("path");
+    const auto id = file.GetString("id");
+    if (file.GetString("container_id") != container ||
+        file.GetString("source") != "assistant" || !ValidApplicationId(id) ||
+        !ids.insert(id).second || snapshot.files.contains(path) ||
+        !path.starts_with(root) ||
+        !file_detail::ValidPackageMemberName(
+            std::string_view(path).substr(root.size()), false))
+      return Status::Fail("Invalid generated file in workspace snapshot");
+    auto charged = Charge(OutputJson(file).size() + 10 * sizeof(io::Json));
+    if (!charged) return charged;
+    snapshot.files.emplace(path, file);
+  }
+  container_files_.insert_or_assign(container, std::move(snapshot));
+  return {};
+}
+
+Status ResponsesOutput::CiteContainerFiles(
+    const ContainerFileExport& export_file, std::string* wire,
+    const ContainerFileCheck& check) {
   wire->clear();
   if (!started_ || terminal_) return Status::Fail("Response is inactive");
-  if (python_files_.empty()) return {};
+  if (container_files_.empty()) return {};
   constexpr std::string_view prefix = "sandbox:/mnt/data/";
-  for (size_t i = python_item_ + 1; i < Items().array.size(); ++i) {
+  std::unordered_map<const io::Json*, bool> checked;
+  for (size_t i = 0; i < Items().array.size(); ++i) {
     auto& item = Items().array[i];
     if (closed_items_.contains(i) || item.GetString("type") != "message")
       continue;
@@ -150,10 +185,29 @@ Status ResponsesOutput::CitePythonFiles(const ContainerFileExport& export_file,
       const auto encoded = text.substr(start + 8, end - start - 8);
       // The workspace enforces a 1024-byte relative name.
       if (encoded.size() > 3 * 1024 + 10 || existing.contains(first)) continue;
-      auto it = python_files_.find(SandboxPath(encoded));
-      if (it == python_files_.end()) continue;
-      const auto& file = it->second;
-      const auto& path = it->first;
+      const auto path = SandboxPath(encoded);
+      // A sandbox URL contains no container ID. Never guess between owners.
+      const io::Json* match = nullptr;
+      for (const auto& [_, snapshot] : container_files_) {
+        if (snapshot.item >= i) continue;
+        auto it = snapshot.files.find(path);
+        if (it == snapshot.files.end()) continue;
+        if (match) {
+          match = nullptr;
+          break;
+        }
+        match = &it->second;
+      }
+      if (!match) continue;
+      const auto& file = *match;
+      if (check) {
+        const auto [it, fresh] = checked.try_emplace(match, false);
+        if (fresh) {
+          auto valid = check(file, &it->second);
+          if (!valid) return valid;
+        }
+        if (!it->second) continue;
+      }
       auto annotation =
           Object({{"type", String("container_file_citation")},
                   {"container_id", *file.Find("container_id")},

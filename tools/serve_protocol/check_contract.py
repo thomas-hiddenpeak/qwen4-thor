@@ -12,11 +12,13 @@ from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.serve_protocol import build_contract, cases
+from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
 ROOT = build_contract.ROOT
 
 
-def strict_json(raw):
+def strict_json(raw, *, argument_text=False, native_numbers=False):
+    """Decode exactly. SDK pages can keep ordinary numbers when lossless."""
     def pairs(items):
         result = {}
         for key, value in items:
@@ -25,20 +27,42 @@ def strict_json(raw):
             result[key] = value
         return result
     def number(text):
+        if len(text) > 16384:
+            raise ValueError("over-budget exact JSON number")
+        if argument_text:
+            # Native history retains the spelling even beyond Decimal's range.
+            return text
         value = Decimal(text)
-        if not value.is_finite() or len(text) > 16384:
+        if not value.is_finite():
             raise ValueError("invalid or over-budget exact JSON number")
+        if native_numbers:
+            # Retain Decimal for values that would round across a schema
+            # boundary, including a fractional citation index or underflow.
+            if not any(c in text for c in '.eE'):
+                return int(text)
+            rounded = float(value)
+            if math.isfinite(rounded) and Decimal(str(rounded)) == value:
+                return rounded
         return value
     def invalid(_):
         raise ValueError("nonfinite JSON constant")
     value = json.loads(raw, object_pairs_hook=pairs, parse_float=number, parse_int=number, parse_constant=invalid)
-    def utf8(item):
+    count = 0
+    def utf8(item, depth=0):
+        nonlocal count
+        if argument_text:
+            count += 1  # As in io::ParseJson, keys count towards the limit.
+            if count > 65536 or (depth >= 64 and isinstance(item, (dict, list))):
+                raise ValueError("over-budget argument structure")
         if isinstance(item, str):
             item.encode("utf-8")
         elif isinstance(item, list):
-            for child in item: utf8(child)
+            for child in item:
+                utf8(child, depth + 1)
         elif isinstance(item, dict):
-            for key, child in item.items(): utf8(key); utf8(child)
+            for key, child in item.items():
+                utf8(key, depth + 1)
+                utf8(child, depth + 1)
     utf8(value)
     return value
 
@@ -54,8 +78,289 @@ def utf8_bytes(validator, limit, instance, schema):
         yield ValidationError("UTF-8 byte limit exceeded")
 
 
+def object_text(validator, enabled, instance, schema):
+    """Native unlabelled calls need a mapping, unlike recorded API errors."""
+    if not enabled or not isinstance(instance, str):
+        return
+    try:
+        if (len(instance.encode("utf-8")) <= 16777216 and
+                isinstance(strict_json(instance, argument_text=True), dict)):
+            return
+    except (ValueError, RecursionError):
+        pass
+    yield ValidationError("expected JSON object text within native argument limits")
+
+
+def video_timeline(validator, enabled, part, schema):
+    """VideoFrameTimes compares adjacent seconds as native doubles."""
+    if not enabled or not isinstance(part, dict) or "video_timestamps" not in part:
+        return
+    frames, times = part.get("video_frames"), part["video_timestamps"]
+    if not isinstance(frames, list) or not isinstance(times, list):
+        return  # The shape validator reports missing or malformed arrays.
+    if len(times) != len(frames):
+        yield ValidationError("expected one timestamp per frame", path=["video_timestamps"])
+        return
+    if not 2 <= len(frames) <= 32:
+        return
+    previous = -1
+    for index, value in enumerate(times):
+        if type(value) not in (int, float, Decimal):
+            return  # Invalid item, outside the numeric schema.
+        if not 0 <= value <= 86400:
+            yield ValidationError("invalid video timestamp", path=["video_timestamps", index])
+            return
+        current = float(value)
+        if current <= previous:
+            yield ValidationError("video timestamps must strictly increase",
+                                  path=["video_timestamps", index])
+            return
+        previous = current
+
+
+def visual_items(validator, options, messages, schema):
+    """Count source images and videos before stored videos expand to frames."""
+    if not isinstance(messages, list):
+        return
+    total = 0
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            continue
+        field = "content"
+        if options["source"] == "stored":
+            field = "original_content_parts" if "original_content_parts" in message else "content_parts"
+        parts = message.get(field)
+        if not isinstance(parts, list):
+            continue
+        for slot, part in enumerate(parts):
+            if not isinstance(part, dict) or not ("image_url" in part or "video_frames" in part):
+                continue
+            if message.get("role") != "user":
+                yield ValidationError("visual input requires a user message", path=[index, field, slot])
+                return
+            total += 1
+            if total > options["limit"]:
+                yield ValidationError("visual item limit exceeded", path=[index, field, slot])
+                return
+
+
+def stored_image_url(image):
+    """Mirror StoredImageUrl without decoding an image or fetching its URL."""
+    if isinstance(image, str):
+        image = {"url": image}
+    if isinstance(image, dict) and isinstance(image.get("url"), str):
+        url = image["url"]
+        for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
+                             ("R0lGOD", "gif"), ("UklGR", "webp")):
+            if url.startswith(prefix):
+                return dict(image, url=f"data:image/{mime};base64,{url}")
+    return image
+
+
+def visible_parts(source):
+    """PublicStoredMessage expands frames in place and lifts refusal text."""
+    for part in source:
+        if not isinstance(part, dict) or part.get("type") == "refusal":
+            continue  # Structural errors are reported by the part schemas.
+        frames = part.get("video_frames")
+        if isinstance(frames, list):
+            for index, frame in enumerate(frames):
+                item = dict(type="image_url", image_url=stored_image_url(frame))
+                if index + 1 == len(frames) and "prompt_cache_breakpoint" in part:
+                    item["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
+                yield item
+        elif "image_url" in part:
+            yield dict(part, type="image_url", image_url=stored_image_url(part["image_url"]))
+        elif "text" in part:
+            yield dict(part, type="text")
+        else:
+            yield part
+
+
+def stored_projection(validator, enabled, row, schema):
+    """Check both public views before exposing any part of a stored turn."""
+    if not enabled or not isinstance(row, dict):
+        return
+    parts = row.get("content_parts")
+    source = row.get("original_content_parts", parts)
+    if not isinstance(source, list):
+        return  # Scalar content has no array projection.
+    text = row.get("content")
+    offset = 0
+    has_text = False
+    for part in source:
+        if isinstance(part, dict) and isinstance(part.get("text"), str):
+            has_text = True
+            if not isinstance(text, str) or not text.startswith(part["text"], offset):
+                yield ValidationError("stored text differs from its parts", path=["content"])
+                return
+            offset += len(part["text"])
+    if (has_text and offset != len(text)) or (not has_text and text is not None):
+        yield ValidationError("stored text differs from its parts", path=["content"])
+        return
+    if "original_content_parts" not in row:
+        return
+    count = 0
+    for item in visible_parts(source):
+        if not isinstance(parts, list) or count >= len(parts) or parts[count] != item:
+            yield ValidationError("stored part differs from its source",
+                                  path=["content_parts", count])
+            return
+        count += 1
+    if (count and count != len(parts)) or (not count and parts is not None):
+        yield ValidationError("stored part count differs from source", path=["content_parts"])
+
+
+def assistant_history(validator, source, message, schema):
+    """Match ResolveMessageReasoning and ValidateAnnotations on a single turn."""
+    if source not in ("input", "stored") or not isinstance(message, dict):
+        return
+    annotations = message.get("annotations")
+    if message.get("role") != "assistant":
+        for key in ("reasoning", "reasoning_content", "annotations"):
+            if key in message and (key != "annotations" or annotations is not None):
+                yield ValidationError("field requires assistant role", path=[key])
+        return
+    if isinstance(annotations, list) and annotations:
+        content = message.get("content")
+        if source == "stored":
+            # The visible text in a stored row excludes refusal parts.
+            if "original_content_parts" in message:
+                content = message["original_content_parts"]
+            elif message.get("content_parts") is not None:
+                content = message["content_parts"]
+        if isinstance(content, str):
+            length = len(content)
+        elif isinstance(content, list):
+            length = 0
+            for part in content:
+                if not isinstance(part, dict):
+                    continue  # The part schema reports malformed content.
+                key = "refusal" if part.get("type") == "refusal" else "text"
+                if isinstance(part.get(key), str):
+                    length += len(part[key])
+        else:
+            yield ValidationError("citation offsets require original content", path=["annotations"])
+            return
+        for index, item in enumerate(annotations):
+            span = item.get("url_citation") if isinstance(item, dict) else None
+            if not isinstance(span, dict):
+                continue
+            path = ["annotations", index, "url_citation"]
+            start, end = span.get("start_index"), span.get("end_index")
+            for field, offset in (("start_index", start), ("end_index", end)):
+                if not validator.is_type(offset, "integer") or not 0 <= offset <= length:
+                    yield ValidationError("citation offset outside original text", path=[*path, field])
+                    return
+            if start > end:
+                yield ValidationError("citation end precedes start", path=[*path, "end_index"])
+                return
+    primary, alias = message.get("reasoning"), message.get("reasoning_content")
+    if isinstance(primary, str) and isinstance(alias, str) and primary != alias:
+        yield ValidationError("conflicting reasoning history aliases", path=["reasoning"])
+
+
+def tool_results(validator, enabled, messages, schema):
+    """Check synchronous Chat history. Per-message schemas check field types."""
+    if not enabled or not isinstance(messages, list):
+        return
+    yield from tool_history_errors(messages)
+
+
+def tool_history_errors(messages, *, earlier=False, later=0):
+    """Check a chronological slice. Only its outer batches can cross a cut."""
+    # None allows native unlabelled results. An empty map closes an identified
+    # batch to any more results until the next non-tool message.
+    pending = None
+    legacy_name = None
+    leading_ids = set()
+    leading_tools = earlier
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            return
+        role = message.get("role")
+        if leading_tools and role == "tool":
+            # The declaring batch is on an earlier page. Its visible results
+            # must still be either all unlabelled or uniquely identified.
+            key = message.get("tool_call_id")
+            if leading_ids and ((None in leading_ids) != (key is None) or
+                                key is not None and key in leading_ids):
+                yield ValidationError("mixed or repeated result IDs at page start",
+                                      path=[index, "tool_call_id"])
+                return
+            leading_ids.add(key)
+            continue
+        leading_tools = False
+        if earlier and index == 0 and role == "function":
+            pending = {}
+            continue
+        if legacy_name is not None:
+            if role != "function":
+                yield ValidationError("function result must follow its call", path=[index, "role"])
+                return
+            if message.get("name") != legacy_name:
+                yield ValidationError("function result does not match call", path=[index, "name"])
+                return
+            legacy_name = None
+            pending = {}
+            continue
+        if role == "tool":
+            key = message.get("tool_call_id")
+            if pending is None and "tool_call_id" not in message:
+                continue
+            if pending is None or not isinstance(key, str) or key not in pending:
+                yield ValidationError("expected an outstanding call from the preceding batch",
+                                      path=[index, "tool_call_id"])
+                return
+            del pending[key]
+            continue
+        if pending:
+            # A visible interruption cannot be repaired by a later page.
+            later = 0
+            break
+        pending = None
+        if role == "function":
+            yield ValidationError("orphan function result", path=[index, "role"])
+            return
+        if role != "assistant":
+            continue
+        legacy = message.get("function_call")
+        if isinstance(legacy, dict):
+            legacy_name = legacy.get("name")
+            continue
+        calls = message.get("tool_calls")
+        if not isinstance(calls, list) or not calls:
+            continue
+        if len(calls) > 128 or not all(isinstance(call, dict) for call in calls):
+            return  # Invalid shape, never allocate an oversized batch.
+        if not any("id" in call for call in calls):
+            continue
+        pending = {}
+        batch = index
+        for slot, call in enumerate(calls):
+            key = call.get("id")
+            if not isinstance(key, str) or key in pending:
+                yield ValidationError("expected a unique ID within the batch",
+                                      path=[batch, "tool_calls", slot, "id"])
+                return
+            pending[key] = slot
+    if pending and len(pending) > later:
+        yield ValidationError("missing tool result",
+                              path=[batch, "tool_calls", next(iter(pending.values())), "id"])
+    if legacy_name is not None and not later:
+        yield ValidationError("function result missing", path=[len(messages) - 1, "function_call"])
+
+
 Validator = validators.extend(Draft202012Validator,
-    validators={"x-q4t-max-utf8-bytes": utf8_bytes},
+    validators={"x-q4t-max-utf8-bytes": utf8_bytes,
+                "x-q4t-json-object-text": object_text,
+                "x-q4t-video-timeline": video_timeline,
+                "x-q4t-visual-items": visual_items,
+                "x-q4t-stored-projection": stored_projection,
+                "x-q4t-assistant-history": assistant_history,
+                "x-q4t-prompt-variables": prompt_variables,
+                "x-q4t-prompt-search-history": prompt_search_history,
+                "x-q4t-tool-results": tool_results},
     type_checker=Draft202012Validator.TYPE_CHECKER.redefine("integer", integer))
 # Referenced resources contain their own $schema. Register the companion
 # profile for this process so evolve() does not silently fall back to the

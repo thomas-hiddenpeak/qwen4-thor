@@ -28,7 +28,7 @@ class TaskTransitionTests(unittest.TestCase):
         path.write_bytes(value if isinstance(value, bytes) else json.dumps(value).encode())
         return preflight.package.sha(path)
 
-    def packages(self, name, primary, fallback, model='main', sources=None):
+    def packages(self, name, primary, fallback, model='main', sources=None, parents=None):
         result = {}
         for role, code in [('primary', primary * 64), ('fallback', fallback * 64)]:
             path = Path(name, role)
@@ -40,12 +40,17 @@ class TaskTransitionTests(unittest.TestCase):
                 code = preflight.protocol_hash(sources[role])
             chat = dict(model=model, template={'reference_sha256': self.template},
                         protocol_sha256=code, protocol_source_sha256=code)
-            meta = self.write(path / 'engine/q4t.release.json', {'chat_protocol': chat})
+            release = {'chat_protocol': chat}
+            if parents:
+                release['native_source_commit'] = parents[role]
+            meta = self.write(path / 'engine/q4t.release.json', release)
             inner = self.write(path / 'engine/manifest.json', dict(
                 protocol_sha256=code, files={'q4t.release.json': meta, 'q4t': binary}, **extra))
             outer = self.write(path / 'manifest.json', {'engine_manifest_sha256': inner})
             result[role] = dict(role=role, package=str(self.root / path), manifest_sha256=outer,
                                 protocol=code, binary=binary)
+            if parents:
+                result[role]['native_source'] = parents[role]
         return result
 
     def registry(self, *edges):
@@ -185,6 +190,223 @@ class TaskTransitionTests(unittest.TestCase):
         self.write('new/fallback/engine/q4t.release.json', {})
         with self.assertRaises(ValueError):
             self.report()
+
+
+    def native_commit(self, score, *, parent=None, header=b'old', new=False, executable=False):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', self.root, '-c', 'user.name=test',
+                                             '-c', 'user.email=test@example.net', *args],
+                                            text=True).strip()
+
+        git('init', '-q')
+        self.write('CMakeLists.txt', b'build')
+        self.write('include/work.h', header)
+        self.write('src/score', score)
+        self.write('src/common', b'new' if new else b'old')
+        self.write('tools/check', b'helper')
+        if new:
+            (self.root / 'tests/old').unlink(missing_ok=True)
+            self.write('tests/new', b'replacement')
+        else:
+            self.write('tests/old', b'prior')
+        git('add', 'CMakeLists.txt', 'include', 'src', 'tools', 'tests')
+        git('update-index', '--chmod=+x' if executable else '--chmod=-x', 'tools/check')
+        lineage = ['-p', parent] if parent else []
+        return git('commit-tree', git('write-tree'), *lineage, '-m', 'role')
+
+    def native_fixture(self, *, fallback_header=b'old', retiring=False):
+        self.parents = {'primary': self.native_commit(b'primary'),
+                        'fallback': self.native_commit(b'fallback', header=fallback_header)}
+        self.repos = {role: self.root for role in self.parents}
+        pin = lambda data: hashlib.sha256(data).hexdigest()
+        maps = {role: {'src/common': pin(b'old'), 'src/score': pin(role.encode())}
+                for role in self.parents}
+        if retiring:
+            for inputs in maps.values():
+                inputs['tests/old'] = pin(b'prior')
+        self.old = self.packages('issued', '', '', sources=maps, parents=self.parents)
+        self.publication = dict(publication_revision=41, **preflight.package_pins(self.old))
+        self.sources = {'src/common': pin(b'new'), 'src/score': pin(b'primary')}
+        self.write('inputs.json', self.sources)
+        self.tip = self.native_commit(b'primary', parent=self.parents['primary'],
+                                      new=True, header=b'new', executable=True)
+
+    def plan(self, *, fallback_manifest=None):
+        return preflight.plan_native(self.publication, self.old, self.repos, self.tip,
+                                     self.root / 'inputs.json', self.root,
+                                     fallback_manifest=fallback_manifest)
+
+    def independent_plan(self, primary, fallback):
+        self.write('inputs.json', primary)
+        self.write('fallback.json', fallback)
+        return self.plan(fallback_manifest=self.root / 'fallback.json')
+
+    def test_native_membership_change_requires_both_roles_and_keeps_private_inputs(self):
+        self.native_fixture(retiring=True)
+        primary = self.sources | {'include/work.h': hashlib.sha256(b'new').hexdigest()}
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        fallback = primary | private
+        self.write('inputs.json', primary)
+        with self.assertRaisesRegex(ValueError, 'source membership'):
+            self.plan()
+        plan = self.independent_plan(primary, fallback)
+        preview = plan['preview']
+        self.assertEqual(preview['mode'], 'independent')
+        self.assertEqual(preview['fallback_source_count'], len(fallback))
+        self.assertEqual(preview['removed_inputs'], ['tests/old'])
+        self.assertEqual(set(preview['changes']), {'src/common', 'include/work.h'})
+        self.assertEqual(preview['retained_fallback_inputs'], private)
+        self.assertFalse(preview['candidate_packages_verified'])
+        self.assertEqual(preview['needs_review'], 6)
+        for role, inputs in [('primary', primary), ('fallback', fallback)]:
+            self.assertEqual(preview['bindings']['candidate'][role]['protocol_sha256'],
+                             preflight.protocol_hash(inputs))
+            commit = self.native_commit(role.encode(), parent=self.parents[role],
+                                        header=b'new', new=True, executable=True)
+            preflight.verify_native(plan, role, self.root, commit)
+
+    def test_native_second_manifest_cannot_change_shared_or_role_specific_inputs(self):
+        self.native_fixture()
+        primary = self.sources | {'include/work.h': hashlib.sha256(b'new').hexdigest()}
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        fallback = primary | private
+        for invalid in [primary, self.sources | private, fallback | {'include/work.h': '0' * 64},
+                        fallback | {'extra': 'a' * 64}]:
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'projection'):
+                self.independent_plan(primary, invalid)
+        for invalid in [fallback, {'src/common': primary['src/common']}]:
+            with self.assertRaisesRegex(ValueError, 'role-specific'):
+                self.independent_plan(invalid, fallback)
+        corrupt = primary | {'include/work.h': 'b' * 64}
+        with self.assertRaisesRegex(ValueError, 'committed file'):
+            self.independent_plan(corrupt, corrupt | private)
+
+    def test_native_both_manifests_cannot_drop_a_live_input_or_skip_a_new_server_header(self):
+        self.native_fixture()
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        with self.assertRaisesRegex(ValueError, 'omits.*src/common'):
+            self.independent_plan({'src/score': self.sources['src/score']}, private)
+        self.write('src/server/added.h', b'header')
+        self.tip = self.native_commit(b'primary', parent=self.tip, new=True, header=b'new')
+        with self.assertRaisesRegex(ValueError, 'omits.*added.h'):
+            self.independent_plan(self.sources, self.sources | private)
+        with self.assertRaisesRegex(ValueError, 'omits.*added.h'):
+            self.plan()
+
+    def test_native_delta_includes_nonprotocol_headers_modes_and_moves(self):
+        self.native_fixture()
+        self.write('include/work.h', b'uncommitted')
+        plan = self.plan()
+        self.assertEqual(set(plan['changes']),
+                         {'src/common', 'include/work.h', 'tools/check', 'tests/old', 'tests/new'})
+        self.assertIsNone(plan['changes']['tests/old']['after'])
+        self.assertIsNone(plan['changes']['tests/new']['before'])
+        self.assertEqual(plan['changes']['tools/check']['after']['mode'], '100755')
+        self.assertEqual(set(plan['preview']['changes']), {'src/common'})
+        self.assertFalse(plan['preview']['candidate_packages_verified'])
+        self.assertEqual(plan['preview']['needs_review'], 6)
+        for role in self.parents:
+            commit = self.native_commit(role.encode(), parent=self.parents[role],
+                                        header=b'new', new=True, executable=True)
+            proof = preflight.verify_native(plan, role, self.root, commit)
+            self.assertEqual(proof['parent'], self.parents[role])
+
+    def test_native_projection_rejects_overwritten_fallback_stale_header_mode_and_parent(self):
+        self.native_fixture()
+        plan = self.plan()
+        for score, header, mode, parent in [(b'primary', b'new', True, 'fallback'),
+                                            (b'fallback', b'old', True, 'fallback'),
+                                            (b'fallback', b'new', False, 'fallback'),
+                                            (b'fallback', b'new', True, 'primary')]:
+            commit = self.native_commit(score, parent=self.parents[parent], new=True,
+                                        header=header, executable=mode)
+            with self.assertRaisesRegex(ValueError, 'frozen source|source parent'):
+                preflight.verify_native(plan, 'fallback', self.root, commit)
+
+    def export_fixture(self):
+        self.native_fixture()
+        plan = self.plan()
+        folder = self.root / 'export'
+        folder.mkdir()
+        for name in preflight.NATIVE_ROOTS:
+            path = self.root / name
+            if path.is_dir():
+                shutil.copytree(path, folder / name)
+            elif path.is_file():
+                shutil.copyfile(path, folder / name)
+        (folder / 'tools/check').chmod(0o700)
+        return folder, lambda: preflight.verify_native(
+            plan, 'primary', self.root, self.tip, export_root=folder)
+
+    def test_verify_actual_export_includes_nonprotocol_files_and_modes(self):
+        folder, verify = self.export_fixture()
+        (folder / 'build').mkdir()
+        (folder / 'build/generated').write_bytes(b'output')
+        result = verify()
+        self.assertEqual(result['files'], result['exported_files'])
+        (folder / 'tools/check').chmod(0o600)
+        with self.assertRaisesRegex(ValueError, 'differs.*tools/check'):
+            verify()
+        (folder / 'tools/check').chmod(0o700)
+        (folder / 'include/work.h').write_bytes(b'stale')
+        with self.assertRaisesRegex(ValueError, 'differs.*work.h'):
+            verify()
+        (folder / 'include/work.h').unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing.*work.h'):
+            verify()
+
+    def test_export_rejects_new_headers_and_undeclared_roots(self):
+        folder, verify = self.export_fixture()
+        for relative in ('include/shadow.h', 'config.h', 'src/old'):
+            with self.subTest(relative=relative):
+                extra = folder / relative
+                extra.write_bytes(b'old')
+                with self.assertRaisesRegex(ValueError, 'Unexpected native source'):
+                    verify()
+                extra.unlink()
+        (folder / 'foreign').mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected native source directory'):
+            verify()
+
+    def test_export_rejects_links_including_root_and_output(self):
+        folder, verify = self.export_fixture()
+        folder.rename(self.root / 'saved')
+        folder.symlink_to(self.root / 'saved', target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'export directory'):
+            verify()
+        folder.unlink()
+        (self.root / 'saved').rename(folder)
+        for relative in ('build', 'src', 'tools/check'):
+            with self.subTest(relative=relative):
+                path = folder / relative
+                if path.is_dir():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink(missing_ok=True)
+                path.symlink_to(self.root / relative)
+                with self.assertRaisesRegex(ValueError, 'Unexpected native source file'):
+                    verify()
+                path.unlink()
+                if relative == 'src':
+                    shutil.copytree(self.root / relative, path)
+
+    def test_native_plan_rejects_unlisted_role_difference(self):
+        self.native_fixture(fallback_header=b'role-private')
+        with self.assertRaisesRegex(ValueError, 'role-specific'):
+            self.plan()
+
+    def test_native_plan_requires_sealed_parent_and_real_manifest_inputs(self):
+        self.native_fixture()
+        self.write('inputs.json', dict(self.sources, **{'src/common': 'f' * 64}))
+        with self.assertRaisesRegex(ValueError, 'committed file'):
+            self.plan()
+        self.write('inputs.json', self.sources)
+        self.old['primary']['native_source'] = self.parents['fallback']
+        with self.assertRaisesRegex(ValueError, 'sealed primary'):
+            self.plan()
+        self.publication['primary'] = self.publication['fallback']
+        with self.assertRaisesRegex(ValueError, 'registered pair'):
+            self.plan()
 
 
 class ReleasePreflightTest(unittest.TestCase):
@@ -329,7 +551,7 @@ class ReleasePreflightTest(unittest.TestCase):
             self.packages[role] = {'package': str(package), 'manifest_sha256': pin}
         return preflight.plan_distribution(self.registration, self.packages, self.commit, self.repo)
 
-    def reseal(self, role, *, omit=None, extra=None):
+    def reseal(self, role, *, omit=None, extra=None, client_commit=None):
         package = self.root / role
         engine = package / 'engine'
         service = preflight.package.read(package / 'manifest.json')
@@ -348,10 +570,64 @@ class ReleasePreflightTest(unittest.TestCase):
             service['files'][extra] = self.write(package / extra, b'extra source')
         # A rebuilt program records which role's release it inherited.
         release = preflight.package.read(engine / 'q4t.release.json')
+        if client_commit is not None:
+            release['client_distribution_source_commit'] = client_commit
         release['inherited_release'] = {'sha256': core['files']['q4t.release.json']}
         core['files']['q4t.release.json'] = self.write(engine / 'q4t.release.json', release)
         service['engine_manifest_sha256'] = self.write(engine / 'manifest.json', core)
         return self.write(package / 'manifest.json', service)
+
+    def test_independent_client_pin_excludes_later_reader_and_keeps_manager(self):
+        old = self.distribution_pair()
+        self.write(self.repo / self.module, b'new manager')
+        self.write(self.repo / self.reader, b'later reader')
+        git = ['git', '-C', str(self.repo)]
+        subprocess.run([*git, '-c', 'user.name=Test', '-c', 'user.email=test@localhost',
+                        'commit', '-qam', 'next stage'], check=True)
+        newer = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+        plan = preflight.plan_distribution(self.registration, self.packages, newer,
+                                           self.repo, client_commit=self.commit)
+        self.assertEqual(plan['format'], 'q4t-incremental-distribution-v3')
+        member = 'engine/clients/' + self.reader
+        for role in self.packages:
+            files = plan['roles'][role]['files']
+            self.assertEqual(files[member], old['roles'][role]['files'][member])
+            for prefix in ('source/', 'engine/source/'):
+                self.assertEqual(files[prefix + self.module], hashlib.sha256(b'new manager').hexdigest())
+        pin = self.reseal('primary', client_commit=self.commit)
+        with self.assertRaisesRegex(ValueError, 'distribution differs'):
+            preflight.verify_seal(self.root / 'primary', pin, self.docs, distribution=plan, role='primary')
+        self.write(self.repo / self.reader, b'qualified reader')
+        pin = self.reseal('fallback', client_commit=self.commit)
+        result = preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=plan, role='fallback')
+        self.assertEqual(result['distribution']['client_commit'], self.commit)
+        self.assertEqual(result['distribution']['source_commit'], newer)
+        for bad in (dict(plan, client_commit=newer), dict(plan, client_commit=None),
+                    dict(plan, format=old['format']), dict(plan, require_live_workers=True)):
+            with self.assertRaises(ValueError):
+                preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=bad, role='fallback')
+
+    def test_split_pins_do_not_allow_moving_references_or_skip_live_workers(self):
+        self.media_plan()
+        with self.assertRaisesRegex(ValueError, 'full source commit'):
+            preflight.plan_distribution(self.registration, self.packages, self.commit,
+                                        self.repo, client_commit='HEAD')
+        head = subprocess.check_output(['git', '-C', str(self.repo), 'rev-parse', 'HEAD'],
+                                       text=True).strip()
+        plan = preflight.plan_distribution(self.registration, self.packages, head, self.repo,
+                                           live_worker_record=self.review, client_commit=self.commit)
+        self.assertTrue(plan['require_live_workers'])
+        self.assertEqual(plan['live_workers']['sha256'], self.record)
+        pin = self.media_bundle('fallback', client_commit=self.commit)
+        verified = preflight.verify_seal(self.root / 'fallback', pin, self.docs,
+                                         distribution=plan, role='fallback')
+        self.assertEqual(verified['distribution']['live_workers']['record_sha256'], self.record)
+        stale = self.media_bundle('primary', client_commit=self.commit, stale=True)
+        with self.assertRaises(ValueError):
+            preflight.verify_seal(self.root / 'primary', stale, self.docs, distribution=plan, role='primary')
+        del plan['live_workers']
+        with self.assertRaisesRegex(ValueError, 'incremental distribution'):
+            preflight.verify_seal(self.root / 'fallback', pin, self.docs, distribution=plan, role='fallback')
 
     def test_registered_bytes_are_compared_to_committed_sources_and_verified_after_reseal(self):
         plan = self.distribution_pair()
@@ -459,8 +735,9 @@ class ReleasePreflightTest(unittest.TestCase):
         return preflight.plan_distribution(self.registration, self.packages, tip, self.repo,
                                            live_worker_record=self.review)
 
-    def media_bundle(self, role, *, stale=False, owner=None, alter_selection=False, alter_release=False):
-        self.reseal(role)
+    def media_bundle(self, role, *, stale=False, owner=None, alter_selection=False,
+                     alter_release=False, client_commit=None):
+        self.reseal(role, client_commit=client_commit)
         bundle = self.root / role
         engine = bundle / 'engine'
         outer = preflight.package.read(bundle / 'manifest.json')

@@ -632,11 +632,10 @@ def schema(graph):
     root('input_tokens_request')['properties']['personality'] = personality
     root('input_tokens_response')['properties']['input_tokens'] = dict(
         type='integer', minimum=0)
+    from tools.serve_protocol.build_contract import model_identifier, request_credentials
     request['properties'].update(
         seed=nullable(dict(type='integer', minimum=-(2**63), maximum=2**63-1)),
-        request_id=dict(type='string', minLength=1, maxLength=128,
-                        pattern='^[A-Za-z0-9_-]+$'),
-        cancel_token=dict(type='string', pattern='^[0-9a-f]{64}$'),
+        **request_credentials(),
         request_timeout_ms=nullable(dict(type='integer', minimum=1, maximum=10800000)))
     request['properties']['prompt_cache_key'] = nullable(dict(type='string', maxLength=512))
     request['dependentRequired'] = dict(request_id=['cancel_token'],
@@ -682,10 +681,22 @@ def schema(graph):
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),
         object=dict(const='response.deleted'), deleted=dict(const=True)),
         ('id', 'object', 'deleted'))
-    from tools.serve_chat_storage.build_contract import definitions as chat_definitions
+    from tools.serve_chat_storage.build_contract import definitions as chat_definitions, replay_only
+    for name in ('conversation_create', 'conversation_update', 'conversation_items_create'):
+        root(name)['properties']['q4t_replay_only'] = replay_only()
     definitions.update(chat_definitions())
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
-    definitions.update(prompt_definitions(request['properties']))
+    session = definitions['realtime_'+str(realtime['roots']['session'])]
+    definitions.update(prompt_definitions(request['properties'], session['properties']))
+    # Preserve the independent SDK types. Only resolved Responses resources
+    # must report a concrete version. Transcription prompts are plain text.
+    for owner, shape in ((request, 'prompt_reference'), (session, 'prompt_reference'),
+                         (root('response'), 'prompt_resolved')):
+        fields = owner['properties']
+        fields['prompt'] = dict(allOf=[fields['prompt'], ref(shape)])
+    # Prompt definitions are templates. Apply the model label constraints
+    # to actual create requests after copying the template fields.
+    request['properties']['model'].update(model_identifier())
     # Defaults belong to create requests. The same referenced types are also
     # used for returned responses and for operations with different defaults.
     for key, default in dict(store=True, background=False, stream=False,
@@ -1022,6 +1033,10 @@ def add_openapi(paths, response, error):
         parameters = [dict(name=part[1:-1], **{'in': 'path'}, required=True,
                            schema=dict(type='string', minLength=1))
                       for part in path.split('/') if part.startswith('{')]
+        if path.startswith('/v1/prompts/'):
+            fields = shape('prompt_version')['properties']
+            for param in parameters:
+                param['schema'] = fields['id' if param['name'] == 'prompt_id' else 'version']
         if path.startswith('/v1/safety/'):
             parameters[0]['schema']['maxLength'] = 38 if result == 'safety_alert' else 128
         if query:
@@ -1074,6 +1089,17 @@ def add_openapi(paths, response, error):
         if accepted:
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 schema=dict(type='string', minLength=1, maxLength=255, pattern=r'^[!-+\--~]+$')))
+
+        if body in ('conversation_create', 'conversation_update',
+                    'conversation_items_create', 'stored_chat_update'):
+            parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
+                description='Optional q4t stored write receipt. Reuse the same key within 24 hours '
+                            'with the same owner, request target and JSON value to recover the '
+                            'original result while the resource and its items remain available. '
+                            'Required for q4t_replay_only=true. Use this flag to prevent a new '
+                            'write if the receipt is absent or expired.',
+                schema=dict(type='string', minLength=1, maxLength=255, **{
+                    'not': {'pattern': r'[^!-+\--~]'}})))
 
         if body == 'hosted_environment_create':
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
@@ -1232,14 +1258,20 @@ def standalone_openapi(spec):
     return bundled
 
 
+def application_document(types):
+    """Build the complete application document from one exact type graph."""
+    raw = types.read_bytes()
+    result = schema(json.loads(raw))
+    result['x-q4t']['type_graph_sha256'] = hashlib.sha256(raw).hexdigest()
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--types', type=Path, required=True)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    graph = json.loads(args.types.read_text())
-    result = schema(graph)
-    result['x-q4t']['type_graph_sha256'] = hashlib.sha256(args.types.read_bytes()).hexdigest()
+    result = application_document(args.types)
     destination = ROOT/'docs/serve-application-v1.schema.json'
     data = json.dumps(result, ensure_ascii=False, indent=2)+'\n'
     if args.check:

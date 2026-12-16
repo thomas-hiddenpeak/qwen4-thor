@@ -1,0 +1,30 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "seconds": 36.82105739787221,
+  "active_processes_remaining": 0,
+  "policy_removed": true,
+  "credentials_removed": true,
+  "lease_released": true,
+  "domain": {
+    "domain": "a2a42ebf-2b54-464f-87a0-cdb9ac4d5376",
+    "removed": true,
+    "child": 0
+  },
+  "revision": 792,
+  "registered_state": "STOPPED",
+  "roles": {
+    "primary": {
+      "engine": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+      "manifest": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+      "protocol": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+      "sources": "d01a350444d806034bb85726db14ac5d0f595882119c7a0ba298bae5762d305e"
+    },
+    "fallback": {
+      "engine": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+      "manifest": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+      "protocol": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+      "sources": "8cdd24f546bff06f9330f76cfdef57303a6a9b78fb7c130a4967b9d17339d63e"
+    }
+  }
+}

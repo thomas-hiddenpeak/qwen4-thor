@@ -600,8 +600,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         ((messages && HasFileInputs(*messages)) || search_web)) {
       if (original_request.GetBool("store") &&
           (!objects_ || !http || !http->Client().Allowed())) {
-        SendError(fd, 503, "Authenticated application state unavailable", {},
-                  "object_scope_unavailable", "store");
+        SendChatStorageError(fd, 503,
+                             "Authenticated application state unavailable",
+                             "object_scope_unavailable");
         return;
       }
       const auto deadline =
@@ -679,8 +680,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     }
     if (chat_storage.store &&
         (!objects_ || !http || !http->Client().Allowed())) {
-      SendError(fd, 503, "Authenticated application state unavailable", {},
-                "object_scope_unavailable", "store");
+      SendChatStorageError(fd, 503,
+                           "Authenticated application state unavailable",
+                           "object_scope_unavailable");
       return;
     }
   }
@@ -810,16 +812,25 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     // Admission does not authorize a later synthesis. PlanNativeSpeech checks
     // the live consent again after text generation, for every output choice.
   }
+  OptionalMemoryLease chat_save_memory(*optional_memory_);
   if (chat_storage.store) {
     RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
     const auto existing =
         StoredChats(*objects_).Retrieve(request_id, chat_state_access);
     if (existing.ok() || existing.http_status != 404) {
-      SendError(fd, existing.ok() ? 409 : existing.http_status,
-                existing.ok() ? "Stored completion ID already exists"
-                              : existing.message,
-                {}, existing.ok() ? "object_revision_conflict" : existing.code,
-                "store");
+      SendChatStorageError(
+          fd, existing.ok() ? 409 : existing.http_status,
+          existing.ok() ? "Stored completion ID already exists"
+                        : existing.message,
+          existing.ok() ? "object_revision_conflict" : existing.code);
+      return;
+    }
+    const auto admitted =
+        ReserveStoredChatInput(original_request, chat_save_memory);
+    if (!admitted.ok()) {
+      diagnostic.Outcome("error", admitted.ClientCode());
+      SendChatStorageError(fd, admitted.http_status, admitted.ClientMessage(),
+                           admitted.ClientCode());
       return;
     }
   }
@@ -1489,14 +1500,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                         : ObjectReply{};
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request, result,
-                                    chat_state_access, snapshots);
+                                    chat_state_access, snapshots,
+                                    &chat_save_memory);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(access, stored.commit_unknown);
       }
       if (!stored.ok()) {
-        SendError(fd, stored.http_status,
-                  stored.ClientMessage() + "; completion_id=" + id, {},
-                  stored.ClientCode(), "store");
+        SendChatStorageError(fd, stored.http_status,
+                             stored.ClientMessage() + "; completion_id=" + id,
+                             stored.ClientCode());
         return false;
       }
       result = OutputJson(stored.value);
@@ -4851,6 +4863,20 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         cleanup();
         return;
       }
+      const detail::WriteOptions terminal{std::chrono::steady_clock::now() +
+                                          std::chrono::milliseconds(250)};
+      if (responses && !moderation_step) {
+        const auto failure = responses->RecordedFailure();
+        if (!failure.ok()) {
+          diagnostic.Outcome("error", failure.ClientCode());
+          detail::SendResponseParseError(fd, stream, response_state,
+                                         failure.ClientMessage(), terminal,
+                                         failure.ClientCode(),
+                                         failure.http_status);
+          cleanup();
+          return;
+        }
+      }
       const char* code = !structured ? "response_parse_failed"
                          : finish_reason == "length"
                              ? "structured_output_incomplete"
@@ -4865,6 +4891,16 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             break;
           case GrammarFailure::kTimeout:
             code = "constraint_step_timeout";
+            if (const auto* t = structured->TimedOutStep()) {
+              std::fprintf(
+                  stderr,
+                  "[q4t][grammar-step] id=%s step=%lu phase=%s "
+                  "elapsed_us=%ld phase_us=%ld max_poll_gap_us=%ld "
+                  "sampled_us=%ld worker_cpu_us=%ld\n",
+                  request_id.c_str(), t->step, t->phase, t->elapsed_us,
+                  t->phase_us, t->max_poll_gap_us, t->sampled_us,
+                  t->worker_cpu_us);
+            }
             break;
           case GrammarFailure::kWorker:
             code = "constraint_worker_failed";
@@ -4886,8 +4922,6 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         continue;
       }
       diagnostic.Outcome("error", code);
-      const detail::WriteOptions terminal{std::chrono::steady_clock::now() +
-                                          std::chrono::milliseconds(250)};
       detail::SendResponseParseError(fd, stream, response_state,
                                      response_status.message(), terminal, code,
                                      status);
@@ -5054,7 +5088,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           return;
         }
         if (stream && !write_stream(citations)) return;
-        s = responses->CitePythonFiles(&citations);
+        s = responses->CiteContainerFiles(&citations);
         if (!s) {
           err_guard.ok = false;
           SendError(fd, 503, s.message(), {}, "response_file_citation_failed");
@@ -5435,15 +5469,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request,
                                     stored_chat_response, chat_state_access,
-                                    input_snapshots);
+                                    input_snapshots, &chat_save_memory);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(file_access, stored.commit_unknown);
       }
       if (!stored.ok()) {
         err_guard.ok = false;
-        SendError(fd, stored.http_status,
-                  stored.ClientMessage() + "; completion_id=" + id, {},
-                  stored.ClientCode(), "store");
+        SendChatStorageError(fd, stored.http_status,
+                             stored.ClientMessage() + "; completion_id=" + id,
+                             stored.ClientCode());
         return;
       }
       stored_chat_response = OutputJson(stored.value);

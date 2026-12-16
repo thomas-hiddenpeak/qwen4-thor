@@ -3,6 +3,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from decimal import Decimal
 from email.message import Message
+import gzip
 import io
 import json
 import os
@@ -82,7 +83,221 @@ class Response(io.BytesIO):
         self.headers["Content-Type"] = mime
 
 
+class StoredChatRecovery(unittest.TestCase):
+    @staticmethod
+    def capture():
+        path = (Path(__file__).resolve().parents[2] / "docs/evidence" /
+                "serve-chat-mixed-history-20261212/http.json.gz")
+        rows = json.loads(gzip.decompress(path.read_bytes()))
+        return (rows[3]["path"].split("/")[4], [json.loads(r["body"]) for r in rows[3:5]],
+                rows[1]["request"]["messages"])
+
+    def test_history_matches_original_prompt_and_tool_result(self):
+        cid, pages, source = self.capture()
+        untouched = deepcopy(pages)
+        history = client.restore_stored_messages(cid, pages, expected_count=6)
+        self.assertEqual(history, source)
+        self.assertEqual(client.make_request(history, [])["messages"], source)
+        history[3]["tool_calls"][0]["id"] = "edited"
+        self.assertEqual(pages, untouched)
+
+    def test_stored_argument_limits_keep_identified_errors_only(self):
+        cid, pages, _ = self.capture()
+        ids = [row["id"] for row in pages[0]["data"]]
+        raw = '{"x":' + '[' * 64 + ']' * 64 + '}'
+        fn = dict(name="lookup", arguments=raw)
+
+        def restore(call, **link):
+            messages = [dict(role="assistant", content=None, tool_calls=[call]),
+                        dict(role="tool", content="rejected", **link)]
+            split = [dict(object="list", first_id=key, last_id=key, has_more=i == 0,
+                          data=[dict(msg, id=key, content_parts=None)])
+                     for i, (msg, key) in enumerate(zip(messages, ids, strict=True))]
+            self.assertEqual(client.restore_stored_messages(cid, split), messages)
+
+        restore(dict(type="function", id="a", function=fn), tool_call_id="a")
+        for call in (fn, dict(type="function", function=fn)):
+            with self.assertRaises(client.ProtocolError):
+                restore(call)
+
+    def test_stored_media_checks_sources_and_cache_markers_before_replay(self):
+        cid, pages, _ = self.capture()
+        item = pages[0]["first_id"]
+
+        def restore(part):
+            row = dict(role="user", id=item, content=None, content_parts=[part])
+            page = dict(object="list", first_id=item, last_id=item, data=[row], has_more=False)
+            self.assertEqual(client.restore_stored_messages(cid, [page]),
+                             [dict(role="user", content=[part])])
+
+        marker = dict(mode="explicit", ttl="12h")
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="wav"))
+        restore(dict(audio, prompt_cache_breakpoint=marker))
+        restore(dict(type="file", file=dict(file_id="f-1", filename="资料.pdf")))
+        restore(dict(type="file", file=dict(file_data="data:application/pdf;base64,AAA=")))
+        for value in ({}, dict(file_id="f", file_data="AQ=="), dict(file_id="f", filename="中"*342),
+                      dict(file_id="f/1"), dict(file_data="AAB="), dict(file_data="data:x,AQ==")):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(type="file", file=value))
+        for data in (dict(format="ogg", data="AQ=="), dict(format="mp3", data="AB=="),
+                     dict(format="wav", data="AQ==", extra=None)):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(type="input_audio", input_audio=data))
+        for bad in (None, {}, dict(marker, ttl=None), dict(marker, mode="implicit")):
+            with self.assertRaises(client.ProtocolError):
+                restore(dict(audio, prompt_cache_breakpoint=bad))
+
+    def test_visual_limit_counts_sources_across_pages_not_projected_frames(self):
+        cid, pages, _ = self.capture()
+        url = "data:image/png;base64,AQ=="
+        image = dict(type="image_url", image_url=dict(url=url))
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        for page in pages:
+            page["data"] = [dict(id=row["id"], role="user", content=None,
+                                 content_parts=[image, audio]) for row in page["data"]]
+        last = pages[-1]["data"][-1]
+        clip = dict(video_frames=[url] * 32)
+        last["original_content_parts"] = [image, audio, image, clip]
+        last["content_parts"] += [image] * 33
+        history = client.restore_stored_messages(cid, pages)
+        self.assertEqual(history[-1]["content"], last["original_content_parts"])
+        last["original_content_parts"].append(image)
+        last["content_parts"].append(image)
+        with self.assertRaisesRegex(client.ProtocolError, "too many stored visual items"):
+            client.restore_stored_messages(cid, pages)
+
+    def test_stored_image_source_and_frame_transport(self):
+        cid, pages, _ = self.capture()
+        item = pages[0]["first_id"]
+
+        def restore(url, frame=False):
+            part = dict(type="image_url", image_url=dict(url=url))
+            row = dict(id=item, role="user", content=None, content_parts=[part])
+            if frame:
+                row.update(original_content_parts=[dict(video_frames=[url, url])], content_parts=[part, part])
+            page = dict(object="list", first_id=item, last_id=item, data=[row], has_more=False)
+            return client.restore_stored_messages(cid, [page])
+
+        limit = "https://a/" + "界"*2727 + "z"
+        for url in ("https://example.invalid/a@b", limit, "data:image/webp;base64,AA=="):
+            self.assertEqual(restore(url)[0]["content"][0]["image_url"]["url"], url)
+            with self.assertRaises(client.ProtocolError):
+                restore(url, frame=True)
+        for url in ("https://user@host", "https:///empty", "http://host/a b", "http://host/a\\b",
+                    limit + "z", "data:image/png;base64,", "data:image/png;base64,AB==",
+                    "data:image/svg+xml;base64,AA==", "AAB=", "file:///bad"):
+            with self.assertRaises(client.ProtocolError):
+                restore(url)
+
+    def test_audio_limit_spans_stored_pages(self):
+        cid, pages, _ = self.capture()
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        for page in pages:
+            for row in page["data"]:
+                key = row["id"]
+                row.clear()
+                row.update(id=key, role="user", content=None, content_parts=[audio])
+        last = pages[-1]["data"][-1]["content_parts"]
+        last.extend([audio, audio])
+        self.assertEqual(len(client.restore_stored_messages(cid, pages)), 6)
+        last.append(audio)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages(cid, pages)
+
+    def test_cursor_positions_tail_and_tool_association(self):
+        cid, pages, _ = self.capture()
+        for modified in ([], pages[:1], pages[::-1], pages + pages, [pages[0], *pages],
+                         [dict(pages[0], last_id="other"), pages[1]]):
+            with self.assertRaises(client.ProtocolError):
+                client.restore_stored_messages(cid, modified)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages("another", pages)
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages(cid, [dict(pages[0], has_more=False)], expected_count=6)
+        for page, index, edit in [(1, 2, dict(tool_call_id="foreign")),
+                                  (0, 1, dict(content="different")), (1, 0, dict(role="tool", name=1)),
+                                  (0, 1, dict(reasoning="x", reasoning_content="y"))]:
+            changed = deepcopy(pages)
+            changed[page]["data"][index].update(edit)
+            with self.assertRaises(client.ProtocolError):
+                client.restore_stored_messages(cid, changed)
+
+    def test_two_gets_one_deadline_and_cumulative_budget(self):
+        cid, pages, original = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/api/v1", api_key="fixture", timeout=10)
+        raw = [json.dumps(p).encode() for p in pages]
+        def replies():
+            return [Response(body, "application/json") for body in raw]
+        with patch.object(agent, "_open", side_effect=replies()) as get, \
+                patch.object(client.time, "monotonic", side_effect=[100, 101, 104]):
+            self.assertEqual(agent.stored_messages(cid, page_size=7), original)
+        self.assertEqual([c.args[1] for c in get.call_args_list], [9, 6])
+        for i, call in enumerate(get.call_args_list):
+            req = call.args[0]
+            self.assertEqual(req.method, "GET")
+            self.assertEqual(req.get_header("Authorization"), "Bearer fixture")
+            path = f"https://q4t.invalid/api/v1/chat/completions/{cid}/messages?order=asc&limit=7"
+            self.assertEqual(req.full_url, path + ("&after=" + pages[0]["last_id"] if i else ""))
+        with patch.object(agent, "_open", side_effect=replies()) as get, \
+                patch.object(client.time, "monotonic", side_effect=[100, 101, 111]):
+            with self.assertRaises(TimeoutError):
+                agent.stored_messages(cid)
+            get.assert_called_once()
+        with patch.object(agent, "_open", side_effect=replies()), \
+                patch.object(client, "MAX_RESPONSE_BYTES", sum(map(len, raw)) - 1):
+            with self.assertRaises(client.ProtocolError):
+                agent.stored_messages(cid)
+
+    def test_invalid_get_and_failed_page_never_return_partial_history(self):
+        cid, pages, _ = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/v1")
+        with patch.object(agent, "_open") as get:
+            for bad, opts in (("../q", {}), (cid, {"page_size": True}), (cid, {"expected_count": 4097})):
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_messages(bad, **opts)
+            get.assert_not_called()
+        body = json.dumps(pages[0]).encode()
+        for reply in (Response(body, status=200), Response(body, "application/json", 201),
+                      Response(b'{"has_more":false,' + body[1:], "application/json")):
+            with patch.object(agent, "_open", return_value=reply) as get:
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_messages(cid)
+                get.assert_called_once()
+        with patch.object(agent, "_open", side_effect=[
+                Response(body, "application/json"), client.RemoteError(404, "gone")]) as get:
+            with self.assertRaises(client.RemoteError):
+                agent.stored_messages(cid)
+            self.assertEqual(get.call_count, 2)
+
+
 class ClientContracts(unittest.TestCase):
+    def test_partial_or_ambiguous_response_cannot_authorize_a_tool_or_cancel(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                    tools=LOOKUP_TOOLS, request_id="request-1", cancel_token="a"*64)
+        for raw, mime, status, run in (
+                (json.dumps(whole()).encode(), "application/json", 200,
+                 lambda: api.complete(dict(body, stream=False))),
+                (stream(tool_deltas()), "text/event-stream", 200,
+                 lambda: api.complete(dict(body, stream=True))),
+                (b'{"cancel_requested":true}', "application/json", 202,
+                 lambda: api.cancel(body))):
+            good = mime.upper() + "; charset=utf-8"
+            with patch.object(api, "_post", return_value=Response(raw, good, status)) as post:
+                self.assertTrue(run())
+                post.assert_called_once()
+            for field, value in (("content-range", "bytes 0-9/1000"),
+                                 ("Content-Type", "text/plain"),
+                                 ("Content-Type", good), (None, None)):
+                invalid = Response(raw, good if field else good + ", text/plain", status)
+                if field:
+                    invalid.headers[field] = value
+                with self.subTest(mime=mime, field=field, status=status), \
+                        patch.object(api, "_post", return_value=invalid) as post:
+                    with self.assertRaises(client.ProtocolError):
+                        run()
+                    post.assert_called_once()
+
     def test_citation_uri_before_tool_dispatch_and_feedback(self):
         edge = "x:" + "界" * 2730
         cite = dict(url=edge, title="", start_index=1, end_index=2)
@@ -1184,6 +1399,51 @@ class ClientContracts(unittest.TestCase):
         with self.assertRaisesRegex(client.ProtocolError, "missing finish_reason"):
             client.read_sse(io.BytesIO(with_expiry.replace(done, frame(bad) + done)))
 
+    def test_opaque_argument_limit_uses_utf8_bytes(self):
+        opaque = "😀" * (4 * 1024 * 1024)
+        message = deepcopy(MESSAGE)
+        fn = message["tool_calls"][0]["function"]
+        fn["arguments"] = opaque
+        reply = client.Completion("id", "model", message, "tool_calls", None)
+        feedback = {"call-0": "invalid arguments"}
+        self.assertEqual(client.append_tool_errors([], reply, feedback)[0], message)
+        fn["arguments"] += "x"
+        with self.assertRaisesRegex(client.ProtocolError, "tool argument byte limit"):
+            client.append_tool_errors([], reply, feedback)
+
+    def test_embedded_function_limits_before_validating_a_batch(self):
+        def nested(n):
+            return '{"p":' + '[' * n + ']' * n + '}'
+
+        def wide(n):
+            return '{"p":[' + ','.join(['0'] * n) + ']}'
+
+        # Root object, key and array count as three values.
+        for raw, valid in ((nested(63), True), (nested(64), False),
+                           (wide(65533), True), (wide(65534), False),
+                           (r'{"\ud800":1}', False), (r'{"p":"\udc00"}', False),
+                           (r'{"p":"\q"}', False), (r'{"\u0":1}', False)):
+            second = dict(CALL, id="b", function=dict(name="lookup", arguments=raw))
+            calls = [CALL, second]
+            message = dict(role="assistant", content=None, tool_calls=calls)
+            wire = json.dumps(whole(message)).encode()
+            frames = stream([dict(tool_calls=[dict(c, index=i) for i, c in enumerate(calls)])])
+            for read in (lambda **kw: client.read_json(io.BytesIO(wire), **kw),
+                         lambda **kw: client.read_sse_chunks([frames], **kw)):
+                validator = MagicMock(return_value=None)
+                if valid:
+                    client.prepare_tool_calls(read(), {"lookup": validator})
+                    self.assertEqual(validator.call_count, 2)
+                    continue
+                with self.assertRaises(client.ProtocolError):
+                    read()
+                result = read(preserve_tool_arguments=True)
+                with self.assertRaises(client.ProtocolError):
+                    client.prepare_tool_calls(result, {"lookup": validator})
+                validator.assert_not_called()
+                feedback = {"call-0": "batch skipped", "b": "invalid arguments"}
+                self.assertEqual(client.append_tool_errors([], result, feedback)[0], message)
+
     def test_malformed_arguments_can_be_returned_to_model_without_dispatch(self):
         raw = '{"路径":'
         function = dict(name="lookup", arguments=raw)
@@ -1278,6 +1538,45 @@ class ClientContracts(unittest.TestCase):
         tools[0]["function"]["name"] = "changed"
         self.assertEqual(first["messages"][0]["content"], "你好")
         self.assertEqual(first["tools"][0]["function"]["name"], "lookup")
+
+    def test_stored_completion_reads_once_and_checks_the_original_turn(self):
+        body = dict(model="qwen3.8-flash-next", store=True, stream=True,
+                    request_id="request-1", tools=deepcopy(LOOKUP_TOOLS))
+        api = client.ChatClient("http://localhost:18096/v1", api_key="fixture")
+        api.opener = MagicMock()
+        def read(value, options=body, *, mime="application/json", status=200):
+            api.opener.reset_mock()
+            api.opener.open.return_value = Response(json.dumps(value).encode(), mime, status)
+            try:
+                return api.stored_completion("request-1", options)
+            finally:
+                api.opener.open.assert_called_once()
+                sent = api.opener.open.call_args.args[0]
+                self.assertEqual(sent.get_method(), "GET")
+                self.assertEqual(sent.full_url, "http://localhost:18096/v1/chat/completions/request-1")
+                self.assertIsNone(sent.data)
+                self.assertEqual(sent.get_header("Authorization"), "Bearer fixture")
+        self.assertEqual(read(whole()).message, MESSAGE)
+        self.assertEqual(read(whole(), dict(body, cancel_token="a"*64)).message, MESSAGE)
+        for patch in (dict(id="other"), dict(model="other"), dict(usage=None),
+                      dict(choices=[]), dict(object="chat.completion.chunk")):
+            with self.assertRaises(client.ProtocolError):
+                read(dict(whole(), **patch))
+        for patch in (dict(n=2), dict(tools=[]), dict(tool_choice="none"),
+                      dict(include_reasoning=False)):
+            with self.assertRaises(client.ProtocolError):
+                read(whole(), dict(body, **patch))
+        for response in (dict(mime="text/event-stream"), dict(status=206)):
+            with self.assertRaises(client.ProtocolError):
+                read(whole(), **response)
+        api.opener.reset_mock()
+        for ident in ("", "a/b", "a?b", "a\n", "a"*129, None):
+            with self.assertRaises(client.ProtocolError):
+                api.stored_completion(ident, dict(model=body["model"], store=True))
+        for patch in (dict(store=False), dict(request_id="wrong"), dict(parse_response=False)):
+            with self.assertRaises(client.ProtocolError):
+                api.stored_completion("request-1", dict(body, **patch))
+        api.opener.open.assert_not_called()
 
     def test_transport_single_post_and_matching_identity(self):
         request = client.make_request([{"role": "user", "content": "q"}], [])
@@ -1503,6 +1802,29 @@ class ClientContracts(unittest.TestCase):
                     else:
                         with self.assertRaises(client.ProtocolError):
                             client.validate_structured_receipt(request, answer)
+
+    def test_schema_formats_before_tool_dispatch(self):
+        folder = Path(__file__).resolve().parents[2] / "tests/fixtures/schema_formats"
+        for entry in json.loads((folder / "identity.json").read_bytes())["files"]:
+            if entry["file"] == "LICENSE":
+                continue
+            for group in json.loads((folder / entry["file"]).read_bytes()):
+                rule = dict(type="string", format=group["schema"]["format"])
+                schema = dict(type="object", properties=dict(value=rule), required=["value"])
+                spec = dict(name="lookup", parameters=schema, strict=True)
+                request = dict(tools=[dict(type="function", function=spec)])
+                for case in group["tests"]:
+                    if not isinstance(case["data"], str):
+                        continue
+                    raw = json.dumps(dict(value=case["data"]))
+                    call = dict(CALL, function=dict(name="lookup", arguments=raw))
+                    answer = completion(dict(role="assistant", content=None, tool_calls=[call]))
+                    with self.subTest(fmt=rule["format"], case=case["description"]):
+                        if case["valid"]:
+                            client.validate_tool_selection(request, answer)
+                        else:
+                            with self.assertRaisesRegex(client.ProtocolError, "arguments do not match"):
+                                client.validate_tool_selection(request, answer, preserve_tool_arguments=True)
 
     def test_declared_arguments_are_checked_before_selection_and_error_feedback(self):
         schema = dict(type="object", properties={"key": {"const": "different"}}, required=["key"])

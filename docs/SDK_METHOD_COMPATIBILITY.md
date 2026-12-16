@@ -2,10 +2,93 @@
 
 ## 选择和核验客户端
 
+Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。当前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
+
+参见[Python 与 Node 单次创建示例](evidence/serve-chat-save-retry-20261216/README.md)。发送前保存全新 ID，使用 `max_retries=0` 或 `maxRetries: 0`。断线后单独读取已存结果。ID 冲突或 404 时不要自动再创建。
+
+使用 `store=true` 时先保留请求 ID，关闭生成的自动重试。[内存不足](evidence/serve-chat-save-memory-20261216/README.md)时，早期拒绝会直接返回 JSON，生成后失败可能已经发出部分增量。优先用原租户和 ID 查询。
+
+仓库内 Python SDK [已存工具历史](evidence/serve-stored-page-turns-20261216/README.md)支持单页正反序展示和完整升序续聊。用 `restore_stored_history` 核对分在不同页上的调用与结果。已知原输入条数时传 `expected_count`。
+
+[委派回答和签名检查点](evidence/serve-agent-result-readers-20261216/README.md)已在 Python 和 Node 间双向验证。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
+
+[网页、解释器和 Shell 结果](evidence/serve-hosted-output-readers-20261216/README.md)可随独立包更新。用本次 GET 的实际选择核对网页来源、图片和日志。工具结果一致后仍需检查退出状态。
+
+[文件检索核验](evidence/serve-file-search-receipts-20261216/README.md)使用原请求和本次查询选择。GET 未选命中时明确传空列表。结果可见时还检查引用文件和命中的对应关系。
+
+Python 标准库客户端遇到重复长度、长度和分块冲突或无效分块边界时会报告 `http.client.HTTPException`。业务应停止派发并按原操作核对结果。[读取边界和旧任务升级](evidence/serve-http-framing-20261216/README.md)
+
+[当前独立客户端](evidence/serve-chat-answer-lookup-20261216/README.md)先检查范围标记与媒体类型。代理需返回完整响应，Content-Type 只保留一个值。工具调用与取消失败时请核对真实状态。仓库内 Python SDK 的分页及续聊助手通过源码使用。
+
+使用仓库内 [Python 已存消息助手](evidence/serve-stored-page-http-20261216/README.md)时，需保留完整的 HTTP 200、单一 application/json 类型与 UTF-8 正文。404 继续由 SDK 返回原生异常。重复 JSON 字段报错文字已更新，调用方应按异常类型处理。
+
+客户端退出后找回原结果时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。仅在目标路径已声明，且首次写入带有已保存的 `operation_key` 时使用[只查询模式](evidence/serve-stored-receipt-recovery-20261216/README.md)。以下示例沿用下方创建会话的键和原始内容。服务端找不到回执时，请核对实际记录，禁止移除标志后自动重发。该字段是 q4t 扩展，代理需完整透传请求体和键。
+
+```python
+original = client.conversations.create(
+    metadata={"project": "q4t"},
+    extra_headers={"Idempotency-Key": operation_key},
+    extra_body={"q4t_replay_only": True},
+)
+```
+
+```javascript
+const original = await client.conversations.create(
+  {metadata: {project: "q4t"}, q4t_replay_only: true},
+  {headers: {"Idempotency-Key": operation_key}},
+)
+```
+
+新版入口和引擎配套启用后，四种已存写入可使用 [q4t 幂等回执](evidence/serve-stored-write-keys-20261216/README.md)。首次请求前为每个业务操作生成并保存独立的 `operation_key`。重发保持键和请求一致，勿在 24 小时后盲目重发。以下示例分别展示 Python 和 Node 创建会话时的写法。
+
+```python
+conversation = client.conversations.create(
+    metadata={"project": "q4t"},
+    extra_headers={"Idempotency-Key": operation_key},
+)
+```
+
+```javascript
+const conversation = await client.conversations.create(
+  {metadata: {project: "q4t"}},
+  {headers: {"Idempotency-Key": operation_key}},
+)
+```
+
+仓库内的 [Python SDK 单页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)会按 q4t 消息 ID 检查分页。已知原始输入消息数时，每页都传同一 `expected_count`。该参数在本地使用。独立八文件客户端和随包版本不受本次修改影响。
+
+在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。新版配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
+
+[工具发现核对](evidence/serve-discovery-bindings-20261216/README.md)需要把原请求传入读取器。即使最终参数有效，发现结果与原声明冲突时也会拒绝。需要这项检查时可单独更新客户端。
+
+Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原会话、项目或游标，等余量恢复后只重试 GET。见[客户端及原生回执](evidence/serve-conversation-read-memory-20261216/README.md)。
+
+收到[大回答或列表读取拒绝](evidence/serve-stored-completion-memory-20261216/README.md)时，保留原 ID 或查询参数及游标，等余量恢复后仅重试 GET。`503 chat_page_memory_exhausted` 不代表原生成失败。rev792 的已存消息页已有保护，回答和列表的新增检查在主线源码。
+
+使用[跨进程检查点](evidence/serve-response-checkpoint-20261216/README.md)时，应用提供独立密钥、租户任务范围和已知响应 ID。恢复后仍传可信原请求与同租户审批。需要这项能力时使用独立包。rev792 随包客户端仍用原有位置接口。
+
+[工具调用断线恢复](evidence/serve-tool-policy-resume-20261216/README.md)要求同一游标沿用原声明、选择、并行和次数限制以及审批记录。重建数字游标时从本地可信存储取回原始资料。核对前请勿执行新调用。
+
+[程序调用选择](evidence/serve-program-choice-20261216/README.md)需要在读取时传入完整原请求。独立包可拒绝范围外的调用，已执行的托管操作无法通过读取器撤销。设备保持 rev792。必须保留双调用方且依赖服务端限制的部署等下一次综合发行。
+
+[程序媒体结果检查](evidence/serve-program-media-reader-20261216/README.md)在不改变结果字符串的前提下核对已准备的图片与视频帧。下载授权、真实文件解码和来源仍由服务端与应用检查。
+
+[程序化工具内联文件](evidence/serve-program-inline-files-20261216/README.md)需要支持 `file(dataURL)` 的服务端和两版程序状态接续。独立客户端不能单独开启该能力。
+
+[格式回显与续读](evidence/serve-response-format-identity-20261216/README.md)要求应用向读取器传入原请求的 `text` 选项。读取器在完整快照、工具回合和最终资源上核对。
+
+保留窗口的工具声明可直接核对。引用项及省略的密封前缀可使用[本地历史参数](../tools/serve_responses/README.md#local-tool-history)。传给读取器的副本由应用按租户保存。服务端检查密文和来源。
+
+使用 [Chat 和 Responses 独立包](evidence/serve-chat-answer-lookup-20261216/README.md)时，请给读取器传入完整的原请求。本轮显式工具与模板同时存在时，读取器仍检查参数和调用方。工具声明来自不可见历史时，请先核对实际生效的版本。
+
+使用提示模板的 Responses 应用应向读取器传入原请求。将 `cursor.prompt_version` 与响应 ID、已核验的序号、`saw_output` 和原请求引用一起保存。跨进程续读时把该版本填入传给读取器的 `request.prompt.version`，只查询原响应。单次 GET 无法还原此前选择的默认版本。详见[续读示例与工具回包反例](evidence/serve-prompt-receipt-20261216/README.md)。
+
+原生 `/v1/prompts` 可保存 Responses 和 Realtime 版本。旧版声明可能拒绝服务已保存的有效版本。按[模板校验示例](evidence/serve-realtime-prompt-contract-20261216/README.md)使用同一提交的声明和配套校验器。省略 `api` 时使用 Responses。追加与切换前读取最新修订号，遇到 409 后先重读。
+
 | 使用场景 | 适用版本 |
 |---|---|
-| 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev790 主备包](evidence/serve-responses-group-20261215/registration/conditions.json)已含 [Chat 用量明细](evidence/serve-chat-detail-20261215/README.md)、[Responses 流进度](evidence/serve-responses-lifecycle-20261215/README.md)及存储回放保护。两包未包含本轮五组客户端更新。 |
+| 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
+| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-chat-answer-lookup-20261216/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
@@ -28,6 +111,8 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 独立归档仍可单独更新。下文提到 rev786 仅表示当时的验证版本。
 
 ## Responses 中断后查询失败
+
+主线源码新增 [Responses 读取余量错误](evidence/serve-responses-read-memory-20261216/README.md)。收到 `503 response_read_memory_exhausted` 后，保留响应 ID、原请求和最后核验的事件序号。已开流时先处理 `error`，不能据此判断生成失败。余量恢复后用同一租户重新 GET，流式请求带 `starting_after`。请勿重发创建请求或重新执行工具。本次六版 SDK 回放关闭自动重试，使用本机真实错误体。设备登记的 rev792 尚无这项保护。
 
 [六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。
 
@@ -78,6 +163,8 @@ Python 同步、异步和 Node 读取器会比对函数分片与最终动作。�
 直接调用 Python `complete` 或 Node `chat` 时，省略 `stream`、显式 `null` 或 `false` 都读 JSON。只有 `true` 允许非空 `stream_options`，其中提供的开关必须是布尔值。普通 JSON 回包仍须提供用量。桥接端按发送时的选项验收多候选流。工具日志仍须显式保存布尔模式。rev782 主备包使用明确布尔值，普通请求省略流选项。[请求与回包对照](evidence/serve-chat-stream-projection-20261214/README.md)
 
 ## Chat 显式取消
+
+创建与取消共用[请求凭据检查](evidence/serve-wire-string-boundaries-20261216/README.md)。如传入 `request_id`，使用 1 至 128 个 ASCII 字母、数字、下划线或连字符，避开 `chatcmpl-auto-`、`cmpl-auto-` 前缀。`cancel_token` 须为 64 个小写十六进制字符。两者均不允许尾随换行。不要修剪后重试，取消时应原样使用创建请求的凭据。
 
 Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别使用 `client.cancel(request)` 与 `await client.cancel(request)`。使用原请求的客户端身份、请求 ID 及取消令牌。两端均只转发两项凭据，要求 HTTP 202、JSON 和仅含 `cancel_requested: true` 的对象。不得据此断定槽位已释放。Node 的本地网络中止是独立操作。当前源码可配合 rev782，两份旧包中 Node 缺此入口，Python 对受理回执校验不足。[三种组合与旧包对照](evidence/serve-client-cancel-20261214/README.md)
 
@@ -188,6 +275,14 @@ for item in page:
 
 Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。原生服务保留可见的域名和文件 ID，SDK 的工具声明、流终态、同 ID 读取和 Evals 运行资源均去除私有授权。Thor 真实采样通过了 1 次项目回执评分。Python 3.55.1 的标准客户端读取三个真实正文；严格 Evals 读取沿用项目可空类型。使用设备发行的客户需要取得包含这项修复的双包。 [运行与 SDK 记录](evidence/serve-container-tool-credentials-20261212/README.md)
 
+## 从托管 shell 回答下载文件
+
+[当前源码的实测结果](evidence/serve-shell-file-citations-20261216/README.md)适用于直接和程序内调用。模型回答中的 sandbox 地址匹配同一响应内唯一的已提交助手文件时，读取 output_text.annotations 中的 container_file_citation。实时流会先发 response.output_text.annotation.added。核对终态后使用同一客户的密钥访问 GET /v1/containers/{container_id}/files/{file_id}/content。标识来自引用，不能把回答中的路径当成本机路径。文件随后仍可能被更新或过期。
+
+[独立读取器](evidence/serve-container-citation-checks-20261216/README.md)核对 Unicode 范围、单次解码后的路径、文件名和可见的工具容器。恢复程序时保留原请求的输入前缀，并在读取时传入 request。历史调用与原请求都不可见时，客户端无法核对准确的容器 ID。下载仍需以实际服务端返回的资源和权限为准。
+
+rev792 的直接和程序化 shell 均已提供文件引用。rev790 没有这项能力。旧执行记录缺少文件清单时只回放命令结果，不从当前工作区推断应下载的内容。需要确认历史版本时应保留原下载和摘要。不要为了重建引用重复执行可能产生副作用的命令。
+
 ## 程序调用离线 shell
 
 在 Responses 的 `tools` 中同时声明 `programmatic_tool_calling` 与带 `allowed_callers: ["programmatic"]` 的 `shell`，可在程序中 `await tools.shell({commands: ["cat report.txt"]})`，并通过 `r.output[0].stdout` 使用调用结果。支持自动创建与引用已有租户容器。`shell_call` 和 `shell_call_output` 的 `caller.caller_id` 对应父程序的 `call_id`；从中断的子调用续跑时保留原调用 ID。Python 2.8.1、2.33.0 使用项目配套的两个 Python 读取器解码混合流。Python 3.42.1、3.55.1 及 Node 6.34.0、7.47.0 也已实测。rev766 的主服务包与独立回退包均已实测程序调用，并各自通过官方 Node SDK 按原 ID 读回响应。 [真实回包及客户端](evidence/serve-program-shell-runtime-20261212/README.md)
@@ -199,6 +294,8 @@ Responses 的 Code Interpreter 自动容器可携带租户授权的域凭据。�
 Node 7.47.0 和 Python 2.33.0 已在 Thor 原生 TLS 上交叉创建 Upload、追加分块和完成上传。以关闭后的存储副本启动另一个原生文件进程，按相同分块及 MD5 再次完成会返回原文件 ID。通过 Files 下载的发行记录，字节数和 SHA-256 均与原件相同，跨租户访问返回 404。 [实机请求与文件摘要](evidence/serve-upload-media-parameters-20261212/thor.json)
 
 ## Chat 助手历史中的正文与拒答
+
+读取已存历史时，一页可能在工具调用之后结束，下一页才有结果。按升序收齐相关消息后再做跨消息检查。单条助手消息仍须满足批内 ID 和新旧工具格式的约束。[已存消息声明与分页对照](evidence/serve-stored-chat-association-20261216/README.md)
 
 Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传入 `text` 和 `refusal`。源码版按输入顺序渲染，保留标注偏移。历史音频的转录与现有整段话、正文或拒答相同时只送入模型一次。已登记的 rev762 仍只接受单独的拒答片段，使用交错历史需要包含此修复的服务。 [构建与官方类型身份](evidence/serve-chat-mixed-history-20261212/build.json) · [原生对照](evidence/serve-chat-mixed-history-20261212/cpu.json)
 
@@ -316,6 +413,14 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。55 个标签已有 Thor 原始 SSE 回包，4 个图像生成标签留待真实后端。最近补入音频与转录 4 种、托管 shell 输出 2 种。六版客户端都保留了线上字段。Python 2.8.1、2.33.0 的默认读取器会为两种 shell 输出返回回退类型，按类型分派可使用项目的 `CompatibleStreamEvent`。 [当前逐事件 CSV](evidence/serve-audio-shell-event-matrix-20261213/matrix.csv) · [原始流与版本差异](evidence/serve-audio-shell-event-matrix-20261213/README.md) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 ## Chat 的缺省与显式空值
+
+已存页没有文本分段时正文为 null，空文本分段对应空字符串。原始拒答分段与顶层说明可以不同。见[消息展示合同](evidence/serve-stored-projection-20261216/README.md)。
+
+省略视频时间戳时按 24 帧每秒计时。显式数组与帧数一致，按双精度秒值严格递增。参见[视觉合同及用例](evidence/serve-chat-video-contract-20261216/README.md)。
+
+开发时可使用[配套校验器和同版声明](evidence/serve-assistant-history-relations-20261216/README.md)检查助理历史。`reasoning` 与 `reasoning_content` 同时为字符串时必须一致。引用位置按原始分段的 Unicode 码点计算，已存消息应保留拒答分段。普通客户端只加载 JSON Schema 时仍需调用原生预检。
+
+批内有 ID 时，函数及自定义调用都要带唯一 ID，紧随其后的结果可以乱序。缺少、重复或跨轮的结果都会失败。旧式函数结果必须同名，正文可为 null，不能省略。普通工具结果要求正文为字符串或内容数组。原生无 ID 历史允许多条无 ID 结果，参数文本必须能解析为对象。需要核对跨消息关系时使用配套校验或原生预检。[六版 SDK 与原生对照](evidence/serve-chat-history-presence-20261216/README.md)
 
 新版工具字段表覆盖四种上下文和 26 个顶层可空字段，104 个原生对照均与省略时一致。保留旧函数历史可用现代工具声明发起下一轮。修复前的两项差异和嵌套 strict 字段对模板的影响见[工具字段与迁移矩阵](evidence/serve-chat-tool-presence-20261214/README.md)。
 

@@ -11,14 +11,17 @@
 #include "q4t/audio/tts_config.h"
 #include "q4t/io/base64.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/completion_response.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
+#include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_output.h"
 #include "q4t/trace/sha256.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
@@ -808,15 +811,63 @@ bool ValidJournal(Json& response, std::vector<Json>& events) {
   return !expect_end && audio.Finished(receipt, status);
 }
 
+ObjectReply ReadPressure() {
+  return Error(503, "response_read_memory_exhausted",
+               "Insufficient memory to render stored response");
+}
+
+ReadFootprint ReadSize(const Json& snapshot, const std::vector<Json>& events,
+                       const ResponsesReadPlan& plan, const Json* images) {
+  ReadFootprint cost;
+  cost.Add(snapshot);
+  cost.OutputExtras(snapshot, images);
+  if (!plan.stream) return cost;
+  // Validation visits the entire journal even for a terminal cursor. Only
+  // one event is rendered at a time. Only the suffix contributes SSE bytes.
+  uint64_t scratch = 0;
+  for (size_t i = 0; i < events.size(); ++i) {
+    const auto& event = events[i];
+    ReadFootprint frame;
+    frame.Add(event);
+    if (static_cast<int64_t>(i) > plan.starting_after) {
+      const auto type = event.GetString("type");
+      if (const auto* item = event.Find("item"))
+        frame.ItemExtras(*item, images);
+      if (const auto* value = event.Find("response")) {
+        frame.OutputExtras(*value, images);
+        if (detail::HttpResponseContext::LegacyStreamOutputText() &&
+            Terminal(value->GetString("status"))) {
+          if (const auto* output = value->GetArray("output"))
+            frame.Add(*output);
+        }
+      }
+      if (plan.obfuscation && type.ends_with(".delta")) frame.wire += 274;
+      if (type == "response.function_call_arguments.done" &&
+          detail::HttpResponseContext::LegacyFunctionArgumentName()) {
+        const auto index = event.GetInt("output_index", -1);
+        const auto& output = snapshot.GetArray("output")->array;
+        if (index >= 0 && static_cast<size_t>(index) < output.size()) {
+          if (const auto* name = output[index].Find("name")) frame.Add(*name);
+        }
+      }
+      cost.wire += type.size() + 20 + frame.wire;
+    }
+    scratch = std::max(scratch, frame.tree);
+  }
+  cost.tree += scratch;
+  return cost;
+}
+
 Json ViewResponse(Json response, const ItemViewOptions& view, const Json* web) {
   for (auto& item : Field(response, "output").array)
     item = ProjectStoredItem(item, view, StoredItemView::kInputList, web);
   return ResponsesWireValue(std::move(response));
 }
 Json ViewEvent(Json event, const ResponsesReadPlan& plan, const Json* web) {
-  if (event.Has("response"))
-    Set(&event, "response",
-        ViewResponse(Field(event, "response"), plan.view, web));
+  if (event.Has("response")) {
+    auto& response = Field(event, "response");
+    response = ViewResponse(std::move(response), plan.view, web);
+  }
   if (event.Has("item"))
     Set(&event, "item",
         ResponsesWireValue(ProjectStoredItem(Field(event, "item"), plan.view,
@@ -942,7 +993,8 @@ ObjectReply PlanResponsesRead(std::string_view method, std::string_view target,
 ObjectReply ReadResponsesState(ObjectStore& objects,
                                const ResponsesReadPlan& plan,
                                const StateAccess& access,
-                               ResponsesReplay* replay) {
+                               ResponsesReplay* replay,
+                               OptionalMemoryLease* memory) {
   *replay = {};
   replay->last_sequence = plan.starting_after;
   if (plan.operation == ResponsesReadPlan::Operation::kCancel)
@@ -959,10 +1011,26 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
   }
   auto stored = state.ReadRecord(plan.id, access);
   if (!stored.ok()) return stored;
+  std::optional<OptionalMemoryLease> local;
+  if (!memory) {
+    if (auto budget = OptionalMemoryBudget::Service())
+      memory = &local.emplace(budget);
+  }
   const auto* web = stored.value.Find("web_content");
-  if (plan.operation == ResponsesReadPlan::Operation::kInputItems)
+  const auto& include = plan.view.include;
+  const auto* images = std::find(include.begin(), include.end(),
+                                 "web_search_call.results") != include.end()
+                           ? web
+                           : nullptr;
+  if (plan.operation == ResponsesReadPlan::Operation::kInputItems) {
+    const auto admit = [&](std::span<const Json> rows) -> ObjectReply {
+      if (memory && !ReadFootprint::Items(rows, images, true).Admit(*memory))
+        return ReadPressure();
+      return {};
+    };
     return PageStoredItems(Field(stored.value, "history"), plan.view,
-                           StoredItemView::kInputList, web);
+                           StoredItemView::kInputList, web, admit);
+  }
   auto& snapshot = Field(stored.value, "response");
   auto& events = Field(stored.value, "events").array;
   if (plan.stream) {
@@ -974,6 +1042,10 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
     if (Terminal(snapshot.GetString("status")) && events.empty())
       return Error(503, "response_events_unavailable",
                    "Original response events are not available");
+  }
+  if (memory && !ReadSize(snapshot, events, plan, images).Admit(*memory))
+    return ReadPressure();
+  if (plan.stream) {
     if (!ValidJournal(snapshot, events))
       return Error(503, "response_state_invalid",
                    "Retained events do not match stored response");
@@ -1056,34 +1128,40 @@ void ServeResponsesState(int fd, ObjectStore& objects, std::string_view method,
                          "Response query deadline exceeded"));
         return;
       }
-      ResponsesReplay replay;
-      result = ReadResponsesState(objects, plan, access, &replay);
-      if (!result.ok()) {
-        send_error(result);
-        return;
-      }
-      if (!plan.stream) {
-        detail::SendSimple(fd, 200, "OK", OutputJson(result.value),
-                           "application/json", {access.deadline});
-        return;
-      }
-      if (!http) return;
-      if (!started &&
-          !detail::BeginStreamingResponse(fd, http->State(), {access.deadline}))
-        return;
-      started = true;
-      if (!detail::WriteAll(fd, replay.wire, {access.deadline})) return;
-      // Subscriber errors must not consume a durable resume position.
-      stream.sequence = std::max<int64_t>(0, replay.last_sequence);
-      plan.starting_after = replay.last_sequence;
-      if (replay.terminal) {
-        http->BeforeTerminal();
-        // The entire retained terminal (or empty resume after it) has already
-        // been written. Mark completion so the connection owner emits the
-        // final HTTP chunk; kTerminal requires a subsequent successful write.
-        *http->State() = detail::ResponseState::kComplete;
-        return;
-      }
+      {
+        std::optional<OptionalMemoryLease> memory;
+        if (auto budget = OptionalMemoryBudget::Service())
+          memory.emplace(budget);
+        ResponsesReplay replay;
+        auto reply = ReadResponsesState(objects, plan, access, &replay,
+                                        memory ? &*memory : nullptr);
+        if (!reply.ok()) {
+          send_error(reply);
+          return;
+        }
+        if (!plan.stream) {
+          detail::SendSimple(fd, 200, "OK", OutputJson(reply.value),
+                             "application/json", {access.deadline});
+          return;
+        }
+        if (!http) return;
+        if (!started && !detail::BeginStreamingResponse(fd, http->State(),
+                                                        {access.deadline}))
+          return;
+        started = true;
+        if (!detail::WriteAll(fd, replay.wire, {access.deadline})) return;
+        // Subscriber errors must not consume a durable resume position.
+        stream.sequence = std::max<int64_t>(0, replay.last_sequence);
+        plan.starting_after = replay.last_sequence;
+        if (replay.terminal) {
+          http->BeforeTerminal();
+          // The entire retained terminal (or empty resume after it) has already
+          // been written. Mark completion so the connection owner emits the
+          // final HTTP chunk; kTerminal requires a subsequent successful write.
+          *http->State() = detail::ResponseState::kComplete;
+          return;
+        }
+      }  // Drop the snapshot, replay and reservation before waiting.
       if (std::chrono::steady_clock::now() >= heartbeat) {
         if (!detail::WriteAll(fd, ": keepalive\r\n\r\n", {access.deadline}))
           return;

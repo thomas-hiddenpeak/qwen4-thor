@@ -9,9 +9,11 @@
 
 #include "q4t/server/application_routes.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_choices.h"
 #include "q4t/server/chat_moderation.h"
+#include "q4t/server/conversation_api.h"
 #include "q4t/server/grammar_process.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/token_logprobs.h"
@@ -19,6 +21,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/test.h"
 
 namespace {
@@ -88,7 +91,8 @@ ObjectReply ReadRecord(ObjectStore& objects, std::string id) {
   request.id = std::move(id);
   return objects.Execute(request, Clock::now() + 5s);
 }
-std::string ErrorWire(const ObjectReply& reply, bool stream) {
+template <class Send>
+std::string CaptureErrorWire(bool stream, Send send) {
   int sockets[2];
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets))
     throw std::runtime_error("error fixture socket");
@@ -100,8 +104,7 @@ std::string ErrorWire(const ObjectReply& reply, bool stream) {
     detail::HttpResponseContext context(sockets[1]);
     if (stream && !detail::BeginStreamingResponse(sockets[1], context.State()))
       throw std::runtime_error("error fixture SSE");
-    detail::SendError(sockets[1], reply.http_status, reply.ClientMessage(), {},
-                      reply.ClientCode(), "store");
+    send(sockets[1]);
   }
   shutdown(sockets[1], SHUT_WR);
   std::string wire;
@@ -113,6 +116,50 @@ std::string ErrorWire(const ObjectReply& reply, bool stream) {
       throw std::runtime_error("error fixture wire");
     wire.append(buffer, count);
   }
+}
+std::string ErrorWire(const ObjectReply& reply, bool stream) {
+  return CaptureErrorWire(stream, [&](int fd) {
+    detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
+                      reply.ClientCode(), "store");
+  });
+}
+
+Q4T_TEST(chat_storage_initial_post_retains_error_without_automatic_retry) {
+  struct Case {
+    int status;
+    const char* code;
+    bool suppress;
+  };
+  const std::string message = "save failed; completion_id=chatcmpl_test";
+  for (const auto& [status, code, suppress] :
+       {Case{503, "chat_save_memory_exhausted", true},
+        Case{503, "object_scope_unavailable", true},
+        Case{409, "object_revision_conflict", true},
+        Case{408, "request_timeout", true},
+        Case{429, "object_quota_exceeded", true},
+        Case{500, "object_io_error", true},
+        Case{504, "object_commit_unknown", true},
+        Case{400, "invalid_request", false},
+        Case{404, "object_not_found", false}}) {
+    const auto send = [&](int fd) {
+      SendChatStorageError(fd, status, message, code);
+    };
+    const auto json = CaptureErrorWire(false, send);
+    const auto split = json.find("\r\n\r\n");
+    Q4T_CHECK(split != json.npos);
+    const auto head = json.substr(0, split + 2);
+    Q4T_CHECK(head.starts_with("HTTP/1.1 " + std::to_string(status) + " "));
+    Q4T_CHECK(head.contains("X-Should-Retry: false\r\n") == suppress);
+    Q4T_CHECK(!head.contains("Retry-After:"));
+    Q4T_CHECK(json.substr(split + 4) ==
+              detail::ErrorJson(status, message, code, "store"));
+    const auto sse = CaptureErrorWire(true, send);
+    Q4T_CHECK(sse.starts_with("HTTP/1.1 200 ") &&
+              !sse.contains("X-Should-Retry:") && sse.contains(message) &&
+              sse.contains(code) && sse.contains("data: [DONE]") &&
+              !sse.contains("finish_reason"));
+  }
+  return true;
 }
 }  // namespace
 
@@ -352,6 +399,757 @@ Q4T_TEST(chat_storage_projects_native_parts_without_losing_media_or_text) {
   Q4T_CHECK(items[3].Find("prompt_cache_breakpoint")->GetString("mode") ==
             "explicit");
   Q4T_CHECK(items[4].GetString("text") == "乙");
+  return true;
+}
+
+Q4T_TEST(stored_sdk_replay_cannot_replace_a_later_write_or_append_twice) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+  const auto created = ConversationState(objects).Create(
+      Json(), Parse("[]"), Access());
+  Q4T_CHECK(Ok(created));
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  const std::string conv = "/v1/conversations/" + created.value.GetString("id");
+  const auto post = [&](const std::string& path, const std::string& body,
+                        bool retry, StateAccess access = Access()) {
+    if (path == chat)
+      return HandleStoredChatRequest(objects, "POST", path, body, access,
+                                     nullptr, retry);
+    return HandleConversationRequest(objects, "POST", path, body, access,
+                                     nullptr, nullptr, retry);
+  };
+  const auto refused = [&](const ObjectReply& reply) {
+    return reply.http_status == 409 &&
+           reply.ClientCode() == "stored_write_outcome_unknown" &&
+           !reply.commit_unknown &&
+           ErrorWire(reply, false).contains("X-Should-Retry: false\r\n");
+  };
+  const std::string first = R"({"metadata":{"project":"first"}})";
+  const std::string later = R"({"metadata":{"project":"later"}})";
+  Q4T_CHECK(refused(post("/v1/conversations", first, true)));
+  for (const auto& path : {chat, conv}) {
+    const auto current = [&] {
+      ObjectRequest read;
+      read.kind = path == chat ? ObjectKind::kChat : ObjectKind::kConversation;
+      read.id = path.substr(path.rfind('/') + 1);
+      read.scope = "client:a";
+      return objects.Execute(read, Access().deadline);
+    };
+    Q4T_CHECK(Ok(post(path, first, false)));
+    Q4T_CHECK(Ok(post(path, later, false)));
+    const auto saved = current();
+    Q4T_CHECK(Ok(saved));
+    Q4T_CHECK(post(path, first, true, Access("client:b")).http_status == 404);
+    Q4T_CHECK(post(path, "{}", true).http_status == 400);
+    Q4T_CHECK(refused(post(path, first, true)));
+    const auto kept = current();
+    Q4T_CHECK(Ok(kept) && OutputJson(kept.value) == OutputJson(saved.value));
+    Q4T_CHECK(Ok(post(path, first, false)));
+  }
+  const std::string items = conv + "/items";
+  const std::string append =
+      R"({"items":[{"role":"user","content":"once"}]})";
+  Q4T_CHECK(Ok(post(items, append, false)));
+  Q4T_CHECK(post(items, append, true, Access("client:b")).http_status == 404);
+  Q4T_CHECK(refused(post(items, append, true)));
+  const auto page = HandleConversationRequest(
+      objects, "GET", items, "", Access(), nullptr, nullptr, true);
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data") &&
+            page.value.GetArray("data")->array.size() == 1);
+  return true;
+}
+
+Q4T_TEST(stored_receipt_retention_releases_unrelated_expired_quota) {
+  Fixture fixture;
+  fixture.options.max_client_objects = 3;
+  const std::string root = "/v1/conversations";
+  std::string id;
+  int64_t expires = 0;
+  {
+    ObjectStore objects(fixture.options);
+    auto created = HandleConversationRequest(objects, "POST", root, "{}",
+                                             Access(), nullptr, nullptr, false,
+                                             "recover-after-reopen");
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    ObjectRequest item;
+    item.scope = Access().scope;
+    item.operation = ObjectOperation::kPut;
+    item.kind = ObjectKind::kConversationItem;
+    item.id = "item_temporary";
+    item.ttl_seconds = 1;
+    item.data = Parse(R"({"item":{"type":"message","role":"user"}})");
+    const auto saved = objects.Execute(item, Access().deadline);
+    Q4T_CHECK(Ok(saved));
+    expires = saved.value.GetInt("expires_at");
+  }
+  auto deadline = Clock::now() + 2s;
+  while (std::time(nullptr) < expires && Clock::now() < deadline)
+    std::this_thread::sleep_for(5ms);
+  Q4T_CHECK(std::time(nullptr) >= expires);
+  ObjectStore objects(fixture.options);
+  auto plan = objects.Retention(0, 128, "", Access().deadline);
+  Q4T_CHECK(Ok(plan));
+  const auto next =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  const auto replay =
+      HandleConversationRequest(objects, "POST", root, "{}", Access(), nullptr,
+                                nullptr, true, "recover-after-reopen");
+  std::printf("uncertain=%lld eligible=%lld quota=%d recovered=%d\n",
+              static_cast<long long>(plan.value.GetInt("protected_uncertain")),
+              static_cast<long long>(plan.value.GetInt("eligible_objects")),
+              next.http_status, replay.value.GetString("id") == id);
+  Q4T_CHECK(plan.value.GetInt("protected_uncertain", -1) == 0 &&
+            plan.value.GetInt("eligible_objects", -1) == 1 && Ok(next));
+  Q4T_CHECK(Ok(replay) && replay.value.GetString("id") == id);
+  return true;
+}
+
+Q4T_TEST(stored_receipt_expiry_does_not_wait_for_physical_collection) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const std::string root = "/v1/conversations";
+  const auto created =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  Q4T_CHECK(Ok(created));
+  auto body = Parse("{}");
+  StoredWrite key;
+  Q4T_CHECK(Ok(key.Prepare("expired", root, body)));
+  auto marker = key.Receipt(Access(), created.value.GetString("id"));
+  Q4T_CHECK(marker.ttl_seconds == 86400);
+  marker.ttl_seconds = 1;
+  auto future = marker;
+  future.id = "other_record";
+  future.data = Parse(R"({"format":"future"})");
+  future.ttl_seconds = 0;
+  Q4T_CHECK(Ok(objects.Execute(future, Access().deadline)));
+  const auto saved = objects.Execute(marker, Access().deadline);
+  Q4T_CHECK(Ok(saved));
+  const auto expires = saved.value.GetInt("expires_at");
+  const auto deadline = Clock::now() + 2s;
+  while (std::time(nullptr) < expires && Clock::now() < deadline)
+    std::this_thread::sleep_for(5ms);
+  Q4T_CHECK(expires > 0 && std::time(nullptr) >= expires);
+  ObjectRequest read;
+  read.scope = Access().scope;
+  read.kind = marker.kind;
+  read.id = marker.id;
+  Q4T_CHECK(Ok(objects.Execute(read, Access().deadline)));
+  for (bool retry : {true, false}) {
+    const auto result = HandleConversationRequest(
+        objects, "POST", root, retry ? "{}" : R"({"q4t_replay_only":true})",
+        Access(), nullptr, nullptr, retry, "expired");
+    Q4T_CHECK(result.http_status == 409 &&
+              result.code == "stored_write_outcome_unknown");
+  }
+  return true;
+}
+
+Q4T_TEST(stored_replay_only_never_issues_an_unconfirmed_mutation) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const std::string root = "/v1/conversations";
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+  auto created =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  const auto conv = root + "/" + id;
+  const auto items = conv + "/items";
+  const auto post = [&](const std::string& route, const std::string& body,
+                        const std::string& key) {
+    return route == chat
+               ? HandleStoredChatRequest(objects, "POST", route, body, Access(),
+                                         nullptr, false, key)
+               : HandleConversationRequest(objects, "POST", route, body,
+                                           Access(), nullptr, nullptr, false,
+                                           key);
+  };
+  int found = 0;
+  for (const auto& route : {root, chat, conv, items}) {
+    const std::string key = "test-" + std::to_string(found) + route;
+    const std::string body =
+        route == items ? R"({"items":[{"role":"user","content":"one item"}]})"
+                       : R"({"metadata":{"request":"first"}})";
+    const auto lookup = R"({"q4t_replay_only":true,)" + body.substr(1);
+    auto missing = post(route, lookup, key);
+    auto stripped = post(route, lookup, "");
+    auto invalid =
+        post(route, R"({"q4t_replay_only":false,)" + body.substr(1), key);
+    auto first = post(route, body, key);
+    Q4T_CHECK(Ok(first));
+    auto hit = post(route, lookup, key);
+    std::printf("route=%s miss=%d stripped=%d invalid=%d hit=%d\n",
+                route.c_str(), missing.http_status, stripped.http_status,
+                invalid.http_status, hit.http_status);
+    if (missing.http_status == 409 &&
+        missing.code == "stored_write_outcome_unknown" &&
+        stripped.http_status == 400 && invalid.http_status == 400 && hit.ok() &&
+        OutputJson(hit.value) == OutputJson(first.value))
+      ++found;
+  }
+  auto list = ConversationState(objects).ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  Q4T_CHECK(found == 4);
+  return true;
+}
+
+Q4T_TEST(stored_keyed_writes_reopen_without_replacing_later_changes) {
+  Fixture f;
+  const std::string root = "/v1/conversations";
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  const std::string initial = R"({"metadata":{"n":"a","m":"1"}})";
+  const std::string changed = R"({"metadata":{"n":"later"}})";
+  const std::string append =
+      R"({"items":[{"role":"user","content":"one record"}]})";
+  const auto post = [&](ObjectStore& objects, const std::string& path,
+                        const std::string& body, std::string_view key,
+                        bool retry = false, std::string owner = "client:a") {
+    return path == chat
+        ? HandleStoredChatRequest(objects, "POST", path, body, Access(owner),
+                                  nullptr, retry, key)
+        : HandleConversationRequest(objects, "POST", path, body, Access(owner),
+                                    nullptr, nullptr, retry, key);
+  };
+  std::string id, original, added, first_chat, first_conv, item;
+  {
+    ObjectStore objects(f.options);
+    Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+    auto created = post(objects, root, initial, "create-a");
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    original = OutputJson(created.value);
+    auto other = post(objects, root, initial, "create-a", false, "client:b");
+    Q4T_CHECK(Ok(other) && other.value.GetString("id") != id);
+    const auto conv = root + "/" + id;
+    for (const auto& path : {chat, conv}) {
+      const auto key = path == chat ? "update-chat" : "update-conv";
+      auto first = post(objects, path, initial, key);
+      Q4T_CHECK(Ok(first));
+      (path == chat ? first_chat : first_conv) = OutputJson(first.value);
+      Q4T_CHECK(Ok(post(objects, path, changed, "")));
+      Q4T_CHECK(post(objects, path, initial, key, true, "client:b").http_status
+                == 404);
+    }
+    auto result = post(objects, conv + "/items", append, "append-a");
+    Q4T_CHECK(Ok(result));
+    added = OutputJson(result.value);
+    item = result.value.GetArray("data")->array[0].GetString("id");
+    Q4T_CHECK(Ok(post(objects, conv + "/items", append, "append-b")));
+    auto collision = post(objects, chat, initial, "create-a");
+    Q4T_CHECK(collision.code == "idempotency_key_conflict");
+  }
+  ObjectStore objects(f.options);
+  const auto conv = root + "/" + id;
+  for (bool retry : {true, false}) {
+    auto result = post(objects, root, R"({"metadata":{"m":"1","n":"a"}})",
+                       "create-a", retry);
+    Q4T_CHECK(Ok(result) && result.value.GetString("id") == id &&
+              result.value.Find("metadata")->GetString("n") == "a");
+    Q4T_CHECK(OutputJson(post(objects, root, initial, "create-a", retry).value)
+              == original);
+    Q4T_CHECK(post(objects, root, changed, "create-a", retry).code ==
+              "idempotency_key_conflict");
+    Q4T_CHECK(OutputJson(post(objects, chat, initial, "update-chat", retry)
+                             .value) == first_chat);
+    Q4T_CHECK(OutputJson(post(objects, conv, initial, "update-conv", retry)
+                             .value) == first_conv);
+    auto page = post(objects, conv + "/items", append, "append-a", retry);
+    Q4T_CHECK(Ok(page) && OutputJson(page.value) == added);
+  }
+  auto now = StoredChats(objects).Retrieve("chatcmpl_test", Access());
+  Q4T_CHECK(Ok(now) && now.value.Find("metadata")->GetString("n") == "later");
+  auto conversations = ConversationState(objects);
+  now = conversations.Retrieve(id, Access());
+  Q4T_CHECK(Ok(now) && now.value.Find("metadata")->GetString("n") == "later");
+  auto page = conversations.ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() == 2);
+  Q4T_CHECK(Ok(conversations.EraseItem(id, item, Access())));
+  Q4T_CHECK(post(objects, conv + "/items", append, "append-a").code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(Ok(conversations.Erase(id, Access())));
+  Q4T_CHECK(post(objects, root, initial, "create-a").code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(post(objects, root, initial, "unknown", true).code ==
+            "stored_write_outcome_unknown");
+  return true;
+}
+
+Q4T_TEST(stored_write_key_and_resource_share_quota_and_single_winner) {
+  Fixture f;
+  const auto create = [](ObjectStore& objects) {
+    return HandleConversationRequest(objects, "POST", "/v1/conversations",
+                                     "{}", Access(), nullptr, nullptr, false,
+                                     "concurrent-key");
+  };
+  f.options.max_client_objects = 1;
+  {
+    ObjectStore objects(f.options);
+    Q4T_CHECK(!create(objects).ok());
+    for (auto kind : {ObjectKind::kConversation, ObjectKind::kToolRun}) {
+      ObjectRequest list;
+      list.kind = kind;
+      list.operation = ObjectOperation::kList;
+      list.scope = Access().scope;
+      auto rows = objects.Execute(list, Access().deadline);
+      Q4T_CHECK(Ok(rows) && rows.value.GetArray("data")->array.empty());
+    }
+  }
+  f.options.max_client_objects = 2;
+  ObjectStore objects(f.options);
+  ObjectReply a, b;
+  std::thread first([&] { a = create(objects); });
+  b = create(objects);
+  first.join();
+  Q4T_CHECK(Ok(a) && Ok(b) && OutputJson(a.value) == OutputJson(b.value));
+  return true;
+}
+
+Q4T_TEST(conversation_mutations_reserve_history_before_write_or_compaction) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget(
+      [](uint64_t bytes) { return bytes <= available; });
+  const std::string root = "/v1/conversations";
+  auto dense = Parse(R"({"items":[{"role":"user"}]})");
+  auto parts = Parse("[]");
+  parts.array.assign(175, Parse(R"({"type":"input_text","text":"x"})"));
+  Set(&dense.object.front().second.array.front(), "content", std::move(parts));
+  const auto large = OutputJson(dense);
+  const std::string small = R"({"items":[{"role":"user","content":"ok"}]})";
+  const std::string trigger =
+      R"({"items":[{"role":"user","content":"x"},{"type":"compaction_trigger"}]})";
+  Q4T_CHECK(large.size() < 65536);
+  int rejected = 0;
+  for (const std::string op : {"create", "append", "remove", "compact"}) {
+    const auto initial =
+        HandleConversationRequest(objects, "POST", root, large, Access());
+    Q4T_CHECK(Ok(initial));
+    const auto id = initial.value.GetString("id");
+    const auto read = [&] {
+      ObjectRequest get;
+      get.kind = ObjectKind::kConversation;
+      get.id = id;
+      get.scope = "client:a";
+      return objects.Execute(get, Access().deadline);
+    };
+    const auto before = read();
+    Q4T_CHECK(Ok(before));
+    const auto first = before.value.Find("data")->GetArray("items");
+    const auto items = root + "/" + id + "/items";
+    std::string path = op == "create" ? root : items;
+    const bool remove = op == "remove";
+    if (remove) path += "/" + first->array.front().GetString("id");
+    std::string body = small;
+    if (op == "create") body = large;
+    if (op == "compact") body = trigger;
+    if (remove) body.clear();
+    const auto invoke = [&](ConversationCompaction* plan,
+                            OptionalMemoryLease* lease) {
+      return HandleConversationRequest(objects, remove ? "DELETE" : "POST",
+                                       path, body, Access(), plan, lease, false,
+                                       remove ? "" : op);
+    };
+    available = 0;
+    {
+      OptionalMemoryLease lease(budget);
+      ConversationCompaction plan;
+      const auto result = invoke(&plan, &lease);
+      const auto now = read();
+      Q4T_CHECK(Ok(now));
+      const bool same = OutputJson(before.value) == OutputJson(now.value);
+      std::printf("op=%s status=%d code=%s same=%d plan=%d\n", op.c_str(),
+                  result.http_status, result.code.c_str(), same,
+                  plan.input.IsArray());
+      if (!same || result.http_status != 503 || plan.input.IsArray() ||
+          result.code != "conversation_write_memory_exhausted" ||
+          !result.value.IsNull() || result.commit_unknown || budget.Used())
+        continue;
+      ++rejected;
+    }
+    available = 1ULL << 30;
+    {
+      OptionalMemoryLease lease(budget);
+      ConversationCompaction plan;
+      const auto result = invoke(&plan, &lease);
+      Q4T_CHECK(Ok(result) && budget.Used() > 65536);
+      Q4T_CHECK(plan.input.IsArray() == (op == "compact"));
+      const auto held = budget.Used();
+      available = OptionalMemoryBudget::kMargin + held;
+      OptionalMemoryLease other(budget);
+      auto denied = HandleConversationRequest(objects, "POST", root, large,
+                                              Access(), nullptr, &other);
+      Q4T_CHECK(denied.code == "conversation_write_memory_exhausted" &&
+                budget.Used() == held);
+    }
+    Q4T_CHECK(!budget.Used());
+    const auto after = read();
+    Q4T_CHECK(Ok(after) && after.value.GetInt("revision") ==
+                               before.value.GetInt("revision") +
+                                   (op == "append" || op == "remove"));
+  }
+  Q4T_CHECK(rejected == 4);
+  return true;
+}
+
+Q4T_TEST(stored_metadata_admits_the_full_history_before_revision_change) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  static thread_local bool allow;
+  static thread_local int observed;
+  OptionalMemoryBudget budget([](uint64_t) {
+    ++observed;
+    return allow;
+  });
+  int rejected = 0;
+  for (bool chat : {true, false}) {
+    for (bool dense : {false, true}) {
+      auto messages = Parse(R"([{"role":"user"}])");
+      auto parts = Parse("[]");
+      const auto part = Parse(chat ? R"({"type":"text","text":"x"})"
+                                   : R"({"type":"input_text","text":"x"})");
+      parts.array.assign(dense ? 175 : 1, part);
+      Set(&messages.array.front(), "content", std::move(parts));
+      std::string id;
+      if (chat) {
+        id = dense ? "chatcmpl_large" : "chatcmpl_small";
+        auto request = Input();
+        Set(&request, "messages", std::move(messages));
+        Q4T_CHECK(Ok(StoredChats(objects).Save(request, Output(id), Access())));
+      } else {
+        auto& message = messages.array.front();
+        Set(&message, "id", String(dense ? "msg_many" : "msg_one"));
+        Set(&message, "type", String("message"));
+        Set(&message, "status", String("completed"));
+        auto saved = ConversationState(objects).Create(Json(), messages,
+                                                        Access());
+        Q4T_CHECK(Ok(saved));
+        id = saved.value.GetString("id");
+      }
+      const auto read = [&] {
+        ObjectRequest get;
+        get.kind = chat ? ObjectKind::kChat : ObjectKind::kConversation;
+        get.scope = "client:a";
+        get.id = id;
+        return objects.Execute(get, Access().deadline);
+      };
+      const auto update = [&](OptionalMemoryLease& lease, StateAccess access,
+                              const std::string& body) {
+        return chat ? HandleStoredChatRequest(objects, "POST",
+                                              "/v1/chat/completions/" + id,
+                                              body, access, &lease)
+                    : HandleConversationRequest(objects, "POST",
+                                                "/v1/conversations/" + id,
+                                                body, access, nullptr, &lease);
+      };
+      const auto initial = read();
+      Q4T_CHECK(Ok(initial) && OutputJson(initial.value).size() < 65536);
+      const std::string change = R"({"metadata":{"project":"updated"}})";
+      allow = false;
+      observed = 0;
+      {
+        OptionalMemoryLease lease(budget);
+        Q4T_CHECK(update(lease, Access("client:b"), change).http_status == 404);
+        Q4T_CHECK(update(lease, Access(), "{}").http_status == 400);
+        Q4T_CHECK(!observed);
+        const auto reply = update(lease, Access(), change);
+        const auto after = read();
+        Q4T_CHECK(Ok(after));
+        const bool unchanged =
+            OutputJson(initial.value) == OutputJson(after.value);
+        std::printf("chat=%d dense=%d status=%d code=%s checks=%d same=%d\n",
+                    chat, dense, reply.http_status, reply.code.c_str(),
+                    observed, unchanged);
+        Q4T_CHECK(!budget.Used());
+        if (!dense) {
+          Q4T_CHECK(Ok(reply) && !observed && !unchanged);
+          continue;
+        }
+        if (!unchanged || reply.http_status != 503 || observed != 1 ||
+            reply.code != "stored_metadata_memory_exhausted" ||
+            !reply.value.IsNull() || reply.commit_unknown)
+          continue;
+        ++rejected;
+      }
+      allow = true;
+      {
+        OptionalMemoryLease lease(budget);
+        const auto saved = update(lease, Access(), change);
+        Q4T_CHECK(Ok(saved) && budget.Used() > 65536 && observed == 2);
+        Q4T_CHECK(saved.value.Find("metadata")->GetString("project") ==
+                  "updated");
+      }
+      Q4T_CHECK(!budget.Used());
+      const auto saved = read();
+      Q4T_CHECK(Ok(saved) && saved.value.GetInt("revision") ==
+                                 initial.value.GetInt("revision") + 1);
+      const auto key = chat ? "messages" : "items";
+      Q4T_CHECK(OutputJson(*saved.value.Find("data")->Find(key)) ==
+                OutputJson(*initial.value.Find("data")->Find(key)));
+    }
+  }
+  Q4T_CHECK(rejected == 2);
+  return true;
+}
+
+Q4T_TEST(chat_storage_admits_completion_list_and_lookup_before_encoding) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  const auto save = [&](const std::string& id, int age, size_t bytes) {
+    auto resource = Output(id, age);
+    Set(&resource, "choices",
+        Parse(R"([{"index":0,"finish_reason":"stop","message":{"role":)"
+              R"("assistant","content":")" +
+              std::string(bytes, 'z') + R"("}}])"));
+    return chats.Save(Input(), resource, Access());
+  };
+  Q4T_CHECK(Ok(save("chatcmpl_small", 0, 16)));
+  Q4T_CHECK(Ok(save("chatcmpl_big", 10, 75000)));
+  Q4T_CHECK(Ok(save("chatcmpl_last", 20, 78000)));
+  const auto original = ReadRecord(objects, "chatcmpl_big");
+  Q4T_CHECK(Ok(original));
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  const auto get = [&](std::string suffix, OptionalMemoryLease& lease,
+                       std::string tenant = "client:a") {
+    return HandleStoredChatRequest(objects, "GET",
+                                   "/v1/chat/completions" + suffix, "",
+                                   Access(tenant), &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get("?limit=1&order=desc", small);
+  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more") &&
+            first.value.GetString("last_id") == "chatcmpl_small");
+  Q4T_CHECK(Ok(get("/chatcmpl_small", small)));
+  const auto filtered = get("?model=another", small);
+  Q4T_CHECK(Ok(filtered) && filtered.value.GetArray("data")->array.empty());
+  Q4T_CHECK(get("/chatcmpl_big", small, "client:b").http_status == 404);
+  Q4T_CHECK(!budget.Used());
+  bool both_rejected = true;
+  for (const auto& path : {"/chatcmpl_big", "?order=desc"}) {
+    OptionalMemoryLease declined(budget);
+    const auto failed = get(path, declined);
+    std::printf("read=%s status=%d code=%s held=%lu\n", path,
+                failed.http_status, failed.code.c_str(), budget.Used());
+    both_rejected &= failed.http_status == 503 && !failed.commit_unknown &&
+                     failed.code == "chat_page_memory_exhausted" &&
+                     failed.value.IsNull() && !budget.Used();
+  }
+  Q4T_CHECK(both_rejected);
+  const std::string list = "?order=desc&after=chatcmpl_small";
+  available = 1ULL << 30;
+  uint64_t held;
+  std::string expected;
+  {
+    OptionalMemoryLease page(budget);
+    auto result = get(list, page);
+    Q4T_CHECK(Ok(result) && !result.value.GetBool("has_more"));
+    Q4T_CHECK(result.value.GetString("first_id") == "chatcmpl_big");
+    Q4T_CHECK(result.value.GetString("last_id") == "chatcmpl_last");
+    expected = OutputJson(result.value);
+    held = budget.Used();
+    Q4T_CHECK(held >= 6 * expected.size());
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(get("/chatcmpl_big", competing).http_status == 503);
+    Q4T_CHECK(Ok(get("/chatcmpl_small", competing)));
+    Q4T_CHECK(budget.Used() == held);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    OptionalMemoryLease retry(budget);
+    const auto result = get(list, retry);
+    Q4T_CHECK(Ok(result) && OutputJson(result.value) == expected);
+    Q4T_CHECK(budget.Used() == held);
+  }
+  {
+    OptionalMemoryLease single(budget);
+    const auto result = get("/chatcmpl_big", single);
+    Q4T_CHECK(Ok(result) &&
+              budget.Used() >= 6 * OutputJson(result.value).size());
+    Q4T_CHECK(OutputJson(result.value) ==
+              OutputJson(*original.value.Find("data")->Find("response")));
+  }
+  Q4T_CHECK(!budget.Used());
+  Q4T_CHECK(OutputJson(ReadRecord(objects, "chatcmpl_big").value) ==
+            OutputJson(original.value));
+  return true;
+}
+
+Q4T_TEST(chat_storage_filtered_list_holds_credit_across_object_pages) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  // The store returns at most 100 records. Only the first and last match.
+  for (int i = 0; i <= 100; ++i) {
+    auto output = Output("chatcmpl_row" + std::to_string(i), i);
+    if (i == 0 || i == 100) {
+      Set(&output, "choices",
+          Parse(R"([{"index":0,"finish_reason":"stop","message":{"role":)"
+                R"("assistant","content":")" +
+                std::string(36000, 'x') + R"("}}])"));
+    } else {
+      Set(&output, "model", String("other"));
+    }
+    Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  }
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  const auto get = [&](int limit, OptionalMemoryLease& lease) {
+    return HandleStoredChatRequest(
+        objects, "GET",
+        "/v1/chat/completions?order=desc&model=q4t&limit=" +
+            std::to_string(limit),
+        "", Access(), &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get(1, small);
+  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more") &&
+            first.value.GetString("last_id") == "chatcmpl_row0");
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease denied(budget);
+  const auto reply = get(2, denied);
+  std::printf("cross_page status=%d code=%s held=%lu\n", reply.http_status,
+              reply.code.c_str(), budget.Used());
+  Q4T_CHECK(reply.http_status == 503 && reply.value.IsNull() &&
+            reply.code == "chat_page_memory_exhausted" && !budget.Used());
+  available = 1ULL << 30;
+  OptionalMemoryLease retry(budget);
+  const auto page = get(2, retry);
+  Q4T_CHECK(Ok(page) && !page.value.GetBool("has_more") &&
+            page.value.GetString("first_id") == "chatcmpl_row0" &&
+            page.value.GetString("last_id") == "chatcmpl_row100" &&
+            budget.Used() >= 6 * OutputJson(page.value).size());
+  return true;
+}
+
+Q4T_TEST(chat_storage_completion_growth_preserves_concurrent_reservations) {
+  static thread_local uint64_t available;
+  available = OptionalMemoryBudget::kMargin + 120;
+  OptionalMemoryBudget budget([](uint64_t bytes) { return bytes <= available; });
+  {
+    OptionalMemoryLease pending(budget);
+    Q4T_CHECK(!pending.GrowGuardedTo(0));
+    Q4T_CHECK(pending.GrowGuardedTo(60));
+    {
+      OptionalMemoryLease other(budget);
+      Q4T_CHECK(other.AcquireExact(40));
+      Q4T_CHECK(!other.GrowGuardedTo(45));
+      Q4T_CHECK(!pending.GrowGuardedTo(81) && budget.Used() == 100);
+      Q4T_CHECK(pending.GrowGuardedTo(80) && budget.Used() == 120);
+    }
+    Q4T_CHECK(pending.GrowGuardedTo(70) && budget.Used() == 80);
+    Q4T_CHECK(!pending.GrowGuardedTo(UINT64_MAX) && budget.Used() == 80);
+    Q4T_CHECK(pending.GrowGuardedTo(120) && budget.Used() == 120);
+  }
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease metadata(budget);
+  Q4T_CHECK(metadata.Acquire(0) && !metadata.GrowGuardedTo(1));
+  return true;
+}
+
+Q4T_TEST(chat_storage_admits_selected_page_before_expanding_refusals) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto input = Input();
+  const std::string text(38 * 1024, 'x');
+  Set(&input, "messages",
+      Parse(R"([{"role":"user","content":"first"},
+                {"role":"assistant","content":[{"type":"refusal","refusal":")" +
+            text + R"("}]},{"role":"user","content":"last"}])"));
+  Q4T_CHECK(Ok(StoredChats(objects).Save(input, Output(), Access())));
+  const auto stored = ReadRecord(objects, "chatcmpl_test");
+  Q4T_CHECK(Ok(stored) && OutputJson(stored.value).size() < 65536);
+  const std::string path = "/v1/chat/completions/chatcmpl_test/messages";
+  static thread_local uint64_t available;
+  static thread_local int observations;
+  available = 0;
+  observations = 0;
+  OptionalMemoryBudget budget([](uint64_t bytes) {
+    ++observations;
+    return bytes <= available;
+  });
+  const auto get = [&](std::string suffix, OptionalMemoryLease& lease) {
+    return HandleStoredChatRequest(objects, "GET", path + suffix, "", Access(),
+                                   &lease);
+  };
+  OptionalMemoryLease small(budget);
+  const auto first = get("?limit=1", small);
+  const auto last = get("?limit=1&order=desc", small);
+  Q4T_CHECK(Ok(first) && Ok(last) && first.value.GetBool("has_more") &&
+            last.value.GetBool("has_more"));
+  Q4T_CHECK(first.value.GetArray("data")->array[0].GetString("content") ==
+            "first");
+  Q4T_CHECK(last.value.GetArray("data")->array[0].GetString("content") ==
+            "last");
+  Q4T_CHECK(get("?after=unknown", small).http_status == 400);
+  Q4T_CHECK(!observations && !budget.Used());
+  const auto next = "?limit=1&after=" + first.value.GetString("last_id");
+  const auto denied = get(next, small);
+  Q4T_CHECK(denied.http_status == 503 && !denied.commit_unknown &&
+            denied.code == "chat_page_memory_exhausted" &&
+            denied.value.IsNull() && observations == 1 && !budget.Used());
+  uint64_t held = 0;
+  std::string original;
+  {
+    available = 4ULL << 30;
+    OptionalMemoryLease active(budget);
+    const auto accepted = get(next, active);
+    Q4T_CHECK(Ok(accepted));
+    original = OutputJson(accepted.value);
+    held = budget.Used();
+    Q4T_CHECK(original.size() > 65536 && held >= original.size());
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(get(next, competing).code == "chat_page_memory_exhausted");
+    Q4T_CHECK(budget.Used() == held);
+  }
+  Q4T_CHECK(!budget.Used());
+  OptionalMemoryLease recovered(budget);
+  const auto retried = get(next, recovered);
+  Q4T_CHECK(Ok(retried) && OutputJson(retried.value) == original &&
+            budget.Used() == held);
+  Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").value.GetInt("revision") ==
+            stored.value.GetInt("revision"));
+  return true;
+}
+
+Q4T_TEST(chat_storage_charges_video_frames_and_aggregate_escaped_text) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  auto input = Input();
+  const std::string frame(19 * 1024, 'A');
+  Set(&input, "messages",
+      Parse(R"([{"role":"user","content":[{"video_frames":["/9j/)" + frame +
+            R"(","/9j/)" + frame + R"("]}]}])"));
+  Q4T_CHECK(Ok(chats.Save(input, Output("video"), Access())));
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease lease(budget);
+  Q4T_CHECK(chats.Messages("video", {}, Access(), &lease).code ==
+            "chat_page_memory_exhausted");
+  const std::string escaped(9 * 1024, '\n');
+  auto history = Parse(R"([{"role":"assistant","content":[
+      {"type":"refusal","refusal":""}]}])");
+  Set(&history.array[0], "content",
+      Parse(R"([{"type":"refusal","refusal":)" + OutputJson(String(escaped)) +
+            "}]"));
+  history.array.push_back(history.array.front());
+  Set(&input, "messages", std::move(history));
+  Q4T_CHECK(Ok(chats.Save(input, Output("aggregate"), Access())));
+  ChatListOptions one;
+  one.limit = 1;
+  Q4T_CHECK(Ok(chats.Messages("aggregate", one, Access(), &lease)));
+  Q4T_CHECK(chats.Messages("aggregate", {}, Access(), &lease).code ==
+            "chat_page_memory_exhausted");
+  Q4T_CHECK(!budget.Used());
   return true;
 }
 
@@ -716,6 +1514,102 @@ Q4T_TEST(chat_storage_cancel_before_commit_never_creates_success) {
   Q4T_CHECK(
       StoredChats(objects).Retrieve("chatcmpl_test", Access()).http_status ==
       404);
+  return true;
+}
+
+Q4T_TEST(chat_storage_admits_dense_history_before_generation_and_save) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  auto input = Input();
+  auto parts = Parse("[]");
+  parts.array.assign(250, Parse(R"({"type":"text","text":"x "})"));
+  auto messages = *input.GetArray("messages");
+  Set(&messages.array.front(), "content", parts);
+  Set(&input, "messages", messages);
+  Q4T_CHECK(OutputJson(input).size() < 65536);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t n) { return n <= available; });
+  OptionalMemoryLease denied(budget);
+  auto error = ReserveStoredChatInput(input, denied);
+  Q4T_CHECK(error.http_status == 503 && !error.commit_unknown &&
+            error.code == "chat_save_memory_exhausted");
+  auto result = chats.Save(input, Output(), Access(), {}, &denied);
+  Q4T_CHECK(result.code == error.code && !result.commit_unknown);
+  Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  auto ephemeral = input;
+  Set(&ephemeral, "store", Parse("false"));
+  Q4T_CHECK(Ok(ReserveStoredChatInput(ephemeral, denied)));
+  Q4T_CHECK(Ok(chats.Save(Input(), Output("small"), Access(), {}, &denied)));
+  Q4T_CHECK(budget.Used() == 0);
+  available = 1ULL << 30;
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(Ok(ReserveStoredChatInput(input, lease)));
+    const auto held = budget.Used();
+    Q4T_CHECK(held > 65536);
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(!competing.Acquire(1));
+    auto failed = FinalizeStoredChat(&objects, input, OutputJson(Output()),
+                                     Access(), {}, &lease);
+    Q4T_CHECK(failed.code == error.code && budget.Used() == held);
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+    available = 1ULL << 30;
+    auto saved = FinalizeStoredChat(&objects, input, OutputJson(Output()),
+                                    Access(), {}, &lease);
+    Q4T_CHECK(Ok(saved) && budget.Used() > held);
+    const auto stored = ReadRecord(objects, "chatcmpl_test");
+    Q4T_CHECK(Ok(stored));
+    const auto& row =
+        stored.value.Find("data")->GetArray("messages")->array.front();
+    Q4T_CHECK(row.GetString("content").size() == 500 &&
+              OutputJson(*row.Find("content_parts")) == OutputJson(parts));
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
+Q4T_TEST(chat_storage_rechecks_output_and_snapshot_cost_before_publish) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t n) { return n <= available; });
+  auto output = Output();
+  auto choices = *output.GetArray("choices");
+  auto message = *choices.array.front().Find("message");
+  Set(&message, "content", String(std::string(66000, 'x')));
+  Set(&choices.array.front(), "message", std::move(message));
+  Set(&output, "choices", std::move(choices));
+  const auto input = Input();
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(Ok(ReserveStoredChatInput(input, lease)) && !budget.Used());
+    const auto failed = chats.Save(input, output, Access(), {}, &lease);
+    Q4T_CHECK(failed.code == "chat_save_memory_exhausted");
+    auto snapshots = Parse("[]");
+    snapshots.array.push_back(String(std::string(66000, 's')));
+    const auto bound = chats.Save(input, Output(), Access(), snapshots, &lease);
+    Q4T_CHECK(bound.code == failed.code && !budget.Used());
+    available = 1ULL << 30;
+    const auto invalid =
+        chats.Save(input, Output(), Access(), snapshots, &lease);
+    Q4T_CHECK(!invalid.ok() && invalid.code != failed.code);
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(lease.Acquire(8 << 20));
+    available = OptionalMemoryBudget::kMargin;
+    const auto failed = chats.Save(input, output, Access(), {}, &lease);
+    Q4T_CHECK(failed.code == "chat_save_memory_exhausted");
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  }
+  Q4T_CHECK(!budget.Used());
   return true;
 }
 

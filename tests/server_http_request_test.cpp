@@ -147,6 +147,74 @@ Q4T_TEST(http_transcription_large_fixed_and_chunked_binary_bodies) {
   return true;
 }
 
+Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_four_posts) {
+  using namespace q4t::server;
+  HttpRequestHeaders headers;
+  std::string body;
+  const auto send = [&](const std::string& path, const std::string& field,
+                        const std::string& method = "POST") {
+    return Read(method + " " + path + " HTTP/1.1\r\nHost: local\r\n" +
+                    field + "\r\nContent-Length: 0\r\n\r\n",
+                &body, &headers);
+  };
+  const std::string name = "Idempotency-Key: ";
+  const std::string key(255, 'x');
+  for (auto path : {"/v1/chat/completions/chatcmpl_a", "/v1/conversations",
+                    "/v1/conversations/conv_a",
+                    "/v1/conversations/conv_a/items?include[]=example"}) {
+    Q4T_CHECK(send(path, name + key));
+    Q4T_CHECK(headers.stored_write_key == key &&
+              headers.agent_event_key.empty());
+    for (const auto& value : std::vector<std::string>{
+             "", "a b", "a,b", key + "x", "one\r\nIDEMPOTENCY-KEY: two"}) {
+      Q4T_CHECK(!send(path, name + value));
+      Q4T_CHECK(headers.error_code == "invalid_idempotency_key");
+    }
+    Q4T_CHECK(!send(path, name + "a\r\nConnection: Idempotency-Key"));
+    Q4T_CHECK(!send(path, "Trailer: Idempotency-Key"));
+  }
+  for (auto path : {"/v1/chat/completions", "/v1/responses",
+                    "/v1/conversations/c/items/x", "/v1/chat/preflight"}) {
+    Q4T_CHECK(send(path, name + key));
+    Q4T_CHECK(headers.stored_write_key.empty());
+  }
+  Q4T_CHECK(send("/v1/conversations/c", name + key, "GET"));
+  Q4T_CHECK(headers.stored_write_key.empty());
+  return true;
+}
+
+Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
+  using namespace q4t::server;
+  const std::string start = "POST /v1/conversations/conv_x/items HTTP/1.1\r\n"
+                            "Host: local\r\nContent-Type: application/json\r\n";
+  const std::string end = "Content-Length: 2\r\n\r\n{}";
+  const std::string name = "X-Stainless-Retry-Count: ";
+  HttpRequestHeaders headers;
+  std::string body;
+  for (const auto count : {0u, 1u, 2u, 4294967295u}) {
+    Q4T_CHECK(Read(start + name + std::to_string(count) + "\r\n" + end,
+                   &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == count && body == "{}");
+  }
+  Q4T_CHECK(Read(start + end, &body, &headers));
+  Q4T_CHECK(headers.sdk_retry_count == 0);
+  for (auto value : {"", "-1", "+1", "0, 1", "2x", "4294967296",
+                     "0\r\nx-stainless-retry-count: 1"}) {
+    Q4T_CHECK(!Read(start + name + value + "\r\n" + end, &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+  }
+  Q4T_CHECK(!Read(start + "Connection: x-stainless-retry-count\r\n" +
+                      name + "1\r\n" + end, &body));
+  Q4T_CHECK(!Read(start + "Transfer-Encoding: chunked\r\n"
+                          "Trailer: X-Stainless-Retry-Count\r\n\r\n"
+                          "2\r\n{}\r\n0\r\n" +
+                      name + "1\r\n\r\n", &body));
+  Q4T_CHECK(!Read(start + "Transfer-Encoding: chunked\r\n\r\n"
+                          "2\r\n{}\r\n0\r\n" +
+                      name + "1\r\n\r\n", &body));
+  return true;
+}
+
 Q4T_TEST(http_responses_presentation_matches_published_sdk_ranges) {
   const std::string lang = "X-Stainless-Lang: python\r\n";
   const std::string version = "X-Stainless-Package-Version: ";

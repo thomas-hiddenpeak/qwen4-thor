@@ -1,5 +1,7 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isIP } from 'node:net';
+import { domainToASCII, domainToUnicode } from 'node:url';
 
 /** An API error delivered as a Responses event. */
 export class ResponseStreamError extends Error {
@@ -39,9 +41,151 @@ const keys = (value, names) => object(value) && Object.keys(value).length === na
 const shortText = (value, limit) => typeof value === 'string' && value.length > 0 &&
   !/[\uD800-\uDFFF]/u.test(value) && new TextEncoder().encode(value).length <= limit;
 
-function requestContext(request, id) {
-  const expected = {};
-  if (request == null) return expected;
+function sortedKeys(_, value) {
+  return object(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value;
+}
+
+function promptSignature(value, id, resolved) {
+  if (value == null) return null;
+  const { version, variables } = value;
+  if (!object(value) || Object.keys(value).some(k => !['id', 'version', 'variables'].includes(k)) ||
+      !shortText(value.id, 128) || /[^A-Za-z0-9_-]/.test(value.id) ||
+      ((resolved || version != null) && (typeof version !== 'string' || !/^[1-9][0-9]{0,8}$/.test(version)))) {
+    throw new ResponseStreamProtocolError('Invalid response prompt identity', id);
+  }
+  if (variables != null && (!object(variables) || Object.keys(variables).length > 64 ||
+      Object.keys(variables).some(k => !shortText(k, 64) || /[\x00-\x20\x7f{}]/.test(k)) ||
+      Object.values(variables).some(v => typeof v !== 'string' &&
+        !['input_text', 'input_image', 'input_file'].includes(v?.type)))) {
+    throw new ResponseStreamProtocolError('Invalid prompt variables', id);
+  }
+  // Pin a digest, never the inline file bytes or the caller's mutable object.
+  try {
+    const digest = createHash('sha256').update(JSON.stringify([value.id, variables], sortedKeys)).digest('hex');
+    return Object.freeze({ digest, version: version ?? null });
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid prompt variables', id);
+  }
+}
+
+function matchPrompt(requested, actual, id) {
+  if (requested === undefined || requested === actual) return;
+  if (requested && actual && requested.digest === actual.digest &&
+      (requested.version === null || requested.version === actual.version)) return;
+  throw new ResponseStreamProtocolError('Response prompt differs from request or stream', id);
+}
+
+function textSignature(text, id, requested) {
+  // Keep only explicitly submitted settings. A cursor never retains the schema.
+  const fmt = requested?.digest === null ? null : text?.format;
+  const verbosity = requested?.verbosity === null ? null : text?.verbosity ?? null;
+  if (verbosity !== null && !['low', 'medium', 'high'].includes(verbosity)) {
+    throw new ResponseStreamProtocolError('Invalid response verbosity', id);
+  }
+  if (fmt == null && verbosity === null) return undefined;
+  function formatKeys(key, value) {
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError();
+    return sortedKeys(key, value);
+  }
+  try {
+    const digest = fmt == null ? null :
+      createHash('sha256').update(JSON.stringify(fmt, formatKeys)).digest('hex');
+    return Object.freeze({ digest, verbosity });
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid response format', id);
+  }
+}
+
+function toolDigest(value, id) {
+  function toolKeys(key, v) {
+    if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError();
+    return sortedKeys(key, v);
+  }
+  try {
+    return createHash('sha256').update(JSON.stringify(value, toolKeys)).digest('hex');
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid tool settings', id);
+  }
+}
+
+function toolPin(request, id, history, proposals) {
+  // Only retain a hash. Never put credentials, schemas or media on a cursor.
+  const values = {};
+  // Changing the reader mode could suppress event reconciliation on resume.
+  for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
+    'previous_response_id', 'conversation', 'agent', 'session',
+    'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs', 'include', 'prompt_cache_options']) {
+    if (request[key] != null) values[key] = request[key];
+  }
+  const input = toolInputs(request.input, history, id);
+  if (input != null) values.has_input = true;
+  if (Array.isArray(input)) {
+    const sources = [];
+    for (const [index, item] of input.entries()) {
+      if (programTypes.includes(item?.type)) {
+        // Program results may include complete video frames.
+        sources.push([item.type, item.id, item.call_id]);
+      } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
+        'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
+        sources.push(item);
+      }
+    }
+    if (sources.length) values.history = sources;
+  }
+  if (proposals != null) values.proposals = proposals;
+  return toolDigest(values, id);
+}
+
+function toolPolicy(request, id, cursor, history, proposals) {
+  const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit } = request;
+  if (parallel != null && typeof parallel !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid parallel tool setting', id);
+  }
+  // ResponsesExecution and the wire projector use a required singleton
+  // for these explicit choices. Keep the original shape pinned on resume.
+  const projected = ['local_shell', 'web_search', 'web_search_2025_08_26'].includes(choice?.type)
+    ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
+  let pin;
+  if (cursor) {
+    pin = toolPin(request, id, history, proposals);
+    if (cursor._toolPin != null && pin !== cursor._toolPin) {
+      throw new ResponseStreamProtocolError('Request tool settings changed or reader mode changed on resume', id);
+    }
+  }
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin };
+}
+
+function checkToolPolicy(resource, id, { choice, parallel, limit }) {
+  const native = Object.hasOwn(resource, 'created_at');
+  if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
+      toolDigest(resource.tool_choice ?? null, id) !== choice) {
+    throw new ResponseStreamProtocolError('Response tool choice differs from request', id);
+  }
+  // Only native snapshots carry the execution settings reliably. The
+  // original limits are enforced on actual calls independently of echo.
+  if (native && ((parallel != null && resource.parallel_tool_calls !== parallel) ||
+      (limit != null && resource.max_tool_calls !== limit))) {
+    throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
+  }
+}
+
+function requestContext(request, id, cursor, history, proposals) {
+  request ??= {};
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals) };
+  const pinned = cursor?._prompt;
+  const pinnedText = cursor?._text;
+  const text = textSignature(request.text, id);
+  if (pinnedText && !isDeepStrictEqual(text, pinnedText)) {
+    throw new ResponseStreamProtocolError('Request text settings changed on resume', id);
+  }
+  if (text) expected.text = text;
+  if (Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
+    expected.prompt = promptSignature(request.prompt, id, false);
+  }
+  if (pinned !== undefined) {
+    matchPrompt(expected.prompt, pinned, id);
+    expected.prompt = pinned;
+  }
   if (Object.hasOwn(request, 'model')) {
     if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
@@ -61,7 +205,24 @@ function requestContext(request, id) {
 }
 
 function checkContext(resource, id, context, snapshot = false) {
+  if (!snapshot || Object.hasOwn(resource, 'prompt') || Object.hasOwn(resource, 'created_at')) {
+    const actual = promptSignature(resource.prompt, id, true);
+    matchPrompt(context.prompt, actual, id);
+    context.prompt = actual;
+  }
   for (const [key, value] of Object.entries(context)) {
+    if (key === 'prompt') continue;
+    if (key === 'toolPolicy') {
+      checkToolPolicy(resource, id, value);
+      continue;
+    }
+    if (key === 'text') {
+      if ((Object.hasOwn(resource, key) || Object.hasOwn(resource, 'created_at')) &&
+          !isDeepStrictEqual(textSignature(resource.text, id, value), value)) {
+        throw new ResponseStreamProtocolError('Response format differs from request', id);
+      }
+      continue;
+    }
     // Progress notifications can be projections containing only the ID.
     if (snapshot && !Object.hasOwn(resource, key)) continue;
     let observed = resource[key] ?? null;
@@ -214,12 +375,12 @@ function speechText(resource, id) {
   return '';
 }
 
-function pcm(encoded, limit, id) {
+function canonicalBytes(encoded, limit, id, label = 'audio') {
   if (typeof encoded === 'string' && encoded.length && encoded.length <= limit) {
     const data = Buffer.from(encoded, 'base64');
     if (data.toString('base64') === encoded) return data;
   }
-  throw new ResponseStreamProtocolError('Invalid canonical audio data', id);
+  throw new ResponseStreamProtocolError('Invalid canonical ' + label + ' data', id);
 }
 
 // A caller may enter on a suffix and/or finish via a stored GET.
@@ -253,7 +414,7 @@ class Speech {
       if (field === 'transcript.done') this.phase = 3;
     }
     if (field === 'delta' && this.phase <= 1) {
-      pcm(event.delta, 64 * 1024, id);
+      canonicalBytes(event.delta, 64 * 1024, id);
       this.data.push(event.delta);
       this.phase = 1;
     } else if (field === 'done' && this.phase === 1) {
@@ -298,7 +459,7 @@ function verifyAudio(resource, id, speech, stored) {
       audio.transcript !== text || !shortText(text, audioLimit)) {
     throw new ResponseStreamProtocolError('Missing or inconsistent speech receipt', id);
   }
-  const data = pcm(audio.data, audioLimit, id);
+  const data = canonicalBytes(audio.data, audioLimit, id);
   if (data.length % 2 || audio.sha256 !== createHash('sha256').update(data).digest('hex')) {
     throw new ResponseStreamProtocolError('Invalid speech samples or digest', id);
   }
@@ -489,6 +650,101 @@ class OutputText {
 }
 
 // Compare each visible message's received interval with its terminal parts.
+const sandboxRoot = 'sandbox:/mnt/data/';
+const sandboxDelimiter = /[)>\x60"' \t\r\n]/;
+
+function checkSandboxLinks(text, annotations, id) {
+  const paths = new Map(), files = new Map();
+  // Move through UTF-16 once. Native offsets count Unicode code points.
+  let point = 0, offset = 0;
+  function advance(end) {
+    while (point < end) {
+      offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+      point++;
+    }
+    return offset;
+  }
+  for (const [kind, [container, file, filename], start, end] of annotations) {
+    if (kind !== 'container_file_citation') continue;
+    if (start < point || end - start > sandboxRoot.length + 3 * 1024) {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation span', id);
+    }
+    const url = text.slice(advance(start), advance(end));
+    if (!url.startsWith(sandboxRoot) || sandboxDelimiter.test(url) ||
+        (offset < text.length && !sandboxDelimiter.test(text[offset]))) {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation URL', id);
+    }
+    let path;
+    try {
+      path = decodeURIComponent(url.slice(sandboxRoot.length));
+    } catch {
+      throw new ResponseStreamProtocolError('Invalid sandbox citation encoding', id);
+    }
+    const parts = path.split('/');
+    const identity = container + '/' + file;
+    if (Buffer.byteLength(path) > 1024 || /[\\:\x00-\x1f\x7f]/.test(path) ||
+        parts.some(p => !p || p === '.' || p === '..') || parts.at(-1) !== filename ||
+        (paths.has(path) && paths.get(path) !== identity) ||
+        (files.has(identity) && files.get(identity) !== path)) {
+      throw new ResponseStreamProtocolError('Container file differs from sandbox URL', id);
+    }
+    paths.set(path, identity);
+    files.set(identity, path);
+  }
+}
+
+function shellSource(item) {
+  const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+  const owner = item.environment?.type === 'container_reference' ? item.environment.container_id : null;
+  return { parent, owner };
+}
+
+function shellHistory(request) {
+  const shells = new Map();
+  for (const row of Array.isArray(request?.input) ? request.input : []) {
+    if (row?.type === 'shell_call' && typeof row.call_id === 'string') shells.set(row.call_id, shellSource(row));
+  }
+  return shells;
+}
+
+function checkContainerOwners(resource, id, history) {
+  if (!['completed', 'incomplete'].includes(resource.status) || !Array.isArray(resource.output)) return;
+  const shells = new Map(history), owners = new Set();
+  const programs = new Set(), projected = new Map(), unknown = new Set();
+  let slots = 0;
+  for (const item of resource.output) {
+    const call = item?.call_id;
+    if (item?.type === 'program' && typeof call === 'string') {
+      programs.add(call);
+    } else if (item?.type === 'shell_call' && typeof call === 'string') {
+      shells.set(call, shellSource(item));
+    } else if (item?.type === 'shell_call_output' && typeof call === 'string' && item.status === 'completed') {
+      const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+      const source = shells.get(call);
+      if (typeof source?.owner === 'string' && source.parent === parent) owners.add(source.owner);
+      else if (!source && shortText(parent, 256) && !programs.has(parent)) {
+        if (!projected.has(parent)) projected.set(parent, new Set());
+        projected.get(parent).add(call);
+      }
+    } else if (item?.type === 'program_output' && typeof call === 'string' && item.status === 'completed') {
+      // A recovered shell result without its input can explain at most one owner.
+      slots += projected.get(call)?.size ?? 0;
+      projected.delete(call);
+    } else if (item?.type === 'code_interpreter_call' && ['completed', 'failed'].includes(item.status)) {
+      if (typeof item.container_id === 'string') owners.add(item.container_id);
+    } else if (item?.type === 'message' && Array.isArray(item.content)) {
+      for (const part of item.content) {
+        for (const ref of Array.isArray(part?.annotations) ? part.annotations : []) {
+          if (ref?.type === 'container_file_citation' && !owners.has(ref.container_id)) {
+            unknown.add(ref.container_id);
+            if (unknown.size > slots) throw new ResponseStreamProtocolError('Unmatched container citation owner', id);
+          }
+        }
+      }
+    }
+  }
+}
+
 class Messages {
   constructor(suffix, probabilities, include, retrievalInclude) {
     this.probabilities = probabilities;
@@ -529,6 +785,12 @@ class Messages {
     if (names.some((s, i) => !s && fields[i] !== 'title')) {
       throw new ResponseStreamProtocolError('Missing annotation identity', id);
     }
+    if (kind === 'container_file_citation') {
+      if (names.slice(0, 2).some(s => s.length > 128 || /[^A-Za-z0-9_-]/.test(s)) ||
+          ['.', '..'].includes(names[2]) || Buffer.byteLength(names[2]) > 1024 || /[\\:/\x00-\x1f\x7f]/.test(names[2])) {
+        throw new ResponseStreamProtocolError('Invalid container file identity', id);
+      }
+    }
     if (kind === 'url_citation') {
       const [url] = names;
       if (Buffer.byteLength(url) > 8192 || !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(url) || /[\x00-\x20\x7f]/.test(url)) {
@@ -551,7 +813,9 @@ class Messages {
     if (!refs.length) return [];
     // q4t uses Unicode code points. JS string.length counts UTF-16 units.
     const length = codePoints(text);
-    return refs.map(ref => this.annotation(ref, id, length));
+    const annotations = refs.map(ref => this.annotation(ref, id, length));
+    checkSandboxLinks(text, annotations, id);
+    return annotations;
   }
 
   content(item, id) {
@@ -855,6 +1119,8 @@ const programTypes = ['program', 'program_output'];
 const actionTypes = ['apply_patch_call', 'local_shell_call'];
 const directTools = ['function', 'custom', 'apply_patch', 'local_shell'];
 const hostedSearch = ['file_search_call', 'web_search_call'];
+const webSearchTypes = ['web_search', 'web_search_2025_08_26',
+  'web_search_preview', 'web_search_preview_2025_03_11'];
 const hostedRunning = [...hostedSearch, 'mcp_call', 'code_interpreter_call', 'shell_call', 'shell_call_output'];
 const mcpTypes = ['mcp_list_tools', 'mcp_approval_request', 'mcp_call'];
 const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
@@ -873,7 +1139,7 @@ for (const [tool, steps] of [
   for (const step of steps) hostedEvents.set('response.' + tool + '.' + step, [tool, step]);
 }
 for (const [tool, tag] of [['mcp_call', 'mcp_call_arguments'], ['code_interpreter_call', 'code_interpreter_call_code'],
-  ['shell_call', 'shell_call_command']]) {
+  ['shell_call', 'shell_call_command'], ['shell_call_output', 'shell_call_output_content']]) {
   for (const step of ['delta', 'done']) hostedEvents.set('response.' + tag + '.' + step, [tool, step]);
 }
 hostedEvents.set('response.shell_call_command.added', ['shell_call', 'added']);
@@ -950,11 +1216,187 @@ function mcpReceipt(item, id, decision) {
   } catch { invalid(); }
 }
 
+function interpreterOutput(item, projection, id) {
+  const { status, outputs } = item;
+  const complete = ['completed', 'failed'].includes(status);
+  if (!complete && outputs != null) throw new ResponseStreamProtocolError('Premature interpreter output', id);
+  if (complete && projection && projection.has('code_interpreter_call.outputs') !== (outputs != null)) {
+    throw new ResponseStreamProtocolError('Wrong interpreter output visibility', id);
+  }
+  if (outputs == null) return null;
+  if (!Array.isArray(outputs) || outputs.length !== 1) {
+    throw new ResponseStreamProtocolError('Invalid interpreter output', id);
+  }
+  const [entry] = outputs;
+  if (!keys(entry, ['type', 'logs']) || entry.type !== 'logs' ||
+      (entry.logs !== '' && !shortText(entry.logs, 68 << 10))) {
+    throw new ResponseStreamProtocolError('Invalid interpreter logs', id);
+  }
+  return createHash('sha256').update(entry.logs).digest('hex');
+}
+
+function shellRow(row, id) {
+  const result = row?.outcome;
+  const exit = keys(result, ['type', 'exit_code']) && result.type === 'exit' &&
+    validSequence(result.exit_code) && result.exit_code <= 255;
+  if (!keys(row, ['stdout', 'stderr', 'outcome']) ||
+      ![row.stdout, row.stderr].every(s => s === '' || shortText(s, 4 * 65536)) ||
+      codePoints(row.stdout) + codePoints(row.stderr) > 65536 ||
+      (!exit && !(keys(result, ['type']) && result.type === 'timeout'))) {
+    throw new ResponseStreamProtocolError('Invalid shell command result', id);
+  }
+  return toolDigest([row.stdout, row.stderr, result.exit_code ?? null], id);
+}
+
+function shellOutput(item, id) {
+  const { output, max_output_length: limit, status } = item;
+  if (!Array.isArray(output) || output.length > 64 || (!output.length && status === 'completed') ||
+      (limit != null && (!validSequence(limit) || limit > 2147483647))) {
+    throw new ResponseStreamProtocolError('Invalid shell output', id);
+  }
+  const digests = [];
+  let remaining = 65536;
+  for (const row of output) {
+    digests.push(shellRow(row, id));
+    const used = codePoints(row.stdout) + codePoints(row.stderr);
+    if (used > remaining || (limit != null && used > limit)) {
+      throw new ResponseStreamProtocolError('Shell output exceeded character limit', id);
+    }
+    remaining -= used;
+  }
+  return [limit ?? null, digests];
+}
+
+function shellEvent(phases, event, step, id) {
+  const index = event.command_index;
+  if (!validSequence(index) || index >= 64) throw new ResponseStreamProtocolError('Invalid shell result index', id);
+  if (!phases.length || phases.at(-1).done !== null) {
+    if (phases.length && index !== phases.at(-1).index + 1) {
+      throw new ResponseStreamProtocolError('Noncontiguous shell results', id);
+    }
+    const remaining = phases.at(-1)?.remaining ?? 65536;
+    phases.push({ index, stdout: [], stderr: [], done: null, remaining });
+  }
+  const part = phases.at(-1);
+  if (part.index !== index) throw new ResponseStreamProtocolError('Unfinished shell command', id);
+  if (step === 'done') {
+    if (!Array.isArray(event.output) || event.output.length !== 1) {
+      throw new ResponseStreamProtocolError('Expected one shell command result', id);
+    }
+    part.done = shellRow(event.output[0], id);
+    const before = phases.at(-2)?.remaining ?? 65536;
+    part.remaining = before - codePoints(event.output[0].stdout) - codePoints(event.output[0].stderr);
+    if (part.remaining < 0) throw new ResponseStreamProtocolError('Shell output exceeded character limit', id);
+    return part.done;
+  }
+  const delta = event.delta;
+  if (!object(delta) || !Object.keys(delta).length || Object.keys(delta).some(k => !['stdout', 'stderr'].includes(k))) {
+    throw new ResponseStreamProtocolError('Invalid shell output channel', id);
+  }
+  for (const [channel, text] of Object.entries(delta)) {
+    if (!shortText(text, 4 * 65536) || codePoints(text) > part.remaining) {
+      throw new ResponseStreamProtocolError('Invalid shell output fragment', id);
+    }
+    part.remaining -= codePoints(text);
+    part[channel].push(text);
+  }
+  return Object.values(delta).join('');
+}
+
+function verifyShellEvents(seen, item, digests, begins, ends, id) {
+  // Recovered program commands can publish a committed result without deltas.
+  const replay = item.caller?.type === 'program';
+  const last = seen.at(-1);
+  if ((begins && seen.length && seen[0].index !== 0) ||
+      (ends && (!last ? begins : last.index !== item.output.length - 1 || last.done == null))) {
+    throw new ResponseStreamProtocolError('Missing shell command output', id);
+  }
+  for (const [pos, part] of seen.entries()) {
+    const index = part.index;
+    if (index >= item.output.length || (part.done != null && part.done !== digests[index])) {
+      throw new ResponseStreamProtocolError('Shell result differs from terminal', id);
+    }
+    if (replay && !part.stdout.length && !part.stderr.length) continue;
+    for (const field of ['stdout', 'stderr']) {
+      if (!matchesSegment(part[field].join(''), item.output[index][field], begins || pos > 0, part.done != null)) {
+        throw new ResponseStreamProtocolError('Shell fragment differs from terminal', id);
+      }
+    }
+  }
+}
+
+function agentResult(item, id) {
+  const parts = item.output;
+  const part = parts?.[0];
+  if (!Array.isArray(parts) || parts.length !== 1 || part?.type !== 'output_text' ||
+      Object.keys(part).some(k => !['type', 'text', 'annotations', 'logprobs'].includes(k)) ||
+      ['annotations', 'logprobs'].some(k => Object.hasOwn(part, k) &&
+        (!Array.isArray(part[k]) || part[k].length)) || !shortText(part.text, 16 << 20)) {
+    throw new ResponseStreamProtocolError('Invalid agent output', id);
+  }
+  return part.text;
+}
+
+function agentCharge(call, item, answers, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Agent result conflicts with call or child answer', id); };
+  const { action, agent: { agent_name: owner } } = call;
+  const args = jsonObject(call.arguments, id, 'agent arguments');
+  const text = agentResult(item, id);
+  const result = jsonObject(text, id, 'agent result');
+  if (!['list_agents', 'spawn_agent', 'wait_agent', 'send_message', 'followup_task', 'interrupt_agent'].includes(action)) {
+    invalid();
+  }
+  // An invalid request can legitimately receive an executor error.
+  if (keys(result, ['error']) && shortText(result.error, 1 << 20)) {
+    return text === '{"error":"tool_call_budget_exhausted"}' ? 0 : 1;
+  }
+
+  function description(value) {
+    const name = value?.agent_name;
+    const state = value?.status;
+    const finished = state === 'completed' || state === 'incomplete';
+    const fields = ['agent_name', 'parent', 'status'];
+    if (finished) fields.push('output');
+    if (!keys(value, fields) || typeof name !== 'string' || !name.includes('/') ||
+        name.slice(0, name.lastIndexOf('/')) !== value.parent ||
+        name.split('/').some(leaf => !/^[A-Za-z0-9_-]{1,64}$/.test(leaf)) ||
+        !['queued', 'running', 'completed', 'incomplete', 'closed', 'interrupted'].includes(state)) invalid();
+    if (finished && (typeof value.output !== 'string' ||
+        (answers.has(name) && !isDeepStrictEqual(answers.get(name), [state, value.output])))) invalid();
+    return name;
+  }
+
+  if (action === 'list_agents') {
+    if (!keys(args, []) || !keys(result, ['agents']) || !Array.isArray(result.agents) ||
+        result.agents.length > 512 || new Set(result.agents.map(description)).size !== result.agents.length) invalid();
+    return 1;
+  }
+  const expected = action === 'spawn_agent' ? ['name', 'task'] : ['target'];
+  if (action === 'followup_task') expected.push('task');
+  if (action === 'send_message') expected.push('message');
+  if (!keys(args, expected) || Object.values(args).some(v => typeof v !== 'string' || !v)) invalid();
+  if (action === 'send_message' && args.target === 'root' && owner !== 'root') {
+    if (!keys(result, ['target', 'status']) || result.target !== 'root' || result.status !== 'delivered') invalid();
+    return 1;
+  }
+  const name = description(result);
+  const target = action === 'spawn_agent' ? owner + '/' + args.name : args.target;
+  if (target !== name || (action !== 'send_message' && !name.startsWith(owner + '/')) ||
+      (action === 'spawn_agent' && result.parent !== owner)) invalid();
+  if (action === 'spawn_agent' || action === 'followup_task') {
+    if (result.status !== 'queued') invalid();
+    // A queued turn needs its own message before it can report an answer.
+    answers.set(name, null);
+  }
+  return 1;
+}
+
 function hostedInput(item, id) {
   if (item.type === 'mcp_list_tools') return mcpDirectory(item, id);
   if (item.type === 'shell_call') {
     const commands = item.action?.commands;
-    if (!Array.isArray(commands) || !commands.every(c => typeof c === 'string')) {
+    if (!Array.isArray(commands) || commands.length > 64 || (!commands.length && item.status === 'completed') ||
+        !commands.every(c => c === '' || shortText(c, 65536))) {
       throw new ResponseStreamProtocolError('Invalid shell commands', id);
     }
     return [...commands];
@@ -966,10 +1408,7 @@ function hostedInput(item, id) {
     text = item.code;
     if (text == null && item.status === 'in_progress') return '';
   } else if (item.type === 'multi_agent_call_output') {
-    const parts = item.output;
-    if (!Array.isArray(parts) || parts.length !== 1 || parts[0]?.type !== 'output_text' ||
-        typeof parts[0].text !== 'string') throw new ResponseStreamProtocolError('Invalid agent output', id);
-    return parts[0].text === '{"error":"tool_call_budget_exhausted"}';
+    return createHash('sha256').update(agentResult(item, id)).digest('hex');
   } else return null;
   if (typeof text !== 'string') throw new ResponseStreamProtocolError('Invalid hosted input', id);
   return text;
@@ -983,6 +1422,7 @@ function hostedEvent(row, event, tool, step, id) {
   row.hosted = identity;
   row.snapshot = true;
   const phases = row.phases ??= [];
+  if (tool === 'shell_call_output') return shellEvent(phases, event, step, id);
   if (tool === 'shell_call') {
     const index = event.command_index;
     const data = step === 'delta' ? event.delta : event.command;
@@ -1001,14 +1441,16 @@ function hostedEvent(row, event, tool, step, id) {
   return data;
 }
 
-function verifyHosted(row, snapshot, id) {
-  const { type, status, payload: [, data] } = snapshot;
+function verifyHosted(row, snapshot, item, id) {
+  const { type, status } = snapshot;
+  let data = snapshot.payload[1];
   const identity = [type, type === 'shell_call' ? null : snapshot.id];
   if (row.hosted && !sameFields(row.hosted, identity)) {
     throw new ResponseStreamProtocolError('Wrong hosted event identity', id);
   }
   const seen = row.phases ?? [];
   const begins = !!row.start, ends = !!row.done;
+  if (type === 'shell_call_output') return verifyShellEvents(seen, item, data[1], begins, ends, id);
   const expected = [];
   if (type === 'shell_call') {
     // Native shell emits each added/delta pair before the ordered done events.
@@ -1028,7 +1470,11 @@ function verifyHosted(row, snapshot, id) {
       expected.push('interpreting');
       if (status === 'completed') expected.push('completed');
     }
-    const initial = begins ? row.start.payload[1] : '';
+    let initial = begins ? row.start.payload[1] : '';
+    if (type === 'code_interpreter_call') {
+      data = data[0];
+      if (begins) initial = initial[0];
+    }
     if ((row.end != null && row.end !== data) ||
         !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null)) {
       throw new ResponseStreamProtocolError('Hosted input differs from terminal', id);
@@ -1054,8 +1500,21 @@ function hostedIdentity(item, id) {
     fields = [item.container_id];
   } else if (['shell_call', 'shell_call_output'].includes(item.type)) {
     fields = [item.call_id];
-    if (item.caller?.type === 'program') fields.push(item.caller.caller_id);
+    if (item.caller?.type === 'program') {
+      if (!keys(item.caller, ['type', 'caller_id']) || !shortText(item.caller.caller_id, 256)) {
+        throw new ResponseStreamProtocolError('Invalid shell parent', id);
+      }
+      fields.push(item.caller.caller_id);
+    } else if (item.caller != null && (!keys(item.caller, ['type']) || item.caller.type !== 'direct')) {
+      throw new ResponseStreamProtocolError('Invalid shell caller', id);
+    }
     if (item.type === 'shell_call') {
+      for (const limit of [item.action?.max_output_length, item.action?.timeout_ms]) {
+        if (limit != null && (!validSequence(limit) || limit > 2147483647)) {
+          throw new ResponseStreamProtocolError('Invalid shell action limit', id);
+        }
+        fields.push(String(limit ?? null));
+      }
       fields.push(item.environment?.type);
       if (item.environment?.type === 'container_reference') fields.push(item.environment.container_id);
       else if (item.environment?.type !== 'local') {
@@ -1075,7 +1534,7 @@ function hostedIdentity(item, id) {
 function checkNativeBudget(output, limit, id, managed) {
   let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
-  const shells = new Map(), agents = new Map();
+  const shells = new Map(), commands = new Map(), agents = new Map(), answers = new Map();
   for (const item of output) {
     const { type, status, call_id: call, caller } = item ?? {};
     if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
@@ -1103,20 +1562,32 @@ function checkNativeBudget(output, limit, id, managed) {
       }
       if (type === 'shell_call') {
         shells.set(call, item.environment.type === 'local' ? null : owner);
+        commands.set(call, item.action);
       } else {
+        const action = commands.get(call);
+        if (action && (action.commands.length !== item.output.length ||
+            (action.max_output_length ?? null) !== (item.max_output_length ?? null) ||
+            (action.timeout_ms == null && item.output.some(r => r.outcome.type === 'timeout')))) {
+          throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
+        }
         // A recovered hosted dispatch can emit just its output.
         shells.set(call, null);
         used++;
       }
+    } else if (type === 'message' && item.agent?.agent_name &&
+        Array.isArray(item.content) && item.content.length === 1) {
+      const part = item.content[0];
+      answers.set(item.agent.agent_name, [status, part?.type === 'refusal' ? part.refusal : part?.text]);
     } else if (type === 'multi_agent_call') {
       if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
-      agents.set(call, hostedIdentity(item, id));
+      agents.set(call, item);
     } else if (type === 'multi_agent_call_output') {
-      if (!isDeepStrictEqual(agents.get(call), hostedIdentity(item, id))) {
+      const source = agents.get(call);
+      if (!source || !isDeepStrictEqual(hostedIdentity(source, id), hostedIdentity(item, id))) {
         throw new ResponseStreamProtocolError('Invalid agent result', id);
       }
+      used += agentCharge(source, item, answers, id);
       agents.set(call, null);
-      if (!hostedInput(item, id)) used++;
     }
   }
   if ([...shells.values()].some(owner => owner !== null) || [...agents.values()].some(Boolean)) {
@@ -1129,7 +1600,59 @@ function checkNativeBudget(output, limit, id, managed) {
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
-function toolRows(tools, id, discovered = false, schemas = null) {
+// Mirror StrictDefaults on a private copy only when the caller omitted strict.
+function searchDefaults(schema, depth = 0) {
+  if (depth > 64 || !object(schema)) return false;
+  const kind = schema.type;
+  if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
+      (Array.isArray(kind) && kind.includes('object'))) {
+    if (Object.hasOwn(schema, 'additionalProperties') && schema.additionalProperties !== false) return false;
+    if (!Object.hasOwn(schema, 'properties')) schema.properties = {};
+    if (!object(schema.properties)) return false;
+    schema.additionalProperties = false;
+    schema.required = Object.keys(schema.properties);
+  }
+  const child = value => searchDefaults(value, depth + 1);
+  for (const key of ['properties', '$defs']) {
+    if (Object.hasOwn(schema, key) &&
+        (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
+  }
+  if (Object.hasOwn(schema, 'items') && !child(schema.items)) return false;
+  for (const key of ['anyOf', 'allOf', 'oneOf']) {
+    if (Object.hasOwn(schema, key) && (!Array.isArray(schema[key]) || !schema[key].every(child))) return false;
+  }
+  return true;
+}
+
+// Hash only public constraints. Never retain MCP connection details.
+function discoveryPin(tool, id) {
+  if (tool.type !== 'function') return tool.type === 'custom' ? toolDigest(tool.format ?? null, id) : null;
+  const { strict, parameters, output_schema } = tool;
+  if ((strict != null && typeof strict !== 'boolean') ||
+      [parameters, output_schema].some(v => v != null && !object(v))) {
+    throw new ResponseStreamProtocolError('Invalid discovered function constraints', id);
+  }
+  return toolDigest([strict, parameters, output_schema], id);
+}
+
+function discoveryOptions(tool, id) {
+  const options = new Map([[discoveryPin(tool, id), null]]);
+  if (tool.type !== 'function') return options;
+  const { strict, parameters, output_schema } = tool;
+  const pin = (flag, schema) => toolDigest([flag, schema, output_schema], id);
+  const params = parameters ?? { type: 'object', properties: {}, additionalProperties: false };
+  if (parameters == null) options.set(pin(strict, params), null);
+  if (strict == null) {
+    // Keep the original binding on advisory fallback. Only apply stricter
+    // parameters computed locally, never a schema copied from a search event.
+    options.set(pin(false, params), null);
+    const normalized = structuredClone(params);
+    if (searchDefaults(normalized)) options.set(pin(true, normalized), normalized);
+  }
+  return options;
+}
+
+function toolRows(tools, id, discovered = false, schemas = null, deferredRows = null) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
   }
@@ -1161,8 +1684,10 @@ function toolRows(tools, id, discovered = false, schemas = null) {
         if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
         schemas.set(slot({ name, namespace }), { schema: structuredClone(params), advisory: tool.strict === false });
       }
-      rows.push({ type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
-        direct: callers.includes('direct'), child: callers.includes('programmatic') });
+      const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
+        direct: callers.includes('direct'), child: callers.includes('programmatic') };
+      if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
+      rows.push(discovered ? [row, discoveryPin(tool, id)] : row);
     }
   }
   return rows;
@@ -1211,7 +1736,309 @@ function actionSnapshot(item, id) {
   return { type, id: item.id, parent, call, status, payload };
 }
 
-function snapshotItem(item, id) {
+const programContent = 'q4t_program_content_v1\n';
+const pngHeader = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+const pngEnd = Buffer.from('0000000049454e44ae426082', 'hex');
+
+// Only check bytes already present in the published result. No URL resolution.
+function programMedia(payload, id) {
+  if (!payload.startsWith(programContent)) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid program media', id); };
+  function image(url, frame = false) {
+    if (typeof url !== 'string') invalid();
+    const comma = url.indexOf(',');
+    if (comma < 0) invalid();
+    const header = url.slice(0, comma);
+    const data = canonicalBytes(url.slice(comma + 1), 4 * 1024 * 1024, id, 'program media');
+    if (header === 'data:image/png;base64') {
+      if (data.length < 45 || !data.subarray(0, pngHeader.length).equals(pngHeader) ||
+          (frame && !data.subarray(-pngEnd.length).equals(pngEnd))) invalid();
+    } else if (frame) invalid();
+    else if (header === 'data:image/jpeg;base64' && data.subarray(0, 3).toString('hex') === 'ffd8ff') return;
+    else if (header === 'data:image/gif;base64' && ['GIF87a', 'GIF89a'].includes(data.toString('latin1', 0, 6))) return;
+    else invalid();
+  }
+  const parts = receiptJson(payload.slice(programContent.length), id, 'program media', Array.isArray);
+  if (parts.length > 256) invalid();
+  const limit = new DecimalToken('86400', invalid);
+  for (const part of parts) {
+    if (!object(part)) invalid();
+    const { type, detail = 'auto' } = part;
+    if (type === 'input_text') {
+      if (!keys(part, ['type', 'text']) || typeof part.text !== 'string') invalid();
+    } else if (type === 'input_image') {
+      if (Object.keys(part).some(k => !['type', 'detail', 'image_url'].includes(k)) ||
+          !['auto', 'low', 'high', 'original'].includes(detail)) invalid();
+      image(part.image_url);
+    } else if (type === 'input_video_frames') {
+      const { video_frames: frames, video_timestamps: times } = part;
+      if (Object.keys(part).some(k => !['type', 'detail', 'video_frames', 'video_timestamps'].includes(k)) ||
+          !['auto', 'low', 'high'].includes(detail) || !Array.isArray(frames) || !Array.isArray(times) ||
+          frames.length < 2 || frames.length > 16 || frames.length !== times.length) invalid();
+      let previous = -1;
+      for (const [i, time] of times.entries()) {
+        if (!(time instanceof DecimalToken) || time.sign < 0 || time.compare(limit) > 0) invalid();
+        const seconds = time.sign ? Number(time.digits + 'e' + time.power) : 0;
+        if (seconds <= previous || (time.sign && !seconds)) invalid();
+        previous = seconds;
+        image(frames[i], true);
+      }
+    } else invalid();
+  }
+}
+
+function webHost(value, id) {
+  // Match the native normalized form without fetching or rewriting any URL.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search URL', id); };
+  if (typeof value !== 'string' || value.length > 8193 || /[^\x21-\x7e]|[#\\]/.test(value)) invalid();
+  const match = /^https?:\/\/(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]+))?\/.*/.exec(value);
+  if (!match || (match[2] && !(Number(match[2]) >= 1 && Number(match[2]) <= 65535))) invalid();
+  let host = match[1];
+  if (host.startsWith('[')) {
+    host = host.slice(1, -1);
+    if (isIP(host) !== 6) invalid();
+  } else {
+    if (host.length > 253) invalid();
+    host = host.replace(/\.$/, '');
+    if (host.split('.').some(label => !label || label.length > 63 ||
+        label.startsWith('-') || label.endsWith('-'))) invalid();
+  }
+  return host;
+}
+
+function webLimit(tool, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search limits', id); };
+  const domains = key => {
+    const names = tool.filters?.[key] ?? [];
+    if (!Array.isArray(names) || names.length > 100) invalid();
+    return names.map(name => {
+      if (!shortText(name, 253) || /[^A-Za-z0-9.-]/.test(name)) invalid();
+      return webHost('https://' + name.toLowerCase() + '/', id);
+    });
+  };
+  const size = tool.search_context_size ?? 'medium';
+  const types = tool.search_content_types ?? ['text'];
+  const count = tool.image_settings?.max_results ?? 10;
+  const caption = tool.image_settings?.caption ?? false;
+  if (!['low', 'medium', 'high'].includes(size) || !Array.isArray(types) ||
+      !Number.isInteger(count) || count < 1 || count > 128 || typeof caption !== 'boolean') invalid();
+  return { preview: tool.type.startsWith('web_search_preview'), pages: { low: 4, medium: 8, high: 16 }[size],
+    count: types.includes('image') ? count : 0, caption,
+    allowed: domains('allowed_domains'), blocked: domains('blocked_domains') };
+}
+
+function webReceipt(item, id, catalog, projection) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search receipt', id); };
+  if (!catalog.webLimits.length && catalog.closed && catalog.hasInput) {
+    throw new ResponseStreamProtocolError('Undeclared web search', id);
+  }
+  const { action, status, results } = item;
+  const complete = status === 'completed';
+  if (!object(action) || !['in_progress', 'searching', 'completed', 'failed', 'incomplete'].includes(status)) invalid();
+  const { type, sources, queries, url, pattern } = action;
+  const hosts = new Set();
+  let command, urls = null, images = null;
+  if (type === 'search') {
+    if (Object.keys(action).some(k => !['type', 'query', 'queries', 'sources'].includes(k)) ||
+        !Array.isArray(queries) || !queries.length || queries.length > 16 || action.query !== queries[0]) invalid();
+    let bytes = 0;
+    for (const query of queries) {
+      if (!shortText(query, 16384) || query.includes('\0')) invalid();
+      bytes += Buffer.byteLength(query);
+    }
+    if (bytes > 16384) invalid();
+    command = [type, queries];
+    if (projection && projection.has('web_search_call.action.sources') !== (sources != null)) invalid();
+    if (sources != null) {
+      if (!Array.isArray(sources) || sources.length > 16 || (sources.length && !complete)) invalid();
+      urls = [];
+      for (const source of sources) {
+        if (!keys(source, ['type', 'url']) || source.type !== 'url') invalid();
+        hosts.add(webHost(source.url, id));
+        urls.push(source.url);
+      }
+    }
+  } else if (type === 'open_page' || type === 'find_in_page') {
+    if (!keys(action, type === 'open_page' ? ['type', 'url'] : ['type', 'url', 'pattern'])) invalid();
+    hosts.add(webHost(url, id));
+    if (type === 'find_in_page' && (!shortText(pattern, 4096) || pattern.includes('\0'))) invalid();
+    command = [type, url, pattern ?? null];
+  } else invalid();
+  const identity = toolDigest(command, id);
+  if (!complete) {
+    if (results != null) invalid();
+    return [identity, null];
+  }
+  if (projection && projection.has('web_search_call.results') !== (results != null)) invalid();
+  let captions = false;
+  if (results != null) {
+    if (!Array.isArray(results) || results.length > 128) invalid();
+    const dimensions = ['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height'];
+    const fields = ['type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', ...dimensions];
+    images = [];
+    for (const image of results) {
+      if (image?.type !== 'image_result' || Object.keys(image).some(k => !fields.includes(k))) invalid();
+      const { source_website_url: page, image_url: src, caption } = image;
+      hosts.add(webHost(page, id));
+      webHost(src, id);
+      if (urls && !urls.includes(page)) invalid();
+      if (caption != null) {
+        if (!shortText(caption, 4096) || caption.includes('\0')) invalid();
+        captions = true;
+      }
+      if (image.thumbnail_url != null) webHost(image.thumbnail_url, id);
+      if (dimensions.some(k => image[k] != null && !Number.isSafeInteger(image[k]))) invalid();
+      images.push(image);
+    }
+  }
+  const permits = ({ preview, pages, count, caption, allowed, blocked }) => {
+    if (catalog.actionChoices && !catalog.actionChoices.some(
+      k => webSearchTypes.includes(k) && k.startsWith('web_search_preview') === preview)) return false;
+    if (urls?.length > pages || images?.length > count || (captions && !caption)) return false;
+    for (const host of hosts) {
+      const matches = domain => host === domain || host.endsWith('.' + domain);
+      if ((allowed.length && !allowed.some(matches)) || blocked.some(matches)) return false;
+    }
+    return true;
+  };
+  if (catalog.webLimits.length && !catalog.webLimits.some(permits)) invalid();
+  return [identity, toolDigest([urls, images], id)];
+}
+
+function checkWebCitations(resource, id, catalog) {
+  if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'web_search_call')) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search citation', id); };
+  const urls = new Set();
+  let known = catalog.closed && catalog.hasInput && !catalog.priorWeb;
+  for (const item of resource.output) {
+    if (item?.type === 'web_search_call' && item.status === 'completed') {
+      if (item.action.sources == null) known = false; // A prior page can also redirect.
+      else for (const source of item.action.sources) urls.add(source.url);
+    }
+    if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (!Array.isArray(part?.annotations)) continue;
+      // Native annotations are grouped by URL. Walk the text in code point order.
+      const refs = part.annotations.filter(ref => ref?.type === 'url_citation');
+      if (!refs.length) continue;
+      const text = part.text;
+      if (typeof text !== 'string' || refs.some(ref => !validSequence(ref.start_index))) invalid();
+      let point = 0, offset = 0;
+      for (const { url, start_index: start, end_index: end } of refs.sort((a, b) => a.start_index - b.start_index)) {
+        webHost(url, id);
+        const marker = '[source](<' + url.replaceAll('<', '%3C').replaceAll('>', '%3E') + '>)';
+        if (!validSequence(end) || end !== start + marker.length || (known && !urls.has(url))) invalid();
+        while (point < start && offset < text.length) {
+          offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+          point++;
+        }
+        if (point !== start || !text.startsWith(marker, offset)) invalid();
+        point = end;
+        offset += marker.length;
+      }
+    }
+  }
+}
+
+function checkFileCitations(resource, id) {
+  if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'file_search_call')) return;
+  const sources = new Map();
+  let hidden = false;
+  for (const item of resource.output) {
+    if (item?.type === 'file_search_call' && item.status === 'completed') {
+      if (item.results == null) hidden = true;
+      else for (const row of item.results) {
+        if (!sources.has(row.file_id)) sources.set(row.file_id, row.filename);
+      }
+    }
+    if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (!Array.isArray(part?.annotations)) continue;
+      const text = part.text;
+      // Native indices count Unicode code points. Scan UTF-16 just once.
+      let point = 0, offset = 0;
+      for (const ref of part.annotations) {
+        if (ref?.type !== 'file_citation') continue;
+        const { file_id: file, filename, index: end } = ref;
+        if (typeof text !== 'string' || !shortText(file, 128) || !shortText(filename, 1024) ||
+            !validSequence(end) || end > text.length || (!hidden && sources.get(file) !== filename)) {
+          throw new ResponseStreamProtocolError('Invalid file search citation', id);
+        }
+        const marker = '[file:' + file + ']';
+        const start = end - codePoints(marker);
+        while (point < start && offset < text.length) {
+          offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+          point++;
+        }
+        if (point !== start || !text.startsWith(marker, offset)) {
+          throw new ResponseStreamProtocolError('Invalid file search citation span', id);
+        }
+        point = end;
+        offset += marker.length;
+      }
+    }
+  }
+}
+
+function fileLimit(tool, id) {
+  const limit = tool.max_num_results ?? 10;
+  const threshold = tool.ranking_options?.score_threshold ?? 0;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50 ||
+      !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new ResponseStreamProtocolError('Invalid file search limits', id);
+  }
+  return [limit, threshold];
+}
+
+function fileReceipt(item, id, catalog, visible) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search receipt', id); };
+  if (!catalog.fileLimits.length && catalog.closed && catalog.hasInput) {
+    throw new ResponseStreamProtocolError('Undeclared file search', id);
+  }
+  const { status, queries, results } = item;
+  if (!Array.isArray(queries) || queries.length > 16) invalid();
+  let queryBytes = 0;
+  for (const query of queries) {
+    if (!shortText(query, 65536)) invalid();
+    queryBytes += Buffer.byteLength(query);
+  }
+  if (queryBytes > 65536) invalid();
+  if (status !== 'completed') {
+    if (results != null || (status === 'in_progress' && queries.length)) invalid();
+    if (status === 'in_progress') return null;
+  } else if (!queries.length || (visible != null && visible !== (results != null))) invalid();
+  let rows = null;
+  if (results != null) {
+    if (!Array.isArray(results) || results.length > 50) invalid();
+    rows = [];
+    let remaining = 16 << 20, minimum = 1;
+    const bounded = (value, max) => typeof value === 'string' && value.length <= max * 2 &&
+      !/[\uD800-\uDFFF]/u.test(value) && [...value].length <= max;
+    for (const row of results) {
+      if (!keys(row, ['file_id', 'filename', 'text', 'score', 'attributes'])) invalid();
+      const { file_id: file, filename, score, attributes, text } = row;
+      if (!shortText(file, 128) || !/^file_[a-zA-Z0-9_-]*$/.test(file) ||
+          !shortText(filename, 1024) || !Number.isFinite(score) || score < 0 || score > 1 ||
+          !shortText(text, remaining)) invalid();
+      if (attributes !== null) {
+        if (!object(attributes) || Object.keys(attributes).length > 16) invalid();
+        for (const [key, value] of Object.entries(attributes)) {
+          if (!bounded(key, 64) || !(bounded(value, 512) || Number.isFinite(value) ||
+              typeof value === 'boolean')) invalid();
+        }
+      }
+      remaining -= Buffer.byteLength(text);
+      minimum = Math.min(minimum, score);
+      rows.push([file, filename, score, attributes, createHash('sha256').update(text).digest('hex')]);
+    }
+    // The result has no declaration index. A single tool must explain all rows.
+    if (catalog.fileLimits.length && !catalog.fileLimits.some(
+      ([limit, threshold]) => rows.length <= limit && minimum >= threshold)) invalid();
+  }
+  return createHash('sha256').update(JSON.stringify([queries, rows], sortedKeys)).digest('hex');
+}
+
+function snapshotItem(item, id, catalog, projection) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
   if (actionTypes.includes(type)) return actionSnapshot(item, id);
@@ -1219,7 +2046,18 @@ function snapshotItem(item, id) {
     if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
       throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
     }
-    const payload = [hostedIdentity(item, id), hostedInput(item, id)];
+    let data;
+    if (['multi_agent_call', 'multi_agent_call_output'].includes(type) && !catalog.agentEnabled) {
+      throw new ResponseStreamProtocolError('Undeclared multi-agent action', id);
+    }
+    if (type === 'file_search_call') {
+      data = fileReceipt(item, id, catalog, projection?.has('file_search_call.results'));
+    } else if (type === 'web_search_call') data = webReceipt(item, id, catalog, projection);
+    else if (type === 'shell_call_output') data = shellOutput(item, id);
+    else if (type === 'code_interpreter_call') data = [hostedInput(item, id), interpreterOutput(item, projection, id)];
+    else data = hostedInput(item, id);
+    if (type === 'shell_call' || type === 'code_interpreter_call') catalog.verifyContainer(item, id);
+    const payload = [hostedIdentity(item, id), data];
     return { type, id: item.id, call: null, status: status ?? null, payload };
   }
   if (programTypes.includes(type)) {
@@ -1238,6 +2076,7 @@ function snapshotItem(item, id) {
         (item.result !== '' && !shortText(item.result, 4 * 1024 * 1024))) {
       throw new ResponseStreamProtocolError('Invalid program result', id);
     }
+    programMedia(item.result, id);
     return { type, id: item.id, call, status, result: item.result };
   }
   if (!shortText(item.id, 1024) || !['server', 'client'].includes(execution) ||
@@ -1359,34 +2198,98 @@ class McpApprovals {
   }
 }
 
+const itemReference = item => item?.type === 'item_reference' || (item?.type == null && !item?.role);
+// Primary() preserves tool definitions in both the original and the retained
+// window. Only a seal without a supplied prefix can hide more declarations.
+const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
+
+function toolInputs(input, history, id) {
+  if (history == null) return input;
+  const require = condition => {
+    if (!condition) throw new ResponseStreamProtocolError('Invalid or mismatched local tool history', id);
+  };
+  const bounded = items => Array.isArray(items) && items.length <= 4096;
+  const valid = key => typeof key === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(key);
+  require(object(history) && Object.keys(history).length && bounded(input) &&
+    Object.keys(history).every(k => k === 'referenced_items' || k === 'sealed_prefix'));
+  const references = Object.hasOwn(history, 'referenced_items') ? history.referenced_items : [];
+  require(bounded(references));
+  const byId = new Map();
+  for (const item of references) {
+    require(valid(item?.id) && !itemReference(item) && !byId.has(item.id));
+    byId.set(item.id, item);
+  }
+  let resolved = [];
+  for (const item of input) {
+    if (!itemReference(item)) resolved.push(item);
+    else {
+      require(byId.has(item?.id) && Object.keys(item).every(k => k === 'type' || k === 'id'));
+      resolved.push(byId.get(item.id));
+      byId.delete(item.id);
+    }
+  }
+  require(!byId.size);
+  if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
+  if (Object.hasOwn(history, 'sealed_prefix')) {
+    const saved = history.sealed_prefix;
+    require(keys(saved, ['encrypted_content', 'items']) && bounded(saved.items) &&
+      saved.items.length && saved.items.length + resolved.length <= 4096);
+    for (const item of saved.items) require(!itemReference(item) && item.type !== 'compaction');
+    // A reasoning record may restore an omitted leading prefix. A compaction
+    // with public items already authenticates its entire prefix.
+    const seal = resolved.find(t => t?.type === 'compaction' ||
+      (t?.type === 'reasoning' && t.encrypted_content));
+    require(seal && (seal.type === 'reasoning' || seal === resolved[0]) &&
+      typeof saved.encrypted_content === 'string' && saved.encrypted_content &&
+      saved.encrypted_content === seal.encrypted_content);
+    resolved = [...saved.items, ...resolved];
+  }
+  const seen = new Set();
+  for (const item of resolved) {
+    if (item.id == null) continue;
+    require(valid(item.id) && !seen.has(item.id));
+    seen.add(item.id);
+  }
+  return resolved;
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
-  constructor(request, id, mcpApprovalRequests) {
-    const { input } = request;
+  constructor(request, id, mcpApprovalRequests, toolHistory) {
+    const input = toolInputs(request.input, toolHistory, id);
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
     if (Array.isArray(input)) {
-      if (input.some(item => (item?.type == null && !item?.role) ||
-          ['item_reference', 'compaction'].includes(item?.type))) this.closed = false;
+      if (input.some(opaqueTools)) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
     this.originalSchemas = new Map();
-    const rows = toolRows(tools, id, false, this.originalSchemas);
+    this.deferred = [];
+    const rows = toolRows(tools, id, false, this.originalSchemas, this.deferred);
     this.schemas = new Map(this.originalSchemas);
     this.active = rows.filter(r => !r.deferred);
-    this.deferred = rows.filter(r => r.deferred);
-    this.loaded = new Set();
+    // A prompt or a prior turn may add other tools. It cannot waive a visible
+    // eager declaration at dispatch. Apply later input items in order.
+    this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
     this.execution = null;
     this.program = null;
     this.priorPrograms = new Set();
     this.endedPrograms = new Set();
     this.directOnly = true;
+    this.fileLimits = [];
+    this.webLimits = [];
+    this.priorWeb = Array.isArray(input) && input.some(
+      item => ['web_search_call', 'item_reference'].includes(item?.type));
+    this.containers = new Map();
     this.actions = new Map();
     this.mcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
-    this.approvals = new McpApprovals(input, mcpApprovalRequests, id);
+    this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
+    // A managed session or a prompt can supply its own configuration.
+    this.agentEnabled = request.tool_choice !== 'none' && (request.multi_agent?.enabled === true ||
+      (!Object.hasOwn(request, 'multi_agent') && !(this.closed && this.hasInput)));
     this.actionChoices = null;
     this.options(tools, id);
     // A projected options object can omit the entire input history.
@@ -1407,11 +2310,18 @@ class Catalog {
   options(tools, id) {
     const declared = new Set();
     for (const tool of tools) {
+      if (tool?.type === 'file_search') this.fileLimits.push(fileLimit(tool, id));
+      if (webSearchTypes.includes(tool?.type)) this.webLimits.push(webLimit(tool, id));
       if (tool?.type === 'mcp') {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
       }
-      if (['apply_patch', 'local_shell'].includes(tool?.type)) {
+      if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
+        this.containers.set('code_interpreter_call', tool.container);
+      } else if (tool?.type === 'shell' && tool.environment?.type === 'container_reference') {
+        this.containers.set('shell_call', tool.environment.container_id);
+      }
+      if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
         if (declared.has(tool.type) || !Array.isArray(owners) || !owners.length || owners.length > 2 ||
             owners.some(t => !['direct', 'programmatic'].includes(t)) ||
@@ -1483,6 +2393,29 @@ class Catalog {
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
+  verifyContainer(item, id) {
+    const owner = this.containers.get(item.type);
+    if (owner == null) return;
+    if (item.type === 'shell_call') {
+      if (item.caller?.type === 'program') return;
+      item = item.environment;
+    } else if (/^ci_p_[0-9a-f]{56}$/.test(item.id)) return; // A sealed child owns its workspace.
+    if (item?.container_id !== owner) throw new ResponseStreamProtocolError('Tool container differs from request', id);
+  }
+  permitsHosted(type, identifier, parents) {
+    if (type === 'code_interpreter_call') {
+      // Native program Python items carry an invocation ID, no caller.
+      // A visible history must have an open program at this position.
+      if (/^ci_p_[0-9a-f]{56}$/.test(identifier)) {
+        if (!parents.size) return !this.closed;
+        return [...parents].some(parent => this.permitsAction(type, parent));
+      }
+      return this.permitsAction(type, null);
+    }
+    if (!this.actionChoices) return true;
+    if (type === 'web_search_call') return this.actionChoices.some(t => webSearchTypes.includes(t));
+    return this.actionChoices.includes(type.slice(0, -'_call'.length));
+  }
   activate(rows, schemas) {
     // SameSlot replaces function/custom by name within the same namespace.
     const additions = rows.filter(t => t.type !== 'mcp');
@@ -1497,7 +2430,7 @@ class Catalog {
   history(input, id) {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
-    for (const item of input) {
+    for (const [index, item] of input.entries()) {
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
         this.priorDirectories.set(item.server_label, new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag])));
@@ -1516,7 +2449,7 @@ class Catalog {
         }
         continue;
       }
-      if (['item_reference', 'compaction'].includes(item?.type) || (item?.type == null && !item?.role)) {
+      if (opaqueTools(item, index)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
         this.priorDirectories.clear();
@@ -1586,12 +2519,21 @@ class Catalog {
     }
     const paths = this.pending.shift();
     if (this.closed || this.deferred.length || this.execution) {
-      const expected = this.deferred.filter(t => paths.includes(t.namespace ?? t.name) ||
+      const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
-      if (!isDeepStrictEqual(payload, expected)) {
+      if (payload.length !== expected.length) {
         throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
       }
-      this.activate(expected, this.originalSchemas);
+      const schemas = new Map(this.originalSchemas);
+      for (const [index, [row, pin]] of payload.entries()) {
+        const [wanted, allowed] = expected[index];
+        if (!isDeepStrictEqual(row, wanted) || !allowed.has(pin)) {
+          throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
+        }
+        const schema = allowed.get(pin);
+        if (schema) schemas.set(slot(wanted), { schema, advisory: false });
+      }
+      this.activate(expected.map(([row]) => row), schemas);
     }
   }
   arguments([kind, , , name, namespace, , owner, parent], data, id) {
@@ -1608,11 +2550,14 @@ class Catalog {
   }
 }
 
-function callsFor(request, suffix = false, id, mcpApprovalRequests) {
+function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude) {
+  // A GET can expose stored results that the original creation did not select.
+  const projection = request == null ? null :
+    new Set(retrievalInclude ?? request.include ?? []);
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests);
+  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests, toolHistory);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   let selectors = null;
@@ -1620,13 +2565,12 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests) {
   // A hosted action or program can satisfy required without a direct call.
   let required = named || (choice === 'required' && catalog.closed && catalog.directOnly);
   if (choice === 'none') selectors = [];
-  else if (named || choice?.type === 'mcp') selectors = [choice];
   else if (choice?.type === 'allowed_tools') {
     selectors = Array.isArray(choice.tools) ? choice.tools : [];
     required = choice.mode === 'required' && selectors.every(t => directTools.includes(t?.type));
   } else if (choice?.type != null) {
-    catalog.actionChoices = [];
-    if (choice.type !== 'programmatic_tool_calling') catalog.mcpChoices = [];
+    // A forced hosted tool is also an allowlist for new direct calls.
+    selectors = [choice];
   }
   if (selectors) {
     catalog.mcpChoices = selectors.filter(t => t?.type === 'mcp').map(t => [t.server_label, t.name]);
@@ -1664,7 +2608,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests) {
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
   }
-  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain });
+  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, projection });
 }
 
 function refused(output) {
@@ -1680,7 +2624,8 @@ function refused(output) {
 
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(catalog, permits, suffix, { single, required, prewarm, plain }) {
+  constructor(catalog, permits, suffix, { single, required, prewarm, plain, projection }) {
+    this.projection = projection;
     this.catalog = catalog;
     this.plain = plain;
     this.permits = permits;
@@ -1726,7 +2671,11 @@ class Calls {
         throw new ResponseStreamProtocolError('Conflicting tool snapshot', id);
       }
       row.snapshot = true;
-      row[key] = snapshotItem(event.item, id);
+      row[key] = snapshotItem(event.item, id, this.catalog, this.projection);
+      if (['multi_agent_call', 'multi_agent_call_output'].includes(event.item.type) &&
+          event.agent?.agent_name !== event.item.agent?.agent_name) {
+        throw new ResponseStreamProtocolError('Agent event owner differs from item', id);
+      }
       if (event.item.type === 'mcp_call') {
         // Interrupted items remain diagnostic. Completed responses still
         // reject unfinished calls in checkNativeBudget.
@@ -1768,7 +2717,29 @@ class Calls {
     return true;
   }
   verify(resource, id, stored) {
-    if (resource.status !== 'completed') return;
+    if (resource.status !== 'completed') {
+      // A later failure does not change the visibility of a completed tool.
+      if (Array.isArray(resource.output)) {
+        for (const [index, item] of resource.output.entries()) {
+          if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
+            'multi_agent_call', 'multi_agent_call_output'].includes(item?.type)) continue;
+          const receipt = snapshotItem(item, id, this.catalog, this.projection);
+          const { start, done } = this.rows.get(index) ?? {};
+          if ((done && !isDeepStrictEqual(done, receipt)) || (start &&
+              ['multi_agent_call', 'multi_agent_call_output'].includes(item.type) && !isDeepStrictEqual(start, receipt))) {
+            throw new ResponseStreamProtocolError('Hosted result differs from terminal', id);
+          }
+          if (start && receipt.type === 'web_search_call') {
+            const [identity, [action]] = receipt.payload;
+            const opened = { ...receipt, status: 'in_progress', payload: [identity, [action, null]] };
+            if (!isDeepStrictEqual(start, opened)) {
+              throw new ResponseStreamProtocolError('Web action differs from terminal', id);
+            }
+          }
+        }
+      }
+      return;
+    }
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Invalid response output', id);
     }
@@ -1829,7 +2800,7 @@ class Calls {
       }
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
-        const snapshot = snapshotItem(item, id);
+        const snapshot = snapshotItem(item, id, this.catalog, this.projection);
         if (item.type !== 'program_output' && callIds.has(snapshot.call)) {
           throw new ResponseStreamProtocolError('Duplicate tool snapshot identity', id);
         }
@@ -1845,8 +2816,11 @@ class Calls {
           } else if (item.type === 'tool_search_call') start = { ...snapshot, status: 'in_progress', payload: {} };
           else if (hostedRunning.includes(item.type)) {
             let [identity, data] = snapshot.payload;
-            if (item.type === 'shell_call') data = [];
-            else if (item.type === 'code_interpreter_call') data = '';
+            if (item.type === 'file_search_call') data = null;
+            else if (item.type === 'web_search_call') data = [data[0], null];
+            else if (item.type === 'shell_call') data = [];
+            else if (item.type === 'shell_call_output') data = [data[0], []];
+            else if (item.type === 'code_interpreter_call') data = ['', null];
             else if (item.type === 'mcp_call' && row.start?.type === item.type) {
               data = row.start.payload[1]; // Resumed calls can start with complete arguments.
             }
@@ -1857,7 +2831,7 @@ class Calls {
               (!row.start && !this.suffix) || (!row.done && !stored)) {
             throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
           }
-          if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, id);
+          if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, item, id);
           else if (row.hosted) throw new ResponseStreamProtocolError('Hosted event replaces snapshot', id);
           matched++;
         } else if (!stored && !this.suffix) {
@@ -1882,6 +2856,16 @@ class Calls {
           if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent) ||
               (this.single && direct > 1)) {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
+          }
+        } else if (item.type === 'shell_call') {
+          const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
+          if (parent != null) requireParent(parent);
+          if (!this.catalog.permitsAction(item.type, parent)) {
+            throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
+          }
+        } else if (hostedSearch.includes(item.type) || item.type === 'code_interpreter_call') {
+          if (!this.catalog.permitsHosted(item.type, item.id, parents)) {
+            throw new ResponseStreamProtocolError('Hosted call conflicts with request', id);
           }
         } else if (item.type === 'program') {
           if (this.catalog.program === false || (this.catalog.closed && !this.catalog.program)) {
@@ -2027,11 +3011,15 @@ class DecimalToken {
 }
 
 function jsonObject(text, id, label = 'structured response', exact = true) {
+  return receiptJson(text, id, label, object, exact);
+}
+
+function receiptJson(text, id, label, rootType, exact = true) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
   if (typeof text !== 'string') invalid();
-  try { if (!object(JSON.parse(text))) invalid(); }
+  try { if (!rootType(JSON.parse(text))) invalid(); }
   catch { invalid(); }
   let root;
   const stack = [];
@@ -2076,6 +3064,142 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
 }
 
 // Check visible structural and numeric constraints. Pattern/format stay in the worker.
+// BEGIN shared receipt strings (also shipped as standalone Responses reader)
+// Match src/server/schema_string.cpp locally. No DNS, locale or network I/O.
+const leapDates = new Set(`
+1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31 1977-12-31
+1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30 1985-06-30 1987-12-31
+1989-12-31 1990-12-31 1992-06-30 1993-06-30 1994-06-30 1995-12-31 1997-06-30
+1998-12-31 2005-12-31 2008-12-31 2012-06-30 2015-06-30 2016-12-31
+`.trim().split(/\s+/));
+
+function schemaClock(value, day) {
+  const match = /^([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?(?:[Zz]|([+-])([0-9]{2}):([0-9]{2}))$/.exec(value);
+  if (!match) return false;
+  const [, h, m, s, sign, oh = 0, om = 0] = match;
+  if (+h > 23 || +m > 59 || +oh > 23 || +om > 59) return false;
+  if (s !== '60') return +s < 60;
+  const offset = (oh * 60 + +om) * (sign === '-' ? -1 : 1);
+  const utc = h * 60 + +m - offset;
+  if ((utc + 1440) % 1440 !== 1439) return false;
+  return !day || leapDates.has(new Date(day.getTime() + utc * 60000).toISOString().slice(0, 10));
+}
+
+function durationPart(text, order) {
+  const part = /[0-9]+([A-Z])/y;
+  let last;
+  while (part.lastIndex < text.length) {
+    const match = part.exec(text);
+    if (!match) return false;
+    const unit = order.indexOf(match[1]);
+    if (unit < 0 || (last !== undefined && unit !== last + 1)) return false;
+    last = unit;
+  }
+  return true;
+}
+
+function schemaIp(value, version) {
+  return value.length <= 45 && !/[%\0]/.test(value) && isIP(value) === version;
+}
+
+function schemaBidi(chars) {
+  // RFC 5893 §2. Among IDNA letters and digits in the RTL blocks, separate
+  // the two digit classes from R/AL. N'Ko and Adlam digits are themselves R.
+  const arabic = c => /[\u0660-\u0669\u{10d30}-\u{10d39}]/u.test(c);
+  const european = c => /[0-9\u06f0-\u06f9]/.test(c);
+  const rtl = c => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(c) &&
+    /[\p{L}\u05f3\u05f4\u06fd\u06fe\u07c0-\u07c9\u{1e950}-\u{1e959}]/u.test(c);
+  if (!chars.some(rtl) && !chars.some(arabic)) return true;
+  if (!rtl(chars[0]) || (chars.some(arabic) && chars.some(european))) return false;
+  let validEnd = false;
+  for (const c of chars) {
+    if (/\p{Mn}/u.test(c)) continue;
+    validEnd = rtl(c) || arabic(c) || european(c);
+    if (!validEnd && /[\p{L}\p{Nd}\p{Mc}\u3007]/u.test(c)) return false;
+  }
+  return validEnd;
+}
+
+function schemaALabel(label) {
+  // Validate a single A-label. The suffix keeps numeric labels out of URL IP parsing.
+  const domain = label + '.invalid';
+  const decoded = domainToUnicode(domain);
+  if (!decoded || domainToASCII(decoded) !== domain) return false;
+  const word = decoded.slice(0, -'.invalid'.length);
+  if (!/[^\x00-\x7f]/.test(word) || /^[-\p{M}]|-$/u.test(word) ||
+      /[\u0640\u07fa\u302e\u302f\u3031-\u3035\u303b\u1100-\u11ff\ua960-\ua97c\ud7b0-\ud7fb]/u.test(word) ||
+      (/[٠-٩]/.test(word) && /[۰-۹]/.test(word))) return false;
+  const chars = [...word];
+  if (!schemaBidi(chars) || (chars[2] === '-' && chars[3] === '-')) return false;
+  // Apply RFC 5892 CONTEXTO in addition to the URL implementation's joiner checks.
+  return chars.every((c, i) => {
+    if (c === '·') return chars[i-1] === 'l' && chars[i+1] === 'l';
+    if (c === '͵') return /\p{Script=Greek}/u.test(chars[i+1] ?? '');
+    if (c === '׳' || c === '״') return /\p{Script=Hebrew}/u.test(chars[i-1] ?? '');
+    if (c === '・') return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(word);
+    return /^[-\p{Ll}\p{Lu}\p{Lo}\p{Nd}\p{Lm}\p{Mn}\p{Mc}ßς۽۾་〇\u200c\u200d]$/u.test(c);
+  });
+}
+
+function schemaHost(value) {
+  if (!value.length || value.length > 253 || /[^\x00-\x7f]/.test(value)) return false;
+  return value.toLowerCase().split('.').every(label =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label) &&
+    (!label.startsWith('xn--') || schemaALabel(label)));
+}
+
+function schemaEmail(value) {
+  if (!value.length || value.length > 254 || /[^\x00-\x7f]/.test(value)) return false;
+  let at;
+  if (value.startsWith('"')) {
+    const prefix = /^"(?:[ !#-\[\]-~]|\\[ -~])*"@/.exec(value);
+    if (!prefix) return false;
+    at = prefix[0].length - 1;
+  } else {
+    at = value.indexOf('@');
+    if (!value.slice(0, at).split('.').every(s => /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+$/.test(s))) return false;
+  }
+  if (at <= 0 || at > 64) return false;
+  const domain = value.slice(at + 1);
+  if (!domain.startsWith('[') || !domain.endsWith(']')) return schemaHost(domain);
+  const literal = domain.slice(1, -1);
+  if (/^ipv6:/i.test(literal)) return schemaIp(literal.slice(5), 6);
+  return schemaIp(literal, 4) || /^[0-9a-zA-Z-]*[0-9a-zA-Z]:[!-Z^-~]+$/.test(literal);
+}
+
+function schemaFormatValid(fmt, value) {
+  if (fmt === 'date' || fmt === 'date-time') {
+    const prefix = value.slice(0, 10);
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(prefix)) return false;
+    const day = new Date(prefix + 'T00:00:00Z');
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== prefix) return false;
+    if (fmt === 'date') return value.length === 10;
+    return value.length >= 20 && /[Tt]/.test(value[10]) && schemaClock(value.slice(11), day);
+  }
+  if (fmt === 'time') return schemaClock(value);
+  if (fmt === 'duration') {
+    if (value.length < 3 || value[0] !== 'P') return false;
+    if (value.endsWith('W')) return /^P[0-9]+W$/.test(value);
+    const t = value.indexOf('T');
+    if (t < 0) return durationPart(value.slice(1), 'YMD');
+    return t + 1 < value.length && durationPart(value.slice(1, t), 'YMD') &&
+      durationPart(value.slice(t + 1), 'HMS');
+  }
+  if (fmt === 'uuid') return /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/.test(value);
+  if (fmt === 'ipv4' || fmt === 'ipv6') return schemaIp(value, fmt === 'ipv4' ? 4 : 6);
+  if (fmt === 'hostname') return schemaHost(value);
+  return fmt === 'email' && schemaEmail(value);
+}
+
+function literalMatches(value, pattern) {
+  // Only compare anchored literals. Never compile an untrusted schema regex.
+  const literal = pattern.slice(1, -1);
+  if (!pattern.startsWith('^') || !pattern.endsWith('$') ||
+      !/^(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*$/.test(literal)) return true;
+  return value === literal.replace(/\\(.)/g, '$1');
+}
+// END shared receipt strings
+
 function checkSchemaValue(data, root, id, reason) {
   const invalid = () => { throw new ResponseStreamProtocolError(reason, id); };
   let remaining = 8 * 1024 * 1024;
@@ -2127,10 +3251,13 @@ function checkSchemaValue(data, root, id, reason) {
         props[k] : node.additionalProperties ?? true));
     }
     if (typeof value === 'string') {
-      charge(value.length);
+      const pattern = node.pattern ?? '';
+      charge(value.length + pattern.length);
       let length = 0;
       for (const _ of value) length++;
-      return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity);
+      return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity) &&
+        (!Object.hasOwn(node, 'format') || schemaFormatValid(node.format, value)) &&
+        literalMatches(value, pattern);
     }
     return true;
   }
@@ -2211,10 +3338,6 @@ function verifyAnswer(resource, id, format, calls) {
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
   }
   if (refused([parent])) return;
-  const echo = resource.text?.format;
-  if (echo != null && echo.type !== format.kind) {
-    throw new ResponseStreamProtocolError('Response format differs from request', id);
-  }
   if (parts.some(([type]) => type !== 'output_text')) {
     throw new ResponseStreamProtocolError('Structured answer mixed with refusal', id);
   }
@@ -2227,7 +3350,40 @@ function verifyAnswer(resource, id, format, calls) {
   return text;
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
+// Public ResponseErrorCode values from ResponsesFailureCode. Native reasons
+// can travel in error.type. In-band error events have their own code space.
+const failureCodes = new Set([
+  'server_error', 'rate_limit_exceeded', 'invalid_prompt', 'data_residency_mismatch',
+  'bio_policy', 'misalignment_policy_violation', 'vector_store_timeout', 'invalid_image',
+  'invalid_image_format', 'invalid_base64_image', 'invalid_image_url', 'image_too_large',
+  'image_too_small', 'image_parse_error', 'image_content_policy_violation', 'invalid_image_mode',
+  'image_file_too_large', 'unsupported_image_media_type', 'empty_image_file',
+  'failed_to_download_image', 'image_file_not_found',
+]);
+
+function checkTerminalDetails(resource, id) {
+  const { status, error, incomplete_details: details } = resource;
+  if ((status !== 'completed' && resource.completed_at != null) ||
+      (status !== 'failed' && error != null) || (status !== 'incomplete' && details != null)) {
+    throw new ResponseStreamProtocolError('Conflicting response terminal details', id);
+  }
+  // A projected event may carry only the ID and status.
+  const native = Object.hasOwn(resource, 'created_at') && Object.hasOwn(resource, 'store');
+  if (!native && !['error', 'incomplete_details', 'completed_at'].some(key => Object.hasOwn(resource, key))) return;
+  if (status === 'failed') {
+    if (!object(error) || !failureCodes.has(error.code) || (error.type != null && !nonempty(error.type)) ||
+        ((resource.object === 'response' || Object.hasOwn(error, 'message')) && typeof error.message !== 'string')) {
+      throw new ResponseStreamProtocolError('Invalid response failure details', id);
+    }
+  } else if (status === 'incomplete') {
+    // Assistant prompt exhaustion has an empty object and no output reason.
+    if (!object(details) || (details.reason != null && !['max_output_tokens', 'content_filter'].includes(details.reason))) {
+      throw new ResponseStreamProtocolError('Invalid incomplete response details', id);
+    }
+  }
+}
+
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, shells, stored, context,
   format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
@@ -2242,14 +3398,17 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   if (!storedTerminals.has(resource.status)) {
     throw new ResponseStreamProtocolError('Response has no terminal status', id);
   }
-  if (resource.status === 'completed' && (resource.error != null || resource.incomplete_details != null)) {
-    throw new ResponseStreamProtocolError('Completed response contains failure details', id);
-  }
+  checkTerminalDetails(resource, id);
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
   messages?.verify(resource, id, stored);
+  if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
+  if (calls) {
+    checkFileCitations(resource, id);
+    checkWebCitations(resource, id, calls.catalog);
+  }
   checkTextStates(resource, id);
   probabilities?.verify(resource, id);
   const answer = verifyAnswer(resource, id, format, calls);
@@ -2258,8 +3417,9 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests } = {}, structuredText) {
+  mcpApprovalRequests, toolHistory } = {}, structuredText) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  const context = requestContext(request, responseId);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
@@ -2267,9 +3427,9 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context: requestContext(request, responseId), format, structuredText,
+    context, format, structuredText, shells: shellHistory(request),
     speech: request?.q4t_audio == null ? null : new Speech(),
-    calls: callsFor(request, false, responseId, mcpApprovalRequests), stored: true });
+    calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude), stored: true });
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
@@ -2294,12 +3454,29 @@ function validSequence(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+const cursorPhases = ['created', 'starting', 'queued', 'in_progress', 'projected', 'terminal'];
+const hexDigest = value => value.length === 64 && !/[^0-9a-f]/.test(value);
+
+function checkpointMac(key, scope, id, body) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32) {
+    throw new TypeError('Expected at least 32 bytes of checkpoint key material');
+  }
+  if ([scope, id].some(value => !shortText(value, 512) || value.includes('\0'))) {
+    throw new TypeError('Expected a checkpoint scope and response ID');
+  }
+  return createHmac('sha256', key).update(['q4t.responses.cursor.v1', scope, id, body].join('\0')).digest('hex');
+}
+
 /** The last contiguous position that can be skipped when retrieving this response. */
 export class ResponseStreamCursor {
   #responseId;
   #sequenceNumber;
   #sawOutput;
   #progress;
+  #canCheckpoint;
+  #prompt;
+  #text;
+  #toolPin;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -2316,18 +3493,68 @@ export class ResponseStreamCursor {
     this.#sequenceNumber = sequenceNumber;
     // A cursor restored from the numeric position has no snapshot history.
     this.#progress = sequenceNumber === null ? null : 'resumed';
+    this.#canCheckpoint = sequenceNumber === null;
   }
 
   get response_id() { return this.#responseId; }
   get sequence_number() { return this.#sequenceNumber; }
   get saw_output() { return this.#sawOutput; }
+  get terminal() { return this.#progress === 'terminal'; }
   get _progress() { return this.#progress; }
+  get _prompt() { return this.#prompt; }
+  get _text() { return this.#text; }
+  get _toolPin() { return this.#toolPin; }
+  get prompt_version() { return this.#prompt?.version ?? null; }
+
+  checkpoint({ key, scope }) {
+    if (!this.#canCheckpoint || !cursorPhases.includes(this.#progress)) {
+      throw new TypeError('Expected a verified response checkpoint');
+    }
+    const prompt = this.#prompt === undefined ? 'u' : this.#prompt?.digest ?? '-';
+    const body = ['q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
+      prompt, this.prompt_version ?? '-', this.#text?.digest ?? '-', this.#text?.verbosity ?? '-',
+      this.#toolPin].join('.');
+    return body + '.' + checkpointMac(key, scope, this.#responseId, body);
+  }
+
+  static fromCheckpoint(token, { key, scope, responseId }) {
+    const invalid = new ResponseStreamProtocolError('Invalid response checkpoint', responseId);
+    if (typeof token !== 'string' || token.length > 512 || /[^\x00-\x7f]/.test(token)) throw invalid;
+    const last = token.lastIndexOf('.');
+    const body = token.slice(0, last);
+    const tag = token.slice(last + 1);
+    const expected = checkpointMac(key, scope, responseId, body);
+    if (last < 0 || !hexDigest(tag) || !timingSafeEqual(Buffer.from(tag), Buffer.from(expected))) throw invalid;
+    const fields = body.split('.');
+    if (fields.length !== 9 || fields[0] !== 'q4t_rc1') throw invalid;
+    const [, number, output, phase, prompt, version, fmt, verbosity, pin] = fields;
+    const sequence = Number(number);
+    if (!validSequence(sequence) || String(sequence) !== number || !['0', '1'].includes(output) ||
+        !cursorPhases.includes(phase) || (!['-', 'u'].includes(prompt) && !hexDigest(prompt)) ||
+        (version !== '-' && (['-', 'u'].includes(prompt) || !/^[1-9][0-9]{0,8}$/.test(version))) ||
+        (fmt !== '-' && !hexDigest(fmt)) || !['-', 'low', 'medium', 'high'].includes(verbosity) ||
+        !hexDigest(pin)) throw invalid;
+    const cursor = new ResponseStreamCursor(responseId, sequence, output === '1');
+    cursor.#canCheckpoint = true;
+    cursor.#progress = phase;
+    if (prompt !== 'u') {
+      cursor.#prompt = prompt === '-' ? null : Object.freeze({ digest: prompt, version: version === '-' ? null : version });
+    }
+    if (fmt !== '-' || verbosity !== '-') {
+      cursor.#text = Object.freeze({ digest: fmt === '-' ? null : fmt, verbosity: verbosity === '-' ? null : verbosity });
+    }
+    cursor.#toolPin = pin;
+    return cursor;
+  }
 
   _advance(verified) {
     this._bind(verified.response_id);
     this.#sequenceNumber = verified.sequence_number;
     this.#sawOutput = verified.saw_output;
     this.#progress = verified.#progress;
+    this.#prompt = verified.#prompt;
+    this.#text = verified.#text;
+    this.#toolPin = verified.#toolPin;
   }
 
   _bind(id) {
@@ -2340,7 +3567,7 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit, progress, sawOutput = false) {
+  _record(id, sequence, commit, progress, sawOutput, context) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
@@ -2350,6 +3577,9 @@ export class ResponseStreamCursor {
       this.#sequenceNumber = sequence;
       this.#sawOutput ||= sawOutput;
       this.#progress = progress;
+      this.#prompt = context.prompt;
+      this.#text = context.text;
+      this.#toolPin = context.toolPolicy.pin;
     }
   }
 }
@@ -2380,11 +3610,13 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests } = {}) {
+  retrievalInclude, mcpApprovalRequests, toolHistory } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
+  if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
-  const context = requestContext(request, responseId);
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests);
+  const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   const suffix = cursor?.sequence_number != null;
@@ -2393,14 +3625,14 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
   for await (const event of events) {
     const kind = event?.type;
     if (kind === 'error') throw new ResponseStreamError(event, responseId);
-    if (terminal || progress === 'terminal') {
+    if (terminal) {
       throw new ResponseStreamProtocolError('Event after terminal response', responseId);
     }
     if (typeof kind !== 'string' || !kind) {
@@ -2462,9 +3694,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput);
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
   }
-  const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
+  const checks = { policy, sawOutput, speech, calls, messages, shells, context, format, probabilities };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
@@ -2473,7 +3705,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
-  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal');
+  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context);
   if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }

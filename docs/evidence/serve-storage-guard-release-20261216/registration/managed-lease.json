@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-storage-guard-release-20261216/managed.py",
+    "worker"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 1716229,
+      "request_id": "c5ebaff8feb235a5dfefe3f3ff6dd5bf",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.002299460582435131
+    },
+    "worker_pid": 1716229,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 451,
+    "completed_queries": 451
+  },
+  "finished": {
+    "utc": "2026-12-16T01:03:28.898707+00:00",
+    "monotonic": 5573091.41558441,
+    "pid": 1716227
+  }
+}

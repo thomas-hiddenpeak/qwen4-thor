@@ -1,0 +1,245 @@
+"""Chat history projected through stored pages in the public wire definitions."""
+from copy import deepcopy
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from jsonschema import Draft202012Validator
+
+from tools.serve_chat_storage.build_contract import definitions
+from tools.serve_chat_storage.python_client import stored_messages_validator
+from tools.serve_protocol.build_contract import ROOT, sync_stored_chat
+from tools.serve_protocol.check_contract import Validator
+
+DOCS = ROOT / 'docs'
+PAGES = DOCS / 'evidence/serve-chat-mixed-history-20261212'
+ENDPOINT = '/v1/chat/completions/{completion_id}/messages'
+
+
+class StoredMessageProjection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        trace = PAGES / 'http.json.gz'
+        proof = json.loads((PAGES / 'change-validation.json').read_bytes())
+        digest = proof['artifacts'][str(trace.relative_to(ROOT))]
+        if hashlib.sha256(trace.read_bytes()).hexdigest() != digest:
+            raise ValueError('unexpected stored history fixture')
+        wire = json.loads(gzip.decompress(trace.read_bytes()))
+        cls.first, cls.last = [json.loads(row['body']) for row in wire[3:5]]
+        cls.document = json.loads((DOCS / 'serve-application-v1.schema.json').read_bytes())
+        bundle = json.loads((DOCS / 'serve-openapi-bundle-v1.json').read_bytes())
+        response = bundle['paths'][ENDPOINT]['get']['responses']['200']
+        cls.validators = {
+            'application': Draft202012Validator(dict(cls.document, **{
+                '$ref': '#/$defs/stored_chat_messages'})),
+            'OpenAPI': Draft202012Validator(dict(components=bundle['components'],
+                allOf=[response['content']['application/json']['schema']]))}
+        cls.companions = {name: Validator(v.schema) for name, v in cls.validators.items()}
+        helper = stored_messages_validator()
+        cls.companions['Python SDK helper'] = helper
+        cls.validators['Python SDK helper'] = Draft202012Validator(helper.schema)
+
+    def test_mixed_refusals_preserve_separate_explanation_and_text(self):
+        page = deepcopy(self.first)
+        row = page['data'][1]
+        row['refusal'] = 'An explicit explanation'
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                invalid = deepcopy(page)
+                del invalid['data'][1]['refusal']
+                self.assertFalse(self.validators[name].is_valid(invalid))
+                invalid['data'][1]['refusal'] = None
+                self.assertFalse(self.validators[name].is_valid(invalid))
+                for key in ('content_parts', 'original_content_parts'):
+                    altered = deepcopy(page)
+                    altered['data'][1][key][0]['text'] = 'Updated. '
+                    self.assertFalse(check.is_valid(altered))
+                altered = deepcopy(page)
+                altered['data'][1]['content'] += '!'
+                self.assertFalse(check.is_valid(altered))
+
+    def test_stored_text_distinguishes_empty_missing_and_scalar(self):
+        row = dict(id='msg_1', role='user', content='', content_parts=[dict(type='text', text='')])
+        page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                self.assertFalse(check.is_valid(dict(page, data=[dict(row, content=None)])))
+                self.assertFalse(check.is_valid(dict(page, data=[dict(row, content='extra')])))
+                check.validate(dict(page, data=[dict(row, content='scalar', content_parts=None)]))
+                parts = [dict(type='text', text=t) for t in ('x', '', '😀')]
+                check.validate(dict(page, data=[dict(row, content='x😀', content_parts=parts)]))
+
+    def test_projected_video_preserves_image_urls_frame_order_and_last_marker(self):
+        marker = dict(mode='explicit', ttl='30m')
+        frame = dict(url='data:image/jpeg;base64,/9j/', detail='auto')
+        video = dict(type='video_frames', video_frames=['iVBORw0KGgo=', frame],
+                     prompt_cache_breakpoint=marker)
+        first = dict(type='image_url', image_url=dict(url='data:image/png;base64,iVBORw0KGgo='))
+        last = dict(type='image_url', image_url=frame, prompt_cache_breakpoint=marker)
+        row = dict(id='msg_1', role='user', content=None, content_parts=[first, last],
+                   original_content_parts=[video])
+        page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                before = deepcopy(page)
+                check.validate(page)
+                self.assertEqual(page, before)
+                for parts in (None, [], [first], [last, first], [first, last, last],
+                              [dict(first, prompt_cache_breakpoint=marker), last],
+                              [first, dict(type='image_url', image_url=frame)]):
+                    self.assertFalse(check.is_valid(dict(page, data=[dict(row, content_parts=parts)])))
+
+    def test_media_projection_checks_passthrough_and_malformed_sources(self):
+        for kind, original, replacement in (
+                ('file', dict(file_id='file_a'), dict(file_id='file_b')),
+                ('input_audio', dict(format='wav', data='AQ=='), dict(format='wav', data='Ag=='))):
+            media = {'type': kind, kind: original}
+            text = dict(type='text', text='t')
+            row = dict(id='msg_1', role='user', content='t', content_parts=[text, media],
+                       original_content_parts=[dict(text='t'), media])
+            page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+            for name, check in self.companions.items():
+                with self.subTest(route=name, kind=kind):
+                    check.validate(page)
+                    changed = dict(row, content_parts=[text, {'type': kind, kind: replacement}])
+                    self.assertFalse(check.is_valid(dict(page, data=[changed])))
+                    for malformed in (None, [], [None], [dict(video_frames=[None, {}])], [dict(text=[])]):
+                        bad = dict(row, original_content_parts=malformed)
+                        self.assertTrue(list(check.iter_errors(dict(page, data=[bad]))))
+
+    def test_stored_video_keeps_one_source_and_checks_original_timeline(self):
+        image = dict(type='image_url', image_url=dict(url='a'))
+        video = dict(video_frames=['a'] * 10, video_timestamps=list(range(10)))
+        first = dict(id='chatmsg_first', role='user', content=None, content_parts=[image] * 7)
+        last = dict(id='chatmsg_last', role='user', content=None, content_parts=[image] * 10,
+                    original_content_parts=[video])
+        page = dict(object='list', data=[first, last], first_id=first['id'], last_id=last['id'], has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                self.assertFalse(check.is_valid(dict(page, data=[dict(first, content_parts=[image] * 8), last])))
+                self.assertFalse(check.is_valid(dict(page, data=[first, dict(last, role='assistant')])))
+                for values in (list(range(11)), list(reversed(range(10))), [0] * 10):
+                    bad = dict(last, original_content_parts=[dict(video, video_timestamps=values)])
+                    self.assertFalse(check.is_valid(dict(page, data=[first, bad])))
+
+    def test_file_and_paging_fields_reject_terminal_line_feeds(self):
+        for name in ('stored_chat_query', 'stored_chat_messages_query'):
+            validator = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))
+            validator.validate(dict(after='msg_1'))
+            self.assertFalse(validator.is_valid(dict(after='msg_1\n')))
+        file = dict(file_id='file_a', filename='资料.pdf')
+        part = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/chat_input_filePart'}))
+        part.validate(dict(type='file', file=file))
+        for field in file:
+            invalid = {**file, field: file[field] + '\n'}
+            self.assertFalse(part.is_valid(dict(type='file', file=invalid)))
+
+    def test_stored_citation_keeps_multiline_text_but_checks_the_entire_url(self):
+        span = dict(start_index=0, end_index=1, title='a\nb', url='https://example.invalid/')
+        row = dict(role='assistant', id='msg_a', content='a\nb', content_parts=None,
+                   annotations=[dict(type='url_citation', url_citation=span)])
+        page = dict(object='list', data=[row], first_id='msg_a', last_id='msg_a', has_more=False)
+        for validator in [*self.validators.values(), *self.companions.values()]:
+            validator.validate(page)
+            invalid = deepcopy(page)
+            invalid['data'][0]['annotations'][0]['url_citation']['url'] += '\n'
+            self.assertFalse(validator.is_valid(invalid))
+
+    def test_stored_definitions_follow_current_inputs(self):
+        for name, shape in definitions().items():
+            with self.subTest(definition=name):
+                self.assertEqual(self.document['$defs'][name], shape)
+
+    def test_shared_legacy_rule(self):
+        source = dict(role='assistant', function_call=dict(name='read', arguments='{}'))
+        for name in ('chat_input_message', 'stored_chat_message'):
+            validator = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))
+            row = source if name == 'chat_input_message' else dict(
+                source, id='message_7', content=None, content_parts=None)
+            with self.subTest(shape=name):
+                validator.validate(row)
+                validator.validate(dict(row, tool_calls=None))
+                validator.validate(dict(row, tool_calls=[]))
+                self.assertFalse(validator.is_valid(dict(
+                    row, tool_calls=self.last['data'][1]['tool_calls'])))
+
+    def test_refresh_is_scoped_and_checks_are_read_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'application.json'
+            stale = deepcopy(self.document)
+            del stale['$defs']['stored_chat_message']
+            path.write_text(json.dumps(stale))
+            with self.assertRaisesRegex(ValueError, 'stored_chat_message'):
+                sync_stored_chat(path, True)
+            self.assertEqual(json.loads(path.read_bytes()), stale)
+            sync_stored_chat(path, False)
+            self.assertEqual(json.loads(path.read_bytes()), self.document)
+            stale['title'] = 'unreviewed local application edit'
+            path.write_text(json.dumps(stale))
+            with self.assertRaisesRegex(ValueError, 'review application schema'):
+                sync_stored_chat(path, False)
+            self.assertEqual(json.loads(path.read_bytes()), stale)
+
+    def test_real_pages_and_separated_calls(self):
+        first, last = self.first, self.last
+        self.assertTrue(first['has_more'])
+        self.assertFalse(last['has_more'])
+        self.assertEqual([p['type'] for p in first['data'][1]['original_content_parts']],
+                         ['text', 'refusal', 'text', 'refusal'])
+        calls = last['data'][1]['tool_calls']
+        self.assertEqual(calls[0]['id'], last['data'][2]['tool_call_id'])
+        # A page may end at a call, or begin at an earlier page's result.
+        for name, validate in self.validators.items():
+            with self.subTest(document=name):
+                validate.validate(first)
+                validate.validate(last)
+                for row in last['data'][1:3]:
+                    validate.validate(dict(last, data=[row], first_id=row['id'],
+                                           last_id=row['id'], has_more=True))
+
+    def test_companion_counts_original_refusals_on_stored_pages(self):
+        for name, check in self.companions.items():
+            with self.subTest(document=name):
+                check.validate(self.first)
+                check.validate(self.last)
+                span = dict(start_index=0, end_index=2, url='https://example.invalid/', title='doc')
+                row = dict(role='assistant', id='msg_1', content=None, content_parts=None,
+                           refusal='longer explanation', annotations=[dict(
+                               type='url_citation', url_citation=span)],
+                           original_content_parts=[dict(type='refusal', refusal='拒😀')])
+                page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1',
+                            has_more=False)
+                check.validate(page)
+                span['end_index'] = 3
+                self.assertTrue(self.validators[name].is_valid(page))
+                self.assertFalse(check.is_valid(page))
+                span['end_index'] = 2
+                del row['original_content_parts']
+                self.assertFalse(check.is_valid(page))
+                row.update(content='ok', reasoning='1', reasoning_content='2')
+                self.assertFalse(check.is_valid(page))
+                row['reasoning'] = None
+                check.validate(page)
+                row['role'] = 'user'
+                self.assertFalse(check.is_valid(page))
+
+    def test_batch_id_rule_is_local_to_the_stored_assistant(self):
+        page = deepcopy(self.last)
+        calls = page['data'][1]['tool_calls']
+        anonymous = dict(type='function', function=dict(name='read_more', arguments='{}'))
+        calls.append(anonymous)
+        for name, validate in self.validators.items():
+            with self.subTest(document=name):
+                self.assertFalse(validate.is_valid(page))
+                anonymous['id'] = 'another_id'
+                validate.validate(page)
+                del anonymous['id']
+                saved = calls.pop(0)
+                validate.validate(page)
+                calls.insert(0, saved)

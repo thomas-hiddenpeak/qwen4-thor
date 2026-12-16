@@ -1,6 +1,8 @@
 // Node consumer for Q4T's parsed text profile. The caller executes tools.
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isIP } from 'node:net';
+import { domainToASCII, domainToUnicode } from 'node:url';
 import { nodeFetch } from './node_transport.mjs';
 
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
@@ -107,7 +109,7 @@ export function parseJson(source, { exactNumbers = false } = {}) {
   return readJsonValue(source, exactNumbers, 65536);
 }
 
-function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
+function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
   // JSON.parse alone discards duplicate keys and rounds near-integer lexemes.
   text(source, 'JSON must be Unicode text');
   let offset = 0, nodes = 0, stringBytes = 0;
@@ -118,7 +120,13 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
       const char = source[offset++];
       if (char === '\\') { offset++; continue; }
       if (char === '"') {
-        const value = JSON.parse(source.slice(start, offset));
+        let value;
+        try {
+          value = JSON.parse(source.slice(start, offset));
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          throw new ProtocolError('invalid JSON string');
+        }
         text(value, 'invalid Unicode JSON string');
         stringBytes += Buffer.byteLength(value);
         requireValue(stringBytes <= MAX_RESPONSE_BYTES, 'JSON string byte limit');
@@ -133,7 +141,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
     const char = source[offset];
     if (char === '"') return string();
     if (char === '{' || char === '[') {
-      if (constrained) requireValue(depth < 64, 'structured Chat depth limit');
+      if (budget) requireValue(depth < 64, budget + ' depth limit');
       offset++;
       const mapping = char === '{', end = mapping ? '}' : ']';
       const result = mapping ? Object.create(null) : [], seen = new Set();
@@ -142,7 +150,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
       while (true) {
         let key;
         if (mapping) {
-          if (constrained) requireValue(++nodes <= nodeLimit, 'structured Chat value limit');
+          if (budget) requireValue(++nodes <= nodeLimit, budget + ' value limit');
           requireValue(source[offset] === '"', 'expected JSON object key');
           key = string(); whitespace();
           requireValue(!seen.has(key) && source[offset++] === ':', 'duplicate key or missing colon');
@@ -252,11 +260,14 @@ function toolName(value, kind) {
 }
 
 function argumentText(raw) {
-  return text(raw, 'arguments must be JSON text');
+  text(raw, 'arguments must be JSON text');
+  requireValue(Buffer.byteLength(raw) <= 16 * 1024 * 1024, 'tool argument byte limit');
+  return raw;
 }
 
 function argumentsObject(raw) {
-  const result = parseJson(argumentText(raw), { exactNumbers: true });
+  // kSchemaJsonLimits also counts keys and empty containers at the depth limit.
+  const result = readJsonValue(argumentText(raw), true, 65536, 'tool argument');
   requireValue(object(result) && !numeric(result), 'arguments must encode an object');
   return result;
 }
@@ -569,6 +580,133 @@ function multiple(a, b) {
   return !remainder;
 }
 
+// BEGIN shared receipt strings (also shipped as standalone Responses reader)
+// Match src/server/schema_string.cpp locally. No DNS, locale or network I/O.
+const leapDates = new Set(`
+1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31 1977-12-31
+1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30 1985-06-30 1987-12-31
+1989-12-31 1990-12-31 1992-06-30 1993-06-30 1994-06-30 1995-12-31 1997-06-30
+1998-12-31 2005-12-31 2008-12-31 2012-06-30 2015-06-30 2016-12-31
+`.trim().split(/\s+/));
+
+function schemaClock(value, day) {
+  const match = /^([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?(?:[Zz]|([+-])([0-9]{2}):([0-9]{2}))$/.exec(value);
+  if (!match) return false;
+  const [, h, m, s, sign, oh = 0, om = 0] = match;
+  if (+h > 23 || +m > 59 || +oh > 23 || +om > 59) return false;
+  if (s !== '60') return +s < 60;
+  const offset = (oh * 60 + +om) * (sign === '-' ? -1 : 1);
+  const utc = h * 60 + +m - offset;
+  if ((utc + 1440) % 1440 !== 1439) return false;
+  return !day || leapDates.has(new Date(day.getTime() + utc * 60000).toISOString().slice(0, 10));
+}
+
+function durationPart(text, order) {
+  const part = /[0-9]+([A-Z])/y;
+  let last;
+  while (part.lastIndex < text.length) {
+    const match = part.exec(text);
+    if (!match) return false;
+    const unit = order.indexOf(match[1]);
+    if (unit < 0 || (last !== undefined && unit !== last + 1)) return false;
+    last = unit;
+  }
+  return true;
+}
+
+function schemaIp(value, version) {
+  return value.length <= 45 && !/[%\0]/.test(value) && isIP(value) === version;
+}
+
+function schemaBidi(chars) {
+  // RFC 5893 §2. Among IDNA letters and digits in the RTL blocks, separate
+  // the two digit classes from R/AL. N'Ko and Adlam digits are themselves R.
+  const arabic = c => /[\u0660-\u0669\u{10d30}-\u{10d39}]/u.test(c);
+  const european = c => /[0-9\u06f0-\u06f9]/.test(c);
+  const rtl = c => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(c) &&
+    /[\p{L}\u05f3\u05f4\u06fd\u06fe\u07c0-\u07c9\u{1e950}-\u{1e959}]/u.test(c);
+  if (!chars.some(rtl) && !chars.some(arabic)) return true;
+  if (!rtl(chars[0]) || (chars.some(arabic) && chars.some(european))) return false;
+  let validEnd = false;
+  for (const c of chars) {
+    if (/\p{Mn}/u.test(c)) continue;
+    validEnd = rtl(c) || arabic(c) || european(c);
+    if (!validEnd && /[\p{L}\p{Nd}\p{Mc}\u3007]/u.test(c)) return false;
+  }
+  return validEnd;
+}
+
+function schemaALabel(label) {
+  // Validate a single A-label. The suffix keeps numeric labels out of URL IP parsing.
+  const domain = label + '.invalid';
+  const decoded = domainToUnicode(domain);
+  if (!decoded || domainToASCII(decoded) !== domain) return false;
+  const word = decoded.slice(0, -'.invalid'.length);
+  if (!/[^\x00-\x7f]/.test(word) || /^[-\p{M}]|-$/u.test(word) ||
+      /[\u0640\u07fa\u302e\u302f\u3031-\u3035\u303b\u1100-\u11ff\ua960-\ua97c\ud7b0-\ud7fb]/u.test(word) ||
+      (/[٠-٩]/.test(word) && /[۰-۹]/.test(word))) return false;
+  const chars = [...word];
+  if (!schemaBidi(chars) || (chars[2] === '-' && chars[3] === '-')) return false;
+  // Apply RFC 5892 CONTEXTO in addition to the URL implementation's joiner checks.
+  return chars.every((c, i) => {
+    if (c === '·') return chars[i-1] === 'l' && chars[i+1] === 'l';
+    if (c === '͵') return /\p{Script=Greek}/u.test(chars[i+1] ?? '');
+    if (c === '׳' || c === '״') return /\p{Script=Hebrew}/u.test(chars[i-1] ?? '');
+    if (c === '・') return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(word);
+    return /^[-\p{Ll}\p{Lu}\p{Lo}\p{Nd}\p{Lm}\p{Mn}\p{Mc}ßς۽۾་〇\u200c\u200d]$/u.test(c);
+  });
+}
+
+function schemaHost(value) {
+  if (!value.length || value.length > 253 || /[^\x00-\x7f]/.test(value)) return false;
+  return value.toLowerCase().split('.').every(label =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label) &&
+    (!label.startsWith('xn--') || schemaALabel(label)));
+}
+
+function schemaEmail(value) {
+  if (!value.length || value.length > 254 || /[^\x00-\x7f]/.test(value)) return false;
+  let at;
+  if (value.startsWith('"')) {
+    const prefix = /^"(?:[ !#-\[\]-~]|\\[ -~])*"@/.exec(value);
+    if (!prefix) return false;
+    at = prefix[0].length - 1;
+  } else {
+    at = value.indexOf('@');
+    if (!value.slice(0, at).split('.').every(s => /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+$/.test(s))) return false;
+  }
+  if (at <= 0 || at > 64) return false;
+  const domain = value.slice(at + 1);
+  if (!domain.startsWith('[') || !domain.endsWith(']')) return schemaHost(domain);
+  const literal = domain.slice(1, -1);
+  if (/^ipv6:/i.test(literal)) return schemaIp(literal.slice(5), 6);
+  return schemaIp(literal, 4) || /^[0-9a-zA-Z-]*[0-9a-zA-Z]:[!-Z^-~]+$/.test(literal);
+}
+
+function schemaFormatValid(fmt, value) {
+  if (fmt === 'date' || fmt === 'date-time') {
+    const prefix = value.slice(0, 10);
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(prefix)) return false;
+    const day = new Date(prefix + 'T00:00:00Z');
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== prefix) return false;
+    if (fmt === 'date') return value.length === 10;
+    return value.length >= 20 && /[Tt]/.test(value[10]) && schemaClock(value.slice(11), day);
+  }
+  if (fmt === 'time') return schemaClock(value);
+  if (fmt === 'duration') {
+    if (value.length < 3 || value[0] !== 'P') return false;
+    if (value.endsWith('W')) return /^P[0-9]+W$/.test(value);
+    const t = value.indexOf('T');
+    if (t < 0) return durationPart(value.slice(1), 'YMD');
+    return t + 1 < value.length && durationPart(value.slice(1, t), 'YMD') &&
+      durationPart(value.slice(t + 1), 'HMS');
+  }
+  if (fmt === 'uuid') return /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/.test(value);
+  if (fmt === 'ipv4' || fmt === 'ipv6') return schemaIp(value, fmt === 'ipv4' ? 4 : 6);
+  if (fmt === 'hostname') return schemaHost(value);
+  return fmt === 'email' && schemaEmail(value);
+}
+
 function literalMatches(value, pattern) {
   // Only compare anchored literals. Never compile an untrusted schema regex.
   const literal = pattern.slice(1, -1);
@@ -576,6 +714,7 @@ function literalMatches(value, pattern) {
       !/^(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*$/.test(literal)) return true;
   return value === literal.replace(/\\(.)/g, '$1');
 }
+// END shared receipt strings
 
 function schemaCheck(root, reason) {
   const targets = new Map();
@@ -645,6 +784,7 @@ function schemaCheck(root, reason) {
       let length = 0;
       for (const _ of value) length++;
       return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity) &&
+        (!Object.hasOwn(node, 'format') || schemaFormatValid(node.format, value)) &&
         literalMatches(value, pattern);
     }
     return true;
@@ -672,7 +812,7 @@ function structuredObject(content) {
   text(content, 'missing structured Chat content', true);
   requireValue(Buffer.byteLength(content) <= 1024 * 1024, 'structured Chat content too large');
   let value;
-  try { value = readJsonValue(content, true, 65536, true); }
+  try { value = readJsonValue(content, true, 65536, 'structured Chat'); }
   catch (error) {
     if (error instanceof SyntaxError) throw new ProtocolError('invalid structured Chat JSON');
     throw error;
@@ -1106,6 +1246,16 @@ function toolTurnMessage(result, checkArguments) {
   return msg;
 }
 
+function cacheBreakpoint(part) {
+  if (!Object.hasOwn(part, 'prompt_cache_breakpoint')) return;
+  const marker = part.prompt_cache_breakpoint;
+  fields(marker, ['mode', 'ttl']);
+  // Only text parts can omit the type in the native cache planner.
+  requireValue((Object.hasOwn(part, 'type') || Object.hasOwn(part, 'text')) &&
+    marker.mode === 'explicit' && (!Object.hasOwn(marker, 'ttl') || ['30m', '12h'].includes(marker.ttl)),
+  'invalid cache breakpoint');
+}
+
 function toolResultContent(value, legacy) {
   if (legacy && value === null) return null;
   if (legacy || typeof value === 'string') return text(value, 'expected a text tool result');
@@ -1114,13 +1264,7 @@ function toolResultContent(value, legacy) {
     fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
     requireValue(part.type === 'text', 'expected a text part in tool result');
     text(part.text, 'invalid tool result text');
-    if (Object.hasOwn(part, 'prompt_cache_breakpoint')) {
-      const marker = part.prompt_cache_breakpoint;
-      fields(marker, ['mode', 'ttl']);
-      requireValue(marker.mode === 'explicit' &&
-        (!Object.hasOwn(marker, 'ttl') || ['30m', '12h'].includes(marker.ttl)),
-      'invalid tool result cache breakpoint');
-    }
+    cacheBreakpoint(part);
   }
   return clone(value);
 }
@@ -1217,6 +1361,288 @@ function checkStreamOptions({ stream, stream_options: options }) {
   requireValue(stream === true, 'stream_options requires stream=true');
   fields(options, ['include_usage', 'include_obfuscation']);
   requireValue(Object.values(options).every(v => typeof v === 'boolean'), 'invalid stream options');
+}
+
+function storedImage(image, frame = false) {
+  const result = typeof image === 'string' ? { url: image } : image;
+  fields(result, ['url', 'detail']);
+  const details = frame ? ['auto'] : ['auto', 'low', 'high', 'original'];
+  requireValue(result.detail === undefined || details.includes(result.detail), 'invalid stored image detail');
+  const url = text(result?.url, 'invalid stored image URL', true);
+  // ParseImageInputSource accepts remote images. DecodeMediaUrl accepts
+  // inline frames only. Neither check should make the client fetch a URL.
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    const authority = /^https?:\/\/([^/?#]+)/.exec(url);
+    requireValue(!frame && Buffer.byteLength(url) <= 8192 && authority &&
+      !authority[1].includes('@') && !/[\x00-\x20\x7f\\]/.test(url), 'invalid stored remote image');
+    return result;
+  }
+  if (url.startsWith('data:')) {
+    const header = /^data:image\/(png|jpeg|gif|webp);base64,/.exec(url);
+    requireValue(header && (!frame || header[1] !== 'webp') && header[0].length < url.length,
+      'invalid stored image data URI');
+    storedBase64(url.slice(header[0].length));
+    return result;
+  }
+  storedBase64(url);
+  for (const [prefix, mime] of [['iVBORw0KGgo', 'png'], ['/9j/', 'jpeg'], ['R0lGOD', 'gif'], ['UklGR', 'webp']]) {
+    if (url.startsWith(prefix)) return { ...result, url: 'data:image/' + mime + ';base64,' + url };
+  }
+  return result;
+}
+
+function storedBase64(data) {
+  // Check unused bits without decoding a second copy of the attachment.
+  requireValue(data.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(data), 'invalid stored media base64');
+  if (data.endsWith('==')) requireValue('AQgw'.includes(data.at(-3)), 'invalid stored media padding');
+  else if (data.endsWith('=')) requireValue('AEIMQUYcgkosw048'.includes(data.at(-2)), 'invalid stored media padding');
+}
+
+function storedFile(value) {
+  fields(value, ['file_data', 'file_id', 'filename']);
+  const byId = Object.hasOwn(value, 'file_id');
+  requireValue(byId !== Object.hasOwn(value, 'file_data'), 'expected one stored file source');
+  if (Object.hasOwn(value, 'filename')) {
+    const name = text(value.filename, 'invalid stored filename', true);
+    requireValue(Buffer.byteLength(name) <= 1024 && !/[\x00-\x1f\x7f]/.test(name), 'invalid stored filename');
+  }
+  if (byId) {
+    requireValue(typeof value.file_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value.file_id),
+      'invalid stored file ID');
+    return;
+  }
+  let data = text(value.file_data, 'invalid stored file data');
+  if (data.startsWith('data:')) {
+    const comma = data.indexOf(',');
+    requireValue(comma >= 0 && comma <= 320, 'invalid stored file URI');
+    const header = /^([a-z0-9+.-]+\/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64$/i.exec(data.slice(5, comma));
+    requireValue(header && header[1].length <= 255, 'invalid stored file media type');
+    data = data.slice(comma + 1);
+  }
+  storedBase64(data);
+}
+
+// Reverse PublicStoredMessage only after checking its public projection.
+function storedContent(row) {
+  const parts = row.content_parts, source = row.original_content_parts ?? parts;
+  delete row.content_parts;
+  delete row.original_content_parts;
+  if (source === null) {
+    requireValue(typeof row.content === 'string' ||
+      (row.content === null && ['assistant', 'function'].includes(row.role)), 'missing stored content');
+    return { audioParts: 0, visualItems: 0 };
+  }
+  requireValue(Array.isArray(source) && source.length, 'invalid stored parts');
+  const projected = [], texts = [], refusals = [];
+  let audioParts = 0, visualItems = 0;
+  for (const part of source) {
+    requireValue(object(part), 'invalid stored content part');
+    cacheBreakpoint(part);
+    if (part.type === 'refusal') {
+      fields(part, ['type', 'refusal']);
+      requireValue(row.role === 'assistant', 'invalid stored refusal role');
+      refusals.push(text(part.refusal, 'invalid stored refusal'));
+    } else if (Object.hasOwn(part, 'text')) {
+      fields(part, ['type', 'text', 'prompt_cache_breakpoint']);
+      requireValue(part.type === undefined || part.type === 'text', 'invalid stored text part');
+      texts.push(text(part.text, 'invalid stored text'));
+      projected.push({ ...part, type: 'text' });
+    } else {
+      requireValue(row.role === 'user', 'media requires a user message');
+      // One source video consumes one item even after frame projection.
+      if (Object.hasOwn(part, 'video_frames') || Object.hasOwn(part, 'image_url')) visualItems++;
+      if (Object.hasOwn(part, 'video_frames')) {
+        fields(part, ['type', 'video_frames', 'video_timestamps', 'detail', 'prompt_cache_breakpoint']);
+        requireValue((part.type === undefined || part.type === 'video_frames') &&
+          (part.detail === undefined || ['auto', 'low', 'high'].includes(part.detail)) &&
+          Array.isArray(part.video_frames) && part.video_frames.length >= 2 && part.video_frames.length <= 32,
+        'invalid stored frames');
+        const times = part.video_timestamps;
+        if (times !== undefined) {
+          requireValue(Array.isArray(times) && times.length === part.video_frames.length, 'invalid frame count');
+          let previous = -1;
+          for (const t of times) {
+            requireValue(numeric(t) && Number(t) >= 0 && Number(t) <= 86400 && Number(t) > previous,
+              'invalid stored frame timestamp');
+            previous = Number(t);
+          }
+        }
+        for (const frame of part.video_frames) projected.push({ type: 'image_url', image_url: storedImage(frame, true) });
+        if (Object.hasOwn(part, 'prompt_cache_breakpoint'))
+          projected.at(-1).prompt_cache_breakpoint = part.prompt_cache_breakpoint;
+      } else if (Object.hasOwn(part, 'image_url')) {
+        fields(part, ['type', 'image_url', 'prompt_cache_breakpoint']);
+        requireValue(part.type === undefined || part.type === 'image_url', 'invalid stored image part');
+        projected.push({ ...part, type: 'image_url', image_url: storedImage(part.image_url) });
+      } else {
+        requireValue(['file', 'input_audio'].includes(part.type) && object(part[part.type]), 'invalid stored media');
+        fields(part, ['type', part.type, 'prompt_cache_breakpoint']);
+        if (part.type === 'file') storedFile(part.file);
+        else {
+          fields(part.input_audio, ['format', 'data']);
+          requireValue(['wav', 'mp3'].includes(part.input_audio.format), 'invalid stored audio format');
+          storedBase64(text(part.input_audio.data, 'missing stored audio data', true));
+          audioParts++;
+        }
+        projected.push(part);
+      }
+    }
+  }
+  requireValue(isDeepStrictEqual(parts, projected.length ? projected : null) &&
+    row.content === (texts.length ? texts.join('') : null), 'stored content projection mismatch');
+  if (refusals.length) {
+    text(row.refusal, 'missing stored refusal');
+    // Retain an independent explanation but avoid repeating synthesized text.
+    if (row.refusal === refusals.join('')) delete row.refusal;
+  }
+  row.content = source;
+  return { audioParts, visualItems };
+}
+
+function storedCallId(call) {
+  requireValue(object(call), 'invalid stored tool call');
+  const identified = Object.hasOwn(call, 'id');
+  if (call.type === 'custom') {
+    fields(call, ['type', 'custom', 'id']);
+    fields(call.custom, ['name', 'input']);
+    toolName(call.custom.name, 'custom');
+    text(call.custom.input, 'invalid stored custom input');
+    return toolId(call.id);
+  }
+  requireValue(call.type === 'function' || (!identified && call.type === undefined), 'invalid stored call type');
+  const nested = Object.hasOwn(call, 'function');
+  requireValue(!identified || nested, 'invalid stored function shape');
+  fields(call, nested ? ['id', 'type', 'function'] : ['type', 'name', 'arguments']);
+  const fn = nested ? call.function : call;
+  if (nested) fields(fn, ['name', 'arguments']);
+  toolName(fn.name, 'function');
+  if (!object(fn.arguments) || numeric(fn.arguments)) {
+    // Previously rejected API arguments are data, never an execution plan.
+    if (identified) argumentText(fn.arguments);
+    else argumentsObject(fn.arguments);
+  }
+  return identified ? toolId(call.id) : null;
+}
+
+function checkStoredTurns(messages) {
+  let pending = null, legacy = null;
+  for (const msg of messages) {
+    if (legacy !== null) {
+      requireValue(msg.role === 'function' && msg.name === legacy, 'missing or mismatched legacy result');
+      pending = new Set(); legacy = null;
+      continue;
+    }
+    if (msg.role === 'tool') {
+      if (pending === null) requireValue(!Object.hasOwn(msg, 'tool_call_id'), 'orphan stored result');
+      else requireValue(pending.delete(toolId(msg.tool_call_id)), 'unexpected stored tool result');
+      continue;
+    }
+    requireValue(!pending?.size && msg.role !== 'function', 'incomplete stored tool batch');
+    pending = null;
+    if (msg.role !== 'assistant') continue;
+    const calls = msg.tool_calls, fn = msg.function_call;
+    requireValue(calls == null || (Array.isArray(calls) && calls.length <= MAX_TOOL_CALLS), 'invalid stored call list');
+    if (fn != null) {
+      requireValue(!calls?.length, 'mixed stored tool dialects');
+      fields(fn, ['name', 'arguments']);
+      legacy = toolName(fn.name, 'legacy');
+      argumentText(fn.arguments);
+    } else if (calls?.length) {
+      const ids = new Set(calls.map(storedCallId));
+      if (!ids.has(null) || ids.size !== 1) {
+        requireValue(!ids.has(null) && ids.size === calls.length, 'mixed or repeated stored IDs');
+        pending = ids;
+      }
+    }
+  }
+  requireValue(!pending?.size && legacy === null, 'missing stored tool results');
+}
+
+function checkStoredId(completionId) {
+  requireValue(typeof completionId === 'string' && completionId.length >= 1 && completionId.length <= 128 &&
+    !/[^A-Za-z0-9_-]/.test(completionId), 'invalid stored completion ID');
+}
+
+class StoredMessages {
+  constructor(completionId, expectedCount) {
+    checkStoredId(completionId);
+    requireValue(expectedCount === undefined || (integer(expectedCount) && expectedCount >= 1 && expectedCount <= 4096),
+      'invalid expected message count');
+    this.completionId = completionId;
+    this.expected = expectedCount;
+    this.messages = [];
+    this.audioParts = 0;
+    this.visualItems = 0;
+    this.more = true;
+  }
+
+  add(page, limit = 100) {
+    fields(page, ['object', 'data', 'first_id', 'last_id', 'has_more']);
+    requireValue(this.more && page.object === 'list' && typeof page.has_more === 'boolean',
+      'invalid stored Chat page');
+    const rows = page.data, max = this.expected ?? 4096;
+    requireValue(Array.isArray(rows) && rows.length && rows.length <= limit &&
+      this.messages.length + rows.length <= max && page.first_id === rows[0]?.id &&
+      page.last_id === rows.at(-1)?.id, 'inconsistent stored Chat page');
+    for (const row of rows) {
+      const id = createHash('sha256').update(this.completionId + ':' + this.messages.length).digest('hex');
+      requireValue(row?.id === 'chatmsg_' + id, 'wrong stored Chat completion or position');
+      fields(row, ['id', 'role', 'name', 'content', 'content_parts', 'original_content_parts',
+        'audio', 'refusal', 'annotations', 'reasoning', 'reasoning_content',
+        'tool_calls', 'function_call', 'tool_call_id']);
+      requireValue(['system', 'developer', 'user', 'assistant', 'tool', 'function'].includes(row.role) &&
+        Object.hasOwn(row, 'content') && Object.hasOwn(row, 'content_parts') &&
+        row.original_content_parts !== null && (row.role === 'tool' || !Object.hasOwn(row, 'tool_call_id')) &&
+        (row.role === 'assistant' || !['tool_calls', 'function_call', 'refusal', 'reasoning', 'reasoning_content']
+          .some(key => Object.hasOwn(row, key))), 'invalid stored message role or parts');
+      const msg = clone(row);
+      delete msg.id;
+      if (msg.name == null) delete msg.name;
+      else requireValue(Buffer.byteLength(text(msg.name, 'invalid stored name')) <= 4096,
+        'stored name exceeds byte limit');
+      for (const key of ['reasoning', 'reasoning_content', 'refusal']) {
+        if (msg[key] != null) text(msg[key], 'invalid stored assistant text');
+      }
+      requireValue(msg.reasoning == null || msg.reasoning_content == null ||
+        msg.reasoning === msg.reasoning_content, 'conflicting stored reasoning');
+      if (msg.audio != null) {
+        fields(msg.audio, ['id']);
+        requireValue(msg.role === 'assistant' && Object.hasOwn(msg.audio, 'id'), 'invalid stored audio reference');
+      }
+      if (msg.role === 'function') requireValue(msg.content_parts === null &&
+        !['original_content_parts', 'audio', 'annotations'].some(key => Object.hasOwn(msg, key)),
+      'invalid stored legacy result');
+      const { audioParts, visualItems } = storedContent(msg);
+      this.audioParts += audioParts;
+      this.visualItems += visualItems;
+      requireValue(this.audioParts <= 8, 'too many stored audio parts');
+      requireValue(this.visualItems <= 8, 'too many stored visual items');
+      projectSavedHistory([msg]);
+      this.messages.push(msg);
+    }
+    this.more = page.has_more;
+    this.after = page.last_id;
+    requireValue(!this.more || this.messages.length < max, 'unexpected next page');
+  }
+
+  finish() {
+    requireValue(!this.more && (this.expected === undefined || this.messages.length === this.expected),
+      'incomplete stored Chat history');
+    checkStoredTurns(this.messages);
+    return this.messages;
+  }
+}
+
+// Input pages in ascending order. The generated reply is a separate resource.
+export function restoreStoredMessages(completionId, pages, { expectedCount } = {}) {
+  const history = new StoredMessages(completionId, expectedCount);
+  let remaining = 32 * 1024 * 1024;
+  for (const page of pages) {
+    remaining -= Buffer.byteLength(JSON.stringify(clone(page)));
+    requireValue(remaining >= 0, 'stored Chat history exceeds byte limit');
+    history.add(page);
+  }
+  return history.finish();
 }
 
 export function makeRequest(messages, options = {}, { jsonSchema, schemaName = 'answer' } = {}) {
@@ -1490,8 +1916,11 @@ export class ChatClient {
       // the requested kind may authorize a tool plan or a discovery result.
       if (expectedType !== undefined) {
         requireValue(record.status === expectedStatus, 'unexpected HTTP success status');
-        const type = record.headers['content-type']?.split(';')[0].trim().toLowerCase();
-        requireValue(type === expectedType, 'unexpected response content type');
+        // Fetch folds repeated Content-Type fields into a comma-separated value.
+        const type = record.headers['content-type'] ?? '';
+        requireValue(!Object.hasOwn(record.headers, 'content-range'), 'partial response');
+        requireValue(!type.includes(',') && type.split(';')[0].trim().toLowerCase() === expectedType,
+          'unexpected response content type');
       }
       return { value, raw: Buffer.concat(record.chunks), status: record.status, headers: record.headers };
     } catch (caught) {
@@ -1505,6 +1934,44 @@ export class ChatClient {
     } finally {
       clearTimeout(timer); signal?.removeEventListener('abort', abort);
     }
+  }
+
+  // The initial POST may have streamed. Retrieval always returns one final JSON.
+  async storedCompletion(completionId, input, { signal, preserveToolArguments = false } = {}) {
+    checkStoredId(completionId);
+    requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
+    const request = clone(input);
+    requireValue(object(request) && request.store === true && request.model === this.model &&
+      (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
+      (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
+    'expected the original stored Chat request');
+    const response = await this.transaction((sdk, abort) =>
+      sdk.chat.completions.retrieve(completionId, { signal: abort, maxRetries: 0 }),
+    { signal }, MAX_RESPONSE_BYTES, 'application/json');
+    return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments);
+  }
+
+  async storedMessages(completionId, { pageSize = 100, expectedCount, signal } = {}) {
+    const history = new StoredMessages(completionId, expectedCount);
+    requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
+    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
+    let remaining = 32 * 1024 * 1024;
+    while (history.more) {
+      total.throwIfAborted();
+      const query = { order: 'asc', limit: pageSize };
+      if (history.after !== undefined) query.after = history.after;
+      const response = await this.transaction((sdk, abort) =>
+        sdk.chat.completions.messages.list(completionId, query, { signal: abort, maxRetries: 0 }),
+      { signal: total }, Math.min(remaining, MAX_RESPONSE_BYTES), 'application/json');
+      remaining -= response.raw.length;
+      const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
+      const page = parseJson(source, { exactNumbers: true });
+      // SDK numbers may be rounded. Preserve exact decimals from the wire.
+      requireValue(isDeepStrictEqual(response.value.body, JSON.parse(source)), 'SDK/wire stored Chat page differs');
+      history.add(page, pageSize);
+    }
+    return history.finish();
   }
 
   async models(options) {
@@ -1574,7 +2041,6 @@ export class ChatClient {
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
-    const streamOptions = request.stream_options;
     const response = await this.transaction(async (sdk, signal) => {
       const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });
       if (!request.stream) return result;
@@ -1582,11 +2048,15 @@ export class ChatClient {
       for await (const event of result) events.push(event);
       return events;
     }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
+    return this.#checkedCompletion(request, response, credentials?.request_id, request.stream, preserveToolArguments);
+  }
+
+  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments) {
     try {
-      const parsed = request.stream
-        ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true, preserveToolArguments })
+      const parsed = stream
+        ? parseSseWire(response.raw, { requireUsage: request.stream_options?.include_usage === true, preserveToolArguments })
         : parseJsonWire(response.raw, { preserveToolArguments });
-      if (request.stream) {
+      if (stream) {
         requireValue(parsed.events.length === response.value.length &&
           parsed.events.every((event, i) => sdkStreamEventMatches(event, response.value[i])),
         'SDK/wire interpretation differs');
@@ -1596,7 +2066,8 @@ export class ChatClient {
         requireValue(isDeepStrictEqual([interpreted], parsed.events), 'SDK/wire interpretation differs');
       }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
-      requireValue(parsed.result.model === request.model && (!credentials || parsed.result.id === credentials.request_id), 'request/response identity mismatch');
+      requireValue(parsed.result.model === request.model && (expectedId === undefined || parsed.result.id === expectedId),
+        'request/response identity mismatch');
       validateOutputReceipts(request, parsed.result);
       validateToolSelection(request, parsed.result, { preserveToolArguments });
       return { ...parsed.result, raw: response.raw, headers: response.headers };

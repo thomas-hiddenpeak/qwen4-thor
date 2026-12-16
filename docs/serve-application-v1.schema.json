@@ -8904,7 +8904,15 @@
           ]
         },
         "model": {
-          "$ref": "#/$defs/683"
+          "$ref": "#/$defs/683",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[\\u0000-\\u0020\\u007f]"
+          },
+          "x-q4t-max-utf8-bytes": 256,
+          "x-q4t-registered-model-or-alias": true
         },
         "moderation": {
           "$ref": "#/$defs/794"
@@ -8917,7 +8925,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "prompt_cache_key": {
           "anyOf": [
@@ -9110,11 +9125,24 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "[^A-Za-z0-9_-]"
+              },
+              {
+                "pattern": "^(chatcmpl|cmpl)-auto-"
+              }
+            ]
+          }
         },
         "cancel_token": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "minLength": 64,
+          "maxLength": 64,
+          "not": {
+            "pattern": "[^0-9a-f]"
+          }
         },
         "request_timeout_ms": {
           "anyOf": [
@@ -10834,7 +10862,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_resolved"
+            }
+          ]
         },
         "prompt_cache_diagnostics": {
           "$ref": "#/$defs/923"
@@ -15590,6 +15625,10 @@
               "type": "null"
             }
           ]
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [],
@@ -15625,6 +15664,10 @@
               "type": "null"
             }
           ]
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [
@@ -15698,6 +15741,10 @@
           "items": {
             "$ref": "#/$defs/input_item"
           }
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [
@@ -21262,7 +21309,14 @@
           "$ref": "#/$defs/realtime_114"
         },
         "prompt": {
-          "$ref": "#/$defs/realtime_117"
+          "allOf": [
+            {
+              "$ref": "#/$defs/realtime_117"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "reasoning": {
           "$ref": "#/$defs/realtime_138"
@@ -70920,7 +70974,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "limit": {
           "type": "integer",
@@ -70967,7 +71023,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "limit": {
           "type": "integer",
@@ -71006,6 +71064,10 @@
               }
             }
           ]
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [
@@ -71023,7 +71085,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "object": {
           "const": "chat.completion.deleted"
@@ -71152,7 +71216,10 @@
                       },
                       "url": {
                         "type": "string",
-                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*$",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:",
+                        "not": {
+                          "pattern": "[\\u0000-\\u0020\\u007f]"
+                        },
                         "x-q4t-max-utf8-bytes": 8192
                       }
                     },
@@ -71186,7 +71253,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64,
-                  "pattern": "^[A-Za-z0-9_-]+$"
+                  "not": {
+                    "pattern": "[^A-Za-z0-9_-]"
+                  }
                 },
                 "arguments": {
                   "type": "string",
@@ -71223,6 +71292,26 @@
               "maxItems": 128,
               "items": {
                 "$ref": "#/$defs/chat_input_historyCall"
+              },
+              "if": {
+                "contains": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
+              },
+              "then": {
+                "items": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
               }
             },
             {
@@ -71241,6 +71330,7 @@
         "role"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "input",
       "allOf": [
         {
           "if": {
@@ -71510,7 +71600,15 @@
           "then": {
             "properties": {
               "tool_calls": {
-                "type": "null"
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             }
           }
@@ -71536,7 +71634,9 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64,
-                "pattern": "^[A-Za-z0-9_-]+$"
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "content": {
                 "type": [
@@ -71778,7 +71878,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 256,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+                  "not": {
+                    "pattern": "[\\u0000-\\u001f\\u007f<>]"
+                  },
                   "x-q4t-max-utf8-bytes": 256
                 },
                 "arguments": {
@@ -71820,7 +71922,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 256,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+                  "not": {
+                    "pattern": "[\\u0000-\\u001f\\u007f<>]"
+                  },
                   "x-q4t-max-utf8-bytes": 256
                 },
                 "arguments": {
@@ -71857,7 +71961,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 256,
-              "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f<>]"
+              },
               "x-q4t-max-utf8-bytes": 256
             },
             "arguments": {
@@ -71897,7 +72003,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64,
-                  "pattern": "^[A-Za-z0-9_-]+$"
+                  "not": {
+                    "pattern": "[^A-Za-z0-9_-]"
+                  }
                 },
                 "input": {
                   "type": "string"
@@ -72009,6 +72117,7 @@
           "type": "array",
           "minItems": 2,
           "maxItems": 32,
+          "uniqueItems": true,
           "items": {
             "type": "number",
             "minimum": 0,
@@ -72028,7 +72137,8 @@
       "required": [
         "video_frames"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-video-timeline": true
     },
     "chat_input_filePart": {
       "type": "object",
@@ -72043,7 +72153,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "file_data": {
               "type": "string"
@@ -72052,7 +72164,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 1024,
-              "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f]"
+              },
               "x-q4t-max-utf8-bytes": 1024
             }
           },
@@ -72238,7 +72352,10 @@
                       },
                       "url": {
                         "type": "string",
-                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*$",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:",
+                        "not": {
+                          "pattern": "[\\u0000-\\u0020\\u007f]"
+                        },
                         "x-q4t-max-utf8-bytes": 8192
                       }
                     },
@@ -72272,7 +72389,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64,
-                  "pattern": "^[A-Za-z0-9_-]+$"
+                  "not": {
+                    "pattern": "[^A-Za-z0-9_-]"
+                  }
                 },
                 "arguments": {
                   "type": "string",
@@ -72309,6 +72428,26 @@
               "maxItems": 128,
               "items": {
                 "$ref": "#/$defs/chat_input_historyCall"
+              },
+              "if": {
+                "contains": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
+              },
+              "then": {
+                "items": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
               }
             },
             {
@@ -72326,7 +72465,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "content_parts": {
           "anyOf": [
@@ -72421,6 +72562,37 @@
         "content_parts"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "stored",
+      "x-q4t-stored-projection": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "function_call"
+            ],
+            "properties": {
+              "function_call": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tool_calls": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
       "if": {
         "required": [
           "original_content_parts"
@@ -72434,9 +72606,15 @@
         }
       },
       "then": {
+        "required": [
+          "refusal"
+        ],
         "properties": {
           "role": {
             "const": "assistant"
+          },
+          "refusal": {
+            "type": "string"
           },
           "original_content_parts": {
             "items": {
@@ -72502,6 +72680,10 @@
           "maxItems": 100,
           "items": {
             "$ref": "#/$defs/stored_chat_message"
+          },
+          "x-q4t-visual-items": {
+            "source": "stored",
+            "limit": 8
           }
         },
         "first_id": {
@@ -72529,9 +72711,256 @@
       ],
       "additionalProperties": false
     },
-    "prompt_definition": {
+    "prompt_reference": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
+            },
+            "variables": {
+              "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[\\u0000-\\u0020\\u007f{}]"
+                },
+                "x-q4t-max-utf8-bytes": 64
+              }
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 9,
+                  "pattern": "^[1-9]",
+                  "not": {
+                    "pattern": "[^0-9]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_resolved": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
+            },
+            "variables": {
+              "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[\\u0000-\\u0020\\u007f{}]"
+                },
+                "x-q4t-max-utf8-bytes": 64
+              }
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 9,
+              "pattern": "^[1-9]",
+              "not": {
+                "pattern": "[^0-9]"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_variables": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "not": {
+          "pattern": "[\\u0000-\\u0020\\u007f{}]"
+        },
+        "x-q4t-max-utf8-bytes": 64
+      },
+      "additionalProperties": {
+        "enum": [
+          "string",
+          "input_text",
+          "input_image",
+          "input_file"
+        ]
+      }
+    },
+    "prompt_public_tool": {
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "mcp"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "authorization": {
+                "const": ""
+              },
+              "headers": {
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "shell"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "environment": {
+                "properties": {
+                  "network_policy": {
+                    "properties": {
+                      "domain_secrets": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "code_interpreter"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "container": {
+                "properties": {
+                  "network_policy": {
+                    "properties": {
+                      "domain_secrets": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "array",
+                            "maxItems": 0
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "namespace"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "items": {
+                  "$ref": "#/$defs/prompt_public_tool"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "prompt_responses_definition": {
       "type": "object",
       "properties": {
+        "api": {
+          "const": "responses"
+        },
         "request": {
           "type": "object",
           "properties": {
@@ -72542,7 +72971,33 @@
               "$ref": "#/$defs/20"
             },
             "input": {
-              "$ref": "#/$defs/response_create_replay_input"
+              "$ref": "#/$defs/response_create_replay_input",
+              "maxItems": 512,
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/prompt_public_tool"
+                      }
+                    }
+                  }
+                }
+              },
+              "x-q4t-prompt-search-history": true
             },
             "reasoning": {
               "$ref": "#/$defs/818",
@@ -72554,7 +73009,10 @@
               "$ref": "#/$defs/837"
             },
             "tools": {
-              "$ref": "#/$defs/859"
+              "$ref": "#/$defs/859",
+              "items": {
+                "$ref": "#/$defs/prompt_public_tool"
+              }
             },
             "tool_choice": {
               "anyOf": [
@@ -72678,22 +73136,7 @@
           "additionalProperties": false
         },
         "variables": {
-          "type": "object",
-          "maxProperties": 64,
-          "propertyNames": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[^\\s{}\\x00-\\x1f\\x7f]+$"
-          },
-          "additionalProperties": {
-            "enum": [
-              "string",
-              "input_text",
-              "input_image",
-              "input_file"
-            ]
-          }
+          "$ref": "#/$defs/prompt_variables"
         }
       },
       "required": [
@@ -72701,6 +73144,127 @@
         "variables"
       ],
       "additionalProperties": false
+    },
+    "prompt_realtime_definition": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "const": "realtime"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "$ref": "#/$defs/realtime_267"
+            },
+            "model": {
+              "$ref": "#/$defs/realtime_224"
+            },
+            "instructions": {
+              "$ref": "#/$defs/realtime_4"
+            },
+            "audio": {
+              "$ref": "#/$defs/realtime_188"
+            },
+            "include": {
+              "$ref": "#/$defs/realtime_221"
+            },
+            "output_modalities": {
+              "$ref": "#/$defs/realtime_109"
+            },
+            "parallel_tool_calls": {
+              "$ref": "#/$defs/realtime_114"
+            },
+            "reasoning": {
+              "$ref": "#/$defs/realtime_138"
+            },
+            "tools": {
+              "$ref": "#/$defs/realtime_245",
+              "items": {
+                "$ref": "#/$defs/prompt_public_tool"
+              }
+            },
+            "tool_choice": {
+              "$ref": "#/$defs/realtime_244"
+            },
+            "tracing": {
+              "$ref": "#/$defs/realtime_259"
+            },
+            "truncation": {
+              "$ref": "#/$defs/realtime_261"
+            },
+            "max_output_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                },
+                {
+                  "const": "inf"
+                }
+              ]
+            },
+            "input": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/response_create_replay_input"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "maxItems": 512,
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/prompt_public_tool"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "variables": {
+          "$ref": "#/$defs/prompt_variables"
+        }
+      },
+      "required": [
+        "request",
+        "variables",
+        "api"
+      ],
+      "additionalProperties": false
+    },
+    "prompt_definition": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/prompt_responses_definition"
+        },
+        {
+          "$ref": "#/$defs/prompt_realtime_definition"
+        }
+      ],
+      "x-q4t-prompt-variables": true
     },
     "prompt_create": {
       "type": "object",
@@ -72737,7 +73301,12 @@
       "properties": {
         "default_version": {
           "type": "string",
-          "pattern": "^[1-9][0-9]{0,8}$"
+          "minLength": 1,
+          "maxLength": 9,
+          "pattern": "^[1-9]",
+          "not": {
+            "pattern": "[^0-9]"
+          }
         },
         "expected_revision": {
           "type": "integer",
@@ -72756,7 +73325,11 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "object": {
           "const": "prompt"
@@ -72772,7 +73345,12 @@
         },
         "default_version": {
           "type": "string",
-          "pattern": "^[1-9][0-9]{0,8}$"
+          "minLength": 1,
+          "maxLength": 9,
+          "pattern": "^[1-9]",
+          "not": {
+            "pattern": "[^0-9]"
+          }
         },
         "versions": {
           "type": "array",
@@ -72783,7 +73361,12 @@
             "properties": {
               "version": {
                 "type": "string",
-                "pattern": "^[1-9][0-9]{0,8}$"
+                "minLength": 1,
+                "maxLength": 9,
+                "pattern": "^[1-9]",
+                "not": {
+                  "pattern": "[^0-9]"
+                }
               },
               "created_at": {
                 "type": "integer",
@@ -72813,191 +73396,30 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "object": {
           "const": "prompt.version"
         },
         "version": {
           "type": "string",
-          "pattern": "^[1-9][0-9]{0,8}$"
+          "minLength": 1,
+          "maxLength": 9,
+          "pattern": "^[1-9]",
+          "not": {
+            "pattern": "[^0-9]"
+          }
         },
         "created_at": {
           "type": "integer",
           "minimum": 0
         },
         "definition": {
-          "type": "object",
-          "properties": {
-            "request": {
-              "type": "object",
-              "properties": {
-                "model": {
-                  "$ref": "#/$defs/683"
-                },
-                "instructions": {
-                  "$ref": "#/$defs/20"
-                },
-                "input": {
-                  "$ref": "#/$defs/response_create_replay_input"
-                },
-                "reasoning": {
-                  "$ref": "#/$defs/818",
-                  "default": {
-                    "effort": "medium"
-                  }
-                },
-                "text": {
-                  "$ref": "#/$defs/837"
-                },
-                "tools": {
-                  "$ref": "#/$defs/859"
-                },
-                "tool_choice": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/$defs/843"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "enum": [
-                            "web_search",
-                            "web_search_2025_08_26"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "parallel_tool_calls": {
-                  "$ref": "#/$defs/368"
-                },
-                "temperature": {
-                  "anyOf": [
-                    {
-                      "type": "number",
-                      "minimum": 0,
-                      "maximum": 2
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "top_p": {
-                  "anyOf": [
-                    {
-                      "type": "number",
-                      "minimum": 0,
-                      "maximum": 1
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "top_logprobs": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 20
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "max_output_tokens": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "max_tool_calls": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 2147483647
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "truncation": {
-                  "$ref": "#/$defs/860"
-                },
-                "include": {
-                  "$ref": "#/$defs/668"
-                },
-                "context_management": {
-                  "$ref": "#/$defs/663"
-                },
-                "prompt_cache_key": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "maxLength": 512
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "prompt_cache_retention": {
-                  "$ref": "#/$defs/815"
-                },
-                "prompt_cache_options": {
-                  "$ref": "#/$defs/810"
-                },
-                "moderation": {
-                  "$ref": "#/$defs/794"
-                },
-                "access_programs": {
-                  "$ref": "#/$defs/657"
-                }
-              },
-              "required": [],
-              "additionalProperties": false
-            },
-            "variables": {
-              "type": "object",
-              "maxProperties": 64,
-              "propertyNames": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64,
-                "pattern": "^[^\\s{}\\x00-\\x1f\\x7f]+$"
-              },
-              "additionalProperties": {
-                "enum": [
-                  "string",
-                  "input_text",
-                  "input_image",
-                  "input_file"
-                ]
-              }
-            }
-          },
-          "required": [
-            "request",
-            "variables"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/prompt_definition"
         }
       },
       "required": [
@@ -73014,7 +73436,11 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "object": {
           "const": "prompt.deleted"
@@ -73046,7 +73472,11 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             {
               "type": "null"
@@ -73057,7 +73487,11 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             {
               "type": "null"
@@ -73093,11 +73527,19 @@
         },
         "after": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         },
         "before": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
         }
       },
       "required": [],
@@ -74057,7 +74499,15 @@
           ]
         },
         "model": {
-          "$ref": "#/$defs/683"
+          "$ref": "#/$defs/683",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[\\u0000-\\u0020\\u007f]"
+          },
+          "x-q4t-max-utf8-bytes": 256,
+          "x-q4t-registered-model-or-alias": true
         },
         "moderation": {
           "$ref": "#/$defs/794"
@@ -74070,7 +74520,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "prompt_cache_key": {
           "anyOf": [
@@ -74263,11 +74720,24 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "[^A-Za-z0-9_-]"
+              },
+              {
+                "pattern": "^(chatcmpl|cmpl)-auto-"
+              }
+            ]
+          }
         },
         "cancel_token": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "minLength": 64,
+          "maxLength": 64,
+          "not": {
+            "pattern": "[^0-9a-f]"
+          }
         },
         "request_timeout_ms": {
           "anyOf": [
@@ -74724,7 +75194,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_resolved"
+            }
+          ]
         },
         "prompt_cache_diagnostics": {
           "$ref": "#/$defs/923"

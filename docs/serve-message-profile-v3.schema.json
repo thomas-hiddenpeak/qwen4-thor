@@ -13,7 +13,8 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/message"
-      }
+      },
+      "x-q4t-tool-results": true
     }
   },
   "$defs": {
@@ -121,7 +122,10 @@
                       },
                       "url": {
                         "type": "string",
-                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*$",
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:",
+                        "not": {
+                          "pattern": "[\\u0000-\\u0020\\u007f]"
+                        },
                         "x-q4t-max-utf8-bytes": 8192
                       }
                     },
@@ -155,7 +159,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64,
-                  "pattern": "^[A-Za-z0-9_-]+$"
+                  "not": {
+                    "pattern": "[^A-Za-z0-9_-]"
+                  }
                 },
                 "arguments": {
                   "type": "string",
@@ -192,6 +198,26 @@
               "maxItems": 128,
               "items": {
                 "$ref": "#/$defs/historyCall"
+              },
+              "if": {
+                "contains": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
+              },
+              "then": {
+                "items": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {}
+                  }
+                }
               }
             },
             {
@@ -210,6 +236,7 @@
         "role"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "input",
       "allOf": [
         {
           "if": {
@@ -513,7 +540,9 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64,
-                "pattern": "^[A-Za-z0-9_-]+$"
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "content": {
                 "type": [
@@ -765,7 +794,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 256,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+                  "not": {
+                    "pattern": "[\\u0000-\\u001f\\u007f<>]"
+                  },
                   "x-q4t-max-utf8-bytes": 256
                 },
                 "arguments": {
@@ -807,7 +838,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 256,
-                  "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+                  "not": {
+                    "pattern": "[\\u0000-\\u001f\\u007f<>]"
+                  },
                   "x-q4t-max-utf8-bytes": 256
                 },
                 "arguments": {
@@ -844,7 +877,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 256,
-              "pattern": "^[^\\u0000-\\u001f\\u007f<>]+$",
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f<>]"
+              },
               "x-q4t-max-utf8-bytes": 256
             },
             "arguments": {
@@ -884,7 +919,9 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64,
-                  "pattern": "^[A-Za-z0-9_-]+$"
+                  "not": {
+                    "pattern": "[^A-Za-z0-9_-]"
+                  }
                 },
                 "input": {
                   "type": "string"
@@ -911,7 +948,7 @@
     "profile": "qwen3.8-openai-v4",
     "developer_mapping": "ordered system ChatML messages",
     "name": "JSON quoted participant; angle brackets escaped",
-    "annotations": "assistant url_citation history; original content Unicode character offsets; cross-field bounds require native preflight; metadata is data, no automatic fetch",
+    "annotations": "assistant url_citation history; original content Unicode character offsets; the companion checks bounds before native preflight; no automatic fetch",
     "name_max_utf8_bytes": 4096,
     "user_message_required": false,
     "full_request_validation": false

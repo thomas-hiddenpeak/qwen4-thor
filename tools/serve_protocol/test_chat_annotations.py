@@ -11,6 +11,8 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from jsonschema import Draft202012Validator
+
 from tools.examples import chat_client
 from tools.serve_protocol.build_contract import chat_schema, message_schema, vision_schema
 from tools.serve_protocol.check_contract import Validator
@@ -32,7 +34,8 @@ class ChatAnnotations(unittest.TestCase):
     def check(self, row, *, shape=True, param=None, rendered='资料✅'):
         original = copy.deepcopy(row)
         for source in (chat_schema(), vision_schema(), message_schema()):
-            self.assertEqual(Validator(source).is_valid(row), shape)
+            self.assertEqual(Draft202012Validator(source).is_valid(row), shape)
+            self.assertEqual(Validator(source).is_valid(row), param is None)
         if param is None:
             annotations = row['messages'][0].get('annotations')
             py = chat_client.make_request(row['messages'], [])

@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Stored Chat SDK GET pagination and identity with an optional known input count",
+  "inputs": {
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/durable/requests.jsonl": "5e4b53238d875d428bce65c892eb56b66bbf6267f1f4a6d3bd790f039c6765ce",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/errors/requests.jsonl": "018997353844cb617f1064785e3c12f066c3cb0f16ab107a2216be8de46b87b0",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/stream/requests.jsonl": "8a8d3f47f3f4bbd940145202d83ba214cbb588af193e581ce5339848a99f1afb",
+    "docs/evidence/serve-chat-storage-20261109/sdk-03/native/pagination/requests.jsonl": "b654c781d9df72496eb84930f4ed26e9914445c968e579a789ce2214946cc823",
+    "docs/serve-application-v1.schema.json": "07b374f77da9a5082c4260e1c4fefa396c15628436635f887b152e9f372dfe34",
+    "docs/serve-openapi-bundle-v1.json": "b38bad599e763342a42511c30729f70f54746986f5cfdafd1419b34aca837e56",
+    "docs/serve-openapi-v1.json": "043bad4dc3c5125f6aacbe2cd74c93b8a2848525ba1766142092bc7e8f912643",
+    "docs/serve-transport-v1.schema.json": "ce6f9385614fd4136bd402cc65e3a32f0923a3d60943f5e43991287d68f58ad0",
+    "include/q4t/server/chat_storage.h": "507acf44ee0bf947613e9bf6556b259e00d6b9a9766ae6ec375f5b2e36791497",
+    "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
+    "src/server/chat_storage.cpp": "3fad156fb85db0f6e8abfae3d1a1c189c4f43363cd6c9974161fa29e2e42be3a",
+    "tools/ci/check_change.py": "8bfd4a3e7010c46088aca32a2e20c5bb76e2645ee3b84fd2694d71bea66e2ba1",
+    "tools/ci/selected_unit.py": "dd83de8e8b1fe200191e68c04f84a456c6f2ab79cee734b9963a914c2b0376f2",
+    "tools/ci/test_check_change.py": "2e611eced69869e505801c8fb64bff8e9a26e960c8a44e97e912a63e60773b45",
+    "tools/serve_chat_storage/build_contract.py": "277b35f19bfb72e92896428f762f251584bfb3eac125c463586b34a12034c73f",
+    "tools/serve_chat_storage/python_client.py": "125f369db4c176d6795cfc03ec16279dd6cc3727f23ee8a5d6d6a8945a5c2bf4",
+    "tools/serve_chat_storage/test_contract.py": "8f8ffc80c5b4ef4fdbb64712adcd2cff81ef62a7537f9f66076b7f1840b39341",
+    "tools/serve_gateway/gateway.py": "747bb8eccad9c9fc6ba82c599b593640d6e6845fa1f809faf528e019ffd848a2",
+    "tools/serve_protocol/build_contract.py": "9569b0b87f872399ea0e02b0e7ef45103525f31c3e1664100a583f43a0b59ce4",
+    "tools/serve_protocol/check_contract.py": "a4c12fb8392bac605a59d15fdf3bacdf3403ea2864b2022583a0c39974f6b86f",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_stored_history.py": "66cc92f9c6280aa22352706f21713146c59a88ef5f98cb4175406222991456b7",
+    "tools/serve_responses/build_contract.py": "8c1948eaa14b73306fe2b88f78dff27d5696efc2d0ba35e8ee97d4b6e258bcc7",
+    "tools/serve_responses/test_contract.py": "9ce7b4330fb32801cd09097d6458cfcc8b9a4a9978a36f3c39c5a54f6df3b8a1"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-page-identity-20261216/README.md": "dad498569b48b0daf098537d2e2ecd694de145129a9843df69507d19212fe06e",
+    "docs/evidence/serve-stored-page-identity-20261216/base.txt": "1d0afe245000e3a4f551d5dcc4b6411ea4982e2d93f95d859c641360a2a297bc",
+    "docs/evidence/serve-stored-page-identity-20261216/fixtures.py": "73de166102f0cdc694f2ec79b920f0f9fd641c1a0e0ae42d2b4540319d33dc2b",
+    "docs/evidence/serve-stored-page-identity-20261216/observations.json.gz": "8a6a4265f7c75648d1a9bef230dd2d10859b96aee10af44e6cb949847a5b76c0",
+    "docs/evidence/serve-stored-page-identity-20261216/pages.py": "e2fd5fd70c328ccc498d7c685c39c96ab9c1df8bb0ccf96fd409d1eb5c13d168",
+    "docs/evidence/serve-stored-page-identity-20261216/sdk.py": "105548ad185a3508cffe93f06c47aa2965f79c1d4a3fe61855acdbd55e5f4238",
+    "docs/evidence/serve-stored-page-identity-20261216/verify.py": "e0399386d881dbf8548fc9022b13ecdfa23d1b6aff72dba8cccf4bfab900b9ab"
+  },
+  "verify": "docs/evidence/serve-stored-page-identity-20261216/verify.py"
+}

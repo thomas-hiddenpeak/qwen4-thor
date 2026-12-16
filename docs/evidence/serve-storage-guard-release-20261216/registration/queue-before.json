@@ -1,0 +1,63 @@
+[
+  {
+    "condition": "Applications requiring the bundled Chat and Responses clients to reject non-replayable tool histories before dispatch.",
+    "observed_on_revision": 790,
+    "observed_packages": {
+      "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "fallback": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-tool-history-handoff-20261216/readback.json",
+    "source_qualified": "evidence/serve-tool-history-handoff-20261216/change-validation.json",
+    "remaining": "Use standalone readers and the development validator now. Recheck the bundled clients, message, application and OpenAPI declarations together on both roles at the next applicable integrated release.",
+    "metadata_condition": "Require replayable item IDs, caller metadata and status in the same bundled readers.",
+    "metadata_readback": "evidence/serve-tool-item-metadata-20261216/readback.json",
+    "metadata_source_qualified": "evidence/serve-tool-item-metadata-20261216/change-validation.json",
+    "mcp_approval_condition": "Check MCP approval proposals, decisions and results in both bundled clients, including the Node declarations.",
+    "mcp_approval_readback": "evidence/serve-mcp-approval-correlation-20261216/readback.json",
+    "mcp_approval_source_qualified": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
+    "chat_identity_condition": "Validate Chat call IDs and function, custom and legacy names on both roles, including split SSE and journal recovery.",
+    "chat_identity_readback": "evidence/serve-chat-tool-identity-20261216/readback.json",
+    "chat_identity_source_qualified": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
+    "citation_condition": "Validate citation URIs and retained annotations before tool dispatch, continuation and recovery on both roles.",
+    "citation_readback": "evidence/serve-client-citation-history-20261216/readback.json",
+    "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json",
+    "terminal_condition": "Check failure diagnostics and replay cursors on both roles, including projected events and a same-ID GET.",
+    "terminal_readback": "evidence/serve-response-terminal-diagnostics-20261216/readback.json",
+    "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
+    "history_schema_condition": "Check message and bundled OpenAPI Chat and preflight declarations on both roles. Cross-message checks remain in the development validator and native preflight.",
+    "history_schema_readback": "evidence/serve-chat-history-presence-20261216/readback.json",
+    "history_schema_source_qualified": "evidence/serve-chat-history-presence-20261216/change-validation.json",
+    "stored_history_condition": "Check both application declarations and their OpenAPI copies, including split result pages, same-batch IDs and unused legacy companion lists.",
+    "stored_history_readback": "evidence/serve-stored-chat-association-20261216/readback.json",
+    "stored_history_source_qualified": "evidence/serve-stored-chat-association-20261216/change-validation.json",
+    "stored_replay_condition": "Check both Chat clients on primary and fallback for ascending stored pages, rejection of broken associations and restored input order.",
+    "stored_replay_readback": "evidence/serve-stored-chat-replay-20261216/readback.json",
+    "stored_replay_source_qualified": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
+    "container_citation_condition": "Verify both packaged readers with live and resumed hosted calls, file identities and sandbox URLs, including the stored and incomplete paths.",
+    "container_citation_readback": "evidence/serve-container-citation-checks-20261216/readback.json",
+    "container_citation_source_qualified": "evidence/serve-container-citation-checks-20261216/change-validation.json"
+  },
+  {
+    "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending. Also covers deployments requiring memory admission for expanded stored Chat message pages. Deployments relying on hosted shell file citations also need both package roles verified. Explicit MoE stream teardown must also be verified on both roles before deployment.",
+    "observed_on_revision": 790,
+    "observed_packages": {
+      "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+      "fallback": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6"
+    },
+    "package_status": "observed_on_installed_pair",
+    "readback": "evidence/serve-eval-sampling-memory-20261216/thor.json",
+    "source_qualified": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
+    "remaining": "Check both roles with the client updates at the next integrated release. Confirm permanent oversize termination, retry under pressure, drained queue credits with retained ownership, preservation of committed success, lost checkpoint acknowledgement, shutdown during handoff and ordinary Chat continuity.",
+    "reconciliation_source_qualified": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
+    "chat_page_condition": "Check both roles for stored Chat message projection pressure, small-page and cross-tenant behavior, identical reread and same-model followup.",
+    "chat_page_readback": "evidence/serve-chat-page-memory-20261216/thor.json",
+    "chat_page_source_qualified": "evidence/serve-chat-page-memory-20261216/change-validation.json",
+    "shell_files_condition": "For hosted shell downloads, check both roles for committed direct and programmatic files, event and stored replay, legacy receipt handling, stale files, download bytes and isolation before deployment.",
+    "shell_files_readback": "evidence/serve-shell-file-citations-20261216/thor.json",
+    "shell_files_source_qualified": "evidence/serve-shell-file-citations-20261216/change-validation.json",
+    "moe_release_condition": "Check MoE auxiliary stream synchronization, release and the last CUDA ledger on shutdown for both package roles when relying on explicit teardown.",
+    "moe_release_readback": "evidence/serve-moe-stream-release-20261216/thor.json",
+    "moe_release_source_qualified": "evidence/serve-moe-stream-release-20261216/change-validation.json"
+  }
+]

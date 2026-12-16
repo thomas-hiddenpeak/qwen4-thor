@@ -197,6 +197,7 @@ http {{
 {tls_config}{source_check}    if ($host != {p['server_name']}) {{ return 400; }}
     if ($q4t_client = "") {{ return 401; }}
     if ($q4t_lane = "") {{ return 404; }}
+    if ($q4t_bad_write_header) {{ return 400; }}
 {g.tunnel_checks()}
 {chr(10).join(locations)}
     error_page 500 502 503 504 = @recovering;
@@ -250,6 +251,7 @@ http {{
       proxy_set_header Accept $http_accept;
       proxy_set_header OpenAI-Beta $q4t_responses_beta;
 {g.sdk_presentation_headers()}
+{g.write_proxy_headers()}
       proxy_set_header X-Request-Id $http_x_request_id;
 {g.tunnel_headers()}
       proxy_set_header Authorization $q4t_upstream_credential;

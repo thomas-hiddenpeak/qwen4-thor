@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include "q4t/server/auxiliary_resources.h"
@@ -71,6 +72,8 @@ class ResponsesJobs : public IResponsesCleanup {
 
    private:
     enum class Stage { kPreparing, kQueued, kRunning, kClosing, kUncertain };
+    // Scope and control->id() outlive the execution during reconciliation.
+    std::string scope;
     Stage stage = Stage::kPreparing;
     size_t bytes = 0;
     size_t recovery_attempts = 0;

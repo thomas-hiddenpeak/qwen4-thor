@@ -1,8 +1,11 @@
 #pragma once
 
 #include "q4t/server/responses_state.h"
+#include "q4t/server/stored_write.h"
 
 namespace q4t::server {
+
+class OptionalMemoryLease;
 
 struct ChatStorageOptions {
   bool store = false;
@@ -25,6 +28,16 @@ struct ChatListOptions {
   io::Json metadata;
 };
 
+// After duplicate-ID checks, reserve the known history before generation.
+// Reuse this lease through finalization and the last JSON or SSE write.
+ObjectReply ReserveStoredChatInput(const io::Json& request,
+                                   OptionalMemoryLease& memory);
+
+// Retrying the initial POST repeats generation, even if only the final
+// persistence step failed. Preserve the original error and completion ID.
+void SendChatStorageError(int fd, int status, const std::string& message,
+                          std::string_view code);
+
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
 // or replays a write after an uncertain receipt. An uncertain final put is
@@ -34,14 +47,20 @@ class StoredChats {
   explicit StoredChats(ObjectStore& objects) : objects_(objects) {}
   ObjectReply Save(const io::Json& request, const io::Json& response,
                    const StateAccess& access,
-                   const io::Json& input_snapshots = {});
-  ObjectReply Retrieve(const std::string& id, const StateAccess& access);
+                   const io::Json& input_snapshots = {},
+                   OptionalMemoryLease* memory = nullptr);
+  ObjectReply Retrieve(const std::string& id, const StateAccess& access,
+                       OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
-                     const StateAccess& access);
+                     const StateAccess& access,
+                     OptionalMemoryLease* memory = nullptr,
+                     bool sdk_retry = false, const StoredWrite& key = {});
   ObjectReply Erase(const std::string& id, const StateAccess& access);
-  ObjectReply List(const ChatListOptions& options, const StateAccess& access);
+  ObjectReply List(const ChatListOptions& options, const StateAccess& access,
+                   OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Messages(const std::string& id, const ChatListOptions& options,
-                       const StateAccess& access);
+                       const StateAccess& access,
+                       OptionalMemoryLease* page_memory = nullptr);
 
  private:
   ObjectReply Read(const std::string& id, const StateAccess& access);
@@ -52,11 +71,16 @@ class StoredChats {
 ObjectReply FinalizeStoredChat(ObjectStore* objects, const io::Json& request,
                                const std::string& response,
                                const StateAccess& access,
-                               const io::Json& input_snapshots = {});
+                               const io::Json& input_snapshots = {},
+                               OptionalMemoryLease* memory = nullptr);
+// HTTP callers retain the page reservation through encoding and transmission.
 ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,
                                     const std::string& body,
-                                    const StateAccess& access);
+                                    const StateAccess& access,
+                                    OptionalMemoryLease* page_memory = nullptr,
+                                    bool sdk_retry = false,
+                                    std::string_view key = {});
 
 }  // namespace q4t::server

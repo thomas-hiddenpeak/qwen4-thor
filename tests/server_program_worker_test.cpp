@@ -107,6 +107,28 @@ Q4T_TEST(program_worker_result_order_preserves_race_and_dependent_call) {
   return true;
 }
 
+Q4T_TEST(program_worker_file_output_shares_limits_and_is_opt_in) {
+  Q4T_CHECK(Text(Run(Input("text(typeof file)"))) == "undefined");
+  const auto run = [](std::string code) {
+    auto input = Input(std::move(code));
+    Set(&input, "inline_files", Boolean(true));
+    return Run(input);
+  };
+  auto result = run("text('a');file('data:text/plain;base64,Yg==');");
+  Q4T_CHECK(Complete(result) && Text(result) == "a" &&
+            Text(result, 1) == "data:text/plain;base64,Yg==" &&
+            result.value.GetArray("output")->array.at(1).GetString("type") ==
+                "file");
+  for (auto code : {"file({file_id:'f'})", "file('abc','extra')",
+                    "text('x');file('a'.repeat(1048576))",
+                    "for(let i=0;i<256;i++) image('a');file('b')"}) {
+    auto failed = run(code);
+    Q4T_CHECK(!Complete(failed));
+  }
+  Q4T_CHECK(Text(Run(Input("text(42)"))) == "42");
+  return true;
+}
+
 Q4T_TEST(program_worker_namespace_custom_and_image_output) {
   auto input = Input(
       "text(await tools.docs.read('path')); "

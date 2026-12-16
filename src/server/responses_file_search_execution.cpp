@@ -231,8 +231,11 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
       native_tool_calls_ >= static_cast<uint64_t>(envelope.options.GetInt(
                                 "max_tool_calls", INT64_MAX));
   if (choice.IsString() && choice.str == "required") choice = String("auto");
+  // The first tool satisfied the requirement. Further calls remain optional
+  // within the original selection, including after a program result.
   if (IsWebSearchType(choice.GetString("type")) ||
       choice.GetString("type") == "code_interpreter" ||
+      choice.GetString("type") == "programmatic_tool_calling" ||
       (choice.GetString("type") == "shell" && !shell_environment_.IsNull()))
     choice = Object({{"type", String("allowed_tools")}, {"mode", String("auto")},
                       {"tools", Array({choice})}});
@@ -241,8 +244,6 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
         Object({{"type", String("allowed_tools")},
                 {"mode", String("auto")},
                 {"tools", Array({Object({{"type", String("file_search")}})})}});
-  if (choice.GetString("type") == "programmatic_tool_calling")
-    choice = String("auto");
   if (choice.GetString("type") == "mcp")
     choice = Object({{"type", String("allowed_tools")},
                      {"mode", String("auto")}, {"tools", Array({choice})}});

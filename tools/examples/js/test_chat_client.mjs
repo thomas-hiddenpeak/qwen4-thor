@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
-import { ChatClient, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
+import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
   validateToolSelection, prepareToolCalls, appendToolResults, appendToolErrors, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
@@ -39,6 +39,169 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+function storedTrace() {
+  const path = new URL('../../../docs/evidence/serve-chat-mixed-history-20261212/http.json.gz', import.meta.url);
+  const rows = JSON.parse(gunzipSync(readFileSync(path)));
+  return { id: rows[3].path.split('/')[4], pages: rows.slice(3, 5).map(r => JSON.parse(r.body)),
+    source: rows[1].request.messages };
+}
+
+test('stored Chat recovers exact input, including interleaved refusal and completed tool call', async () => {
+  const { id, pages, source } = storedTrace();
+  const original = structuredClone(pages);
+  const history = restoreStoredMessages(id, pages, { expectedCount: 6 });
+  assert.deepEqual(makeRequest(history).messages, source);
+  history[3].tool_calls[0].id = 'edited';
+  assert.deepEqual(pages, original);
+  const urls = [];
+  const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/api/v1', apiKey: 'fixture',
+    fetchImpl: async (url, init) => {
+      const i = urls.length;
+      urls.push(url);
+      assert.equal(init.method, 'GET');
+      assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer fixture');
+      const path = new URL(url);
+      assert.equal(path.pathname, '/api/v1/chat/completions/' + id + '/messages');
+      assert.deepEqual(Object.fromEntries(path.searchParams), { order: 'asc', limit: '7',
+        ...(i ? { after: pages[0].last_id } : {}) });
+      return Response.json(pages[i]);
+    } });
+  assert.deepEqual(await api.storedMessages(id, { pageSize: 7 }), source);
+  assert.equal(urls.length, 2);
+});
+
+test('stored media checks sources and cache markers before replay', () => {
+  const { id, pages } = storedTrace();
+  const item = pages[0].first_id;
+  const restore = part => {
+    const row = { id: item, role: 'user', content: null, content_parts: [part] };
+    const page = { object: 'list', first_id: item, last_id: item, data: [row], has_more: false };
+    assert.deepEqual(restoreStoredMessages(id, [page]), [{ role: 'user', content: [part] }]);
+  };
+  const marker = { mode: 'explicit', ttl: '12h' };
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'wav' } };
+  restore({ ...audio, prompt_cache_breakpoint: marker });
+  restore({ type: 'file', file: { file_id: 'f-1', filename: '资料.pdf' } });
+  restore({ type: 'file', file: { file_data: 'data:application/pdf;base64,AAA=' } });
+  for (const file of [{}, { file_id: 'f', file_data: 'AQ==' }, { file_id: 'f', filename: '中'.repeat(342) },
+    { file_id: 'f/1' }, { file_data: 'AAB=' }, { file_data: 'data:x,AQ==' }])
+    assert.throws(() => restore({ type: 'file', file }), ProtocolError);
+  for (const input_audio of [{ format: 'ogg', data: 'AQ==' }, { format: 'mp3', data: 'AB==' },
+    { format: 'wav', data: 'AQ==', extra: null }])
+    assert.throws(() => restore({ type: 'input_audio', input_audio }), ProtocolError);
+  for (const bad of [null, {}, { ...marker, ttl: null }, { ...marker, mode: 'implicit' }])
+    assert.throws(() => restore({ ...audio, prompt_cache_breakpoint: bad }), ProtocolError);
+});
+
+test('visual limit counts sources across pages instead of projected frames', () => {
+  const { id, pages } = storedTrace();
+  const url = 'data:image/png;base64,AQ==';
+  const image = { type: 'image_url', image_url: { url } };
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  for (const page of pages) page.data = page.data.map(row => ({
+    id: row.id, role: 'user', content: null, content_parts: [image, audio],
+  }));
+  const last = pages.at(-1).data.at(-1);
+  const clip = { video_frames: Array(32).fill(url) };
+  last.original_content_parts = [image, audio, image, clip];
+  last.content_parts.push(...Array(33).fill(image));
+  assert.deepEqual(restoreStoredMessages(id, pages).at(-1).content, last.original_content_parts);
+  last.original_content_parts.push(image);
+  last.content_parts.push(image);
+  assert.throws(() => restoreStoredMessages(id, pages), e => e instanceof ProtocolError && e.message === 'too many stored visual items');
+});
+
+test('stored images and video frames have distinct source formats', () => {
+  const { id, pages } = storedTrace();
+  const item = pages[0].first_id;
+  const restore = (url, frame = false) => {
+    const part = { type: 'image_url', image_url: { url } };
+    const row = { id: item, role: 'user', content: null, content_parts: [part] };
+    if (frame) {
+      row.original_content_parts = [{ video_frames: [url, url] }];
+      row.content_parts.push(part);
+    }
+    const page = { object: 'list', first_id: item, last_id: item, data: [row], has_more: false };
+    return restoreStoredMessages(id, [page]);
+  };
+  const limit = 'https://a/' + '界'.repeat(2727) + 'z';
+  for (const url of ['https://example.invalid/a@b', limit, 'data:image/webp;base64,AA==']) {
+    assert.equal(restore(url)[0].content[0].image_url.url, url);
+    assert.throws(() => restore(url, true), ProtocolError);
+  }
+  for (const url of ['https://user@host', 'https:///empty', 'http://host/a b', 'http://host/a\\b',
+    limit + 'z', 'data:image/png;base64,', 'data:image/png;base64,AB==',
+    'data:image/svg+xml;base64,AA==', 'AAB=', 'file:///bad'])
+    assert.throws(() => restore(url), ProtocolError);
+});
+
+test('stored argument limits keep identified errors only', () => {
+  const { id, pages } = storedTrace();
+  const fn = { name: 'read', arguments: '{"x":' + '['.repeat(64) + ']'.repeat(64) + '}' };
+  function restore(call, link = {}) {
+    const messages = [{ role: 'assistant', content: null, tool_calls: [call] },
+      { role: 'tool', content: 'rejected', ...link }];
+    const split = messages.map((msg, i) => {
+      const key = pages[0].data[i].id;
+      return { object: 'list', first_id: key, last_id: key, has_more: i === 0,
+        data: [{ ...msg, id: key, content_parts: null }] };
+    });
+    assert.deepEqual(restoreStoredMessages(id, split), messages);
+  }
+  restore({ type: 'function', id: 'a', function: fn }, { tool_call_id: 'a' });
+  for (const call of [fn, { type: 'function', function: fn }])
+    assert.throws(() => restore(call), ProtocolError);
+});
+
+test('audio limit spans stored pages', () => {
+  const { id, pages } = storedTrace();
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  for (const page of pages) page.data = page.data.map(row => ({
+    id: row.id, role: 'user', content: null, content_parts: [audio],
+  }));
+  const last = pages.at(-1).data.at(-1).content_parts;
+  last.push(audio, audio);
+  assert.equal(restoreStoredMessages(id, pages).length, 6);
+  last.push(audio);
+  assert.throws(() => restoreStoredMessages(id, pages), ProtocolError);
+});
+
+test('stored Chat rejects reordered or incomplete pages and unrelated tool results', () => {
+  const { id, pages } = storedTrace();
+  const read = (data, options) => restoreStoredMessages(id, data, options);
+  for (const invalid of [[], [pages[0]], pages.toReversed(), [...pages, ...pages], [pages[0], ...pages],
+    [{ ...pages[0], first_id: 'foreign' }, pages[1]]]) assert.throws(() => read(invalid), ProtocolError);
+  assert.throws(() => restoreStoredMessages('another', pages), ProtocolError);
+  assert.throws(() => read([{ ...pages[0], has_more: false }], { expectedCount: 6 }), ProtocolError);
+  for (const [page, index, edit] of [[1, 2, { tool_call_id: 'orphan' }], [0, 1, { content: 'changed' }],
+    [0, 1, { name: 7 }], [0, 1, { reasoning: 'x', reasoning_content: 'y' }]]) {
+    const changed = structuredClone(pages);
+    Object.assign(changed[page].data[index], edit);
+    assert.throws(() => read(changed), ProtocolError);
+  }
+});
+
+test('stored Chat failures and cancellation never return a partial page or retry', async () => {
+  const { id, pages } = storedTrace();
+  const body = JSON.stringify(pages[0]);
+  let attempts = 0;
+  const api = new ChatClient(OpenAI, { fetchImpl: async () => {
+    if (++attempts === 1) return Response.json(pages[0]);
+    return Response.json({ error: { message: 'gone' } }, { status: 404 });
+  } });
+  for (const [key, options] of [['../x', {}], [id, { pageSize: false }], [id, { expectedCount: 4097 }]])
+    await assert.rejects(api.storedMessages(key, options), ProtocolError);
+  await assert.rejects(api.storedMessages(id, { signal: AbortSignal.abort() }));
+  assert.equal(attempts, 0);
+  await assert.rejects(api.storedMessages(id), { status: 404 });
+  assert.equal(attempts, 2);
+  for (const reply of [Response.json(pages[0], { status: 201 }), new Response(body),
+    new Response('{"has_more":false,' + body.slice(1), { headers: { 'content-type': 'application/json' } })]) {
+    const wrong = new ChatClient(OpenAI, { fetchImpl: async () => reply });
+    await assert.rejects(wrong.storedMessages(id), ProtocolError);
+  }
+});
+
 test('citation URI must survive tool dispatch, feedback and split SSE', () => {
   const limit = 'x:' + '界'.repeat(2730);
   const ref = { url: limit, title: '', start_index: 1, end_index: 2 };
@@ -378,6 +541,7 @@ test('preparation and thinking usage in JSON and SSE', () => {
 });
 
 function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
+  extraHeaders = [],
   contentType = stream ? 'text/event-stream' : 'application/json' } = {}) {
   const requests = [];
   return { requests, api: new ChatClient(OpenAI, { timeoutMs, apiKey,
@@ -387,9 +551,49 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
       return new Response(new ReadableStream({ start(controller) {
         for (let i = 0; i < bytes.length; i++) controller.enqueue(bytes.subarray(i, i + 1));
         controller.close();
-      } }), { status, headers: { 'content-type': contentType, 'x-request-id': 'trace-unit' } });
+      } }), { status, headers: [['content-type', contentType], ['x-request-id', 'trace-unit'], ...extraHeaders] });
     } }) };
 }
+
+test('stored completion uses one GET and checks the original output contract', async () => {
+  const input = { ...request(true), store: true };
+  const read = (payload, options) => client(Buffer.from(JSON.stringify(payload)), { apiKey: 'fixture', ...options });
+  const { api, requests } = read(jsonResponse());
+  const result = await api.storedCompletion(ID, input);
+  assert.equal(result.message.content, '中文710003');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].method, 'GET');
+  assert.equal(requests[0].url, 'http://127.0.0.1:8080/v1/chat/completions/' + ID);
+  assert.equal(requests[0].body == null, true);
+  assert.equal(new Headers(requests[0].headers).get('authorization'), 'Bearer fixture');
+  for (const patch of [{id:'wrong'}, {model:'wrong'}, {usage:null}, {choices:[]},
+    {object:'chat.completion.chunk'}]) {
+    await assert.rejects(read({...jsonResponse(), ...patch}).api.storedCompletion(ID, input), ProtocolError);
+  }
+  const tool = jsonResponse({role:'assistant',content:null,tool_calls:[
+    {id:'call_1',type:'function',function:{name:'read',arguments:'{}'}}]}, 'tool_calls');
+  const rules = {...readRequest(true),store:true};
+  const recovered = await read(tool).api.storedCompletion(ID, rules);
+  assert.equal(recovered.message.tool_calls[0].function.name, 'read');
+  for (const patch of [{n:2},{tools:[]},{tool_choice:'none'}]) {
+    await assert.rejects(read(tool).api.storedCompletion(ID, {...rules,...patch}), ProtocolError);
+  }
+  for (const opts of [{status:206},{contentType:'text/event-stream'},{extraHeaders:[['content-range','bytes 0-9/10']]}]) {
+    await assert.rejects(read(jsonResponse(), opts).api.storedCompletion(ID, input), ProtocolError);
+  }
+  for (const id of ['', 'a/b', 'a?b', 'a\n', 'a'.repeat(129), null]) {
+    await assert.rejects(api.storedCompletion(id, {model:MODEL,store:true}), ProtocolError);
+  }
+  for (const patch of [{store:false},{request_id:'wrong'},{parse_response:false}]) {
+    await assert.rejects(api.storedCompletion(ID, {...input,...patch}), ProtocolError);
+  }
+  await assert.rejects(api.storedCompletion(ID, input, {signal:AbortSignal.abort()}));
+  assert.equal(requests.length, 1);
+  const absent = read({error:{code:'object_not_found'}}, {status:404});
+  await assert.rejects(absent.api.storedCompletion(ID, input), {status:404});
+  assert.equal(absent.requests.length, 1);
+  assert.equal(absent.requests[0].method, 'GET');
+});
 
 test('thinking limit, visible field and prediction counters belong to the submitted Chat', async () => {
   const frames = streamEvents();
@@ -523,9 +727,12 @@ test('only the requested HTTP success contract can return a tool turn or model l
     const valid = client(raw, { contentType: type + '; charset=utf-8' });
     await call(valid.api);
     assert.equal(valid.requests.length, 1);
-    for (const [status, contentType] of [[201, type], [202, type], [206, type],
-      [200, stream ? 'text/plain' : 'application/problem+json']]) {
-      const run = client(raw, { status, contentType });
+    for (const [status, contentType, extraHeaders] of [[201, type], [202, type], [206, type],
+      [200, stream ? 'text/plain' : 'application/problem+json'],
+      [200, type, [['Content-Range', 'bytes 0-9/1000']]],
+      [200, type + '; charset=utf-8', [['Content-Type', 'text/plain']]],
+      [200, type + '; charset=utf-8, text/plain']]) {
+      const run = client(raw, { status, contentType, extraHeaders });
       await assert.rejects(call(run.api), error => {
         const capture = error.capture?.[0];
         return error instanceof ProtocolError && capture?.status === status && capture.raw.equals(raw) &&
@@ -1073,6 +1280,46 @@ test('Chat tool identity precedes dispatch and feedback', () => {
     ProtocolError);
 });
 
+
+test('opaque argument limit uses UTF-8 bytes', () => {
+  const msg = toolMessage(), fn = msg.tool_calls[1].function;
+  fn.arguments = '😀'.repeat(4 * 1024 * 1024);
+  const result = { message: msg, finish_reason: 'tool_calls' };
+  const feedback = { a: 'batch skipped', b: 'invalid arguments' };
+  assert.deepEqual(appendToolErrors([], result, feedback)[0], msg);
+  fn.arguments += 'x';
+  assert.throws(() => appendToolErrors([], result, feedback),
+    e => e instanceof ProtocolError && e.message === 'tool argument byte limit');
+});
+
+test('embedded function limits apply before validating a batch', () => {
+  const nested = n => '{"p":' + '['.repeat(n) + ']'.repeat(n) + '}';
+  const wide = n => '{"p":[' + Array(n).fill('0').join(',') + ']}';
+  // Root object, key and array count as three values.
+  for (const [raw, valid] of [[nested(63), true], [nested(64), false],
+    [wide(65533), true], [wide(65534), false], ['{"\\ud800":1}', false], ['{"p":"\\udc00"}', false],
+    ['{"p":"\\q"}', false], ['{"\\u0":1}', false]]) {
+    const msg = toolMessage(), finish = 'tool_calls';
+    msg.tool_calls[1].function.arguments = raw;
+    const calls = msg.tool_calls.map((call, index) => ({ ...call, index }));
+    const events = [event({ role: 'assistant' }), event({ tool_calls: calls }), event({}, finish), streamEvents().at(-1)];
+    const wire = Buffer.from(JSON.stringify(jsonResponse(msg, finish)));
+    for (const read of [opts => parseJsonWire(wire, opts).result, opts => parseSseWire(encode(events), opts).result]) {
+      let checked = 0;
+      const validators = { read() { checked++; } };
+      if (valid) {
+        prepareToolCalls(read(), validators);
+        assert.equal(checked, 2);
+        continue;
+      }
+      assert.throws(read, ProtocolError);
+      const result = read({ preserveToolArguments: true });
+      assert.throws(() => prepareToolCalls(result, validators), ProtocolError);
+      assert.equal(checked, 0);
+      assert.deepEqual(appendToolErrors([], result, { a: 'batch skipped', b: 'invalid arguments' })[0], msg);
+    }
+  }
+});
 
 test('JSON and SSE preserve invalid argument text for feedback with dispatch disabled', async () => {
   const msg = toolMessage(), opts = { preserveToolArguments: true };
@@ -1685,6 +1932,29 @@ test('structured value contract matches Python and preserves numeric lexemes', a
       if (valid.includes(value)) assert.equal((await promise).message.content, content, name);
       else await assert.rejects(promise, ProtocolError, name + ' ' + value);
       assert.equal(run.requests.length, 1);
+    }
+  }
+});
+
+test('schema formats apply before tool dispatch', () => {
+  const folder = new URL('../../../tests/fixtures/schema_formats/', import.meta.url);
+  for (const { file } of JSON.parse(readFileSync(new URL('identity.json', folder))).files) {
+    if (file === 'LICENSE') continue;
+    for (const group of JSON.parse(readFileSync(new URL(file, folder)))) {
+      const rule = { type: 'string', format: group.schema.format };
+      const parameters = { type: 'object', properties: { value: rule }, required: ['value'] };
+      const body = readRequest(false);
+      Object.assign(body.tools[0].function, { strict: true, parameters });
+      for (const { data, valid, description } of group.tests) {
+        if (typeof data !== 'string') continue;
+        const fn = { name: 'read', arguments: JSON.stringify({ value: data }) };
+        const message = { role: 'assistant', content: null,
+          tool_calls: [{ id: 'c', type: 'function', function: fn }] };
+        const answer = { message, finish_reason: 'tool_calls' };
+        if (valid) validateToolSelection(body, answer);
+        else assert.throws(() => validateToolSelection(body, answer, { preserveToolArguments: true }),
+          /arguments do not match/, description);
+      }
     }
   }
 });

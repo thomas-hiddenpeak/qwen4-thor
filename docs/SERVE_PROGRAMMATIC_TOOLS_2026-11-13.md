@@ -1,5 +1,17 @@
 # 原生程序调用实施与验收（A07/A11）
 
+## 续答时的工具选择（2026-12-16）
+
+指定 `tool_choice={"type":"programmatic_tool_calling"}` 后，程序可以调用已获授权的函数。程序结束后允许直接答复，有余额时可再用程序。希望同时允许模型直接派发时，在 `allowed_tools` 中同时列出程序和目标函数。[实际请求、续读和回退](evidence/serve-program-choice-20261216/README.md)给出了混合调用方的例子。设备保持 rev792。必须保留双调用方且依赖服务端限制的部署等下一次综合发行。
+
+## 内联文档和视频（2026-12-16）
+
+[调用范围及回退条件](evidence/serve-program-choice-20261216/README.md)也适用于内联文件回填。
+
+程序化工具可用 `file(dataURL)` 回填文档和视频。[Thor 短验](evidence/serve-program-inline-files-20261216/README.md)用 1 次启动、2 次生成核对工具回填、7 帧视频、首尾颜色、存储和跨租户隔离。23 项原生测试和六版 SDK 的 156 次离线读取通过。候选可续接 v1，rev792 不能执行新签发的 v2。设备保持 rev792，部署此功能前主备包都需验证两版接续。
+
+`file` 只接受内联 Base64 数据 URL。应用应先核对工具来源，VM 无法从字符串证明内容来源。脚本没有文件系统或网络读取权限。新建的全部程序都使用密封状态 v2，旧记录与 ChatKit 动作不增加该函数。[接入与回退](evidence/serve-program-inline-files-20261216/README.md#版本交接)列出已核验的方向。
+
 目标是完整执行programmatic_tool_calling，延迟发现交付后继续推进；
 不能用接收字段、返回unsupported或声明限制代替实际程序执行。
 本组仍属于Serve总计划，结束后继续typed outputs、MCP及其他任务。
@@ -11,7 +23,7 @@
 实施。程序发出的客户端工具仍由客户端执行；回填时保留caller和call_id。
 程序只能访问请求已授权且已经加载的工具，不能从运行中的程序执行tool_search。
 
-项目尚无JavaScript执行器。嵌入[QuickJS](https://bellard.org/quickjs/)
+项目已嵌入[QuickJS](https://bellard.org/quickjs/)
 2026-06-04核心，采用MIT许可，原包SHA256
 b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a。
 17个未改上游核心/许可文件存入third_party/quickjs，逐文件身份固定。
@@ -22,8 +34,8 @@ b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a。
 ## 实现顺序与完整出口
 
 1. 原生隔离执行部件。复用exec-only worker及100ms有界回收，新增独立
-   固定容量domain；未确认回收保留槽，不能增殖。VM只暴露tools、text、
-   image和语言内建；禁止网络/文件/进程/可执行内存，设置堆、栈、CPU、
+   固定容量domain。未确认回收保留槽，不能增殖。v1 VM 暴露 tools、text、
+   image 和语言内建，v2 另有内联 file 函数。禁止网络/文件/进程/可执行内存，设置堆、栈、CPU、
    墙钟、输入、代码、输出、子调用与微任务上限。错误/取消不拖普通请求。
 2. 授权与可续接身份。工具定义保存原namespace、caller、参数/结果合同；
    direct/programmatic允许集合决定实际派发。程序、子调用、结果关联及

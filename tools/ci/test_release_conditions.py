@@ -76,6 +76,42 @@ class ConditionTests(unittest.TestCase):
             self.plan['roles'][role] = dict(manifest=package['parent'], files=files,
                                            changes={'source/' + service: sha('old host')})
 
+    def split_distribution(self):
+        self.scope_files()
+        self.plan.update(format='q4t-incremental-distribution-v3', source_commit='a' * 40,
+                         client_commit='b' * 40, require_live_workers=False)
+        for row in self.packages.values():
+            row.update(manager=self.plan['source_commit'], client_source=self.plan['client_commit'])
+
+    def test_split_source_verifies_each_origin_on_both_packages(self):
+        self.split_distribution()
+        self.check()
+        for role, row in self.packages.items():
+            for key in ('client_source', 'manager'):
+                with self.subTest(role=role, field=key):
+                    pin = row[key]
+                    row[key] = 'f' * 40
+                    with self.assertRaisesRegex(ValueError, 'differs from distribution'):
+                        self.check()
+                    row[key] = pin
+
+    def test_split_source_checks_unchanged_client_files_too(self):
+        self.split_distribution()
+        self.packages['fallback']['client_files']['tools/other.py'] = sha('later')
+        with self.assertRaisesRegex(ValueError, 'Incomplete client distribution'):
+            self.check()
+
+    def test_split_source_rejects_incomplete_or_downgraded_plan(self):
+        self.split_distribution()
+        for key, value in (('format', 'q4t-incremental-distribution-v2'), ('client_commit', 'HEAD'),
+                           ('source_commit', None), ('require_live_workers', True),
+                           ('require_live_workers', 0)):
+            with self.subTest(field=key, value=value):
+                old, self.plan[key] = self.plan[key], value
+                with self.assertRaises(ValueError):
+                    self.check()
+                self.plan[key] = old
+
     def test_shared_unchanged_client_and_updated_service(self):
         self.scope_files()
         self.assertEqual(self.check()['source_receipts'], self.pins)

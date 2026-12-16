@@ -1,0 +1,33 @@
+{
+  "timing": {
+    "kind": "grammar-step",
+    "id_hash": "d2075105eb43286ce9900a14caef8335bfb092fce55062ab1f777e5432feaed7",
+    "step": 2,
+    "phase": "reply",
+    "elapsed_us": 2000121,
+    "phase_us": 2000104,
+    "max_poll_gap_us": 10060,
+    "sampled_us": 1809992,
+    "worker_cpu_us": 0
+  },
+  "end": {
+    "kind": "request",
+    "instance": 0,
+    "id_hash": "d2075105eb43286ce9900a14caef8335bfb092fce55062ab1f777e5432feaed7",
+    "event": "end",
+    "stage": "response",
+    "seq": 0,
+    "released": 1,
+    "outcome": "error",
+    "reason": "constraint_step_timeout",
+    "elapsed_ms": 3146.881,
+    "slot_wait_ms": 0.041,
+    "model_lock_ms": 0.0,
+    "tokenizer_lock_ms": 0.003,
+    "scheduler_completion_ms": 790.255,
+    "stream_write_ms": 0.0,
+    "input_wait_ms": 0.0,
+    "scheduler_waits": 1,
+    "trace_id_hash": "3e4df0119b4dea52f3355b43417a24894ad3613e1f9cc4052454e95f7017728e"
+  }
+}

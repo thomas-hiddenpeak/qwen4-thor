@@ -113,14 +113,30 @@ export class ResponseStreamProtocolError extends Error {
   readonly response_id?: string;
 }
 
+export interface ResponseCheckpointOptions {
+  /** Independent application secret of at least 32 bytes. */
+  key: Uint8Array;
+  /** Stable tenant and workflow binding from trusted application state. */
+  scope: string;
+}
+
 export class ResponseStreamCursor {
   constructor(responseId?: string | null, sequenceNumber?: number | null, sawOutput?: boolean);
   readonly response_id: string | null;
   readonly sequence_number: number | null;
   readonly saw_output: boolean;
+  /** A terminal SSE event was verified. Do not resume this stream. */
+  readonly terminal: boolean;
+  /** Save privately with the original request and a monotonic execution ledger. */
+  checkpoint(options: ResponseCheckpointOptions): string;
+  static fromCheckpoint(token: string, options: ResponseCheckpointOptions & {
+    responseId: string;
+  }): ResponseStreamCursor;
+  /** Save with the original request to pin the version across process restarts. */
+  readonly prompt_version: string | null;
 }
 
-/** Pass the original body, including model, previous_response_id, conversation,
+/** Pass the original body, including prompt, model, previous_response_id, conversation,
  * input, stream, text.format, include, top_logprobs, tools, tool_choice, max_tool_calls,
  * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
  * and retrieval. Pending discovery, program and hosted tool events hold the
@@ -131,6 +147,12 @@ export class ResponseStreamCursor {
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
+  /** Trusted local snapshots for the tool catalog only. Never posted, never
+   * treated as current MCP approval decisions. Supply each reference once. */
+  toolHistory?: {
+    referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
+    sealed_prefix?: { encrypted_content: string; items: readonly object[] };
+  };
   /** Effective GET selectors when reading a stored projection. Pass [] for a redacted lookup. */
   retrievalInclude?: readonly string[];
   /** Local copies of the proposals for this turn's MCP approval decisions. Never posted. */

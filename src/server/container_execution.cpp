@@ -341,6 +341,7 @@ ObjectReply ExecuteWorkspace(ObjectStore& objects, const StateAccess& access,
                   {"generated_files", generated}}));
     } else {
       Set(&completed.data, "output", *run.value.GetArray("output"));
+      Set(&completed.data, "generated_files", generated);
     }
     writes.push_back(std::move(completed));
   }
@@ -414,6 +415,43 @@ ObjectReply ExecuteContainerShell(
       program_claim);
 }
 
+namespace {
+bool MatchesGeneratedFile(const Json& stored, const Json& file) {
+  const auto* original = stored.Find("resource");
+  const auto* blob = stored.Find("blob");
+  return original && blob &&
+         original->GetString("id") == file.GetString("id") &&
+         original->GetString("container_id") ==
+             file.GetString("container_id") &&
+         original->GetString("path") == file.GetString("path") &&
+         original->GetString("source") == "assistant" &&
+         original->GetInt("bytes", -1) == file.GetInt("bytes", -2) &&
+         file.GetString("blob_sha256") == Digest(OutputJson(*blob));
+}
+}  // namespace
+
+Status container_detail::CheckGeneratedFile(ObjectStore& objects,
+                                            const StateAccess& access,
+                                            const Json& file, bool* current) {
+  // Reading a historical receipt must neither revive nor touch its container.
+  *current = false;
+  Stored state;
+  auto owner = Read(objects, access, file.GetString("container_id"), &state);
+  if (owner.http_status == 404) return {};
+  if (!owner.ok()) return Status::Fail(owner.ClientMessage());
+  if (std::time(nullptr) >= state.expires) return {};
+  ObjectRequest read;
+  read.scope = access.scope;
+  read.kind = ObjectKind::kContainerFile;
+  read.id = file.GetString("id");
+  auto row = objects.Execute(read, access.deadline, access.cancelled);
+  if (row.http_status == 404) return {};
+  if (!row.ok()) return Status::Fail(row.ClientMessage());
+  const auto* data = row.value.Find("data");
+  *current = data && MatchesGeneratedFile(*data, file);
+  return {};
+}
+
 std::string AssistantOutputFileId(const std::string& message,
                                   const std::string& container_file) {
   return "file_" + Digest(message + "/" + container_file).substr(0, 32);
@@ -437,12 +475,7 @@ ObjectReply ExportAssistantOutputFile(ObjectStore& objects,
   auto pinned = binary.Open(owner, ObjectKind::kContainerFile, id, 60,
                             &pins.front(), &stored);
   if (!pinned.ok()) return pinned;
-  const auto* original = stored.Find("resource");
-  if (!original || original->GetString("id") != id ||
-      original->GetString("container_id") != container ||
-      original->GetString("path") != file.GetString("path") ||
-      original->GetString("source") != "assistant" ||
-      file.GetString("blob_sha256") != Digest(OutputJson(*stored.Find("blob"))))
+  if (!MatchesGeneratedFile(stored, file))
     return Error(409, "container_file_changed",
                  "Generated file changed before citation");
   ObjectRequest write;

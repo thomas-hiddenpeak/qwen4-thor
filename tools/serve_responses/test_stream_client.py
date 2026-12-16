@@ -1,4 +1,6 @@
 import hashlib
+import hmac
+import json
 import unittest
 from copy import deepcopy
 from types import SimpleNamespace
@@ -8,6 +10,223 @@ from tools.serve_responses.stream_client import (
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
     response_structured_text)
+
+
+class StandaloneReaderTests(unittest.TestCase):
+    def test_shared_string_checks_stay_identical(self):
+        # Both readers also ship on their own. No import of a sibling client.
+        from pathlib import Path
+        tools = Path(__file__).resolve().parents[1]
+
+        def shared(path):
+            text = path.read_text()
+            start = text.index('BEGIN shared receipt strings')
+            return text[start:text.index('END shared receipt strings', start)]
+
+        for chat, response in [('chat_client.py', 'stream_client.py'),
+                               ('js/chat_client.mjs', 'stream_client.mjs')]:
+            self.assertEqual(shared(tools/'examples'/chat), shared(tools/'serve_responses'/response))
+
+
+class PromptBindingTests(unittest.TestCase):
+    @staticmethod
+    def frames():
+        from pathlib import Path
+        import json
+        folder = Path(__file__).resolve().parents[2]/'docs/evidence/serve-prompts-business-20261110'
+        return [json.loads(line[5:]) for line in (folder/'background-replay.wire').read_bytes().splitlines()
+                if line.startswith(b'data:')]
+
+    def test_delivery_requires_the_selected_prompt(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=dict(resource['prompt']))
+        self.assertEqual([c['name'] for c in response_client_calls(resource, request=request)],
+                         ['read_project_record'])
+        for changes in (dict(id='another'), dict(version='2'), dict(version=None),
+                        dict(version='1\n'), dict(variables={'x':'changed'}), dict(unknown=True)):
+            wrong = dict(resource, prompt=dict(resource['prompt'], **changes))
+            with self.subTest(changes=changes), self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+                response_client_calls(wrong, request=request)
+        for wrong in (dict(resource, prompt=None), {k:v for k,v in resource.items() if k!='prompt'}):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(wrong, request=request)
+        for request in (dict(prompt=None), dict(input='question'),
+                        dict(extra_body=dict(prompt=dict(id='wrong')))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(resource, request=request)
+
+    def test_prompt_keeps_explicit_tool_bindings_and_subsequent_replacements(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        tool = deepcopy(final['tools'][0])
+        tool['strict'] = True
+        request = dict(prompt=dict(final['prompt']), tools=[tool])
+        self.assertEqual(response_client_calls(final, request=request), final['output'])
+        tool['parameters']['properties']['path'] = dict(type='string', format='hostname')
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+        request['input'] = [dict(type='additional_tools', tools=final['tools'])]
+        self.assertEqual(response_client_calls(final, request=request), final['output'])
+        del request['input']
+        tool.update(strict=False, allowed_callers=['programmatic'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+
+    def test_resume_and_lookup_preserve_the_default_version(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        other = dict(final, prompt=dict(final['prompt'], version='2'))
+        cursor = ResponseStreamCursor()
+        self.assertIsNone(cursor.prompt_version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(frames[:-1], cursor=cursor, request=request, retrieve_stored=lambda _:other)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (2, '1'))
+        bad = frames[3:-1]+[dict(frames[-1], response=other)]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(bad, cursor=cursor, request=request)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (2, '1'))
+        restored = ResponseStreamCursor(cursor.response_id, cursor.sequence_number)
+        pinned = dict(request, prompt=dict(request['prompt'], version=cursor.prompt_version))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(bad, cursor=restored, request=pinned)
+        self.assertIs(read_response_terminal(frames[3:], cursor=cursor, request=request), final)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (30, '1'))
+
+    def test_rejected_progress_does_not_bind_or_advance(self):
+        frames = self.frames()
+        cursor = ResponseStreamCursor()
+        first = frames[0]['response']
+        bad = dict(first, prompt=dict(first['prompt'], version='2'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(frames[0], response=bad)], cursor=cursor,
+                                   request=dict(prompt=first['prompt']))
+        self.assertIsNone(cursor.sequence_number)
+        self.assertIsNone(cursor.prompt_version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal([frames[0], dict(frames[1], response=dict(
+                frames[1]['response'], prompt=bad['prompt']))], cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (0, '1'))
+
+    def test_nested_variables_are_frozen_before_reading(self):
+        prompt = dict(id='prompt_a', variables={'a':dict(type='input_text', text='hello')})
+        part = SimpleNamespace(type='input_text', text='hello', optional=None,
+                               model_fields_set={'text','type'})
+        resource = dict(object='response', id='r', status='completed', output=[],
+                        prompt=dict(id='prompt_a', variables={'a':part}, version='3'))
+        self.assertIs(read_response_resource(resource, request=dict(prompt=prompt)), resource)
+        def changed():
+            prompt['variables']['a']['text'] = 'other'
+            part.text = 'other'
+            yield dict(type='response.completed', response=resource)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(changed(), request=dict(prompt=prompt))
+
+
+class CheckpointTests(unittest.IsolatedAsyncioTestCase):
+    key = bytes(range(32))
+    auth = dict(key=key, scope='团队/a')
+    created = dict(type='response.created', response=dict(id='resp_a'), sequence_number=0)
+    vector = ('q4t_rc1.0.0.created.u.-.-.-.'
+              '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.'
+              '12531ed02c3b384720355cab7e69b83f0a1fa750f4b6ee9042b99efc85934470')
+
+    def prefix(self, *events, request=None):
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([self.created, *events], request=request, cursor=cursor)
+        return cursor
+
+    def restore(self, token, **changes):
+        options = dict(self.auth, response_id='resp_a')
+        return ResponseStreamCursor.from_checkpoint(token, **{**options, **changes})
+
+    def test_signed_agent_settings_precede_lookup(self):
+        settings = dict(enabled=True, max_concurrent_subagents=2)
+        request = dict(input='delegate', multi_agent=settings)
+        token = self.prefix(request=request).checkpoint(**self.auth)
+        for change in ({}, dict(multi_agent=dict(enabled=False)),
+                       dict(multi_agent=dict(settings, max_concurrent_subagents=1))):
+            restored = self.restore(token)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal([], request=dict(input='delegate', **change), cursor=restored,
+                                       retrieve_stored=lambda _: self.fail('unexpected lookup'))
+            self.assertEqual(restored.checkpoint(**self.auth), token)
+
+    def test_signed_vector_requires_verified_origin_and_trusted_bindings(self):
+        cursor = self.prefix()
+        self.assertEqual(cursor.checkpoint(**self.auth), self.vector)
+        self.assertEqual(self.restore(self.vector).checkpoint(**self.auth), self.vector)
+        for fresh in (ResponseStreamCursor(), ResponseStreamCursor('resp_a', 0)):
+            with self.assertRaises(ValueError):
+                fresh.checkpoint(**self.auth)
+        for bad in (dict(key=b'x'*31), dict(key='x'*32), dict(scope=''), dict(scope='x\0y'),
+                    dict(scope='界'*171), dict(scope='\udfff')):
+            with self.assertRaises(ValueError):
+                cursor.checkpoint(**{**self.auth, **bad})
+        for bad in (dict(key=b'x'*32), dict(scope='团队/b'), dict(response_id='other')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(self.vector, **bad)
+        for bad in (None, self.vector[:-1], self.vector+'\n', self.vector+'.x', 'x'*513, '错',
+                    self.vector.replace('.0.0.', '.8.1.'), self.vector.replace('created', 'terminal')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(bad)
+
+    def test_authenticated_but_malformed_state_is_rejected(self):
+        for index, value in enumerate(('v2', '01', 'yes', 'resumed', 'Z', '1', 'bad', 'loud', '')):
+            fields = self.vector.split('.')[:-1]
+            fields[index] = value
+            body = '.'.join(fields)
+            tag = hmac.digest(self.key, ('q4t.responses.cursor.v1\0团队/a\0resp_a\0'+body).encode(), 'sha256')
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(body+'.'+tag.hex())
+
+    async def test_pending_call_keeps_prompt_and_closes_verified_terminal(self):
+        frames = PromptBindingTests.frames()
+        final = frames[-1]['response']
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:-1], cursor=cursor, request=request)
+        token = cursor.checkpoint(**self.auth)
+        self.assertNotIn(final['prompt']['id'], token)
+        restored = self.restore(token, response_id=final['id'])
+        self.assertEqual((restored.sequence_number, restored.prompt_version, restored.terminal), (2, '1', False))
+        other = dict(final, prompt=dict(final['prompt'], version='2'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal([], request=request, cursor=restored, retrieve_stored=lambda _: other)
+        self.assertEqual(restored.checkpoint(**self.auth), token)
+
+        async def suffix():
+            for event in frames[3:]:
+                yield event
+
+        self.assertIs(await read_response_terminal_async(suffix(), request=request, cursor=restored), final)
+        done = self.restore(restored.checkpoint(**self.auth), response_id=final['id'])
+        self.assertTrue(done.terminal)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'after terminal'):
+            await read_response_terminal_async(None, cursor=done, request=request,
+                                               retrieve_stored=lambda _: self.fail('unexpected GET'))
+
+    def test_output_and_resume_checks_survive_restore(self):
+        running = dict(self.created, type='response.in_progress', sequence_number=1)
+        delta = dict(type='response.output_text.delta', sequence_number=1, delta='secret')
+        for event in (running, delta):
+            cursor = self.restore(self.prefix(event).checkpoint(**self.auth))
+            self.assertEqual(cursor.saw_output, event == delta)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'transition'):
+                read_response_terminal([dict(running, sequence_number=2)], cursor=cursor)
+        request = dict(stream=True, text=dict(format=dict(type='json_object'), verbosity='low'))
+        token = self.prefix(request=request).checkpoint(**self.auth)
+        for key, value in dict(stream=False, include=[], moderation={}, model='new', top_logprobs=1,
+                               q4t_audio={}, prompt_cache_options={}, text=None, tools=[]).items():
+            with self.subTest(key=key), self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                read_response_terminal([], request={**request, key:value}, cursor=self.restore(token),
+                                       retrieve_stored=lambda _: self.fail('unexpected GET'))
 
 
 class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
@@ -168,6 +387,85 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(cursor.sequence_number, 5)
         self.assertIs(read_response_terminal(events, request=self.request, cursor=cursor), response)
         self.assertEqual(cursor.sequence_number, 10)
+
+    async def test_sandbox_uses_unicode_offsets_and_decodes_exactly_once(self):
+        marker = 'sandbox:/mnt/data/报告%2F%F0%9F%8C%B1%20%2520.txt'
+        ref = dict(type='container_file_citation', container_id='box', file_id='f',
+                   filename='🌱 %20.txt', start_index=3, end_index=3 + len(marker))
+        part = self.response['output'][1]['content'][0]
+        part.update(text='证😀(' + marker + ')', annotations=[ref])
+        tool = dict(type='code_interpreter_call', id='ci', code='pass', outputs=None,
+                    container_id='box', status='completed')
+        self.response['output'][0] = tool
+        self.assertIs(read_response_resource(self.response), self.response)
+        # Repeated links can use different encodings but cannot change ID.
+        second = marker.replace('%2F', '/')
+        part['text'] += ' ' + second
+        again = dict(ref, start_index=len(part['text']) - len(second), end_index=len(part['text']))
+        part['annotations'].append(again)
+        self.assertIs(read_response_resource(self.response), self.response)
+        for patch in (dict(file_id='other'), dict(start_index=3, end_index=ref['end_index']),
+                      dict(container_id='missing'), dict(filename='../report')):
+            part['annotations'][1] = dict(again, **patch)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response)
+        part['annotations'] = [ref]
+        for path in ('%FF', 'broken%', 'broken%1', 'a%0A', '../x', 'a/%2e%2e/x', 'a//b', 'a:b', 'a\\b',
+                     'a%00b', 'a%2fb/', 'a b', 'x' * 1025, 'other.txt'):
+            part['text'] = '证😀(sandbox:/mnt/data/' + path + ')'
+            ref['end_index'] = len(part['text']) - 1
+            ref['filename'] = 'expected.txt' if path == 'other.txt' else path.split('/')[-1] or 'b'
+            with self.subTest(path=path), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response)
+        part['text'] = 'sandbox:/mnt/data/' + '界' * 340 + '.txt'
+        ref.update(filename='界' * 340 + '.txt', start_index=0, end_index=len(part['text']))
+        self.assertIs(read_response_resource(self.response), self.response)
+        part['text'] += 'x'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response)
+        part['text'] = part['text'][:-1]
+        cursor = ResponseStreamCursor('resp_a')
+        async def frames():
+            yield self.events[0]
+            yield dict(type='response.completed', sequence_number=1, response=self.response)
+        ref['container_id'] = 'unrelated'
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(frames(), cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_container_source_must_precede_the_message_and_survive_recovery(self):
+        url = 'sandbox:/mnt/data/report.txt'
+        ref = dict(type='container_file_citation', container_id='box', file_id='f',
+                   filename='report.txt', start_index=0, end_index=len(url))
+        message = self.response['output'][1]
+        message['content'][0].update(text=url, annotations=[ref])
+        caller = dict(type='program', caller_id='parent')
+        call = dict(type='shell_call', id='sh', call_id='c', caller=caller, status='completed',
+                    action=dict(commands=['pwd']), environment=dict(type='container_reference', container_id='box'))
+        result = dict(type='shell_call_output', id='out', call_id='c', caller=caller, status='completed',
+                      output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
+        parent = dict(type='program_output', call_id='parent', id='po', status='completed', result=url)
+        program = dict(type='program', id='p', call_id='parent', code='text(42)', fingerprint='seal')
+        self.response['output'] = [result, parent, message]
+        request = dict(input=[program, call])
+        self.assertIs(read_response_resource(self.response, request=request), self.response)
+        self.assertIs(read_response_resource(self.response), self.response)
+        for bad in ([message, call, result, parent], [call, message], [result, message],
+                    [dict(call, environment={'type': 'local'}), result, parent, message],
+                    [result, dict(parent, call_id='other'), message]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(self.response, output=bad))
+        def frames():
+            call['environment']['container_id'] = 'changed'
+            yield self.events[0]
+        self.assertIs(read_response_terminal(frames(), request=request,
+                                             retrieve_stored=lambda _: self.response), self.response)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request)
+        # One omitted call cannot authorize a second, unrelated workspace.
+        message['content'].append(dict(type='output_text', text=url, annotations=[dict(ref, container_id='other')]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response)
 
     def test_citation_uri_in_terminal_stream_and_retrieval(self):
         ref = dict(type='url_citation', title='来源', start_index=1, end_index=3)
@@ -538,6 +836,84 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         item = dict(type='message', role='assistant', status='completed', content=content)
         return dict(object='response', id='resp_x', status='completed', output=[item])
 
+    def test_only_submitted_format_fields_match_sdk_aliases(self):
+        fmt = self.request['text']['format']
+        echo = SimpleNamespace(type=fmt['type'], name=fmt['name'], schema_=deepcopy(fmt['schema']),
+                               schema=lambda: None, strict=None, description=None,
+                               model_fields_set={'type', 'name', 'schema_'})
+        item = dict(self.response('{"n":3}'), text=dict(format=echo, verbosity='high'))
+        self.assertEqual(response_structured_text(item, request=self.request), '{"n":3}')
+        fmt.update(strict=None, description='amount in cents')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+        echo.model_fields_set.update(('strict', 'description'))
+        echo.description = fmt['description']
+        read_response_resource(item, request=self.request)
+        echo.model_fields_set.add('schema')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+        echo.model_fields_set.remove('schema')
+        echo.schema_['$defs']['a/b~']['additionalProperties'] = 0
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+
+    def test_text_options_on_tool_dispatch_and_refusal(self):
+        tool = PromptBindingTests.frames()[-1]['response']
+        request = dict(prompt=tool['prompt'], text=dict(format=dict(type='json_object')))
+        resource = dict(tool, text=deepcopy(request['text']))
+        self.assertEqual(response_client_calls(resource, request=request), tool['output'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(tool, request=request)
+        refused = self.response()
+        refused['output'][0]['content'].append(dict(type='refusal', refusal='no'))
+        refused['text'] = dict(format=dict(type='text'), verbosity='low')
+        read_response_resource(refused, request=dict(text=dict(verbosity='low')))
+        for text in [dict(verbosity='high'), self.request['text']]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(refused, request=dict(text=text))
+        for status in ('failed', 'incomplete', 'cancelled'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(refused, status=status), request=self.request)
+
+    async def test_resume_requires_the_same_text_contract(self):
+        original = deepcopy(self.request)
+        cursor = ResponseStreamCursor()
+        created = dict(type='response.created', sequence_number=0,
+                       response=dict(id='resp_x', text=deepcopy(original['text'])))
+        item = self.response('{"n":3}')
+        final = dict(type='response.completed', sequence_number=1, response=item)
+
+        async def changed():
+            yield created
+            self.request['text']['format']['name'] = 'edited'
+            item['text'] = self.request['text']
+            yield final
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'format differs'):
+            await read_response_terminal_async(changed(), cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 0)
+        for request in (self.request, None):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                read_response_terminal([final], cursor=cursor, request=request)
+        item['text'] = original['text']
+        self.assertIs(read_response_terminal([final], cursor=cursor, request=original), item)
+        self.assertEqual(cursor.sequence_number, 1)
+
+    def test_format_and_literal_apply_through_references(self):
+        rule = dict(type='string', format='hostname', pattern=r'^docs\.test$')
+        self.schema['properties']['n'] = dict(anyOf=[dict(type='null'), rule])
+        for text in ['null', '"docs.test"']:
+            read_response_resource(self.response('{"n":' + text + '}'), request=self.request)
+        for text in ['"docsXtest"', '"other.test"', '"xn--0-ymc5o"']:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response('{"n":' + text + '}'), request=self.request)
+        del rule['pattern']
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response('{"n":"xn--0-ymc5o"}'), request=self.request)
+        rule.update(format='duration', pattern='^P[0-9]+Y$')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response('{"n":"P' + '9'*65536 + '"}'), request=self.request)
+
     def test_complete_object_and_key_limits(self):
         item = self.response('{"n":', '9007199254740993}')
         self.assertIs(read_response_resource(item, request=self.request), item)
@@ -798,6 +1174,129 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_resume_cannot_change_tools_even_if_new_receipt_agrees(self):
+        self.request.update(tool_choice=dict(type='function', name='lookup'),
+                            parallel_tool_calls=False, max_tool_calls=1)
+        self.request['tools'][0].update(parameters=dict(type='object', properties={}), strict=True)
+        original = deepcopy(self.request)
+        cursor = ResponseStreamCursor()
+
+        def interrupt():
+            self.request['tools'][0]['strict'] = False
+            yield self.events[0]
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(interrupt(), cursor=cursor, request=dict(extra_body=self.request))
+        for modified in (self.request, dict(original, tool_choice='auto'), dict(original, max_tool_calls=2),
+                         dict(original, parallel_tool_calls=True), {}, None):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal(self.events[1:], request=modified, cursor=cursor,
+                                       retrieve_stored=lambda _: self.fail('unexpected lookup'))
+            self.assertEqual(cursor.sequence_number, 0)
+        self.response['tool_choice'] = 'auto'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice'):
+            read_response_terminal(self.events[1:], cursor=cursor, request=original)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.response['tool_choice'] = dict(name='lookup', type='function')
+        self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=original), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_tool_choice_preserves_wire_projection_and_supplied_fields(self):
+        for family in ('local_shell', 'web_search', 'web_search_2025_08_26'):
+            choice = dict(type=family)
+            item = SimpleNamespace(type=family, name=None, model_fields_set={'type'})
+            public = dict(type='allowed_tools', mode='required', tools=[item])
+            request = dict(tool_choice=choice)
+            result = dict(self.response, status='incomplete', output=[], tool_choice=public)
+            self.assertIs(read_response_resource(result, request=request), result)
+            for bad in (choice, dict(public, mode='auto'), dict(public, tools=[choice, choice]),
+                        dict(public, tools=[dict(choice, name=None)])):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice'):
+                    read_response_resource(dict(result, tool_choice=bad), request=request)
+        for family in ('web_search_preview', 'web_search_preview_2025_03_11'):
+            direct = dict(type=family)
+            self.assertIsNotNone(read_response_resource(dict(result, tool_choice=direct),
+                                                       request=dict(tool_choice=direct)))
+
+    def test_native_limits_are_checked_before_progress_and_dispatch(self):
+        request = dict(self.request, parallel_tool_calls=False, max_tool_calls=1)
+        for patch in (dict(max_tool_calls=True), dict(parallel_tool_calls=0),
+                      dict(max_tool_calls=None), dict(parallel_tool_calls=True)):
+            value = dict(self.response, created_at=1, **request)
+            value.update(patch)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                response_client_calls(value, request=request)
+            cursor = ResponseStreamCursor()
+            value.update(output=[], status='in_progress')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_terminal([dict(self.events[0], response=value)], cursor=cursor, request=request)
+            self.assertIsNone(cursor.sequence_number)
+
+    def test_compaction_keeps_known_tools_and_replacements_in_order(self):
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        strict = dict(self.request['tools'][0], strict=True, parameters=dict(
+            type='object', required=['path'], properties=dict(path=dict(type='string'))))
+        add = dict(type='additional_tools', id='a', role='developer', tools=[strict])
+        new = dict(add, id='b', tools=self.request['tools'])
+        for history in ([add, seal], [new, add, seal], [new, seal, add]):
+            request = dict(input=history)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal(self.events, request=request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+        for history in ([add, new, seal], [add, seal, new], [seal]):
+            self.assertEqual(response_client_calls(self.response, request=dict(input=history)), [self.call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response, request=dict(input=[dict(role='user', content='q'), seal]))
+
+    def test_bind_references_and_sealed_prefix_before_lookup(self):
+        strict = dict(self.request['tools'][0], strict=True, parameters=dict(
+            type='object', required=['path'], properties=dict(path=dict(type='string'))))
+        add = dict(type='additional_tools', id='a', role='developer', tools=[strict])
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        for reference in [dict(id='a'), dict(id='a', type=None), dict(id='a', type='item_reference')]:
+            req = dict(input=[reference, seal])
+            history = dict(referenced_items=[deepcopy(add)])
+            saved = deepcopy(req)
+
+            def events():
+                history['referenced_items'][0]['tools'][0]['parameters']['required'].clear()
+                yield from self.events[:1]
+
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal(events(), request=req, tool_history=history,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(req, saved)
+        for sealed in (seal, dict(seal, type='reasoning', summary=[])):
+            local = dict(sealed_prefix=dict(encrypted_content='sealed', items=[add]))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(self.response, request=dict(input=[sealed]), tool_history=local)
+            self.call['arguments'] = '{"path":"docs/MODEL.md"}'
+            self.assertEqual(response_client_calls(self.response, request=dict(input=[sealed]),
+                                                   tool_history=local), [self.call])
+            self.call['arguments'] = '{}'
+
+    def test_local_history_must_bind_exactly_and_never_post(self):
+        ref = dict(type='item_reference', id='a')
+        item = dict(id='a', type='message', role='user', content='hello')
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        saved = dict(encrypted_content='sealed', items=[item])
+        for inputs, local in [
+                ([ref], {}), ([ref], dict(referenced_items=[])), ([ref], dict(referenced_items=[ref])),
+                ([ref], dict(referenced_items=[dict(item, id='b')])),
+                ([ref, ref], dict(referenced_items=[item])), ([ref], dict(referenced_items=[item, item])),
+                ([ref, item], dict(referenced_items=[item])), ([ref], dict(referenced_items=[item]*4097)),
+                ([dict(ref, tools=[])], dict(referenced_items=[item])),
+                ([seal], dict(sealed_prefix=dict(saved, encrypted_content='other'))),
+                ([seal], dict(sealed_prefix=dict(saved, items=[ref]))),
+                ([item, seal], dict(sealed_prefix=saved)), ([item], dict(sealed_prefix=saved)),
+                ([seal], dict(sealed_prefix=dict(saved, items=[item]*4096)))]:
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'local tool history'):
+                read_response_terminal(self.events, request=dict(input=inputs), cursor=cursor,
+                                       tool_history=local, retrieve_stored=lambda _: self.fail('lookup'))
+            self.assertIsNone(cursor.response_id)
+
     def test_tool_item_metadata_must_be_replayable(self):
         boundary = '项' * 85 + 'a'
         caller = SimpleNamespace(type='direct', caller_id=None, model_fields_set={'type'})
@@ -918,6 +1417,22 @@ class ResponseCallTests(unittest.TestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
                 read_response_resource(self.response, request=self.request)
 
+    def test_format_failure_does_not_release_call_or_advance_cursor(self):
+        rule = dict(type='string', format='date')
+        params = dict(type='object', properties=dict(at=rule), required=['at'])
+        self.request['tools'][0].update(strict=True, parameters=params)
+        raw = '{"at":"1900-02-29"}'
+        self.call['arguments'] = self.events[2]['delta'] = self.events[3]['arguments'] = raw
+        self.events[4]['item']['arguments'] = raw
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(self.events, request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response, request=self.request)
+        self.request['tools'][0]['strict'] = False
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+
     def test_parameters_are_pinned_before_the_first_fragment(self):
         schema = dict(type='object', required=['path'], properties=dict(path=dict(const='safe')))
         self.request['tools'][0].update(parameters=schema, strict=True)
@@ -930,6 +1445,13 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
             read_response_terminal(stream(), request=self.request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal(self.events[1:], request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        schema['required'].append('path')
+        value = '{"path":"safe"}'
+        self.events[2]['delta'] = self.events[3]['arguments'] = value
+        self.events[4]['item']['arguments'] = self.call['arguments'] = value
         self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
                       self.response)
         self.assertEqual(cursor.sequence_number, 5)
@@ -1077,9 +1599,34 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(stream(), request=self.request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal(self.events[1:], request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        selector['name'] = 'other'
+        self.events[1]['item']['name'] = self.events[4]['item']['name'] = self.call['name'] = 'other'
         self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
                       self.response)
         self.assertEqual(cursor.sequence_number, 5)
+
+    def test_resume_binds_history_tools_and_approval_evidence(self):
+        add = dict(type='additional_tools', id='a', tools=self.request['tools'])
+        original = dict(input=[dict(type='item_reference', id='a')])
+        history = dict(referenced_items=[add])
+        decision = dict(type='mcp_approval_response', approval_request_id='auth', approve=False)
+        proposal = dict(type='mcp_approval_request', id='auth', server_label='docs',
+                        name='read', arguments='{}')
+        for opts, changed in (
+                (dict(request=dict(input=[add])), dict(request=dict(input=[]))),
+                (dict(request=original, tool_history=history), dict(request=original)),
+                (dict(request=dict(input=[decision])), dict(request=dict(input=[dict(decision, approve=True)]))),
+                (dict(request=dict(input=[decision]), mcp_approval_requests=[proposal]),
+                 dict(request=dict(input=[decision]), mcp_approval_requests=[dict(proposal, name='other')]))):
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(self.events[:1], cursor=cursor, **opts)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal(self.events[1:], cursor=cursor, **changed)
+            self.assertEqual(cursor.sequence_number, 0)
 
     def test_completed_calls_need_a_matching_declaration_and_direct_selector(self):
         for options in (dict(tool_choice='none'), dict(tools=[]),
@@ -1121,6 +1668,42 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
                           caller=dict(type='program', caller_id='parent'))
         self.request = dict(input='go', tools=[dict(type='programmatic_tool_calling')])
         self.response = dict(object='response', id='r', status='completed', output=[self.program, self.result])
+
+    def test_program_file_frames_and_escaped_text(self):
+        import json
+        prefix = 'q4t_program_content_v1\n'
+        png = ('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAA'
+               'CQd1PeAAAADElEQVR4nGPYoiECAAKEAPFkHeRLAAAAAElFTkSuQmCC')
+        video = dict(type='input_video_frames', video_frames=[png, png], video_timestamps=[0, 86400])
+        text = dict(type='input_text', text=prefix + '{}')
+        image = dict(type='input_image', image_url=png, detail='original')
+        for parts in ([text, video, image], [text] * 256):
+            self.result['result'] = prefix + json.dumps(parts)
+            self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for times in ([False, 1], [1, 1], [-1, 0], [0], [1, 86401], [1, '2']):
+            self.result['result'] = prefix + json.dumps([dict(video, video_timestamps=times)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=self.request)
+        self.result['result'] = prefix + json.dumps([video]).replace('86400', '1e-999')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+
+    def test_bad_program_media_stops_dispatch_and_allows_corrected_replay(self):
+        self.request['tools'].append(dict(type='function', name='read'))
+        direct = dict(self.child, caller=None)
+        self.response['output'].append(direct)
+        self.result['result'] = 'q4t_program_content_v1\n[{"type":"input_file","file_id":"f"}]'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'program media'):
+            response_client_calls(self.response, request=self.request)
+        self.response['output'].pop()
+        cursor = ResponseStreamCursor('r', 4)
+        terminal = dict(type='response.completed', sequence_number=5, response=self.response)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([terminal], cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 4)
+        self.result['result'] = 'literal q4t_program_content_v1\n{}'
+        self.assertIs(read_response_terminal([terminal], cursor=cursor, request=self.request), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
 
     def test_program_contract_differs_from_direct_and_prior_declarations(self):
         tool = dict(type='function', name='read', allowed_callers=['programmatic', 'direct'],
@@ -1236,11 +1819,69 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
     def test_discovery_cannot_replace_submitted_parameters(self):
         self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
         self.tool['parameters'] = dict(properties={'path': dict(const='changed')})
-        self.lookup['arguments'] = '{"path":"changed"}'
+        for path in ('safe', 'changed'):
+            self.lookup['arguments'] = '{"path":"' + path + '"}'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+                read_response_resource(self.response, request=self.request)
+        self.tool['parameters'] = deepcopy(self.request['tools'][1]['parameters'])
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
             read_response_resource(self.response, request=self.request)
         self.lookup['arguments'] = '{"path":"safe"}'
         self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+
+    def test_search_preserves_explicit_constraints_and_server_defaults(self):
+        def check():
+            return read_response_resource(self.response, request=self.request)
+
+        declared = self.request['tools'][1]
+        declared['parameters'] = dict(type='object', properties={
+            'set': dict(type='array', items=dict(type='object', properties={'ok': dict(type='boolean')}))})
+        self.lookup['arguments'] = '{"set":[{"ok":true}]}'
+        nested = dict(type='object', properties={'ok': dict(type='boolean')},
+                      additionalProperties=False, required=['ok'])
+        self.tool.update(strict=True, parameters=dict(type='object', required=['set'],
+                         additionalProperties=False, properties={'set': dict(type='array', items=nested)}))
+        before = deepcopy(self.request)
+        self.assertIs(check(), self.response)
+        self.assertEqual(before, self.request)
+        self.lookup['arguments'] = '{"set":[{}]}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            check()
+        self.lookup['arguments'] = '{"set":[{"ok":true}]}'
+        nested['required'] = []
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            check()
+        declared['parameters'] = dict(type='object', additionalProperties=True)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            check()
+        self.tool.update(strict=False, parameters=deepcopy(declared['parameters']))
+        self.assertIs(check(), self.response)
+        declared.update(strict=False, output_schema=dict(type='object', required=['source']))
+        self.tool['output_schema'] = deepcopy(declared['output_schema'])
+        self.assertIs(check(), self.response)
+        for key, value in [('output_schema', None), ('output_schema', {}), ('strict', True),
+                           ('parameters', {}), ('strict', 0)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
+                changed = deepcopy(self.response)
+                changed['output'][1]['tools'][0][key] = value
+                read_response_resource(changed, request=self.request)
+
+    def test_search_default_empty_arguments_and_custom_grammar(self):
+        self.tool.update(strict=True, parameters=dict(type='object', properties={},
+                         additionalProperties=False, required=[]))
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.lookup['arguments'] = '{"extra":42}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        self.response['output'].pop()
+        self.tool = dict(type='custom', name='read', defer_loading=True,
+                         format=dict(type='grammar', syntax='regex', definition='read'))
+        self.result['tools'] = [self.tool]
+        self.request['tools'][1] = deepcopy(self.tool)
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.tool['format']['definition'] = 'write'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            read_response_resource(self.response, request=self.request)
 
     def test_deferred_activation_follows_search_order_and_budget(self):
         check = lambda: read_response_resource(self.response, request=self.request)
@@ -1366,6 +2007,13 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
     def read(self, *items):
         return read_response_resource(dict(self.response, output=list(items)), request=self.request)
 
+    def test_local_catalog_history_cannot_issue_an_approval(self):
+        request = dict(self.request, input=[self.proposal, dict(id='decision')])
+        local = dict(referenced_items=[dict(self.decision, id='decision')])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request, tool_history=local)
+        read_response_resource(dict(self.response, output=[]), request=request, tool_history=local)
+
     def test_resumed_call_requires_the_original_proposal_and_one_receipt(self):
         self.read(self.call)
         for patch in (dict(name='other'), dict(arguments='{"line":2}'), dict(arguments='{"line": 1}'),
@@ -1464,6 +2112,7 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         cursor = ResponseStreamCursor()
         event = dict(type='response.created', sequence_number=0, response=dict(id='r'))
         options = dict(request=self.request, cursor=cursor, mcp_approval_requests=[self.proposal])
+        original = self.proposal['arguments']
 
         async def stream():
             yield event
@@ -1475,12 +2124,18 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             await read_response_terminal_async(stream(), retrieve_stored=swapped, **options)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal([], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
+        self.proposal['arguments'] = self.call['arguments'] = original
         change = dict(type='response.output_item.added', output_index=0, sequence_number=1,
                       item=dict(self.call, name='other', status='in_progress', output=None))
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal([change], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
         self.assertEqual(cursor.sequence_number, 0)
         self.request['input'] = [self.proposal, self.decision]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal([], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
+        self.request['input'] = [self.decision]
 
         def lookup(rid):
             self.decision['approve'] = False
@@ -1490,8 +2145,9 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 
 class HostedCallTests(unittest.TestCase):
     def setUp(self):
-        self.file = dict(type='file_search_call', id='fs_a', status='completed')
-        self.web = dict(type='web_search_call', id='ws_a', status='completed')
+        self.file = dict(type='file_search_call', id='fs_a', status='completed', queries=['q'], results=None)
+        self.web = dict(type='web_search_call', id='ws_a', status='completed',
+                        action=dict(type='search', query='q', queries=['q']))
         self.request = dict(max_tool_calls=1)
         self.response = dict(object='response', id='r', status='completed', max_tool_calls=64,
                              output=[self.file, self.web])
@@ -1499,6 +2155,69 @@ class HostedCallTests(unittest.TestCase):
     def read(self, *items):
         self.response['output'] = list(items)
         return read_response_resource(self.response, request=self.request)
+
+    def test_forced_program_does_not_open_direct_dispatch_after_resume(self):
+        choice = dict(type='programmatic_tool_calling')
+        tool = dict(type='function', name='read', allowed_callers=['direct', 'programmatic'])
+        direct = dict(type='function_call', id='f', call_id='c', name='read', arguments='{}')
+        parent = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(direct, caller=dict(type='program', caller_id='run'))
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        self.request.update(input='run', tools=[choice, tool], tool_choice=choice)
+        self.assertIs(self.read(parent, child), self.response)
+        self.assertIs(self.read(parent, end), self.response)
+        for items in ([direct], [parent, end, direct], [parent, end, child]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        self.request.update(input=[parent])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts'):
+            self.read(end, direct)
+        self.request['tool_choice'] = dict(type='allowed_tools', mode='auto', tools=[choice, tool])
+        self.assertIs(self.read(end, direct), self.response)
+        self.request['tool_choice'] = 'none'
+        self.assertIs(self.read(child), self.response)
+
+    def test_selector_failure_on_lookup_preserves_only_progress(self):
+        self.request['tool_choice'] = dict(type='programmatic_tool_calling')
+        self.response['output'] = [self.file]
+        events = [dict(type='response.created', response=dict(id='r'), sequence_number=0),
+                  dict(type='response.in_progress', response=dict(id='r'), sequence_number=1),
+                  dict(type='response.output_item.added', item=dict(self.file, status='in_progress', queries=[]),
+                       output_index=0, sequence_number=2)]
+        for count in (2, 3):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                read_response_terminal(events[:count], cursor=cursor, request=self.request,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(cursor.sequence_number, 1)
+
+    def test_hosted_selection_checks_callers_and_web_aliases(self):
+        for name in ('web_search', 'web_search_2025_08_26', 'web_search_preview',
+                     'web_search_preview_2025_03_11'):
+            self.request['tool_choice'] = dict(type=name)
+            self.assertIs(self.read(self.web), self.response)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Hosted call'):
+                self.read(self.file)
+        program = dict(type='programmatic_tool_calling')
+        run = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        shell = dict(type='shell_call', id='s', call_id='c', status='completed',
+                     action=dict(commands=['pwd']), environment=dict(type='local'))
+        python = dict(type='code_interpreter_call', id='ci_p_' + '1' * 56, status='completed',
+                      container_id='box', code='pass', outputs=None)
+        tools = [program, dict(type='shell', allowed_callers=['direct', 'programmatic']),
+                 dict(type='code_interpreter', allowed_callers=['programmatic'])]
+        self.request.update(input='go', max_tool_calls=2, tools=tools, tool_choice=program)
+        child = dict(shell, caller=dict(type='program', caller_id='run'))
+        self.assertIs(self.read(run, child), self.response)
+        self.assertIs(self.read(run, python), self.response)
+        for items in ([run, shell], [child], [python], [run, dict(python, id='ci_direct')],
+                      [run, dict(shell, caller=dict(type='direct', caller_id='run'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*items)
+        tools[1]['allowed_callers'] = tools[2]['allowed_callers'] = ['direct']
+        for item in (child, python):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(run, item)
 
     def test_structured_turn_distinguishes_hosted_work_from_client_waits(self):
         self.request.update(max_tool_calls=3, text=dict(format=dict(type='json_object')))
@@ -1513,7 +2232,8 @@ class HostedCallTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP arguments JSON'):
             self.read(self.file, dict(approval, arguments='{"x":1,"x":2}'))
         hosted = dict(shell, environment=dict(type='container_reference', container_id='box'))
-        receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        receipt = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                       output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
         end = dict(type='program_output', id='po', call_id='p1', status='completed', result='{}')
         for output in ([self.file], [self.web], [hosted, receipt], [program, end],
@@ -1554,8 +2274,8 @@ class HostedCallTests(unittest.TestCase):
 
     def test_agent_receipts_cannot_be_reassigned_or_recounted(self):
         ident = dict(call_id='c', agent=dict(agent_name='main'), action='wait_agent')
-        call = dict(ident, type='multi_agent_call', id='a', arguments='{}')
-        part = dict(type='output_text', text='{}')
+        call = dict(ident, type='multi_agent_call', id='a', arguments='{"target":"main/reader"}')
+        part = dict(type='output_text', text='{"agent_name":"main/reader","parent":"main","status":"interrupted"}')
         result = dict(ident, type='multi_agent_call_output', id='b', output=[part])
         self.assertIs(self.read(call, result), self.response)
         for items in ([call], [result], [call, dict(result, action='send_input')],
@@ -1569,7 +2289,8 @@ class HostedCallTests(unittest.TestCase):
         local = dict(type='shell_call', id='s', call_id='c', status='completed',
                      action=dict(commands=['pwd']), environment=dict(type='local'))
         hosted = dict(local, environment=dict(type='container_reference', container_id='box'))
-        result = dict(type='shell_call_output', id='o', call_id='c', status='completed')
+        result = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                      output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         self.assertIs(self.read(self.file, local), self.response)
         self.assertIs(self.read(hosted, result), self.response)
         for items in ([hosted], [local, result], [hosted, dict(result, call_id='b')],
@@ -1585,7 +2306,7 @@ class HostedCallTests(unittest.TestCase):
             self.request['max_tool_calls'] = 2
             yield dict(type='response.created', sequence_number=0, response=dict(id='r'))
             yield dict(type='response.output_item.added', sequence_number=1, output_index=0,
-                       item=dict(self.file, status='in_progress'))
+                       item=dict(self.file, status='in_progress', queries=[]))
 
         cursor = ResponseStreamCursor('r')
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
@@ -2332,6 +3053,96 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cursor.response_id, 'resp_a')
 
 
+class TerminalDiagnosticTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.error = dict(code='server_error', type='background_execution_interrupted',
+                          message='Execution owner ended')
+        self.failed = dict(id='r', object='response', status='failed', output=[], error=self.error,
+                           completed_at=None, incomplete_details=None, usage=None)
+
+    def test_terminal_diagnostics_keep_public_causes_and_projections(self):
+        for code, cause in [('server_error', 'background_execution_interrupted'),
+                            ('server_error', 'original'), ('invalid_prompt', 'context_length_exceeded'),
+                            ('rate_limit_exceeded', 'client_tpm_exhausted'), ('image_file_not_found', None)]:
+            error = dict(code=code, message='detail')
+            if cause:
+                error['type'] = cause
+            resource = dict(self.failed, error=error)
+            self.assertIs(read_response_resource(resource), resource)
+            self.assertEqual(response_client_calls(resource), [])
+        projected = dict(id='r', status='failed', error=dict(code='server_error'))
+        self.assertIs(read_response_terminal([dict(type='response.failed', response=projected)]), projected)
+        sdk = SimpleNamespace(id='r', object='response', status='failed', output=[],
+                              model_fields_set={'id', 'object', 'status', 'output'},
+                              error=None, completed_at=None, incomplete_details=None)
+        self.assertIs(read_response_resource(sdk), sdk)
+        for details in ({}, {'reason': 'max_output_tokens'}, {'reason': 'content_filter'}):
+            resource = dict(id='r', object='response', status='incomplete', output=[],
+                            error=None, incomplete_details=details)
+            self.assertIs(read_response_resource(resource), resource)
+
+    def test_terminal_diagnostics_reject_contradictions_before_dispatch(self):
+        bad = [dict(error=None), dict(error=[]), dict(error={}), dict(status='cancelled'),
+               dict(completed_at=1), dict(incomplete_details={}), dict(status='incomplete'),
+               dict(status='cancelled', error=None, incomplete_details={})]
+        for change in (dict(code='background_execution_interrupted'), dict(code=[]), dict(type=3),
+                       dict(type=''), dict(message=False), dict(message=None)):
+            bad.append(dict(error=dict(self.error, **change)))
+        missing = dict(self.failed)
+        del missing['error']
+        stripped = dict(id='r', object='response', status='failed', output=[], store=True, created_at=1)
+        for item in [missing, stripped, dict(self.failed, error=dict(code='server_error')),
+                     *[dict(self.failed, **patch) for patch in bad]]:
+            with self.subTest(item=item):
+                with self.assertRaises(ResponseStreamProtocolError) as raised:
+                    response_client_calls(item)
+                self.assertEqual(raised.exception.response_id, 'r')
+        for details in (None, [], 'reason', {'reason': 'length'}, {'reason': False}):
+            with self.subTest(details=details), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(id='r', object='response', status='incomplete',
+                                            output=[], error=None, incomplete_details=details))
+
+    def test_terminal_diagnostics_store_in_sdk_extras(self):
+        for store in (True, False):
+            response = SimpleNamespace(id='r', object='response', status='failed', output=[],
+                                       created_at=10, model_extra={'store': store},
+                                       model_fields_set={'id', 'object', 'status', 'created_at', 'output'},
+                                       completed_at=None, error=None, incomplete_details=None)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(response)
+            response.model_fields_set.add('error')
+            response.error = SimpleNamespace(**self.error)
+            self.assertIs(read_response_resource(response), response)
+
+    async def test_terminal_diagnostics_preserve_cursor_and_unknown_event(self):
+        cursor = ResponseStreamCursor('r', 2)
+        calls = []
+
+        async def lookup(identifier):
+            calls.append(identifier)
+            return dict(self.failed, error=None)
+
+        async def emit(*events):
+            for event in events:
+                yield event
+
+        bad = dict(type='response.failed', sequence_number=3, response=dict(self.failed, error=None))
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(emit(bad), cursor=cursor, retrieve_stored=lookup)
+        self.assertEqual((cursor.sequence_number, calls), (2, []))
+        with self.assertRaises(ResponseStreamProtocolError):
+            await read_response_terminal_async(emit(), cursor=cursor, retrieve_stored=lookup)
+        self.assertEqual((cursor.sequence_number, calls), (2, ['r']))
+        unknown = dict(type='error', code='object_commit_unknown', message='Read r', sequence_number=3)
+        with self.assertRaises(ResponseStreamError) as caught:
+            await read_response_terminal_async(emit(unknown), cursor=cursor, retrieve_stored=lookup)
+        self.assertIs(caught.exception.event, unknown)
+        self.assertEqual((caught.exception.response_id, cursor.sequence_number, calls), ('r', 2, ['r']))
+        good = dict(bad, response=self.failed)
+        self.assertIs(read_response_terminal([good], cursor=cursor), self.failed)
+        self.assertEqual(cursor.sequence_number, 3)
+
+
 class StoredTerminalTests(unittest.IsolatedAsyncioTestCase):
     def test_known_id_is_queried_once_and_only_events_advance_the_cursor(self):
         for status in ('cancelled', 'failed', 'completed', 'incomplete'):
@@ -2469,3 +3280,343 @@ class ManagedPairTests(unittest.TestCase):
         events[0]['item'] = self.result
         self.assertIs(read_response_terminal(events, cursor=cursor, request=self.request), self.response)
         self.assertEqual(cursor.sequence_number, 6)
+
+
+class FileSearchReceipts(unittest.TestCase):
+    def setUp(self):
+        self.tool = dict(type='file_search', vector_store_ids=['vs_a'], max_num_results=2,
+                         ranking_options=dict(score_threshold=0.75))
+        self.request = dict(input='Find PLE', tools=[self.tool], include=['file_search_call.results'])
+        self.hit = dict(file_id='file_x', filename='模型.md', text='PLE', score=0.9,
+                        attributes={'approved': True, 'rank': 1, 'source': 'a'})
+        self.item = dict(type='file_search_call', id='fs_a', status='completed',
+                         queries=['PLE SSD'], results=[self.hit])
+
+    def end(self, **item):
+        return dict(object='response', id='r', status='completed', output=[dict(self.item, **item)])
+
+    def test_projection_can_change_on_get_only(self):
+        hidden = dict(self.request, include=[])
+        for options, value in [(dict(request=hidden), None),
+                               (dict(request=self.request), [self.hit]),
+                               (dict(request=hidden, retrieval_include=self.request['include']), [self.hit]),
+                               (dict(request=self.request, retrieval_include=[]), None)]:
+            response = self.end(results=value)
+            self.assertIs(read_response_resource(response, **options), response)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=[] if value is None else None), **options)
+        read_response_resource(self.end(results=[]), request=self.request)
+        read_response_resource(self.end(results=None, status='incomplete'), request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.end(status='incomplete'), request=self.request)
+
+    def test_visible_queries_and_rows_match_native_contract(self):
+        for queries in ([], [''], ['a'] * 17, ['你' * 21846], [False], ['x', '\ud800']):
+            with self.subTest(queries=repr(queries)[:25]), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(queries=queries), request=self.request)
+        for change in (dict(file_id='f'), dict(filename=''), dict(score=True), dict(score=-0.1),
+                       dict(score=1.1), dict(score=0.7), dict(text=''), dict(text=3),
+                       dict(attributes={'nested': {}}), dict(attributes={'key': '𐀀' * 513})):
+            with self.subTest(field=list(change)), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=[dict(self.hit, **change)]), request=self.request)
+        # Different chunks of the same file are valid. Limits must match a single declaration.
+        hits = [self.hit, dict(self.hit, text='second', score=0.85, attributes=None)]
+        read_response_resource(self.end(results=hits), request=self.request)
+        tools = [dict(self.tool, max_num_results=1),
+                 dict(self.tool, ranking_options=dict(score_threshold=0.95))]
+        for setup in (dict(self.request, tools=tools), dict(self.request, tools=[])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=hits), request=setup)
+
+    def test_partial_terminal_does_not_relax_file_visibility(self):
+        for terminal in [dict(status='failed', error=dict(code='server_error', message='failure')),
+                         dict(status='incomplete', incomplete_details=dict(reason='max_output_tokens')),
+                         dict(status='cancelled')]:
+            resource = dict(self.end(), **terminal)
+            read_response_resource(resource, request=self.request)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=self.request, retrieval_include=[])
+
+    def test_file_citations_use_previous_hits_and_unicode_positions(self):
+        text = '📄 模型[file:file_x]。'
+        ref = dict(type='file_citation', file_id='file_x', filename='模型.md', index=len(text)-1)
+        part = dict(type='output_text', text=text, annotations=[ref])
+        message = dict(type='message', id='m', role='assistant', status='completed', content=[part])
+        resource = self.end()
+        resource['output'].append(message)
+        read_response_resource(resource, request=self.request)
+        for edit in (dict(index=len(text)), dict(filename='other'), dict(file_id='file_other')):
+            part['annotations'] = [dict(ref, **edit)]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=self.request)
+        part['annotations'] = [ref]
+        resource['output'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=self.request)
+
+    def test_done_receipt_pinned_before_sdk_reuses_objects(self):
+        for field in ('queries', 'text', 'score', 'attributes', 'filename'):
+            item = deepcopy(self.item)
+
+            def events():
+                yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+                yield dict(type='response.output_item.added', output_index=0, sequence_number=1,
+                           item=dict(item, queries=[], results=None, status='in_progress'))
+                for i, phase in enumerate(('in_progress', 'searching', 'completed'), start=2):
+                    yield dict(type='response.file_search_call.' + phase,
+                               output_index=0, item_id='fs_a', sequence_number=i)
+                yield dict(type='response.output_item.done', output_index=0, item=item, sequence_number=5)
+                if field == 'queries':
+                    item['queries'][0] = 'changed'
+                elif field == 'attributes':
+                    item['results'][0]['attributes']['rank'] = 3
+                else:
+                    item['results'][0][field] = 0.8 if field == 'score' else 'changed'
+                yield dict(type='response.completed', sequence_number=6, response=self.end(**item))
+
+            cursor = ResponseStreamCursor('r')
+            with self.subTest(field=field), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events(), request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(cursor.terminal)
+
+
+class WebSearchReceipts(unittest.TestCase):
+    def setUp(self):
+        self.page = 'https://news.example.org/page'
+        self.hit = dict(type='image_result', image_url='https://cdn.test/one', source_website_url=self.page,
+                        thumbnail_url=None, thumbnail_width=64, image_height=720, caption='路线')
+        self.action = dict(type='search', query='路线', queries=['路线', 'PLE'],
+                           sources=[dict(type='url', url=self.page)])
+        self.item = dict(type='web_search_call', id='ws_x', status='completed', action=self.action, results=[self.hit])
+        self.resource = dict(object='response', id='r', status='completed', output=[self.item])
+        self.tool = dict(type='web_search', search_context_size='low', filters=dict(allowed_domains=['EXAMPLE.org.']),
+                         search_content_types=['text', 'image'], image_settings=dict(caption=True, max_results=1))
+        self.req = dict(input='query', tools=[self.tool], include=['web_search_call.action.sources',
+                                                                 'web_search_call.results'])
+
+    def read(self, **options):
+        return read_response_resource(self.resource, request=self.req, **options)
+
+    def test_independent_projections_and_metadata(self):
+        self.assertIs(self.read(), self.resource)
+        self.assertIs(read_response_resource(self.resource), self.resource)
+        for selection in ([], self.req['include'][:1], self.req['include'][1:]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(retrieval_include=selection)
+        for change in (dict(thumbnail_url='missing'), dict(thumbnail_width='64'), dict(image_height=True),
+                       dict(source_website_url=self.page + '2'), dict(caption='汉' * 1366), dict(extra=1)):
+            self.item['results'] = [dict(self.hit, **change)]
+            with self.subTest(change=next(iter(change))), self.assertRaises(ResponseStreamProtocolError):
+                self.read()
+        self.item['results'] = []
+        self.read()
+
+    def test_page_commands_and_skipped_search(self):
+        self.item['results'] = []
+        for kind in ('open_page', 'find_in_page'):
+            action = dict(type=kind, url=self.page)
+            if kind == 'find_in_page':
+                action['pattern'] = '查'
+            self.item['action'] = action
+            self.read()
+            for edit in (dict(sources=[]), dict(pattern=''), dict(url='file:///tmp/test'),
+                         dict(url='http://user@example.org/'), dict(url='https://example.org:0/'),
+                         dict(url='https://notexample.org/'), dict(url='https://example.org/a#b')):
+                self.item['action'] = dict(action, **edit)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    self.read()
+        self.item.update(action=dict(self.action, sources=[]), status='incomplete', results=None)
+        self.read()
+        self.item['results'] = []
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_entire_selected_declaration_applies(self):
+        self.item['results'] = [self.hit, dict(self.hit, image_url='https://cdn.test/two')]
+        self.req['tools'].append(dict(self.tool, image_settings=dict(max_results=2, caption=False)))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.req['tools'][1]['image_settings']['caption'] = True
+        self.read()
+        self.req['tool_choice'] = dict(type='web_search_preview')
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        del self.req['tool_choice']
+        self.req['tools'] = []
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_search_bounds_and_later_failure(self):
+        self.action['sources'] *= 5
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.action['sources'] = self.action['sources'][:1]
+        self.tool['filters']['blocked_domains'] = ['news.example.org']
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.tool['filters']['blocked_domains'] = []
+        self.resource.update(status='incomplete', incomplete_details=dict(reason='max_output_tokens'))
+        self.read()
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(retrieval_include=[])
+
+    def test_citation_markers_and_prior_context(self):
+        def marker(url):
+            return '[source](<' + url + '>)'
+
+        other = 'https://a.example.org/'
+        first, second = marker(self.page), marker(other)
+        text = '📄' + first + '、' + second
+        refs = [dict(type='url_citation', url=other, title='A', start_index=2+len(first), end_index=len(text)),
+                dict(type='url_citation', url=self.page, title='B', start_index=1, end_index=1+len(first))]
+        part = dict(type='output_text', text=text, annotations=refs)
+        self.resource['output'].append(dict(type='message', id='m', role='assistant',
+                                            status='completed', content=[part]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+        self.req['previous_response_id'] = 'resp_prior'
+        self.resource['previous_response_id'] = 'resp_prior'
+        self.read()
+        del self.req['previous_response_id']
+        del self.resource['previous_response_id']
+        self.action['sources'].append(dict(type='url', url=other))
+        self.read()
+        refs[1]['start_index'] += 1
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read()
+
+    def test_stream_pins_action_and_result_before_sdk_mutation(self):
+        def events():
+            yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+            yield dict(type='response.output_item.added', output_index=0, sequence_number=1,
+                       item=dict(self.item, action=dict(self.action, sources=[]),
+                                 results=None, status='in_progress'))
+            for i, phase in enumerate(('in_progress', 'searching', 'completed'), start=2):
+                yield dict(type='response.web_search_call.' + phase, output_index=0, item_id='ws_x', sequence_number=i)
+            yield dict(type='response.output_item.done', output_index=0, item=self.item, sequence_number=5)
+            self.hit['image_height'] += 1
+            yield dict(type='response.completed', sequence_number=6, response=self.resource)
+
+        cursor = ResponseStreamCursor('r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'snapshot'):
+            read_response_terminal(events(), request=self.req, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
+
+class ExecutionReceipts(unittest.TestCase):
+    def setUp(self):
+        self.request = dict(input='read', tools=[dict(type='shell', environment=dict(
+            type='container_reference', container_id='box'))])
+        self.rows = [dict(stdout='📄Q', stderr='!', outcome=dict(type='exit', exit_code=7)),
+                     dict(stdout='', stderr='', outcome=dict(type='timeout'))]
+        self.action = dict(commands=['one', 'two'], max_output_length=3, timeout_ms=50)
+        self.call = dict(type='shell_call', id='s', call_id='c', status='completed', action=self.action,
+                         environment=dict(type='container_reference', container_id='box'))
+        self.item = dict(type='shell_call_output', id='o', call_id='c', status='completed',
+                         output=self.rows, max_output_length=3)
+        self.end = dict(object='response', id='r', status='completed', output=[self.call, self.item])
+
+    def test_shell_command_pair_and_character_budget(self):
+        read_response_resource(self.end, request=self.request)
+        for edits in (dict(timeout_ms=None), dict(commands=['one']), dict(max_output_length=4)):
+            self.call['action'] = dict(self.action, **edits)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end, request=self.request)
+        self.call['action'] = self.action
+        self.rows[0]['stderr'] = '!!'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.end, request=self.request)
+
+    def test_shell_suffix_and_early_lookup(self):
+        def frame(step, i, command, **data):
+            return dict(type='response.shell_call_output_content.' + step, sequence_number=i,
+                        output_index=1, command_index=command, item_id='o', **data)
+
+        events = [frame('delta', 9, 0, delta=dict(stdout='Q', stderr='!')),
+                  frame('done', 10, 0, output=[self.rows[0]]),
+                  frame('done', 11, 1, output=[self.rows[1]]),
+                  dict(type='response.output_item.done', sequence_number=12, output_index=1, item=self.item),
+                  dict(type='response.completed', sequence_number=13, response=self.end)]
+        for n in (1, 2, 3, 4, 5):
+            cursor = ResponseStreamCursor('r', 8)
+            self.assertIs(read_response_terminal(events[:n], request=self.request, cursor=cursor,
+                                                 retrieve_stored=lambda _: self.end), self.end)
+            self.assertEqual(cursor.terminal, n == 5)
+        for delta in (dict(stdout='X'), dict(stdout=''), dict(stderr='?'), dict(other='!')):
+            cursor = ResponseStreamCursor('r', 8)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([dict(events[0], delta=delta), *events[1:]],
+                                       request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 8)
+
+    def test_interpreter_projection_owner_and_late_failure(self):
+        logs = [dict(type='logs', logs='异常\n')]
+        item = dict(type='code_interpreter_call', id='ci', code='raise Exception()', status='failed',
+                    container_id='box', outputs=logs)
+        req = dict(input='run', tools=[dict(type='code_interpreter', container='box')])
+        response = dict(self.end, output=[item])
+        selection = ['code_interpreter_call.outputs']
+        for terminal in ({}, dict(status='cancelled')):
+            resource = dict(response, **terminal)
+            read_response_resource(resource, request=req, retrieval_include=selection)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=req)
+        for edit in (dict(container_id='wrong'), dict(outputs=None), dict(outputs=logs * 2),
+                     dict(outputs=[dict(type='logs', logs='a' * ((68 << 10) + 1))])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(response, output=[dict(item, **edit)]),
+                                       request=req, retrieval_include=selection)
+
+
+class DelegatedResultTests(unittest.TestCase):
+    request = dict(input='delegate', multi_agent=dict(enabled=True))
+    target = 'root/reader'
+    done = dict(agent_name=target, parent='root', status='completed', output='37')
+    child = dict(type='message', id='m', status='completed', role='assistant',
+                 agent=dict(agent_name=target), content=[dict(type='output_text', text='37', annotations=[])])
+
+    def pair(self, action, args, value, owner='root'):
+        ident = dict(call_id=action, agent=dict(agent_name=owner), action=action)
+        call = dict(ident, type='multi_agent_call', id='a_' + action, arguments=json.dumps(args))
+        part = dict(type='output_text', text=value if isinstance(value, str) else json.dumps(value))
+        return call, dict(ident, type='multi_agent_call_output', id='b_' + action, output=[part])
+
+    def read(self, *items):
+        end = dict(object='response', id='r', status='completed', output=list(items))
+        self.assertIs(read_response_resource(end, request=self.request), end)
+
+    def test_wait_matches_visible_answer_and_rejects_duplicate_keys(self):
+        call, result = self.pair('wait_agent', dict(target=self.target), self.done)
+        self.read(call, self.child, result)
+        for value in (dict(self.done, output='88'), dict(self.done, parent='other'),
+                      dict(self.done, agent_name='root/other'), '{"error":"a","error":"b"}'):
+            _, wrong = self.pair('wait_agent', dict(target=self.target), value)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(call, self.child, wrong)
+        partial = dict(self.child, status='incomplete', content=[dict(type='refusal', refusal='no')])
+        _, receipt = self.pair('wait_agent', dict(target=self.target),
+                               dict(self.done, status='incomplete', output='no'))
+        self.read(call, partial, receipt)
+
+    def test_new_task_cannot_reuse_old_answer(self):
+        wait = self.pair('wait_agent', dict(target=self.target), self.done)
+        self.read(*wait)  # Already finished in a prior session turn.
+        for action, args in [('spawn_agent', dict(name='reader', task='read')),
+                             ('followup_task', dict(target=self.target, task='retry'))]:
+            start = self.pair(action, args, dict(agent_name=self.target, parent='root', status='queued'))
+            self.read(*start, self.child, *wait)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(*start, *wait)
+
+    def test_list_interruption_and_delivery_are_distinct(self):
+        self.read(self.child, *self.pair('list_agents', {}, dict(agents=[self.done])))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(*self.pair('list_agents', {}, dict(agents=[self.done, self.done])))
+        self.read(*self.pair('interrupt_agent', dict(target=self.target),
+                            dict(agent_name=self.target, parent='root', status='interrupted')))
+        args = dict(target='root', message='ok')
+        self.read(*self.pair('send_message', args, dict(target='root', status='delivered'), self.target))
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(*self.pair('send_message', args, self.done, self.target))

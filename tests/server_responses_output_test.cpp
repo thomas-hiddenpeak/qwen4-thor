@@ -1354,6 +1354,81 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(container_file_citations_require_one_owner_and_check_each_file_once) {
+  ResponsesOutput output;
+  std::string wire;
+  size_t index;
+  Json a, b;
+  Q4T_CHECK(q4t::io::ParseJson(R"([
+    {"container_id":"a","id":"a1","path":"/mnt/data/x","source":"assistant"},
+    {"container_id":"a","id":"a2","path":"/mnt/data/y","source":"assistant"}
+  ])",
+                               &a) &&
+            q4t::io::ParseJson(R"([
+    {"container_id":"b","id":"b1","path":"/mnt/data/x","source":"assistant"},
+    {"container_id":"b","id":"b2","path":"/mnt/data/z","source":"assistant"}
+  ])",
+                               &b));
+  Q4T_CHECK(output.Init(Options(), "resp_files", 42, false) &&
+            output.Start(&wire) &&
+            output.StartPython("a", "pass", &index, &wire) &&
+            output.EndPython(index, "", false, &a, &wire) &&
+            output.StartPython("b", "pass", &index, &wire) &&
+            output.EndPython(index, "", false, &b, &wire));
+  int checks = 0, exports = 0;
+  const auto check = [&](const Json& file, bool* current) {
+    ++checks;
+    *current = file.GetString("id") != "b2";
+    return q4t::Status{};
+  };
+  const auto save = [&](const std::string&, const Json& file) {
+    ++exports;
+    return file.GetString("id") == "a2" ? q4t::Status{}
+                                        : q4t::Status::Fail("wrong file");
+  };
+  Q4T_CHECK(output.Append(Text("sandbox:/mnt/data/x sandbox:/mnt/data/y "
+                               "sandbox:/mnt/data/%79 sandbox:/mnt/data/z "
+                               "sandbox:/mnt/data/z sandbox:/mnt/data/%XY "
+                               "sandbox:/mnt/data/../y"),
+                          "null", &wire) &&
+            output.CiteContainerFiles(save, &wire, check));
+  const auto& refs = output.Snapshot()
+                         .GetArray("output")
+                         ->array.back()
+                         .GetArray("content")
+                         ->array[0]
+                         .GetArray("annotations")
+                         ->array;
+  Q4T_CHECK(checks == 2 && exports == 1 && refs.size() == 2 &&
+            refs[0].GetString("file_id") == "a2" &&
+            refs[1].GetString("file_id") == "a2");
+  return true;
+}
+
+Q4T_TEST(container_file_citations_reject_untrusted_snapshots) {
+  for (
+      const auto* raw :
+      {R"({})",
+       R"([{"container_id":"b","id":"f","path":"/mnt/data/x","source":"assistant"}])",
+       R"([{"container_id":"a","id":"f","path":"/mnt/data/x","source":"user"}])",
+       R"([{"container_id":"a","id":"f","path":"/mnt/data/../x","source":"assistant"}])",
+       R"([{"container_id":"a","id":"f","path":"/mnt/data/x","source":"assistant"},
+               {"container_id":"a","id":"g","path":"/mnt/data/x","source":"assistant"}])",
+       R"([{"container_id":"a","id":"f","path":"/mnt/data/x","source":"assistant"},
+               {"container_id":"a","id":"f","path":"/mnt/data/y","source":"assistant"}])"}) {
+    ResponsesOutput output;
+    std::string wire;
+    size_t index;
+    Json files;
+    Q4T_CHECK(
+        q4t::io::ParseJson(raw, &files) &&
+        output.Init(Options(), "resp_files", 42, false) &&
+        output.Start(&wire) && output.StartPython("a", "pass", &index, &wire) &&
+        !output.EndPython(index, "", false, &files, &wire) && wire.empty());
+  }
+  return true;
+}
+
 Q4T_TEST(responses_local_shell_stream_exposes_only_typed_actions) {
   Json options;
   Q4T_CHECK(q4t::io::ParseJson(

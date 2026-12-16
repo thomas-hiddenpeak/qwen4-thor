@@ -7,12 +7,16 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 import base64
+import hashlib
 import io
 import json
 import math
 import secrets
 import ipaddress
 import re
+import socket
+import unicodedata
+from datetime import date, timedelta
 import ssl
 import time
 import urllib.error
@@ -192,13 +196,39 @@ def _tool_name(value, kind):
 
 
 def _argument_text(value):
-    return _text(value, "tool arguments must be a JSON string")
+    _text(value, "tool arguments must be a JSON string")
+    # Identified history keeps rejected arguments as opaque text.
+    if len(value) > 4 * 1024 * 1024:
+        require(len(value.encode("utf-8")) <= 16 * 1024 * 1024, "tool argument byte limit")
+    return value
 
 
 def _arguments(value):
     args = load_json(_argument_text(value), exact_numbers=True)
     require(isinstance(args, dict), "tool arguments must contain an object")
-    return args
+    return _check_embedded_object(args, "tool argument")
+
+
+def _check_embedded_object(value, kind):
+    # kSchemaJsonLimits counts object keys as well as values. Check decoded
+    # escapes too, since json.loads accepts isolated UTF-16 surrogates.
+    remaining = 65536
+    def visit(item, depth):
+        nonlocal remaining
+        remaining -= 1 + (len(item) if isinstance(item, dict) else 0)
+        require(remaining >= 0, f"{kind} value limit")
+        if isinstance(item, str):
+            _text(item, f"invalid {kind} string")
+        if isinstance(item, (list, dict)):
+            require(depth < 64, f"{kind} depth limit")
+            if isinstance(item, dict):
+                for key in item:
+                    _text(key, f"invalid {kind} key")
+                item = item.values()
+            for child in item:
+                visit(child, depth + 1)
+    visit(value, 0)
+    return value
 
 
 _PROMPT_COUNTS = ("cached_tokens", "audio_tokens", "text_tokens", "image_tokens", "cache_write_tokens")
@@ -639,16 +669,286 @@ def _multiple(value, step):
     return p >= q and a * pow(10, p - q, b) % b == 0
 
 
+# BEGIN shared receipt strings (also shipped as standalone Responses reader)
+# Match src/server/schema_string.cpp locally. No DNS, locale or network I/O.
+_LEAP_DATES = frozenset("""
+1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31 1977-12-31
+1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30 1985-06-30 1987-12-31
+1989-12-31 1990-12-31 1992-06-30 1993-06-30 1994-06-30 1995-12-31 1997-06-30
+1998-12-31 2005-12-31 2008-12-31 2012-06-30 2015-06-30 2016-12-31
+""".split())
+
+
+def _schema_clock(value, day=None):
+    match = re.fullmatch(r"([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?"
+                         r"(?:[Zz]|([+-])([0-9]{2}):([0-9]{2}))", value)
+    if not match:
+        return False
+    h, m, s, sign, oh, om = match.groups("0")
+    if int(h) > 23 or int(m) > 59 or int(oh) > 23 or int(om) > 59:
+        return False
+    if s != "60":
+        return int(s) < 60
+    offset = (int(oh) * 60 + int(om)) * (-1 if sign == "-" else 1)
+    shift, minute = divmod(int(h) * 60 + int(m) - offset, 1440)
+    return minute == 1439 and (day is None or (1972 <= day.year <= 2017 and
+                               (day + timedelta(days=shift)).isoformat() in _LEAP_DATES))
+
+
+_DURATION_UNIT = re.compile(r"[0-9]+([A-Z])")
+
+
+def _duration_part(text, order):
+    pos, last = 0, None
+    while pos < len(text):
+        match = _DURATION_UNIT.match(text, pos)
+        if not match:
+            return False
+        unit = order.find(match[1])
+        if unit < 0 or (last is not None and unit != last + 1):
+            return False
+        pos, last = match.end(), unit
+    return True
+
+
+def _schema_ip(value, version):
+    if not 0 < len(value) <= 45 or "%" in value or "\0" in value or not value.isascii():
+        return False
+    try:
+        socket.inet_pton(socket.AF_INET if version == 4 else socket.AF_INET6, value)
+        return True
+    except OSError:
+        return False
+
+
+# Unicode 15.1.0, Scripts, DerivedJoiningType, DerivedCoreProperties and
+# HangulSyllableType. Only needed for ASCII punycode labels (RFC 5892).
+# UNICODE LICENSE V3
+#
+# COPYRIGHT AND PERMISSION NOTICE
+#
+# Copyright © 1991-2023 Unicode, Inc.
+#
+# NOTICE TO USER: Carefully read the following legal agreement. BY
+# DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+# SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+# TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+# DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a
+# copy of data files and any associated documentation (the "Data Files") or
+# software and any associated documentation (the "Software") to deal in the
+# Data Files or Software without restriction, including without limitation
+# the rights to use, copy, modify, merge, publish, distribute, and/or sell
+# copies of the Data Files or Software, and to permit persons to whom the
+# Data Files or Software are furnished to do so, provided that either (a)
+# this copyright and permission notice appear with all copies of the Data
+# Files or Software, or (b) this copyright and permission notice appear in
+# associated Documentation.
+#
+# THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+# KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+# THIRD PARTY RIGHTS.
+#
+# IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+# BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+# OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+# WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+# ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+# FILES OR SOFTWARE.
+#
+# Except as contained in this notice, the name of a copyright holder shall
+# not be used in advertising or otherwise to promote the sale, use or other
+# dealings in these Data Files or Software without prior written
+# authorization of the copyright holder.
+_JOIN_LEFT = re.compile(
+    r"[\u0620\u0626\u0628\u062a-\u062e\u0633-\u063f\u0641-\u0647\u0649-\u064a\u066e-\u066f"
+    r"\u0678-\u0687\u069a-\u06bf\u06c1-\u06c2\u06cc\u06ce\u06d0-\u06d1\u06fa-\u06fc\u06ff"
+    r"\u0712-\u0714\u071a-\u071d\u071f-\u0727\u0729\u072b\u072d-\u072e\u074e-\u0758"
+    r"\u075c-\u076a\u076d-\u0770\u0772\u0775-\u0777\u077a-\u077f\u07ca-\u07ea\u0841-\u0845"
+    r"\u0848\u084a-\u0853\u0855\u0860\u0862-\u0865\u0868\u0886\u0889-\u088d\u08a0-\u08a9"
+    r"\u08af-\u08b0\u08b3-\u08b8\u08ba-\u08c8\u1807\u1820-\u1878\u1887-\u18a8\u18aa"
+    r"\ua840-\ua872\U00010ac0-\U00010ac4\U00010acd\U00010ad3-\U00010adc"
+    r"\U00010ade-\U00010ae0\U00010aeb-\U00010aee\U00010b80\U00010b82\U00010b86-\U00010b88"
+    r"\U00010b8a-\U00010b8b\U00010b8d\U00010b90\U00010bad-\U00010bae\U00010d00-\U00010d21"
+    r"\U00010d23\U00010f30-\U00010f32\U00010f34-\U00010f44\U00010f51-\U00010f53"
+    r"\U00010f70-\U00010f73\U00010f76-\U00010f81\U00010fb0\U00010fb2-\U00010fb3\U00010fb8"
+    r"\U00010fbb-\U00010fbc\U00010fbe-\U00010fbf\U00010fc1\U00010fc4\U00010fca-\U00010fcb"
+    r"\U0001e900-\U0001e943]")
+_JOIN_RIGHT = re.compile(
+    r"[\u0620\u0622-\u063f\u0641-\u064a\u066e-\u066f\u0671-\u0673\u0675-\u06d3\u06d5"
+    r"\u06ee-\u06ef\u06fa-\u06fc\u06ff\u0710\u0712-\u072f\u074d-\u077f\u07ca-\u07ea"
+    r"\u0840-\u0858\u0860\u0862-\u0865\u0867-\u086a\u0870-\u0882\u0886\u0889-\u088e"
+    r"\u08a0-\u08ac\u08ae-\u08c8\u1807\u1820-\u1878\u1887-\u18a8\u18aa\ua840-\ua871"
+    r"\U00010ac0-\U00010ac5\U00010ac7\U00010ac9-\U00010aca\U00010ace-\U00010ad6"
+    r"\U00010ad8-\U00010ae1\U00010ae4\U00010aeb-\U00010aef\U00010b80-\U00010b91"
+    r"\U00010ba9-\U00010bae\U00010d01-\U00010d23\U00010f30-\U00010f44\U00010f51-\U00010f54"
+    r"\U00010f70-\U00010f81\U00010fb0\U00010fb2-\U00010fb6\U00010fb8-\U00010fbf"
+    r"\U00010fc1-\U00010fc4\U00010fc9-\U00010fca\U0001e900-\U0001e943]")
+_GREEK = re.compile(
+    r"[\u0370-\u0373\u0375-\u0377\u037a-\u037d\u037f\u0384\u0386\u0388-\u038a\u038c\u038e-\u03a1"
+    r"\u03a3-\u03e1\u03f0-\u03ff\u1d26-\u1d2a\u1d5d-\u1d61\u1d66-\u1d6a\u1dbf\u1f00-\u1f15"
+    r"\u1f18-\u1f1d\u1f20-\u1f45\u1f48-\u1f4d\u1f50-\u1f57\u1f59\u1f5b\u1f5d\u1f5f-\u1f7d"
+    r"\u1f80-\u1fb4\u1fb6-\u1fc4\u1fc6-\u1fd3\u1fd6-\u1fdb\u1fdd-\u1fef\u1ff2-\u1ff4"
+    r"\u1ff6-\u1ffe\u2126\uab65\U00010140-\U0001018e\U000101a0\U0001d200-\U0001d245]")
+_HEBREW = re.compile(
+    r"[\u0591-\u05c7\u05d0-\u05ea\u05ef-\u05f4\ufb1d-\ufb36\ufb38-\ufb3c\ufb3e\ufb40-\ufb41"
+    r"\ufb43-\ufb44\ufb46-\ufb4f]")
+_KANA_HAN = re.compile(
+    r"[\u2e80-\u2e99\u2e9b-\u2ef3\u2f00-\u2fd5\u3005\u3007\u3021-\u3029\u3038-\u303b"
+    r"\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fd-\u30ff\u31f0-\u31ff\u32d0-\u32fe"
+    r"\u3300-\u3357\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufa6d\ufa70-\ufad9\uff66-\uff6f"
+    r"\uff71-\uff9d\U00016fe2-\U00016fe3\U00016ff0-\U00016ff1\U0001aff0-\U0001aff3"
+    r"\U0001aff5-\U0001affb\U0001affd-\U0001affe\U0001b000-\U0001b122\U0001b132"
+    r"\U0001b150-\U0001b152\U0001b155\U0001b164-\U0001b167\U0001f200\U00020000-\U0002a6df"
+    r"\U0002a700-\U0002b739\U0002b740-\U0002b81d\U0002b820-\U0002cea1\U0002ceb0-\U0002ebe0"
+    r"\U0002ebf0-\U0002ee5d\U0002f800-\U0002fa1d\U00030000-\U0003134a\U00031350-\U000323af]")
+_DISALLOWED = re.compile(
+    r"[\u00ad\u034f\u061c\u0640\u07fa\u1100-\u11ff\u17b4-\u17b5\u180b-\u180f\u200b-\u200f"
+    r"\u202a-\u202e\u2060-\u206f\u20d0-\u20ff\u302e-\u302f\u3031-\u3035\u303b\u3164"
+    r"\ua960-\ua97c\ud7b0-\ud7c6\ud7cb-\ud7fb\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8"
+    r"\U0001bca0-\U0001bca3\U0001d100-\U0001d24f\U000e0000-\U000e0fff]")
+
+
+def _join_context(word, i):
+    # RFC 5892 Appendix A. Transparent joining marks can surround ZWNJ.
+    if i and unicodedata.combining(word[i - 1]) == 9:
+        return True
+    if word[i] != "\u200c":
+        return False
+
+    def neighbour(step):
+        j = i + step
+        while 0 <= j < len(word):
+            c = word[j]
+            if unicodedata.category(c) not in ("Mn", "Me", "Cf") or c in "\u200c\u200d":
+                return c
+            j += step
+        return ""
+
+    return bool(_JOIN_LEFT.fullmatch(neighbour(-1)) and _JOIN_RIGHT.fullmatch(neighbour(1)))
+
+
+def _schema_alabel(label):
+    # Punycode, not the stdlib IDNA 2003 codec (which maps e.g. sharp S to ss).
+    try:
+        word = label[4:].encode("ascii").decode("punycode")
+    except (UnicodeError, OverflowError, IndexError):
+        return False
+    if (not word or word.isascii() or word.encode("punycode").decode("ascii") != label[4:]
+            or word[2:4] == "--" or word.startswith("-") or word.endswith("-")
+            or unicodedata.category(word[0]).startswith("M")
+            or not unicodedata.is_normalized("NFC", word)):
+        return False
+    if re.search("[٠-٩]", word) and re.search("[۰-۹]", word):
+        return False
+    for i, c in enumerate(word):
+        if c in "-ßς۽۾་〇":
+            continue
+        if c in "\u200c\u200d":
+            ok = _join_context(word, i)
+        elif c == "·":
+            ok = word[max(0, i-1):i+2] == "l·l"
+        elif c == "͵":
+            ok = _GREEK.fullmatch(word[i+1:i+2])
+        elif c in "׳״":
+            ok = i and _HEBREW.fullmatch(word[i-1])
+        elif c == "・":
+            ok = _KANA_HAN.search(word)
+        else:
+            normal = unicodedata.normalize("NFKC", c)
+            ok = (unicodedata.category(c) in ("Ll", "Lu", "Lo", "Nd", "Lm", "Mn", "Mc")
+                  and unicodedata.normalize("NFKC", normal.casefold()) == c
+                  and not _DISALLOWED.search(c))
+        if not ok:
+            return False
+    # RFC 5893, section 2, for labels containing right-to-left characters.
+    bidi = [unicodedata.bidirectional(c) for c in word]
+    if not {"R", "AL", "AN"}.intersection(bidi):
+        return True
+    return (bidi[0] in ("R", "AL") and not {"EN", "AN"}.issubset(bidi)
+            and set(bidi) <= {"R", "AL", "AN", "EN", "ES", "CS", "ET", "ON", "BN", "NSM"}
+            and next(b for b in reversed(bidi) if b != "NSM") in ("R", "AL", "EN", "AN"))
+
+
+def _schema_host(value):
+    if not 0 < len(value) <= 253 or not value.isascii():
+        return False
+    for label in value.lower().split("."):
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label):
+            return False
+        if label.startswith("xn--") and not _schema_alabel(label):
+            return False
+    return True
+
+
+def _schema_email(value):
+    if not 0 < len(value) <= 254 or not value.isascii():
+        return False
+    if value.startswith('"'):
+        prefix = re.match(r'"(?:[ !#-\[\]-~]|\\[ -~])*"@', value)
+        if not prefix:
+            return False
+        at = prefix.end() - 1
+    else:
+        at = value.find("@")
+        if not all(re.fullmatch(r"[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+", part)
+                   for part in value[:at].split(".")):
+            return False
+    if not 0 < at <= 64:
+        return False
+    domain = value[at+1:]
+    if not (domain.startswith("[") and domain.endswith("]")):
+        return _schema_host(domain)
+    literal = domain[1:-1]
+    if literal[:5].lower() == "ipv6:":
+        return _schema_ip(literal[5:], 6)
+    return _schema_ip(literal, 4) or bool(re.fullmatch(r"[0-9A-Za-z-]*[0-9A-Za-z]:[!-Z^-~]+", literal))
+
+
+def _schema_format_valid(fmt, value):
+    if fmt in ("date", "date-time"):
+        prefix = value[:10]
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", prefix):
+            return False
+        try:
+            year, month, day = map(int, prefix.split("-"))
+            parsed = date(year or 400, month, day)  # Gregorian year 0000 is a leap year.
+        except ValueError:
+            return False
+        if fmt == "date":
+            return len(value) == 10
+        return len(value) >= 20 and value[10] in "Tt" and _schema_clock(value[11:], parsed)
+    if fmt == "time":
+        return _schema_clock(value)
+    if fmt == "duration":
+        if len(value) < 3 or value[0] != "P":
+            return False
+        if value.endswith("W"):
+            return bool(re.fullmatch(r"P[0-9]+W", value))
+        days, sep, clock = value[1:].partition("T")
+        return _duration_part(days, "YMD") and (not sep or bool(clock) and _duration_part(clock, "HMS"))
+    if fmt == "uuid":
+        return bool(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value))
+    if fmt in ("ipv4", "ipv6"):
+        return _schema_ip(value, 4 if fmt == "ipv4" else 6)
+    if fmt == "hostname":
+        return _schema_host(value)
+    return fmt == "email" and _schema_email(value)
+
+
 def _literal_matches(value, pattern):
     # Only compare anchored literals. Never compile an untrusted schema regex.
     if not (pattern.startswith("^") and pattern.endswith("$") and
             re.fullmatch(r"(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*", pattern[1:-1])):
         return True
     return value == re.sub(r"\\(.)", r"\1", pattern[1:-1])
+# END shared receipt strings
 
 
 def _schema_check(root, reason):
-    """Bind one submitted schema to completed values. Format and general regex stay native."""
+    """Bind one submitted schema to completed values. General regex stays native."""
     remaining = 8 << 20
     targets = {}
 
@@ -722,6 +1022,7 @@ def _schema_check(root, reason):
             pattern = node.get("pattern", "")
             charge(len(value) + len(pattern))
             return (node.get("minLength", 0) <= len(value) <= node.get("maxLength", len(value)) and
+                    ("format" not in node or _schema_format_valid(node["format"], value)) and
                     _literal_matches(value, pattern))
         return True
 
@@ -754,25 +1055,7 @@ def _structured_object(content):
     require(len(content.encode("utf-8")) <= 1024 * 1024, "structured Chat content too large")
     value = load_json(content, exact_numbers=True)
     require(isinstance(value, dict), "structured Chat content must be an object")
-    # kSchemaJsonLimits counts object keys as well as values. Check decoded
-    # escapes too, since json.loads accepts isolated UTF-16 surrogates.
-    remaining = 65536
-    def visit(item, depth):
-        nonlocal remaining
-        remaining -= 1 + (len(item) if isinstance(item, dict) else 0)
-        require(remaining >= 0, "structured Chat value limit")
-        if isinstance(item, str):
-            _text(item, "invalid structured Chat string")
-        if isinstance(item, (list, dict)):
-            require(depth < 64, "structured Chat depth limit")
-            if isinstance(item, dict):
-                for key in item:
-                    _text(key, "invalid structured Chat key")
-                item = item.values()
-            for child in item:
-                visit(child, depth + 1)
-    visit(value, 0)
-    return value
+    return _check_embedded_object(value, "structured Chat")
 
 
 def validate_structured_receipt(request, result):
@@ -1649,6 +1932,315 @@ def _project_saved_history(history):
     return history
 
 
+def _stored_image(image, *, frame=False):
+    result = {"url": image} if isinstance(image, str) else image
+    details = ("auto",) if frame else ("auto", "low", "high", "original")
+    require(isinstance(result, dict) and set(result) <= {"url", "detail"}
+            and result.get("detail", "auto") in details, "invalid stored image")
+    url = _text(result.get("url"), "invalid stored image URL", True)
+    # Standalone images use ParseImageInputSource. Frame URLs go directly
+    # to DecodeMediaUrl, which only accepts inline frames.
+    if url.startswith(("http://", "https://")):
+        authority = re.match(r"https?://([^/?#]+)", url)
+        require(not frame and len(url.encode()) <= 8192 and authority and
+                "@" not in authority[1] and not re.search(r"[\x00-\x20\x7f\\]", url),
+                "invalid stored remote image")
+        return result
+    if url.startswith("data:"):
+        header = re.match(r"data:image/(png|jpeg|gif|webp);base64,", url)
+        require(header and (not frame or header[1] != "webp") and header.end() < len(url),
+                "invalid stored image data URI")
+        _stored_base64(url[header.end():])
+        return result
+    _stored_base64(url)
+    for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
+                         ("R0lGOD", "gif"), ("UklGR", "webp")):
+        if url.startswith(prefix):
+            return dict(result, url=f"data:image/{mime};base64,{url}")
+    return result
+
+
+def _cache_breakpoint(part):
+    if "prompt_cache_breakpoint" not in part:
+        return
+    marker = part["prompt_cache_breakpoint"]
+    # The native cache planner infers a missing type for text only.
+    require(("type" in part or "text" in part) and
+            isinstance(marker, dict) and marker.get("mode") == "explicit" and
+            marker.keys() <= {"mode", "ttl"} and marker.get("ttl", "30m") in ("30m", "12h"),
+            "invalid cache breakpoint")
+
+
+def _stored_base64(data):
+    # Standard alphabet, final padding only, and zero unused bits. Avoid
+    # materializing another decoded copy of an entire media attachment.
+    require(len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", data),
+            "invalid stored media base64")
+    if data.endswith("=="):
+        require(data[-3] in "AQgw", "invalid stored media padding")
+    elif data.endswith("="):
+        require(data[-2] in "AEIMQUYcgkosw048", "invalid stored media padding")
+
+
+def _stored_file(value):
+    require(value.keys() <= {"file_data", "file_id", "filename"} and
+            ("file_id" in value) != ("file_data" in value), "expected one stored file source")
+    if "filename" in value:
+        name = _text(value["filename"], "invalid stored filename", True)
+        require(len(name.encode()) <= 1024 and not re.search(r"[\x00-\x1f\x7f]", name),
+                "invalid stored filename")
+    if "file_id" in value:
+        require(isinstance(value["file_id"], str) and
+                re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value["file_id"]), "invalid stored file ID")
+        return
+    data = _text(value["file_data"], "invalid stored file data")
+    if data.startswith("data:"):
+        comma = data.find(",", 5, 321)
+        require(comma >= 0, "invalid stored file URI")
+        header = re.fullmatch(r"([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64",
+                              data[5:comma], re.ASCII | re.IGNORECASE)
+        require(header and len(header[1]) <= 255, "invalid stored file media type")
+        data = data[comma+1:]
+    _stored_base64(data)
+
+
+def _stored_content(row):
+    """Reverse PublicStoredMessage only after checking the visible projection."""
+    parts = row.pop("content_parts")
+    source = row.pop("original_content_parts", parts)
+    if source is None:
+        require(parts is None and (isinstance(row["content"], str) or
+                row["content"] is None and row["role"] in ("assistant", "function")),
+                "missing stored message content")
+        return 0, 0
+    audio_parts = visual_items = 0
+    require(isinstance(source, list) and source, "invalid stored parts")
+    projected, texts, refusals = [], [], []
+    for part in source:
+        require(isinstance(part, dict), "invalid stored content part")
+        kind = part.get("type")
+        require("type" not in part or isinstance(kind, str), "invalid stored part type")
+        _cache_breakpoint(part)
+        if kind == "refusal":
+            require(row["role"] == "assistant" and set(part) == {"type", "refusal"},
+                    "invalid stored refusal")
+            refusals.append(_text(part["refusal"], "invalid stored refusal"))
+        elif "text" in part:
+            require(kind in (None, "text") and set(part) <= {"type", "text", "prompt_cache_breakpoint"},
+                    "invalid stored text part")
+            texts.append(_text(part["text"], "invalid stored text"))
+            projected.append(dict(part, type="text"))
+        else:
+            require(row["role"] == "user", "media requires a user message")
+            allowed = {"type", "prompt_cache_breakpoint"}
+            # Count the source before projecting one video to many images.
+            if "video_frames" in part or "image_url" in part:
+                visual_items += 1
+            if "video_frames" in part:
+                frames = part["video_frames"]
+                require(kind in (None, "video_frames") and isinstance(frames, list)
+                        and 2 <= len(frames) <= 32 and part.get("detail", "auto") in ("auto", "low", "high")
+                        and set(part) <= allowed | {"video_frames", "video_timestamps", "detail"},
+                        "invalid stored frames")
+                if "video_timestamps" in part:
+                    times = part["video_timestamps"]
+                    require(isinstance(times, list) and len(times) == len(frames), "invalid frame count")
+                    previous = -1
+                    for t in times:
+                        require(type(t) in (int, float, Decimal) and 0 <= t <= 86400 and
+                                float(t) > previous, "invalid stored frame timestamp")
+                        previous = float(t)
+                projected.extend(dict(type="image_url", image_url=_stored_image(frame, frame=True))
+                                 for frame in frames)
+                if "prompt_cache_breakpoint" in part:
+                    projected[-1]["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
+            elif "image_url" in part:
+                require(kind in (None, "image_url") and set(part) <= allowed | {"image_url"},
+                        "invalid stored image part")
+                projected.append(dict(part, type="image_url", image_url=_stored_image(part["image_url"])))
+            else:
+                require(kind in ("file", "input_audio") and isinstance(part.get(kind), dict)
+                        and set(part) <= allowed | {kind},
+                        "invalid stored media part")
+                if kind == "file":
+                    _stored_file(part[kind])
+                else:
+                    audio = part[kind]
+                    require(set(audio) == {"format", "data"} and audio["format"] in ("wav", "mp3"),
+                            "invalid stored audio format")
+                    _stored_base64(_text(audio["data"], "missing stored audio data", True))
+                    audio_parts += 1
+                projected.append(part)
+    require(same_json_value(parts, projected or None) and
+            row["content"] == ("".join(texts) if texts else None),
+            "stored content projection mismatch")
+    if refusals:
+        require(isinstance(row.get("refusal"), str), "missing stored refusal")
+        # A distinct top-level explanation coexists with the original parts.
+        if row["refusal"] == "".join(refusals):
+            del row["refusal"]
+    row["content"] = source
+    return audio_parts, visual_items
+
+
+def _stored_call_id(call):
+    require(isinstance(call, dict), "invalid stored tool call")
+    identified = "id" in call
+    kind = call.get("type", None if identified else "function")
+    if kind == "custom":
+        payload = call.get(kind)
+        require(set(call) == {"type", "id", "custom"} and isinstance(payload, dict)
+                and set(payload) == {"name", "input"}, "invalid stored custom call")
+        _tool_name(payload["name"], kind)
+        _text(payload["input"], "invalid stored custom input")
+    else:
+        require(kind == "function" and (not identified or "function" in call),
+                "invalid stored function call")
+        if "function" in call:
+            payload = call["function"]
+            require(set(call) <= {"id", "type", "function"} and isinstance(payload, dict)
+                    and set(payload) == {"name", "arguments"}, "invalid stored function")
+        else:
+            require(set(call) <= {"name", "arguments", "type"}, "invalid flat function")
+            payload = call
+        _tool_name(payload.get("name"), kind)
+        args = payload.get("arguments")
+        if not isinstance(args, dict):
+            # Rejected API arguments are historical data. Never prepare a tool here.
+            if identified:
+                _argument_text(args)
+            else:
+                _arguments(args)
+    return _tool_id(call["id"]) if identified else None
+
+
+def _check_stored_turns(messages):
+    pending = legacy = None
+    for msg in messages:
+        role = msg["role"]
+        if legacy is not None:
+            require(role == "function" and msg.get("name") == legacy,
+                    "missing or mismatched legacy result")
+            pending, legacy = set(), None
+            continue
+        if role == "tool":
+            if pending is None:
+                require("tool_call_id" not in msg, "orphan stored result")
+            else:
+                key = _tool_id(msg.get("tool_call_id"))
+                require(key in pending, "unexpected stored tool result")
+                pending.remove(key)
+            continue
+        require(not pending and role != "function", "incomplete stored tool batch")
+        pending = None
+        if role != "assistant":
+            continue
+        calls = msg.get("tool_calls")
+        require(calls is None or isinstance(calls, list) and len(calls) <= MAX_TOOL_CALLS,
+                "invalid stored call list")
+        fn = msg.get("function_call")
+        if fn is not None:
+            require(not calls and isinstance(fn, dict) and set(fn) == {"name", "arguments"},
+                    "invalid stored legacy call")
+            legacy = _tool_name(fn["name"], "legacy")
+            _argument_text(fn["arguments"])
+        elif calls:
+            ids = {_stored_call_id(call) for call in calls}
+            if ids != {None}:
+                require(None not in ids and len(ids) == len(calls), "mixed or repeated stored IDs")
+                pending = ids
+    require(not pending and legacy is None, "missing stored tool results")
+
+
+def _check_stored_id(completion_id):
+    require(isinstance(completion_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", completion_id),
+            "invalid stored completion ID")
+
+
+class _StoredMessages:
+    def __init__(self, completion_id, expected_count):
+        _check_stored_id(completion_id)
+        require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
+                "invalid expected message count")
+        self.completion_id = completion_id
+        self.expected = expected_count
+        self.messages = []
+        self.audio_parts = 0
+        self.visual_items = 0
+        self.more = True
+        self.after = None
+
+    def add(self, page, limit=100):
+        require(self.more and isinstance(page, dict) and page.get("object") == "list"
+                and set(page) == {"object", "data", "first_id", "last_id", "has_more"}
+                and type(page["has_more"]) is bool, "invalid stored Chat page")
+        rows = page["data"]
+        require(isinstance(rows, list) and 1 <= len(rows) <= limit and
+                len(self.messages) + len(rows) <= (self.expected or 4096) and
+                all(isinstance(r, dict) for r in rows) and
+                (page["first_id"], page["last_id"]) == (rows[0].get("id"), rows[-1].get("id")),
+                "inconsistent stored Chat page")
+        for row in rows:
+            key = f"{self.completion_id}:{len(self.messages)}".encode()
+            require(row.get("id") == "chatmsg_" + hashlib.sha256(key).hexdigest(),
+                    "wrong stored Chat completion or position")
+            require({"role", "content", "content_parts"} <= row.keys() and row.keys() <= {
+                "id", "role", "name", "content", "content_parts", "original_content_parts",
+                "audio", "refusal", "annotations", "reasoning", "reasoning_content",
+                "tool_calls", "function_call", "tool_call_id"}, "unexpected stored message fields")
+            role = row["role"]
+            require(role in ("system", "developer", "user", "assistant", "tool", "function")
+                    and (role == "tool" or "tool_call_id" not in row)
+                    and ("original_content_parts" not in row or row["original_content_parts"] is not None)
+                    and (role == "assistant" or not {"tool_calls", "function_call", "refusal",
+                                                    "reasoning", "reasoning_content"}.intersection(row)),
+                    "invalid stored message role or parts")
+            msg = deepcopy(row)
+            del msg["id"]
+            if msg.get("name") is None:
+                msg.pop("name", None)
+            else:
+                name = _text(msg["name"], "invalid stored name")
+                require(len(name.encode()) <= 4096, "stored name exceeds byte limit")
+            for key in ("reasoning", "reasoning_content", "refusal"):
+                if msg.get(key) is not None:
+                    _text(msg[key], "invalid stored assistant text")
+            require(msg.get("reasoning") is None or msg.get("reasoning_content") is None
+                    or msg["reasoning"] == msg["reasoning_content"], "conflicting stored reasoning")
+            if msg.get("audio") is not None:
+                require(role == "assistant" and isinstance(msg["audio"], dict)
+                        and set(msg["audio"]) == {"id"}, "invalid stored audio reference")
+            if role == "function":
+                require(row["content_parts"] is None and "original_content_parts" not in row
+                        and "audio" not in row and "annotations" not in row, "invalid stored legacy result")
+            audio, visual = _stored_content(msg)
+            self.audio_parts += audio
+            self.visual_items += visual
+            require(self.audio_parts <= 8, "too many stored audio parts")
+            require(self.visual_items <= 8, "too many stored visual items")
+            _project_saved_history([msg])
+            self.messages.append(msg)
+        self.more, self.after = page["has_more"], page["last_id"]
+        require(not self.more or len(self.messages) < (self.expected or 4096), "unexpected next page")
+
+    def finish(self):
+        require(not self.more and (self.expected is None or len(self.messages) == self.expected),
+                "incomplete stored Chat history")
+        _check_stored_turns(self.messages)
+        return self.messages
+
+
+def restore_stored_messages(completion_id, pages, *, expected_count=None):
+    """Restore complete ascending q4t input pages. Never append or execute the generated reply."""
+    history = _StoredMessages(completion_id, expected_count)
+    remaining = MAX_RESPONSE_BYTES
+    for page in pages:
+        require(remaining > 0, "stored Chat history exceeds byte limit")
+        remaining -= len(dump_json(page, max_bytes=remaining).encode())
+        history.add(page)
+    return history.finish()
+
+
 def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                  thinking=False, max_tokens=512, timeout_ms=DEFAULT_REQUEST_TIMEOUT_MS,
                  session_id=None, reasoning_field=None, include_reasoning=None,
@@ -1814,6 +2406,35 @@ def _audio_preflight(result, parts):
             and all(checks[k] is (k in checked) for k in checks), "invalid audio preflight checks")
 
 
+def _complete_response(response, media_type):
+    """A complete-looking JSON or SSE body cannot override partial headers."""
+    headers = response.headers
+    types = headers.get_all("Content-Type", [])
+    # Some proxies combine repeated fields into one comma-separated value.
+    return ("Content-Range" not in headers and len(types) == 1 and
+            "," not in types[0] and headers.get_content_type() == media_type)
+
+
+def _pin_receipt(body):
+    # Callers may reuse the request from a capture callback.
+    body = dict(body)
+    for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
+                "modalities", "audio", "response_format"):
+        if body.get(key) is not None:
+            body[key] = deepcopy(body[key])
+    return body
+
+
+def _checked_completion(body, result, expected_id, preserve_tool_arguments):
+    validate_choice_count(body, result)
+    require(result.model == body.get("model") and
+            (expected_id is None or result.id == expected_id),
+            "response identity mismatch")
+    validate_output_receipts(body, result)
+    validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
+    return result
+
+
 class ChatClient:
     def __init__(self, base_url, *, api_key=None, ca_file=None,
                  connect_host=None, timeout=None):
@@ -1871,6 +2492,60 @@ class ChatClient:
                 raise TimeoutError("request network deadline") from error
             raise
 
+    def stored_completion(self, completion_id, request, *, preserve_tool_arguments=False):
+        """GET the final JSON with the original output rules. Never repeat creation."""
+        _check_stored_id(completion_id)
+        require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
+        require(isinstance(request, dict) and request.get("store") is True and
+                request.get("parse_response", True) is True and
+                request.get("request_id", completion_id) == completion_id,
+                "expected the original stored Chat request")
+        validate_model_id(request.get("model"))
+        body = _pin_receipt(request)
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        url = f"{self.base}/chat/completions/{completion_id}"
+        get = urllib.request.Request(url, headers=headers, method="GET")
+        with self._open(get, self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000) as response:
+            require(response.status == 200 and _complete_response(response, "application/json"),
+                    "unexpected stored Chat response")
+            result = read_json(response, preserve_tool_arguments=preserve_tool_arguments)
+        return _checked_completion(body, result, completion_id, preserve_tool_arguments)
+
+    def stored_messages(self, completion_id, *, page_size=100, expected_count=None):
+        """Read one completion's original inputs with a single total GET deadline."""
+        history = _StoredMessages(completion_id, expected_count)
+        require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        path = f"{self.base}/chat/completions/{completion_id}/messages"
+        remaining = MAX_RESPONSE_BYTES
+        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        while history.more:
+            query = dict(order="asc", limit=page_size)
+            if history.after is not None:
+                query["after"] = history.after
+            request = urllib.request.Request(path + "?" + urllib.parse.urlencode(query),
+                                             headers=headers, method="GET")
+            require(remaining > 0, "stored Chat history exceeds byte limit")
+            timeout = deadline - time.monotonic()
+            if timeout <= 0:
+                raise TimeoutError("stored Chat network deadline")
+            with self._open(request, timeout) as response:
+                require(response.status == 200 and _complete_response(response, "application/json"),
+                        "unexpected stored Chat response")
+                raw = response.read(remaining + 1)
+                remaining -= len(raw)
+                require(remaining >= 0, "stored Chat history exceeds byte limit")
+                page = load_json(raw, exact_numbers=True)
+                # Apply the same depth, node and string limits as offline replay
+                # before making copies of potentially nested tool arguments.
+                dump_json(page, max_bytes=MAX_RESPONSE_BYTES)
+                history.add(page, page_size)
+        return history.finish()
+
     def capabilities(self, *, model="qwen3.8-flash-next", protocol_sha256=None,
                      template_sha256=None):
         """Explicit GET; 404/invalid metadata never silently assumes support."""
@@ -1880,16 +2555,14 @@ class ChatClient:
         request = urllib.request.Request(self.base + "/capabilities",
                                          headers=headers, method="GET")
         with self._open(request, 10) as response:
-            require(response.status == 200 and
-                    response.headers.get_content_type() == "application/json",
+            require(response.status == 200 and _complete_response(response, "application/json"),
                     "unexpected capability response")
             return read_capabilities(response, model,
                 protocol_sha256=protocol_sha256, template_sha256=template_sha256)
 
     @staticmethod
     def _extension(response, *, object_names, profile, max_bytes):
-        require(response.status == 200 and
-                response.headers.get_content_type() == "application/json",
+        require(response.status == 200 and _complete_response(response, "application/json"),
                 "unexpected extension response")
         raw = response.read(max_bytes + 1)
         require(len(raw) <= max_bytes, "oversized extension response")
@@ -1996,33 +2669,22 @@ class ChatClient:
         require(body.get("parse_response", True) is True and
                 isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
-        # The caller may reuse the request dict from its capture callback.
-        # Pin the selection as well as identity, count and moderation policy.
-        body = dict(body)
-        for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
-                    "modalities", "audio", "response_format"):
-            if body.get(key) is not None:
-                body[key] = deepcopy(body[key])
+        body = _pin_receipt(body)
         require_usage = stream_requires_usage(body)
         stream = body.get("stream") is True
         timeout = request_timeout_ms(body.get("request_timeout_ms", DEFAULT_REQUEST_TIMEOUT_MS))
         with self._post("/chat/completions", body, timeout / 1000 + NETWORK_GRACE_SECONDS) as response:
             require(response.status == 200, "unexpected HTTP success status")
             expected = "text/event-stream" if stream else "application/json"
-            require(response.headers.get_content_type() == expected,
+            require(_complete_response(response, expected),
                     "unexpected response content type")
             if stream:
                 result = read_sse(response, sink=sink, require_usage=require_usage,
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
                 result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
-        validate_choice_count(body, result)
-        require(result.model == body.get("model") and
-                (credentials is None or result.id == credentials[0]),
-                "response identity mismatch")
-        validate_output_receipts(body, result)
-        validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
-        return result
+        return _checked_completion(body, result, credentials[0] if credentials else None,
+                                   preserve_tool_arguments)
 
     def cancel(self, body):
         """Explicit cancellation only; 202 is acceptance, not completed cleanup."""
@@ -2030,7 +2692,7 @@ class ChatClient:
         payload = dict(request_id=request_id, cancel_token=token)
         with self._post("/requests/cancel", payload, 10) as response:
             require(response.status == 202, "cancellation was not accepted")
-            require(response.headers.get_content_type() == "application/json",
+            require(_complete_response(response, "application/json"),
                     "unexpected cancel response content type")
             raw = response.read(65537)
             require(len(raw) <= 65536, "oversized cancel response")
@@ -2118,12 +2780,7 @@ def tool_result_content(value, *, legacy=False):
                 part.keys() <= {"type", "text", "prompt_cache_breakpoint"},
                 "expected a text part in tool result")
         _text(part.get("text"), "invalid tool result text")
-        if "prompt_cache_breakpoint" in part:
-            marker = part["prompt_cache_breakpoint"]
-            require(isinstance(marker, dict) and marker.get("mode") == "explicit" and
-                    marker.keys() <= {"mode", "ttl"} and
-                    marker.get("ttl", "30m") in ("30m", "12h"),
-                    "invalid tool result cache breakpoint")
+        _cache_breakpoint(part)
     return deepcopy(value)
 
 

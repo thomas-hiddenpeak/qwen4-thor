@@ -118,6 +118,25 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+展示单页时，`list_stored_messages` 会按时间顺序核对页内可见的调用和结果，保留返回顺序。跨页续聊可直接使用[完整历史入口](evidence/serve-stored-page-turns-20261216/README.md)。下面的调用只发起分页读取，返回核对过的输入历史，未包含生成的回答。
+
+~~~python
+from tools.serve_chat_storage.python_client import restore_stored_history, stored_messages_validator
+
+history = restore_stored_history(client, completion_id, validator=stored_messages_validator(),
+                                 expected_count=original_input_count, page_size=20)
+~~~
+
+助手[拒绝部分响应和错误编码](evidence/serve-stored-page-http-20261216/README.md)。引用位置按原值校验，普通整数和浮点类型保持可用。若小数无法无损转成浮点数，读取器会保留 Decimal。
+
+仓库内的[分页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)按 q4t 生成的消息 ID 逐项核对请求归属和位置。已知原始输入消息数时，将下面的 `expected_count` 设为当时的输入条数，不计生成的回答。未知时用 `None`，此时无法证明升序末尾或倒序开头未被截去。ID 仅标识位置，不能认证正文。
+
+使用同一提交的声明和配套校验器，才能[核对展示内容与原始分段](evidence/serve-stored-projection-20261216/README.md)。若校验失败，保留上一页的成功位置，整页不用于续答。
+
+[读取余量检查](evidence/serve-stored-completion-memory-20261216/README.md)也适用于查询完成记录和列表。收到 503 后按相同 ID 或筛选条件重试读取，避免重发生成。
+
+仓库中的 Python 辅助函数已启用[配套校验](evidence/serve-chat-video-contract-20261216/README.md)。它按原视频计数并检查时间戳。应用合并多页时仍须核对完整历史，视觉来源合计最多 8 项。
+
 在仓库内使用官方 Python SDK 时，可用下面的方法按发布的应用 schema 校验每一页。Python SDK 的严格响应类型把已保存输入的角色限定为 assistant；实际记录也包含用户、工具及指令角色。这个辅助函数使用 SDK 现有的鉴权、传输和分页参数，返回通过校验的原始字段。运行示例的客户端环境需要 `jsonschema`。
 
 ```python
@@ -126,15 +145,17 @@ from tools.serve_chat_storage.python_client import (
 )
 
 validator = stored_messages_validator()
+expected_count = None  # 已知时填写原始输入条数
 page = list_stored_messages(client, completion_id, validator=validator,
-                            order="asc", limit=20)
+                            expected_count=expected_count, order="asc", limit=20)
 while True:
     for message in page["data"]:
         print(message["id"], message["role"])
     if not page["has_more"]:
         break
     page = list_stored_messages(client, completion_id, validator=validator,
-                                order="asc", limit=20, after=page["last_id"])
+                                expected_count=expected_count, order="asc",
+                                limit=20, after=page["last_id"])
 ```
 
 rev504 按公开字段 `refusal` 返回拒答消息。调用方原先提供拒答数组时，读取结果在 `original_content_parts` 中保留原数组；若输入还提供了独立的 `refusal` 字段，该值也予以保留。[发行回执](evidence/serve-stored-message-projection-20261125/delivery.json)
@@ -345,6 +366,24 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 客户端声明的函数由应用校验并执行。Responses 的托管工具由服务按配置执行，历史回传仅用于提供上下文。 [托管工具回放回执](evidence/serve-hosted-tool-history-20261203/business.json)
 
 ## 客户端与恢复边界
+
+Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。调用 `stored_completion` 或 `storedCompletion`，提供原完成 ID 和请求约束。结果未知时不要再次创建。
+
+初次创建时遇到[Chat 存储错误](evidence/serve-chat-save-retry-20261216/README.md)，新版引擎对 408、409、429 和 5xx 发送 `X-Should-Retry: false`。已开始的流只能读取流内错误。504 默认业务码为 `gateway_timeout`，已有业务错误码优先。响应头前断线仍要关闭创建的自动重试，并按原 ID 查询。404 保留结果未知。Thor 主机验证通过，设备仍登记 rev792。
+
+源码候选在[初次保存 Chat](evidence/serve-chat-save-memory-20261216/README.md)时可能返回 `503 chat_save_memory_exhausted`。可在生成前拒绝，也可能在生成后核对答案和快照时失败。客户端要保留完成 ID 并先核对历史，避免自动重发。
+
+需要在客户端重启后[只查询已提交结果](evidence/serve-stored-receipt-recovery-20261216/README.md)时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。原请求须带持久化的 `Idempotency-Key`。在原请求中仅增加 `"q4t_replay_only":true`。回执有 24 小时有效期，按租户计入对象配额，不延长资源有效期。缺失或过期返回 `409 stored_write_outcome_unknown`，不得去掉标志重新写入。只读查询不触发新压缩任务。旧版设备继续按下文关闭重试并核实实际状态。
+
+新版引擎写入[会话条目或压缩历史](evidence/serve-conversation-write-memory-20261216/README.md)时，`503 conversation_write_memory_exhausted` 表示本次尚未发布会话变更。短追加和移除成员也可能重写整段历史。余量恢复后先核对并发改动，再以原键和相同请求重试。压缩可能已执行过模型计算。提交状态未知时仍须单独核实。
+
+新版源码支持[已存写入回执](evidence/serve-stored-write-keys-20261216/README.md)。创建会话、追加条目、更新会话或已存 Chat 元数据时，可在首次发送前持久保存一个操作键。重试用同一租户、同一键、同一路径和查询串以及相同 JSON 值。24 小时内且原对象仍可见时可取回首次结果。元数据回包代表当时的值，后续状态另用 GET 读取。同键不同请求返回 `409 idempotency_key_conflict`。原创建结果或追加条目已删除时可能返回 `409 stored_result_unavailable`。外部代理须保留 `Idempotency-Key`。普通 Chat 生成不在范围内。rev792 尚无此能力。
+
+更新已存 Chat 或会话元数据、创建会话、追加条目时，[带正重试计数的请求](evidence/serve-stored-write-replay-20261216/README.md)可能收到 `409 stored_write_outcome_unknown` 和 `X-Should-Retry: false`。不能据此断定首次操作是否提交。先按原租户和已知 ID 核对内容及并发改动。若创建 ID 也丢失，不能只凭计数找回它。此保护依赖新版入口和引擎。外部代理需转发 `X-Stainless-Retry-Count`、保留下行重试指示并关闭写入重发。使用可选 nginx 时重新生成配置，Agent 事件和环境创建还需保留 `Idempotency-Key`。
+
+对[已存 Chat 或会话更新元数据](evidence/serve-stored-metadata-memory-20261216/README.md)时，收到 `503 stored_metadata_memory_exhausted` 表示本次更新在提交前被拒。余量恢复后按原租户和原 ID 读取状态，确认并发改动后再更新。写入结果未知或连接中断时须先核对现状，避免自动重发 POST。此保护已在源码通过短验。
+
+[会话单项和分页查询](evidence/serve-conversation-read-memory-20261216/README.md)的公开内容在内存紧张时可单独返回 503。恢复后按原 ID 或查询条件读取，避免重发写入、工具回填或生成。该保护已在源码通过短验。
 
 | 入口 | 可用合同 | 不能外推的部分 |
 |---|---|---|

@@ -166,6 +166,8 @@ class DeadlineSocket:
 
 
 class Connection(http.client.HTTPSConnection):
+    response_class = engine.chat.deadline_http.FramedResponse
+
     def __init__(self, value, context, timeout, *, deadline=None):
         url = urlsplit(value["base_url"])
         super().__init__(url.hostname, url.port or 443, context=context, timeout=timeout)
@@ -266,19 +268,27 @@ class Client:
                 value = consume(response, reader)
                 remaining(deadline)
                 return value
+        except engine.chat.deadline_http.InvalidFraming as error:
+            raise store.ContractError('invalid HTTP response framing') from error
+        except http.client.HTTPException as error:
+            # Preflight records a transport rejection. Once submitted, a
+            # generation remains unknown and must not be sent again.
+            raise ConnectionError('invalid or incomplete HTTP response') from error
         finally:
             conn.close()
 
     def capabilities(self, **expected):
         def consume(response, reader):
-            store.require(response.headers.get_content_type() == "application/json", "capability content type")
+            store.require(engine.chat._complete_response(response, "application/json"),
+                          "capability content type")
             return engine.chat.read_capabilities(reader, **expected)
         return self.request("GET", "/capabilities", None, 10, consume)
 
     def complete(self, body, *, sink):
         def consume(response, reader):
             expected = "text/event-stream" if body["stream"] else "application/json"
-            store.require(response.headers.get_content_type() == expected, "response content type")
+            store.require(engine.chat._complete_response(response, expected),
+                          "response content type")
             parser = engine.chat.read_sse if body["stream"] else engine.chat.read_json
             return parser(reader, sink=sink, max_bytes=store.MAX_WIRE_BYTES)
         return self.request("POST", "/chat/completions", body,
@@ -287,7 +297,8 @@ class Client:
     def preflight(self, body, *, sink):
         from tools.project_tasks import budget
         def consume(response, reader):
-            store.require(response.headers.get_content_type() == "application/json", "preflight content type")
+            store.require(engine.chat._complete_response(response, "application/json"),
+                          "preflight content type")
             raw = reader.read(budget.MAX_CHECK_BYTES + 1)
             store.require(len(raw) <= budget.MAX_CHECK_BYTES, "preflight response size")
             sink(raw)

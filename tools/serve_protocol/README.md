@@ -1,5 +1,19 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+配套校验器用 `x-q4t-stored-projection` 核对[原始分段与消息展示内容](../../docs/evidence/serve-stored-projection-20261216/README.md)。
+
+`x-q4t-video-timeline` 和 `x-q4t-visual-items` 在配套校验器中检查帧时间戳及视觉来源总数。见[使用示例与五个入口对照](../../docs/evidence/serve-chat-video-contract-20261216/README.md)。
+
+保存 Responses 或 Realtime 模板时，按[声明与校验用法](../../docs/evidence/serve-realtime-prompt-contract-20261216/README.md)核对变量替换、消息分段和检索结果。
+
+控制字段按整串校验，普通正文和 JSON 参数允许保留末尾换行。模型标签还需核对 UTF-8 字节数及部署别名。[请求边界与模板对照](../../docs/evidence/serve-wire-string-boundaries-20261216/README.md)保留旧声明差异及原生提示。
+
+`x-q4t-assistant-history` 在配套校验器中核对推理别名和原文引用。使用与声明同一提交的 `check_contract.py`，按[用法与七个入口对照](../../docs/evidence/serve-assistant-history-relations-20261216/README.md)区分提交消息和已存记录。
+
+生成请求声明时，工具会核对已存 Chat 共用的应用定义，再生成 OpenAPI。应用定义需要更新时，使用仓库内固定 SDK 类型图复核。若应用声明还有无关差异，先按[应用构建说明](../serve_responses/README.md)核对来源。`--check` 只读。[分页与回归验证](../../docs/evidence/serve-stored-chat-association-20261216/README.md)
+
+在仓库根目录运行 `python3 -IB tools/serve_protocol/build_contract.py --check-semantics` 可单独核对输入规则和来源指纹。声明改动使用 `--check`。开发环境按 `requirements-schema.txt` 安装测试依赖后，可用 `python3 -B -m unittest tools.serve_protocol.test_history_association` 核对同步历史。普通校验器会忽略跨消息关联和无 ID 参数的扩展规则，线上可用原生 Chat 预检。[示例与边界](../../docs/evidence/serve-chat-history-presence-20261216/README.md)
+
 启用 Chat 审核时，Python 和 Node 客户端在返回结果前校验方向、类别、分类用量及请求中的拦截条件。复核历史时需保留原始请求。[原始回包、反例与旧任务](../../docs/evidence/serve-review-terminal-20261214/README.md)
 
 使用受管原生入口时，将 OpenAPI 客户端的服务地址设为实际部署地址，

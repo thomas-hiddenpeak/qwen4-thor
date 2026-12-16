@@ -1,0 +1,221 @@
+{
+  "upgrades": {
+    "730": {
+      "commit": "a220902b021c39635aeb7eaec7a14cffbb932356",
+      "affected": [
+        "tools/examples/chat_client.py",
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/project_tasks/transport.py"
+      ],
+      "source_digest": "5f283d369364288307d42c161fe453ec572da5fddce8e11b5d090f3db045232d",
+      "reader_digest": "8dbccb7af104686ef9b21020946fe0dfd22d120e5e0f72c708bb005a9cd6f252",
+      "states": {
+        "completed": {
+          "state": "COMPLETED",
+          "outcome": "ANSWERED",
+          "answer": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。 [docs/MODEL.md:L1-L3]",
+          "requests": 2,
+          "tool_attempts": 1,
+          "saved_tool_results": 1,
+          "remaining_requests": 2,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        },
+        "tool_result": {
+          "state": "TOOLS_PENDING",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 1,
+          "saved_tool_results": 1,
+          "remaining_requests": 3,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        },
+        "wire": {
+          "state": "REQUEST_UNKNOWN",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 0,
+          "saved_tool_results": 0,
+          "remaining_requests": 3,
+          "remaining_tools": 8,
+          "automatic_retry": false
+        },
+        "tool_returned": {
+          "state": "TOOL_UNKNOWN",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 1,
+          "saved_tool_results": 0,
+          "remaining_requests": 3,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        }
+      },
+      "checked": {
+        "tasks": {
+          "completed": {
+            "before": "COMPLETED",
+            "after": "COMPLETED",
+            "requests": 2,
+            "saved_tool_results": 1
+          },
+          "tool_result": {
+            "before": "TOOLS_PENDING",
+            "after": "TOOLS_PENDING",
+            "requests": 1,
+            "saved_tool_results": 1
+          },
+          "wire": {
+            "before": "REQUEST_UNKNOWN",
+            "after": "REQUEST_UNKNOWN",
+            "requests": 1,
+            "saved_tool_results": 0
+          },
+          "tool_returned": {
+            "before": "TOOL_UNKNOWN",
+            "after": "TOOL_UNKNOWN",
+            "requests": 1,
+            "saved_tool_results": 0
+          }
+        },
+        "verified_snapshot": true,
+        "repeated_tool_reads": 0,
+        "explicit_known_result_model_calls": 1,
+        "altered_source": "runtime_unsupported"
+      }
+    },
+    "731": {
+      "commit": "1f1c9b018c7031b9ff8dd436a0ab9779b120d0a2",
+      "affected": [
+        "tools/project_tasks/compatible_runtimes.json",
+        "tools/project_tasks/transport.py"
+      ],
+      "source_digest": "a2f80df9e33e1f4a820fc2ed3375b8c4c2c7c3d1901eba6e3c40a3e1a5154185",
+      "reader_digest": "8dbccb7af104686ef9b21020946fe0dfd22d120e5e0f72c708bb005a9cd6f252",
+      "states": {
+        "completed": {
+          "state": "COMPLETED",
+          "outcome": "ANSWERED",
+          "answer": "1: # MODEL.md — Qwen3.8-Flash-Next (qwen4_exp) 架构笔记\n2: \n3: > 对目标模型的理解笔记, 随研读深入持续更新。 [docs/MODEL.md:L1-L3]",
+          "requests": 2,
+          "tool_attempts": 1,
+          "saved_tool_results": 1,
+          "remaining_requests": 2,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        },
+        "tool_result": {
+          "state": "TOOLS_PENDING",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 1,
+          "saved_tool_results": 1,
+          "remaining_requests": 3,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        },
+        "wire": {
+          "state": "REQUEST_UNKNOWN",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 0,
+          "saved_tool_results": 0,
+          "remaining_requests": 3,
+          "remaining_tools": 8,
+          "automatic_retry": false
+        },
+        "tool_returned": {
+          "state": "TOOL_UNKNOWN",
+          "outcome": null,
+          "answer": null,
+          "requests": 1,
+          "tool_attempts": 1,
+          "saved_tool_results": 0,
+          "remaining_requests": 3,
+          "remaining_tools": 7,
+          "automatic_retry": false
+        }
+      },
+      "checked": {
+        "tasks": {
+          "completed": {
+            "before": "COMPLETED",
+            "after": "COMPLETED",
+            "requests": 2,
+            "saved_tool_results": 1
+          },
+          "tool_result": {
+            "before": "TOOLS_PENDING",
+            "after": "TOOLS_PENDING",
+            "requests": 1,
+            "saved_tool_results": 1
+          },
+          "wire": {
+            "before": "REQUEST_UNKNOWN",
+            "after": "REQUEST_UNKNOWN",
+            "requests": 1,
+            "saved_tool_results": 0
+          },
+          "tool_returned": {
+            "before": "TOOL_UNKNOWN",
+            "after": "TOOL_UNKNOWN",
+            "requests": 1,
+            "saved_tool_results": 0
+          }
+        },
+        "verified_snapshot": true,
+        "repeated_tool_reads": 0,
+        "explicit_known_result_model_calls": 1,
+        "altered_source": "runtime_unsupported"
+      }
+    }
+  },
+  "traces": {
+    "main-reserve": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "387c6f591cc55aa41ab45a4834902fc468652803c9c466b9b43b702cd597c902",
+      "call": "69ecc4df4127c5af6ad0e09370e7c0cd2bbe6805db81bb1416a22a019be488da",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    },
+    "old-main-main": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "f9c42a4dc7742eb576dd72134c13e2d376d7e9db50f51d75172a432560f14981",
+      "call": "a4a30d73e47c3091741aa8deb0baf632e9bd0f99636542b6c899450b11e038f5",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    },
+    "old-main-reserve": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "244453770f33d73255aa642738f86ab0d41c20d7c3fbabf68aa2cce4574fe497",
+      "call": "2b77d76b457c2c2e60229641599ae8a3c4dfaaea74bbb10ebd193eb2d0d0bb44",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    },
+    "old-reserve-main": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "60750d56723c8971327e79c0239eb1af279524fb1fa4f0f14ceec60446c1f157",
+      "call": "b8d270c0671f50afa41ae9ef3a32a5fb828ad623ad9f4ddccad6674199a31ff1",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    },
+    "old-reserve-reserve": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "9b46a834b9de286ced6b62d370d936f4777ee6fbb581d7c3a94ec05137d2ed83",
+      "call": "048ea56c20559825a719f86fe9bb7c6d1abb2ea17de5fa48a5d569c824722577",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    },
+    "reserve-main": {
+      "reader": "b235107f19284353ad4b6df40070fbd556a6463044cdb55cde7edbe66f175794",
+      "messages": "c7442d1e9568795068f18d3e202e1c338ad5ffa95813e18fb09e40556d4d5a12",
+      "call": "30b16a489426638e68145fa1dafac82ac3ac0f96fcc9b7528e71d7340392efe3",
+      "answer": "e795424154d69c31cca81cf7b6088cafcb7b227e1bb542ad118a70ff5fb44c4d"
+    }
+  },
+  "http": {
+    "accepted": 24,
+    "rejected": 60
+  }
+}

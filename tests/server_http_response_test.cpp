@@ -474,7 +474,8 @@ Q4T_TEST(server_http_error_classification) {
            {429, "Too Many Requests", "rate_limit_error"},
            {500, "Internal Server Error", "server_error"},
            {502, "Bad Gateway", "server_error"},
-           {503, "Service Unavailable", "service_unavailable_error"}}) {
+           {503, "Service Unavailable", "service_unavailable_error"},
+           {504, "Gateway Timeout", "server_error"}}) {
     SocketPair sockets;
     SendError(sockets.fd[0], item.status, "bad \"参数\"", {}, "test_code", "n");
     shutdown(sockets.fd[0], SHUT_WR);
@@ -497,6 +498,8 @@ Q4T_TEST(server_http_error_classification) {
     Q4T_CHECK(error->GetString("code") == "test_code");
     Q4T_CHECK(error->GetString("param") == "n");
   }
+  Q4T_CHECK(ErrorJson(504, "timeout").contains(
+      R"("code":"gateway_timeout")"));
   return true;
 }
 

@@ -2,6 +2,8 @@
 #include "q4t/server/structured_admission.h"
 #include "q4t/server/sampling.h"
 
+#include <time.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -14,6 +16,7 @@
 namespace q4t::server {
 #ifdef Q4T_ENABLE_XGRAMMAR
 struct StructuredDecoder::Impl {
+  using Clock = std::chrono::steady_clock;
   explicit Impl(int size) : vocab(size), mask((size + 31) / 32, -1) {}
   std::unique_ptr<detail::GrammarProcess> process;
   int vocab;
@@ -22,18 +25,89 @@ struct StructuredDecoder::Impl {
   bool terminated = false;
   std::vector<SchemaReceipt> receipts;
   GrammarFailure failure = GrammarFailure::kNone;
+  StepTimeout timing;
+  Clock::time_point started, phase_start, last_poll, next_sample;
+  Clock::time_point first_sample;
+  int64_t first_cpu_us = -1;
+
+  static int64_t Micros(Clock::duration duration) {
+    return std::chrono::duration_cast<std::chrono::microseconds>(duration)
+        .count();
+  }
+
+  void BeginStep() {
+    const uint64_t number = timing.step + 1;
+    timing = {};
+    timing.step = number;
+    started = last_poll = Clock::now();
+    next_sample = started + std::chrono::milliseconds(100);
+    first_cpu_us = -1;
+  }
+
+  void Poll(Clock::time_point now) {
+    timing.max_poll_gap_us =
+        std::max(timing.max_poll_gap_us, Micros(now - last_poll));
+    last_poll = now;
+    if (now < next_sample) return;
+    // Only sample an owned child during an unusually long transfer. Missing
+    // CPU clocks do not cancel a request or constitute a zero-usage sample.
+    next_sample = now + std::chrono::milliseconds(200);
+    clockid_t id;
+    timespec cpu{};
+    if (process->Pid() <= 0 || clock_getcpuclockid(process->Pid(), &id) ||
+        clock_gettime(id, &cpu))
+      return;
+    const int64_t us = cpu.tv_sec * 1000000 + cpu.tv_nsec / 1000;
+    if (first_cpu_us < 0) {
+      first_sample = now;
+      first_cpu_us = us;
+    } else if (us >= first_cpu_us) {
+      timing.sampled_us = Micros(now - first_sample);
+      timing.worker_cpu_us = us - first_cpu_us;
+    }
+  }
+
+  Status Timeout(Clock::time_point when) {
+    failure = GrammarFailure::kTimeout;
+    if (timing.step) {
+      timing.elapsed_us = Micros(when - started);
+      timing.phase_us = Micros(when - phase_start);
+    }
+    if (process->Pid() > 0) process->Stop();
+    return Status::Fail("grammar operation time limit exceeded");
+  }
 
   Status Transfer(void* data, size_t bytes, bool write,
-                  std::chrono::steady_clock::time_point deadline) {
-    auto status = process->Transfer(data, bytes, write, deadline);
-    if (!status) failure = process->Failure();
+                  Clock::time_point deadline, const char* phase = "send") {
+    if (timing.step) {
+      timing.phase = phase;
+      phase_start = Clock::now();
+    }
+    auto status = process->Transfer(data, bytes, write, deadline, [this] {
+      if (timing.step) Poll(Clock::now());
+      return false;
+    });
+    if (!status) {
+      failure = process->Failure();
+      // Transfer already stopped its child. Exclude cleanup time.
+      if (failure == GrammarFailure::kTimeout)
+        return Timeout(std::max(last_poll, deadline));
+      return status;
+    }
+    // poll may wake in time, then the handler can be descheduled before
+    // consuming the final bytes. A complete read alone cannot commit a step.
+    const auto now = Clock::now();
+    if (now >= deadline) {
+      if (timing.step) Poll(now);
+      return Timeout(now);
+    }
     return status;
   }
 
   Status Receive(std::chrono::steady_clock::time_point deadline,
                  bool ready = false) {
     detail::GrammarReply reply;
-    auto status = Transfer(&reply, sizeof(reply), false, deadline);
+    auto status = Transfer(&reply, sizeof(reply), false, deadline, "reply");
     if (!status) return status;
     if (reply.magic != detail::kGrammarWireMagic || reply.flags > 3 ||
         reply.reserved || reply.receipts > 128) {
@@ -56,28 +130,38 @@ struct StructuredDecoder::Impl {
               : "grammar worker compilation or matching failed");
     }
     process->ReportRss(reply.reported_rss_bytes);
-    terminated = (reply.flags & 1) != 0;
-    masked = (reply.flags & 2) != 0;
-    const size_t expected = (ready || terminated) ? 0 : mask.size();
+    const bool done = (reply.flags & 1) != 0;
+    const bool restricted = (reply.flags & 2) != 0;
+    const size_t expected = (ready || done) ? 0 : mask.size();
     if (reply.words != expected || (ready && (reply.flags || reply.receipts)) ||
-        (terminated && masked)) {
+        (done && restricted)) {
       failure = GrammarFailure::kWorker;
       process->Stop();
       return Status::Fail("invalid grammar worker mask shape");
     }
-    status = Transfer(mask.data(), expected * sizeof(int32_t), false, deadline);
+    if (expected)
+      status = Transfer(mask.data(), expected * sizeof(int32_t), false,
+                        deadline, "mask");
     if (!status) return status;
     std::vector<SchemaReceipt> next(reply.receipts);
     if (!next.empty())
       status = Transfer(next.data(), next.size() * sizeof(SchemaReceipt), false,
-                        deadline);
+                        deadline, "receipts");
     if (!status) return status;
+    if (timing.step) {
+      timing.phase = "verify";
+      phase_start = Clock::now();
+    }
     if (next.size() < receipts.size() ||
         !std::equal(receipts.begin(), receipts.end(), next.begin())) {
       failure = GrammarFailure::kWorker;
       process->Stop();
       return Status::Fail("grammar worker changed completed value receipts");
     }
+    const auto now = Clock::now();
+    if (now >= deadline) return Timeout(now);
+    terminated = done;
+    masked = restricted;
     receipts = std::move(next);
     return {};
   }
@@ -96,6 +180,14 @@ GrammarFailure StructuredDecoder::Failure() const {
 #else
   return GrammarFailure::kUnavailable;
 #endif
+}
+
+const StructuredDecoder::StepTimeout* StructuredDecoder::TimedOutStep() const {
+#ifdef Q4T_ENABLE_XGRAMMAR
+  if (impl_->failure == GrammarFailure::kTimeout && impl_->timing.step)
+    return &impl_->timing;
+#endif
+  return nullptr;
 }
 
 Status StructuredDecoder::Create(const OutputConstraints& plan,
@@ -216,7 +308,8 @@ Status StructuredDecoder::Select(std::span<const uint16_t> logits,
   *token = -1;
   if (sample) *sample = {};
 #ifdef Q4T_ENABLE_XGRAMMAR
-  if (logits.size() != static_cast<size_t>(impl_->vocab) || impl_->terminated ||
+  if (impl_->failure != GrammarFailure::kNone ||
+      logits.size() != static_cast<size_t>(impl_->vocab) || impl_->terminated ||
       forced_token < -1 || forced_token >= impl_->vocab ||
       (sampler && !sample) ||
       (!additional_mask.empty() && additional_mask.size() != logits.size()))
@@ -252,7 +345,8 @@ Status StructuredDecoder::Select(std::span<const uint16_t> logits,
       }
     }
     if (*token < 0) return Status::Fail("no finite grammar-allowed token");
-    const auto deadline = std::chrono::steady_clock::now() +
+    impl_->BeginStep();
+    const auto deadline = impl_->started +
                           std::chrono::milliseconds(kGrammarStepMilliseconds);
     auto status = impl_->Transfer(token, sizeof(*token), true, deadline);
     if (status) status = impl_->Receive(deadline);

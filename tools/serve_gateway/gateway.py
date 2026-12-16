@@ -374,11 +374,38 @@ def route_map():
 def retry_maps():
     # nginx reports upstream bytes for the main request independently of the
     # authorization subrequest. A locally generated error can follow dispatch.
-    return '''  map "$request_method:$upstream_bytes_sent" $q4t_no_retry {
+    # A retry count can veto an unkeyed stored write. Never turn duplicate
+    # counts or a hop-by-hop override into an apparently fresh operation.
+    return r'''  map "$request_method:$upstream_bytes_sent" $q4t_no_retry {
     default "";
     "~^(POST|PUT|PATCH|DELETE):[1-9]" false;
   }
-  map $q4t_no_retry $q4t_retry_after { default 1; false ""; }'''
+  map $q4t_no_retry $q4t_retry_after { default 1; false ""; }
+  map "$request_method:$uri" $q4t_stored_retry_count {
+    default "";
+    "~^POST:/v1/chat/completions/[A-Za-z0-9_-]{1,128}$" $http_x_stainless_retry_count;
+    "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?$" $http_x_stainless_retry_count;
+  }
+  map "$request_method:$request_uri" $q4t_write_key {
+    default "";
+    "~^POST:/v1/chat/completions/[A-Za-z0-9_-]{1,128}(?:[?][^#]*)?$" $http_idempotency_key;
+    "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?(?:[?][^#]*)?$" $http_idempotency_key;
+    "~^POST:/v1/agents/sessions/agent_session_[A-Za-z0-9_-]{1,114}/events(?:[?][^#]*)?$" $http_idempotency_key;
+    "~^POST:/v1/agents/environments$" $http_idempotency_key;
+  }
+  map "$http_connection,$http_trailer" $q4t_late_write_header {
+    default 0;
+    "~*(^|,)[ \t]*(x-stainless-retry-count|idempotency-key)[ \t]*(,|$)" 1;
+  }
+  map "$q4t_late_write_header:$q4t_stored_retry_count" $q4t_bad_write_header {
+    default 1;
+    "~^0:[0-9]*$" 0;
+  }'''
+
+
+def write_proxy_headers():
+    return '''      proxy_set_header X-Stainless-Retry-Count $q4t_stored_retry_count;
+      proxy_set_header Idempotency-Key $q4t_write_key;'''
 
 
 def websocket_maps():
@@ -905,6 +932,7 @@ http {{
     if ($ssl_server_name != {p['server_name']}) {{ return 400; }}
     if ($q4t_client = "") {{ return 401; }}
     if ($q4t_lane = "") {{ return 404; }}
+    if ($q4t_bad_write_header) {{ return 400; }}
 {tunnel_checks()}
 {chr(10).join(locations)}
     location / {{
@@ -930,7 +958,7 @@ http {{
       proxy_set_header Accept $http_accept;
       proxy_set_header OpenAI-Beta $q4t_responses_beta;
 {sdk_presentation_headers()}
-      proxy_set_header Idempotency-Key $http_idempotency_key;
+{write_proxy_headers()}
       proxy_set_header X-Request-Id $http_x_request_id;
 {tunnel_headers()}
       proxy_set_header Authorization $q4t_upstream_credential;

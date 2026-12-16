@@ -1260,6 +1260,20 @@ Status ResponsesExecution::ApplyActualUsage(ResponsesOutput* output) const {
                            static_cast<int64_t>(usage.cache_write)});
 }
 
+ObjectReply ResponsesExecution::RecordedFailure() const {
+  if (commit_unknown_) {
+    auto failure = Error(failure_status_ ? failure_status_ : 503,
+                         failure_status_ ? failure_code_.data()
+                                         : "object_commit_unknown",
+                         "Response storage did not confirm the write", true);
+    failure.value = Object({{"response_id", String(Id())}});
+    return failure;
+  }
+  if (!failure_status_) return {};
+  return Error(failure_status_, failure_code_.data(),
+               detail::NormalizeUtf8(failure_message_.data()));
+}
+
 void ResponsesExecution::ObserveError(void* owner, int status,
                                       std::string_view message,
                                       std::string_view code) noexcept {

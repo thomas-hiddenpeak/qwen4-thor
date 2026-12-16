@@ -6,6 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def replay_only():
+    return dict(const=True, description=(
+        'q4t lookup only. Requires the original Idempotency-Key and the same '
+        'client, request target and body. Never starts a new write.'))
+
+
 def metadata():
     return dict(anyOf=[dict(type='null'), dict(type='object', maxProperties=16,
         propertyNames=dict(maxLength=64),
@@ -13,6 +19,8 @@ def metadata():
 
 
 def definitions():
+    from tools.serve_protocol.build_contract import ascii_identifier, legacy_tool_exclusion
+
     def rewrite(value):
         if isinstance(value, dict):
             return {key: child.replace('#/$defs/', '#/$defs/chat_')
@@ -28,14 +36,14 @@ def definitions():
     def obj(properties, required=()):
         return dict(type='object', properties=properties, required=list(required),
                     additionalProperties=False)
-    identifier = dict(type='string', minLength=1, maxLength=128,
-                      pattern='^[A-Za-z0-9_-]+$')
+    identifier = ascii_identifier()
     query = dict(after=identifier, limit=dict(type='integer', minimum=1, maximum=100,
                  default=20), order=dict(enum=['asc', 'desc'], default='asc'))
     result['stored_chat_query'] = obj(dict(query, model=dict(type='string'),
                                           metadata=metadata()))
     result['stored_chat_messages_query'] = obj(query)
-    result['stored_chat_update'] = obj(dict(metadata=metadata()), ('metadata',))
+    result['stored_chat_update'] = obj(
+        dict(metadata=metadata(), q4t_replay_only=replay_only()), ('metadata',))
     result['stored_chat'] = ref('chat_completion')
     result['stored_chat_deleted'] = obj(dict(id=identifier,
         object=dict(const='chat.completion.deleted'), deleted=dict(const=True)),
@@ -74,10 +82,16 @@ def definitions():
     props['original_content_parts'] = dict(type='array', minItems=1, items=dict(
         oneOf=[ref('chat_input_'+name) for name in (*parts, 'videoPart', 'refusalPart')]))
     stored = obj(props, ('id', 'role', 'content', 'content_parts'))
+    # A page may split calls from results. Only enforce rules local to a row.
+    stored['x-q4t-assistant-history'] = 'stored'
+    stored['x-q4t-stored-projection'] = True
+    stored['allOf'] = [legacy_tool_exclusion()]
     refusal = ref('chat_input_refusalPart')
     stored['if'] = dict(required=['original_content_parts'], properties=dict(
         original_content_parts=dict(contains=refusal)))
-    stored['then'] = dict(properties=dict(role=dict(const='assistant'),
+    # An explicit top-level refusal can differ from the original fragments.
+    stored['then'] = dict(required=['refusal'], properties=dict(
+        role=dict(const='assistant'), refusal=dict(type='string'),
         original_content_parts=dict(items=dict(oneOf=[ref('chat_input_textPart'), refusal]))))
     result['stored_chat_message'] = stored
     for name, item in [('stored_chat_list', 'stored_chat'),
@@ -86,4 +100,6 @@ def definitions():
             maxItems=100, items=ref(item)), first_id=dict(type=['string', 'null']),
             last_id=dict(type=['string', 'null']), has_more=dict(type='boolean')),
             ('object', 'data', 'first_id', 'last_id', 'has_more'))
+    result['stored_chat_messages']['properties']['data']['x-q4t-visual-items'] = dict(
+        source='stored', limit=message['x-q4t']['max_media_items'])
     return result

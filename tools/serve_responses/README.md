@@ -76,8 +76,24 @@ empty list when the GET omits the field. Use the same selection for an SSE
 replay and its fallback lookup. The reader compares opaque values as strings.
 Only the server verifies their cryptographic authenticity during continuation.
 
-Pass the submitted `text.format` on the direct JSON read as well as on every
-stream and same-ID lookup. With `json_object` or `json_schema`, a completed
+For `file_search_call.results`, the stored GET selection can reveal results
+hidden during creation. Pass the original body and the actual GET selection,
+including `[]` for a redacted read. Use that selection for both stream replay
+and fallback. The reader compares the queries and ordered hits with the final
+response. It checks the Unicode end offset of each native `[file:...]` citation.
+With visible results it also checks the file ID and name against earlier hits.
+A hidden result does not let the reader verify that association.
+
+Pass the original `text` options on every direct read, stream and same-ID lookup.
+The standalone readers check the submitted `format` and any explicit `verbosity`
+on native progress and terminal resources, including refusals and tool-only turns.
+They check the entire format as exposed by the SDK, including the schema name,
+description, strictness and nested definitions. Object key order may vary.
+An ID-only projection can omit the envelope. Reuse the cursor object on
+disconnect to retain the format digest. Always persist the original options
+alongside a numeric position, which has no record of the earlier format.
+
+With `json_object` or `json_schema`, a completed
 answer must be one JSON object. The reader checks decoded duplicate keys
 at every depth, Unicode and the native JSON limits. For `json_schema` it
 also snapshots the original schema and checks nested field values with
@@ -123,6 +139,69 @@ passes. A clean partial stream may use the same-ID stored lookup. A saved
 position inside a message checks only the received interval. To verify all
 the fragments start at the beginning. Treat displayed deltas as provisional
 and use the verified terminal before acting on the answer.
+
+### Cross-process checkpoints
+
+For delegated work, both readers bind `multi_agent` to the original
+request and compare the native action, target, event owner and visible
+answer. A queued task invalidates its previous answer. A result carried
+over from an earlier turn may have no visible message to compare.
+
+For requests with explicit non-null `multi_agent`, finish outstanding
+streams with the reader version that signed the checkpoint. This applies
+in both upgrade and rollback directions across the change that added this
+setting to the signature. Keep the checkpoint intact. If the response was
+stored, a separate GET of the same ID can be checked with the original
+request and the actual retrieval selection. Never retry the creation to
+recover a stream or drop settings to make a signature match.
+
+Use a fresh `ResponseStreamCursor()` from the start of a numbered stream.
+After a disconnect, save its checkpoint privately once it has a verified
+position. Load the response ID and tenant/workflow scope independently.
+Keep an application secret of at least 32 random bytes across workers.
+Do not use an API key or send the checkpoint to the service.
+
+```python
+# Writer after interruption. Persist the token atomically with the job.
+token = cursor.checkpoint(key=secret_bytes, scope=job_scope)
+
+# Reader in a new process. options includes the original request, tool
+# history and local approval proposals used by the first reader.
+saved = ResponseStreamCursor.from_checkpoint(
+    token, key=secret_bytes, scope=job_scope, response_id=job_response_id)
+if not saved.terminal:
+    with client.responses.retrieve(job_response_id, stream=True,
+                                   starting_after=saved.sequence_number) as events:
+        result = read_response_terminal(events, cursor=saved, **options)
+```
+
+```js
+// Writer. Use the same raw key bytes and scope for either language.
+const token = cursor.checkpoint({ key, scope });
+
+// Reader after loading the job, its trusted ID and the original options.
+const saved = ResponseStreamCursor.fromCheckpoint(token, { key, scope, responseId });
+if (!saved.terminal) {
+  const events = await client.responses.retrieve(responseId, {
+    stream: true, starting_after: saved.sequence_number,
+  });
+  const result = await readResponseTerminal(events, { ...options, cursor: saved });
+}
+```
+
+Save the newest verified position, terminal result and per-call dispatch
+ledger atomically. The token authenticates the public point and its reader
+settings. It does not encrypt them or prevent replay of an older valid
+record. After a verified SSE terminal, use an explicit same-ID resource
+lookup for inspection. A fallback GET alone supplies no terminal sequence.
+
+Reject invalid records and check the original request on any mismatch.
+An explicit numeric cursor retains only its position and supplied output
+marker. It cannot be promoted to a signed checkpoint. Replay the stored
+stream from its start to establish the missing bindings. Cross-language
+handoff needs matching JSON digests. If numeric formatting or key ordering
+differs, verify with the original client. See the
+[cross-process tests](../../docs/evidence/serve-response-checkpoint-20261216/README.md).
 
 ### Token probabilities
 
@@ -194,15 +273,14 @@ the original request and the same response ID.
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect
 to retain the last verified progress state. On a numbered suffix, supply
-the cursor saved before the first replayed event. A reconstructed position
+the cursor saved before the first replayed event. A numeric position
 cannot validate transitions in the unseen prefix. A protocol error stops
 the read before any automatic lookup or tool dispatch. Only clean exhaustion
 permits a same-ID lookup. Never resubmit a tool request to repair a stream.
 Fully unnumbered projected notifications retain their limited checks.
-Both rev790 packages include the stream progress checks. To use the later
-pre-dispatch safeguards, [build or verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
-against the reviewed Git commit. Preserve the original source for existing
-task journals.
+Both rev792 packages include the stream progress, replay and pre-dispatch
+checks. For independent Chat updates, [verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+against the reviewed Git commit. Keep the original source for existing task journals.
 
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.
@@ -244,8 +322,8 @@ Unfinished responses remain available for diagnosis.
 Pass the original Responses request to bind the call to its visible
 `parameters`. The readers snapshot the declaration before consuming any
 events. They follow namespaces, submitted replacements and server discovery
-in order. The original deferred declaration controls the check even if the
-search result carries different constraints.
+in order. A search result that contradicts a submitted deferred declaration
+fails verification even when the eventual arguments are valid.
 
 Checks cover types, required and extra properties, nested items, local
 references, `anyOf`, `const`, `enum`, lengths, numeric bounds and multiples.
@@ -254,9 +332,18 @@ in the request are only as precise as the values submitted by the caller.
 Explicit `strict: false` leaves direct calls advisory. New program children
 still use the declared parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
-only check the visible contract. They do not infer server normalization.
+only check the visible contract. For server discovery with omitted strictness,
+they check the returned parameters against the original schema and its
+permitted native defaults. A matching strict result activates locally
+derived required fields and object bounds.
 
-The isolated server worker checks patterns and formats. Validate the full
+The [standalone readers](../../docs/evidence/serve-reader-formats-20261216/README.md) check
+`date`, `time`, `date-time`, `duration`, `uuid`, `ipv4`, `ipv6`, `email` and
+`hostname` as well as anchored literals like `^docs/MODEL\.md$`. The native
+worker evaluates general regular expressions. An explicit eager declaration
+remains binding with a prompt or a previous response. An unresolved reference or a standalone
+seal can hide a replacement. Confirm the effective definition before dispatch.
+Validate the full
 application schema, tenant, paths and permissions before running a tool.
 Keep exact numeric semantics when decoding the arguments for execution.
 The readers bundled in rev784 predate the argument and usage checks.
@@ -291,7 +378,11 @@ For server searches the readers match each result to the earliest pending
 search, check the requested paths against the deferred tools, then activate
 the matching declarations for subsequent calls. The check covers names,
 namespaces, tool kinds, caller permissions, async and deferred flags and MCP
-labels. For client searches keep the returned `call_id` and use it on the
+labels. The [standalone readers](../../docs/evidence/serve-discovery-bindings-20261216/README.md)
+also bind function parameters, explicit strictness, output schemas and custom
+formats across added items, done items and the final response. Validate the
+actual tool result in your application before submitting it.
+For client searches keep the returned `call_id` and use it on the
 corresponding `tool_search_output` in the next request. A mismatched pair in
 self-contained input can fail before any stream read or stored lookup.
 
@@ -300,6 +391,20 @@ final response passes. Retrieval and resume check the entire output in order.
 Pass the original request even when receiving only the last event.
 
 ### Shared native tool budget
+
+Use the actual GET selection for `web_search_call.action.sources`,
+`web_search_call.results` and `code_interpreter_call.outputs`. These
+three choices are independent. For the native web tool the readers compare
+the action, ordered pages, image metadata and visible citations. They check
+the URL marker at its Unicode offsets even when a prior turn, a redirect or
+a hidden page list prevents a full attribution check. They never fetch URLs.
+
+For an interpreter call, the readers check the visibility and digest of the
+native log record, including Python exceptions. For a hosted shell, they
+check stdout and stderr separately, the exit code or timeout and the output
+limit in Unicode code points. A recovered program may publish only the
+committed command result. Direct calls bound to an existing container must
+report that container. Check the outcome before acting on any returned text.
 
 The source readers check the visible work in a completed turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
@@ -375,6 +480,45 @@ receipt and consult the application's ledger before considering a retry.
 A partial response remains diagnostic. Server-side authorization, actual
 execution and the authenticity of hidden history remain server responsibilities.
 
+### Local tool history
+
+With a full or retained prefix before a compaction, the reader follows the
+visible declarations and later replacements. When the body contains item
+references or omits a sealed prefix, the application can supply its own
+trusted snapshots for tool validation. Pass the same options to the terminal
+reader, stored lookup validation and final call selection. Keep them out of
+the API request.
+
+For example, `body.input` contains an item reference. Retrieve `saved_item`
+from the application's trusted same-tenant ledger by that exact ID.
+
+```python
+history = {"referenced_items": [saved_item]}
+options = {"request": body, "tool_history": history}
+response = read_response_terminal(events, cursor=cursor, **options)
+calls = response_client_calls(response, **options)
+```
+
+```js
+const toolHistory = { referenced_items: [savedItem] };
+const options = { request: body, toolHistory };
+const response = await readResponseTerminal(events, { cursor, ...options });
+const calls = responseClientCalls(response, options);
+```
+
+Supply every referenced item exactly once. Use resolved items with IDs.
+For a leading compaction, add `sealed_prefix` with `encrypted_content` and
+`items` from the same saved record. Supply the retained items without the
+seal. For encrypted reasoning, supply only the missing leading items.
+Combined history is limited to 4,096 items. A mismatch fails before the
+reader advances or looks up the response.
+
+These local snapshots cannot issue an MCP approval. The caller is responsible
+for their origin and completeness. Matching the ciphertext does not
+authenticate a caller-provided list. Only the native service opens the
+encrypted history. Without a local copy, verify hidden declarations and
+permissions separately before dispatch.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,
@@ -388,6 +532,32 @@ result by `call_id` and use the corresponding `function_call_output` or
 Partial calls in unsuccessful responses are for diagnostics.
 
 ### Program calls and results
+
+Reuse the same cursor after a disconnect. It keeps a digest of the tool
+declarations, choice, call limits, visible tool history and MCP approvals.
+Restore the original request and trusted local history before retrying.
+A numeric position alone cannot recover the digest. Native responses must
+echo the explicit selection and limits. See [recovery checks](../../docs/evidence/serve-tool-policy-resume-20261216/README.md).
+
+Pass the original request to the reader, including on resume. A forced
+`programmatic_tool_calling` choice excludes direct dispatch even if a
+function accepts both callers. To allow both paths, list the program and
+function in `allowed_tools`. An existing program can still return its
+authorized children. Readers cannot undo work on the server. See the
+[scope checks and deployment limits](../../docs/evidence/serve-program-choice-20261216/README.md).
+
+The standalone [program media checks](../../docs/evidence/serve-program-media-reader-20261216/README.md)
+validate tagged `program_output.result` parts, inline image signatures and
+ordered timestamps before dispatch. They preserve the original string and
+never fetch media. The server decodes the file. Clients still need a trusted
+source for its contents.
+
+On servers advertising `responses.programmatic_tools.inline_file_output` as
+`data_url`, a program can call `file(dataURL)` with an inline base64 document
+or video from an authorized tool. The VM cannot read paths, file IDs or
+remote URLs. New programs use sealed state v2. Keep both active and rollback
+servers able to resume v1 and v2 before enabling this build. See the
+[verified handoff](../../docs/evidence/serve-program-inline-files-20261216/README.md).
 
 Keep each `program` and `program_output` item intact when replaying input.
 The source readers compare program IDs, code, fingerprint, result and status

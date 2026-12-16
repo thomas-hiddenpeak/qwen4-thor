@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -28,7 +29,7 @@ def checked(path, digest):
     return path
 
 
-def task_bindings(packages, *, source_maps=None):
+def task_bindings(packages, *, source_maps=None, native_commits=None):
     """Read each primary model and protocol from the pinned engine, not a role label."""
     from tools.project_tasks import protocol
 
@@ -51,6 +52,11 @@ def task_bindings(packages, *, source_maps=None):
         core = package.read(member('engine/manifest.json', service['engine_manifest_sha256']))
         release = package.read(member('engine/q4t.release.json', core['files']['q4t.release.json']))
         member('engine/q4t', row['binary'])
+        if native_commits is not None:
+            commit = release.get('native_source_commit')
+            if not isinstance(commit, str) or commit != row.get('native_source'):
+                raise ValueError(f'Native source differs from sealed {role}')
+            native_commits[role] = commit
         chat = release['chat_protocol']
         template = chat['template']['reference_sha256']
         code = core['protocol_sha256']
@@ -137,26 +143,174 @@ def preview_task_transitions(previous, source_root, manifest, *,
     before = task_bindings(previous, source_maps=originals)
     current = package.read(manifest)
     primary_id = protocol_hash(current, source_root)
+    return _preview(previous, before, current, primary_id, originals, fallback_root, fallback_manifest)
+
+
+def _preview(previous, before, current, primary_id, originals, fallback_root=None, fallback_manifest=None):
     if originals is None:
         fallback = package.read(fallback_manifest)
         fallback_id = protocol_hash(fallback, fallback_root)
         scope = dict(mode='independent', fallback_source_count=len(fallback))
     else:
         primary, fallback = originals['primary'], originals['fallback']
-        if primary.keys() != fallback.keys() or current.keys() != primary.keys():
+        if primary.keys() != fallback.keys():
+            raise ValueError('Different registered source membership requires separate role trees')
+        if current.keys() != primary.keys() and fallback_manifest is None:
             raise ValueError('Changed source membership needs independent role manifests')
         separate = {path: pin for path, pin in fallback.items() if primary[path] != pin}
-        changes = {path: pin for path, pin in current.items() if primary[path] != pin}
-        if separate.keys() & changes.keys():
-            raise ValueError('Changed role-specific source needs an independent fallback manifest')
-        fallback_id = protocol_hash(current | separate)
+        changes = {path: pin for path, pin in current.items() if primary.get(path) != pin}
+        if any(current.get(path) != primary[path] for path in separate):
+            raise ValueError('Changed role-specific source requires separate role trees')
         scope = dict(mode='incremental', changes=changes, retained_fallback_inputs=separate)
+        projected = current | separate
+        if fallback_manifest is not None:
+            # Both candidate manifests must agree on the entire shared delta.
+            # A second manifest cannot authorize loss of a role-specific file.
+            independent = package.read(fallback_manifest)
+            if independent != projected:
+                raise ValueError('Fallback protocol inputs differ from the reviewed role projection')
+            scope.update(mode='independent', fallback_source_count=len(independent),
+                         removed_inputs=sorted(primary.keys() - current.keys()))
+        fallback_id = protocol_hash(projected)
     after = {'primary': dict(before['primary'], protocol_sha256=primary_id),
              'fallback': dict(before['fallback'], protocol_sha256=fallback_id)}
     report = transition_report({'previous': before, 'candidate': after},
                                {'previous': package_pins(previous)})
     return dict(report, format='q4t-task-transition-preview-v1', candidate_packages_verified=False,
                 source_count=len(current), **scope)
+
+
+# Roots exported by the native build. The protocol manifest covers only a
+# subset. Keep test helpers, CMake inputs and headers even when no prompt or
+# protocol digest changes.
+NATIVE_ROOTS = ('CMakeLists.txt', 'AGENTS.md', 'LICENSE', '.clang-format', 'cmake',
+                'include', 'src', 'tests', 'third_party', 'tools', 'deploy')
+
+
+def native_tree(repository, commit):
+    from tools.ci.release_evidence import Snapshot, require_commit
+
+    snapshot = Snapshot(repository)
+    require_commit(snapshot, commit)
+    raw = snapshot.git('ls-tree', '-rz', '--full-tree', '--name-only', commit, '--', *NATIVE_ROOTS)
+    paths = [name.decode() for name in raw.split(b'\0') if name]
+    if 'CMakeLists.txt' not in paths:
+        raise ValueError('Missing native build root')
+    modes, hashes = {}, {}
+    # Limit argv even when many optional tools are present.
+    for start in range(0, len(paths), 512):
+        hashes.update(snapshot.hashes(commit, paths[start:start + 512], modes=modes))
+    if set(paths) != hashes.keys():
+        raise ValueError('Incomplete source tree')
+    return {name: dict(mode=modes[name], sha256=hashes[name]) for name in paths}
+
+
+def _tree_digest(tree):
+    payload = json.dumps(tree, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _check_protocol_tree(tree, sources):
+    for name, pin in sources.items():
+        if tree.get(name, {}).get('sha256') != pin:
+            raise ValueError(f'Protocol source differs from committed file: {name}')
+
+
+def plan_native(registration, packages, repositories, commit, manifest, repository=ROOT,
+                *, fallback_manifest=None):
+    """Freeze both native exports without building, granting transitions or touching Git refs."""
+    publication = registration.get('publication', registration)
+    if package_pins(packages) != {role: publication[role] for role in ('primary', 'fallback')}:
+        raise ValueError('Packages differ from registered pair')
+    sources, parents = {}, {}
+    before = task_bindings(packages, source_maps=sources, native_commits=parents)
+    old = {}
+    for role, parent in parents.items():
+        old[role] = native_tree(repositories[role], parent)
+        _check_protocol_tree(old[role], sources[role])
+    candidate = native_tree(repository, commit)
+    current = package.read(manifest)
+    preview = _preview(packages, before, current, protocol_hash(current), sources,
+                       fallback_manifest=fallback_manifest)
+    _check_protocol_tree(candidate, current)
+    # A renamed or removed input must actually leave the frozen export.
+    # Catch the same omission in both manifests, including a new server header.
+    retained = (sources['primary'].keys() - current.keys()) & candidate.keys()
+    required = {path for path in candidate if re.fullmatch(
+        r'(?:src/server|include/q4t/server|src/text|include/q4t/text)/[^/]+\.(?:h|cpp)', path)}
+    missing = retained | (required - current.keys())
+    if missing:
+        raise ValueError(f'Native protocol manifest omits committed inputs: {sorted(missing)}')
+    primary, fallback = old['primary'], old['fallback']
+    separate = preview['retained_fallback_inputs']
+    divergent = {k for k in primary.keys() | fallback.keys() if primary.get(k) != fallback.get(k)}
+    if divergent != separate.keys() or any(candidate[k] != primary[k] for k in divergent):
+        raise ValueError('Unreviewed role-specific source or mode requires independent role trees')
+    # Both roles share this exact delta. Only the explicitly projected
+    # fallback inputs can differ, and their original modes are retained.
+    changes = {k: dict(before=primary.get(k), after=candidate.get(k))
+               for k in sorted(primary.keys() | candidate.keys()) if primary.get(k) != candidate.get(k)}
+    roles = {}
+    for role in ('primary', 'fallback'):
+        tree = candidate if role == 'primary' else candidate | {k: fallback[k] for k in divergent}
+        roles[role] = dict(parent=parents[role], previous_files=len(old[role]),
+                           previous_sha256=_tree_digest(old[role]), files=len(tree),
+                           candidate_sha256=_tree_digest(tree))
+    return dict(format='q4t-native-source-plan-v1', publication_revision=publication['publication_revision'],
+                source_commit=commit, roots=list(NATIVE_ROOTS), roles=roles, changes=changes,
+                preview=preview)
+
+
+def verify_export(root, tree):
+    """Check the actual compiler input files, including paths outside the protocol manifest."""
+    # Archive filters, stale exports and extra headers can all change compiler
+    # inputs without changing the verified Git objects. Only build/ is output.
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError('Expected a native source export directory')
+    directories = {parent.as_posix() for name in tree for parent in PurePosixPath(name).parents}
+    pending, found = [root], set()
+    while pending:
+        for path in pending.pop().iterdir():
+            name = path.relative_to(root).as_posix()
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                if name == 'build':
+                    continue
+                if name not in directories:
+                    raise ValueError(f'Unexpected native source directory: {name}')
+                pending.append(path)
+                continue
+            if not stat.S_ISREG(mode) or name not in tree:
+                raise ValueError(f'Unexpected native source file: {name}')
+            expected = tree[name]
+            executable = bool(mode & stat.S_IXUSR)
+            if executable != (expected['mode'] == '100755') or package.sha(path) != expected['sha256']:
+                raise ValueError(f'Native source export differs from commit: {name}')
+            found.add(name)
+    if missing := tree.keys() - found:
+        raise ValueError(f'Missing native source file: {min(missing)}')
+    return len(found)
+
+
+def verify_native(plan, role, repository, commit, *, export_root=None):
+    """Check the candidate commit and its immediate registered parent before compilation."""
+    if plan.get('format') != 'q4t-native-source-plan-v1' or plan.get('roots') != list(NATIVE_ROOTS):
+        raise ValueError('Expected a native source plan for these build roots')
+    expected = plan['roles'][role]
+    tree = native_tree(repository, commit)
+    parent = expected['parent']
+    if commit != parent:
+        lineage = subprocess.check_output(['git', 'rev-list', '--parents', '-n', '1', commit, '--'],
+                                          cwd=repository, text=True).split()
+        if lineage != [commit, parent]:
+            raise ValueError('Unexpected native source parent')
+    if len(tree) != expected['files'] or _tree_digest(tree) != expected['candidate_sha256']:
+        raise ValueError(f'{role} native export differs from frozen source')
+    result = dict(source_commit=commit, role=role, parent=parent, files=len(tree),
+                  sha256=expected['candidate_sha256'])
+    if export_root is not None:
+        result['exported_files'] = verify_export(export_root, tree)
+    return result
 
 
 def protocol_identity(root, manifest):
@@ -303,7 +457,9 @@ def verify_live_workers(bundle, service, expected):
     return dict(engine=binary, files=selection['files'], record_sha256=expected['sha256'])
 
 
-def plan_distribution(registration, packages, commit, repository=ROOT, *, live_worker_record=None):
+def plan_distribution(registration, packages, commit, repository=ROOT, *,
+                      live_worker_record=None, client_commit=None):
+    """Freeze installed paths independently when clients ship on a different schedule."""
     previous = registration.get('publication', registration)
     if previous['primary'] == previous['fallback']:
         raise ValueError('Expected independent primary and fallback manifests')
@@ -321,9 +477,15 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *, live_w
     # After the optional engine directory, remove the installed "source/" or "clients/" prefix.
     paths = {member: member.removeprefix('engine/').split('/', 1)[1]
              for row in roles.values() for member in row['files']}
-    frozen = source_hashes(repository, commit, set(paths.values()))
+    clients = {member for member in paths if member.startswith('engine/clients/')}
+    if client_commit is not None and not clients:
+        raise ValueError('No packaged clients for a separate client commit')
+    separate = clients if client_commit is not None else set()
+    frozen = source_hashes(repository, commit, {paths[p] for p in paths.keys() - separate})
+    readers = source_hashes(repository, client_commit, {paths[p] for p in separate}) if separate else {}
+    pins = {p: (readers if p in separate else frozen)[path] for p, path in paths.items()}
     for row in roles.values():
-        expected = {member: frozen[paths[member]] for member in sorted(row['files'])}
+        expected = {member: pins[member] for member in sorted(row['files'])}
         row['changes'] = {member: old for member, old in sorted(row['files'].items()) if old != expected[member]}
         row['files'] = expected
     plan = dict(format='q4t-incremental-distribution-v1', source_commit=commit,
@@ -332,18 +494,30 @@ def plan_distribution(registration, packages, commit, repository=ROOT, *, live_w
         # Older readers must reject a plan whose media checks they cannot perform.
         plan['format'] = 'q4t-incremental-distribution-v2'
         plan['live_workers'] = live_worker_plan(repository, commit, live_worker_record)
+    if client_commit is not None:
+        plan.update(format='q4t-incremental-distribution-v3', client_commit=client_commit,
+                    require_live_workers=live_worker_record is not None)
     return plan
 
 
 def verify_distribution(bundle, service, plan, role):
-    media = plan.get('format') == 'q4t-incremental-distribution-v2'
-    if ((not media and plan.get('format') != 'q4t-incremental-distribution-v1') or
-            role not in ('primary', 'fallback') or media != ('live_workers' in plan)):
+    version = plan.get('format')
+    separate = version == 'q4t-incremental-distribution-v3'
+    media = plan.get('require_live_workers') if separate else version == 'q4t-incremental-distribution-v2'
+    if ((not separate and not media and version != 'q4t-incremental-distribution-v1') or
+            separate != ('client_commit' in plan) or separate != ('require_live_workers' in plan) or
+            role not in ('primary', 'fallback') or media is not ('live_workers' in plan)):
         raise ValueError('Expected an incremental distribution plan and package role')
     row = plan['roles'][role]
     release, actual = distribution_files(bundle, service)
+    metadata = package.read(checked(bundle / 'engine/q4t.release.json', release))
+    if separate:
+        client = plan['client_commit']
+        if (not isinstance(client, str) or not re.fullmatch('[0-9a-f]{40}', client) or
+                metadata.get('client_distribution_source_commit') != client or
+                not any(p.startswith('engine/clients/') for p in actual)):
+            raise ValueError('Packaged clients differ from reviewed client commit')
     if release != row['release']:
-        metadata = package.read(bundle / 'engine/q4t.release.json')
         if metadata.get('inherited_release', {}).get('sha256') != row['release']:
             raise ValueError(f'Engine release does not descend from registered {role}')
     expected = row['files']
@@ -364,6 +538,8 @@ def verify_distribution(bundle, service, plan, role):
                 raise ValueError(f'Undeclared distribution member: {path.relative_to(bundle)}')
     result = dict(role=role, predecessor=row['manifest'], source_commit=plan['source_commit'],
                   members=len(expected))
+    if separate:
+        result['client_commit'] = client
     if media:
         result['live_workers'] = verify_live_workers(bundle, service, plan['live_workers'])
     return result
@@ -454,10 +630,29 @@ def main():
                          help='CMake-generated primary q4t/server/chat_protocol_sources.json')
     preview.add_argument('--fallback-root', type=Path, help='Independent candidate fallback source tree')
     preview.add_argument('--fallback-sources', type=Path, help='Fallback CMake source manifest')
+    native = commands.add_parser('plan-native', help='Compare both issued native Git trees with a frozen commit')
+    native.add_argument('--registration', required=True, type=Path)
+    native.add_argument('--packages', required=True, type=Path)
+    native.add_argument('--primary-repository', required=True, type=Path)
+    native.add_argument('--fallback-repository', required=True, type=Path)
+    native.add_argument('--source-commit', required=True)
+    native.add_argument('--sources', type=Path, required=True, help='Primary CMake protocol manifest')
+    native.add_argument('--fallback-sources', type=Path,
+                        help='Independent fallback CMake manifest, required when inputs are added or removed')
+    verify = commands.add_parser('verify-native', help='Check a native source commit before building it')
+    verify.add_argument('--plan', required=True, type=Path)
+    verify.add_argument('--plan-sha256', required=True)
+    verify.add_argument('--role', choices=('primary', 'fallback'), required=True)
+    verify.add_argument('--repository', required=True, type=Path)
+    verify.add_argument('--commit', required=True)
+    verify.add_argument('--export-root', type=Path,
+                        help='Also check the isolated compiler source directory, excluding build/')
     planned = commands.add_parser('plan-distribution', help='Freeze an incremental two-package distribution')
     planned.add_argument('--registration', required=True, type=Path, help='Issued publication record')
     planned.add_argument('--packages', required=True, type=Path, help='Registered primary and fallback package records')
     planned.add_argument('--source-commit', required=True, help='Full reviewed commit for the distributed clients and modules')
+    planned.add_argument('--client-commit',
+                         help='Optional separate full commit for engine/clients only')
     planned.add_argument('--live-worker-record',
                          help='Optional tracked docs/evidence JSON with reviewed Live worker binaries for both roles')
     sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
@@ -485,9 +680,17 @@ def main():
         result = preview_task_transitions(package.read(args.previous), args.source_root, args.sources,
                                           fallback_root=args.fallback_root,
                                           fallback_manifest=args.fallback_sources)
+    elif args.command == 'plan-native':
+        repositories = {'primary': args.primary_repository, 'fallback': args.fallback_repository}
+        result = plan_native(package.read(args.registration), package.read(args.packages), repositories,
+                             args.source_commit, args.sources, fallback_manifest=args.fallback_sources)
+    elif args.command == 'verify-native':
+        result = verify_native(package.read(checked(args.plan, args.plan_sha256)), args.role,
+                               args.repository, args.commit, export_root=args.export_root)
+        result['plan_sha256'] = args.plan_sha256
     elif args.command == 'plan-distribution':
         result = plan_distribution(package.read(args.registration), package.read(args.packages), args.source_commit,
-                                   live_worker_record=args.live_worker_record)
+                                   live_worker_record=args.live_worker_record, client_commit=args.client_commit)
     elif args.command == 'verify-seal':
         parts = [part is not None for part in (args.distribution_plan, args.plan_sha256, args.role)]
         if any(parts) and not all(parts):

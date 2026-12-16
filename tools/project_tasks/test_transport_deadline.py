@@ -1,4 +1,4 @@
-"""Deterministic elapsed-time tests, without listeners, sleeps, or model IO."""
+"""HTTP integrity and deadline tests without listeners, sleeps or model IO."""
 import io
 import unittest
 from unittest.mock import patch
@@ -6,6 +6,7 @@ from unittest.mock import patch
 from tools.project_tasks import transport as t
 from tools.project_tasks import engine, migration, runner, store
 from tools.project_tasks import test_tasks as old
+from test_chat_client import stream, tool_deltas
 
 
 class Clock:
@@ -81,9 +82,23 @@ class Context:
         return sock
 
 
-class Deadlines(unittest.TestCase):
+def reply(payload, media=b'application/json', *, extra=b'', framing='length'):
+    length = b'Content-Length: %d\r\n' % len(payload)
+    chunked = b'Transfer-Encoding: chunked\r\n'
+    headers = {'length': length, 'close': b'', 'chunked': chunked,
+               'short': b'Content-Length: %d\r\n' % (len(payload) + 1),
+               'unfinished': chunked, 'ambiguous': length + chunked}[framing]
+    if chunked in headers:
+        payload = b'%x\r\n' % len(payload) + payload + b'\r\n0\r\n'
+        if framing != 'unfinished':
+            payload += b'\r\n'
+    return (b'HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: ' +
+            media + b'; charset=utf-8\r\n' + extra + headers + b'\r\n' + payload)
+
+
+class TransportFixture(unittest.TestCase):
     def run_request(self, raw, *, timeout=.25, step=.01, fragment=1,
-                    connect=0, handshake=0, send=0, consume=None):
+                    connect=0, handshake=0, send=0, consume=None, invoke=None):
         self.clock = Clock()
         self.peer = Peer(self.clock, raw, step=step, fragment=fragment)
         self.peer.send_seconds = send
@@ -100,9 +115,13 @@ class Deadlines(unittest.TestCase):
 
         with patch.object(t.time, 'monotonic', self.clock.monotonic), \
                 patch.object(t.socket, 'create_connection', connected):
+            if invoke:
+                return invoke(client)
             return client.request('GET', '/capabilities', None, timeout,
                 consume or (lambda response, reader: reader.read(10)))
 
+
+class Deadlines(TransportFixture):
     def assert_expired(self, *args, **kwargs):
         with self.assertRaises(TimeoutError):
             self.run_request(*args, **kwargs)
@@ -158,12 +177,81 @@ class Deadlines(unittest.TestCase):
         self.assertTrue(self.peer.closed)
 
 
-class TaskState(unittest.TestCase):
+class Integrity(TransportFixture):
+    def test_typed_replies_require_unambiguous_complete_http(self):
+        body = dict(request_id='request-1', request_timeout_ms=1000)
+        def sink(data):
+            pass
+        cases = {
+            'capabilities': (store.encode(old.capabilities()),
+                lambda c: c.capabilities(model=old.BINDING['model'])),
+            'preflight': (b'{"eligible":true}',
+                lambda c: c.preflight(body, sink=sink)),
+            'json': (store.encode(old.whole()),
+                lambda c: c.complete(dict(body, stream=False), sink=sink)),
+            'sse': (stream(tool_deltas()),
+                lambda c: c.complete(dict(body, stream=True), sink=sink)),
+        }
+        for name, (payload, invoke) in cases.items():
+            media = b'text/event-stream' if name == 'sse' else b'application/json'
+            def send(**options):
+                return self.run_request(reply(payload, media, **options),
+                                        step=0, fragment=13, invoke=invoke)
+            for framing in ('length', 'close', 'chunked'):
+                with self.subTest(name=name, framing=framing):
+                    self.assertTrue(send(framing=framing))
+            for option in (dict(extra=b'Content-Range: bytes 0-1/8\r\n'),
+                           dict(extra=b'Content-Type: text/plain\r\n'),
+                           dict(extra=b' , text/plain\r\n'),
+                           dict(extra=b'Content-Length: %d\r\n' % len(payload)),
+                           dict(extra=b'Content-Length: +%d\r\n' % len(payload),
+                                framing='close'),
+                           dict(extra=b'Transfer-Encoding: gzip\r\n', framing='close'),
+                           dict(framing='ambiguous'), dict(framing='short'),
+                           dict(framing='unfinished')):
+                with self.subTest(name=name, option=option):
+                    with self.assertRaises((store.ContractError, ConnectionError)):
+                        send(**option)
+                    self.assertTrue(self.peer.closed)
+                    self.assertTrue(all(f.closed for f in self.peer.files))
+
+
+class TaskState(TransportFixture):
     setUp = old.Tasks.setUp
     execute = old.Tasks.execute
     status = old.Tasks.status
     count = old.Tasks.count
     break_at = old.Tasks.break_at
+
+    def test_complete_tool_json_in_short_body_is_never_dispatched(self):
+        fake = old.FakeClient()
+        generate = fake.complete
+        def stopped(request, *, sink):
+            sent = []
+            generate(request, sink=sent.append)
+            return self.run_request(reply(sent[0], framing='short'), step=0,
+                fragment=29, invoke=lambda c: c.complete(request, sink=sink))
+        fake.complete = stopped
+        with self.assertRaises(ConnectionError):
+            self.execute(fake)
+        before = self.status()
+        self.assertEqual((before['state'], before['requests'], self.count()),
+                         ('REQUEST_UNKNOWN', 1, 0))
+        untouched = old.FakeClient()
+        self.assertEqual(self.execute(untouched), before)
+        self.assertEqual((untouched.cap_calls, untouched.calls, self.count()), (0, [], 0))
+
+    def test_missing_chunk_trailer_does_not_authorize_generation(self):
+        fake = old.FakeClient()
+        def stopped(request, *, sink):
+            payload = store.encode(old.preflight_response(request))
+            return self.run_request(reply(payload, framing='unfinished'), step=0,
+                fragment=17, invoke=lambda c: c.preflight(request, sink=sink))
+        fake.preflight = stopped
+        result = self.execute(fake)
+        self.assertEqual((result['state'], result['requests'], self.count()),
+                         ('PREFLIGHT_REJECTED', 0, 0))
+        self.assertEqual(fake.calls, [])
 
     def test_generation_timeout_keeps_unknown_and_does_not_retry(self):
         fake = old.FakeClient()

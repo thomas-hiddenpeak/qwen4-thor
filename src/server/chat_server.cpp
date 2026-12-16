@@ -34,6 +34,7 @@
 #include <cuda_runtime.h>
 #include "q4t/io/json.h"
 #include "q4t/io/weight_loader.h"
+#include "q4t/quant/moe_gemm.h"
 #include "q4t/quant/moe_residency.h"
 #include "q4t/runtime/memory_budget.h"
 #include "q4t/runtime/residency_config.h"
@@ -144,6 +145,19 @@ ChatServer::~ChatServer() {
                  static_cast<unsigned long long>(c.allocation_ns),
                  static_cast<unsigned long long>(c.release_ns));
   }
+#ifdef Q4T_STARTUP_RESERVATION
+  // Only the server that acquired the process-wide CUDA quota can retire
+  // shared scratch. All generation and background workers have joined.
+  if (owns_cuda_process_state_) {
+    const auto released = quant::ReleaseMoEStreams();
+    if (released.streams)
+      std::fprintf(stderr,
+                   "[q4t][moe-release] allocations=%zu bytes=%zu "
+                   "streams=%zu events=%zu\n",
+                   released.allocations, released.bytes, released.streams,
+                   released.events);
+  }
+#endif
 }
 
 namespace {
@@ -791,6 +805,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
   s = runtime::ConfigureCudaAllocationQuota(cuda_quota_limit_bytes_,
                                             pool_limit);
   if (!s.ok()) return s;
+  owns_cuda_process_state_ = true;
   cuda_async_pool_limit_bytes_ = pool_limit;
 #else
   if (opts.cuda_async_pool_limit_mib != 0)

@@ -119,6 +119,18 @@ class OptionalMemoryLease {
   }
 
   bool Acquire(uint64_t bytes) { return Reserve(bytes, true); }
+  // A filtered read can discover another batch after retaining an earlier
+  // one. Charge only the increase, without dropping the existing claim.
+  // Never convert a metadata-only reservation or an unguarded exact claim.
+  bool GrowGuardedTo(uint64_t total) {
+    if (!total) return false;
+    if (!held_) return Acquire(total);
+    if (!guarded_ || !bytes_) return false;
+    if (total <= bytes_) return true;
+    if (!budget_.Admit(total - bytes_, true)) return false;
+    bytes_ = total;
+    return true;
+  }
   // Commit all processes needed for one operation before starting the
   // first one. A delayed exit may outlive the enclosing service object.
   static std::shared_ptr<const OptionalMemoryLease> ReserveWorkers(

@@ -1,0 +1,17 @@
+{
+  "role": "primary",
+  "manager": "e90e75030e3b7107e04c40e5c72b4c839c91d530017280efd91958b4866f6a68",
+  "previous": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
+  "target": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+  "permit_format": "q4t-profile-migration-permit-v1",
+  "permit_sha256": "807cd3ab60cc1751683c9cb2f006d32f58e6778c0a1c3ec9ed78d8e3a79e1f70",
+  "verified": {
+    "reverse": "4f5d33dc227d505979dce9851a74cb6dee406ff62dc34d003756b4b2d5ea0204",
+    "auto_forward": "4c75745841bc515bde45f74784f73ad6ae64eeabed4c44924ae3eb16fe9cc82f",
+    "auto_reverse": "a9edede208c2140cb10a400acf5a92ae8a7bb6755b8520a91244cb5ffe74c08e"
+  },
+  "peer": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+  "automatic_peer_sha256": "aa4492f950618a2ea1304f58ea4d327f783bb8ee39fdc6e9f29397c04acc7ac7",
+  "malformed_refused": true,
+  "model_starts": 0
+}

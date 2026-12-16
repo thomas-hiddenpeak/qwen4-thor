@@ -696,6 +696,21 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
   const auto* objects = caps.Find("application_state");
   Q4T_CHECK(objects && objects->GetBool("isolated_io") &&
             !objects->GetBool("core_readiness_dependency", true));
+  const auto* receipts = objects->Find("stored_write_receipts");
+  Q4T_CHECK(receipts && receipts->GetString("header") == "Idempotency-Key" &&
+            receipts->GetString("lookup_field") == "q4t_replay_only" &&
+            receipts->GetBool("lookup_value") &&
+            receipts->GetString("match") == "same_client_key_target_and_body" &&
+            receipts->GetInt("retention_seconds") == 86400 &&
+            receipts->GetString("missing_receipt") ==
+                "stored_write_outcome_unknown");
+  const auto* paths = receipts->GetArray("post_paths");
+  Q4T_CHECK(paths && paths->array.size() == 4 &&
+            paths->array[0].str == "/v1/conversations" &&
+            paths->array[1].str == "/v1/conversations/{conversation_id}" &&
+            paths->array[2].str ==
+                "/v1/conversations/{conversation_id}/items" &&
+            paths->array[3].str == "/v1/chat/completions/{completion_id}");
   const auto* retention = objects->Find("retention");
   Q4T_CHECK(retention && retention->GetBool("active_tasks_protected") &&
             retention->GetBool("references_protected") &&
