@@ -65,6 +65,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 
 | 参数 | 默认值 / 行为 |
 |---|---|
+| `--model-dir DIR` | 指定模型目录，省略时使用程序内的本机默认路径 |
 | `--host` / `--port` | `127.0.0.1` / `8000`；host 接受数字 IPv4 |
 | `--max-seq` | `1` |
 | `--max-inflight-requests` | 省略为max(32,2×有效槽数)；显式1..4096，共享chat/preflight，含准备/等待/输出 |
@@ -94,7 +95,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 | `--moe-resident-slots` | `0`，所有专家驻留；非零启用按需驻留 |
 | `--startup-plan` | 默认`auto`；`off`保留旧分配路径，`required`要求支持并启用预留计划 |
 
-`--model-dir DIR` 可覆盖代码中的本机默认模型路径。完整参数解析见
+完整参数解析见
 [src/server/server_options.cpp](../src/server/server_options.cpp)。当前 main 使用
 T>1 batch verifier；`--mtp-verifier` 已移除，sequential 实现在历史提交
 `7f6a69c` 中保留。当前交付与基线见 [STATUS](STATUS.md)。

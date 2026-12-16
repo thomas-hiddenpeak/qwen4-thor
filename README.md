@@ -54,7 +54,8 @@ python3 -IB tools/ci/client_handoff.py --check "$package"
 
 成功时输出提交、归档路径、SHA-256 和 `files`。当前包有 8 个文件。输出在 `build/clients/`，
 不会切换服务端。需要使用已安装版本时，先按[随包与独立客户端差异](docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
-确认调用场景。创建需要保存的请求时关闭 SDK 自动重试，断线后用原 ID 查询。
+确认调用场景。创建需要保存的请求时关闭 SDK 自动重试。断线后优先按已取得的资源 ID 查询。
+未收到 ID 时，先查所用版本是否支持创建回执，结果未知时避免重复生成。
 
 ## 目标模型
 
