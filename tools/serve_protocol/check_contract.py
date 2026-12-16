@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.serve_protocol import build_contract, cases
+from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
 ROOT = build_contract.ROOT
 
@@ -202,6 +203,8 @@ Validator = validators.extend(Draft202012Validator,
     validators={"x-q4t-max-utf8-bytes": utf8_bytes,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-assistant-history": assistant_history,
+                "x-q4t-prompt-variables": prompt_variables,
+                "x-q4t-prompt-search-history": prompt_search_history,
                 "x-q4t-tool-results": tool_results},
     type_checker=Draft202012Validator.TYPE_CHECKER.redefine("integer", integer))
 # Referenced resources contain their own $schema. Register the companion

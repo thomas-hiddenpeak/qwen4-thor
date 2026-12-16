@@ -17050,7 +17050,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true
@@ -17061,7 +17065,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             },
             "style": "form",
             "explode": true
@@ -17125,7 +17133,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17185,7 +17197,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17264,7 +17280,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17335,7 +17355,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           }
         ],
@@ -17416,7 +17440,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
             }
           },
           {
@@ -17425,7 +17453,12 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 9,
+              "pattern": "^[1-9]",
+              "not": {
+                "pattern": "[^0-9]"
+              }
             }
           }
         ],
@@ -105638,9 +105671,158 @@
             ],
             "additionalProperties": false
           },
-          "prompt_definition": {
+          "prompt_variables": {
+            "type": "object",
+            "maxProperties": 64,
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "not": {
+                "pattern": "[\\u0000-\\u0020\\u007f{}]"
+              },
+              "x-q4t-max-utf8-bytes": 64
+            },
+            "additionalProperties": {
+              "enum": [
+                "string",
+                "input_text",
+                "input_image",
+                "input_file"
+              ]
+            }
+          },
+          "prompt_public_tool": {
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "mcp"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "authorization": {
+                      "const": ""
+                    },
+                    "headers": {
+                      "maxProperties": 0
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "shell"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "environment": {
+                      "properties": {
+                        "network_policy": {
+                          "properties": {
+                            "domain_secrets": {
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "array",
+                                  "maxItems": 0
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "code_interpreter"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "container": {
+                      "properties": {
+                        "network_policy": {
+                          "properties": {
+                            "domain_secrets": {
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "array",
+                                  "maxItems": 0
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "namespace"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "prompt_responses_definition": {
             "type": "object",
             "properties": {
+              "api": {
+                "const": "responses"
+              },
               "request": {
                 "type": "object",
                 "properties": {
@@ -105651,7 +105833,33 @@
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
                   },
                   "input": {
-                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_create_replay_input"
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_create_replay_input",
+                    "maxItems": 512,
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "x-q4t-prompt-search-history": true
                   },
                   "reasoning": {
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/818",
@@ -105663,7 +105871,10 @@
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/837"
                   },
                   "tools": {
-                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/859"
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/859",
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                    }
                   },
                   "tool_choice": {
                     "anyOf": [
@@ -105787,22 +105998,7 @@
                 "additionalProperties": false
               },
               "variables": {
-                "type": "object",
-                "maxProperties": 64,
-                "propertyNames": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[^\\s{}\\x00-\\x1f\\x7f]+$"
-                },
-                "additionalProperties": {
-                  "enum": [
-                    "string",
-                    "input_text",
-                    "input_image",
-                    "input_file"
-                  ]
-                }
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_variables"
               }
             },
             "required": [
@@ -105810,6 +106006,127 @@
               "variables"
             ],
             "additionalProperties": false
+          },
+          "prompt_realtime_definition": {
+            "type": "object",
+            "properties": {
+              "api": {
+                "const": "realtime"
+              },
+              "request": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_267"
+                  },
+                  "model": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_224"
+                  },
+                  "instructions": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_4"
+                  },
+                  "audio": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_188"
+                  },
+                  "include": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_221"
+                  },
+                  "output_modalities": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_109"
+                  },
+                  "parallel_tool_calls": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_114"
+                  },
+                  "reasoning": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_138"
+                  },
+                  "tools": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_245",
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                    }
+                  },
+                  "tool_choice": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_244"
+                  },
+                  "tracing": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_259"
+                  },
+                  "truncation": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/realtime_261"
+                  },
+                  "max_output_tokens": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4096
+                      },
+                      {
+                        "const": "inf"
+                      }
+                    ]
+                  },
+                  "input": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_create_replay_input"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "maxItems": 512,
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_public_tool"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "variables": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_variables"
+              }
+            },
+            "required": [
+              "request",
+              "variables",
+              "api"
+            ],
+            "additionalProperties": false
+          },
+          "prompt_definition": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_responses_definition"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_realtime_definition"
+              }
+            ],
+            "x-q4t-prompt-variables": true
           },
           "prompt_create": {
             "type": "object",
@@ -105846,7 +106163,12 @@
             "properties": {
               "default_version": {
                 "type": "string",
-                "pattern": "^[1-9][0-9]{0,8}$"
+                "minLength": 1,
+                "maxLength": 9,
+                "pattern": "^[1-9]",
+                "not": {
+                  "pattern": "[^0-9]"
+                }
               },
               "expected_revision": {
                 "type": "integer",
@@ -105865,7 +106187,11 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "object": {
                 "const": "prompt"
@@ -105881,7 +106207,12 @@
               },
               "default_version": {
                 "type": "string",
-                "pattern": "^[1-9][0-9]{0,8}$"
+                "minLength": 1,
+                "maxLength": 9,
+                "pattern": "^[1-9]",
+                "not": {
+                  "pattern": "[^0-9]"
+                }
               },
               "versions": {
                 "type": "array",
@@ -105892,7 +106223,12 @@
                   "properties": {
                     "version": {
                       "type": "string",
-                      "pattern": "^[1-9][0-9]{0,8}$"
+                      "minLength": 1,
+                      "maxLength": 9,
+                      "pattern": "^[1-9]",
+                      "not": {
+                        "pattern": "[^0-9]"
+                      }
                     },
                     "created_at": {
                       "type": "integer",
@@ -105922,191 +106258,30 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "object": {
                 "const": "prompt.version"
               },
               "version": {
                 "type": "string",
-                "pattern": "^[1-9][0-9]{0,8}$"
+                "minLength": 1,
+                "maxLength": 9,
+                "pattern": "^[1-9]",
+                "not": {
+                  "pattern": "[^0-9]"
+                }
               },
               "created_at": {
                 "type": "integer",
                 "minimum": 0
               },
               "definition": {
-                "type": "object",
-                "properties": {
-                  "request": {
-                    "type": "object",
-                    "properties": {
-                      "model": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/683"
-                      },
-                      "instructions": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
-                      },
-                      "input": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_create_replay_input"
-                      },
-                      "reasoning": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/818",
-                        "default": {
-                          "effort": "medium"
-                        }
-                      },
-                      "text": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/837"
-                      },
-                      "tools": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/859"
-                      },
-                      "tool_choice": {
-                        "anyOf": [
-                          {
-                            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/843"
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "enum": [
-                                  "web_search",
-                                  "web_search_2025_08_26"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "type"
-                            ],
-                            "additionalProperties": false
-                          }
-                        ]
-                      },
-                      "parallel_tool_calls": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/368"
-                      },
-                      "temperature": {
-                        "anyOf": [
-                          {
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 2
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "top_p": {
-                        "anyOf": [
-                          {
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 1
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "top_logprobs": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 20
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "max_output_tokens": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 2147483647
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "max_tool_calls": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 2147483647
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "truncation": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/860"
-                      },
-                      "include": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/668"
-                      },
-                      "context_management": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/663"
-                      },
-                      "prompt_cache_key": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "maxLength": 512
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "prompt_cache_retention": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/815"
-                      },
-                      "prompt_cache_options": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/810"
-                      },
-                      "moderation": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/794"
-                      },
-                      "access_programs": {
-                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/657"
-                      }
-                    },
-                    "required": [],
-                    "additionalProperties": false
-                  },
-                  "variables": {
-                    "type": "object",
-                    "maxProperties": 64,
-                    "propertyNames": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64,
-                      "pattern": "^[^\\s{}\\x00-\\x1f\\x7f]+$"
-                    },
-                    "additionalProperties": {
-                      "enum": [
-                        "string",
-                        "input_text",
-                        "input_image",
-                        "input_file"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "request",
-                  "variables"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/prompt_definition"
               }
             },
             "required": [
@@ -106123,7 +106298,11 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "object": {
                 "const": "prompt.deleted"
@@ -106155,7 +106334,11 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "not": {
+                      "pattern": "[^A-Za-z0-9_-]"
+                    }
                   },
                   {
                     "type": "null"
@@ -106166,7 +106349,11 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "not": {
+                      "pattern": "[^A-Za-z0-9_-]"
+                    }
                   },
                   {
                     "type": "null"
@@ -106202,11 +106389,19 @@
               },
               "after": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               },
               "before": {
                 "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
               }
             },
             "required": [],

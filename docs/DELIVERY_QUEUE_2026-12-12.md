@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**提示模板**　[声明和配套校验器 L1](evidence/serve-realtime-prompt-contract-20261216/README.md)已核对 Realtime 与 Responses 模板。21 次原生注册表操作覆盖跨租户隔离、冲突和重开读回。可独立使用，随包版本留待综合发行。
+
 **控制字段校验**　[独立声明和校验器 L1](evidence/serve-wire-string-boundaries-20261216/README.md)已通过，可在同一提交使用。服务端已执行对应限制。保留 rev792，随包差异在下一次综合发行核对。
 
 **Responses 读取保护**　[源码 L2 与 SDK 回放](evidence/serve-responses-read-memory-20261216/README.md)已通过。仅要求在低余量时拒绝大历史读取的部署需要新版原生程序。rev792 保持原状。随包核对并入下一次综合发行，另行排期。其他开发无需等候。

@@ -3057,7 +3057,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-responses-read-memory-20261216/README.md",
-        "evidence/serve-wire-string-boundaries-20261216/README.md"
+        "evidence/serve-wire-string-boundaries-20261216/README.md",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5445,7 +5446,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
-        "evidence/serve-wire-string-boundaries-20261216/README.md"
+        "evidence/serve-wire-string-boundaries-20261216/README.md",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7206,7 +7208,8 @@
         "evidence/serve-matroska-selection-20261215/README.md",
         "evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
-        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json"
+        "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": null,
       "findings": [
@@ -10237,7 +10240,8 @@
         "evidence/serve-shell-file-citations-20261216/README.md",
         "evidence/serve-container-citation-checks-20261216/README.md",
         "evidence/serve-storage-guard-release-20261216/issued.json",
-        "evidence/serve-storage-guard-release-20261216/registration/conditions.json"
+        "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11861,7 +11865,8 @@
         "evidence/serve-chat-argument-budgets-20261216/README.md",
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
-        "evidence/serve-wire-string-boundaries-20261216/README.md"
+        "evidence/serve-wire-string-boundaries-20261216/README.md",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20337,7 +20342,8 @@
         "evidence/serve-chat-argument-budgets-20261216/README.md",
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
-        "evidence/serve-wire-string-boundaries-20261216/README.md"
+        "evidence/serve-wire-string-boundaries-20261216/README.md",
+        "evidence/serve-realtime-prompt-contract-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34272,6 +34278,21 @@
           "historical_templates": 12,
           "unit_tests": 33,
           "scope": "Request controls, file and paging identifiers, registered model labels and historical prompts."
+        },
+        "realtime_prompt_contract": {
+          "level": 1,
+          "verification": "evidence/serve-realtime-prompt-contract-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_base": "a2cc1c1a547eee0c669babf372921a363d0028d7",
+          "comparisons": 207,
+          "previous_differences": 87,
+          "plain_schema_differences": 35,
+          "companion_differences_in_sample": 0,
+          "registry_operations": 21,
+          "historical_bodies": 20,
+          "unit_tests": 45,
+          "scope": "Static registration, append and retrieval of Responses and Realtime templates. Runtime state stays authoritative."
         }
       }
     },
