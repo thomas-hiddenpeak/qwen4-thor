@@ -1,0 +1,64 @@
+{
+  "writer": "8998a1d5ab1bb14c72315d8ad9075dac8ea049edfe3a638a4b3fb5c1694a80aa",
+  "reader_digest": "f4c388e2932b41e47e7b9d290e8cfe9c50d1f33e55050cdae728addcb5bdacba",
+  "checked": {
+    "tasks": {
+      "completed": {
+        "before": "COMPLETED",
+        "after": "COMPLETED",
+        "requests": 2,
+        "saved_tool_results": 1
+      },
+      "tool_result": {
+        "before": "TOOLS_PENDING",
+        "after": "TOOLS_PENDING",
+        "requests": 1,
+        "saved_tool_results": 1
+      },
+      "wire": {
+        "before": "REQUEST_UNKNOWN",
+        "after": "REQUEST_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      },
+      "tool_returned": {
+        "before": "TOOL_UNKNOWN",
+        "after": "TOOL_UNKNOWN",
+        "requests": 1,
+        "saved_tool_results": 0
+      }
+    },
+    "verified_snapshot": true,
+    "repeated_tool_reads": 0,
+    "explicit_known_result_model_calls": 1,
+    "altered_source": "runtime_unsupported"
+  },
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "isolated_sqlite": true,
+  "standalone": "785384c9bdce03efc49102436debc9319a2383fc4fe0496a997f465ec772fa60",
+  "common_sources": {
+    "740": "30f3ac6d5451874e3363a6e4fa3f3e14394c366c",
+    "741": "d5d45d0db65f6d73303e30d4408b88cc0f9f3f01",
+    "742": "5f3a69c0de14dc94b1397c53f7da7742d48a4eff",
+    "743": "a3dfb99ffff7ffdc1370bc98e9805fc2b102529a",
+    "744": "67cc3c65be18f9e43960508724fbb7b9bec35ee9",
+    "745": "468eb6ecf715c359aad3f272ff68db69bb8a9fa5",
+    "746": "7025e8c116ceb51d238b621950b86da28e16de2c",
+    "747": "c141b14406cd06166c365b860f93913c0d4a9020",
+    "748": "64909e9710d197074d2769cb83360d305632b927",
+    "749": "8d058424d7c227b10168adac3363762d293ffcc6",
+    "750": "e02b196ff6b60147a477e6122fde13dc17058e52",
+    "751": "e54b2b3647b7c812aa7d365edf6fedba782ef360",
+    "752": "18bf7b757872a9dfd03aabe9b792bf593816c558",
+    "753": "e336008e8470838e1951fe840e184d8c97d1c796",
+    "754": "225e233c8981068b1ceb57b7efc9292597c606b6",
+    "755": "6e35045fc6036dfdab2503e8780a2ce123e9b453",
+    "756": "20273e42a4447d130997c2fe399934c7c216157a",
+    "757": "a467c05bb523cf2d007ebfcd96389286c2156920",
+    "758": "7f2f9540df4a3052d9c74622a3ba0e9bc1a12480",
+    "759": "4a3815913b55c8fd81899d2beb583c2dda41f5b0",
+    "760": "703d172257bbf75128ecaef2d847889003678328"
+  }
+}

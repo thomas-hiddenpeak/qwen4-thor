@@ -555,6 +555,81 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
     } }) };
 }
 
+function creationOptions() {
+  const file = new URL('../../../docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json', import.meta.url);
+  const capabilities = JSON.parse(JSON.parse(readFileSync(fileURLToPath(file), 'utf8')).raw);
+  capabilities.application_state = { stored_chat_creation_receipt: {
+    header: 'Idempotency-Key', requires_store: true, claim_before_preparation: true,
+    lookup_field: 'q4t_replay_only', lookup_value: true, retention_seconds: 86400,
+    replay: 'stored_completion', stream: 'reconstructed_deltas',
+    missing_receipt: 'stored_write_outcome_unknown',
+  } };
+  return { key: '!' + '~'.repeat(254), capabilities };
+}
+
+test('stored Chat creation and explicit recovery keep the same key and request', async () => {
+  for (const stream of [true, false]) {
+    const input = { ...request(stream), store: true };
+    const original = structuredClone(input);
+    for (const lookup of [false, true]) {
+      const wire = stream ? encode(streamEvents()) : Buffer.from(JSON.stringify(jsonResponse()));
+      const { api, requests } = client(wire, { stream });
+      const options = creationOptions();
+      const answer = lookup ? await api.recoverStoredCompletion(input, { ...options, completionId: ID })
+        : await api.createStoredCompletion(input, options);
+      assert.equal(answer.message.content, '中文710003');
+      assert.equal(requests.length, 1);
+      assert.equal(requests[0].method, 'POST');
+      assert.equal(requests[0].url, 'http://127.0.0.1:8080/v1/chat/completions');
+      assert.equal(new Headers(requests[0].headers).get('idempotency-key'), options.key);
+      assert.deepEqual(JSON.parse(requests[0].body), lookup ? { ...original, q4t_replay_only: true } : original);
+      assert.deepEqual(input, original);
+    }
+  }
+});
+
+test('invalid Chat creation capability, key or request never sends', async () => {
+  const { api, requests } = client(Buffer.from(JSON.stringify(jsonResponse())));
+  const input = { ...request(false), store: true };
+  const options = creationOptions();
+  for (const send of ['createStoredCompletion', 'recoverStoredCompletion']) {
+    for (const key of [undefined, null, '', ' ', ',', 'a,b', 'a\n', 'é', 'a'.repeat(256)])
+      await assert.rejects(api[send](input, { ...options, key }), ProtocolError);
+    for (const field of ['header', 'requires_store', 'claim_before_preparation', 'lookup_field',
+      'lookup_value', 'replay', 'stream', 'missing_receipt']) {
+      const bad = structuredClone(options);
+      delete bad.capabilities.application_state.stored_chat_creation_receipt[field];
+      await assert.rejects(api[send](input, bad), ProtocolError);
+    }
+    for (const patch of [{store:false}, {store:1}, {model:'other'}, {q4t_replay_only:false}, {q4t_replay_only:true}])
+      await assert.rejects(api[send]({ ...input, ...patch }, options), ProtocolError);
+  }
+  await assert.rejects(api.recoverStoredCompletion(input, { ...options, completionId: 'other' }), ProtocolError);
+  await assert.rejects(api.recoverStoredCompletion(input, { ...options, signal: AbortSignal.abort() }));
+  assert.equal(requests.length, 0);
+});
+
+test('Chat receipt checks generated identity and never creates on lookup failure', async () => {
+  const input = { ...request(false), store: true };
+  delete input.request_id;
+  delete input.cancel_token;
+  const id = 'chatcmpl-auto-' + 'a'.repeat(32);
+  for (const [received, completionId] of [[id, undefined], [id, id], [ID, undefined],
+    [id, 'chatcmpl-auto-' + 'b'.repeat(32)]]) {
+    const { api, requests } = client(Buffer.from(JSON.stringify({ ...jsonResponse(), id: received })));
+    const result = api.recoverStoredCompletion(input, { ...creationOptions(), completionId });
+    if (received === id && (!completionId || completionId === id)) assert.equal((await result).id, id);
+    else await assert.rejects(result, ProtocolError);
+    assert.equal(requests.length, 1);
+  }
+  const missing = client(Buffer.from('{"error":{"code":"stored_write_outcome_unknown"}}'), { status: 409 });
+  await assert.rejects(missing.api.recoverStoredCompletion(input, creationOptions()), {status:409});
+  assert.equal(missing.requests.length, 1);
+  const cut = client(encode(streamEvents(), false), { stream: true });
+  await assert.rejects(cut.api.recoverStoredCompletion({ ...request(true), store:true }, creationOptions()), ProtocolError);
+  assert.equal(cut.requests.length, 1);
+});
+
 test('stored completion uses one GET and checks the original output contract', async () => {
   const input = { ...request(true), store: true };
   const read = (payload, options) => client(Buffer.from(JSON.stringify(payload)), { apiKey: 'fixture', ...options });

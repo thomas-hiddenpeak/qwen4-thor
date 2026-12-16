@@ -2157,6 +2157,26 @@ def _check_stored_id(completion_id):
             "invalid stored completion ID")
 
 
+def _check_creation_receipt(body, key, capabilities, completion_id):
+    require(isinstance(body, dict) and body.get("store") is True and
+            "q4t_replay_only" not in body, "expected the original stored Chat request")
+    require(type(key) is str and 1 <= len(key) <= 255 and "," not in key and
+            all(33 <= ord(c) <= 126 for c in key), "invalid Chat creation key")
+    caps = validate_capabilities(capabilities, body.get("model"))
+    state = caps.get("application_state")
+    receipt = state.get("stored_chat_creation_receipt") if isinstance(state, dict) else None
+    require(isinstance(receipt, dict) and receipt.get("header") == "Idempotency-Key" and
+            receipt.get("requires_store") is True and receipt.get("claim_before_preparation") is True and
+            receipt.get("lookup_field") == "q4t_replay_only" and receipt.get("lookup_value") is True and
+            receipt.get("replay") == "stored_completion" and receipt.get("stream") == "reconstructed_deltas" and
+            receipt.get("missing_receipt") == "stored_write_outcome_unknown",
+            "stored Chat creation receipt unavailable")
+    if completion_id is not None:
+        _check_stored_id(completion_id)
+        require(body.get("request_id", completion_id) == completion_id,
+                "stored Chat request ID mismatch")
+
+
 class _StoredMessages:
     def __init__(self, completion_id, expected_count):
         _check_stored_id(completion_id)
@@ -2464,10 +2484,12 @@ class ChatClient:
             deadline_http.HTTPHandler(connect_host),
             deadline_http.HTTPSHandler(context, connect_host))
 
-    def _post(self, path, body, timeout):
+    def _post(self, path, body, timeout, *, key=None):
         data = dump_json(body).encode()
         require(len(data) <= 16 * 1024 * 1024, "request exceeds 16 MiB")
         headers = {"Content-Type": "application/json"}
+        if key is not None:
+            headers["Idempotency-Key"] = key
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         request = urllib.request.Request(self.base + path, data=data,
@@ -2664,6 +2686,22 @@ class ChatClient:
         return result
 
     def complete(self, body, *, sink=None, preserve_tool_arguments=False):
+        return self._complete(body, sink, preserve_tool_arguments)
+
+    def create_stored_completion(self, body, *, key, capabilities, sink=None,
+                                 preserve_tool_arguments=False):
+        """Send the initial stored Chat once. Persist the key and body before calling."""
+        _check_creation_receipt(body, key, capabilities, None)
+        return self._complete(body, sink, preserve_tool_arguments, key=key)
+
+    def recover_stored_completion(self, body, *, key, capabilities, completion_id=None,
+                                  sink=None, preserve_tool_arguments=False):
+        """Only look up the original stored Chat. A stream starts at its first chunk."""
+        _check_creation_receipt(body, key, capabilities, completion_id)
+        return self._complete(dict(body, q4t_replay_only=True), sink, preserve_tool_arguments,
+                              key=key, expected_id=completion_id)
+
+    def _complete(self, body, sink, preserve_tool_arguments, *, key=None, expected_id=None):
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         credentials = request_credentials(body)
         require(body.get("parse_response", True) is True and
@@ -2673,7 +2711,8 @@ class ChatClient:
         require_usage = stream_requires_usage(body)
         stream = body.get("stream") is True
         timeout = request_timeout_ms(body.get("request_timeout_ms", DEFAULT_REQUEST_TIMEOUT_MS))
-        with self._post("/chat/completions", body, timeout / 1000 + NETWORK_GRACE_SECONDS) as response:
+        with self._post("/chat/completions", body, timeout / 1000 + NETWORK_GRACE_SECONDS,
+                        key=key) as response:
             require(response.status == 200, "unexpected HTTP success status")
             expected = "text/event-stream" if stream else "application/json"
             require(_complete_response(response, expected),
@@ -2683,7 +2722,10 @@ class ChatClient:
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
                 result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
-        return _checked_completion(body, result, credentials[0] if credentials else None,
+        if key is not None and not credentials:
+            require(re.fullmatch(r"chatcmpl-auto-[0-9a-f]{32}", result.id),
+                    "unexpected generated Chat ID")
+        return _checked_completion(body, result, credentials[0] if credentials else expected_id,
                                    preserve_tool_arguments)
 
     def cancel(self, body):
