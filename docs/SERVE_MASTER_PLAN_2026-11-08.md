@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A01、A04、A08、A12、Q01、Q02 的 Chat 客户端响应保护
+
+独立包里的 Python 和 Node [Chat 客户端](evidence/serve-chat-reply-integrity-20261216/README.md)现在拒绝带范围标记或冲突媒体类型的成功回包。工具 JSON、SSE、已存历史和取消回执保留 12 个正常对照，拒绝旧版放行的 36 个反例。278 项定向测试通过。
+
 ## A01、A08、A12 和 Q02 的 SDK 回包核验
 
 [Python 单页助手](evidence/serve-stored-page-http-20261216/README.md)现在校验完整的 200 JSON 响应及 UTF-8，引用位置在校验前不丢失精度。四版 SDK 均复现并拒绝 10 类异常，152 次原有分页回放的判断不变，45 项定向测试通过。

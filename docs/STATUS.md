@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## 工具调用前核对 HTTP 响应完整性
+
+独立包里的 Python 和 Node [Chat 客户端](evidence/serve-chat-reply-integrity-20261216/README.md)现在拒绝带范围标记或冲突媒体类型的成功回包。工具 JSON、SSE、已存历史和取消回执保留 12 个正常对照，拒绝旧版放行的 36 个反例。278 项定向测试通过。当前八文件独立包 `8ce212ca3ad1` 可用，设备仍登记 rev792。
+
 ## 已存消息的 HTTP 响应和引用位置
 
 [Python 单页助手](evidence/serve-stored-page-http-20261216/README.md)现在校验完整的 200 JSON 响应及 UTF-8，引用位置在校验前不丢失精度。四版 SDK 均复现并拒绝 10 类异常，152 次原有分页回放的判断不变，45 项定向测试通过。仓库内 L1 已交付，独立客户端和设备 rev792 未变。

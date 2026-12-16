@@ -1912,8 +1912,11 @@ export class ChatClient {
       // the requested kind may authorize a tool plan or a discovery result.
       if (expectedType !== undefined) {
         requireValue(record.status === expectedStatus, 'unexpected HTTP success status');
-        const type = record.headers['content-type']?.split(';')[0].trim().toLowerCase();
-        requireValue(type === expectedType, 'unexpected response content type');
+        // Fetch folds repeated Content-Type fields into a comma-separated value.
+        const type = record.headers['content-type'] ?? '';
+        requireValue(!Object.hasOwn(record.headers, 'content-range'), 'partial response');
+        requireValue(!type.includes(',') && type.split(';')[0].trim().toLowerCase() === expectedType,
+          'unexpected response content type');
       }
       return { value, raw: Buffer.concat(record.chunks), status: record.status, headers: record.headers };
     } catch (caught) {

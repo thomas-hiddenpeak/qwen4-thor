@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[Chat 工具回包](evidence/serve-chat-reply-integrity-20261216/README.md)若带 Content-Range 或冲突的 Content-Type，即使正文出现 DONE 也不能据此执行工具。捕获字节保留作排查。
+
 [工具发现事件](evidence/serve-discovery-bindings-20261216/README.md)的开始、结束和最终快照须保持同一组约束。以完整原请求核对终态后再派发。断流时沿用最后已核实的游标。
 
 [跨进程续读](evidence/serve-response-checkpoint-20261216/README.md)保留已核实的序号、进度、输出标记、模板版本和校验摘要。恢复失败时保留原记录。不要自动退回数字游标。签名无法防止重放旧记录，应用须原子保存最新位置和按调用 ID 去重的执行记录。参见[两种语言的接入示例](../tools/serve_responses/README.md#cross-process-checkpoints)。

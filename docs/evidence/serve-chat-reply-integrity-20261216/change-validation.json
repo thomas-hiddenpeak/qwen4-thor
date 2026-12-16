@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Client-side HTTP response integrity for Chat JSON and SSE, stored history and cancellation",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-discovery-bindings-20261216/change-validation.json": "6ba1cc4ccbc485afaf7418f639e7244505c6141fe5082d3382a18bae6f67addf",
+    "docs/evidence/serve-discovery-bindings-20261216/readback.json": "c782756fcbd5efa5eb8e6db3a872dadce6301f54b6ceb9558151d8b2dc3ea2a5",
+    "docs/serve-input-semantics-v1.json": "dff4a6467c534dfb38daad5b25db7b4fff08ad534223f942d868f351c5c328ee",
+    "tools/ci/check_change.py": "8bfd4a3e7010c46088aca32a2e20c5bb76e2645ee3b84fd2694d71bea66e2ba1",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/ci/selected_unit.py": "dd83de8e8b1fe200191e68c04f84a456c6f2ab79cee734b9963a914c2b0376f2",
+    "tools/examples/agent_tools_demo.py": "f7f9d42f03367151b2495be973fcbd21136defe456dd6a5e303732fb397d7bfd",
+    "tools/examples/chat_client.py": "93af29722801c507fef62ef232f496d1ed55e4a68c0f7c99d554b1f2c828edf6",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "9d7f98931939f2f1543edbf3863f4ccd7457edaac2c2b98454fbe8f06f44d983",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/js/project_profile.mjs": "ed3f40bd2a23b9fb6bd94f279558973d0b56ae12e94200b19abca306bd0901dd",
+    "tools/examples/js/test_chat_client.mjs": "e8468b2e8fdbe9764bfd617a9f2f432a22bce22578ef2a55e91adbe95e27974a",
+    "tools/examples/test_chat_client.py": "2c5783afd1b51574cd7fac1071add0dbea8844b08f78188073fa9c38aa4966d2",
+    "tools/examples/test_deadline_http.py": "e087c5b3850827139762a2cc16c7e9b002d320b2923e722e4830d691ff8916f6",
+    "tools/serve_protocol/build_contract.py": "507633701393c34c74d4341ff23e64f29ad4a515cbe0c1090d0ea36b06ea508b",
+    "tools/serve_protocol/js_client.py": "dc2e83bb7013f930d4d46737e7be7740773e4e4046c3e8cfac4375aebad93e1d",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_protocol/test_bridge.py": "1653f8724eff84cafedabc6462003452d1a638ba0ba87ab6ba3b740717e1737b",
+    "tools/serve_protocol/test_client_receipts.py": "7129e5b93c6af453be1c4430f9b4d31ac66ff9fee76f0e024f22b207a46f9223",
+    "tools/serve_responses/stream_client.d.mts": "7b2c58e3e22af2b3ad7a8f452f11e251b336fe39d41a9c3236f4b3aff0757154",
+    "tools/serve_responses/stream_client.mjs": "e3e93a572a4a3f05c8f7a4e410e1275b84c1b91167bd298c9f2d943b19bb536e",
+    "tools/serve_responses/stream_client.py": "7f7844ecd5e5eeb8fc2e0112e91709354b6f16f1d1704c0250e6d135ff86b430"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-reply-integrity-20261216/README.md": "de041af15375fe9f6cb04f8ff815cf12cbad62506d8cb448f7c8f79ae55abbf6",
+    "docs/evidence/serve-chat-reply-integrity-20261216/base.txt": "33ccf554e45f1c60fd8e27f4c3c7c2380a18ea096a65c72bebfa2a4a3e62a955",
+    "docs/evidence/serve-chat-reply-integrity-20261216/comparison.json.gz": "94d8812704c17dd9fba56a545e0bd191aa2be81eb75443f88d4ffe8e0fecaaf7",
+    "docs/evidence/serve-chat-reply-integrity-20261216/readback.json": "1eb3bb26c0dd70d4fe3d6ca78de9e9fb4bea05c27edef487db837c7826c173c0",
+    "docs/evidence/serve-chat-reply-integrity-20261216/replay.mjs": "0e8ad62e33ed6feccf007a9e25fc4981036016736d471548bdb907109ecc0065",
+    "docs/evidence/serve-chat-reply-integrity-20261216/replay.py": "87c34b3177c6752baaf10d99e3ef0eca5fff7c0aa3276adb67376f1a4ce99218",
+    "docs/evidence/serve-chat-reply-integrity-20261216/verify.py": "151dffbb22ce5ec3fd0b41dfb234a04683ca772ad4127f2430ff925a4094e7a5"
+  },
+  "verify": "docs/evidence/serve-chat-reply-integrity-20261216/verify.py"
+}

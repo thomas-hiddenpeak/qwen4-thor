@@ -2402,6 +2402,15 @@ def _audio_preflight(result, parts):
             and all(checks[k] is (k in checked) for k in checks), "invalid audio preflight checks")
 
 
+def _complete_response(response, media_type):
+    """A complete-looking JSON or SSE body cannot override partial headers."""
+    headers = response.headers
+    types = headers.get_all("Content-Type", [])
+    # Some proxies combine repeated fields into one comma-separated value.
+    return ("Content-Range" not in headers and len(types) == 1 and
+            "," not in types[0] and headers.get_content_type() == media_type)
+
+
 class ChatClient:
     def __init__(self, base_url, *, api_key=None, ca_file=None,
                  connect_host=None, timeout=None):
@@ -2480,7 +2489,7 @@ class ChatClient:
             if timeout <= 0:
                 raise TimeoutError("stored Chat network deadline")
             with self._open(request, timeout) as response:
-                require(response.status == 200 and response.headers.get_content_type() == "application/json",
+                require(response.status == 200 and _complete_response(response, "application/json"),
                         "unexpected stored Chat response")
                 raw = response.read(remaining + 1)
                 remaining -= len(raw)
@@ -2501,16 +2510,14 @@ class ChatClient:
         request = urllib.request.Request(self.base + "/capabilities",
                                          headers=headers, method="GET")
         with self._open(request, 10) as response:
-            require(response.status == 200 and
-                    response.headers.get_content_type() == "application/json",
+            require(response.status == 200 and _complete_response(response, "application/json"),
                     "unexpected capability response")
             return read_capabilities(response, model,
                 protocol_sha256=protocol_sha256, template_sha256=template_sha256)
 
     @staticmethod
     def _extension(response, *, object_names, profile, max_bytes):
-        require(response.status == 200 and
-                response.headers.get_content_type() == "application/json",
+        require(response.status == 200 and _complete_response(response, "application/json"),
                 "unexpected extension response")
         raw = response.read(max_bytes + 1)
         require(len(raw) <= max_bytes, "oversized extension response")
@@ -2630,7 +2637,7 @@ class ChatClient:
         with self._post("/chat/completions", body, timeout / 1000 + NETWORK_GRACE_SECONDS) as response:
             require(response.status == 200, "unexpected HTTP success status")
             expected = "text/event-stream" if stream else "application/json"
-            require(response.headers.get_content_type() == expected,
+            require(_complete_response(response, expected),
                     "unexpected response content type")
             if stream:
                 result = read_sse(response, sink=sink, require_usage=require_usage,
@@ -2651,7 +2658,7 @@ class ChatClient:
         payload = dict(request_id=request_id, cancel_token=token)
         with self._post("/requests/cancel", payload, 10) as response:
             require(response.status == 202, "cancellation was not accepted")
-            require(response.headers.get_content_type() == "application/json",
+            require(_complete_response(response, "application/json"),
                     "unexpected cancel response content type")
             raw = response.read(65537)
             require(len(raw) <= 65536, "oversized cancel response")
