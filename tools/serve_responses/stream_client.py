@@ -391,7 +391,7 @@ def _speech_text(resource, response_id):
 _AUDIO_LIMIT = 32 * 1024 * 1024  # ResponsesOutput::kStorageLimit
 
 
-def _pcm(encoded, limit, response_id):
+def _canonical_bytes(encoded, limit, response_id, label='audio'):
     if isinstance(encoded, str) and 0 < len(encoded) <= limit:
         try:
             data = base64.b64decode(encoded, validate=True)
@@ -400,7 +400,7 @@ def _pcm(encoded, limit, response_id):
         else:
             if base64.b64encode(data).decode('ascii') == encoded:
                 return data
-    raise ResponseStreamProtocolError('Invalid canonical audio data', response_id)
+    raise ResponseStreamProtocolError('Invalid canonical ' + label + ' data', response_id)
 
 
 def _matches_segment(observed, expected, *, begins, ends):
@@ -435,7 +435,7 @@ class _Speech:
             self.phase = {'done': 1, 'transcript.delta': 2, 'transcript.done': 3}.get(field, 0)
         if field == 'delta' and self.phase in (0, 1):
             value = _field(event, 'delta')
-            _pcm(value, 64 * 1024, identifier)
+            _canonical_bytes(value, 64 * 1024, identifier)
             self.data.append(value)
             self.phase = 1
         elif field == 'done' and self.phase == 1:
@@ -483,7 +483,7 @@ def _audio(resource, identifier, speech, *, stored):
             or audio['channels'] != 1 or audio.get('transcript') != text
             or not _short_text(text, _AUDIO_LIMIT)):
         raise ResponseStreamProtocolError('Missing or inconsistent speech receipt', identifier)
-    data = _pcm(audio.get('data'), _AUDIO_LIMIT, identifier)
+    data = _canonical_bytes(audio.get('data'), _AUDIO_LIMIT, identifier)
     if len(data) % 2 or audio.get('sha256') != hashlib.sha256(data).hexdigest():
         raise ResponseStreamProtocolError('Invalid speech samples or digest', identifier)
     if speech is not None and not speech.matches(audio, stored):
@@ -1588,6 +1588,73 @@ def _action_snapshot(item, kind, rid):
     return kind, identifier, parent, call, status, payload
 
 
+_PROGRAM_CONTENT = 'q4t_program_content_v1\n'
+_PNG_HEADER = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR'
+_PNG_END = b'\x00\x00\x00\x00IEND\xaeB\x60\x82'
+
+
+def _program_media(payload, rid):
+    """Check the published form after FileExpansion. Never dereference a source."""
+    if not payload.startswith(_PROGRAM_CONTENT):
+        return
+
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid program media', rid)
+
+    def image(url, *, frame=False):
+        if not isinstance(url, str):
+            invalid()
+        header, _, body = url.partition(',')
+        data = _canonical_bytes(body, 4 * 1024 * 1024, rid, 'program media')
+        if header == 'data:image/png;base64':
+            if (len(data) < 45 or not data.startswith(_PNG_HEADER)
+                    or (frame and not data.endswith(_PNG_END))):
+                invalid()
+        elif frame:
+            invalid()
+        elif header == 'data:image/jpeg;base64' and data.startswith(b'\xff\xd8\xff'):
+            return
+        elif header == 'data:image/gif;base64' and data.startswith((b'GIF87a', b'GIF89a')):
+            return
+        else:
+            invalid()
+
+    parts = _receipt_json(payload[len(_PROGRAM_CONTENT):], rid, 'program media', list)
+    if len(parts) > 256:
+        invalid()
+    for part in parts:
+        if not isinstance(part, dict):
+            invalid()
+        kind = part.get('type')
+        detail = part.get('detail', 'auto')
+        if kind == 'input_text':
+            if set(part) != {'type', 'text'} or not isinstance(part['text'], str):
+                invalid()
+        elif kind == 'input_image':
+            if (set(part) - {'type', 'detail', 'image_url'}
+                    or detail not in ('auto', 'low', 'high', 'original')):
+                invalid()
+            image(part.get('image_url'))
+        elif kind == 'input_video_frames':
+            frames, times = part.get('video_frames'), part.get('video_timestamps')
+            if (set(part) - {'type', 'detail', 'video_frames', 'video_timestamps'}
+                    or detail not in ('auto', 'low', 'high')
+                    or not isinstance(frames, list) or not isinstance(times, list)
+                    or not 2 <= len(frames) == len(times) <= 16):
+                invalid()
+            previous = -1
+            for url, time in zip(frames, times):
+                if not isinstance(time, Decimal) or not 0 <= time <= 86400:
+                    invalid()
+                seconds = float(time)
+                if seconds <= previous or (time and not seconds):
+                    invalid()
+                previous = seconds
+                image(url, frame=True)
+        else:
+            invalid()
+
+
 def _snapshot_item(item, response_id):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
@@ -1612,6 +1679,7 @@ def _snapshot_item(item, response_id):
             if (status not in ('completed', 'incomplete')
                     or (payload != '' and not _short_text(payload, 4 * 1024 * 1024))):
                 raise ResponseStreamProtocolError('Invalid program result', response_id)
+            _program_media(payload, response_id)
         return kind, identifier, None, call, status, payload
     if (not _short_text(identifier, 1024) or execution not in ('server', 'client')
             or (execution == 'server' and call is not None)
@@ -2478,6 +2546,10 @@ def _answer_format(request, rid):
 
 def _json_object(text, rid, label='structured response', *, exact=True):
     """Inspect a JSON object without rounding or rewriting the SDK payload."""
+    return _receipt_json(text, rid, label, dict, exact)
+
+
+def _receipt_json(text, rid, label, root_type, exact=True):
     def pairs(items):
         result = dict(items)
         if len(result) != len(items):
@@ -2521,7 +2593,7 @@ def _json_object(text, rid, label='structured response', *, exact=True):
             raise ValueError
         data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
                           parse_int=number, parse_float=number)
-        if not isinstance(data, dict):
+        if not isinstance(data, root_type):
             raise ValueError
         visit(data, 0)
         if string_bytes < 0:

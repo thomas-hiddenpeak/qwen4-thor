@@ -441,6 +441,12 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Program calls and results
 
+The standalone [program media checks](../../docs/evidence/serve-program-media-reader-20261216/README.md)
+validate tagged `program_output.result` parts, inline image signatures and
+ordered timestamps before dispatch. They preserve the original string and
+never fetch media. The server decodes the file. Clients still need a trusted
+source for its contents.
+
 On servers advertising `responses.programmatic_tools.inline_file_output` as
 `data_url`, a program can call `file(dataURL)` with an inline base64 document
 or video from an authorized tool. The VM cannot read paths, file IDs or

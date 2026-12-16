@@ -1885,6 +1885,42 @@ function programFixture() {
   return { program, result, child, request, response };
 }
 
+test('program output checks prepared frames while keeping literal text intact', () => {
+  const { request, response, result } = programFixture();
+  const prefix = 'q4t_program_content_v1\n';
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAA' +
+    'CQd1PeAAAADElEQVR4nGPYoiECAAKEAPFkHeRLAAAAAElFTkSuQmCC';
+  const video = { type: 'input_video_frames', video_frames: [png, png], video_timestamps: [0, 86400] };
+  const text = { type: 'input_text', text: prefix + '{}' };
+  const image = { type: 'input_image', image_url: png, detail: 'original' };
+  for (const parts of [[text, video, image], Array(256).fill(text)]) {
+    result.result = prefix + JSON.stringify(parts);
+    assert.equal(readResponseResource(response, { request }), response);
+  }
+  for (const times of [[false, 1], [1, 1], [-1, 0], [0], [1, 86401], [1, '2']]) {
+    result.result = prefix + JSON.stringify([{ ...video, video_timestamps: times }]);
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  result.result = prefix + JSON.stringify([video]).replace('86400', '1e-999');
+  assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+});
+
+test('bad program media blocks tool dispatch and leaves a corrected terminal replayable', async () => {
+  const { request, response, result, child } = programFixture();
+  request.tools.push({ type: 'function', name: 'read' });
+  response.output.push({ ...child, caller: null });
+  result.result = 'q4t_program_content_v1\n[{"type":"input_file","file_id":"f"}]';
+  assert.throws(() => responseClientCalls(response, { request }), /program media/);
+  response.output.pop();
+  const cursor = new ResponseStreamCursor('r', 4);
+  const terminal = { type: 'response.completed', sequence_number: 5, response };
+  await assert.rejects(readResponseTerminal([terminal], { cursor, request }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 4);
+  result.result = 'literal q4t_program_content_v1\n{}';
+  assert.equal(await readResponseTerminal([terminal], { cursor, request }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
 test('program contracts differ from direct and prior declarations', () => {
   const { program, child, request, response } = programFixture();
   const tool = { type: 'function', name: 'read', allowed_callers: ['programmatic', 'direct'],

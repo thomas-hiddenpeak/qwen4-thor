@@ -1474,6 +1474,42 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         self.request = dict(input='go', tools=[dict(type='programmatic_tool_calling')])
         self.response = dict(object='response', id='r', status='completed', output=[self.program, self.result])
 
+    def test_program_file_frames_and_escaped_text(self):
+        import json
+        prefix = 'q4t_program_content_v1\n'
+        png = ('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAA'
+               'CQd1PeAAAADElEQVR4nGPYoiECAAKEAPFkHeRLAAAAAElFTkSuQmCC')
+        video = dict(type='input_video_frames', video_frames=[png, png], video_timestamps=[0, 86400])
+        text = dict(type='input_text', text=prefix + '{}')
+        image = dict(type='input_image', image_url=png, detail='original')
+        for parts in ([text, video, image], [text] * 256):
+            self.result['result'] = prefix + json.dumps(parts)
+            self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for times in ([False, 1], [1, 1], [-1, 0], [0], [1, 86401], [1, '2']):
+            self.result['result'] = prefix + json.dumps([dict(video, video_timestamps=times)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response, request=self.request)
+        self.result['result'] = prefix + json.dumps([video]).replace('86400', '1e-999')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
+
+    def test_bad_program_media_stops_dispatch_and_allows_corrected_replay(self):
+        self.request['tools'].append(dict(type='function', name='read'))
+        direct = dict(self.child, caller=None)
+        self.response['output'].append(direct)
+        self.result['result'] = 'q4t_program_content_v1\n[{"type":"input_file","file_id":"f"}]'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'program media'):
+            response_client_calls(self.response, request=self.request)
+        self.response['output'].pop()
+        cursor = ResponseStreamCursor('r', 4)
+        terminal = dict(type='response.completed', sequence_number=5, response=self.response)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([terminal], cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 4)
+        self.result['result'] = 'literal q4t_program_content_v1\n{}'
+        self.assertIs(read_response_terminal([terminal], cursor=cursor, request=self.request), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
     def test_program_contract_differs_from_direct_and_prior_declarations(self):
         tool = dict(type='function', name='read', allowed_callers=['programmatic', 'direct'],
                     strict=False, parameters=dict(required=['path']))
