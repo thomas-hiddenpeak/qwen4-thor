@@ -541,6 +541,7 @@ test('preparation and thinking usage in JSON and SSE', () => {
 });
 
 function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
+  extraHeaders = [],
   contentType = stream ? 'text/event-stream' : 'application/json' } = {}) {
   const requests = [];
   return { requests, api: new ChatClient(OpenAI, { timeoutMs, apiKey,
@@ -550,7 +551,7 @@ function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey,
       return new Response(new ReadableStream({ start(controller) {
         for (let i = 0; i < bytes.length; i++) controller.enqueue(bytes.subarray(i, i + 1));
         controller.close();
-      } }), { status, headers: { 'content-type': contentType, 'x-request-id': 'trace-unit' } });
+      } }), { status, headers: [['content-type', contentType], ['x-request-id', 'trace-unit'], ...extraHeaders] });
     } }) };
 }
 
@@ -686,9 +687,12 @@ test('only the requested HTTP success contract can return a tool turn or model l
     const valid = client(raw, { contentType: type + '; charset=utf-8' });
     await call(valid.api);
     assert.equal(valid.requests.length, 1);
-    for (const [status, contentType] of [[201, type], [202, type], [206, type],
-      [200, stream ? 'text/plain' : 'application/problem+json']]) {
-      const run = client(raw, { status, contentType });
+    for (const [status, contentType, extraHeaders] of [[201, type], [202, type], [206, type],
+      [200, stream ? 'text/plain' : 'application/problem+json'],
+      [200, type, [['Content-Range', 'bytes 0-9/1000']]],
+      [200, type + '; charset=utf-8', [['Content-Type', 'text/plain']]],
+      [200, type + '; charset=utf-8, text/plain']]) {
+      const run = client(raw, { status, contentType, extraHeaders });
       await assert.rejects(call(run.api), error => {
         const capture = error.capture?.[0];
         return error instanceof ProtocolError && capture?.status === status && capture.raw.equals(raw) &&

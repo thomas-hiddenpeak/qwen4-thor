@@ -271,6 +271,33 @@ class StoredChatRecovery(unittest.TestCase):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_partial_or_ambiguous_response_cannot_authorize_a_tool_or_cancel(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                    tools=LOOKUP_TOOLS, request_id="request-1", cancel_token="a"*64)
+        for raw, mime, status, run in (
+                (json.dumps(whole()).encode(), "application/json", 200,
+                 lambda: api.complete(dict(body, stream=False))),
+                (stream(tool_deltas()), "text/event-stream", 200,
+                 lambda: api.complete(dict(body, stream=True))),
+                (b'{"cancel_requested":true}', "application/json", 202,
+                 lambda: api.cancel(body))):
+            good = mime.upper() + "; charset=utf-8"
+            with patch.object(api, "_post", return_value=Response(raw, good, status)) as post:
+                self.assertTrue(run())
+                post.assert_called_once()
+            for field, value in (("content-range", "bytes 0-9/1000"),
+                                 ("Content-Type", "text/plain"),
+                                 ("Content-Type", good), (None, None)):
+                invalid = Response(raw, good if field else good + ", text/plain", status)
+                if field:
+                    invalid.headers[field] = value
+                with self.subTest(mime=mime, field=field, status=status), \
+                        patch.object(api, "_post", return_value=invalid) as post:
+                    with self.assertRaises(client.ProtocolError):
+                        run()
+                    post.assert_called_once()
+
     def test_citation_uri_before_tool_dispatch_and_feedback(self):
         edge = "x:" + "界" * 2730
         cite = dict(url=edge, title="", start_index=1, end_index=2)
