@@ -107,7 +107,7 @@ export function parseJson(source, { exactNumbers = false } = {}) {
   return readJsonValue(source, exactNumbers, 65536);
 }
 
-function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
+function readJsonValue(source, exactNumbers, nodeLimit, budget = null) {
   // JSON.parse alone discards duplicate keys and rounds near-integer lexemes.
   text(source, 'JSON must be Unicode text');
   let offset = 0, nodes = 0, stringBytes = 0;
@@ -118,7 +118,13 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
       const char = source[offset++];
       if (char === '\\') { offset++; continue; }
       if (char === '"') {
-        const value = JSON.parse(source.slice(start, offset));
+        let value;
+        try {
+          value = JSON.parse(source.slice(start, offset));
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          throw new ProtocolError('invalid JSON string');
+        }
         text(value, 'invalid Unicode JSON string');
         stringBytes += Buffer.byteLength(value);
         requireValue(stringBytes <= MAX_RESPONSE_BYTES, 'JSON string byte limit');
@@ -133,7 +139,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
     const char = source[offset];
     if (char === '"') return string();
     if (char === '{' || char === '[') {
-      if (constrained) requireValue(depth < 64, 'structured Chat depth limit');
+      if (budget) requireValue(depth < 64, budget + ' depth limit');
       offset++;
       const mapping = char === '{', end = mapping ? '}' : ']';
       const result = mapping ? Object.create(null) : [], seen = new Set();
@@ -142,7 +148,7 @@ function readJsonValue(source, exactNumbers, nodeLimit, constrained = false) {
       while (true) {
         let key;
         if (mapping) {
-          if (constrained) requireValue(++nodes <= nodeLimit, 'structured Chat value limit');
+          if (budget) requireValue(++nodes <= nodeLimit, budget + ' value limit');
           requireValue(source[offset] === '"', 'expected JSON object key');
           key = string(); whitespace();
           requireValue(!seen.has(key) && source[offset++] === ':', 'duplicate key or missing colon');
@@ -252,11 +258,14 @@ function toolName(value, kind) {
 }
 
 function argumentText(raw) {
-  return text(raw, 'arguments must be JSON text');
+  text(raw, 'arguments must be JSON text');
+  requireValue(Buffer.byteLength(raw) <= 16 * 1024 * 1024, 'tool argument byte limit');
+  return raw;
 }
 
 function argumentsObject(raw) {
-  const result = parseJson(argumentText(raw), { exactNumbers: true });
+  // kSchemaJsonLimits also counts keys and empty containers at the depth limit.
+  const result = readJsonValue(argumentText(raw), true, 65536, 'tool argument');
   requireValue(object(result) && !numeric(result), 'arguments must encode an object');
   return result;
 }
@@ -672,7 +681,7 @@ function structuredObject(content) {
   text(content, 'missing structured Chat content', true);
   requireValue(Buffer.byteLength(content) <= 1024 * 1024, 'structured Chat content too large');
   let value;
-  try { value = readJsonValue(content, true, 65536, true); }
+  try { value = readJsonValue(content, true, 65536, 'structured Chat'); }
   catch (error) {
     if (error instanceof SyntaxError) throw new ProtocolError('invalid structured Chat JSON');
     throw error;
