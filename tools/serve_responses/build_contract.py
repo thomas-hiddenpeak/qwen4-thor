@@ -632,11 +632,10 @@ def schema(graph):
     root('input_tokens_request')['properties']['personality'] = personality
     root('input_tokens_response')['properties']['input_tokens'] = dict(
         type='integer', minimum=0)
+    from tools.serve_protocol.build_contract import model_identifier, request_credentials
     request['properties'].update(
         seed=nullable(dict(type='integer', minimum=-(2**63), maximum=2**63-1)),
-        request_id=dict(type='string', minLength=1, maxLength=128,
-                        pattern='^[A-Za-z0-9_-]+$'),
-        cancel_token=dict(type='string', pattern='^[0-9a-f]{64}$'),
+        **request_credentials(),
         request_timeout_ms=nullable(dict(type='integer', minimum=1, maximum=10800000)))
     request['properties']['prompt_cache_key'] = nullable(dict(type='string', maxLength=512))
     request['dependentRequired'] = dict(request_id=['cancel_token'],
@@ -686,6 +685,9 @@ def schema(graph):
     definitions.update(chat_definitions())
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
     definitions.update(prompt_definitions(request['properties']))
+    # Prompt definitions are templates. Apply the model label constraints
+    # to actual create requests after copying the template fields.
+    request['properties']['model'].update(model_identifier())
     # Defaults belong to create requests. The same referenced types are also
     # used for returned responses and for operations with different defaults.
     for key, default in dict(store=True, background=False, stream=False,

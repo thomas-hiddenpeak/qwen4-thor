@@ -13,7 +13,7 @@ def metadata():
 
 
 def definitions():
-    from tools.serve_protocol.build_contract import legacy_tool_exclusion
+    from tools.serve_protocol.build_contract import ascii_identifier, legacy_tool_exclusion
 
     def rewrite(value):
         if isinstance(value, dict):
@@ -30,8 +30,7 @@ def definitions():
     def obj(properties, required=()):
         return dict(type='object', properties=properties, required=list(required),
                     additionalProperties=False)
-    identifier = dict(type='string', minLength=1, maxLength=128,
-                      pattern='^[A-Za-z0-9_-]+$')
+    identifier = ascii_identifier()
     query = dict(after=identifier, limit=dict(type='integer', minimum=1, maximum=100,
                  default=20), order=dict(enum=['asc', 'desc'], default='asc'))
     result['stored_chat_query'] = obj(dict(query, model=dict(type='string'),

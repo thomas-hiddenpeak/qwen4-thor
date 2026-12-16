@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+控制字段按整串校验，普通正文和 JSON 参数允许保留末尾换行。模型标签还需核对 UTF-8 字节数及部署别名。[请求边界与模板对照](../../docs/evidence/serve-wire-string-boundaries-20261216/README.md)保留旧声明差异及原生提示。
+
 `x-q4t-assistant-history` 在配套校验器中核对推理别名和原文引用。使用与声明同一提交的 `check_contract.py`，按[用法与七个入口对照](../../docs/evidence/serve-assistant-history-relations-20261216/README.md)区分提交消息和已存记录。
 
 生成请求声明时，工具会核对已存 Chat 共用的应用定义，再生成 OpenAPI。应用定义需要更新时，使用仓库内固定 SDK 类型图复核。若应用声明还有无关差异，先按[应用构建说明](../serve_responses/README.md)核对来源。`--check` 只读。[分页与回归验证](../../docs/evidence/serve-stored-chat-association-20261216/README.md)
