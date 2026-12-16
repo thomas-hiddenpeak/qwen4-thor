@@ -1,0 +1,83 @@
+{
+  "markers": {
+    "maintenance/generations-apply.stdout": {
+      "utc": "2026-12-16T01:40:24.721327+00:00",
+      "sha256": "1c2066969ab2a44373529eb4154e34cb63bbd9930110ddfc612b79f9e9ad7965"
+    },
+    "maintenance/versions-apply.stdout": {
+      "utc": "2026-12-16T01:44:43.550375+00:00",
+      "sha256": "0392398c3ff61db5561f0914db3bd86efb65bc26f1178a7580a8d042010a46d3"
+    },
+    "maintenance/intents-apply.stdout": {
+      "utc": "2026-12-16T01:46:41.873141+00:00",
+      "sha256": "25aa6758d49603308856e08b7bb76d37d9b88f732f4890b17573c8ebff0a04c1"
+    },
+    "maintenance/result.json": {
+      "utc": "2026-12-16T01:49:38.967387+00:00",
+      "sha256": "da7acfc26be2586ffd1cfa96fa0ea867bc5c542c27b379b60f18a223be522d3d"
+    },
+    "publication/plan.json": {
+      "utc": "2026-12-16T01:52:21.569850+00:00",
+      "sha256": "fb3ef3c3c9853a6b00697a20a49b32fb4765849b796f08ea6755d58a4878736b"
+    },
+    "publication/publish.bound.stdout": {
+      "utc": "2026-12-16T02:16:18.426663+00:00",
+      "sha256": "8fb1a3d8ae31df0e81a4f80e57dd6d21e375e2d2faa3500e4ce4fcb8b16da0e7"
+    },
+    "publication/version-prepare.bound.stdout": {
+      "utc": "2026-12-16T02:17:36.425604+00:00",
+      "sha256": "db9463058f8460a065b4652f67d04ea90894666ef0d97b781d1bd184cd03fc2e"
+    },
+    "publication/version-register.bound.stdout": {
+      "utc": "2026-12-16T02:19:26.396163+00:00",
+      "sha256": "001cb46abcd13d0da1cdc4f8d7f8695e76c65671ece5caa640c426bc12e53261"
+    },
+    "publication/status.bound.stdout": {
+      "utc": "2026-12-16T02:20:13.327564+00:00",
+      "sha256": "57564155b5015862866511a74ec52d45f5061024c39f6d4600af5c74a586ab9b"
+    },
+    "publication/check.bound.stdout": {
+      "utc": "2026-12-16T02:22:18.070011+00:00",
+      "sha256": "255bb8bef1e3b09cee8f50808e4e3bbfa5847d2d4fcedf18c207010ceeba4494"
+    },
+    "publication/publish-status.bound.stdout": {
+      "utc": "2026-12-16T02:23:04.977439+00:00",
+      "sha256": "d28b15466c6f72fc1997fc6b7308863d5fe82f05f08f9bf3f0cb29960c5910fb"
+    },
+    "publication/version-status.bound.stdout": {
+      "utc": "2026-12-16T02:24:22.944502+00:00",
+      "sha256": "e59a1c48241dca7daba73ad8eed83889dbaa52411b5215dc55c4a6ace5297cbc"
+    },
+    "publication/result.json": {
+      "utc": "2026-12-16T02:24:23.056501+00:00",
+      "sha256": "790209a483f48ee29b14b6329329b26f91956b5ef38880553a929b4ce0bfeaaf"
+    },
+    "sdk": {
+      "utc": "2026-12-16T01:04:10.285514+00:00",
+      "sha256": "df50e120fb604756af262809f0d7bf78b3b59d556940a0ec917968de33396a75"
+    }
+  },
+  "summary": {
+    "seconds_since_previous_marker": {
+      "maintenance/generations-apply.stdout": 183.721,
+      "maintenance/versions-apply.stdout": 258.829,
+      "maintenance/intents-apply.stdout": 118.323,
+      "maintenance/result.json": 177.094,
+      "publication/plan.json": 162.602,
+      "publication/publish.bound.stdout": 1436.857,
+      "publication/version-prepare.bound.stdout": 77.999,
+      "publication/version-register.bound.stdout": 109.971,
+      "publication/status.bound.stdout": 46.931,
+      "publication/check.bound.stdout": 124.742,
+      "publication/publish-status.bound.stdout": 46.907,
+      "publication/version-status.bound.stdout": 77.967,
+      "publication/result.json": 0.112,
+      "lease_release": 0.636
+    },
+    "parallel_device_seconds": 675.607,
+    "managed_seconds_within_ci": 459.464,
+    "migration_seconds_within_ci": 216.143,
+    "sdk_receipt_written_during_ci": true
+  },
+  "basis": "Local file modification times between lease endpoints. Intervals include validation, waiting and subprocess overhead."
+}

@@ -199,10 +199,9 @@ cannot validate transitions in the unseen prefix. A protocol error stops
 the read before any automatic lookup or tool dispatch. Only clean exhaustion
 permits a same-ID lookup. Never resubmit a tool request to repair a stream.
 Fully unnumbered projected notifications retain their limited checks.
-Both rev790 packages include the stream progress checks. To use the later
-pre-dispatch safeguards, [build or verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
-against the reviewed Git commit. Preserve the original source for existing
-task journals.
+Both rev792 packages include the stream progress, replay and pre-dispatch
+checks. For independent Chat updates, [verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+against the reviewed Git commit. Keep the original source for existing task journals.
 
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.

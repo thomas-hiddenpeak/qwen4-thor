@@ -1,0 +1,16 @@
+{
+  "publication_revision": 792,
+  "operator_sha256": "613e2a6c223ae80b567b2a4efcacb29a06a32d7dc568d0409a95fe5bd2b645a5",
+  "available_bytes": 14098268160,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/paired/primary/bundle",
+      "manifest_sha256": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

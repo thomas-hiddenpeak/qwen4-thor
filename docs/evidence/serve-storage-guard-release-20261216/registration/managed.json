@@ -1,0 +1,90 @@
+{
+  "packages": [
+    {
+      "role": "fallback",
+      "binary": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+      "package": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+      "observed": {
+        "guardian_pid": 1716516,
+        "controller_pid": 1716522,
+        "gateway_pid": 1716519,
+        "model_pid": 1716610,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+        "model_start_ticks": 557275110
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 4,
+        "answer_matched": true,
+        "id": "resp_3be0caeec6ff80b67ea901a22e138dd2",
+        "answer": "MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_5862e1d1ebefd9c1db5cfb4eb56e39c1",
+        "child": "call_p_43a83c27a0b552465f7bc106e44edba0b216d945801a63a7e8605dc0",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "wire_sha256": "b75fae6ec8b6bdb8e505ce1adb6e7bd9ab95d5fdc84789ebb897c8ed0277edee",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "832ca9519c54b0132dde068b595f3c336a6f47a942a168b3f7f8747251953e83",
+        "official_python": "2.33.0"
+      },
+      "client_sha256": "e62385079f971ea1662963f5d047ceae06bd020f129d05524cf0e8a017e2d4da",
+      "cleanup_sha256": "2adbe4f062c719bc16f7c1cbedc7785c6308ac1635c287ae8f59e544e82e0567"
+    },
+    {
+      "role": "primary",
+      "binary": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+      "package": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+      "observed": {
+        "guardian_pid": 1719183,
+        "controller_pid": 1719189,
+        "gateway_pid": 1719186,
+        "model_pid": 1719466,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+        "model_start_ticks": 557297940
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 4,
+        "answer_matched": true,
+        "id": "resp_b703ffb63d00e9a5261699da40e04e15",
+        "answer": "MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0",
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "parent": "call_prog_799ee047e71efd2173e806bc0626d48a",
+        "child": "call_p_2ad92feec5f166706ef71215d76f4cae1109fc48cf1485e176a0c9ad",
+        "reason": "completed",
+        "stored_matches": true,
+        "final_event": "response.completed",
+        "source_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "wire_sha256": "79d6f52235195ba09ecc4c8daf911b0fcc8732b6531aaad767c0edd995f94e08",
+        "distributed_reader_sha256": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+        "sdk_capture_sha256": "dc67d9ab0916efbe95db3189af2e426d39be89d59b2fc7a7269f7f5df370dadf",
+        "official_python": "2.8.1"
+      },
+      "client_sha256": "35a9f2956e7f8b759ca4b5582f5baca9d5a9c86f9cc6ecd68182f0856798ab68",
+      "cleanup_sha256": "f0354263545e30d9be6bbb1c83ade157e315e4b9c08cb4a7b1c5fee41666858c"
+    }
+  ],
+  "model_starts": 2,
+  "model_requests": 4,
+  "http_requests": 8,
+  "physical_revision": 790,
+  "status_scope": "Sealed service, typed project tool, streaming, persisted results and cross-tenant isolation",
+  "answer_matches": 2,
+  "protected_files": 20,
+  "lease_held_for_both": true,
+  "client_requests": 8,
+  "status": "PASS",
+  "strict_samples": 451,
+  "monitor_reaped": true,
+  "plan_sha256": "1ff85e81d89ae17796faba1d8fad03fa16c36bb103098329553d6c301318e7f8",
+  "lease_sha256": "39d0cd9f7f9a8927bb60d8ae8f9fb113c0b22564c02070a3a15ddf21ec47e30f"
+}
