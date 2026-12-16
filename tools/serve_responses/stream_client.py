@@ -1027,8 +1027,12 @@ class _Messages:
         return True
 
     def verify(self, resource, rid, *, stored):
-        partial = _field(resource, 'status') == 'incomplete'
-        if not partial and _field(resource, 'status') != 'completed':
+        state = _field(resource, 'status')
+        # Cancellation has no final SSE event. A saved checkpoint may still
+        # have an open item, but cannot rewrite the interval already delivered.
+        cancelled = stored and state == 'cancelled' and bool(self.rows)
+        partial = cancelled or state == 'incomplete'
+        if not partial and state != 'completed':
             return
         # Older notifications can stop mid-part. Native budget exhaustion
         # closes every visible text item before publishing the terminal.
@@ -1055,7 +1059,10 @@ class _Messages:
             snapshot = self._snapshot(item, rid)
             _, status, opaque, parts = snapshot
             initial = 'in_progress' if status is not None else None
-            if item_type == 'reasoning':
+            if cancelled:
+                if status not in ('in_progress', 'incomplete', 'completed'):
+                    raise ResponseStreamProtocolError('Invalid cancelled item status', rid)
+            elif item_type == 'reasoning':
                 if not parts or status not in (('completed', 'incomplete') if partial else ('completed',)):
                     raise ResponseStreamProtocolError('Invalid terminal reasoning', rid)
                 if not partial and self.sealed != (opaque is not None):
@@ -3055,8 +3062,56 @@ class _Calls:
             raise ResponseStreamProtocolError('Tool stream capacity exceeded', response_id)
         return True
 
+    def _interval(self, row, identity, data, rid, *, stored):
+        if (row is None or ('start' not in row and not self.suffix)
+                or ('done' not in row and not stored)
+                or ('end' not in row and ('done' in row or not stored)
+                    and ('start' in row or 'argument' in row))):
+            raise ResponseStreamProtocolError('Missing tool event', rid)
+        if (row.get('start', identity) != identity
+                or ('done' in row and row['done'][:2] != (identity, data))
+                or row.get('argument', identity[:2]) != identity[:2]
+                or row.get('name') not in (None, identity[3]) or row.get('end', data) != data):
+            raise ResponseStreamProtocolError('Tool call differs from terminal', rid)
+        if not _matches_segment(''.join(row['parts']), data, begins='start' in row, ends='end' in row):
+            raise ResponseStreamProtocolError('Tool fragments differ from terminal', rid)
+
+    def _cancelled(self, output, rid):
+        # Check only observed calls. An interrupted payload need not parse,
+        # and cancellation never authorizes dispatch or requires a result.
+        for index, row in self.rows.items():
+            if not isinstance(output, list) or index >= len(output):
+                raise ResponseStreamProtocolError('Tool missing from cancelled response', rid)
+            item = output[index]
+            kind, identifier = _field(item, 'type'), _field(item, 'id')
+            prefix = _managed_prefix(item)
+            if row.get('managed'):
+                if not prefix:
+                    raise ResponseStreamProtocolError('Missing managed function', rid)
+                snapshot = _managed_snapshot(item, prefix, rid)
+                if any(row.get(k, snapshot) != snapshot for k in ('start', 'done')):
+                    raise ResponseStreamProtocolError('Managed function differs from terminal', rid)
+            elif row.get('snapshot'):
+                owner = (kind, None if kind == 'shell_call' else identifier)
+                if (kind not in _SNAPSHOT_TYPES or row.get('hosted', owner) != owner
+                        or 'start' in row and row['start'][:2] != (kind, identifier)):
+                    raise ResponseStreamProtocolError('Cancelled tool identity changed', rid)
+                immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output', 'mcp_approval_request')
+                expected = row.get('done', row.get('start') if immutable else None)
+                if expected is not None and expected != _snapshot_item(item, rid, self.catalog, self.projection):
+                    raise ResponseStreamProtocolError('Tool snapshot differs from terminal', rid)
+            else:
+                if prefix or kind not in _CALL_TYPES:
+                    raise ResponseStreamProtocolError('Missing cancelled call', rid)
+                identity, data, status = _call_item(item, rid)
+                self._interval(row, identity, data, rid, stored=True)
+                if 'done' in row and row['done'][2] != status:
+                    raise ResponseStreamProtocolError('Cancelled call status changed', rid)
+
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
+        if stored and _field(resource, 'status') == 'cancelled':
+            self._cancelled(output, response_id)
         if _field(resource, 'status') != 'completed':
             # A later failure does not change the visibility of a completed tool.
             if isinstance(output, list):
@@ -3223,7 +3278,7 @@ class _Calls:
             if row is not None and row.get('snapshot'):
                 raise ResponseStreamProtocolError('Snapshot replaced by tool call', response_id)
             identity, data, status = _call_item(item, response_id)
-            _, _, call_id, name, _, _, owner, parent = identity
+            _, _, call_id, _, _, _, owner, parent = identity
             if owner == 'program':
                 require_parent(parent)
             if not self.permits(identity, parents):
@@ -3239,21 +3294,10 @@ class _Calls:
             call_ids.add(call_id)
             if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
                 continue
-            if (row is None or ('start' not in row and not self.suffix)
-                    or ('done' not in row and not stored)
-                    or ('end' not in row and ('done' in row or not stored)
-                        and ('start' in row or 'argument' in row))):
-                raise ResponseStreamProtocolError('Missing tool event', response_id)
-            matched.add(index)
-            if (row.get('start', identity) != identity
-                    or ('done' in row and (row['done'][:2] != (identity, data)
-                                           or row['done'][2] not in (None, 'completed')))
-                    or row.get('argument', identity[:2]) != identity[:2]
-                    or row.get('name') not in (None, name) or row.get('end', data) != data):
+            self._interval(row, identity, data, response_id, stored=stored)
+            if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
-            if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
-                                    ends='end' in row):
-                raise ResponseStreamProtocolError('Tool fragments differ from terminal', response_id)
+            matched.add(index)
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         if self.catalog.pending:
@@ -4142,6 +4186,12 @@ class _Terminal:
             raise ResponseStreamProtocolError('Event after terminal response', self.response_id)
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
+        self.lookup = None
+        if can_retrieve and request.get('stream') is True and request.get('background') is True:
+            # Snapshot only the binding fields before advancing a mutable SDK iterator.
+            self.lookup = {k: request.get(k) for k in ('background', 'store', *_RECOVERY_SETTINGS)}
+            tags = request.get('metadata')
+            self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
         self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
         self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
@@ -4235,6 +4285,8 @@ class _Terminal:
                 self.cursor._tool_pin = self.context['tool_policy']['pin']
 
     def verify(self, resource, *, stored):
+        if stored and self.lookup is not None:
+            _check_recovery_binding(resource, self.lookup, self.response_id)
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,
@@ -4332,25 +4384,31 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     return original, options
 
 
+_RECOVERY_SETTINGS = ('max_output_tokens', 'temperature', 'top_p', 'instructions')
+
+
 def _check_recovery_binding(resource, original, response_id):
     # A lookup may be the first time the application sees the ID. Bind the
     # native snapshots to the original operation before returning a polling ID.
     background = original.get('background')
     if background is None:
         background = False
+    store = original.get('store')
+    if store is None:
+        store = True
     metadata = original.get('metadata')
     if metadata is None:
         metadata = {}
     actual = _field(resource, 'metadata')
     if (type(background) is not bool or _field(resource, 'background') is not background
-            or _field(resource, 'store') is not True
+            or type(store) is not bool or _field(resource, 'store') is not store
             or (not background and _field(resource, 'status') == 'queued')
             or not isinstance(metadata, Mapping) or not isinstance(actual, Mapping)
             or any(not isinstance(k, str) or not isinstance(v, str) for k, v in metadata.items())
             or actual != metadata):
         raise ResponseStreamProtocolError('Stored Response differs from original operation', response_id)
     # Prompts may provide omitted fields. Default output limits are deployment-specific.
-    for name in ('max_output_tokens', 'temperature', 'top_p', 'instructions'):
+    for name in _RECOVERY_SETTINGS:
         expected = original.get(name)
         if expected is None:
             continue

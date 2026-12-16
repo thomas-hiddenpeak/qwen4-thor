@@ -920,7 +920,10 @@ class Messages {
   }
 
   verify(resource, id, stored) {
-    const partial = resource.status === 'incomplete';
+    // A cancelled checkpoint can still have an open item. Bind the interval
+    // we actually received even though there is no final SSE event.
+    const cancelled = stored && resource.status === 'cancelled' && this.rows.size > 0;
+    const partial = cancelled || resource.status === 'incomplete';
     if (!partial && resource.status !== 'completed') return;
     // Older notifications can stop mid-part. Native budget exhaustion
     // closes every visible text item before publishing the terminal.
@@ -942,7 +945,10 @@ class Messages {
       const parts = snapshot[3];
       const reasoning = item.type === 'reasoning';
       const closed = item.status === 'completed' || (partial && item.status === 'incomplete');
-      if (reasoning && (!closed || !parts.length)) {
+      if (cancelled && !['in_progress', 'incomplete', 'completed'].includes(item.status)) {
+        throw new ResponseStreamProtocolError('Invalid cancelled item status', id);
+      }
+      if (!cancelled && reasoning && (!closed || !parts.length)) {
         throw new ResponseStreamProtocolError('Invalid terminal reasoning', id);
       }
       if (reasoning && !partial && this.sealed !== (snapshot[2] !== null)) {
@@ -2716,7 +2722,61 @@ class Calls {
     if (this.size > 32 * 1024 * 1024) throw new ResponseStreamProtocolError('Tool stream capacity exceeded', id);
     return true;
   }
+  interval(row, identity, data, id, stored) {
+    if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
+        (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
+      throw new ResponseStreamProtocolError('Missing tool event', id);
+    }
+    if ((row.start && !sameFields(row.start, identity)) ||
+        (row.done && (!sameFields(row.done.identity, identity) || row.done.data !== data)) ||
+        (row.argument && !sameFields(row.argument, identity.slice(0, 2))) ||
+        (row.name != null && row.name !== identity[3]) || (row.end != null && row.end !== data)) {
+      throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
+    }
+    if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null)) {
+      throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
+    }
+  }
+  cancelled(output, id) {
+    // Bind the observed calls without parsing unfinished payloads, requiring
+    // a result or making any tool eligible for dispatch.
+    for (const [index, row] of this.rows) {
+      if (!Array.isArray(output) || !output[index]) {
+        throw new ResponseStreamProtocolError('Tool missing from cancelled response', id);
+      }
+      const item = output[index];
+      const prefix = managedPrefix(item);
+      if (row.managed) {
+        if (!prefix) throw new ResponseStreamProtocolError('Missing managed function', id);
+        const snapshot = managedSnapshot(item, prefix, id);
+        if (!sameFields(row.start ?? snapshot, snapshot) || !sameFields(row.done ?? snapshot, snapshot)) {
+          throw new ResponseStreamProtocolError('Managed function differs from terminal', id);
+        }
+      } else if (row.snapshot) {
+        const owner = [item.type, item.type === 'shell_call' ? null : item.id];
+        if (!snapshotTypes.includes(item.type) || (row.hosted && !sameFields(row.hosted, owner)) ||
+            (row.start && (row.start.type !== item.type || row.start.id !== item.id))) {
+          throw new ResponseStreamProtocolError('Cancelled tool identity changed', id);
+        }
+        const immutable = [...programTypes, 'tool_search_output', 'mcp_approval_request'].includes(item.type);
+        const expected = row.done ?? (immutable ? row.start : null);
+        if (expected && !isDeepStrictEqual(expected, snapshotItem(item, id, this.catalog, this.projection))) {
+          throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
+        }
+      } else {
+        if (prefix || !callTypes.includes(item.type)) {
+          throw new ResponseStreamProtocolError('Missing cancelled call', id);
+        }
+        const { identity, data, status } = callItem(item, id);
+        this.interval(row, identity, data, id, true);
+        if (row.done && row.done.status !== status) {
+          throw new ResponseStreamProtocolError('Cancelled call status changed', id);
+        }
+      }
+    }
+  }
   verify(resource, id, stored) {
+    if (stored && resource.status === 'cancelled') this.cancelled(resource.output, id);
     if (resource.status !== 'completed') {
       // A later failure does not change the visibility of a completed tool.
       if (Array.isArray(resource.output)) {
@@ -2896,21 +2956,11 @@ class Calls {
       this.catalog.arguments(identity, data, id);
       callIds.add(item.call_id);
       if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
-      if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
-          (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
-        throw new ResponseStreamProtocolError('Missing tool event', id);
-      }
-      matched++;
-      if ((row.start && !sameFields(row.start, identity)) ||
-          (row.done && (!sameFields(row.done.identity, identity) || row.done.data !== data ||
-            (row.done.status != null && row.done.status !== 'completed'))) ||
-          (row.argument && !sameFields(row.argument, identity.slice(0, 2))) ||
-          (row.name != null && row.name !== item.name) || (row.end != null && row.end !== data)) {
+      this.interval(row, identity, data, id, stored);
+      if (row.done && row.done.status != null && row.done.status !== 'completed') {
         throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
       }
-      if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null)) {
-        throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
-      }
+      matched++;
     }
     if (!this.prewarm) {
       for (const key of this.catalog.approvals.decisions.keys()) {
@@ -3622,6 +3672,13 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const suffix = cursor?.sequence_number != null;
   let progress = suffix ? cursor._progress : null;
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  let lookup;
+  if (retrieveStored != null && request?.stream === true && request.background === true) {
+    // Snapshot only the binding fields before advancing a mutable SDK iterator.
+    const { background, store, metadata } = request;
+    lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
+    for (const name of recoverySettings) lookup[name] = request[name];
+  }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
@@ -3701,7 +3758,9 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    return verifyTerminal(await retrieveStored(responseId), responseId, { ...checks, stored: true });
+    const resource = await retrieveStored(responseId);
+    if (lookup) checkRecoveryBinding(resource, lookup, responseId);
+    return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
@@ -3720,22 +3779,26 @@ export class ResponsePending extends Error {
   }
 }
 
+const recoverySettings = ['max_output_tokens', 'temperature', 'top_p', 'instructions'];
+const metadataRecord = value => value != null && typeof value === 'object' &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(value));
+
 function checkRecoveryBinding(resource, original, responseId) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
   const background = original.background ?? false;
+  const store = original.store ?? true;
   const tags = original.metadata ?? {};
   const actual = resource?.metadata;
-  const record = value => value != null && typeof value === 'object' &&
-    [Object.prototype, null].includes(Object.getPrototypeOf(value));
-  if (typeof background !== 'boolean' || resource?.background !== background || resource.store !== true ||
-      (!background && resource.status === 'queued') || !record(tags) || !record(actual) ||
+  if (typeof background !== 'boolean' || resource?.background !== background ||
+      typeof store !== 'boolean' || resource.store !== store ||
+      (!background && resource.status === 'queued') || !metadataRecord(tags) || !metadataRecord(actual) ||
       Object.keys(tags).length !== Object.keys(actual).length ||
       Object.entries(tags).some(([k, v]) => typeof v !== 'string' || !Object.hasOwn(actual, k) || actual[k] !== v)) {
     throw new ResponseStreamProtocolError('Stored Response differs from original operation', responseId);
   }
   // Prompts can provide omitted settings. Default output limits depend on the deployment.
-  for (const name of ['max_output_tokens', 'temperature', 'top_p', 'instructions']) {
+  for (const name of recoverySettings) {
     const expected = original[name];
     if (expected == null) continue;
     if (typeof expected !== (name === 'instructions' ? 'string' : 'number') || resource[name] !== expected) {

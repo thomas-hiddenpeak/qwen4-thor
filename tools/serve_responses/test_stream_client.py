@@ -503,6 +503,66 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
         for seq, event in enumerate(self.events):
             event['sequence_number'] = seq
 
+    def test_cancelled_lookup_preserves_the_observed_interval(self):
+        self.events[1]['item']['status'] = 'in_progress'
+        self.response['status'] = 'cancelled'
+        message = self.response['output'][1]
+        message['status'] = 'incomplete'
+        message['content'][0]['text'] += '，后续'
+        get = lambda _: self.response
+        prefix = self.events[:4]
+        self.assertIs(read_response_terminal(prefix, request=self.request, retrieve_stored=get), self.response)
+        for patch in [dict(status='failed'), dict(id='msg_b'), dict(agent=dict(agent_name='other')),
+                      dict(role='user'), dict(content=[]), dict(content=[dict(type='output_text', text='前置答案🌱')])]:
+            saved = dict(self.response, output=[{}, dict(message, **patch)])
+            cursor = ResponseStreamCursor()
+            with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(prefix, request=self.request, cursor=cursor, retrieve_stored=lambda _: saved)
+            self.assertEqual(cursor.sequence_number, 0)
+        message['content'][0]['text'] = self.events[3]['delta']
+        message['content'][1]['refusal'] = '替换'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:8], request=self.request, retrieve_stored=get)
+
+    def test_cancelled_reasoning_open_and_resumed(self):
+        item = dict(type='reasoning', id='rs', status='in_progress', summary=[])
+        saved = dict(self.response, status='cancelled', output=[item])
+        lookup = lambda _: saved
+        opened = dict(self.events[1], output_index=0, item=deepcopy(item))
+        self.assertIs(read_response_terminal([self.events[0], opened], request=self.request,
+                                             retrieve_stored=lookup), saved)
+        delta = dict(type='response.reasoning_summary_text.delta', item_id='rs', summary_index=0,
+                     output_index=0, delta='片段', sequence_number=4)
+        item['summary'] = [dict(type='summary_text', text='第一片段结束')]
+        cursor = ResponseStreamCursor('resp_a', 3)
+        self.assertIs(read_response_terminal([delta], cursor=cursor, request=self.request,
+                                             retrieve_stored=lookup), saved)
+        item['summary'][0]['text'] = '替换'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([delta], cursor=cursor, request=self.request, retrieve_stored=lookup)
+        self.assertEqual(cursor.sequence_number, 3)
+
+    async def test_background_lookup_freezes_settings_before_iterating(self):
+        settings = dict(background=True, store=False, metadata={'client': 'a'}, temperature=0,
+                        top_p=0.5, instructions='查表', max_output_tokens=20)
+        saved = dict(self.response, **settings, status='cancelled', output=[])
+        for patch in ({}, dict(store=True), dict(background=False), dict(metadata={'client': 'b'}),
+                      dict(temperature=True), dict(max_output_tokens=10), dict(top_p=1), dict(instructions='改写')):
+            body = dict(stream=True, **deepcopy(settings))
+            async def events():
+                body['metadata']['client'] = 'b'
+                body['max_output_tokens'] = 10
+                yield self.events[0]
+            async def lookup(rid):
+                self.assertEqual(rid, 'resp_a')
+                return dict(saved, **patch)
+            read = read_response_terminal_async(events(), request=dict(extra_body=body), retrieve_stored=lookup)
+            if patch:
+                with self.subTest(patch=patch), self.assertRaises(ResponseStreamProtocolError):
+                    await read
+            else:
+                self.assertEqual(await read, saved)
+
     async def test_reasoning_summary_held_through_async_lookup(self):
         position = dict(output_index=0, item_id='rs', summary_index=0)
         part = dict(type='summary_text', text='片段🌱')
@@ -1324,6 +1384,29 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_cancelled_call_binds_partial_arguments_without_dispatch(self):
+        for custom in (False, True):
+            kind, key, tag = (('custom_tool_call', 'input', 'custom_tool_call_input') if custom else
+                              ('function_call', 'arguments', 'function_call_arguments'))
+            item = dict(type=kind, id='fc_a', call_id='call_a', name='lookup', status='in_progress')
+            events = [self.events[0], dict(self.events[1], item=dict(item, **{key: ''})),
+                      dict(self.events[2], type='response.' + tag + '.delta', delta='{"a":')]
+            item[key] = '{"a":1'
+            saved = dict(self.response, status='cancelled', output=[item])
+            request = dict(stream=True, tools=[dict(type='custom' if custom else 'function', name='lookup')])
+            self.assertIs(read_response_terminal(events, request=request, retrieve_stored=lambda _: saved), saved)
+            self.assertEqual(response_client_calls(saved, request=request), [])
+            for output in ([], [dict(item, call_id='c')], [dict(item, name='other')],
+                           [dict(item, **{key: '{"b":1'})], [dict(item, id='fc_b')]):
+                with self.subTest(output=output), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(events, request=request, retrieve_stored=lambda _: dict(saved, output=output))
+        saved = dict(self.response, status='cancelled')
+        self.assertIs(read_response_terminal(self.events[:-1], request=self.request,
+                                             retrieve_stored=lambda _: saved), saved)
+        self.call['arguments'] = '{"more":1}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(self.events[:-1], request=self.request, retrieve_stored=lambda _: saved)
+
     def test_resume_cannot_change_tools_even_if_new_receipt_agrees(self):
         self.request.update(tool_choice=dict(type='function', name='lookup'),
                             parallel_tool_calls=False, max_tool_calls=1)
@@ -1877,6 +1960,19 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         self.child['arguments'] = '[]'
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'arguments JSON'):
             read_response_resource(self.response, request=self.request)
+
+    def test_cancelled_program_rejects_changed_snapshot(self):
+        saved = dict(self.response, status='cancelled')
+        for phase in ('added', 'done'):
+            frame = dict(type='response.output_item.' + phase, sequence_number=1, output_index=0,
+                         item=self.program.copy())
+            cursor = ResponseStreamCursor('r', 0)
+            opts = dict(cursor=cursor, request=self.request, retrieve_stored=lambda _: saved)
+            self.assertIs(read_response_terminal([frame], **opts), saved)
+            frame['item']['fingerprint'] = 'changed'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([frame], **opts)
+            self.assertEqual(cursor.sequence_number, 0)
 
     def test_program_snapshots_hold_cursor_and_retry(self):
         cursor = ResponseStreamCursor('r', 0)
@@ -3423,7 +3519,12 @@ class ManagedPairTests(unittest.TestCase):
                        output_index=1, item=dict(self.result)),
                   dict(type='response.completed', sequence_number=6, response=self.response)]
         cursor = ResponseStreamCursor('r', 4)
+        saved = dict(self.response, status='cancelled')
+        opts = dict(cursor=cursor, request=self.request, retrieve_stored=lambda _: saved)
+        self.assertIs(read_response_terminal(events[:1], **opts), saved)
         events[0]['item']['output'] = '{}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events[:1], **opts)
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events, cursor=cursor, request=self.request)
         self.assertEqual(cursor.sequence_number, 4)
