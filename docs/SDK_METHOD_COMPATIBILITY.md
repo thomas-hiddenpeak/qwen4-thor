@@ -440,6 +440,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+断线后先看[创建恢复矩阵](evidence/serve-creation-recovery-matrix-20261217/README.md)，可按[SDK、接口和恢复操作](evidence/serve-creation-recovery-matrix-20261217/matrix.csv)筛选。`thor_tls` 代表通过测试传输连接本机服务，`offline_sdk` 代表离线回放，`offline_variant` 单列变体和反例。仅 `thor_tls` 记录可用于核对设备重试时的生成计数。当前登记的 rev792 尚无新版入口和引擎的重试保护。
+
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
 在仓库根目录运行以下命令可从原始回执重建当前 CSV 和统计，也可指定历史目录，重建对应日期的矩阵与统计。
