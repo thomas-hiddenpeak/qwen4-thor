@@ -496,11 +496,12 @@ def vision_schema():
     result["$defs"]["videoPart"] = obj(dict(type=dict(const="video_frames"),
         prompt_cache_breakpoint=ref("cacheBreakpoint"),
         video_frames=dict(type="array", minItems=2, maxItems=32, items=url),
-        video_timestamps=dict(type="array", minItems=2, maxItems=32,
+        video_timestamps=dict(type="array", minItems=2, maxItems=32, uniqueItems=True,
             items=dict(type="number", minimum=0, maximum=86400),
             description="One strictly increasing seconds value per source frame. Omission means 24fps from zero."),
         detail=dict(enum=["auto", "low", "high"],
             description="auto/low preserve checkpoint video preprocessing; high requests at least 65536 pixels per frame within the existing aggregate media budget.")), ("video_frames",))
+    result["$defs"]["videoPart"]["x-q4t-video-timeline"] = True
     message = result["$defs"]["message"]
     message["properties"]["content"]["anyOf"][1]["items"] = dict(oneOf=[
         ref("textPart"), ref("refusalPart"), ref("imagePart"), ref("videoPart"),
@@ -518,6 +519,8 @@ def vision_schema():
         media_chunked_prefill=True,
         unsupported=["direct_chat_video_container_part", "visual_request_mtp",
                      "multiple_execution_slots"])
+    result["properties"]["messages"]["x-q4t-visual-items"] = dict(
+        source="input", limit=result["x-q4t"]["max_media_items"])
     return result
 
 

@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## Chat 视频输入和已存消息
+
+[视频时间戳和视觉来源总数](evidence/serve-chat-video-contract-20261216/README.md)已在 Chat、预检及已存消息等五个入口核对。28 组 CPU 对照中，各入口原先漏过的 11 组现均被配套校验器拒绝。四版 Python SDK 离线读取 120 页，44 次通过，76 次拒绝。普通声明仍须配合校验器或原生预检。设备保持 rev792。
+
 ## Responses 跨进程恢复
 
 Python 和 Node 可以通过[签名检查点](evidence/serve-response-checkpoint-20261216/README.md)跨进程续读 Responses。六版 SDK 保留 18 次合法续读，拒绝 72 次工具策略、读取模式、输出格式或模板变更。329 项定向测试和 TypeScript 检查通过。应用须保存可信原请求、最新位置和调用账本。设备保持 rev792。

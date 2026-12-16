@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+`x-q4t-video-timeline` 和 `x-q4t-visual-items` 在配套校验器中检查帧时间戳及视觉来源总数。见[使用示例与五个入口对照](../../docs/evidence/serve-chat-video-contract-20261216/README.md)。
+
 保存 Responses 或 Realtime 模板时，按[声明与校验用法](../../docs/evidence/serve-realtime-prompt-contract-20261216/README.md)核对变量替换、消息分段和检索结果。
 
 控制字段按整串校验，普通正文和 JSON 参数允许保留末尾换行。模型标签还需核对 UTF-8 字节数及部署别名。[请求边界与模板对照](../../docs/evidence/serve-wire-string-boundaries-20261216/README.md)保留旧声明差异及原生提示。

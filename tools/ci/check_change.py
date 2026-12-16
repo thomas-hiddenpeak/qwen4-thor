@@ -175,7 +175,8 @@ def select(paths, root=ROOT):
         jobs.add(INVENTORY_CONTRACT)
     if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
         jobs.add(unit_for(HISTORY_SUITE))
-    if STORED_HISTORY_SOURCES.intersection(paths):
+    if (STORED_HISTORY_SOURCES | {'tools/serve_chat_storage/python_client.py',
+                                  'tools/serve_protocol/check_contract.py'}).intersection(paths):
         jobs.add(unit_for(STORED_HISTORY_SUITE))
     if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):
         jobs.add(REQUEST_CHECK)

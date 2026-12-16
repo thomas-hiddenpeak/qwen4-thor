@@ -4,13 +4,13 @@ from pathlib import Path
 
 
 def stored_messages_validator(schema_path=None):
-    """Compile the service's local application schema once per client."""
-    from jsonschema import Draft202012Validator
+    """Compile the local application schema and its cross-field checks once."""
+    from tools.serve_protocol.check_contract import Validator
 
     path = (Path(schema_path) if schema_path is not None else
             Path(__file__).resolve().parents[2] / 'docs/serve-application-v1.schema.json')
     schema = json.loads(path.read_bytes())
-    return Draft202012Validator({
+    return Validator({
         '$ref': '#/$defs/stored_chat_messages',
         '$defs': schema['$defs'],
     })

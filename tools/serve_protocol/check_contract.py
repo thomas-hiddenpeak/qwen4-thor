@@ -83,6 +83,59 @@ def object_text(validator, enabled, instance, schema):
     yield ValidationError("expected JSON object text within native argument limits")
 
 
+def video_timeline(validator, enabled, part, schema):
+    """VideoFrameTimes compares adjacent seconds as native doubles."""
+    if not enabled or not isinstance(part, dict) or "video_timestamps" not in part:
+        return
+    frames, times = part.get("video_frames"), part["video_timestamps"]
+    if not isinstance(frames, list) or not isinstance(times, list):
+        return  # The shape validator reports missing or malformed arrays.
+    if len(times) != len(frames):
+        yield ValidationError("expected one timestamp per frame", path=["video_timestamps"])
+        return
+    if not 2 <= len(frames) <= 32:
+        return
+    previous = -1
+    for index, value in enumerate(times):
+        if type(value) not in (int, float, Decimal):
+            return  # Invalid item, outside the numeric schema.
+        if not 0 <= value <= 86400:
+            yield ValidationError("invalid video timestamp", path=["video_timestamps", index])
+            return
+        current = float(value)
+        if current <= previous:
+            yield ValidationError("video timestamps must strictly increase",
+                                  path=["video_timestamps", index])
+            return
+        previous = current
+
+
+def visual_items(validator, options, messages, schema):
+    """Count source images and videos before stored videos expand to frames."""
+    if not isinstance(messages, list):
+        return
+    total = 0
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            continue
+        field = "content"
+        if options["source"] == "stored":
+            field = "original_content_parts" if "original_content_parts" in message else "content_parts"
+        parts = message.get(field)
+        if not isinstance(parts, list):
+            continue
+        for slot, part in enumerate(parts):
+            if not isinstance(part, dict) or not ("image_url" in part or "video_frames" in part):
+                continue
+            if message.get("role") != "user":
+                yield ValidationError("visual input requires a user message", path=[index, field, slot])
+                return
+            total += 1
+            if total > options["limit"]:
+                yield ValidationError("visual item limit exceeded", path=[index, field, slot])
+                return
+
+
 def assistant_history(validator, source, message, schema):
     """Match ResolveMessageReasoning and ValidateAnnotations on a single turn."""
     if source not in ("input", "stored") or not isinstance(message, dict):
@@ -202,6 +255,8 @@ def tool_results(validator, enabled, messages, schema):
 Validator = validators.extend(Draft202012Validator,
     validators={"x-q4t-max-utf8-bytes": utf8_bytes,
                 "x-q4t-json-object-text": object_text,
+                "x-q4t-video-timeline": video_timeline,
+                "x-q4t-visual-items": visual_items,
                 "x-q4t-assistant-history": assistant_history,
                 "x-q4t-prompt-variables": prompt_variables,
                 "x-q4t-prompt-search-history": prompt_search_history,

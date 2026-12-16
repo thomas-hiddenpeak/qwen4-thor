@@ -18,6 +18,37 @@ class HistoryAssociation(unittest.TestCase):
             self.chat.validate(body)
         self.assertEqual(list(caught.exception.absolute_path), ['messages', *path])
 
+    def test_frame_timeline_matches_native_double_and_count(self):
+        schema = build_contract.vision_schema()
+        vision = Validator(schema)
+        video = dict(video_frames=['a', 'b'])
+        body = dict(messages=[dict(role='user', content=[video])])
+        vision.validate(body)
+        for times in ([0, 86400], [-0.0, 0.1], [1, 1.0000000000000002]):
+            video['video_timestamps'] = times
+            vision.validate(body)
+        for times in ([0, 1, 2], [1, 0], [0, -0.0], [1, 1], [False, 1], [1, float('nan')],
+                      strict_json('[1,1.00000000000000001]'), None):
+            video['video_timestamps'] = times
+            with self.subTest(times=times):
+                self.assertFalse(vision.is_valid(body))
+        video['video_timestamps'] = [0, 0]
+        self.assertFalse(Draft202012Validator(schema).is_valid(body))
+
+    def test_visual_limit_is_per_request_before_frame_expansion(self):
+        routes = load_validators()
+        image = dict(image_url='a')
+        video = dict(type='video_frames', video_frames=['a'] * 32, video_timestamps=list(range(32)))
+        body = dict(messages=[dict(role='user', content=[image] * 7),
+                              dict(role='user', content=[video])])
+        for name, wrap in [('chat', lambda x: x), ('preflight', lambda x: dict(request=x))]:
+            with self.subTest(route=name):
+                routes[name].validate(wrap(body))
+                overflow = dict(body, messages=body['messages'] + [dict(role='user', content=[image])])
+                self.assertFalse(routes[name].is_valid(wrap(overflow)))
+                backwards = dict(video, video_timestamps=list(reversed(range(32))))
+                self.assertFalse(routes[name].is_valid(wrap(dict(messages=[dict(role='user', content=[backwards])]))))
+
     def test_credentials_match_cancel_and_both_generation_paths(self):
         routes = load_validators()
         credentials = dict(request_id='user_12-A', cancel_token='f' * 64)
