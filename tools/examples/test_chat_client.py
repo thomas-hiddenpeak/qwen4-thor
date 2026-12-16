@@ -138,7 +138,9 @@ class StoredChatRecovery(unittest.TestCase):
         restore(dict(type="file", file=dict(file_id="f-1", filename="资料.pdf")))
         restore(dict(type="file", file=dict(file_data="data:application/pdf;base64,AAA=")))
         for value in ({}, dict(file_id="f", file_data="AQ=="), dict(file_id="f", filename="中"*342),
-                      dict(file_id="f/1"), dict(file_data="AAB="), dict(file_data="data:x,AQ==")):
+                      dict(file_id="f/1"), dict(file_data="AAB="), dict(file_data="data:x,AQ=="),
+                      dict(file_data="data:application/pdf;base64,"),
+                      dict(filename="a.pdf", file_data="UEsDBA==")):
             with self.assertRaises(client.ProtocolError):
                 restore(dict(type="file", file=value))
         for data in (dict(format="ogg", data=WAV), dict(format="mp3", data="AB=="),
@@ -150,6 +152,22 @@ class StoredChatRecovery(unittest.TestCase):
         for bad in (None, {}, dict(marker, ttl=None), dict(marker, mode="implicit")):
             with self.assertRaises(client.ProtocolError):
                 restore(dict(audio, prompt_cache_breakpoint=bad))
+
+    def test_stored_files_and_explicit_images_share_slots_across_pages(self):
+        cid, pages, _ = self.capture()
+        file = dict(type="file", file=dict(file_data="JVBERi0="))
+        image = dict(type="image_url", image_url=dict(url="https://example.invalid/image.png"))
+        rows = [row for page in pages for row in page["data"]]
+        for row in rows:
+            key = row["id"]
+            row.clear()
+            row.update(id=key, role="user", content=None, content_parts=[file])
+        rows[0]["content_parts"] *= 32 - len(rows)
+        rows[-1]["content_parts"].append(image)
+        self.assertEqual(len(client.restore_stored_messages(cid, pages)), len(rows))
+        rows[-1]["content_parts"].append(file)
+        with self.assertRaisesRegex(client.ProtocolError, "too many stored file sources"):
+            client.restore_stored_messages(cid, pages)
 
     def test_visual_limit_counts_sources_across_pages_not_projected_frames(self):
         cid, pages, _ = self.capture()

@@ -30,6 +30,11 @@
       "x-q4t-visual-items": {
         "source": "input",
         "limit": 8
+      },
+      "x-q4t-file-sources": {
+        "source": "input",
+        "limit": 32,
+        "max_bytes": 50000000
       }
     },
     "modalities": {
@@ -1298,7 +1303,26 @@
                     "$ref": "#/$defs/audioPart"
                   }
                 ]
-              }
+              },
+              "allOf": [
+                {
+                  "contains": {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "file",
+                          "image_url"
+                        ]
+                      }
+                    }
+                  },
+                  "minContains": 0,
+                  "maxContains": 32
+                }
+              ]
             }
           ]
         },
@@ -2954,7 +2978,12 @@
               }
             },
             "file_data": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "[\\u0000-\\u0020\\u007f]"
+              },
+              "description": "Inline PDF in canonical padded Base64, optionally with a data URI header."
             },
             "filename": {
               "type": "string",

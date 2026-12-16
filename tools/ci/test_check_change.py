@@ -48,6 +48,7 @@ class ImpactTests(unittest.TestCase):
         jobs, _, needs = gate.select(paths, self.root)
         self.assertCountEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py'),
                                      gate.unit_for(gate.AUDIO_SUITE), gate.unit_for(gate.STORED_HISTORY_SUITE),
+                                     gate.unit_for(gate.FILE_SUITE),
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
@@ -97,6 +98,8 @@ class ImpactTests(unittest.TestCase):
                 self.assertEqual(needs[source], 1)
                 if source == gate.AUDIO_VALIDATOR:
                     self.assertEqual(len(jobs), 2)
+                else:
+                    self.assertIn(gate.unit_for(gate.FILE_SUITE), jobs)
 
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',

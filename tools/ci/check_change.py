@@ -63,6 +63,7 @@ CHAT_SCHEMAS = {'docs/serve-chat-request-v1.schema.json', 'docs/serve-vision-req
                 'docs/serve-message-profile-v3.schema.json', 'docs/serve-openapi-bundle-v1.json'}
 HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
 AUDIO_SUITE = 'tools/serve_protocol/test_chat_audio.py'
+FILE_SUITE = 'tools/serve_protocol/test_file_inputs.py'
 AUDIO_VALIDATOR = 'tools/serve_protocol/audio_validation.py'
 STORED_HISTORY_SUITE = 'tools/serve_protocol/test_stored_history.py'
 STORED_HISTORY_SOURCES = {
@@ -194,6 +195,10 @@ def select(paths, root=ROOT):
     audio_inputs = {AUDIO_VALIDATOR, 'tools/examples/chat_client.py', 'tools/serve_protocol/check_contract.py'}
     if (audio_inputs | {CONTRACT_BUILDER}).intersection(paths):
         jobs.add(unit_for(AUDIO_SUITE))
+    if {CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py', 'tools/examples/chat_client.py',
+        'src/server/file_document.cpp', 'src/server/file_input.cpp', 'src/server/file_expansion.cpp',
+        'src/server/file_video_container.h'}.intersection(paths):
+        jobs.add(unit_for(FILE_SUITE))
     if (STORED_HISTORY_SOURCES | audio_inputs | {'tools/serve_chat_storage/python_client.py'}).intersection(paths):
         jobs.add(unit_for(STORED_HISTORY_SUITE))
     if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):

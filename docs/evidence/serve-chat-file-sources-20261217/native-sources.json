@@ -1,0 +1,286 @@
+{
+  "one": {
+    "sha": "0abab05798cbb7a44264411e87ea24f184ca345b6028736759cc805e4f0a403d",
+    "native": "source 1 0 0"
+  },
+  "inline": {
+    "sha": "be2a5fc1995b5da37480342e479dc620cf9b194ca47f7668f1f161f2c9b3e181",
+    "native": "source 0 1 9"
+  },
+  "cache": {
+    "sha": "d90338dd1622e3859b6167ecadc4c57eaba62216dbc0996891b5caca6eaaae87",
+    "native": "source 0 1 9"
+  },
+  "role-assistant": {
+    "sha": "ed1421d0966787bc3c3567af159b12961edf82833cabbf97ad6f53663bc4e068",
+    "native": "400 messages[0].content[0] file input requires user role"
+  },
+  "role-system": {
+    "sha": "1c22358200f1c1d1e5233e2287c511dfb78e0ba574d2c88725a3181d0350e2c4",
+    "native": "400 messages[0].content[0].file unsupported field: file"
+  },
+  "31": {
+    "sha": "745c394a03c47d29f6db8dec6d9570268e1af3d650305115eadb6e7b2f12f513",
+    "native": "source 31 0 0"
+  },
+  "32": {
+    "sha": "4f003373ddb12cb907ba8dd476c3ef5811081bc933acf1b2823ea509a59d0052",
+    "native": "source 32 0 0"
+  },
+  "33": {
+    "sha": "d6617e32f0200a218c16412019d79081bc796562a0c7c0e0ca320fdce8b94427",
+    "native": "413 file_input_capacity_exceeded"
+  },
+  "split32": {
+    "sha": "2255a41d02a28b3bc043aab3c26e60b186b6056f63472897b4bfdb3de6bf10ec",
+    "native": "source 20 12 108"
+  },
+  "split33": {
+    "sha": "c8e6b6119ef426920a6e68e82ae9f1a6964070e88b8b5e7f65b56c1108735ba0",
+    "native": "413 file_input_capacity_exceeded"
+  },
+  "plus-image": {
+    "sha": "36966d48d2add70ad7a266b453b557675d2e1e829f181419d0319373c503e493",
+    "native": "source 31 0 0"
+  },
+  "too-many-plus-image": {
+    "sha": "312be350cea785c87701bc1b8a6f3b0507f14ce435affba13971ee464ddf18d4",
+    "native": "413 file_input_capacity_exceeded"
+  },
+  "mixed": {
+    "sha": "2ca30b70ff0364dd99c68efc77883904d62d643617647364100727c92b011e36",
+    "native": "source 24 0 0"
+  },
+  "mixed-over": {
+    "sha": "7ea15d6524a34a7bb23c9c17fd3d562264541cc50f199c1420e940f82a3f632b",
+    "native": "413 file_input_capacity_exceeded"
+  },
+  "later": {
+    "sha": "8658df6a07c935291b3d6fd604377a3a1ede90af3301dfdc4baa4b3e48308f7f",
+    "native": "400 invalid_request"
+  },
+  "empty": {
+    "sha": "4a60d497909e5c3f23375d74a479cbfddcc9423f8c880f18f083abc1595024fd",
+    "native": "400 messages[0].content[0].file File input requires exactly one source"
+  },
+  "bad-id": {
+    "sha": "e99b5f16b441393d17ebecb91fba9e02b9bfff49bb0983338e469677b2b2ad7b",
+    "native": "400 messages[0].content[0].file.file_id Invalid file identity"
+  },
+  "missing": {
+    "sha": "c87db06a924eb271db4aeed6e1a5a595b93c1aad5c126823c99c0a0aa5ed391d",
+    "native": "400 messages[0].content[0].file.file_id Expected file input string"
+  },
+  "null": {
+    "sha": "740b3f95c37511cb2dfb96427b28a565fbb59e52b767d75f995b7917e3760e3b",
+    "native": "400 messages[0].content[0].file.file_data Expected file input string"
+  },
+  "both": {
+    "sha": "756962ef2ab75f3aa65119f0fa351daf9be37ad59a08a8171ef9b53686cac347",
+    "native": "400 messages[0].content[0].file File input requires exactly one source"
+  },
+  "url": {
+    "sha": "9f194a09be106eff629f672d8aa537f4dc4976f0ed33a03111620e1bea91053e",
+    "native": "400 messages[0].content[0].file.file_url unsupported field: file_url"
+  },
+  "badname": {
+    "sha": "ef844621ac6270d5feb1dc2902dc3849bc7f5107c8ef5c6271961deb1629cbb8",
+    "native": "400 messages[0].content[0].file.filename Invalid file input filename"
+  },
+  "empty-name": {
+    "sha": "7cc9c25f48d2085cc77c5a90afc91d2d002d71e6b4b3750046408b071461fa1f",
+    "native": "400 messages[0].content[0].file.filename Invalid file input filename"
+  },
+  "namelimit": {
+    "sha": "77c10a50e25b16631259a0706a9554a879a6f2d92c636d97ad4e95d7ee222784",
+    "native": "source 1 0 0"
+  },
+  "nameover": {
+    "sha": "36b67b4e10b17ba38026080cd7acc32b4a2de608c93af3feee23994d5baadc33",
+    "native": "400 messages[0].content[0].file.filename Invalid file input filename"
+  },
+  "idlimit": {
+    "sha": "c6eb26ac462ccbf2f72869c6409bb181964c66e050c0b0e5b15f7723f48428a2",
+    "native": "source 1 0 0"
+  },
+  "idover": {
+    "sha": "114a508c5ee3692979a9f87c9aa2908cbd0e4813b4096b20c7d27719ae597e93",
+    "native": "400 messages[0].content[0].file.file_id Invalid file identity"
+  },
+  "other": {
+    "sha": "76db4ee7a4effa0cc512e53ae74b96ded1176c6b9e3eb8ad370df929f286bff1",
+    "native": "400 messages[0].content[0].file.foo unsupported field: foo"
+  },
+  "magic": {
+    "sha": "fe47ce754f8c8d2e1e6d86a8a2717894ceb406e6551f294d28a58c04e03174e7",
+    "native": "source 0 1 9"
+  },
+  "extension": {
+    "sha": "617b09afc70af9f44e591894583f65b371db46fa3243b1ce2232ce80b500a7d4",
+    "native": "source 0 1 1"
+  },
+  "video-mime": {
+    "sha": "1af1cb271a2af4a201f022d3cda79b6286524c6dbeb92f003f75a6a3c36e3bb4",
+    "native": "400 invalid_file_format"
+  },
+  "video-name": {
+    "sha": "096d472b9652a66fa6971e26419335a7e6342e836cb90dd553d783eff2a807bb",
+    "native": "400 invalid_file_format"
+  },
+  "raw-not-pdf": {
+    "sha": "33b012ef72b2ec8b0178fa90d9bcaf9447ba14fe70867073810c421d8cd36ab8",
+    "native": "400 invalid_file_format"
+  },
+  "raw-empty": {
+    "sha": "85883ccc2002df503159abc8d4ca8097f593b75094c56f71272df19013480423",
+    "native": "400 invalid_file_document"
+  },
+  "single": {
+    "sha": "026044313141e36c54dd5b37b35a1d3f034404188b9870b2a7e8dd8082a5c0fd",
+    "native": "400 invalid_request"
+  },
+  "omitted-pad": {
+    "sha": "afad6335f22c6983443855e9d7808f109ac2ab7a52b04c1236b987b7c5342c86",
+    "native": "400 invalid_request"
+  },
+  "newline": {
+    "sha": "c7485414bd9fdd872615f9870d27dee7580bb46e0a207a8debe934dac529a0b9",
+    "native": "400 invalid_request"
+  },
+  "spaced": {
+    "sha": "f752dea28968cb8bffc19693f4df4dad081cd0b38480e86200cf5827bf43a30f",
+    "native": "400 invalid_request"
+  },
+  "badalphabet": {
+    "sha": "230f0a2f3bc529cbd1697ec54bb864be1d752d1feaa10f87d266faca86dfae60",
+    "native": "400 invalid_request"
+  },
+  "midpad": {
+    "sha": "d0f24a793f8055f250c4796117bd033384e26f031539554c3fd22a1603c3a81e",
+    "native": "400 invalid_request"
+  },
+  "pad1": {
+    "sha": "bf376c691735628829c04beeca90d47477b082f3cdd001af1b0cf7e1931d30fb",
+    "native": "400 invalid_request"
+  },
+  "pad2": {
+    "sha": "4d57f078731b05a6b1ade196a4fcf1333547dae4340f848ba3f4f68384adfd80",
+    "native": "400 invalid_request"
+  },
+  "upper": {
+    "sha": "2a430749b3937d5325453a14aab2095c8a6cf72609d95b52e0109b838175c8bd",
+    "native": "source 0 1 1"
+  },
+  "ok": {
+    "sha": "65fb46b78ebf209346a68f8e3d2360c08327cecc724785059782f4928c5073b5",
+    "native": "source 0 1 1"
+  },
+  "empty-uri": {
+    "sha": "1ddd3b35b54f74e86563119b8966209ec96a84957152a17f3052a12e221c5d2b",
+    "native": "400 invalid_file_document"
+  },
+  "wrong-prefix": {
+    "sha": "35b53e4c81a211183f71ce41e37f1e77a56a25c68203512a5156f580811b402f",
+    "native": "400 invalid_request"
+  },
+  "plain": {
+    "sha": "049acb2d8e78ea27f0dded15487cdd08b0414bb67277762078957cfb4933b25f",
+    "native": "400 messages[0].content[0].file.file_data File data URI requires base64"
+  },
+  "comma": {
+    "sha": "cbac66f380253e7f7cd5e09ab330a41703387a6eac8cd5eb42c5d8cb3a5d8e39",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data URI"
+  },
+  "empty-mime": {
+    "sha": "304eebefe7fd8b9f184c77e63045b45bff8ec88188ac40e5dd5942813adf577f",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data media type"
+  },
+  "many-slash": {
+    "sha": "e19d8bda142cebe96beb0d850d1e439bd60c44ca32fa6342835bd10e722f30d7",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data media type"
+  },
+  "wrong-charset": {
+    "sha": "b62b9ae9fb321c0426f9057b28810397faf3ba5852ec5a33615a658c5b77af8d",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data media type"
+  },
+  "mime-unicode": {
+    "sha": "ce528d9a7e90cb0e5fa203f7a700d70f95ba711b5489964c2327e545e7c76191",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data media type"
+  },
+  "mime-lf": {
+    "sha": "d934a412802a631d1a96a13ee640b73626d0259e1f6ab3b4b7a4f19f8c0a1d85",
+    "native": "400 messages[0].content[0].file.file_data File data URI requires base64"
+  },
+  "mime255": {
+    "sha": "42ac1c37f5b7715b4e8dbc98fdea7dabfad148add2688b4c38aef5afbe858cdf",
+    "native": "source 0 1 9"
+  },
+  "mime256": {
+    "sha": "4b480fbbdea927c52c15e4b3f5c511ae9d059876c1bcd6b19f3c0e9bc92435bf",
+    "native": "400 messages[0].content[0].file.file_data Invalid file data media type"
+  },
+  "short-header": {
+    "sha": "50d818fa5269903c12f43d20471b6c6689efb6b058647cb581224f80b24d3821",
+    "native": "source 0 1 9"
+  },
+  "pdf-magic-wins": {
+    "sha": "f29a0255874e0c9a966937fae9990870d1f1675f78f9572afd1a96e3481327ea",
+    "native": "source 0 1 9"
+  },
+  "zip": {
+    "sha": "df39a29e85203c6cc1e61e34dce9aa4a5d0c3ae163c30c63224bfc6bd1b98267",
+    "native": "400 invalid_file_format"
+  },
+  "zip-empty": {
+    "sha": "54de0db17c390ebf02e0ff59f387ad16e14248420850b02297ffd3d50e77bbd8",
+    "native": "400 invalid_file_format"
+  },
+  "ole": {
+    "sha": "bc911047ce8e4deb92829ec39fd43cfea21b5bd61309b7a25415b104df6c630b",
+    "native": "400 invalid_file_format"
+  },
+  "rtf": {
+    "sha": "055ef3f71f48a43762d39d34bd8db317a71117947ef1f0a9cf104f785a34cd73",
+    "native": "400 invalid_file_format"
+  },
+  "ebml": {
+    "sha": "df121a88f719ac5c747ed0c750f2bb343aa2559e4f9e8166923e97cce6420fdc",
+    "native": "400 invalid_file_format"
+  },
+  "short-brand": {
+    "sha": "c0d6d6de597b5ef4a37f808561c603e12b0bc7539aeb66e9d18ff871f477b6e4",
+    "native": "source 0 1 11"
+  },
+  "ftyp": {
+    "sha": "0f46ac6bcf231bcb7b7165d9d241fc7e6df2a0b2285cc78af204acb094f90ec3",
+    "native": "400 invalid_file_format"
+  },
+  "heic": {
+    "sha": "947e89c7f4cb8d104068999db6c2653a871c58152d90c5b799439017fa67d5c6",
+    "native": "source 0 1 12"
+  },
+  "extended-brand": {
+    "sha": "2b005dd4c7e82a45b6c109c600729379777369a4124f37b95447a539a49481c3",
+    "native": "400 invalid_file_format"
+  },
+  "quicktime": {
+    "sha": "7dded285265120e5893ddf597f957230975c00c4dab7c7553dbc18450ca8180f",
+    "native": "400 invalid_file_format"
+  },
+  "quicktime-large": {
+    "sha": "1116f7be16a6867b0bee83d6e191a11b316d48d35290acbcac68c9f7aafcebf3",
+    "native": "400 invalid_file_format"
+  },
+  "truncated-atom": {
+    "sha": "a538557b70250ba1ff2550587ae49d3c2451856d6020917976f3aa33a2c43838",
+    "native": "source 0 1 24"
+  },
+  "50000000": {
+    "sha": "3ee52d390104440e9b36e82e9762719837166a516c7ef6490275e073c9b2b536",
+    "native": "source 0 2 50000000"
+  },
+  "50000001": {
+    "sha": "7d36ef1c8f54fdcbbc26cd44e021fa65638255f1703e63ca23a8d01d0ce0559f",
+    "native": "413 file_input_capacity_exceeded"
+  }
+}

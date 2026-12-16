@@ -482,6 +482,12 @@ def completion_transport():
             stream="indexed text deltas, per-choice finish, optional aggregate usage, DONE and EOF")}
 
 
+def file_part_limit(limit):
+    # FileExpansion scans explicit file and image_url discriminators.
+    return dict(contains=present("type", dict(enum=["file", "image_url"])),
+                minContains=0, maxContains=limit)
+
+
 def vision_schema():
     result = chat_schema()
     uri = dict(type="string", minLength=1,
@@ -493,7 +499,10 @@ def vision_schema():
         detail=dict(enum=["auto", "low", "high", "original"])), ("url",))])
     result["$defs"]["imagePart"] = obj(dict(type=dict(const="image_url"), image_url=image_url,
         prompt_cache_breakpoint=ref("cacheBreakpoint")), ("image_url",))
-    file = obj(dict(file_id=ascii_identifier(), file_data=dict(type="string"),
+    limits = dict(source="input", limit=32, max_bytes=50000000)
+    file = obj(dict(file_id=ascii_identifier(), file_data=dict(type="string", minLength=1,
+        **{"not": dict(pattern=r"[\u0000-\u0020\u007f]")},
+        description="Inline PDF in canonical padded Base64, optionally with a data URI header."),
         filename=dict(type="string", minLength=1, maxLength=1024,
             **{"not": dict(pattern=r"[\u0000-\u001f\u007f]"),
                "x-q4t-max-utf8-bytes": 1024})))
@@ -511,6 +520,7 @@ def vision_schema():
             description="auto/low preserve checkpoint video preprocessing; high requests at least 65536 pixels per frame within the existing aggregate media budget.")), ("video_frames",))
     result["$defs"]["videoPart"]["x-q4t-video-timeline"] = True
     message = result["$defs"]["message"]
+    message["properties"]["content"]["anyOf"][1]["allOf"] = [file_part_limit(limits["limit"])]
     message["properties"]["content"]["anyOf"][1]["items"] = dict(oneOf=[
         ref("textPart"), ref("refusalPart"), ref("imagePart"), ref("videoPart"),
         ref("filePart"), ref("audioPart")])
@@ -529,6 +539,7 @@ def vision_schema():
                      "multiple_execution_slots"])
     result["properties"]["messages"]["x-q4t-visual-items"] = dict(
         source="input", limit=result["x-q4t"]["max_media_items"])
+    result["properties"]["messages"]["x-q4t-file-sources"] = limits
     return result
 
 
