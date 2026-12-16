@@ -573,7 +573,7 @@ def semantics():
          "Chat and preflight validate the complete request before acquiring files. Standard user file parts accept PDF file_id or file_data with optional filename. PDF text and all admitted page images enter the actual template; image URL inputs use common bounded PNG/JPEG/static GIF/WebP acquisition and conversion with auto/low/high/original detail. Generation owns cancellation during preparation. Stored Chat retains original content_parts and private immutable snapshot references bound to completion/message identity; an unknown parent publication keeps absolute holds and is never regenerated. Preflight owns prepared bytes only for that call, reports actual rasterized page/source counts and performs no model execution. Combined media, token, decoder and storage budgets remain enforced; this implementation still requires integrated business/release acceptance."),
         ("responses-request-fields", ["src/server/responses_plan.cpp",
             "src/server/responses_execution.cpp", "src/server/responses_tokens.cpp"],
-         "A positive X-Stainless-Retry-Count on Responses creation is rejected with 409 response_creation_outcome_unknown before prompt expansion or execution when the validated envelope requests storage (default true), background, a conversation, previous response, prompt, nonempty tools, multi-agent settings or native audio. An original request_id is not the response resource ID. Responses create rejects explicit null for access_programs/input/model/prompt_cache_options/text/tool_choice/tools and reasoning.mode. The deprecated user field accepts a string or null; null uses the same effective options as omission. Input type and original envelope are checked before prompt state lookup, then expanded requests are checked against effective client limits. Count and compact normalize only their separately nullable SDK fields. All seven SDK service-tier values are accepted; execution reports the actual default scheduler tier without claiming hosted pricing, dedicated capacity or latency guarantees."),
+         "Without an Idempotency-Key, a positive X-Stainless-Retry-Count on Responses creation is rejected with 409 response_creation_outcome_unknown before prompt expansion or execution when the validated envelope requests storage (default true), background, a conversation, previous response, prompt, nonempty tools, multi-agent settings or native audio. An original request_id is not the response resource ID. Responses create rejects explicit null for access_programs/input/model/prompt_cache_options/text/tool_choice/tools and reasoning.mode. The deprecated user field accepts a string or null; null uses the same effective options as omission. Input type and original envelope are checked before prompt state lookup, then expanded requests are checked against effective client limits. Count and compact normalize only their separately nullable SDK fields. All seven SDK service-tier values are accepted; execution reports the actual default scheduler tier without claiming hosted pricing, dedicated capacity or latency guarantees."),
         ("responses-input-tokens", ["src/server/responses_tokens.cpp",
             "src/server/chat_input_tokens.cpp", "src/server/responses_plan.cpp",
             "src/server/chat_plan.cpp", "src/server/media_admission.cpp"],
@@ -725,11 +725,19 @@ def semantics():
         "include/q4t/server/stored_write.h", "src/server/stored_write.cpp",
         "src/server/chat_storage.cpp", "src/server/conversation_api.cpp",
         "src/server/conversation_state.cpp", "src/server/object_retention.cpp",
-        "src/server/chat_capabilities.cpp"],
-        "Stored Chat metadata and conversation create, update and append support "
+        "src/server/chat_capabilities.cpp",
+        "src/server/responses_api.cpp", "src/server/responses_state.cpp",
+        "src/server/chat_http.cpp", "src/server/http_request.cpp"],
+        "Stored Chat metadata, conversation create, update and append, and "
+        "POST /v1/responses with storage enabled support "
         "24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true "
         "requires the original key, target and body. A missing or expired receipt "
-        "cannot authorize a new write. Receipts do not pin resources or items."))
+        "cannot authorize a new write in lookup-only mode or on marked SDK retries. "
+        "For Responses the key requires store=true (default), binds the multi-agent "
+        "selector, and commits with the initial queued or in_progress state. "
+        "A match reads the original resource or event stream in its current state "
+        "without submitting another generation. A different request conflicts. "
+        "Receipts do not pin resources or items."))
     rules.append(("native-responses-conversations", [
         "src/server/responses_plan.cpp", "src/server/responses_execution.cpp",
         "src/server/responses_api.cpp", "src/server/responses_state.cpp",

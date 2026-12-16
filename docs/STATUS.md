@@ -45,6 +45,10 @@
 [首轮试行](GOVERNANCE_ROLLOUT_2026-12-16.md#首轮试行结果)已核对登记、历史冲突和独立客户端。
 下次相关发行复核合批等待、主备交接和误报，不启动用户的长稳计划。
 
+## 已存 Responses 的创建回执
+
+[创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)让客户端在首次响应丢失、尚无回答 ID 时按原键找回结果。Thor 上 Python 后台 JSON 与 Node SSE 均找回同一回答，重试和显式查询没有增加生成量。L2 源码短验通过，设备保持 rev792。新入口和引擎需配套使用。
+
 ## Responses 创建重试与后台任务
 
 [Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)收到 SDK 的正重试次数时，先核对是否会保存结果、排入后台或涉及上下文与工具。Thor 上后台 JSON 与前台 SSE 重发都返回 409，未重复生成。无状态前台对照、计数与已知 ID 查询正常。L2 源码短验通过，设备保持 rev792。

@@ -1256,7 +1256,40 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     return;
   }
   if (path == "/v1/responses" && method == "POST") {
-    if (headers.sdk_retry_count) {
+    if (!headers.stored_write_key.empty()) {
+      auto* http = detail::HttpResponseContext::Current(fd);
+      if (!http || !http->Client().Allowed() || !objects_) {
+        SendError(fd, 503, "Authenticated application state unavailable",
+                  {.suppress_automatic_retry = true},
+                  "object_scope_unavailable");
+        return;
+      }
+      const auto& client = http->Client();
+      StateAccess access{
+          client.Scoped() ? "client:" + std::string(client.Id())
+                          : "local:anonymous",
+          std::chrono::steady_clock::now() +
+              std::chrono::milliseconds(request_deadline_ms_),
+          [this, fd] {
+            return stop_requested_.load() || detail::ClientConnectionFailed(fd);
+          }};
+      auto write = std::make_shared<StoredWrite>();
+      std::string replay;
+      const auto check = PlanResponseCreationReceipt(
+          *objects_, access, body, PlanningConfig(fd), headers.stored_write_key,
+          headers.sdk_retry_count != 0, write.get(), &replay);
+      if (!check.ok()) {
+        SendError(fd, check.http_status, check.ClientMessage(),
+                  {.suppress_automatic_retry = true}, check.ClientCode(),
+                  check.value.GetString("param"));
+        return;
+      }
+      if (!replay.empty()) {
+        ServeResponsesState(fd, *objects_, "GET", replay, {}, access);
+        return;
+      }
+      http->SetResponseWrite(std::move(write));
+    } else if (headers.sdk_retry_count) {
       const auto check = CheckResponseCreationRetry(body, PlanningConfig(fd));
       if (!check.ok()) {
         SendError(fd, check.http_status, check.ClientMessage(), {},

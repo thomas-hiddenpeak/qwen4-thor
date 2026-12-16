@@ -58,7 +58,7 @@ ObjectReply StoredWrite::Prepare(std::string_view key, std::string_view target,
   std::string identity;
   auto status = InputValueIdentity(input, &identity, 400000);
   if (!status) return Error(400, "invalid_request", status.message());
-  // All four operations share one key space per authenticated owner.
+  // All operations share one key space per authenticated owner.
   // Include the item projection query, since it affects what is returned.
   request_sha256_ = Digest(Digest(target) + identity);
   key_id_ = "storedkey_" + Digest(key);
@@ -130,7 +130,7 @@ ObjectReply StoredWrite::Commit(ObjectStore& objects, const StateAccess& access,
   const auto* values = result.value.GetArray("data");
   if (!values || values->array.size() != 2)
     return Error(503, "stored_write_receipt_invalid",
-                 "Invalid metadata transaction receipt", true);
+                 "Invalid stored write transaction receipt", true);
   auto first = std::move(Field(result.value, "data").array.front());
   result.value = std::move(first);
   return result;

@@ -585,12 +585,14 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     } else if (name == "idempotency-key" && verb == "POST" &&
                (ConversationMethodAllowed(verb, target) ||
                 IsStoredChatManagement(verb, target) ||
+                target.substr(0, target.find('?')) == "/v1/responses" ||
                 ParseAgentSessionRoute(target).kind ==
                     AgentSessionRouteKind::kEvents ||
                 target == kHostedEnvironmentsPath)) {
       const bool environment = target == kHostedEnvironmentsPath;
       const bool stored = IsConversationTarget(target) ||
-                          IsStoredChatTarget(target);
+                          IsStoredChatTarget(target) ||
+                          IsResponsesTarget(target);
       auto& key = stored ? headers->stored_write_key : headers->agent_event_key;
       if (!key.empty() || value.empty() ||
           value.size() > (environment ? 256u : 255u) ||

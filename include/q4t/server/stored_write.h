@@ -1,4 +1,4 @@
-// Optional client identity for stored Chat and Conversations mutations.
+// Optional client identity for stored Chat, Conversations and Responses writes.
 #pragma once
 
 #include <cstdint>

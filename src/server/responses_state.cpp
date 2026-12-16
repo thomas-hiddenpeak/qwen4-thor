@@ -1,5 +1,6 @@
 #include "q4t/server/responses_state.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/server/responses_websocket.h"
 
 #include "agent_artifact_internal.h"
@@ -1097,6 +1098,12 @@ ObjectReply ResponsesState::Begin(const Json& snapshot, const Json& events,
       (snapshot.GetString("status") != "queued" &&
        snapshot.GetString("status") != "in_progress"))
     return StateError("Invalid initial response state");
+  if (plan->creation_write &&
+      (!plan->creation_write->Enabled() || !plan->store || plan->ephemeral ||
+       plan->batch_parent || plan->eval_sampling_write ||
+       plan->chatkit_thread_write || !plan->assistant_thread_id.empty() ||
+       plan->agent_session_write || !plan->agent_session_id.empty()))
+    return StateError("Invalid Response creation receipt owner");
   if (!plan->store) return {};
   if (plan->batch_parent) {
     bool cancelled = false;
@@ -1172,7 +1179,11 @@ ObjectReply ResponsesState::Begin(const Json& snapshot, const Json& events,
   }
   if (!plan->agent_session_id.empty())
     return StateError("Agent session creation requires an atomic receipt");
-  auto written = objects_.Execute(mutation, access.deadline, access.cancelled);
+  auto written = plan->creation_write
+                     ? plan->creation_write->Commit(objects_, access,
+                                                    std::move(mutation))
+                     : objects_.Execute(mutation, access.deadline,
+                                        access.cancelled);
   if (written.ok()) plan->response_revision = written.value.GetInt("revision");
   return written;
 }
