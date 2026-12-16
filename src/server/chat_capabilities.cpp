@@ -356,6 +356,8 @@ std::string ChatCapabilitiesJson(
          R"("isolated_worker":true,"direct_network_or_filesystem":false,)"
          R"("parallel_tool_calls":true,"async_children":true,"loaded_tools_only":true,)"
          R"("output_media":"q4t_program_content_v1","shared_media_budget":true,)"
+         R"("inline_file_output":"data_url","max_vm_output_bytes":1048576,)"
+         R"("program_state_versions":[1,2],"new_program_state_version":2,)"
          R"("max_code_bytes":65536,"max_child_calls":64,"vm_heap_bytes":33554432,)"
          R"("vm_stack_bytes":524288,"vm_deadline_ms":1000,"max_jobs":4096,)"
          R"("continuation_ttl_seconds":2592000,"shared_output_budget":true,)"

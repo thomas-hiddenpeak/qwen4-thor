@@ -1,0 +1,19 @@
+{
+  "model_requests": 2,
+  "requests": 4,
+  "transport": "https",
+  "events": 19,
+  "frames": 7,
+  "source_sha256": "bcdcb01b0a47f631c5246849e3de37d08fdeb9504a0f0f135662b5e858ecd04f",
+  "output_sha256": "d321600df0d0dc192b6c0da1df4576652aa13d9ac8986dc41bfdd3d8a863aa6b",
+  "foreign": 404,
+  "stored": true,
+  "answer": {
+    "start": "red",
+    "end": "blue"
+  },
+  "expected": {
+    "start": "red",
+    "end": "blue"
+  }
+}

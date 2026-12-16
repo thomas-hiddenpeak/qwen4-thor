@@ -7,6 +7,7 @@
 
 #include "../src/server/object_protocol.h"
 #include "../src/server/program_shell.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
@@ -651,6 +652,106 @@ Q4T_TEST(
             Ok(resumed.Finish(false, 0, {}, 47, &wire)));
   Q4T_CHECK(resumed.PublicResponse().GetArray("output")->array[0].GetString(
                 "result") == "42");
+  return true;
+}
+
+Q4T_TEST(responses_program_api_inline_document_and_video_are_frozen) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto request = Request();
+  auto path = std::filesystem::path(__FILE__).parent_path() /
+              "fixtures/file_video/vp9.webm";
+  std::ifstream input(path, std::ios::binary);
+  Q4T_CHECK(input);
+  std::string data;
+  const std::string bytes(std::istreambuf_iterator<char>(input), {});
+  Q4T_CHECK(q4t::io::EncodeBase64(bytes, 65536, &data));
+  ResponsesExecution run(objects);
+  std::string wire;
+  bool waiting;
+  auto code = "file('data:text/plain;base64,dGhvcjQy');"
+              "file('data:video/webm;base64," + data + "');";
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)) &&
+            Ok(run.Begin(&wire)) && run.Append(Code(code), {}, &wire) &&
+            Ok(run.RunPrograms(1, &waiting, Silent)) && !waiting);
+  const auto output = *run.PublicResponse().GetArray("output");
+  Json parts;
+  Q4T_CHECK(output.array.size() == 2);
+  const auto result = output.array.back().GetString("result");
+  Q4T_CHECK(DecodeResponsesProgramOutput(result, &parts) &&
+            parts.array.size() >= 2);
+  const auto& video = parts.array.back();
+  Q4T_CHECK(OutputJson(parts).find("thor42") != std::string::npos &&
+            OutputJson(parts).find(data) == std::string::npos &&
+            video.GetString("type") == "input_video_frames" &&
+            video.GetArray("video_frames")->array.size() == 6 &&
+            video.GetArray("video_timestamps")->array.at(5).number == 2.5);
+  ModerationContent review;
+  ChatPlanError error;
+  Q4T_CHECK(CollectModerationOutput(output, &review, &error) &&
+            review.images.array.size() == 1 &&
+            review.images.array[0].GetString("type") == "video_frames");
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(0, config, {}, &next)));
+  std::string prompt;
+  std::vector<VisionItem> media;
+  Q4T_CHECK(PrepareChatPrompt(next.generation_request, {}, &prompt, &media,
+                              &error.param, &error.code, nullptr, false,
+                              next.input.async_tool_call_ids, true) &&
+            media.size() == 1 && media[0].kind == VisionItem::kVideo &&
+            media[0].frames.size() == 6 &&
+            prompt.find("thor42") != prompt.npos);
+  Q4T_CHECK(Ok(run.Finish(false, 1, {}, 44, &wire)));
+  Set(&request, "previous_response_id", *run.PublicResponse().Find("id"));
+  Set(&request, "input", String("Describe that recording"));
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.Prepare(request, config, Access(), 45)) &&
+            !restored.PendingProgramResume());
+  Json frozen;
+  Q4T_CHECK(Ok(restored.FreezeInputs(&frozen)));
+  ResponsesExecution queued(objects);
+  Q4T_CHECK(Ok(queued.RestoreInputs(frozen, config, Access(), 46)));
+  media.clear();
+  Q4T_CHECK(PrepareChatPrompt(queued.Generation().generation_request, {},
+                              &prompt, &media, &error.param, &error.code,
+                              nullptr, false, {}, true) &&
+            media.size() == 1 && media[0].frames.size() == 6 &&
+            prompt.find("thor42") != prompt.npos);
+  return true;
+}
+
+Q4T_TEST(responses_program_api_inline_files_reject_external_and_over_budget) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  for (const auto* source :
+       {"file:///etc/passwd", "file_123", "https://example.invalid/file",
+        "data:video/webm;base64,eA==", "data:text/plain;base64,!",
+        "data:text/plain;base64,dGhvcjQy"}) {
+    auto config = Config();
+    config.allow_media = true;
+    auto options = std::make_shared<FileExpansionOptions>();
+    options->max_source_bytes = 5;
+    config.file_inputs = options;
+    ResponsesExecution run(objects);
+    std::string wire;
+    bool waiting;
+    auto code = std::string("text('prefix');file('") + source + "');";
+    Q4T_CHECK(Ok(run.Prepare(Request(), config, Access(), 42)) &&
+              Ok(run.Begin(&wire)) && run.Append(Code(code), {}, &wire));
+    auto result = run.RunPrograms(1, &waiting, Silent);
+    Q4T_CHECK(!result.ok() &&
+              run.Output().Snapshot().GetArray("output")->array.empty());
+    if (std::string_view(source).ends_with("dGhvcjQy"))
+      Q4T_CHECK(result.http_status == 413);
+    if (!std::string_view(source).starts_with("data:"))
+      Q4T_CHECK(result.http_status == 502 &&
+                result.code == "program_output_invalid");
+    ResponsesExecution::ObserveError(&run, 502, "Invalid file",
+                                     "program_output_invalid");
+    Q4T_CHECK(Ok(run.CloseUnfinished()));
+  }
   return true;
 }
 

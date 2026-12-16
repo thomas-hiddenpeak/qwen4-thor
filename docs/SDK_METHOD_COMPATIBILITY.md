@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[程序化工具内联文件](evidence/serve-program-inline-files-20261216/README.md)需要支持 `file(dataURL)` 的服务端和两版程序状态接续。独立客户端不能单独开启该能力。
+
 [格式回显与续读](evidence/serve-response-format-identity-20261216/README.md)要求应用向读取器传入原请求的 `text` 选项。读取器在完整快照、工具回合和最终资源上核对。
 
 保留窗口的工具声明可直接核对。引用项及省略的密封前缀可使用[本地历史参数](../tools/serve_responses/README.md#local-tool-history)。传给读取器的副本由应用按租户保存。服务端检查密文和来源。

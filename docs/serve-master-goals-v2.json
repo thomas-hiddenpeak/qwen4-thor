@@ -3068,7 +3068,8 @@
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-reader-history-20261216/README.md",
-        "evidence/serve-response-format-identity-20261216/README.md"
+        "evidence/serve-response-format-identity-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5460,7 +5461,8 @@
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7223,7 +7225,8 @@
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
-        "evidence/serve-prompt-receipt-20261216/README.md"
+        "evidence/serve-prompt-receipt-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": null,
       "findings": [
@@ -10258,7 +10261,8 @@
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-reader-history-20261216/README.md"
+        "evidence/serve-reader-history-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11888,7 +11892,8 @@
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-reader-history-20261216/README.md",
-        "evidence/serve-response-format-identity-20261216/README.md"
+        "evidence/serve-response-format-identity-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18026,7 +18031,8 @@
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-reader-history-20261216/README.md",
-        "evidence/serve-response-format-identity-20261216/README.md"
+        "evidence/serve-response-format-identity-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20377,7 +20383,8 @@
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-reader-history-20261216/README.md",
-        "evidence/serve-response-format-identity-20261216/README.md"
+        "evidence/serve-response-format-identity-20261216/README.md",
+        "evidence/serve-program-inline-files-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32069,7 +32076,17 @@
     "next_integrated_release": {
       "state": "not_scheduled",
       "registered_parent": 792,
-      "gate": "Group new prebuilt deployment needs into one reviewed stage."
+      "gate": "Group new prebuilt deployment needs into one reviewed stage.",
+      "program_state_handoff": {
+        "condition": "When shipping the inline file VM, both roles must continue v1 and v2 pending programs, including after rollback.",
+        "status": "required_before_switch",
+        "source_coverage": "evidence/serve-program-inline-files-20261216/README.md",
+        "rev792_reads_v2": false,
+        "estimated_minutes": [
+          30,
+          60
+        ]
+      }
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -34415,6 +34432,22 @@
           "sdk_accepted": 48,
           "sdk_rejected": 252,
           "scope": "Explicit Responses text options on projected and full SDK reads, tool dispatch and replay.",
+          "whole_task_complete": false
+        },
+        "program_inline_files": {
+          "level": 2,
+          "verification": "evidence/serve-program-inline-files-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "ca14c4e3e6cfe9e0fdea319d2ecaf3c36419ea326a65764e4e23ccd77ab037b7",
+          "protocol": "430659e7be856778f9541d6e28c088822fa4bcab1b202c6248f231448f5aee3a",
+          "native_tests": 23,
+          "sdk_reads": 156,
+          "frames": 7,
+          "model_starts": 1,
+          "tls_requests": 5,
+          "model_requests": 2,
+          "model_restarts": 0,
           "whole_task_complete": false
         }
       }
