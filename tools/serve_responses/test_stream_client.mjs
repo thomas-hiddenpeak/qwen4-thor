@@ -744,6 +744,66 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('resume cannot change tools even if the new receipt agrees', async () => {
+  const { request, response, events } = callFixture();
+  Object.assign(request, { tool_choice: { type: 'function', name: 'lookup' },
+    parallel_tool_calls: false, max_tool_calls: 1 });
+  Object.assign(request.tools[0], { parameters: { type: 'object', properties: {} }, strict: true });
+  const original = structuredClone(request);
+  const cursor = new ResponseStreamCursor();
+  async function* interrupt() {
+    request.tools[0].strict = false;
+    yield events[0];
+  }
+  await assert.rejects(readResponseTerminal(interrupt(), { cursor, request }), /before a terminal/);
+  for (const modified of [request, { ...original, tool_choice: 'auto' }, { ...original, max_tool_calls: 2 },
+    { ...original, parallel_tool_calls: true }, {}, undefined]) {
+    await assert.rejects(readResponseTerminal(events.slice(1), { cursor, request: modified,
+      retrieveStored: () => assert.fail('unexpected lookup') }), /tool settings changed/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  response.tool_choice = 'auto';
+  await assert.rejects(readResponseTerminal(events.slice(1), { cursor, request: original }), /tool choice/);
+  assert.equal(cursor.sequence_number, 0);
+  response.tool_choice = { name: 'lookup', type: 'function' };
+  assert.equal(await readResponseTerminal(events.slice(1), { cursor, request: original }), response);
+  assert.equal(cursor.sequence_number, 5);
+});
+
+test('tool choice preserves native projections and supplied fields', () => {
+  const { response } = callFixture();
+  Object.assign(response, { status: 'incomplete', output: [] });
+  for (const type of ['local_shell', 'web_search', 'web_search_2025_08_26']) {
+    const choice = { type };
+    const expected = { type: 'allowed_tools', mode: 'required', tools: [choice] };
+    const request = { tool_choice: choice };
+    response.tool_choice = expected;
+    assert.equal(readResponseResource(response, { request }), response);
+    for (const bad of [choice, { ...expected, mode: 'auto' }, { ...expected, tools: [choice, choice] },
+      { ...expected, tools: [{ ...choice, name: null }] }]) {
+      assert.throws(() => readResponseResource({ ...response, tool_choice: bad }, { request }), /tool choice/);
+    }
+  }
+  for (const type of ['web_search_preview', 'web_search_preview_2025_03_11']) {
+    response.tool_choice = { type };
+    assert.equal(readResponseResource(response, { request: { tool_choice: { type } } }), response);
+  }
+});
+
+test('native limits are checked before progress and dispatch', async () => {
+  const { request, response, events } = callFixture();
+  Object.assign(request, { parallel_tool_calls: false, max_tool_calls: 1 });
+  for (const patch of [{ max_tool_calls: true }, { parallel_tool_calls: 0 },
+    { max_tool_calls: null }, { parallel_tool_calls: true }]) {
+    const value = { ...response, created_at: 1, ...request, ...patch };
+    assert.throws(() => responseClientCalls(value, { request }), /tool limits/);
+    const cursor = new ResponseStreamCursor();
+    Object.assign(value, { output: [], status: 'in_progress' });
+    await assert.rejects(readResponseTerminal([{ ...events[0], response: value }], { cursor, request }), /tool limits/);
+    assert.equal(cursor.sequence_number, null);
+  }
+});
+
 test('compaction keeps known tools and replacements in order', async () => {
   const { request, response, call, events } = callFixture();
   const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
@@ -961,6 +1021,12 @@ test('parameters are pinned before the first fragment', async () => {
   }
   await assert.rejects(readResponseTerminal(stream(), { request, cursor }), /differ from declaration/);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal(events.slice(1), { request, cursor }), /tool settings changed/);
+  assert.equal(cursor.sequence_number, 0);
+  schema.required.push('path');
+  const value = '{"path":"safe"}';
+  events[2].delta = events[3].arguments = value;
+  events[4].item.arguments = response.output[0].arguments = value;
   assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
   assert.equal(cursor.sequence_number, 5);
 });
@@ -1345,8 +1411,33 @@ test('a caller mutating its selector cannot change the policy of an active strea
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(stream(), { request, cursor }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal(events.slice(1), { request, cursor }), /tool settings changed/);
+  assert.equal(cursor.sequence_number, 0);
+  selector.name = 'other';
+  events[1].item.name = events[4].item.name = response.output[0].name = 'other';
   assert.equal(await readResponseTerminal(events.slice(1), { request, cursor }), response);
   assert.equal(cursor.sequence_number, 5);
+});
+
+test('resume binds history tools and approval evidence', async () => {
+  const { request, events } = callFixture();
+  const add = { type: 'additional_tools', id: 'a', tools: request.tools };
+  const original = { input: [{ type: 'item_reference', id: 'a' }] };
+  const history = { referenced_items: [add] };
+  const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
+  const proposal = { type: 'mcp_approval_request', id: 'auth', server_label: 'docs', name: 'read', arguments: '{}' };
+  for (const [opts, changed] of [
+    [{ request: { input: [add] } }, { request: { input: [] } }],
+    [{ request: original, toolHistory: history }, { request: original }],
+    [{ request: { input: [decision] } }, { request: { input: [{ ...decision, approve: true }] } }],
+    [{ request: { input: [decision] }, mcpApprovalRequests: [proposal] },
+      { request: { input: [decision] }, mcpApprovalRequests: [{ ...proposal, name: 'other' }] }],
+  ]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events.slice(0, 1), { cursor, ...opts }), /before a terminal/);
+    await assert.rejects(readResponseTerminal(events.slice(1), { cursor, ...changed }), /tool settings changed/);
+    assert.equal(cursor.sequence_number, 0);
+  }
 });
 
 test('completed calls need a matching declaration and direct selector', () => {
@@ -2264,17 +2355,24 @@ test('MCP approval snapshots survive mutation and reject a bad prefix before GET
   const cursor = new ResponseStreamCursor();
   const event = { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
   const options = { cursor, request, mcpApprovalRequests: [proposal] };
+  const original = proposal.arguments;
   await assert.rejects(readResponseTerminal([event], { ...options, retrieveStored() {
     proposal.arguments = call.arguments = '{"line":2}';
     return response;
   } }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
+  await assert.rejects(readResponseTerminal([], { ...options,
+    retrieveStored() { assert.fail('unexpected GET'); } }), /tool settings changed/);
+  proposal.arguments = call.arguments = original;
   const change = { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
     item: { ...call, name: 'other', status: 'in_progress', output: null } };
   await assert.rejects(readResponseTerminal([change], { ...options,
     retrieveStored() { assert.fail('unexpected GET'); } }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 0);
   request.input = [proposal, decision];
+  await assert.rejects(readResponseTerminal([], { ...options,
+    retrieveStored() { assert.fail('unexpected GET'); } }), /tool settings changed/);
+  request.input = [decision];
   assert.equal(await readResponseTerminal([], { ...options,
     retrieveStored() { decision.approve = false; return response; } }), response);
 });

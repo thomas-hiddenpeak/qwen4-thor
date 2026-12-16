@@ -441,6 +441,12 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Program calls and results
 
+Reuse the same cursor after a disconnect. It keeps a digest of the tool
+declarations, choice, call limits, visible tool history and MCP approvals.
+Restore the original request and trusted local history before retrying.
+A numeric position alone cannot recover the digest. Native responses must
+echo the explicit selection and limits. See [recovery checks](../../docs/evidence/serve-tool-policy-resume-20261216/README.md).
+
 Pass the original request to the reader, including on resume. A forced
 `programmatic_tool_calling` choice excludes direct dispatch even if a
 function accepts both callers. To allow both paths, list the program and

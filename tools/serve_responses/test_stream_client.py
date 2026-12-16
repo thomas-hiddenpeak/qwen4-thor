@@ -1069,6 +1069,64 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_resume_cannot_change_tools_even_if_new_receipt_agrees(self):
+        self.request.update(tool_choice=dict(type='function', name='lookup'),
+                            parallel_tool_calls=False, max_tool_calls=1)
+        self.request['tools'][0].update(parameters=dict(type='object', properties={}), strict=True)
+        original = deepcopy(self.request)
+        cursor = ResponseStreamCursor()
+
+        def interrupt():
+            self.request['tools'][0]['strict'] = False
+            yield self.events[0]
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(interrupt(), cursor=cursor, request=dict(extra_body=self.request))
+        for modified in (self.request, dict(original, tool_choice='auto'), dict(original, max_tool_calls=2),
+                         dict(original, parallel_tool_calls=True), {}, None):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal(self.events[1:], request=modified, cursor=cursor,
+                                       retrieve_stored=lambda _: self.fail('unexpected lookup'))
+            self.assertEqual(cursor.sequence_number, 0)
+        self.response['tool_choice'] = 'auto'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice'):
+            read_response_terminal(self.events[1:], cursor=cursor, request=original)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.response['tool_choice'] = dict(name='lookup', type='function')
+        self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=original), self.response)
+        self.assertEqual(cursor.sequence_number, 5)
+
+    def test_tool_choice_preserves_wire_projection_and_supplied_fields(self):
+        for family in ('local_shell', 'web_search', 'web_search_2025_08_26'):
+            choice = dict(type=family)
+            item = SimpleNamespace(type=family, name=None, model_fields_set={'type'})
+            public = dict(type='allowed_tools', mode='required', tools=[item])
+            request = dict(tool_choice=choice)
+            result = dict(self.response, status='incomplete', output=[], tool_choice=public)
+            self.assertIs(read_response_resource(result, request=request), result)
+            for bad in (choice, dict(public, mode='auto'), dict(public, tools=[choice, choice]),
+                        dict(public, tools=[dict(choice, name=None)])):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice'):
+                    read_response_resource(dict(result, tool_choice=bad), request=request)
+        for family in ('web_search_preview', 'web_search_preview_2025_03_11'):
+            direct = dict(type=family)
+            self.assertIsNotNone(read_response_resource(dict(result, tool_choice=direct),
+                                                       request=dict(tool_choice=direct)))
+
+    def test_native_limits_are_checked_before_progress_and_dispatch(self):
+        request = dict(self.request, parallel_tool_calls=False, max_tool_calls=1)
+        for patch in (dict(max_tool_calls=True), dict(parallel_tool_calls=0),
+                      dict(max_tool_calls=None), dict(parallel_tool_calls=True)):
+            value = dict(self.response, created_at=1, **request)
+            value.update(patch)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                response_client_calls(value, request=request)
+            cursor = ResponseStreamCursor()
+            value.update(output=[], status='in_progress')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool limits'):
+                read_response_terminal([dict(self.events[0], response=value)], cursor=cursor, request=request)
+            self.assertIsNone(cursor.sequence_number)
+
     def test_compaction_keeps_known_tools_and_replacements_in_order(self):
         seal = dict(type='compaction', id='s', encrypted_content='sealed')
         strict = dict(self.request['tools'][0], strict=True, parameters=dict(
@@ -1282,6 +1340,13 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
             read_response_terminal(stream(), request=self.request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal(self.events[1:], request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        schema['required'].append('path')
+        value = '{"path":"safe"}'
+        self.events[2]['delta'] = self.events[3]['arguments'] = value
+        self.events[4]['item']['arguments'] = self.call['arguments'] = value
         self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
                       self.response)
         self.assertEqual(cursor.sequence_number, 5)
@@ -1429,9 +1494,34 @@ class ResponseCallTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(stream(), request=self.request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal(self.events[1:], request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        selector['name'] = 'other'
+        self.events[1]['item']['name'] = self.events[4]['item']['name'] = self.call['name'] = 'other'
         self.assertIs(read_response_terminal(self.events[1:], request=self.request, cursor=cursor),
                       self.response)
         self.assertEqual(cursor.sequence_number, 5)
+
+    def test_resume_binds_history_tools_and_approval_evidence(self):
+        add = dict(type='additional_tools', id='a', tools=self.request['tools'])
+        original = dict(input=[dict(type='item_reference', id='a')])
+        history = dict(referenced_items=[add])
+        decision = dict(type='mcp_approval_response', approval_request_id='auth', approve=False)
+        proposal = dict(type='mcp_approval_request', id='auth', server_label='docs',
+                        name='read', arguments='{}')
+        for opts, changed in (
+                (dict(request=dict(input=[add])), dict(request=dict(input=[]))),
+                (dict(request=original, tool_history=history), dict(request=original)),
+                (dict(request=dict(input=[decision])), dict(request=dict(input=[dict(decision, approve=True)]))),
+                (dict(request=dict(input=[decision]), mcp_approval_requests=[proposal]),
+                 dict(request=dict(input=[decision]), mcp_approval_requests=[dict(proposal, name='other')]))):
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(self.events[:1], cursor=cursor, **opts)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+                read_response_terminal(self.events[1:], cursor=cursor, **changed)
+            self.assertEqual(cursor.sequence_number, 0)
 
     def test_completed_calls_need_a_matching_declaration_and_direct_selector(self):
         for options in (dict(tool_choice='none'), dict(tools=[]),
@@ -1859,6 +1949,7 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         cursor = ResponseStreamCursor()
         event = dict(type='response.created', sequence_number=0, response=dict(id='r'))
         options = dict(request=self.request, cursor=cursor, mcp_approval_requests=[self.proposal])
+        original = self.proposal['arguments']
 
         async def stream():
             yield event
@@ -1870,12 +1961,18 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             await read_response_terminal_async(stream(), retrieve_stored=swapped, **options)
         self.assertEqual(cursor.sequence_number, 0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal([], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
+        self.proposal['arguments'] = self.call['arguments'] = original
         change = dict(type='response.output_item.added', output_index=0, sequence_number=1,
                       item=dict(self.call, name='other', status='in_progress', output=None))
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal([change], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
         self.assertEqual(cursor.sequence_number, 0)
         self.request['input'] = [self.proposal, self.decision]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool settings changed'):
+            read_response_terminal([], retrieve_stored=lambda _: self.fail('unexpected GET'), **options)
+        self.request['input'] = [self.decision]
 
         def lookup(rid):
             self.decision['approve'] = False

@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[游标与工具授权](evidence/serve-tool-policy-resume-20261216/README.md)在接收下一段流之前拒绝改写原请求中的工具规则或审批。原生进度快照和终态还需回显显式选择及限制，只有 ID 的通知可省略这些字段。
+
 [程序调用选择](evidence/serve-program-choice-20261216/README.md)在回查和续读时继续限制直接调用。回查验证失败时保留已核对的进度，未核验的工具事件不推进公开游标。
 
 [程序媒体结果](evidence/serve-program-media-reader-20261216/README.md)在各处回包一致时仍核对时间戳、内联帧和数据类型。失败后保留此前的游标，修复来源后按原 ID 续读。

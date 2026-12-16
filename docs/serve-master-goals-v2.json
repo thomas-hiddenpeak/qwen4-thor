@@ -274,7 +274,8 @@
         "evidence/serve-grammar-step-deadline-20261216/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
         "evidence/serve-response-format-identity-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3073,7 +3074,8 @@
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
         "evidence/serve-program-state-migration-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -10270,7 +10272,8 @@
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
         "evidence/serve-program-state-migration-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11903,7 +11906,8 @@
         "evidence/serve-response-format-identity-20261216/README.md",
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18047,7 +18051,8 @@
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
         "evidence/serve-program-state-migration-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20402,7 +20407,8 @@
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
         "evidence/serve-program-state-migration-20261216/README.md",
-        "evidence/serve-program-choice-20261216/README.md"
+        "evidence/serve-program-choice-20261216/README.md",
+        "evidence/serve-tool-policy-resume-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34531,6 +34537,22 @@
           "events": 18,
           "scope": "Preserve the selected program on continuation. Check explicit selectors before releasing direct calls or hosted results.",
           "whole_task_complete": false
+        },
+        "tool_policy_resume": {
+          "level": 1,
+          "verification": "evidence/serve-tool-policy-resume-20261216/change-validation.json",
+          "evidence": "evidence/serve-tool-policy-resume-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "5e962bfb7e21adcd9687642178cac37a67d990e7",
+          "installed": false,
+          "reader_tests": 321,
+          "sdk_accepted": 36,
+          "sdk_rejected": 282,
+          "prior_selector_checks": 432,
+          "web_projection_negatives": 18,
+          "model_starts": 0,
+          "scope": "Preserve tool settings, visible declarations and MCP approvals on the same live cursor. Check native selector and limit echoes.",
+          "whole_task_complete": false
         }
       }
     },
@@ -36723,6 +36745,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-tool-policy-resume-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-program-choice-20261216/README.md",
+      "prior_sha256": "ba88919f40c4f70462db2e894445c4168ac56d5632ef0a26b5099ee8b5e6e73e",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "9c46e7b3308dc9b4d2ebb08d082dabb8515519ae1bc1653cb4fe294459f15321",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 0,
+      "simulated_get": 912,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-program-choice-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-program-media-reader-20261216/README.md",
       "prior_sha256": "02739f1069ee6dbf28260a0eab26fa5a692326f69ee5350ab61746889f72fc3a",
@@ -36733,21 +36770,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 624,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-program-media-reader-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-response-format-identity-20261216/README.md",
-      "prior_sha256": "7e5c4190703e1c2724bb9c5ec6bb04d400bed4d99561b5a4372fbf8452013521",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "02739f1069ee6dbf28260a0eab26fa5a692326f69ee5350ab61746889f72fc3a",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 0,
-      "simulated_get": 948,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -36836,7 +36858,8 @@
         "evidence/serve-reader-history-20261216/change-validation.json",
         "evidence/serve-response-format-identity-20261216/change-validation.json",
         "evidence/serve-program-media-reader-20261216/change-validation.json",
-        "evidence/serve-program-choice-20261216/change-validation.json"
+        "evidence/serve-program-choice-20261216/change-validation.json",
+        "evidence/serve-tool-policy-resume-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

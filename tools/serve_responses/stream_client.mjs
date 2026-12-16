@@ -96,9 +96,82 @@ function textSignature(text, id, requested) {
   }
 }
 
-function requestContext(request, id, pinned, pinnedText) {
-  const expected = {};
+function toolDigest(value, id) {
+  function toolKeys(key, v) {
+    if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError();
+    return sortedKeys(key, v);
+  }
+  try {
+    return createHash('sha256').update(JSON.stringify(value, toolKeys)).digest('hex');
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid tool settings', id);
+  }
+}
+
+function toolPin(request, id, history, proposals) {
+  // Only retain a hash. Never put credentials, schemas or media on a cursor.
+  const values = {};
+  for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
+    'previous_response_id', 'conversation', 'agent', 'session']) {
+    if (request[key] != null) values[key] = request[key];
+  }
+  const input = toolInputs(request.input, history, id);
+  if (input != null) values.has_input = true;
+  if (Array.isArray(input)) {
+    const sources = [];
+    for (const [index, item] of input.entries()) {
+      if (programTypes.includes(item?.type)) {
+        // Program results may include complete video frames.
+        sources.push([item.type, item.id, item.call_id]);
+      } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
+        'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
+        sources.push(item);
+      }
+    }
+    if (sources.length) values.history = sources;
+  }
+  if (proposals != null) values.proposals = proposals;
+  return Object.keys(values).length ? toolDigest(values, id) : undefined;
+}
+
+function toolPolicy(request, id, cursor, history, proposals) {
+  const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit } = request;
+  if (parallel != null && typeof parallel !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid parallel tool setting', id);
+  }
+  // ResponsesExecution and the wire projector use a required singleton
+  // for these explicit choices. Keep the original shape pinned on resume.
+  const projected = ['local_shell', 'web_search', 'web_search_2025_08_26'].includes(choice?.type)
+    ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
+  let pin;
+  if (cursor) {
+    pin = toolPin(request, id, history, proposals);
+    if (cursor._toolPin != null && pin !== cursor._toolPin) {
+      throw new ResponseStreamProtocolError('Request tool settings changed on resume', id);
+    }
+  }
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin };
+}
+
+function checkToolPolicy(resource, id, { choice, parallel, limit }) {
+  const native = Object.hasOwn(resource, 'created_at');
+  if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
+      toolDigest(resource.tool_choice ?? null, id) !== choice) {
+    throw new ResponseStreamProtocolError('Response tool choice differs from request', id);
+  }
+  // Only native snapshots carry the execution settings reliably. The
+  // original limits are enforced on actual calls independently of echo.
+  if (native && ((parallel != null && resource.parallel_tool_calls !== parallel) ||
+      (limit != null && resource.max_tool_calls !== limit))) {
+    throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
+  }
+}
+
+function requestContext(request, id, cursor, history, proposals) {
   request ??= {};
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals) };
+  const pinned = cursor?._prompt;
+  const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
   if (pinnedText && !isDeepStrictEqual(text, pinnedText)) {
     throw new ResponseStreamProtocolError('Request text settings changed on resume', id);
@@ -137,6 +210,10 @@ function checkContext(resource, id, context, snapshot = false) {
   }
   for (const [key, value] of Object.entries(context)) {
     if (key === 'prompt') continue;
+    if (key === 'toolPolicy') {
+      checkToolPolicy(resource, id, value);
+      continue;
+    }
     if (key === 'text') {
       if ((Object.hasOwn(resource, key) || Object.hasOwn(resource, 'created_at')) &&
           !isDeepStrictEqual(textSignature(resource.text, id, value), value)) {
@@ -2799,6 +2876,7 @@ export class ResponseStreamCursor {
   #progress;
   #prompt;
   #text;
+  #toolPin;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -2823,6 +2901,7 @@ export class ResponseStreamCursor {
   get _progress() { return this.#progress; }
   get _prompt() { return this.#prompt; }
   get _text() { return this.#text; }
+  get _toolPin() { return this.#toolPin; }
   get prompt_version() { return this.#prompt?.version ?? null; }
 
   _advance(verified) {
@@ -2832,6 +2911,7 @@ export class ResponseStreamCursor {
     this.#progress = verified.#progress;
     this.#prompt = verified.#prompt;
     this.#text = verified.#text;
+    this.#toolPin = verified.#toolPin;
   }
 
   _bind(id) {
@@ -2856,6 +2936,7 @@ export class ResponseStreamCursor {
       this.#progress = progress;
       this.#prompt = context.prompt;
       this.#text = context.text;
+      this.#toolPin = context.toolPolicy.pin;
     }
   }
 }
@@ -2890,7 +2971,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
-  const context = requestContext(request, responseId, cursor?._prompt, cursor?._text);
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests);
   const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
