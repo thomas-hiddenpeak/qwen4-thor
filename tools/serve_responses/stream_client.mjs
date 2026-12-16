@@ -3808,24 +3808,45 @@ const retrievalFields = new Set([
   'code_interpreter_call.outputs', 'reasoning.encrypted_content', 'message.output_text.logprobs',
 ]);
 
-/** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
-export async function retrieveStoredResponse(client, request, { responseId, multiAgent = false,
-  retrievalInclude = [], toolHistory, mcpApprovalRequests, signal } = {}) {
+function knownResponse(request, { responseId, multiAgent = false,
+  toolHistory, mcpApprovalRequests, signal }) {
   if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
     throw new ResponseStreamProtocolError('Expected a stored response ID');
   }
-  if (typeof multiAgent !== 'boolean' || !Array.isArray(retrievalInclude) ||
-      Array.from(retrievalInclude).some(k => !retrievalFields.has(k))) {
+  if (typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
-  const original = storedRequest(request, responseId);
-  const selectors = [...new Set(retrievalInclude)];
-  const checks = { request: original, responseId, retrievalInclude: selectors,
+  const checks = { request: storedRequest(request, responseId), responseId,
     toolHistory: structuredClone(toolHistory), mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
   const options = { maxRetries: 0, signal };
   if (multiAgent) options.headers = { 'OpenAI-Beta': 'responses_multi_agent=v1' };
+  return { checks, options };
+}
+
+/** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
+export async function retrieveStoredResponse(client, request, params = {}) {
+  const { checks, options } = knownResponse(request, params);
+  const { responseId } = checks;
+  const { retrievalInclude = [] } = params;
+  if (!Array.isArray(retrievalInclude) || Array.from(retrievalInclude).some(k => !retrievalFields.has(k))) {
+    throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
+  }
+  const selectors = [...new Set(retrievalInclude)];
+  checks.retrievalInclude = selectors;
   const query = selectors.length ? { include: [...selectors] } : {};
   const reply = await client.responses.retrieve(responseId, query, options);
+  return readResponseResource(recoveredResource(reply, checks.request, responseId), checks);
+}
+
+/** One bodyless cancellation. An already finished job keeps its actual status. */
+export async function cancelBackgroundResponse(client, request, params = {}) {
+  const { checks, options } = knownResponse(request, params);
+  const { request: original, responseId, toolHistory, mcpApprovalRequests } = checks;
+  if (original.background !== true) {
+    throw new ResponseStreamProtocolError('Expected a background request', responseId);
+  }
+  requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests);
+  const reply = await client.responses.cancel(responseId, options);
   return readResponseResource(recoveredResource(reply, original, responseId), checks);
 }
 

@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the target ID before calling. Check the returned status and use an explicit GET after a lost reply.
+
 See the [read-only recovery examples](../../docs/evidence/serve-responses-receipt-client-20261217/README.md) for Python and Node. For a [known response ID](../../docs/evidence/serve-stored-response-read-20261217/README.md), use `retrieve_stored_response`, `retrieve_stored_response_async` or `retrieveStoredResponse` for one checked GET. Lookup by creation key requires an endpoint advertising Responses creation receipts. See [request matching](../../docs/evidence/serve-recovery-request-binding-20261217/README.md) before resuming a job without a known ID.
 
 These development tools do not add runtime dependencies. The native engine

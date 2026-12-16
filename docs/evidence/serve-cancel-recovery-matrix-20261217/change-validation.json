@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "Issue one background Responses cancellation, verify the actual status and preserve errors",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-response-cancel-memory-20261217/observation.json.gz": "81f80711b39b8e9c7f56bfeafe1032a785275987c091a26ceccf8798c475bd9f",
+    "docs/evidence/serve-response-cancel-memory-20261217/wire.json.gz": "e5dddceec72aae6b142b2fb608095ba37b02e8318189243e1c33259bb81990b5",
+    "docs/evidence/serve-stored-response-read-20261217/cases.py": "25f83fd8d68331c93542f04f7f51b6a2025f579d80530531ed150bf489951783",
+    "docs/evidence/serve-stored-response-read-20261217/readback.json": "a14a0d78e607cf478d9029111afa363851476aa4e9b491a89feac96b3f59248a",
+    "docs/evidence/serve-stored-response-read-20261217/results.json.gz": "f9472c2894514a68755f14ef5951c7f1423488b5202c07d5399160329ed441db",
+    "docs/evidence/serve-stored-response-read-20261217/sdk.mjs": "7f4c80f1deaf47392d9d65d76beae7552db5c6c4b8eca050ae0da8108199a400",
+    "docs/evidence/serve-stored-response-read-20261217/sdk.py": "fb78e9fb17ac0325508ef86de500699b081a7c9778764d05956de8cd99a0b5f5",
+    "src/server/responses_api.cpp": "a4f24b9b6e7e4a1a88047ffbf64d7eeb130a16f65c4fe540f5da532660f213d6",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/examples/chat_client.py": "5f426f68951db1c38dd633fc1e1acee4572dc4ac1423e0994b38840fb2c166da",
+    "tools/examples/deadline_http.py": "26a410590c5443b19f2fdf076e289cd900eec3ab62cc453bd72d55b29192e3f7",
+    "tools/examples/js/chat_client.mjs": "67ece2de05ec500a1ea4c4df28d52e3c007d13ea4648f162c0c4ec6897e67757",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "bcc599fb43e5fa57b95e8d9e8477ffa7cc02ee77a64389427c1bae1ae1acc43b",
+    "tools/serve_responses/stream_client.mjs": "1935606e69e914d2a2a21dde57cf623f9b7617313bf1622a88f5566c38f868e9",
+    "tools/serve_responses/stream_client.py": "eada9102e4a33f209f8cdeaced563e16634d0f72dbb15697fdb53566cda877ec",
+    "tools/serve_responses/test_stream_client.mjs": "c8f5946c15b60e093cb92705dd652bde0d7e66aec23b0e08537b326ef3823de1",
+    "tools/serve_responses/test_stream_client.py": "41a19ed9fe4ef7c86535dcf96c11d654889472c9271333740394cfa82ac74d50"
+  },
+  "artifacts": {
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/README.md": "5880ff67ec70e06df1e19c0eb481ddddca4ad23c4ceaa6cd81944952aded3db1",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/base.txt": "13265036e6288472fdddc57358b00822e47fe8d256757863d907f589ef4ab00d",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/cases.py": "1c15bf670f98dd2d9dfb47351b7e4d6085d486fe20e4f3eb8326264cb05f765c",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/checked.mjs": "b751d580772aeb16b1664af49a90f32b7092ef92c9aee286bba2c477394b28ae",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/checked.py": "7b9be637ca639458b1383696ebfaacb64b20372df09e7277f093b48b252c2fec",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/readback.json": "cfc55dccbdf6def75b26dc291354a5e384c646124a6d30a3a75f4753b2fc4990",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/results.json.gz": "6d91cc15192a81c53eeae0d0003429b7e2e2d2940d437e795e7d1dc6c18e40f9",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/sdk.mjs": "54ed77bed244c3672c9a8de0af66bb74b9e5bcffe969b5e14db60bd5a308447a",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/sdk.py": "1499e3b4c3cf1aa4e376095011df567737a1c7dd3ab1d10a58bb886488e43711",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/types.mts": "e315fdafd77a1a7ac124b0dbfe0d4f43ca882a5741df89070bcad0d9fc255611",
+    "docs/evidence/serve-cancel-recovery-matrix-20261217/verify.py": "3096829acb682ed6ad31db8d815c187d5833f4fa581419a4bb37f8066ce5f542"
+  },
+  "verify": "docs/evidence/serve-cancel-recovery-matrix-20261217/verify.py"
+}
