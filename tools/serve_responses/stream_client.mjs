@@ -1508,16 +1508,70 @@ class McpApprovals {
   }
 }
 
+const itemReference = item => item?.type === 'item_reference' || (item?.type == null && !item?.role);
+// Primary() preserves tool definitions in both the original and the retained
+// window. Only a seal without a supplied prefix can hide more declarations.
+const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
+
+function toolInputs(input, history, id) {
+  if (history == null) return input;
+  const require = condition => {
+    if (!condition) throw new ResponseStreamProtocolError('Invalid or mismatched local tool history', id);
+  };
+  const bounded = items => Array.isArray(items) && items.length <= 4096;
+  const valid = key => typeof key === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(key);
+  require(object(history) && Object.keys(history).length && bounded(input) &&
+    Object.keys(history).every(k => k === 'referenced_items' || k === 'sealed_prefix'));
+  const references = Object.hasOwn(history, 'referenced_items') ? history.referenced_items : [];
+  require(bounded(references));
+  const byId = new Map();
+  for (const item of references) {
+    require(valid(item?.id) && !itemReference(item) && !byId.has(item.id));
+    byId.set(item.id, item);
+  }
+  let resolved = [];
+  for (const item of input) {
+    if (!itemReference(item)) resolved.push(item);
+    else {
+      require(byId.has(item?.id) && Object.keys(item).every(k => k === 'type' || k === 'id'));
+      resolved.push(byId.get(item.id));
+      byId.delete(item.id);
+    }
+  }
+  require(!byId.size);
+  if (resolved[0]?.type === 'compaction') require(Object.hasOwn(history, 'sealed_prefix'));
+  if (Object.hasOwn(history, 'sealed_prefix')) {
+    const saved = history.sealed_prefix;
+    require(keys(saved, ['encrypted_content', 'items']) && bounded(saved.items) &&
+      saved.items.length && saved.items.length + resolved.length <= 4096);
+    for (const item of saved.items) require(!itemReference(item) && item.type !== 'compaction');
+    // A reasoning record may restore an omitted leading prefix. A compaction
+    // with public items already authenticates its entire prefix.
+    const seal = resolved.find(t => t?.type === 'compaction' ||
+      (t?.type === 'reasoning' && t.encrypted_content));
+    require(seal && (seal.type === 'reasoning' || seal === resolved[0]) &&
+      typeof saved.encrypted_content === 'string' && saved.encrypted_content &&
+      saved.encrypted_content === seal.encrypted_content);
+    resolved = [...saved.items, ...resolved];
+  }
+  const seen = new Set();
+  for (const item of resolved) {
+    if (item.id == null) continue;
+    require(valid(item.id) && !seen.has(item.id));
+    seen.add(item.id);
+  }
+  return resolved;
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
-  constructor(request, id, mcpApprovalRequests) {
-    const { input } = request;
+  constructor(request, id, mcpApprovalRequests, toolHistory) {
+    const input = toolInputs(request.input, toolHistory, id);
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
     if (Array.isArray(input)) {
-      if (input.some(item => (item?.type == null && !item?.role) ||
-          ['item_reference', 'compaction'].includes(item?.type))) this.closed = false;
+      if (input.some(opaqueTools)) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
     this.originalSchemas = new Map();
     const rows = toolRows(tools, id, false, this.originalSchemas);
@@ -1536,7 +1590,7 @@ class Catalog {
     this.mcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
-    this.approvals = new McpApprovals(input, mcpApprovalRequests, id);
+    this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
     this.actionChoices = null;
     this.options(tools, id);
@@ -1648,7 +1702,7 @@ class Catalog {
   history(input, id) {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
-    for (const item of input) {
+    for (const [index, item] of input.entries()) {
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
         this.priorDirectories.set(item.server_label, new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag])));
@@ -1667,7 +1721,7 @@ class Catalog {
         }
         continue;
       }
-      if (['item_reference', 'compaction'].includes(item?.type) || (item?.type == null && !item?.role)) {
+      if (opaqueTools(item, index)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
         this.priorDirectories.clear();
@@ -1759,11 +1813,11 @@ class Catalog {
   }
 }
 
-function callsFor(request, suffix = false, id, mcpApprovalRequests) {
+function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory) {
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
-  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests);
+  const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests, toolHistory);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
   let selectors = null;
@@ -2580,7 +2634,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests } = {}, structuredText) {
+  mcpApprovalRequests, toolHistory } = {}, structuredText) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
@@ -2591,7 +2645,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context: requestContext(request, responseId), format, structuredText, shells: shellHistory(request),
     speech: request?.q4t_audio == null ? null : new Speech(),
-    calls: callsFor(request, false, responseId, mcpApprovalRequests), stored: true });
+    calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory), stored: true });
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
@@ -2707,7 +2761,7 @@ function checkProgress(kind, resource, rid, previous, sawOutput, sequence) {
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
 export async function readResponseTerminal(events, { responseId, cursor, retrieveStored, request,
-  retrievalInclude, mcpApprovalRequests } = {}) {
+  retrievalInclude, mcpApprovalRequests, toolHistory } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
@@ -2721,7 +2775,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;

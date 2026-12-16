@@ -259,8 +259,8 @@ The [standalone readers](../../docs/evidence/serve-reader-formats-20261216/READM
 `date`, `time`, `date-time`, `duration`, `uuid`, `ipv4`, `ipv6`, `email` and
 `hostname` as well as anchored literals like `^docs/MODEL\.md$`. The native
 worker evaluates general regular expressions. An explicit eager declaration
-remains binding with a prompt or a previous response. A later opaque input
-can hide a replacement. Confirm the effective definition before dispatch.
+remains binding with a prompt or a previous response. An unresolved reference or a standalone
+seal can hide a replacement. Confirm the effective definition before dispatch.
 Validate the full
 application schema, tenant, paths and permissions before running a tool.
 Keep exact numeric semantics when decoding the arguments for execution.
@@ -379,6 +379,45 @@ A failed call after approval can have an unknown outcome. Keep the original
 receipt and consult the application's ledger before considering a retry.
 A partial response remains diagnostic. Server-side authorization, actual
 execution and the authenticity of hidden history remain server responsibilities.
+
+### Local tool history
+
+With a full or retained prefix before a compaction, the reader follows the
+visible declarations and later replacements. When the body contains item
+references or omits a sealed prefix, the application can supply its own
+trusted snapshots for tool validation. Pass the same options to the terminal
+reader, stored lookup validation and final call selection. Keep them out of
+the API request.
+
+For example, `body.input` contains an item reference. Retrieve `saved_item`
+from the application's trusted same-tenant ledger by that exact ID.
+
+```python
+history = {"referenced_items": [saved_item]}
+options = {"request": body, "tool_history": history}
+response = read_response_terminal(events, cursor=cursor, **options)
+calls = response_client_calls(response, **options)
+```
+
+```js
+const toolHistory = { referenced_items: [savedItem] };
+const options = { request: body, toolHistory };
+const response = await readResponseTerminal(events, { cursor, ...options });
+const calls = responseClientCalls(response, options);
+```
+
+Supply every referenced item exactly once. Use resolved items with IDs.
+For a leading compaction, add `sealed_prefix` with `encrypted_content` and
+`items` from the same saved record. Supply the retained items without the
+seal. For encrypted reasoning, supply only the missing leading items.
+Combined history is limited to 4,096 items. A mismatch fails before the
+reader advances or looks up the response.
+
+These local snapshots cannot issue an MCP approval. The caller is responsible
+for their origin and completeness. Matching the ciphertext does not
+authenticate a caller-provided list. Only the native service opens the
+encrypted history. Without a local copy, verify hidden declarations and
+permissions separately before dispatch.
 
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct

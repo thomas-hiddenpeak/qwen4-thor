@@ -133,6 +133,12 @@ export class ResponseStreamCursor {
 export interface ResponseReadOptions {
   responseId?: string;
   request?: object;
+  /** Trusted local snapshots for the tool catalog only. Never posted, never
+   * treated as current MCP approval decisions. Supply each reference once. */
+  toolHistory?: {
+    referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
+    sealed_prefix?: { encrypted_content: string; items: readonly object[] };
+  };
   /** Effective GET selectors when reading a stored projection. Pass [] for a redacted lookup. */
   retrievalInclude?: readonly string[];
   /** Local copies of the proposals for this turn's MCP approval decisions. Never posted. */
