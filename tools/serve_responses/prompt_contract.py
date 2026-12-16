@@ -1,4 +1,4 @@
-"""q4t native Prompt administration; Responses.prompt remains the SDK type."""
+"""Native prompt definitions and constraints on typed SDK references."""
 import copy
 
 
@@ -64,6 +64,12 @@ def definitions(request_properties, session_properties):
     realtime['input'] = dict(anyOf=[copy.deepcopy(request_properties['input']), dict(type='null')])
     definition = dict(oneOf=[ref('prompt_responses_definition'), ref('prompt_realtime_definition')],
                       **{'x-q4t-prompt-variables': True})
+    # Keep the SDK's typed alternatives for individual variable values.
+    # Lookup, default selection and matching a specific version require state.
+    reference_fields = dict(id=identifier, variables=dict(
+        maxProperties=variables['maxProperties'], propertyNames=variables['propertyNames']))
+    reference = obj(dict(reference_fields, version=dict(anyOf=[version, dict(type='null')])), ('id',))
+    resolved = obj(dict(reference_fields, version=version), ('id', 'version'))
     brief = obj(dict(version=version, created_at=dict(type='integer', minimum=0)),
                 ('version', 'created_at'))
     resource = obj(dict(id=identifier, object=dict(const='prompt'),
@@ -75,6 +81,8 @@ def definitions(request_properties, session_properties):
         version=version, created_at=dict(type='integer', minimum=0), definition=ref('prompt_definition')),
         ('id', 'object', 'version', 'created_at', 'definition'))
     return dict(
+        prompt_reference=dict(anyOf=[reference, dict(type='null')]),
+        prompt_resolved=dict(anyOf=[resolved, dict(type='null')]),
         prompt_variables=variables, prompt_public_tool=public_tool,
         prompt_responses_definition=template('responses', responses),
         prompt_realtime_definition=template('realtime', realtime),

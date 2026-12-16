@@ -269,7 +269,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-chat-argument-budgets-20261216/README.md",
         "evidence/serve-assistant-history-relations-20261216/README.md",
-        "evidence/serve-wire-string-boundaries-20261216/README.md"
+        "evidence/serve-wire-string-boundaries-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3058,7 +3059,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5447,7 +5449,8 @@
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7209,7 +7212,8 @@
         "evidence/serve-runtime-safety-release-20261215/registration/mkv-stream-sdks.json",
         "evidence/serve-runtime-safety-release-20261215/issued.json",
         "evidence/serve-runtime-safety-release-20261215/registration/conditions.json",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": null,
       "findings": [
@@ -10241,7 +10245,8 @@
         "evidence/serve-container-citation-checks-20261216/README.md",
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11866,7 +11871,8 @@
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -17997,7 +18003,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-chat-argument-budgets-20261216/README.md",
-        "evidence/serve-responses-read-memory-20261216/README.md"
+        "evidence/serve-responses-read-memory-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20343,7 +20350,8 @@
         "evidence/serve-assistant-history-relations-20261216/README.md",
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-wire-string-boundaries-20261216/README.md",
-        "evidence/serve-realtime-prompt-contract-20261216/README.md"
+        "evidence/serve-realtime-prompt-contract-20261216/README.md",
+        "evidence/serve-prompt-receipt-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34293,6 +34301,24 @@
           "historical_bodies": 20,
           "unit_tests": 45,
           "scope": "Static registration, append and retrieval of Responses and Realtime templates. Runtime state stays authoritative."
+        },
+        "prompt_receipts": {
+          "level": 1,
+          "verification": "evidence/serve-prompt-receipt-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_base": "e52e28d12e647f7cf18e55f65259b00680cf5148",
+          "native_references": 80,
+          "valid": 16,
+          "format_errors": 52,
+          "registry_only_errors": 12,
+          "fixed_static_mismatches": 44,
+          "rejected_tool_receipts": 30,
+          "unit_tests": 315,
+          "sdk_recovery": 120,
+          "restored_cursors": 30,
+          "scope": "Responses and Realtime prompt references. Responses tool dispatch and stream identity with original request and saved version.",
+          "whole_task_complete": false
         }
       }
     },
@@ -36483,6 +36509,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-prompt-receipt-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-chat-argument-budgets-20261216/README.md",
+      "prior_sha256": "abf6d314e467ef29b3aeb534ec3eb94594898df3cc91e7406801a4610077f072",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "76f964eef3dba241ed9baa81ad0d75d96db8fe82ab1bd7bb5d032a731902cb8e",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 150,
+      "simulated_get": 450,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-chat-argument-budgets-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-stored-vision-contracts-20261216/README.md",
       "prior_sha256": "84dab583cad2f36366c91eda12a3f40ccea4d9163c8045bdb1733957bd0d4adf",
@@ -36499,24 +36540,6 @@
       "sdk_versions": 6,
       "simulated_post": 102,
       "simulated_get": 204,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-stored-vision-contracts-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-stored-media-contracts-20261216/README.md",
-      "prior_sha256": "8f998120e6a3cd8a6130494322f8d9afc199d7d9173e0a66ac0d5ee71caaf800",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "84dab583cad2f36366c91eda12a3f40ccea4d9163c8045bdb1733957bd0d4adf",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "native_cases": 73,
-      "valid": 18,
-      "invalid": 55,
-      "sdk_versions": 6,
-      "simulated_post": 126,
-      "simulated_get": 174,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -36599,7 +36622,8 @@
       "receipts": [
         "evidence/serve-stored-media-contracts-20261216/change-validation.json",
         "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
-        "evidence/serve-chat-argument-budgets-20261216/change-validation.json"
+        "evidence/serve-chat-argument-budgets-20261216/change-validation.json",
+        "evidence/serve-prompt-receipt-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

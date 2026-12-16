@@ -66,9 +66,57 @@ def _posted(request, response_id):
     return request
 
 
-def _request_context(request, response_id):
+def _prompt_signature(value, rid, *, resolved):
+    """Retain only a digest of the ID and variables plus the selected version."""
+    if value is None:
+        return None
+    fields = _supplied_fields(value, rid, 'prompt')
+    key, version, variables = (fields.get(k) for k in ('id', 'version', 'variables'))
+    if (set(fields) - {'id', 'version', 'variables'}
+            or not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', key)
+            or ((resolved or version is not None) and (
+                not isinstance(version, str) or not re.fullmatch(r'[1-9][0-9]{0,8}', version)))):
+        raise ResponseStreamProtocolError('Invalid response prompt identity', rid)
+    if variables is not None:
+        if (not isinstance(variables, Mapping) or len(variables) > 64
+                or any(not _short_text(k, 64) or re.search(r'[\x00-\x20\x7f{}]', k)
+                       for k in variables)
+                or any(not isinstance(v, str) and _field(v, 'type') not in (
+                    'input_text', 'input_image', 'input_file') for v in variables.values())):
+            raise ResponseStreamProtocolError('Invalid prompt variables', rid)
+
+    def supplied(obj):
+        return dict(_supplied_fields(obj, rid, 'prompt variable'))
+
+    # SDKs can fill absent optional fields with None. Hash only supplied
+    # fields, independent of object key order. Do not keep uploaded data.
+    encoder = json.JSONEncoder(default=supplied, sort_keys=True, allow_nan=False,
+                               ensure_ascii=False, separators=(',', ':'))
+    digest = hashlib.sha256()
+    try:
+        for chunk in encoder.iterencode([key, variables]):
+            digest.update(chunk.encode())
+    except (TypeError, ValueError, RecursionError):
+        raise ResponseStreamProtocolError('Invalid prompt variables', rid) from None
+    return digest.digest(), version
+
+
+def _match_prompt(requested, actual, rid):
+    if requested is ... or requested == actual:
+        return
+    if requested and actual and requested[0] == actual[0] and requested[1] is None:
+        return  # The registry chooses the default once, on the first snapshot.
+    raise ResponseStreamProtocolError('Response prompt differs from request or stream', rid)
+
+
+def _request_context(request, response_id, pinned=...):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {}
+    if 'prompt' in request or 'input' in request:
+        expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
+    if pinned is not ...:
+        _match_prompt(expected.get('prompt', ...), pinned, response_id)
+        expected['prompt'] = pinned
     if 'model' in request:
         model = request['model']
         if not isinstance(model, str) or not model:
@@ -112,7 +160,15 @@ def _wire_text(resource):
 
 
 def _check_context(resource, response_id, expected, *, snapshot=False):
+    # A projected ID-only notification may omit context. A native snapshot
+    # always reflects the resolved reference, including its concrete version.
+    if not snapshot or _progress_has(resource, 'prompt') or _progress_has(resource, 'created_at'):
+        actual = _prompt_signature(_field(resource, 'prompt'), response_id, resolved=True)
+        _match_prompt(expected.get('prompt', ...), actual, response_id)
+        expected['prompt'] = actual
     for key, requested in expected.items():
+        if key == 'prompt':
+            continue
         if snapshot and not _progress_has(resource, key):
             continue
         observed = _field(resource, key)
@@ -2701,6 +2757,7 @@ class ResponseStreamCursor:
         # A reconstructed cursor has no snapshot history. Reusing this object
         # also preserves the last verified transition across a disconnect.
         self._progress = 'resumed' if sequence_number is not None else None
+        self._prompt = ...  # Unknown until a full snapshot has been checked.
 
     @property
     def response_id(self):
@@ -2713,6 +2770,11 @@ class ResponseStreamCursor:
     @property
     def saw_output(self):
         return self._saw_output
+
+    @property
+    def prompt_version(self):
+        """Persist this version with the original request before numeric-only resume."""
+        return self._prompt[1] if self._prompt not in (..., None) else None
 
     def _bind(self, identifier):
         if not isinstance(identifier, str) or not identifier:
@@ -2766,7 +2828,7 @@ class _Terminal:
         self.response_id = cursor.response_id if cursor is not None else response_id
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
-        self.context = _request_context(request, self.response_id)
+        self.context = _request_context(request, self.response_id, cursor._prompt if cursor else ...)
         self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
@@ -2852,6 +2914,8 @@ class _Terminal:
                                 progress=self.progress, saw_output=self.saw_output)
             if self.response is not None:
                 self.terminal_sequence = sequence
+            else:
+                self.cursor._prompt = self.context.get('prompt', ...)
 
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
@@ -2869,11 +2933,13 @@ class _Terminal:
         self.verify(self.response, stored=False)
         if self.cursor is not None:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True, progress='terminal')
+            self.cursor._prompt = self.context['prompt']
             if self.checkpoint is not None and self.cursor is not self.checkpoint:
                 self.checkpoint._bind(self.cursor.response_id)
                 self.checkpoint._sequence_number = self.cursor.sequence_number
                 self.checkpoint._saw_output = self.cursor.saw_output
                 self.checkpoint._progress = self.cursor._progress
+                self.checkpoint._prompt = self.cursor._prompt
         return self.response
 
 

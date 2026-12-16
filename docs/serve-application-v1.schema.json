@@ -8925,7 +8925,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "prompt_cache_key": {
           "anyOf": [
@@ -10855,7 +10862,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_resolved"
+            }
+          ]
         },
         "prompt_cache_diagnostics": {
           "$ref": "#/$defs/923"
@@ -21283,7 +21297,14 @@
           "$ref": "#/$defs/realtime_114"
         },
         "prompt": {
-          "$ref": "#/$defs/realtime_117"
+          "allOf": [
+            {
+              "$ref": "#/$defs/realtime_117"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "reasoning": {
           "$ref": "#/$defs/realtime_138"
@@ -72661,6 +72682,104 @@
       ],
       "additionalProperties": false
     },
+    "prompt_reference": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
+            },
+            "variables": {
+              "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[\\u0000-\\u0020\\u007f{}]"
+                },
+                "x-q4t-max-utf8-bytes": 64
+              }
+            },
+            "version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 9,
+                  "pattern": "^[1-9]",
+                  "not": {
+                    "pattern": "[^0-9]"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "prompt_resolved": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {
+                "pattern": "[^A-Za-z0-9_-]"
+              }
+            },
+            "variables": {
+              "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[\\u0000-\\u0020\\u007f{}]"
+                },
+                "x-q4t-max-utf8-bytes": 64
+              }
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 9,
+              "pattern": "^[1-9]",
+              "not": {
+                "pattern": "[^0-9]"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "prompt_variables": {
       "type": "object",
       "maxProperties": 64,
@@ -74372,7 +74491,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_reference"
+            }
+          ]
         },
         "prompt_cache_key": {
           "anyOf": [
@@ -75039,7 +75165,14 @@
           "$ref": "#/$defs/20"
         },
         "prompt": {
-          "$ref": "#/$defs/805"
+          "allOf": [
+            {
+              "$ref": "#/$defs/805"
+            },
+            {
+              "$ref": "#/$defs/prompt_resolved"
+            }
+          ]
         },
         "prompt_cache_diagnostics": {
           "$ref": "#/$defs/923"

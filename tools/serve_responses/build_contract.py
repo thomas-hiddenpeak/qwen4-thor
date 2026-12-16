@@ -686,6 +686,12 @@ def schema(graph):
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
     session = definitions['realtime_'+str(realtime['roots']['session'])]
     definitions.update(prompt_definitions(request['properties'], session['properties']))
+    # Preserve the independent SDK types. Only resolved Responses resources
+    # must report a concrete version. Transcription prompts are plain text.
+    for owner, shape in ((request, 'prompt_reference'), (session, 'prompt_reference'),
+                         (root('response'), 'prompt_resolved')):
+        fields = owner['properties']
+        fields['prompt'] = dict(allOf=[fields['prompt'], ref(shape)])
     # Prompt definitions are templates. Apply the model label constraints
     # to actual create requests after copying the template fields.
     request['properties']['model'].update(model_identifier())
