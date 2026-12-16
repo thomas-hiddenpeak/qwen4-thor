@@ -731,6 +731,69 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         item = dict(type='message', role='assistant', status='completed', content=content)
         return dict(object='response', id='resp_x', status='completed', output=[item])
 
+    def test_only_submitted_format_fields_match_sdk_aliases(self):
+        fmt = self.request['text']['format']
+        echo = SimpleNamespace(type=fmt['type'], name=fmt['name'], schema_=deepcopy(fmt['schema']),
+                               schema=lambda: None, strict=None, description=None,
+                               model_fields_set={'type', 'name', 'schema_'})
+        item = dict(self.response('{"n":3}'), text=dict(format=echo, verbosity='high'))
+        self.assertEqual(response_structured_text(item, request=self.request), '{"n":3}')
+        fmt.update(strict=None, description='amount in cents')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+        echo.model_fields_set.update(('strict', 'description'))
+        echo.description = fmt['description']
+        read_response_resource(item, request=self.request)
+        echo.model_fields_set.add('schema')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+        echo.model_fields_set.remove('schema')
+        echo.schema_['$defs']['a/b~']['additionalProperties'] = 0
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(item, request=self.request)
+
+    def test_text_options_on_tool_dispatch_and_refusal(self):
+        tool = PromptBindingTests.frames()[-1]['response']
+        request = dict(prompt=tool['prompt'], text=dict(format=dict(type='json_object')))
+        resource = dict(tool, text=deepcopy(request['text']))
+        self.assertEqual(response_client_calls(resource, request=request), tool['output'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(tool, request=request)
+        refused = self.response()
+        refused['output'][0]['content'].append(dict(type='refusal', refusal='no'))
+        refused['text'] = dict(format=dict(type='text'), verbosity='low')
+        read_response_resource(refused, request=dict(text=dict(verbosity='low')))
+        for text in [dict(verbosity='high'), self.request['text']]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(refused, request=dict(text=text))
+        for status in ('failed', 'incomplete', 'cancelled'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(refused, status=status), request=self.request)
+
+    async def test_resume_requires_the_same_text_contract(self):
+        original = deepcopy(self.request)
+        cursor = ResponseStreamCursor()
+        created = dict(type='response.created', sequence_number=0,
+                       response=dict(id='resp_x', text=deepcopy(original['text'])))
+        item = self.response('{"n":3}')
+        final = dict(type='response.completed', sequence_number=1, response=item)
+
+        async def changed():
+            yield created
+            self.request['text']['format']['name'] = 'edited'
+            item['text'] = self.request['text']
+            yield final
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'format differs'):
+            await read_response_terminal_async(changed(), cursor=cursor, request=self.request)
+        self.assertEqual(cursor.sequence_number, 0)
+        for request in (self.request, None):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed on resume'):
+                read_response_terminal([final], cursor=cursor, request=request)
+        item['text'] = original['text']
+        self.assertIs(read_response_terminal([final], cursor=cursor, request=original), item)
+        self.assertEqual(cursor.sequence_number, 1)
+
     def test_format_and_literal_apply_through_references(self):
         rule = dict(type='string', format='hostname', pattern=r'^docs\.test$')
         self.schema['properties']['n'] = dict(anyOf=[dict(type='null'), rule])

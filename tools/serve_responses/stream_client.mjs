@@ -41,6 +41,10 @@ const keys = (value, names) => object(value) && Object.keys(value).length === na
 const shortText = (value, limit) => typeof value === 'string' && value.length > 0 &&
   !/[\uD800-\uDFFF]/u.test(value) && new TextEncoder().encode(value).length <= limit;
 
+function sortedKeys(_, value) {
+  return object(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value;
+}
+
 function promptSignature(value, id, resolved) {
   if (value == null) return null;
   const { version, variables } = value;
@@ -56,9 +60,8 @@ function promptSignature(value, id, resolved) {
     throw new ResponseStreamProtocolError('Invalid prompt variables', id);
   }
   // Pin a digest, never the inline file bytes or the caller's mutable object.
-  const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
   try {
-    const digest = createHash('sha256').update(JSON.stringify([value.id, variables], sorted)).digest('hex');
+    const digest = createHash('sha256').update(JSON.stringify([value.id, variables], sortedKeys)).digest('hex');
     return Object.freeze({ digest, version: version ?? null });
   } catch {
     throw new ResponseStreamProtocolError('Invalid prompt variables', id);
@@ -72,9 +75,35 @@ function matchPrompt(requested, actual, id) {
   throw new ResponseStreamProtocolError('Response prompt differs from request or stream', id);
 }
 
-function requestContext(request, id, pinned) {
+function textSignature(text, id, requested) {
+  // Keep only explicitly submitted settings. A cursor never retains the schema.
+  const fmt = requested?.digest === null ? null : text?.format;
+  const verbosity = requested?.verbosity === null ? null : text?.verbosity ?? null;
+  if (verbosity !== null && !['low', 'medium', 'high'].includes(verbosity)) {
+    throw new ResponseStreamProtocolError('Invalid response verbosity', id);
+  }
+  if (fmt == null && verbosity === null) return undefined;
+  function formatKeys(key, value) {
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError();
+    return sortedKeys(key, value);
+  }
+  try {
+    const digest = fmt == null ? null :
+      createHash('sha256').update(JSON.stringify(fmt, formatKeys)).digest('hex');
+    return Object.freeze({ digest, verbosity });
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid response format', id);
+  }
+}
+
+function requestContext(request, id, pinned, pinnedText) {
   const expected = {};
   request ??= {};
+  const text = textSignature(request.text, id);
+  if (pinnedText && !isDeepStrictEqual(text, pinnedText)) {
+    throw new ResponseStreamProtocolError('Request text settings changed on resume', id);
+  }
+  if (text) expected.text = text;
   if (Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
     expected.prompt = promptSignature(request.prompt, id, false);
   }
@@ -108,6 +137,13 @@ function checkContext(resource, id, context, snapshot = false) {
   }
   for (const [key, value] of Object.entries(context)) {
     if (key === 'prompt') continue;
+    if (key === 'text') {
+      if ((Object.hasOwn(resource, key) || Object.hasOwn(resource, 'created_at')) &&
+          !isDeepStrictEqual(textSignature(resource.text, id, value), value)) {
+        throw new ResponseStreamProtocolError('Response format differs from request', id);
+      }
+      continue;
+    }
     // Progress notifications can be projections containing only the ID.
     if (snapshot && !Object.hasOwn(resource, key)) continue;
     let observed = resource[key] ?? null;
@@ -2555,10 +2591,6 @@ function verifyAnswer(resource, id, format, calls) {
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
   }
   if (refused([parent])) return;
-  const echo = resource.text?.format;
-  if (echo != null && echo.type !== format.kind) {
-    throw new ResponseStreamProtocolError('Response format differs from request', id);
-  }
   if (parts.some(([type]) => type !== 'output_text')) {
     throw new ResponseStreamProtocolError('Structured answer mixed with refusal', id);
   }
@@ -2636,6 +2668,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
   mcpApprovalRequests, toolHistory } = {}, structuredText) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
+  const context = requestContext(request, responseId);
   const format = answerFormat(request, responseId);
   if (structuredText && !format) {
     throw new ResponseStreamProtocolError('Original structured text format required', responseId);
@@ -2643,7 +2676,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context: requestContext(request, responseId), format, structuredText, shells: shellHistory(request),
+    context, format, structuredText, shells: shellHistory(request),
     speech: request?.q4t_audio == null ? null : new Speech(),
     calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory), stored: true });
 }
@@ -2677,6 +2710,7 @@ export class ResponseStreamCursor {
   #sawOutput;
   #progress;
   #prompt;
+  #text;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -2700,6 +2734,7 @@ export class ResponseStreamCursor {
   get saw_output() { return this.#sawOutput; }
   get _progress() { return this.#progress; }
   get _prompt() { return this.#prompt; }
+  get _text() { return this.#text; }
   get prompt_version() { return this.#prompt?.version ?? null; }
 
   _advance(verified) {
@@ -2708,6 +2743,7 @@ export class ResponseStreamCursor {
     this.#sawOutput = verified.saw_output;
     this.#progress = verified.#progress;
     this.#prompt = verified.#prompt;
+    this.#text = verified.#text;
   }
 
   _bind(id) {
@@ -2720,7 +2756,7 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit, progress, sawOutput, prompt) {
+  _record(id, sequence, commit, progress, sawOutput, context) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
@@ -2730,7 +2766,8 @@ export class ResponseStreamCursor {
       this.#sequenceNumber = sequence;
       this.#sawOutput ||= sawOutput;
       this.#progress = progress;
-      this.#prompt = prompt;
+      this.#prompt = context.prompt;
+      this.#text = context.text;
     }
   }
 }
@@ -2765,7 +2802,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
-  const context = requestContext(request, responseId, cursor?._prompt);
+  const context = requestContext(request, responseId, cursor?._prompt, cursor?._text);
   const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
@@ -2844,7 +2881,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context.prompt);
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
   }
   const checks = { policy, sawOutput, speech, calls, messages, shells, context, format, probabilities };
   if (!terminal) {
@@ -2855,7 +2892,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
-  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context.prompt);
+  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context);
   if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }
