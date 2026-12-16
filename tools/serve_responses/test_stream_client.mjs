@@ -4,12 +4,50 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
-  recoverStoredResponse, ResponsePending } from './stream_client.mjs';
+  recoverStoredResponse, retrieveStoredResponse, ResponsePending } from './stream_client.mjs';
 
 const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
   lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
   missing_receipt: 'stored_write_outcome_unknown' };
 const lookup = { key: 'k', capabilities: { responses: { creation_receipt: receipt } } };
+
+test('known ID rejects unsafe requests before GET', async () => {
+  let sent = 0;
+  const client = { responses: { retrieve: () => { sent++; } } };
+  for (const responseId of [null, 'resp_', 'wrong', 'resp_a/path', 'resp_a?stream=true', 'resp_X\n',
+    'resp_' + 'x'.repeat(124)]) {
+    await assert.rejects(retrieveStoredResponse(client, {}, { responseId }), ResponseStreamProtocolError);
+  }
+  for (const opts of [{multiAgent: 1}, {retrievalInclude: 'url'}, {retrievalInclude: ['bad']},
+    {retrievalInclude: [{}]}, {retrievalInclude: Array(1)}]) {
+    await assert.rejects(retrieveStoredResponse(client, {}, {responseId: 'resp_a', ...opts}), ResponseStreamProtocolError);
+  }
+  for (const body of [{store: false}, {extra_query: {}}, {q4t_replay_only: true}]) {
+    await assert.rejects(retrieveStoredResponse(client, body, {responseId: 'resp_a'}), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 0);
+});
+
+test('one known-ID GET pins the context, projection and cancellation signal', async () => {
+  const request = { background: true, stream: true, metadata: {job: 'one'}, input: 'Q' };
+  const signal = new AbortController().signal;
+  let sent = 0;
+  const client = { responses: { retrieve: async (id, query, options) => {
+    assert.equal(++sent, 1);
+    assert.equal(id, 'resp_a');
+    assert.deepEqual(query, {include: ['file_search_call.results']});
+    assert.deepEqual(options.headers, {'OpenAI-Beta': 'responses_multi_agent=v1'});
+    assert.equal(options.maxRetries, 0);
+    assert.equal(options.signal, signal);
+    request.metadata.job = 'changed';
+    return { id, object: 'response', background: true, store: true, status: 'in_progress',
+      output: [], metadata: {job: 'one'} };
+  } } };
+  await assert.rejects(retrieveStoredResponse(client, request, { responseId: 'resp_a', multiAgent: true,
+    signal, retrievalInclude: Array(2).fill('file_search_call.results') }),
+  e => e instanceof ResponsePending && e.response_id === 'resp_a' && e.status === 'in_progress');
+  assert.equal(sent, 1);
+});
 
 test('only the original operation can yield a pending ID', async () => {
   const request = { input: 'Q', background: true, metadata: { run: '02', key: '会话' },

@@ -73,7 +73,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-recovery-request-binding-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-stored-response-read-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，
@@ -81,7 +81,10 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 2. 如果知道回答 ID，直接用 `GET /v1/responses/{response_id}` 读取。
    没有拿到 ID 时，用同一键向原创建入口发送相同正文，仅增加
    `"q4t_replay_only":true`。查询不会提交新任务。
-3. 后台任务可能仍在运行。拿到 ID 后按 ID 查询。SSE 从保留事件开头重放，
+3. 后台任务可能仍在运行。拿到 ID 后可用 [Python 或 Node 单次查询](evidence/serve-stored-response-read-20261217/README.md)。
+   Python 调用 `retrieve_stored_response` 或 `retrieve_stored_response_async`，
+   Node 调用 `retrieveStoredResponse`。每次返回一份 JSON 或抛出含 ID 和状态的
+   `ResponsePending`，由应用决定是否继续。SSE 从保留事件开头重放，
    应用需按序号去重，并核对工具是否已派发。
 
 使用独立客户端时，可在首次请求的 `metadata` 中保存非敏感的唯一任务标识。

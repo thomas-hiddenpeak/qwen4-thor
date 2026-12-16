@@ -378,6 +378,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+独立包 `3d81d9677fa5` 支持[按回答 ID 查询一次](evidence/serve-stored-response-read-20261217/README.md)。后台任务还在运行时，应用可使用已保存的 ID 继续 GET。一次只发一条 GET，沿用原请求的校验，额外返回字段须按本次 GET 明确选择。`ResponsePending` 只提供 ID 与状态。
+
 [两轮发行记录查询示例](../tools/examples/response_project_receipt.py)使用完整源码和 `build/` 或 `.q4t-work/` 下的独立私有目录。服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
 
 1. 每项业务只调用一次 `prepare`，在发送前落盘。首发携带返回的 `body` 和 `Idempotency-Key`，关闭自动重试。

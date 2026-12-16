@@ -3116,7 +3116,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-stored-response-read-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5537,7 +5538,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-stored-response-read-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12012,7 +12014,8 @@
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
         "evidence/serve-nested-presence-review-20261217/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-stored-response-read-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18193,7 +18196,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-stored-response-read-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20580,7 +20584,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-stored-response-read-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35306,6 +35311,26 @@
           "negative_checks": 19,
           "scope": "Two stored background turns. Reopen a private receipt after losing each HTTPS response. No unconfirmed tool re-execution.",
           "whole_task_complete": false
+        },
+        "stored_response_get": {
+          "level": 1,
+          "verification": "evidence/serve-stored-response-read-20261217/change-validation.json",
+          "evidence": "evidence/serve-stored-response-read-20261217/README.md",
+          "registered_revision": 792,
+          "source_base": "e54b2b3647b7c812aa7d365edf6fedba782ef360",
+          "installed": false,
+          "reader_tests": 378,
+          "python_sdks": 4,
+          "node_sdks": 2,
+          "simulated_post": 350,
+          "simulated_get": 210,
+          "completed": 50,
+          "pending": 30,
+          "rejected_mismatches": 100,
+          "status_errors": 30,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Read stored Responses by known ID after a pending or interrupted creation using a single verified SDK GET."
         }
       }
     },
@@ -37498,6 +37523,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-stored-response-read-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-recovery-request-binding-20261217/README.md",
+      "prior_sha256": "dfef7aca686c129b1f97bb959c218895b594d78c6a6b912dac1a0086ee3f6b6f",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "3d81d9677fa5bc4be3c743d0085dec176c02210455f2f2d87f019b19076b2bc1",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 350,
+      "simulated_get": 210,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-recovery-request-binding-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-responses-receipt-client-20261217/README.md",
       "prior_sha256": "3c069d23f96c0b2803f5ef97a559b832aea54252b2930026960691bfc630eea6",
@@ -37507,21 +37547,6 @@
       "live_tool_requests": 0,
       "sdk_versions": 6,
       "simulated_post": 350,
-      "simulated_get": 0,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-responses-receipt-client-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-chat-answer-lookup-20261216/README.md",
-      "prior_sha256": "17d570fc8f1aad44b3f2867629e641b1a15299329fa3ab9925e06a68668eeed8",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "3c069d23f96c0b2803f5ef97a559b832aea54252b2930026960691bfc630eea6",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 140,
       "simulated_get": 0,
       "installed": false
     },
@@ -37622,7 +37647,8 @@
         "evidence/serve-agent-result-readers-20261216/change-validation.json",
         "evidence/serve-chat-answer-lookup-20261216/change-validation.json",
         "evidence/serve-responses-receipt-client-20261217/change-validation.json",
-        "evidence/serve-recovery-request-binding-20261217/change-validation.json"
+        "evidence/serve-recovery-request-binding-20261217/change-validation.json",
+        "evidence/serve-stored-response-read-20261217/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

@@ -1,6 +1,6 @@
 # Native Responses acceptance and declarations
 
-See the [read-only recovery examples](../../docs/evidence/serve-responses-receipt-client-20261217/README.md) for Python and Node. The client requires a native endpoint advertising Responses creation receipts. See [request matching](../../docs/evidence/serve-recovery-request-binding-20261217/README.md) before resuming a job without a known ID.
+See the [read-only recovery examples](../../docs/evidence/serve-responses-receipt-client-20261217/README.md) for Python and Node. For a [known response ID](../../docs/evidence/serve-stored-response-read-20261217/README.md), use `retrieve_stored_response`, `retrieve_stored_response_async` or `retrieveStoredResponse` for one checked GET. Lookup by creation key requires an endpoint advertising Responses creation receipts. See [request matching](../../docs/evidence/serve-recovery-request-binding-20261217/README.md) before resuming a job without a known ID.
 
 These development tools do not add runtime dependencies. The native engine
 handles Responses and Conversations directly. The pinned OpenAI Node SDK 7.47.0
