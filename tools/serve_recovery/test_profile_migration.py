@@ -1145,6 +1145,8 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(migration.semantic_capabilities(original)['responses']['output_items']['program'])
         mutations = [lambda r:r['output_items'].remove('program'),
                      lambda r:r['output_items'].remove('program_output'),
+                     lambda r:r.pop('output_items'),
+                     lambda r:r.update(output_items=['message']),
                      lambda r:r['output_items'].append('program'),
                      lambda r:r.pop('programmatic_tools')]
         for key, value in [('enabled', False), ('allowed_callers', 1),
@@ -1159,6 +1161,63 @@ class MigrationTests(unittest.TestCase):
             mutate(changed['responses'])
             with self.subTest(mutate=mutate), self.assertRaises(ValueError):
                 migration.semantic_capabilities(changed)
+
+    def test_program_file_upgrade_keeps_v1_and_requires_complete_v2_contract(self):
+        records, _ = self.program_extension()
+        for row in records.values():
+            row['capabilities']['responses']['programmatic_tools'].update(
+                output_media='q4t_program_content_v1', direct_network_or_filesystem=False,
+                shared_media_budget=True, shared_output_budget=True, shared_native_call_budget=True)
+        self.first = bind_records(self.old, copy.deepcopy(records))
+        extension = dict(inline_file_output='data_url', max_vm_output_bytes=1048576,
+                         program_state_versions=[1, 2], new_program_state_version=2)
+        for row in records.values():
+            row['capabilities']['responses']['programmatic_tools'].update(extension)
+        second = bind_records(self.new, records)
+        upgrade = self.extended_permit(self.new, second, allow_capability_extension=True)
+        self.assertEqual(upgrade['format'], migration.EXTENSION_FORMAT)
+        for auto in (False, True):
+            with self.assertRaisesRegex(ValueError, 'application capabilities'):
+                migration.permit(self.new, self.old, second, self.first, self.config, self.config,
+                                 allow_capability_extension=True, automatic=auto)
+        with self.assertRaisesRegex(ValueError, 'application capabilities'):
+            self.extended_permit(self.new, second, automatic=True)
+        self.first = bind_records(self.old, copy.deepcopy(records))
+        self.assertTrue(self.extended_permit(self.new, second, automatic=True)['automatic'])
+
+        contract = records['primary']['capabilities']
+        changes = [('program_state_versions', versions) for versions in (
+            [2], [1], [2, 1], [1, 1, 2], [1, 2, 3], [True, 2], [1, 2.0])]
+        changes.extend([('new_program_state_version', 1), ('new_program_state_version', 2.0),
+                        ('inline_file_output', 'url'), ('max_vm_output_bytes', 1048577),
+                        ('max_vm_output_bytes', 1048576.0), ('shared_media_budget', 1),
+                        ('shared_native_call_budget', False), ('shared_output_budget', False),
+                        ('direct_network_or_filesystem', 0), ('output_media', 'other')])
+        missing = [(key, None) for key in extension]
+        for key, value in missing + changes:
+            changed = copy.deepcopy(contract)
+            tool = changed['responses']['programmatic_tools']
+            if value is None:
+                del tool[key]
+            else:
+                tool[key] = value
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, 'program file'):
+                migration.semantic_capabilities(changed)
+
+    def test_recovery_rejects_json_type_changes_even_inside_capability_arrays(self):
+        records, _ = self.program_extension()
+        for row in records.values():
+            row['capabilities']['responses']['programmatic_tools']['modes'] = [{'version': 1}]
+        self.first = bind_records(self.old, copy.deepcopy(records))
+        for value in (True, 1.0):
+            for row in records.values():
+                row['capabilities']['responses']['programmatic_tools']['modes'] = [{'version': value}]
+            second = bind_records(self.new, records)
+            for auto in (False, True):
+                with self.subTest(value=value, auto=auto), self.assertRaisesRegex(
+                        ValueError, 'application capabilities'):
+                    self.extended_permit(self.new, second,
+                                         allow_capability_extension=True, automatic=auto)
 
 
 if __name__=='__main__':unittest.main()

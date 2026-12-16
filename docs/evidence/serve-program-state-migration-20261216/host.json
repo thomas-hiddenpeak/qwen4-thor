@@ -1,0 +1,82 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "source": "a278e7905f293ea7e6550b67a25d89d0f066fc362cce5e3012664d1123a6a7f9",
+  "revision": 792,
+  "profiles": {
+    "primary": {
+      "manifest": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+      "profiles": {
+        "primary": "c0e538e4b99543f793854a6ada35f9a8563d398fe256f626f23429fc4a4eeb1d",
+        "light": "d784fcdf36c12b7156c2cb73c233e2a9dcb8c55651f8b358369d0e30e6d405f6"
+      }
+    },
+    "fallback": {
+      "manifest": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+      "profiles": {
+        "primary": "747f39225e677265b2816134507b231fd20ea145ab53399fa892e2ac39e0787b",
+        "light": "f10f04317a12ebf3472aff536be4dbb10dbbe1573312b1dc96e1d45dbc93b1a0"
+      }
+    }
+  },
+  "journals": {
+    "primary": [
+      {
+        "grant": "aa4492f950618a2ea1304f58ea4d327f783bb8ee39fdc6e9f29397c04acc7ac7",
+        "receipt_replayed": true,
+        "ordinary_writer_blocked": true,
+        "revision": 2,
+        "target": "light",
+        "history": "c60c8d5ae5133fe8e595443706c5db5d768f2118eb73c2dd267a9109c209c98d",
+        "intent": "b28a5fe13f55f51588915ccbd9a471a104c0fa9bd28e3ad4327e5731d4c9a9d6",
+        "not_before_ns": 301000000000,
+        "logical_ns": 1000000000,
+        "registry": "5eb75b1e2fd80c10a735b00bc20c7e97d37dd7a29495abee819794c350c1d564",
+        "entries": 1
+      },
+      {
+        "grant": "8c1b8a985b5ce58822cbac19de02a18b152dfbea9afe15cb8052af1452c524b5",
+        "receipt_replayed": true,
+        "ordinary_writer_blocked": true,
+        "revision": 3,
+        "target": "light",
+        "history": "c60c8d5ae5133fe8e595443706c5db5d768f2118eb73c2dd267a9109c209c98d",
+        "intent": "b28a5fe13f55f51588915ccbd9a471a104c0fa9bd28e3ad4327e5731d4c9a9d6",
+        "not_before_ns": 301000000000,
+        "logical_ns": 1000000000,
+        "registry": "163c060dcfa0dead982328544adcbd69fe227c0c86eda8ca3ce1e5b6de0d4f38",
+        "entries": 1
+      }
+    ],
+    "fallback": [
+      {
+        "grant": "8c1b8a985b5ce58822cbac19de02a18b152dfbea9afe15cb8052af1452c524b5",
+        "receipt_replayed": true,
+        "ordinary_writer_blocked": true,
+        "revision": 2,
+        "target": "light",
+        "history": "cd0deccb139e7b88a93e2313c45ecb0643c9e2015471e1962fb86c0172346894",
+        "intent": "ca40c324a8fec8f3118023d068b9cc6e244dc9d3d429efd03a4f3ae96b6190b3",
+        "not_before_ns": 301000000000,
+        "logical_ns": 1000000000,
+        "registry": "163c060dcfa0dead982328544adcbd69fe227c0c86eda8ca3ce1e5b6de0d4f38",
+        "entries": 1
+      },
+      {
+        "grant": "aa4492f950618a2ea1304f58ea4d327f783bb8ee39fdc6e9f29397c04acc7ac7",
+        "receipt_replayed": true,
+        "ordinary_writer_blocked": true,
+        "revision": 3,
+        "target": "light",
+        "history": "cd0deccb139e7b88a93e2313c45ecb0643c9e2015471e1962fb86c0172346894",
+        "intent": "ca40c324a8fec8f3118023d068b9cc6e244dc9d3d429efd03a4f3ae96b6190b3",
+        "not_before_ns": 301000000000,
+        "logical_ns": 1000000000,
+        "registry": "5eb75b1e2fd80c10a735b00bc20c7e97d37dd7a29495abee819794c350c1d564",
+        "entries": 1
+      }
+    ]
+  },
+  "model_starts": 0,
+  "observed_unchanged": true
+}

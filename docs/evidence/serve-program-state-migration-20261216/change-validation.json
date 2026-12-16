@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "scope": "Check authenticated program continuation and exact JSON capability types before migration or fallback",
+  "inputs": {
+    "docs/evidence/serve-program-inline-files-20261216/capabilities.json": "3d37c4d2f741a8c8b299293c0b8d8bb8812aa735548a3dc54204741d80545a39",
+    "docs/evidence/serve-program-inline-files-20261216/change-validation.json": "227e6f99131fc94ab2eddad7f0ad09f643825e43f8ec7857b7a9076dc4c6f825",
+    "docs/evidence/serve-program-inline-files-20261216/native.json": "c4965a485be6208e808d3c1f968ccbf73350eef67e3750ae1761c562dff0f37f",
+    "docs/evidence/serve-storage-guard-release-20261216/migration-fallback.json": "f3f426ca101151eca7467f5caa8426b7d8310e44d246bc029c6ef0676b4b5e64",
+    "docs/evidence/serve-storage-guard-release-20261216/migration-primary.json": "59919907e28b040757128272c7e4329d377b00393de9edc67d6b65a555c8ad11",
+    "docs/evidence/serve-storage-guard-release-20261216/primary-incremental.json": "cab4846b7a05b4511f92359cfa07dc753c58b4192996f40647678f1422586bd9",
+    "docs/evidence/serve-storage-guard-release-20261216/primary-linked.json": "7cfccd926a5f8f0d59c51b6d2f9a3875ff070e1a24dd5f2ab6316dbaa5c37465",
+    "docs/evidence/serve-storage-guard-release-20261216/registration/packages.json": "fa17da107d6ae2c178d253db129b2255c980012c786daa0c71314949bfbc4825",
+    "src/server/chat_capabilities.cpp": "61f5360bfd02644d6ecc3a16d071a0a9896eefefda0e8e78fd2928cf763dae6c",
+    "src/server/program_vm.cpp": "25df8dac7a453c5c40f53536fba577aa2000dfc1dfd0eb4eb33cad156ddaf422",
+    "src/server/responses_program.cpp": "c37b5d0a8d350690cd95b61ea6e2df0b74d67191f26a07c65aa5de77fbf3055b",
+    "src/server/responses_program_plan.cpp": "ab82734594daf25b986e92d18bb1abfb4f0037a7a050c3a64e1adcd48d6d9823",
+    "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
+    "tests/server_responses_program_test.cpp": "039a1cfb02bdc290b5013e7ff973caaa9dbbce8986b231fcb9b3ee47bc1c2829",
+    "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+    "tools/serve_recovery/ledger.py": "993ffec3464ee0f8988a5570a00f2af2fb5a41136c99229412e5f70f6af270f1",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_evidence.py": "285adeee13d674440889ce8bd5ee8745429468189142d2e05d333b8b6b357998",
+    "tools/serve_recovery/profile_manager.py": "b4f1e7f47b48723003dc1ef41877aaf27f113670bdf9afdca0e0aa47e1a00cef",
+    "tools/serve_recovery/profile_migration.py": "a278e7905f293ea7e6550b67a25d89d0f066fc362cce5e3012664d1123a6a7f9",
+    "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_recovery/profile_store.py": "def0e975bc61814efec4a8930a09011c3efd970231399b7b259bb895bb2c739b",
+    "tools/serve_recovery/test_native_bundle.py": "7aaf9914cf244dd35e46ed5a4fbcab75c0f32e25097a601e027210921c07b0d6",
+    "tools/serve_recovery/test_profile_integration.py": "137892890d2a4f24ca5e27ec779741d7623d156db62665659843e450cc5d479a",
+    "tools/serve_recovery/test_profile_migration.py": "210937571dedb49d4ef417f5f4fee4eaabf22f82a7c34dc71203484db3a7dfd1",
+    "tools/serve_recovery/test_profile_store.py": "c40ec1a182d7a39906a72a91f1f3ff451cc10032819482c04b1a206f06601a29",
+    "tools/serve_recovery/test_version_registration.py": "b022b470cf1ea0c6836046fbe9b98e5745b37438f1064f3b7d8080119f99952b",
+    "tools/serve_recovery/version_contract.py": "9e889862ccf1006fda3194feab3462b2ddceaed3e0a0fc1fda43abdc180dedd7",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-program-state-migration-20261216/README.md": "1d90b47b1e53881009a221f33a841aa58b9420705890daa9a83ad3cf5e880eb8",
+    "docs/evidence/serve-program-state-migration-20261216/base.txt": "841bcc2c2ca8060999daad6156984ea6a03ba3c2679657571912db08f2869df9",
+    "docs/evidence/serve-program-state-migration-20261216/cases.py": "67d3a1dcd505cf468ba3902a72587c23c8be2304605e9288823044e47bb4dcea",
+    "docs/evidence/serve-program-state-migration-20261216/device.py": "72c1fd3aac7c932931412972b2e659debf945d8840913613c03e32ad49e5ea97",
+    "docs/evidence/serve-program-state-migration-20261216/host.json": "045c8fea7ab83d1ec91c49cbc19482dfe8814fef1363e817fb9cee767a598a32",
+    "docs/evidence/serve-program-state-migration-20261216/observations.json.gz": "1499fa39ded0478cf2c4201772642bde8b1f1a6e45d6dcf084878d7a76829129",
+    "docs/evidence/serve-program-state-migration-20261216/pending.cpp": "3df7fba4fc14059f25eb5840fc7613bbbebfab68970ca2ec4752d35429d3bd9d",
+    "docs/evidence/serve-program-state-migration-20261216/pending.py": "676e4fb79277f7edc0c7408df570e19ba18ad813a1301a6b756925dc9af09d96",
+    "docs/evidence/serve-program-state-migration-20261216/verify.py": "094e0ca674097f1eeaa84751889237d4275efeee591603ab083d87cdbd0da2d9"
+  },
+  "verify": "docs/evidence/serve-program-state-migration-20261216/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-program-state-migration-20261216/host.json"
+  }
+}
