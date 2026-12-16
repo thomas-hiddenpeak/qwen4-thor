@@ -45,7 +45,8 @@ READER_SDK = '2.8.1'
 SCHEMA_REQUIREMENTS = Path('tools/serve_protocol/requirements-schema.txt')
 SCHEMA_DRIVERS = {'tools/serve_chat_input/test_acceptance.py',
                   'tools/serve_sampling/test_acceptance.py'}
-SCHEMA_SUITES = SCHEMA_DRIVERS | {'tools/serve_chat_storage/test_contract.py'}
+SCHEMA_SUITES = SCHEMA_DRIVERS | {'tools/serve_chat_storage/test_contract.py',
+                                   'tools/serve_responses/test_contract.py'}
 
 
 def schema_suite(path):

@@ -210,6 +210,24 @@ export function readResponseTerminal<R extends Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech>;
 
+/** Only the recovered ID and state are exposed for an unfinished lookup. */
+export class ResponsePending extends Error {
+  constructor(responseId: string, status: 'queued' | 'in_progress');
+  readonly response_id: string;
+  readonly status: 'queued' | 'in_progress';
+}
+
+/** One read-only lookup using the exact original wire body and native capabilities. */
+export function recoverStoredResponse<R extends Resource = Resource>(
+  client: { responses: { create(body: object, options: {
+    headers: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+  }): PromiseLike<unknown> } },
+  request: object,
+  options: Pick<ResponseReadOptions, 'responseId' | 'toolHistory' | 'mcpApprovalRequests'> & {
+    key: string; capabilities: object; multiAgent?: boolean; signal?: AbortSignal;
+  },
+): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
+
 interface AssistantErrorEvent {
   event: 'error';
   data: { message?: string; code?: string | null; param?: string | null };

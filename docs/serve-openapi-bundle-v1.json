@@ -17535,6 +17535,20 @@
             },
             "example": "responses_multi_agent=v1",
             "description": "Comma-separated feature selectors. responses_multi_agent=v1 selects hosted multi-agent execution and typed history."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired. Responses creation requires storage (default true). A matching key reads the current state or original event stream without another generation. Keep the same multi-agent selector.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -42228,6 +42242,10 @@
                     "type": "null"
                   }
                 ]
+              },
+              "q4t_replay_only": {
+                "const": true,
+                "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
               }
             },
             "required": [],
@@ -42281,6 +42299,23 @@
                   "properties": {
                     "stream": {
                       "const": true
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "store": {
+                      "enum": [
+                        true,
+                        null
+                      ]
                     }
                   }
                 }
@@ -107824,6 +107859,10 @@
                   }
                 ]
               },
+              "q4t_replay_only": {
+                "const": true,
+                "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
+              },
               "multi_agent": {
                 "anyOf": [
                   {
@@ -107886,6 +107925,23 @@
                   "properties": {
                     "stream": {
                       "const": true
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "store": {
+                      "enum": [
+                        true,
+                        null
+                      ]
                     }
                   }
                 }

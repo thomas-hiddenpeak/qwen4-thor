@@ -1,5 +1,6 @@
 """Targeted declarations; archived failures stay failures, new wire must pass."""
 import copy
+import gzip
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ from tools.serve_responses import build_contract as app
 
 ROOT = app.ROOT
 SCHEMA = json.loads((ROOT/'docs/serve-application-v1.schema.json').read_text())
+RECEIPT_WIRE = ROOT/'docs/evidence/serve-responses-creation-receipt-20261217/observation.json.gz'
 
 
 def resolve(value):
@@ -55,6 +57,21 @@ def kind(value, route=''):
 
 
 def wire_values(root):
+    if root == RECEIPT_WIRE:
+        capture = json.loads(gzip.decompress(root.read_bytes()))['after']['business']
+        assert capture['status'] == 'PASS'
+        for request in capture['requests']:
+            if request['status'] != 200 or not request['path'].startswith('/v1/responses'):
+                continue
+            raw = capture['wire'][request['name']]
+            if request['headers']['content-type'].startswith('text/event-stream'):
+                events = [json.loads(s[6:]) for s in raw.splitlines() if s.startswith('data: ')]
+                assert events and events[-1]['type'] == 'response.completed'
+                for event in events:
+                    yield root, 'response_event', event
+            else:
+                yield root, 'response_deleted' if request['method'] == 'DELETE' else 'response', json.loads(raw)
+        return
     for path in sorted(root.rglob('*')):
         if not path.is_file():
             continue
@@ -201,7 +218,14 @@ class ApplicationContract(unittest.TestCase):
                     for e in leaves(error))
                 missing_logs = name == 'response_event' and value.get('type') in (
                     'response.output_text.delta', 'response.output_text.done') and error.validator == 'required' and error.message == "'logprobs' is a required property"
-                self.assertTrue(missing_choice or missing_cache or missing_logs, str(rejected[-1]))
+                legacy_crash = (
+                    name == 'response' and error.validator == 'anyOf' and
+                    list(error.absolute_path) == ['error'] and
+                    sources[str(path.relative_to(ROOT))] ==
+                    '442525cdab02411b761fb0e8e2f18f7943d5c171519106627e24ea7cb5233f07' and
+                    value['error'].get('code') == 'background_execution_interrupted')
+                self.assertTrue(missing_choice or missing_cache or missing_logs or legacy_crash,
+                                str(rejected[-1]))
         self.assertGreater(checked, 0)
         self.report(root.name+'-wire-review', dict(checked=checked, rejected=rejected,
             sources_sha256=sources, legacy_nonconforming_not_reaccepted=legacy))
@@ -211,7 +235,8 @@ class ApplicationContract(unittest.TestCase):
         Draft202012Validator.check_schema(SCHEMA)
         fields = {row['field'] for row in json.loads((ROOT/'docs/serve-responses-fields-v1.json').read_text())['fields']}
         self.assertEqual(set(resolve(app.ref('response_create'))['properties']),
-                         fields | {'request_id', 'cancel_token', 'request_timeout_ms', 'seed', 'personality'})
+                         fields | {'request_id', 'cancel_token', 'request_timeout_ms', 'seed',
+                                   'personality', 'image', 'q4t_audio', 'q4t_replay_only'})
         for request in [dict(input='hi'), dict(input='hi', background=True, store=False),
                         dict(input='hi', tool_choice='none', max_output_tokens=1)]:
             self.assertFalse(errors(request, 'response_create'))
@@ -223,6 +248,21 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(errors(dict(items=[], include=[]), 'conversation_items_create'))
         self.assertTrue(errors(dict(limit=101), 'input_items_query'))
         self.assertTrue(errors(dict(starting_after=1), 'response_retrieve'))
+
+    def test_response_receipt_lookup_requires_storage_and_create_route(self):
+        lookup = dict(input='hi', q4t_replay_only=True)
+        for name in ('response_create', 'agent_history_response_create'):
+            for options in ({}, dict(store=True), dict(store=None), dict(stream=True),
+                            dict(background=True)):
+                self.assertFalse(errors(dict(lookup, **options), name), (name, options))
+            for value in (False, None, 1, 'true', {}, []):
+                self.assertTrue(errors(dict(lookup, q4t_replay_only=value), name))
+            self.assertTrue(errors(dict(lookup, store=False), name))
+            self.assertFalse(errors(dict(input='hi', store=False), name))
+        for name in ('input_tokens_request', 'response_compact',
+                     'agent_history_response_compact', 'agent_history_input_tokens_request'):
+            self.assertNotIn('q4t_replay_only', resolve(app.ref(name))['properties'])
+            self.assertTrue(errors(lookup, name))
 
     def test_chatkit_custom_action_request_shapes(self):
         for name in ('threads.custom_action', 'threads.sync_custom_action'):
@@ -423,9 +463,11 @@ class ApplicationContract(unittest.TestCase):
             def accepted(**kwargs):
                 return not errors(dict(type=operation, params=dict(base, **kwargs)), 'chatkit_client_request')
             self.assertTrue(accepted() and accepted(order='asc', after=None))
-            for value in (0, None, 1, 20, 100):
+            # Browser history is bounded by retained rows. Only the separate
+            # management GET endpoints enforce a maximum of 100.
+            for value in (0, None, 1, 20, 100, 101):
                 self.assertTrue(accepted(limit=value))
-            for value in (-1, False, 1.5, 101, '20'):
+            for value in (-1, False, 1.5, '20'):
                 self.assertFalse(accepted(limit=value))
             self.assertFalse(accepted(order=None))
         self.assertTrue(errors(dict(type='items.list', params={}), 'chatkit_client_request'))
@@ -557,14 +599,23 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(rejected)  # Original accepted subset had real SDK gaps.
 
     def test_archived_background_and_conversations(self):
-        self.audit(ROOT/'docs/evidence/serve-responses-recovery-20261109/background-sdk-01/work', legacy=True)
+        _, failures = self.audit(
+            ROOT/'docs/evidence/serve-responses-recovery-20261109/background-sdk-01/work', legacy=True)
+        # The archived crash put an internal cause in the public code field.
+        # Require rejection even if another missing field also fails validation.
+        self.assertEqual(sum(e['path'] == ['error'] and e['validator'] == 'anyOf'
+                             for failure in failures for e in failure['errors']), 1)
         _, rejected = self.audit(ROOT/'docs/evidence/serve-conversations-20261109/sdk-conversations-01/native')
         self.assertFalse(rejected)
 
     def test_current_native_wire_is_strict(self):
         checked = 0
-        for path in os.environ['Q4T_CURRENT_APPLICATION_WIRE'].split(os.pathsep):
+        paths = os.environ.get('Q4T_CURRENT_APPLICATION_WIRE', str(RECEIPT_WIRE))
+        for path in paths.split(os.pathsep):
+            self.assertTrue(path)
             count, rejected = self.audit(Path(path))
+            if Path(path) == RECEIPT_WIRE:
+                self.assertEqual(count, 41)
             checked += count
             self.assertFalse(rejected)
         self.assertGreater(checked, 20)

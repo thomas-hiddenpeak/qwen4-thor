@@ -3710,6 +3710,56 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   return terminal;
 }
 
+/** The receipt identifies an existing resource that still needs polling. */
+export class ResponsePending extends Error {
+  constructor(responseId, status) {
+    super('Stored response is ' + status);
+    this.name = 'ResponsePending';
+    this.response_id = responseId;
+    this.status = status;
+  }
+}
+
+/** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
+export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false,
+  responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
+  const receipt = capabilities?.responses?.creation_receipt;
+  if (receipt?.header !== 'Idempotency-Key' || receipt.requires_store !== true ||
+      receipt.lookup_field !== 'q4t_replay_only' || receipt.lookup_value !== true ||
+      receipt.recovery !== 'retrieve_original_resource_or_stream' ||
+      receipt.missing_receipt !== 'stored_write_outcome_unknown') {
+    throw new ResponseStreamProtocolError('Stored Response lookup is unavailable', responseId);
+  }
+  if (typeof key !== 'string' || !key.length || key.length > 255 || /[^!-+\--~]/.test(key) ||
+      typeof multiAgent !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid lookup key or selector', responseId);
+  }
+  if (!request || typeof request !== 'object' || Array.isArray(request) ||
+      (request.store != null && request.store !== true) ||
+      (request.stream != null && typeof request.stream !== 'boolean') ||
+      ['q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
+    throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
+  }
+  const headers = { 'Idempotency-Key': key };
+  if (multiAgent) headers['OpenAI-Beta'] = 'responses_multi_agent=v1';
+  const original = structuredClone(request);
+  const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
+  const reply = await client.responses.create({ ...original, q4t_replay_only: true },
+    { headers, maxRetries: 0, signal });
+  const resource = original.stream ? await readResponseTerminal(reply, checks) : reply;
+  const id = resource?.id;
+  if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
+      (responseId != null && id !== responseId) || resource.object !== 'response' || resource.store !== true) {
+    throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
+  }
+  if (resource.status === 'queued' || resource.status === 'in_progress') {
+    checkContext(resource, id, requestContext(original, id));
+    checkProgress('response.created', resource, id, null, false, null);
+    throw new ResponsePending(id, resource.status);
+  }
+  return original.stream ? resource : readResponseResource(resource, checks);
+}
+
 const assistantRunEnd = new Set(['requires_action', 'cancelled', 'failed', 'completed',
   'incomplete', 'expired'].map(status => 'thread.run.' + status));
 const messageEvents = new Set(['created', 'in_progress', 'delta', 'completed', 'incomplete']

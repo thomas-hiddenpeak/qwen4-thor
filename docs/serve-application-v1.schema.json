@@ -9155,6 +9155,10 @@
               "type": "null"
             }
           ]
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [],
@@ -9208,6 +9212,23 @@
             "properties": {
               "stream": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ]
+          },
+          "then": {
+            "properties": {
+              "store": {
+                "enum": [
+                  true,
+                  null
+                ]
               }
             }
           }
@@ -74751,6 +74772,10 @@
             }
           ]
         },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
+        },
         "multi_agent": {
           "anyOf": [
             {
@@ -74813,6 +74838,23 @@
             "properties": {
               "stream": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ]
+          },
+          "then": {
+            "properties": {
+              "store": {
+                "enum": [
+                  true,
+                  null
+                ]
               }
             }
           }

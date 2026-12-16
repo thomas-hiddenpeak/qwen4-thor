@@ -121,15 +121,15 @@ class StoredToolPages(unittest.TestCase):
 
 
 class StoredChatContract(unittest.TestCase):
-    def test_optional_write_key_is_limited_to_four_stored_operations(self):
-        stored = {'/v1/chat/completions/{completion_id}', '/v1/conversations',
+    def test_optional_write_key_is_limited_to_stored_operations(self):
+        stored = {'/v1/chat/completions/{completion_id}', '/v1/conversations', '/v1/responses',
                   '/v1/conversations/{conversation_id}',
                   '/v1/conversations/{conversation_id}/items'}
         for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
             paths = json.loads((ROOT / 'docs' / filename).read_bytes())['paths']
             self.assertTrue(stored.issubset(paths))
             for path, operations in paths.items():
-                if not path.startswith(('/v1/chat/', '/v1/conversations')):
+                if not path.startswith(('/v1/chat/', '/v1/conversations', '/v1/responses')):
                     continue
                 for method, operation in operations.items():
                     if not isinstance(operation, dict):
@@ -143,6 +143,8 @@ class StoredChatContract(unittest.TestCase):
                     self.assertEqual(fields[0]['in'], 'header')
                     self.assertFalse(fields[0]['required'])
                     self.assertIn('q4t_replay_only=true', fields[0]['description'])
+                    if path == '/v1/responses':
+                        self.assertIn('requires storage', fields[0]['description'])
                     validate = Draft202012Validator(fields[0]['schema'])
                     for valid in ('!+-~', 'client-37', 'a'*255):
                         validate.validate(valid)

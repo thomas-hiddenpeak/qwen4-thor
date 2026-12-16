@@ -723,6 +723,12 @@ def schema(graph):
         content['required'].append('logprobs')
     configuration = definitions['agent_'+str(agents['roots']['configuration'])]
     configuration['properties']['max_concurrent_subagents'] = dict(type='integer', minimum=0)
+    # The marker belongs only to HTTP creation, including its agent selector.
+    # Prompt defaults, token counting and compaction must never inherit it.
+    request['properties']['q4t_replay_only'] = replay_only()
+    request['allOf'].append({
+        'if': dict(required=['q4t_replay_only']),
+        'then': dict(properties=dict(store=dict(enum=[True, None])))})
     # The SDK selects these extra history variants with an HTTP header.
     # Copy just the selected request and keep each original array item union.
     for name in ('response_create', 'response_compact', 'input_tokens_request',
@@ -1090,14 +1096,17 @@ def add_openapi(paths, response, error):
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 schema=dict(type='string', minLength=1, maxLength=255, pattern=r'^[!-+\--~]+$')))
 
-        if body in ('conversation_create', 'conversation_update',
+        if body in ('response_create', 'conversation_create', 'conversation_update',
                     'conversation_items_create', 'stored_chat_update'):
+            creation = (' Responses creation requires storage (default true). A matching key '
+                        'reads the current state or original event stream without another '
+                        'generation. Keep the same multi-agent selector.' if body == 'response_create' else '')
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 description='Optional q4t stored write receipt. Reuse the same key within 24 hours '
                             'with the same owner, request target and JSON value to recover the '
                             'original result while the resource and its items remain available. '
                             'Required for q4t_replay_only=true. Use this flag to prevent a new '
-                            'write if the receipt is absent or expired.',
+                            'write if the receipt is absent or expired.' + creation,
                 schema=dict(type='string', minLength=1, maxLength=255, **{
                     'not': {'pattern': r'[^!-+\--~]'}})))
 

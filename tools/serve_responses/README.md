@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+See the [read-only recovery examples](../../docs/evidence/serve-responses-receipt-client-20261217/README.md) for Python and Node. The client requires a native endpoint advertising Responses creation receipts.
+
 These development tools do not add runtime dependencies. The native engine
 handles Responses and Conversations directly. The pinned OpenAI Node SDK 7.47.0
 and TypeScript 5.9.3 inspect and validate the public wire contract.
@@ -667,7 +669,7 @@ codes, and official HTTP `usage:null` on active/cancelled responses. A successfu
 terminal requires actual usage.
 
 `test_contract.py` keeps historical nonconforming wire as negative evidence and
-validates new JSON/SSE without filling missing fields. Set
+validates new JSON/SSE without filling missing fields. The default capture contains 41 verified JSON resources and SSE events from the [creation receipt run](../../docs/evidence/serve-responses-creation-receipt-20261217/README.md). To check another capture, set
 `Q4T_CURRENT_APPLICATION_WIRE` to colon-separated native capture directories and
 `Q4T_TEST_OUTPUT_DIR` to a private output directory. `test_background_sdk.mjs`
 uses CPU fixtures and kills only its own fixture for recovery. Real model

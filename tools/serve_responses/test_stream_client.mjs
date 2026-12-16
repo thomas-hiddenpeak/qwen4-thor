@@ -3,7 +3,25 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError } from './stream_client.mjs';
+  readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
+  recoverStoredResponse } from './stream_client.mjs';
+
+test('unavailable or invalid receipt lookup never contacts the SDK', async () => {
+  const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
+    lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
+    missing_receipt: 'stored_write_outcome_unknown' };
+  const caps = { responses: { creation_receipt: receipt } };
+  const cases = [[{}, 'key', {}], [{}, 'key', { responses: {} }]];
+  for (const field of Object.keys(receipt)) {
+    cases.push([{}, 'key', { responses: { creation_receipt: { ...receipt, [field]: null } } }]);
+  }
+  for (const key of ['', 1, 'a,b', 'a b', 'k\n', 'x'.repeat(256), '键']) cases.push([{}, key, caps]);
+  for (const bad of [null, [], {store: false}, {store: 1}, {stream: 0}, {q4t_replay_only: false},
+    {extra_headers: {}}, {extra_body: {}}, {extra_query: {}}]) cases.push([bad, 'key', caps]);
+  for (const [request, key, capabilities] of cases) {
+    await assert.rejects(recoverStoredResponse(null, request, {key, capabilities}), ResponseStreamProtocolError);
+  }
+});
 
 function failedFixture() {
   return { id: 'r', object: 'response', status: 'failed', output: [], usage: null,

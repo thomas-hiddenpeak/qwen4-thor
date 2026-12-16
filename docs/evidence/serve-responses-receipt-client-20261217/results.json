@@ -1,0 +1,1694 @@
+{
+  "node-6.34.0": [
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ],
+  "node-7.47.0": [
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ],
+  "python-2.33.0": [
+    {
+      "name": "completed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ],
+  "python-2.8.1": [
+    {
+      "name": "completed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ],
+  "python-3.42.1": [
+    {
+      "name": "completed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ],
+  "python-3.55.1": [
+    {
+      "name": "completed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": false,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "completed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "sse",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "queued",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "queued"
+    },
+    {
+      "name": "working",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "in_progress"
+    },
+    {
+      "name": "missing",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 409
+    },
+    {
+      "name": "removed",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    },
+    {
+      "name": "unavailable",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 503
+    },
+    {
+      "name": "mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "stream-mismatch",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "truncated",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "wrong-model",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "no-store",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "selector",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": "completed"
+    },
+    {
+      "name": "omitted-stream",
+      "asynchronous": true,
+      "requests": [
+        [
+          "POST",
+          "0",
+          "/v1/responses"
+        ]
+      ],
+      "outcome": 404
+    }
+  ]
+}
