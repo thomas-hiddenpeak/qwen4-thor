@@ -25,6 +25,7 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 | 目标模型架构细节 (qwen4_exp) | [docs/MODEL.md](docs/MODEL.md) |
 | 参考项目说明 | [docs/REFERENCE.md](docs/REFERENCE.md) |
 | 文档总索引 | [docs/README.md](docs/README.md) |
+| 按读者更新文档、复核示例与归档 | [文档维护规则](docs/DOCUMENTATION.md) |
 | 工程决策、长任务接续与交付 | [工程治理](docs/ENGINEERING_GOVERNANCE.md) |
 
 ## 硬性约定
@@ -89,6 +90,8 @@ PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完�
 Serve 接续先执行 `python3 -IB tools/ci/serve_handoff.py --check`，或复用同一提交的核对结果。
 默认读取 Git，另查未提交工作和实际部署。版本冲突先对账，继续不依赖该结论的工作。
 治理改动按使用入口验收。主线规则须核实主线包含改动及对应检查实际执行，工作分支推送只记阶段进展。
+涉及用户可见行为时同步维护对应手册并核对交付渠道。状态页保留登记与任务概览在前，
+近期交接简述阻塞和下一步，过程及依据写入日志和专题。里程碑按[文档维护规则](docs/DOCUMENTATION.md)归档。
 
 ## 快速上手
 
