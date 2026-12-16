@@ -128,6 +128,48 @@ class StoredChatRecovery(unittest.TestCase):
             with self.assertRaises(client.ProtocolError):
                 restore(dict(audio, prompt_cache_breakpoint=bad))
 
+    def test_visual_limit_counts_sources_across_pages_not_projected_frames(self):
+        cid, pages, _ = self.capture()
+        url = "data:image/png;base64,AQ=="
+        image = dict(type="image_url", image_url=dict(url=url))
+        audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))
+        for page in pages:
+            page["data"] = [dict(id=row["id"], role="user", content=None,
+                                 content_parts=[image, audio]) for row in page["data"]]
+        last = pages[-1]["data"][-1]
+        clip = dict(video_frames=[url] * 32)
+        last["original_content_parts"] = [image, audio, image, clip]
+        last["content_parts"] += [image] * 33
+        history = client.restore_stored_messages(cid, pages)
+        self.assertEqual(history[-1]["content"], last["original_content_parts"])
+        last["original_content_parts"].append(image)
+        last["content_parts"].append(image)
+        with self.assertRaisesRegex(client.ProtocolError, "too many stored visual items"):
+            client.restore_stored_messages(cid, pages)
+
+    def test_stored_image_source_and_frame_transport(self):
+        cid, pages, _ = self.capture()
+        item = pages[0]["first_id"]
+
+        def restore(url, frame=False):
+            part = dict(type="image_url", image_url=dict(url=url))
+            row = dict(id=item, role="user", content=None, content_parts=[part])
+            if frame:
+                row.update(original_content_parts=[dict(video_frames=[url, url])], content_parts=[part, part])
+            page = dict(object="list", first_id=item, last_id=item, data=[row], has_more=False)
+            return client.restore_stored_messages(cid, [page])
+
+        limit = "https://a/" + "界"*2727 + "z"
+        for url in ("https://example.invalid/a@b", limit, "data:image/webp;base64,AA=="):
+            self.assertEqual(restore(url)[0]["content"][0]["image_url"]["url"], url)
+            with self.assertRaises(client.ProtocolError):
+                restore(url, frame=True)
+        for url in ("https://user@host", "https:///empty", "http://host/a b", "http://host/a\\b",
+                    limit + "z", "data:image/png;base64,", "data:image/png;base64,AB==",
+                    "data:image/svg+xml;base64,AA==", "AAB=", "file:///bad"):
+            with self.assertRaises(client.ProtocolError):
+                restore(url)
+
     def test_audio_limit_spans_stored_pages(self):
         cid, pages, _ = self.capture()
         audio = dict(type="input_audio", input_audio=dict(data="AQ==", format="mp3"))

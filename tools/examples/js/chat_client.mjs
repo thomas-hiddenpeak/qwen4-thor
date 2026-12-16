@@ -1229,6 +1229,22 @@ function storedImage(image, frame = false) {
   const details = frame ? ['auto'] : ['auto', 'low', 'high', 'original'];
   requireValue(result.detail === undefined || details.includes(result.detail), 'invalid stored image detail');
   const url = text(result?.url, 'invalid stored image URL', true);
+  // ParseImageInputSource accepts remote images. DecodeMediaUrl accepts
+  // inline frames only. Neither check should make the client fetch a URL.
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    const authority = /^https?:\/\/([^/?#]+)/.exec(url);
+    requireValue(!frame && Buffer.byteLength(url) <= 8192 && authority &&
+      !authority[1].includes('@') && !/[\x00-\x20\x7f\\]/.test(url), 'invalid stored remote image');
+    return result;
+  }
+  if (url.startsWith('data:')) {
+    const header = /^data:image\/(png|jpeg|gif|webp);base64,/.exec(url);
+    requireValue(header && (!frame || header[1] !== 'webp') && header[0].length < url.length,
+      'invalid stored image data URI');
+    storedBase64(url.slice(header[0].length));
+    return result;
+  }
+  storedBase64(url);
   for (const [prefix, mime] of [['iVBORw0KGgo', 'png'], ['/9j/', 'jpeg'], ['R0lGOD', 'gif'], ['UklGR', 'webp']]) {
     if (url.startsWith(prefix)) return { ...result, url: 'data:image/' + mime + ';base64,' + url };
   }
@@ -1274,11 +1290,11 @@ function storedContent(row) {
   if (source === null) {
     requireValue(typeof row.content === 'string' ||
       (row.content === null && ['assistant', 'function'].includes(row.role)), 'missing stored content');
-    return 0;
+    return { audioParts: 0, visualItems: 0 };
   }
   requireValue(Array.isArray(source) && source.length, 'invalid stored parts');
   const projected = [], texts = [], refusals = [];
-  let audioParts = 0;
+  let audioParts = 0, visualItems = 0;
   for (const part of source) {
     requireValue(object(part), 'invalid stored content part');
     cacheBreakpoint(part);
@@ -1293,6 +1309,8 @@ function storedContent(row) {
       projected.push({ ...part, type: 'text' });
     } else {
       requireValue(row.role === 'user', 'media requires a user message');
+      // One source video consumes one item even after frame projection.
+      if (Object.hasOwn(part, 'video_frames') || Object.hasOwn(part, 'image_url')) visualItems++;
       if (Object.hasOwn(part, 'video_frames')) {
         fields(part, ['type', 'video_frames', 'video_timestamps', 'detail', 'prompt_cache_breakpoint']);
         requireValue((part.type === undefined || part.type === 'video_frames') &&
@@ -1338,7 +1356,7 @@ function storedContent(row) {
     if (row.refusal === refusals.join('')) delete row.refusal;
   }
   row.content = source;
-  return audioParts;
+  return { audioParts, visualItems };
 }
 
 function storedCallId(call) {
@@ -1410,6 +1428,7 @@ class StoredMessages {
     this.expected = expectedCount;
     this.messages = [];
     this.audioParts = 0;
+    this.visualItems = 0;
     this.more = true;
   }
 
@@ -1449,8 +1468,11 @@ class StoredMessages {
       if (msg.role === 'function') requireValue(msg.content_parts === null &&
         !['original_content_parts', 'audio', 'annotations'].some(key => Object.hasOwn(msg, key)),
       'invalid stored legacy result');
-      this.audioParts += storedContent(msg);
+      const { audioParts, visualItems } = storedContent(msg);
+      this.audioParts += audioParts;
+      this.visualItems += visualItems;
       requireValue(this.audioParts <= 8, 'too many stored audio parts');
+      requireValue(this.visualItems <= 8, 'too many stored visual items');
       projectSavedHistory([msg]);
       this.messages.push(msg);
     }
