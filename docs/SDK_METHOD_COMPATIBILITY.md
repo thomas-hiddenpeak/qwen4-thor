@@ -2,12 +2,14 @@
 
 ## 选择和核验客户端
 
+使用提示模板的 Responses 应用应向读取器传入原请求。将 `cursor.prompt_version` 与响应 ID、已核验的序号、`saw_output` 和原请求引用一起保存。跨进程续读时把该版本填入传给读取器的 `request.prompt.version`，只查询原响应。单次 GET 无法还原此前选择的默认版本。详见[续读示例与工具回包反例](evidence/serve-prompt-receipt-20261216/README.md)。
+
 原生 `/v1/prompts` 可保存 Responses 和 Realtime 版本。旧版声明可能拒绝服务已保存的有效版本。按[模板校验示例](evidence/serve-realtime-prompt-contract-20261216/README.md)使用同一提交的声明和配套校验器。省略 `api` 时使用 Responses。追加与切换前读取最新修订号，遇到 409 后先重读。
 
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-chat-argument-budgets-20261216/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
+| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-prompt-receipt-20261216/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。

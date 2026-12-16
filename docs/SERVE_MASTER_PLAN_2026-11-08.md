@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A01、A07、A08、A10、A11、A12、Q01、Q02 的模板引用与回包
+
+Python 和 Node [独立客户端](evidence/serve-prompt-receipt-20261216/README.md)在交出 Responses 工具调用或推进游标前，核对模板 ID、变量及已选版本。新包拒绝了旧包放过的 30 个异常回包，6 个正常回包均选出正确工具。80 次原生 CPU 引用对照、315 项定向测试、六版 SDK 的 150 次离线恢复通过。持久任务的 18 个运行文件未变。rev792 随包版本未换。
+
 ## A07、A08、A10、A11、A12、Q02 的模板注册与读取
 
 独立应用声明已支持显式 Responses 和 Realtime 提示模板的创建、追加与版本读回。配套校验器检查变量替换、分段上限和 Responses 工具检索配对。[207 组 CPU 对照](evidence/serve-realtime-prompt-contract-20261216/README.md)与原生结果一致，45 项单测和 20 份历史回包通过。只使用普通 JSON Schema 仍会漏过 35 组错误。rev792 未改。

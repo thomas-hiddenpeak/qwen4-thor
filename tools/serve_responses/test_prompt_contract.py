@@ -102,6 +102,26 @@ class PromptContract(unittest.TestCase):
                 self.assertEqual(not errors(body, 'prompt_select'), expected)
         self.assertTrue(errors(dict(after='id\n'), 'prompt_query'))
 
+    def test_consumer_references_and_resolved_versions(self):
+        valid = dict(id='p1', version='1', variables={'q':dict(type='input_text', text='{{x}}')})
+        for kind in ('response_create', 'agent_history_response_create', 'realtime_session'):
+            def ok(prompt):
+                body = dict(prompt=prompt)
+                if kind == 'realtime_session':
+                    body['type'] = 'realtime'
+                return not errors(body, kind)
+            self.assertTrue(ok(valid))
+            self.assertTrue(ok(None))
+            self.assertTrue(ok(dict(id='p1', version=None, variables=None)))
+            for change in (dict(id='a\n'), dict(id='x'*129), dict(id='é'), dict(version=''),
+                           dict(version='01'), dict(version='1\n'), dict(variables={'x y':'a'}),
+                           dict(variables={str(k):'a' for k in range(65)})):
+                with self.subTest(kind=kind, change=change):
+                    self.assertFalse(ok(dict(valid, **change)))
+        self.assertFalse(errors(valid,'prompt_resolved'))
+        self.assertTrue(errors(dict(id='p1'),'prompt_resolved'))
+        self.assertTrue(errors(dict(valid,version=None),'prompt_resolved'))
+
     def test_actual_native_resources_response_and_events(self):
         path = Path(os.environ.get('Q4T_PROMPT_WIRE', str(ROOT/
             'docs/evidence/serve-prompt-output-fix-20261110/fixtures/prompt-wire.jsonl')))

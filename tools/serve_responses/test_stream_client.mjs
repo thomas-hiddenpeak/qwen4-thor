@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -2428,4 +2429,72 @@ test('a resumed managed result must match before advancing the cursor', async ()
   events[0].item = receipt;
   assert.equal(await readResponseTerminal(events, { cursor, request }), response);
   assert.equal(cursor.sequence_number, 6);
+});
+
+function promptFrames() {
+  const url = new URL('../../docs/evidence/serve-prompts-business-20261110/background-replay.wire', import.meta.url);
+  return readFileSync(url, 'utf8').split(/\r?\n/).filter(line => line.startsWith('data:'))
+    .map(line => JSON.parse(line.slice(5)));
+}
+
+test('tool dispatch requires the original prompt and selected version', () => {
+  const resource = promptFrames().at(-1).response;
+  const request = { prompt: resource.prompt };
+  assert.deepEqual(responseClientCalls(resource, { request }).map(c => c.name), ['read_project_record']);
+  for (const change of [{ id: 'other' }, { version: '2' }, { version: '1\n' }, { version: null },
+    { variables: { x: 'changed' } }, { unknown: true }]) {
+    assert.throws(() => responseClientCalls({ ...resource, prompt: { ...resource.prompt, ...change } },
+      { request }), ResponseStreamProtocolError);
+  }
+  for (const prompt of [null, undefined]) {
+    assert.throws(() => responseClientCalls({ ...resource, prompt }, { request }), ResponseStreamProtocolError);
+  }
+  for (const other of [{ input: 'question' }, { prompt: null }]) {
+    assert.throws(() => responseClientCalls(resource, { request: other }), ResponseStreamProtocolError);
+  }
+});
+
+test('a resumed stream keeps the default version through rejected lookups', async () => {
+  const frames = promptFrames(), final = frames.at(-1).response;
+  const request = { prompt: { id: final.prompt.id }, stream: true };
+  const other = { ...final, prompt: { ...final.prompt, version: '2' } };
+  const cursor = new ResponseStreamCursor();
+  assert.equal(cursor.prompt_version, null);
+  await assert.rejects(readResponseTerminal(frames.slice(0,-1), {
+    request, cursor, retrieveStored: async () => other,
+  }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [2, '1']);
+  const bad = [...frames.slice(3,-1), { ...frames.at(-1), response: other }];
+  await assert.rejects(readResponseTerminal(bad, { cursor, request }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [2, '1']);
+  const restored = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number);
+  const pinned = { ...request, prompt: { ...request.prompt, version: cursor.prompt_version } };
+  await assert.rejects(readResponseTerminal(bad, { cursor: restored, request: pinned }), /prompt/);
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor }), final);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [30, '1']);
+});
+
+test('rejecting a progress snapshot keeps the previous prompt checkpoint', async () => {
+  const frames = promptFrames(), cursor = new ResponseStreamCursor();
+  const first = frames[0].response;
+  const bad = { ...first.prompt, version: '2' };
+  await assert.rejects(readResponseTerminal([{ ...frames[0], response: { ...first, prompt: bad } }],
+    { cursor, request: { prompt: first.prompt } }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [null, null]);
+  const next = { ...frames[1], response: { ...frames[1].response, prompt: bad } };
+  await assert.rejects(readResponseTerminal([frames[0], next], { cursor }), /prompt/);
+  assert.deepEqual([cursor.sequence_number, cursor.prompt_version], [0, '1']);
+});
+
+test('freeze the prompt variables before the first event', async () => {
+  const prompt = { id: 'prompt_a', variables: { a: { type: 'input_text', text: 'hello' } } };
+  const response = { object: 'response', id: 'r', status: 'completed', output: [],
+    prompt: { id: 'prompt_a', variables: { a: { text: 'hello', type: 'input_text' } }, version: '3' } };
+  assert.equal(readResponseResource(response, { request: { prompt } }), response);
+  async function* changed() {
+    prompt.variables.a.text = 'other';
+    response.prompt.variables.a.text = 'other';
+    yield { type: 'response.completed', response };
+  }
+  await assert.rejects(readResponseTerminal(changed(), { request: { prompt } }), /prompt/);
 });

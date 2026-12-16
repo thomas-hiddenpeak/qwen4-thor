@@ -39,9 +39,47 @@ const keys = (value, names) => object(value) && Object.keys(value).length === na
 const shortText = (value, limit) => typeof value === 'string' && value.length > 0 &&
   !/[\uD800-\uDFFF]/u.test(value) && new TextEncoder().encode(value).length <= limit;
 
-function requestContext(request, id) {
+function promptSignature(value, id, resolved) {
+  if (value == null) return null;
+  const { version, variables } = value;
+  if (!object(value) || Object.keys(value).some(k => !['id', 'version', 'variables'].includes(k)) ||
+      !shortText(value.id, 128) || /[^A-Za-z0-9_-]/.test(value.id) ||
+      ((resolved || version != null) && (typeof version !== 'string' || !/^[1-9][0-9]{0,8}$/.test(version)))) {
+    throw new ResponseStreamProtocolError('Invalid response prompt identity', id);
+  }
+  if (variables != null && (!object(variables) || Object.keys(variables).length > 64 ||
+      Object.keys(variables).some(k => !shortText(k, 64) || /[\x00-\x20\x7f{}]/.test(k)) ||
+      Object.values(variables).some(v => typeof v !== 'string' &&
+        !['input_text', 'input_image', 'input_file'].includes(v?.type)))) {
+    throw new ResponseStreamProtocolError('Invalid prompt variables', id);
+  }
+  // Pin a digest, never the inline file bytes or the caller's mutable object.
+  const sorted = (_, v) => object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v;
+  try {
+    const digest = createHash('sha256').update(JSON.stringify([value.id, variables], sorted)).digest('hex');
+    return Object.freeze({ digest, version: version ?? null });
+  } catch {
+    throw new ResponseStreamProtocolError('Invalid prompt variables', id);
+  }
+}
+
+function matchPrompt(requested, actual, id) {
+  if (requested === undefined || requested === actual) return;
+  if (requested && actual && requested.digest === actual.digest &&
+      (requested.version === null || requested.version === actual.version)) return;
+  throw new ResponseStreamProtocolError('Response prompt differs from request or stream', id);
+}
+
+function requestContext(request, id, pinned) {
   const expected = {};
-  if (request == null) return expected;
+  request ??= {};
+  if (Object.hasOwn(request, 'prompt') || Object.hasOwn(request, 'input')) {
+    expected.prompt = promptSignature(request.prompt, id, false);
+  }
+  if (pinned !== undefined) {
+    matchPrompt(expected.prompt, pinned, id);
+    expected.prompt = pinned;
+  }
   if (Object.hasOwn(request, 'model')) {
     if (!nonempty(request.model)) throw new ResponseStreamProtocolError('Invalid request model', id);
     expected.model = request.model;
@@ -61,7 +99,13 @@ function requestContext(request, id) {
 }
 
 function checkContext(resource, id, context, snapshot = false) {
+  if (!snapshot || Object.hasOwn(resource, 'prompt') || Object.hasOwn(resource, 'created_at')) {
+    const actual = promptSignature(resource.prompt, id, true);
+    matchPrompt(context.prompt, actual, id);
+    context.prompt = actual;
+  }
   for (const [key, value] of Object.entries(context)) {
+    if (key === 'prompt') continue;
     // Progress notifications can be projections containing only the ID.
     if (snapshot && !Object.hasOwn(resource, key)) continue;
     let observed = resource[key] ?? null;
@@ -2435,6 +2479,7 @@ export class ResponseStreamCursor {
   #sequenceNumber;
   #sawOutput;
   #progress;
+  #prompt;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -2457,12 +2502,15 @@ export class ResponseStreamCursor {
   get sequence_number() { return this.#sequenceNumber; }
   get saw_output() { return this.#sawOutput; }
   get _progress() { return this.#progress; }
+  get _prompt() { return this.#prompt; }
+  get prompt_version() { return this.#prompt?.version ?? null; }
 
   _advance(verified) {
     this._bind(verified.response_id);
     this.#sequenceNumber = verified.sequence_number;
     this.#sawOutput = verified.saw_output;
     this.#progress = verified.#progress;
+    this.#prompt = verified.#prompt;
   }
 
   _bind(id) {
@@ -2475,7 +2523,7 @@ export class ResponseStreamCursor {
     this.#responseId = id;
   }
 
-  _record(id, sequence, commit, progress, sawOutput = false) {
+  _record(id, sequence, commit, progress, sawOutput, prompt) {
     const next = this.#sequenceNumber === null ? 0 : this.#sequenceNumber + 1;
     if (!validSequence(sequence) || sequence !== next) {
       throw new ResponseStreamProtocolError('Unexpected response event sequence', this.#responseId ?? id);
@@ -2485,6 +2533,7 @@ export class ResponseStreamCursor {
       this.#sequenceNumber = sequence;
       this.#sawOutput ||= sawOutput;
       this.#progress = progress;
+      this.#prompt = prompt;
     }
   }
 }
@@ -2519,7 +2568,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
   const policy = reviewPolicy(request, responseId);
-  const context = requestContext(request, responseId);
+  const context = requestContext(request, responseId, cursor?._prompt);
   const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
@@ -2598,7 +2647,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Inconsistent response event numbering', responseId);
     }
     progress ??= 'projected';
-    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput);
+    if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context.prompt);
   }
   const checks = { policy, sawOutput, speech, calls, messages, shells, context, format, probabilities };
   if (!terminal) {
@@ -2609,7 +2658,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
   verifyTerminal(terminal, responseId, { ...checks, stored: false });
-  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal');
+  if (cursor) cursor._record(responseId, terminalSequence, true, 'terminal', false, context.prompt);
   if (checkpoint && cursor !== checkpoint) checkpoint._advance(cursor);
   return terminal;
 }

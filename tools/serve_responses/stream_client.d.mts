@@ -118,9 +118,11 @@ export class ResponseStreamCursor {
   readonly response_id: string | null;
   readonly sequence_number: number | null;
   readonly saw_output: boolean;
+  /** Save with the original request to pin the version across process restarts. */
+  readonly prompt_version: string | null;
 }
 
-/** Pass the original body, including model, previous_response_id, conversation,
+/** Pass the original body, including prompt, model, previous_response_id, conversation,
  * input, stream, text.format, include, top_logprobs, tools, tool_choice, max_tool_calls,
  * parallel_tool_calls, q4t_audio, moderation and cache prewarm. Reuse it on resume
  * and retrieval. Pending discovery, program and hosted tool events hold the

@@ -10,6 +10,84 @@ from tools.serve_responses.stream_client import (
     response_structured_text)
 
 
+class PromptBindingTests(unittest.TestCase):
+    @staticmethod
+    def frames():
+        from pathlib import Path
+        import json
+        folder = Path(__file__).resolve().parents[2]/'docs/evidence/serve-prompts-business-20261110'
+        return [json.loads(line[5:]) for line in (folder/'background-replay.wire').read_bytes().splitlines()
+                if line.startswith(b'data:')]
+
+    def test_delivery_requires_the_selected_prompt(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=dict(resource['prompt']))
+        self.assertEqual([c['name'] for c in response_client_calls(resource, request=request)],
+                         ['read_project_record'])
+        for changes in (dict(id='another'), dict(version='2'), dict(version=None),
+                        dict(version='1\n'), dict(variables={'x':'changed'}), dict(unknown=True)):
+            wrong = dict(resource, prompt=dict(resource['prompt'], **changes))
+            with self.subTest(changes=changes), self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+                response_client_calls(wrong, request=request)
+        for wrong in (dict(resource, prompt=None), {k:v for k,v in resource.items() if k!='prompt'}):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(wrong, request=request)
+        for request in (dict(prompt=None), dict(input='question'),
+                        dict(extra_body=dict(prompt=dict(id='wrong')))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(resource, request=request)
+
+    def test_resume_and_lookup_preserve_the_default_version(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        other = dict(final, prompt=dict(final['prompt'], version='2'))
+        cursor = ResponseStreamCursor()
+        self.assertIsNone(cursor.prompt_version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(frames[:-1], cursor=cursor, request=request, retrieve_stored=lambda _:other)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (2, '1'))
+        bad = frames[3:-1]+[dict(frames[-1], response=other)]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(bad, cursor=cursor, request=request)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (2, '1'))
+        restored = ResponseStreamCursor(cursor.response_id, cursor.sequence_number)
+        pinned = dict(request, prompt=dict(request['prompt'], version=cursor.prompt_version))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(bad, cursor=restored, request=pinned)
+        self.assertIs(read_response_terminal(frames[3:], cursor=cursor, request=request), final)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (30, '1'))
+
+    def test_rejected_progress_does_not_bind_or_advance(self):
+        frames = self.frames()
+        cursor = ResponseStreamCursor()
+        first = frames[0]['response']
+        bad = dict(first, prompt=dict(first['prompt'], version='2'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(frames[0], response=bad)], cursor=cursor,
+                                   request=dict(prompt=first['prompt']))
+        self.assertIsNone(cursor.sequence_number)
+        self.assertIsNone(cursor.prompt_version)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal([frames[0], dict(frames[1], response=dict(
+                frames[1]['response'], prompt=bad['prompt']))], cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.prompt_version), (0, '1'))
+
+    def test_nested_variables_are_frozen_before_reading(self):
+        prompt = dict(id='prompt_a', variables={'a':dict(type='input_text', text='hello')})
+        part = SimpleNamespace(type='input_text', text='hello', optional=None,
+                               model_fields_set={'text','type'})
+        resource = dict(object='response', id='r', status='completed', output=[],
+                        prompt=dict(id='prompt_a', variables={'a':part}, version='3'))
+        self.assertIs(read_response_resource(resource, request=dict(prompt=prompt)), resource)
+        def changed():
+            prompt['variables']['a']['text'] = 'other'
+            part.text = 'other'
+            yield dict(type='response.completed', response=resource)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal(changed(), request=dict(prompt=prompt))
+
+
 class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.cost = dict(input_tokens=8, output_tokens=2, total_tokens=10,
