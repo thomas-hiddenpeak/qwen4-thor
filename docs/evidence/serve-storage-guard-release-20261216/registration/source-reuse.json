@@ -1,0 +1,37 @@
+{
+  "client_sources": {
+    "tools/examples/chat_client.py": "0c24ad6d2c8cbd0863a3a16d2170045d0df2e4f9570b9dba65f852cf748c144c",
+    "tools/examples/js/chat_client.mjs": "48882779cf09b09e84e00272580ba7bf2cce0bd8d3d5b2fc512c7a43bf52337b",
+    "tools/serve_responses/stream_client.d.mts": "a3f6b9d7dafca42e59589af5220d0bccbf1a41f6ada944923dc4b81e98472feb",
+    "tools/serve_responses/stream_client.mjs": "0e72a8a00cdc4e1121704df40cc410a0af361165456e62bae01e45ee8d8154e8",
+    "tools/serve_responses/stream_client.py": "2fdab57eb5fe225c95fce4e5971444d77bc5a9449fdea6f7ab6620a3f314dfc0"
+  },
+  "service_sources": {
+    "tools/serve_recovery/profile_live_reuse.py": "eb8e2037e4ef0feeccb12fabfcd0e338b98857e58269f742fd394c66e6da9757"
+  },
+  "source_receipts": {
+    "docs/evidence/serve-chat-history-presence-20261216/change-validation.json": "bc71bb91aa22c98c8ae14082bca5c23c3839d2ada2a3ed6376889dfcb62b83ce",
+    "docs/evidence/serve-chat-page-memory-20261216/change-validation.json": "e99a7463fb404ce03796f2ff1094a5e5839d4f36bc63f85115e4799b4229c14e",
+    "docs/evidence/serve-chat-tool-identity-20261216/change-validation.json": "ad2ae78c0907ecdca257ce979462c5357a50aa7e91398cea0a02ec2bff54aaa9",
+    "docs/evidence/serve-client-citation-history-20261216/change-validation.json": "ba808a1cef079c3a4705bfd530996eb773abcd7e11dd8307945222188433d0d8",
+    "docs/evidence/serve-container-citation-checks-20261216/change-validation.json": "9bf8517d9175c1c9971607ddcfa5c658107b84462f9f8b94b0c051b7eedd6106",
+    "docs/evidence/serve-eval-sampling-memory-20261216/change-validation.json": "ff86ba608ba31a53a0e7ffe6a448e871ad9eb14e14b18ddd76c313550cf91acf",
+    "docs/evidence/serve-host-contract-groups-20261216/change-validation.json": "d4dd2ead93ed6acdaabf94695dcde02e4bdd3ea4592129a1aa05a18ada611e7c",
+    "docs/evidence/serve-mcp-approval-correlation-20261216/change-validation.json": "54eaac173b0a1acd71dcc49eadfaced46d6e0388ac2c41c845dca6fe3ed6fd9d",
+    "docs/evidence/serve-moe-stream-release-20261216/change-validation.json": "0cda584d4234032029ca66da8be35e53dd7a035a031a6b441ccccb124040d4d7",
+    "docs/evidence/serve-response-reconcile-memory-20261216/change-validation.json": "0ad61de8ef36cb41d0d86912966d6c0c771aabaaeb93045d060de96a587a7cc3",
+    "docs/evidence/serve-response-terminal-diagnostics-20261216/change-validation.json": "5d950c82baaba15baae8e50b6f47b2b800e4c98c680778194608979fe3d2cc28",
+    "docs/evidence/serve-responses-task-continuity-20261216/change-validation.json": "acd8af3dff46ff09ac9bf3a923afe75a0472739b36695d6c3e0319ddaba912b7",
+    "docs/evidence/serve-shell-file-citations-20261216/change-validation.json": "2abc4ed73641f6b3d91094e56cc76b045a404a66548f5200400f1b69d17eecc8",
+    "docs/evidence/serve-stored-chat-association-20261216/change-validation.json": "caeb435b974b277e7be0f93e6092f37ba3bb0f1e33d5274f0fe039885bcd58e5",
+    "docs/evidence/serve-stored-chat-replay-20261216/change-validation.json": "2884843d23b73c44fd1e994537d8963c22da34773bd5c7277546cc148007a3aa",
+    "docs/evidence/serve-structured-timeout-ops-20261216/change-validation.json": "556c6d96c77f6a794239565eb67059a4715d852291bd040db05ead5ff0cd810e",
+    "docs/evidence/serve-tool-history-handoff-20261216/change-validation.json": "070dda0464fa20ebd0085290dba683a82156d2ff56d6584b0ac29f3047404ba6",
+    "docs/evidence/serve-tool-item-metadata-20261216/change-validation.json": "e3b21965ecec9667fdb45a6074d3e9d3be5aa6e47c90153afdc6a073b06680f7"
+  },
+  "changed_schema_files": [
+    "schemas/application.json",
+    "schemas/message.json",
+    "schemas/openapi.json"
+  ]
+}

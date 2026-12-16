@@ -1,0 +1,97 @@
+[
+  {
+    "key": "history",
+    "condition": "Applications requiring the bundled Chat and Responses clients to reject non-replayable tool histories before dispatch.",
+    "receipts": [
+      "docs/evidence/serve-chat-history-presence-20261216/change-validation.json",
+      "docs/evidence/serve-chat-tool-identity-20261216/change-validation.json",
+      "docs/evidence/serve-client-citation-history-20261216/change-validation.json",
+      "docs/evidence/serve-container-citation-checks-20261216/change-validation.json",
+      "docs/evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
+      "docs/evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
+      "docs/evidence/serve-stored-chat-association-20261216/change-validation.json",
+      "docs/evidence/serve-stored-chat-replay-20261216/change-validation.json",
+      "docs/evidence/serve-tool-history-handoff-20261216/change-validation.json",
+      "docs/evidence/serve-tool-item-metadata-20261216/change-validation.json"
+    ],
+    "changed_native": [],
+    "service": [],
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/js/chat_client.mjs",
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.d.mts"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+        "engine": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+        "protocol": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+        "inputs": "d01a350444d806034bb85726db14ac5d0f595882119c7a0ba298bae5762d305e"
+      },
+      "fallback": {
+        "manifest": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+        "engine": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+        "protocol": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+        "inputs": "8cdd24f546bff06f9330f76cfdef57303a6a9b78fb7c130a4967b9d17339d63e"
+      }
+    }
+  },
+  {
+    "key": "storage",
+    "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending. Also covers deployments requiring memory admission for expanded stored Chat message pages. Deployments relying on hosted shell file citations also need both package roles verified. Explicit MoE stream teardown must also be verified on both roles before deployment.",
+    "receipts": [
+      "docs/evidence/serve-chat-page-memory-20261216/change-validation.json",
+      "docs/evidence/serve-eval-sampling-memory-20261216/change-validation.json",
+      "docs/evidence/serve-moe-stream-release-20261216/change-validation.json",
+      "docs/evidence/serve-response-reconcile-memory-20261216/change-validation.json",
+      "docs/evidence/serve-shell-file-citations-20261216/change-validation.json"
+    ],
+    "changed_native": [
+      "include/q4t/quant/moe_gemm.h",
+      "include/q4t/server/chat_server.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_output.h",
+      "src/quant/moe_gemm.cu",
+      "src/server/chat_generation.cpp",
+      "src/server/chat_http.cpp",
+      "src/server/chat_server.cpp",
+      "src/server/chat_storage.cpp",
+      "src/server/container_execution.cpp",
+      "src/server/containers_internal.h",
+      "src/server/program_shell.cpp",
+      "src/server/responses_execution.cpp",
+      "src/server/responses_file_citations.cpp",
+      "src/server/responses_jobs.cpp",
+      "src/server/responses_python_execution.cpp",
+      "src/server/responses_shell_execution.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "clients": [],
+    "schemas": [
+      "schemas/application.json",
+      "schemas/message.json",
+      "schemas/openapi.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+        "engine": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+        "protocol": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+        "inputs": "d01a350444d806034bb85726db14ac5d0f595882119c7a0ba298bae5762d305e"
+      },
+      "fallback": {
+        "manifest": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+        "engine": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+        "protocol": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+        "inputs": "8cdd24f546bff06f9330f76cfdef57303a6a9b78fb7c130a4967b9d17339d63e"
+      }
+    }
+  }
+]

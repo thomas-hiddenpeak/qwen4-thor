@@ -24,7 +24,7 @@ const messages = await api.storedMessages(completionId, {
 
 在线读取按升序分页，共用一个网络时限，每页 1 至 100 条。最多还原 4,096 条，累计限 32 MiB，Node 单次 GET 另限 8 MiB。发起新请求时仍适用原请求大小限制。两端按记录 ID 和序号核对行标识，检查内容投影和跨页工具结果。发现异常不会返回部分历史。若服务恰在合法前缀上提前报告结束，只有提供独立的原始消息数才能查出少行。消息标识不能证明内容可信，媒体和文件引用仍需有效授权。
 
-读取时收到 `503 chat_page_memory_exhausted` 表示当前页展开余量不足。保留原始 completion_id，待余量恢复后再调用读取入口。可缩小每页条数。若是 `object_reply_memory_exhausted`，存储帧可能在分页前就已超过可用余量。两种情况都不要重发原 Chat 或工具操作。见[实机续聊及中断回放](evidence/serve-chat-page-memory-20261216/README.md)。rev790 尚未包含展开检查。
+读取时收到 `503 chat_page_memory_exhausted` 表示当前页展开余量不足。保留原始 completion_id，待余量恢复后再调用读取入口。可缩小每页条数。若是 `object_reply_memory_exhausted`，存储帧可能在分页前就已超过可用余量。两种情况都不要重发原 Chat 或工具操作。见[实机续聊及中断回放](evidence/serve-chat-page-memory-20261216/README.md)。[rev792 主备包](evidence/serve-storage-guard-release-20261216/README.md)均按展开后的页面预留余量，rev790 尚未包含此检查。
 
 ## Chat 工具回填前的 ID 和名称检查
 
@@ -84,7 +84,7 @@ selected = reply.select(index)
 
 调用方取消或达到 `timeoutMs` 时，本次调用会拒绝，即使 `sink` 或自定义 Fetch 仍在等待。异常的 `capture` 保留已经读取的原始前缀和 `transport_eof`，客户端不会重试生成。回调自身已发起的文件或网络写入由应用收尾。只从成功返回的完整响应提取和执行工具。 [合同与失败反例](../tools/examples/js/test_chat_client.mjs)
 
-Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。已登记 rev762 中的客户端会随下次综合封包更新。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
+Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。此项已随后续版本交付。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
 
 ## 2026 年 11 月 2 至 3 日的开发与验收记录
 
