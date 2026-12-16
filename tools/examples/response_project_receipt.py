@@ -157,6 +157,8 @@ def _commit_read(root, intent, binding):
     _save(root / "claim", binding)
     source = _read_revision(intent)
     saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
+    if intent["version"] == "responses-release-v2":
+        _AnswerEvents(root, saved["answer"]).create()
     _save(root / "result", saved)
     return saved
 
@@ -193,12 +195,12 @@ class ResponsesReleaseLookup:
         self.tenant = _scope(tenant)
         self.options = dict(model=model, record=record, sha256=sha256)
 
-    def _expected(self, job):
+    def _expected(self, job, version="responses-release-v2"):
         scope = store.digest([str(self.root), self.tenant, str(self.api.base_url),
                               self.api.api_key, getattr(self.api, "organization", None),
                               getattr(self.api, "project", None)])
         intent = _response_intent(scope, **self.options, job=job)
-        return dict(intent, version="responses-release-v1")
+        return dict(intent, version=version)
 
     def start(self, *, capabilities):
         intent = self._expected(secrets.token_hex(16))
@@ -219,10 +221,11 @@ class ResponsesReleaseLookup:
         store.private(root, True)
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
-            if intent.get("version") != "responses-release-v1":
+            version = intent.get("version")
+            if version not in ("responses-release-v1", "responses-release-v2"):
                 raise ValueError("unexpected Responses operation")
             job = intent["call"]["body"]["metadata"]["job"]
-            if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job):
+            if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
                 raise ValueError("unrelated Responses operation")
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
@@ -238,19 +241,28 @@ class ResponsesReleaseLookup:
                     raise ValueError("unrelated Responses tool result")
                 if os.path.lexists(final):
                     receipt = _load(final)
-                    if receipt["result"] != store.digest(saved):
+                    answer = receipt["answer"]
+                    rid = answer.get("response_id")
+                    if (receipt["result"] != store.digest(saved)
+                            or not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+                            or rid == binding["response_id"] or answer != self._proof(rid, binding, source)):
                         raise ValueError("unrelated Responses answer")
-                    return receipt["answer"]
+                    if os.path.lexists(root / "answer-id"):
+                        pin = _load(root / "answer-id")
+                        if pin != dict(operation=store.digest(saved["answer"]), id=rid):
+                            raise ValueError("unrelated Responses answer ID")
+                    return answer
                 create_answer = False
             else:
-                if any(os.path.lexists(p) for p in (result, final, root / "answer-id")):
+                if any(os.path.lexists(p) for p in (result, final, root / "answer-id", root / "answer-events")):
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = self._turn(intent["call"], capabilities, create=start)
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
-            reply = self._turn(saved["answer"], capabilities, create=create_answer)
+            log = _AnswerEvents(root, saved["answer"]) if version == "responses-release-v2" else None
+            reply = self._turn(saved["answer"], capabilities, create=create_answer, log=log)
             source = saved["source"]
             output = reply["output"]
             if (reply["id"] == binding["response_id"] or reply["status"] != "completed"
@@ -260,20 +272,46 @@ class ResponsesReleaseLookup:
                     or output[0]["content"][0]["type"] != "output_text"
                     or output[0]["content"][0]["text"] != str(source["publication_revision"])):
                 raise ValueError("answer does not match the pinned publication")
-            proof = dict(response_id=reply["id"], previous_response_id=binding["response_id"],
-                         call_id=binding["call_id"], **source)
+            proof = self._proof(reply["id"], binding, source)
             _save(final, dict(result=store.digest(saved), answer=proof))
             return proof
 
-    def _turn(self, operation, capabilities, *, create):
+    @staticmethod
+    def _proof(rid, binding, source):
+        return dict(response_id=rid, previous_response_id=binding["response_id"],
+                    call_id=binding["call_id"], **source)
+
+    def _turn(self, operation, capabilities, *, create, log=None):
         body, key = operation["body"], operation["key"]
         path = self.root / ("answer-id" if body["stream"] else "call-id")
         digest = store.digest(operation)
+        pin = None
         if os.path.lexists(path):
             pin = _load(path)
             if create or pin["operation"] != digest:
                 raise ValueError("unrelated Responses polling record")
-            return _wire(responses.retrieve_stored_response(self.api, body, response_id=pin["id"]))
+            if log is None:
+                return _wire(responses.retrieve_stored_response(self.api, body, response_id=pin["id"]))
+        if log is not None:
+            prefix = list(log.read())
+            if prefix:
+                if create:
+                    raise UnresolvedRead("another process already received this answer")
+                rid = pin["id"] if pin is not None else None
+
+                def retrieve(identifier):
+                    # An exit after syncing response.created but before saving
+                    # the separate ID still permits exactly one verified GET.
+                    if pin is None:
+                        _save(path, dict(operation=digest, id=identifier))
+                    return responses.retrieve_stored_response(self.api, body, response_id=identifier)
+
+                events = (responses._recovery_event(e, body, rid) for e in prefix)
+                return _wire(responses.read_response_terminal(
+                    events, response_id=rid, cursor=responses.ResponseStreamCursor(),
+                    request=body, retrieve_stored=retrieve))
+            if pin is not None:
+                raise UnresolvedRead("missing Responses creation event")
 
         original, options = responses._recovery_options(body, key, capabilities, False, None)
         if create:
@@ -299,7 +337,11 @@ class ResponsesReleaseLookup:
                     try:
                         responses._recovered(snapshot, original, cursor.response_id)
                     except responses.ResponsePending as pending:
+                        if log is not None:
+                            log.record(store.encode(_wire(event)))
                         _save(path, dict(operation=digest, id=pending.response_id))
+                elif log is not None and responses._field(event, "type") not in responses._TERMINALS:
+                    log.record(store.encode(_wire(event)))
 
         with reply as stream:
             resource = responses.read_response_terminal(checked(stream), cursor=cursor,
@@ -307,40 +349,88 @@ class ResponsesReleaseLookup:
         return _wire(responses._recovered(resource, original, cursor.response_id))
 
 
-class _ChatEvents:
-    """Keep the strongest verified prefix, including across interrupted replays."""
+class _EventLog:
+    """A private, bounded chain of complete frames for one operation."""
 
-    def __init__(self, root, intent):
-        self.path = root / "received"
-        self.head = bytes.fromhex(store.digest(intent))
+    def __init__(self, path, operation):
+        self.path = path
+        self.head = bytes.fromhex(store.digest(operation))
         self.digest = self.head
         self.size = len(self.head)
-        self.pending = bytearray()
-        self.previous = None
 
     def create(self):
         store.write_new(self.path, self.head)
 
-    def read(self):
+    def frames(self):
         if not os.path.lexists(self.path):
-            raise UnresolvedRead("missing Chat event record")
+            raise UnresolvedRead("missing stream event record")
         before = store.private(self.path)
         if before.st_size > store.MAX_WIRE_BYTES:
-            raise UnresolvedRead("oversized Chat event record")
+            raise UnresolvedRead("oversized stream event record")
         raw = self.path.read_bytes()
         if not raw.startswith(self.head):
-            raise UnresolvedRead("unrelated Chat event record")
+            raise UnresolvedRead("unrelated stream event record")
         offset, digest = len(self.head), self.head
-        received = bytearray()
         while offset < len(raw):
             size = int.from_bytes(raw[offset:offset + 4], "big")
             check = raw[offset + 4:offset + 36]
             frame = raw[offset + 36:offset + 36 + size]
             if not size or len(frame) != size or hashlib.sha256(digest + frame).digest() != check:
-                raise UnresolvedRead("damaged Chat event record")
-            received.extend(frame)
+                raise UnresolvedRead("damaged stream event record")
+            yield frame
             offset, digest = offset + 36 + size, check
-        return bytes(received) or None
+
+    def record(self, frame):
+        if self.size + len(frame) + 36 > store.MAX_WIRE_BYTES:
+            raise UnresolvedRead("stream event budget exceeded")
+        digest = hashlib.sha256(self.digest + frame).digest()
+        record = len(frame).to_bytes(4, "big") + digest + frame
+        self._commit(record)
+        self.size += len(record)
+        self.digest = digest
+
+    def _commit(self, record):
+        self._append(record)
+
+    def _append(self, record):
+        before = store.private(self.path)
+        fd = os.open(self.path, os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW)
+        try:
+            current = os.fstat(fd)
+            if (not os.path.samestat(before, current) or current.st_size != self.size or
+                    os.write(fd, record) != len(record)):
+                raise UnresolvedRead("incomplete stream event write")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+class _AnswerEvents(_EventLog):
+    """Persist verified nonterminal Responses events before the next read."""
+
+    def __init__(self, root, operation):
+        super().__init__(root / "answer-events", operation)
+
+    def read(self):
+        for i, frame in enumerate(self.frames()):
+            event = chat_client.load_json(frame.decode("utf-8"))
+            if (not isinstance(event, dict) or not isinstance(event.get("type"), str)
+                    or event["type"] in responses._TERMINALS
+                    or (i == 0 and event.get("type") != "response.created")):
+                raise UnresolvedRead("invalid saved Responses event")
+            yield event
+
+
+class _ChatEvents(_EventLog):
+    """Keep the strongest verified prefix, including across interrupted replays."""
+
+    def __init__(self, root, intent):
+        super().__init__(root / "received", intent)
+        self.pending = bytearray()
+        self.previous = None
+
+    def read(self):
+        return b"".join(self.frames()) or None
 
     def continue_from(self, raw, body):
         self.previous = chat_client._received_stream(raw, body, None)
@@ -397,28 +487,14 @@ class _ChatEvents:
             self.pending.extend(line)
         if not self.pending or line not in (b"\n", b"\r", b"\r\n"):
             return
-        frame = bytes(self.pending) + line
-        digest = hashlib.sha256(self.digest + frame).digest()
-        record = len(frame).to_bytes(4, "big") + digest + frame
+        self.record(bytes(self.pending) + line)
+        self.pending.clear()
+
+    def _commit(self, record):
         if self.previous is None:
             self._append(record)
         else:
             self._extend(record)
-        self.pending.clear()
-        self.size += len(record)
-        self.digest = digest
-
-    def _append(self, record):
-        before = store.private(self.path)
-        fd = os.open(self.path, os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW)
-        try:
-            current = os.fstat(fd)
-            if (not os.path.samestat(before, current) or current.st_size != self.size or
-                    os.write(fd, record) != len(record)):
-                raise UnresolvedRead("incomplete Chat event write")
-            os.fsync(fd)
-        finally:
-            os.close(fd)
 
 
 class ChatReleaseLookup:

@@ -600,7 +600,9 @@ Python 异步入口为 `await read_response_terminal_async(events)`。续读已�
 
 要在连接中断后继续消费同一份结果，用 `store=true, background=true, stream=true` 创建响应，并在第一次读取前构造 `ResponseStreamCursor`。将它传给 Python 的 `read_response_terminal(events, cursor=cursor)`、异步同名入口 `read_response_terminal_async` 或 Node 的 `readResponseTerminal(events, { cursor })`。SDK 抛出原始异常时，调用方仍可从游标读取 `response_id` 与最后连续确认的 `sequence_number`。收到终态后，读取器会等连接干净结束才提交它的序号。进程间可用这两个值重新构造游标，每个响应分别保存。
 
-Python 在处理已确认的断连时，可通过以下代码只取剩余事件。取得 ID 前就中断时，调用方缺少查询这个请求的标识。只有 ID 时，省略 `starting_after` 即可从头读取。
+Python 在已知响应 ID 时可用以下代码只取剩余事件。只有 ID 时，省略 `starting_after` 即可从头读取。若尚未收到 ID，且服务声明支持创建回执、应用已保存原键和请求，可用 `q4t_replay_only` 只查原操作。缺少这些条件时，不能用游标找回未知 ID 的操作。
+
+[同步 Python 项目查询](evidence/serve-project-answer-prefix-20261217/README.md)另存已核对的回答事件，跨进程恢复时同时检查消息 ID 和文本。仅保存 ID 和序号的游标无法核实已经消费的内容。
 
 ```python
 params = {} if cursor.sequence_number is None else {"starting_after": cursor.sequence_number}
