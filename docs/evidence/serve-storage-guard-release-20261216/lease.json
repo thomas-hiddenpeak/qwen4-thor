@@ -1,0 +1,48 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=45s",
+    "900s",
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/build/serve-storage-guard-release-20261216/capacity.py",
+    "/home/rm01/.codex/worktrees/program-python-dec12/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/capacity-01"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 1700320,
+      "request_id": "d94d5774d414fc486534a2711806c9ba",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0016072923317551613
+    },
+    "worker_pid": 1700320,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 464,
+    "completed_queries": 464
+  },
+  "finished": {
+    "utc": "2026-12-16T00:39:24.825379+00:00",
+    "monotonic": 5571647.342255666,
+    "pid": 1700318
+  }
+}

@@ -1950,7 +1950,12 @@
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
       "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
-      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "A02",
@@ -6712,7 +6717,12 @@
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
       "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json",
-      "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json"
+      "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "A09",
@@ -14607,7 +14617,12 @@
       "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json",
       "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
       "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
-      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "N01",
@@ -17081,7 +17096,12 @@
       },
       "responses_reconciliation_20261216": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
-      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json"
+      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "R09",
@@ -19937,7 +19957,12 @@
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
       "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json",
       "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
-      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json"
+      "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "Q02",
@@ -23051,7 +23076,12 @@
       "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json",
       "native_source_review_20261216": "evidence/serve-deployment-review-20261216/change-validation.json",
       "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
-      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+      "storage_guard_qualification_20261216": {
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "level": 2,
+        "delivery": "Signed candidates only. rev790 remains installed."
+      }
     },
     {
       "id": "Q03",
@@ -31996,9 +32026,9 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "qualified_pair_pending_phase_and_managed_checks",
       "registered_parent": 790,
-      "gate": "Group new prebuilt deployment needs into one reviewed stage.",
+      "gate": "Run phase CI and managed verification in parallel after candidate qualification. Issue only after all registration gates pass.",
       "evidence_supplements": [
         "docs/evidence/serve-host-contract-groups-20261216/change-validation.json",
         "docs/evidence/serve-responses-task-continuity-20261216/change-validation.json",
@@ -32022,6 +32052,26 @@
         "model_starts": 0,
         "registered": false,
         "next": "One integrated L3 for both prebuilt requirements. Allow half to one engineering day with space and a device window."
+      },
+      "qualification": {
+        "level": 2,
+        "source_commit": "74e3915e4a97b98e4b81a9efd5ce455768da8d4a",
+        "registered_parent": 790,
+        "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
+        "candidate_manifests": {
+          "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+          "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+        },
+        "linked_cases_per_role": 104,
+        "capacities": 4,
+        "tls_requests": 52,
+        "generations": 14,
+        "includes_standalone_media_updates": false,
+        "remaining": [
+          "Protected merge and exact-commit stage CI",
+          "Managed TLS pair and six project task continuations",
+          "Rollback checks, stopped registration and operator handoff"
+        ]
       }
     },
     "program_file_citation_acceptance": {

@@ -2185,6 +2185,40 @@ INTEGRATED_RELEASES = {
             'primary': 'cd3087ee356409ed3c174a3049422935f9b866a89b0878e5f6bc27e08a9518d7',
             'light': 'b829d5dce167cbe543362549d3bdc364f8d9fd1b5f73ae20215b0436daad6243'
         }
+    },
+    'q4t-profile-business-v224': {
+        'parent': 'q4t-profile-business-v222',
+        'retain_workers': True,
+        'format': 'q4t-storage-guard-fallback-v1',
+        'label': 'ACCEPT_STORAGE_GUARD_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'storage-guard-fallback.json',
+        'acceptance': '3fae2c50baa44a7b264628bae9a0d3eb3624e4a8bb87abe5ce40ec3062d91f7d',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': '7a2ea45bdfcc7b9ced46e382f48eb650e726fdd75e295db31c4770336f7cf06f',
+            'light': '1a16f4ce82e869cbf33d47fd1395e43d4b7d820c04d687a20df61a88c31300a8'
+        },
+        'reviewed': {
+            'primary': '747f39225e677265b2816134507b231fd20ea145ab53399fa892e2ac39e0787b',
+            'light': 'f10f04317a12ebf3472aff536be4dbb10dbbe1573312b1dc96e1d45dbc93b1a0'
+        }
+    },
+    'q4t-profile-business-v225': {
+        'parent': 'q4t-profile-business-v223',
+        'retain_workers': True,
+        'format': 'q4t-storage-guard-primary-v1',
+        'label': 'ACCEPT_STORAGE_GUARD_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'storage-guard-primary.json',
+        'acceptance': '1a37ebc90a74544238482465c33d1399c67aefb00589807984c779060e9299a5',
+        'ingress': '58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078',
+        'witnesses': {
+            'primary': '9a13834870e68b13bcf79d89727872ac0b58987fbee22754bebc12d0f56b1fe1',
+            'light': '90d14e27f5036ae233e57c4410a3d5f9e9021ac9516648788ef2d0cd8b844adf'
+        },
+        'reviewed': {
+            'primary': 'c0e538e4b99543f793854a6ada35f9a8563d398fe256f626f23429fc4a4eeb1d',
+            'light': 'd784fcdf36c12b7156c2cb73c233e2a9dcb8c55651f8b358369d0e30e6d405f6'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
