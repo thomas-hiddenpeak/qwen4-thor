@@ -1,6 +1,9 @@
 # 原生服务持续运行验收
 
-当前入口为`native_stage.py`，直接使用精确原生服务包和outer/Guardian，
+已登记设备请使用[长稳交接中的固定入口](../../docs/DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)。
+它绑定对应服务包、操作脚本和检查点。以下说明用于开发和准备新计划。
+
+`native_stage.py` 直接使用精确原生服务包和 outer/Guardian，
 不创建systemd unit，不使用nginx。14项CPU已通过；实际short接受状态
 以[STATUS](../../docs/STATUS.md)为准。24小时由用户显式执行，agent只
 运行short。完整合同见[原生交接计划](../../docs/SERVE_NATIVE_SOAK_2026-11-16.md)。

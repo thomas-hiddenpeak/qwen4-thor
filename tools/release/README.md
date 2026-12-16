@@ -12,7 +12,10 @@
 
 ## 不可误绿的主机检查
 
-公共Linux开发/CI入口（CMake >= 3.25、C++23编译器、Python 3）：
+公共 Linux 主机入口使用 CMake 3.25+、C++23 和 C 编译器、Python 3。
+[主机配置](../../tests/host/CMakeLists.txt)还使用
+[加密](../../cmake/NativeCrypto.cmake)及[文档处理](../../cmake/NativeDocuments.cmake)
+所需的开发文件。包名见[构建说明](../../README.md#构建)。
 
 ```sh
 cmake -S tests/host -B build/public-host -DCMAKE_CXX_COMPILER=g++-14
@@ -36,19 +39,20 @@ GPU guard的后代清理测试要求解释器具备可用pidfd API；CMake会实
 Thor发布主机入口：
 
 ```sh
-cmake -S . -B build -DQ4T_BUILD_TESTS=ON
-cmake --build build --target q4t_host_tests --parallel
+cmake -S . -B .q4t-work/host-build -DQ4T_BUILD_TESTS=ON \
+  -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14
+cmake --build .q4t-work/host-build --target q4t_host_tests --parallel
 python3 tools/release/check_host_contracts.py \
-  --test-binary build/q4t_host_tests \
+  --test-binary .q4t-work/host-build/q4t_host_tests \
   --output .q4t-work/host-gate-new
 ```
 
 此命令使用已跟踪的required_host_tests.txt，按精确名称要求JSON、
 HTTP、请求/序列合同与真实tokenizer检查。不能传自定义筛选缩减检查项，
 缺少ICU/模型/注册项或任一SKIP都不能通过；输出目录必须新建。
-2026-10-31当前清单为73项，后续精确项数以该清单为准。
+精确项目见[当前清单](required_host_tests.txt)。
 二进制/清单摘要、注册列表、原始日志和passed结果写入输出目录。
-它是发布的**主机前置条件**，不能代替下面的运行时/数值/性能验收。
+本项只核对主机合同。具体交付所需的回归、实机和阶段检查见[分级规则](../../docs/DELIVERY_QUEUE_2026-12-12.md#执行规则)。
 
 q4t_tests与q4t_host_tests共享以下行为：
 

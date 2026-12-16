@@ -1,0 +1,217 @@
+# Chat、Responses 与原生 API
+
+[项目首页](../README.md) · [文档导航](README.md) · [设备登记](STATUS.md#当前实际默认) · [版本与限制](DELIVERY_QUEUE_2026-12-12.md)
+
+命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
+开发验证由[同一 GPU 租约](../AGENTS.md#硬性约定)覆盖整个阶段。历史回执只证明对应版本与场景。
+
+[Chat 提示缓存](#chat-提示缓存) · [工具和多模态](#工具推理与多模态输入) ·
+[Completions 与模型](#原生-completions-与模型目录) · [音频与实时会话](SERVE_AUDIO.md) · [SDK 组合](SDK_METHOD_COMPATIBILITY.md)
+
+## 生成、会话与请求参数
+
+[注册音色](evidence/serve-voice-delivery-20261119/README.md)已进入默认：
+真实授权与样本核验、Speech/Chat输出、历史、客户隔离与撤销，并验证
+原生入口及整包恢复。已有音色可[仅启用Base合成](evidence/serve-voice-consumer-business-20261119/README.md)，
+沿用原对象存储和客户ID，不要求注册用ASR/VAD/speaker；新登记需启用
+这些后端。[参考音频 ICL 与实时转录](evidence/serve-icl-realtime-delivery-20261119/README.md)
+已有发行记录，语音听感与相似度仍待人工验收。
+
+独立 Guardian 与原生服务入口已完成[有界验收交付](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)：
+默认包无需nginx/systemd即可提供Bearer鉴权、JSON/SSE及模型/控制器/
+入口恢复；辅助监控故障保留健康业务，恢复预算和停止意图持久化。
+原生恢复151项不同CPU与3启动/18Chat真实短验通过，nginx仅可选前置。
+后续[原生TLS/浏览器交付](SERVE_NATIVE_ACCESS_2026-11-08.md)新增
+71项不同CPU及1启动/6Chat；支持IPv4/IPv6、证书轮换、mTLS与CORS。
+本机托管入口为 `build/q4t service`，状态目录为 `build/service-native-state`。
+`build/q4t serve` 直接运行模型。[原生生命周期](SERVE_NATIVE_LIFECYCLE_2026-11-09.md)
+提供容量配置、check/status/reload/stop 与持久发布/续接/旧代回退。
+默认程序、包和元数据由发布事务共同选择；开发构建使用独立
+`.q4t-work/` 目录，避免覆盖已管理的 `build/q4t`。Python控制面依赖仍保留，
+长稳由用户实跑；其余兼容/恢复任务持续按总计划推进，旧包可回退。
+
+当前默认程序（身份见[STATUS](STATUS.md)）已包含工具/推理输出解析、JSON/SSE、带ID工具
+历史、按序system/developer、参与者name及refusal回填和
+`/v1/capabilities`能力/模板身份查询。消息profile为
+`qwen3.8-openai-v4`，无需人为补充user消息；实现与真实SDK验收见
+[消息输入交付](SERVE_CHAT_INPUT_2026-11-08.md)。完整OpenAI协议
+的剩余任务继续按总计划实现。
+
+Responses 的 `truncation:auto` 已接入实际模板、分词与容量规划，
+保留当前任务和工具调用组，持久历史保持完整；前台 JSON/SSE、后台
+及真实文档工具闭环已验，见[实现与交付](SERVE_RESPONSES_ADVANCED_2026-11-09.md)。
+`reasoning.summary` 的 concise/detailed/auto 已由本机模型独立生成真实摘要，
+提供 summary item/SSE、持久回放与后台执行；共用剩余输出预算和取消，
+额外模型输入/输出计入 usage/TPM，外部请求只计一次 RPM。没有实际推理
+时不伪造摘要。认证加密状态已交付；实际压缩/compact 的业务已验，
+发布身份及后续 Prompt/缓存/策略任务继续以该计划和 STATUS 为准。
+本地版本化 Prompt 已通过针对性 CPU 和真实业务并交付；客户端可通过
+`prompt:{id,version,variables}`引用，省略版本时在请求提交时固定当前默认。
+原生注册接口与使用边界见上述计划，当前已交付默认身份以 STATUS 为准。
+
+[标准生成参数](SERVE_SAMPLING_2026-11-08.md)已交付：temperature/
+top_p、seed、presence/frequency penalty、logit_bias、n=1..128及真实
+logprobs/top_logprobs；多choice共用请求/配额并逐项执行，JSON/SSE
+可重组。Chat默认temperature=1，显式temperature=0且无附加采样约束
+时保留greedy/MTP。采样使用目标logits的CPU实现，未作性能优化主张；
+[prediction](SERVE_PREDICTION_2026-11-08.md)目标验证、回滚与
+accepted/rejected usage已交付；其余接口与组合按总计划继续实现。
+[Chat样式与流式合同](SERVE_CHAT_CONTRACT_PARITY_2026-11-16.md)已交付：
+`reasoning_effort`支持none/minimal/low/medium/high/xhigh/max/null，缺省/null
+为medium；none关闭原生thinking。`verbosity`的low/medium/high/null映射
+实际提示，不承诺固定答案长度或计算量。流式delta默认带obfuscation，
+可用`stream_options.include_obfuscation: false`关闭；padding不计token，
+正文、工具参数及usage由客户端正常重组。
+[标准输入归属合同](SERVE_INPUT_ATTRIBUTION_2026-11-16.md)已交付：Chat
+`safety_identifier`支持string/null且限128个Unicode字符，只按客户端
+作用域记录摘要，不改变鉴权或提示；`service_tier`返回实际执行的default。
+Responses新请求省略/null推理级别为medium，旧queued任务恢复保留原有效
+级别和归属；具体默认及回退身份以STATUS为准。
+
+
+## Chat 提示缓存
+
+[Chat 提示缓存](../src/server/prompt_cache_policy.cpp)默认采用隐式模式。
+需要精确控制时，在请求顶层传 `"prompt_cache_options":{"mode":"explicit"}`，
+在内容块上加 `"prompt_cache_breakpoint":{"mode":"explicit","ttl":"30m"}`。
+显式模式没有断点时不读写提示缓存。Chat 请求级 TTL 为 30m，断点可选 30m 或 12h。
+从 1024 token 起匹配，查找最近 80 个合格边界，每次最多写入 4 处。
+缓存按客户端和键隔离，usage 报告实际恢复量。
+[媒体状态复用](evidence/serve-media-state-cache-delivery-20261117/README.md)
+还核对内容、完整视觉块及位置。原生 `prefix_cache_scope` 不能与标准控制混用。
+
+以下 JSON 是 `messages` 数组中的一条用户消息。与请求顶层的 `prompt_cache_options` 配合使用。
+正文为短示例，不能据此判断命中。
+
+```json
+{
+  "role": "user",
+  "content": [
+    {"type": "text", "text": "可复用的资料", "prompt_cache_breakpoint": {"mode": "explicit", "ttl": "30m"}},
+    {"type": "text", "text": "请给出摘要。"}
+  ]
+}
+```
+
+## 工具、推理与多模态输入
+
+[工具选择与增量流](SERVE_TOOL_STREAM_2026-11-08.md)支持
+allowed_tools和严格/多调用的逐片参数；仅成功终态及EOF后执行工具。
+`messages`默认解析；`parse_response: false`保留原始输出，`prompt`
+始终为raw。none / required / named、禁止多调用、strict工具参数和
+有限JSON Schema已验，受约束请求仍普通解码，完整校验后发布SSE内容，
+已验证的停止串与缓存组合见下文。单槽媒体可与文本MTP共同加载，有视觉token的请求
+使用目标模型普通解码，见[托管视觉交付](evidence/serve-managed-vision-delivery-20261116/README.md)。
+范围见[应用兼容矩阵](APPLICATION_SERVICE.md)。
+固定12KiB严格复制输出的真实TCP取消/写截止及后续恢复已验，见
+[限定结果](SERVE_STRICT_TRANSPORT_RESULT_2026-11-03.md)；生成仍可能因
+token预算不足而失败，canonical分词长度不构成生成上限。
+
+启动增加metadata前、模型分配前、ready前的可用内存检查；默认2GiB
+余量、绕过方式及[Thor四类分配计量](SERVE_STARTUP_MEMORY_RESULT_2026-11-03.md)
+均有实际证据。可用量快照不是预留，cgroup限制不覆盖全部CUDA物理RAM。
+
+助手历史同时带有 `reasoning` 和 `reasoning_content` 时，一个为字符串、另一个为
+`null` 的组合在 rev782 可能被审核或 Evals 漏读。旧包请只回传有值的字段，或使用新版
+Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该修复。 [验证记录](evidence/serve-history-alias-projection-20261214/README.md)
+
+`reasoning_field`可选择`reasoning`或默认`reasoning_content`；
+`include_reasoning: false`隐藏已解析的推理正文，计算和usage不变。
+这两个选项只支持parsed messages。历史推理字段别名、流式字段稳定、
+真实只读工具回填及安装HTTP通过，见[本批结果与回退](SERVE_STAGE_B2A_RESULT_2026-11-03.md)。
+`thinking_token_budget`现支持parsed messages的精确整数/null，耗尽后以真实
+控制token闭合并转入答案；总输出预算优先，usage分别记录自然与强制token。
+预算、MTP回退、工具/schema及缓存恢复见[本批交付](SERVE_THINKING_HTTP_RESULT_2026-11-03.md)；
+接口示例见[messages客户端](AGENT_TOOL_CLIENT_2026-11-02.md)。
+`stop`支持字符串或最多4串，每串256 UTF-8字节；null/[]禁用。
+跨token与MTP批的停止串/尾部不会发布，JSON/SSE共用匹配，usage计至触发
+停止的token。可与工具或 JSON 约束、私有和共享缓存组合使用。截断后可见值仍须通过
+终态校验，残缺的工具调用不会交给客户端执行。
+[组合验收与回退](evidence/serve-stop-combinations-delivery-20261117/README.md)。
+`POST /v1/chat/preflight`只读返回实际token数量、输出预算和合格槽位，
+`GET /v1/config`提供有效配置与来源；预检不会预留资源或保证生成成功。
+媒体展开预检见[视觉v1](VISION_SERVICE_V1.md)；原文本包装格式与[真实验证证据](SERVE_PREFLIGHT_RESULT_2026-11-03.md)已公开。
+`--max-inflight-requests`配置chat/preflight共同准入上限，
+`--max-queued-requests`配置slot等候上限。准备完成后按容量适配FIFO授予
+槽位，队列满时拒绝等待，空闲小槽仍可供不阻碍先来请求的小请求使用；
+[真实队列、取消/工具恢复与回退证据](SERVE_ADMISSION_RESULT_2026-11-03.md)。
+接收拒绝与首次写失败分别用固定原因计数并关联trace日志；body额度
+耗尽返回`body_capacity_exhausted`。写超时、取消与断连可分别定位，
+计数范围及[真实HTTP/工具恢复证据](SERVE_OBSERVABILITY_RESULT_2026-11-03.md)已公开。
+最新验收限完整head，旧subset证据不自动扩张到新候选。
+内存准入默认在全局MemAvailable低于2048MiB或读数失效时拒绝新工作，
+达到2560MiB恢复，readyz同步；进行中的生成继续。可配置门限与恢复
+余量，详见[限定业务验收与边界](SERVE_MEMORY_ADMISSION_RESULT_2026-11-03.md)。
+这是提前准入，不是物理RAM硬限额或OOM保证。
+登记时的运行意图见[设备状态](STATUS.md#当前实际默认)。可用资源和实际运行状态需在使用时核对。
+
+- **文本推理**: 48 层完整 forward (36 linear_attention + 12 full_attention),
+  MoE 专家使用 NVFP4 W4A4，其他路径含 BF16/FP32；Paged KV cache、greedy 与实际采样生成
+- **多模态**: 27 层 ViT、独立HF数值参考、3D MRoPE；`image_url`、私有
+  `video_frames` 及 MP4、MOV、WebM、MKV 文件输入。直接 serve 使用
+  `--allow-media --max-seq 1`；当前托管包已启用，文本保留MTP，视觉请求
+  走目标模型普通解码。实际视频、工具、冻结历史和自动恢复已验；
+  正交旋转/镜像、像素比例、仿射和有限透视已校正，视频high细节可用；
+  图像/视频私有缓存已交付，其余格式/后端继续补齐，硬解码和视觉并发未扩展。
+  [几何校正与回退](evidence/serve-video-affine-delivery-20261117/README.md) · [MKV 验收](evidence/serve-matroska-input-20261214/README.md)
+- **MTP 推测解码**: 默认开启 T>1 batch verifier（k=3），`--no-mtp` 回退；
+  默认使用完整草稿 head，`--mtp-subset-head DIR` 显式启用已验收的
+  65536 行 BF16 独立草稿 head；当前合同、质量与性能边界见 STATUS
+- **历史 suffix 草稿**: `--mtp-suffix` 显式启用固定 k3 历史匹配，适用于
+  greedy 文本，可与两种草稿 head 配合；支持单流及已验收的1长＋3短agent
+  配置。重复场景净收益、保护负点与本次用户接受范围见
+  [长短agent接受决定](MTP_SUFFIX_AGENT_ACCEPTANCE_2026-10-27.md)
+- **完整会话缓存**: 显式`--session-cache-dir DIR`加请求`session_id`，保存
+  完整目标/草稿状态到有界SSD缓存；工具等待期间释放执行槽，槽位被其他
+  请求使用后可恢复原前缀。同进程长会话范围与成本见
+  [会话缓存交付](SESSION_CACHE_RESULT_2026-10-27.md)
+- **专家SSD卸载**: 默认全部专家驻留，非零`--moe-resident-slots`
+  显式启用配置的device槽位与SSD后备读取。Thor主机内存和GPU共用
+  DRAM，CPU缓存不构成容量卸载；中转、缓存与工作集均计入统一RAM。
+  与PLE是不同机制，offload研究不等于默认MTP验收，见
+  [SSD offload合同](SSD_OFFLOAD_CONTRACT.md)
+- **连续批处理**: token 级打包、多请求调度；已完成有界槽位和生命周期
+  验证，不能据此保证所有路径均不存在状态污染
+- **长上下文**: 流式 top-k QSA；当前正式单流评估覆盖 1K、4K、8K、44K、
+  200K，历史 262K 运行记录不代替当前发布验收
+- **资源管理**: 启动内存预算、auto-length、运行时 preflight，以及由
+  配置/张量形状推导的设备预留与所有权核对；受测热缓存启动已完成
+  [有界可靠性交付](STARTUP_DELIVERY_2026-10-21.md)。不保证任意
+  配置或异常输入不 OOM，媒体解压等预算仍待完善
+- **HTTP API**: OpenAI 风格 chat/completions 流式/非流式接口，以及模型、
+  健康、指标和取消接口；支持采样、多choice和token概率，剩余OpenAI
+  参数/接口按总计划继续实现
+- **验证边界**: 已有数值缺陷修复、状态/故障测试和五档 HTTP 性能参考。
+  [首版私有文本部署](RELEASE_TEXT_V1_2026-09-28.md)已验收；
+  公网多租户与业务SLA另行验收。当前结论见 [STATUS](STATUS.md)，
+  已知缺陷与未覆盖项见[交付队列](DELIVERY_QUEUE_2026-12-12.md)
+
+## 原生 Completions 与模型目录
+
+`POST /v1/completions`直接执行原始文本或 token ID，支持批量提示、
+`n`、`best_of`、`echo`、真实提示/输出 `logprobs`、`suffix` 和 JSON/SSE。
+`max_tokens=0`可只回显与计分提示；默认输出预算为16。
+模型目录提供`GET /v1/models`和`GET /v1/models/{model}`，模型id按一个
+URL路径参数编码。只读基础模型的删除返回403，未知模型返回404。
+
+`q4t serve --served-model-name private/base --model-alias org/alias`可配置
+公开名称和别名；`tools/serve_recovery/service.py prepare`与
+`tools/serve_service/service.py prepare`也接收这两个参数并保存在启动
+配置中。鉴权、配额、TLS与CORS均可使用原生入口，外部nginx仍可选。
+字段/schema、当前验收边界和SDK示例见
+[Completions合同](SERVE_COMPLETIONS_2026-11-08.md)及
+[官方SDK接入示例](../tools/serve_completions/sdk.mjs)。
+
+通过 `GET /v1/capabilities` 的 `model` 和 `model_aliases` 确认 Chat 可用名称。
+旧回包只有主名时，使用该主名。模型列表还可以包含独立的语音和嵌入模型。
+rev782 随包的 Node 客户端可读取 v4 模板，默认服务没有额外别名。旧版 rev780 需搭配新版源码客户端读取 v4。
+持久项目任务切换主包或回退包时，先核对[主名协议的迁移方向](../tools/project_tasks/README.md#双包切换前检查)。[版本适用范围与调用示例](SDK_METHOD_COMPATIBILITY.md#chat-名称与能力发现)
+
+## 可选原生 Responses 访问策略
+
+`access_programs.cyber`支持标准选择及模型/客户端分离授权。可用
+`--access-program-policy-file`配置本地模型策略，发行prepare用
+`--access-program-policy`封装私有副本；不依赖nginx或云端服务。
+本地执行以`q4t_access_program.authority=q4t-local`标识，不能当作
+OpenAI Daybreak批准或私有模型。配置、恢复边界与验收进展见
+[原生执行策略](SERVE_RESPONSES_EXECUTION_POLICY_2026-11-10.md#原生策略可选配置)。

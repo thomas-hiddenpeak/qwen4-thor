@@ -8,11 +8,10 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
-from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.ci import native_relink
+from tools.ci import documents, native_relink
 from tools.ci.selected_unit import (
     CHAT_JS_TEST, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
 from tools.serve_protocol.build_probe import PROBE_VARIABLES, temporary_probe
@@ -108,7 +107,6 @@ HOST_INSTALL_TESTS = {
     'tools/serve_recovery/test_host_systemd_live.py',
     'tools/serve_recovery/test_host_trigger_admission.py',
 }
-LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s()]+))\)')
 
 
 def git(*args, root=ROOT):
@@ -167,10 +165,15 @@ HANDOFF_INPUTS = {'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
                   '.github/workflows/change-checks.yml', 'tools/ci/check_change.py',
                   'tools/ci/release_conditions.py', 'tools/ci/release_evidence.py',
                   'tools/serve_audit/refresh_release_handoff.py', 'tools/ci/serve_handoff.py'}
+DOC_GUIDES = {'docs/SERVE_USAGE.md', 'docs/SERVE_API_GUIDE.md'}
+DOC_EXAMPLES = DOC_GUIDES | {'src/server/server_options.cpp', 'src/server/chat_contract.cpp',
+                             'src/server/prompt_cache_policy.cpp'}
 
 
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if DOC_EXAMPLES.intersection(paths):
+        jobs.add(unit_for('tools/ci/test_documents.py'))
     if HANDOFF_INPUTS.intersection(paths) or any(
             p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
         jobs.add(HANDOFF_CHECK)
@@ -265,11 +268,6 @@ def select(paths, root=ROOT):
     return sorted(jobs), receipts, needs
 
 
-def links(content):
-    return {unquote(urlsplit(a or b).path) for a, b in LINK.findall(content)
-            if not urlsplit(a or b).scheme and not urlsplit(a or b).netloc and urlsplit(a or b).path}
-
-
 def check_native_parent(row, head, root):
     # Only the two-executable incremental records describe the direct link.
     # Failed attempts (first-native.json) remain available for regression.
@@ -314,17 +312,9 @@ def check_documents(paths, base, head, root=ROOT):
                     raise ValueError('The Serve task ledger lost or duplicated a required task')
         if name.endswith('.py') and name.startswith('docs/evidence/'):
             compile(path.read_bytes(), name, 'exec')
-        if not name.endswith('.md'):
-            continue
-        previous = subprocess.run(['git', 'show', f'{base}:{name}'], cwd=root, capture_output=True)
-        for target in links(path.read_text()) - links(previous.stdout.decode()):
-            absolute = (path.parent / target).resolve()
-            if not absolute.is_relative_to(root):
-                raise ValueError(f'New link in {name} leaves the repository: {target}')
-            relative = absolute.relative_to(root).as_posix()
-            if subprocess.run(['git', 'cat-file', '-e', f'{head}:{relative}'], cwd=root,
-                              stderr=subprocess.DEVNULL).returncode:
-                raise ValueError(f'New link in {name} has no target: {target}')
+    documents.check(root, paths, base, head)
+    if DOC_EXAMPLES.intersection(paths) and DOC_GUIDES.isdisjoint(paths):
+        print('Review the affected Serve usage or Chat example for user-visible changes.')
 
 
 def safe_path(name):

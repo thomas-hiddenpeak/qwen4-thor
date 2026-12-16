@@ -59,7 +59,9 @@
   坐标 + `mrope_position_delta`)。布局统一为 `[3, max_len]` 绝对位置表,
   prefill/decode/压缩 key 共用一张表; 差分测试 `tools/mrope_diff_test.cpp`
   vs Python 参考 `tools/mrope_ref.py` 63 坐标逐位一致。坐标验证不覆盖
-  旋转符号；本轮修正后的多模态 E2E 尚未执行。
+  旋转符号。后续[视觉端到端验证](VISION_PRODUCTION_RESULT_2026-11-07.md)与
+  [媒体缓存及分块验证](evidence/serve-media-state-cache-delivery-20261117/README.md)
+  分别记录了适用的输入、原始失败及复验范围。
 
 ## MoE
 
@@ -96,8 +98,7 @@
 | 行宽 | 160 字节 (FP8 e4m3) = head_dim_per_ngram (2560/16) |
 | dtype | float8_e4m3fn |
 | SHA-256 | `b070f9644adf93794d8a1030584ab705809387e64396a9327a68fa3a3a6666b3` |
-| 应用层 | `ple_layer_ids=[2]` (**1-indexed**, 即 0-indexed layer 1;
-  SGLang `if (layer_id + 1) in config.ple_layer_ids` 证实) |
+| 应用层 | `ple_layer_ids=[2]`，从 1 计数。对应[主干索引 1](../src/model/decoder_layer.cu)，`ssd-stream.json` 中的 0 是表的序号 |
 | ple_embed_dim | 2560 (= 16 heads × 160) |
 | ple_conv_kernel_size | 4 |
 
@@ -221,10 +222,11 @@ full_attention 层 (12 层) 使用 **QSA (Qwen Sparse Attention)**:
   选中的 KV 子集上做 (稀疏)。
 - `indexer_n_heads=4` / `indexer_kv_heads=1` / `indexer_head_dim=128`:
   indexer 自身的注意力头配置。
-- `indexer_budget=2048`: 每 query 选中的 KV 预算 (top-k 上限)。
-- `indexer_compress_ratio=4`: KV 压缩比 (indexer 在压缩后的 KV 上选)。
-- MTP decode 复用 draft-extend 的 top-k 索引 (不重复跑 indexer)。
-- indexer 链可与 qkv 投影链在 alt_stream 上并发 (graph capture 时)。
+- `indexer_budget=2048`，`indexer_compress_ratio=4`。每个 query 最多选
+  512 个完整组，展开后再加当前未满一组的 0 至 3 个 token，合计最多 2051 个。
+- 本项目的 [FullAttentionForward](../src/model/full_attention.cu) 在调用者的
+  CUDA stream 上依次提交 Q/K/V 投影、写入分页 KV、索引投影与压缩键更新，
+  再按本次查询选择 top-k。主干和 MTP 草稿分别运行这段代码。
 - 注意力输出有 **gate** (`attn_output_gate=True`):
   `attn_output * sigmoid(gate)` (fused_sigmoid_mul)。
 
@@ -237,8 +239,11 @@ full_attention 层 (12 层) 使用 **QSA (Qwen Sparse Attention)**:
 - mtp_num_hidden_layers=1, layer_types=[full_attention]
 - hybrid=true, mtp_use_dedicated_embeddings=false, mtp.rope_theta=1e7
 - MTP 权重保持 BF16 (在 `mtp/` 子目录)
-- 推测解码 topk=1 (PLE 仅支持 topk=1 的 spec decode)
-- MTP decode 复用 target 的 QSA top-k 索引
+- 草稿沿单一路径逐步预测。直接 `serve` 默认 `--mtp-k 3`，这个 k 表示
+  草稿步数，与 MoE 路由数和 QSA 组数分别计量。
+- [草稿实现](../src/mtp/mtp.cu)有独立的 `full_attn`、`kv_cache`、页表、
+  `idx_raw` 和 `idx_comp`，按序列槽位保存状态。后续步骤可读取已有的
+  压缩键，每次前向仍为当前查询计算索引。主模型用自己的注意力状态验证草稿。
 
 ## Vision
 
@@ -287,8 +292,10 @@ for layer i in 0..47:
     if layer_types[i] == linear_attention:
         hidden = DeltaNet_SSM(hidden)        # 36 层, FP32 SSM state
     else:  # full_attention (12 层)
-        topk = indexer(hidden, positions)    # QSA 稀疏索引
-        q,k,v,gate = qkv_proj + RoPE(MRoPE)
+        q,k,v,gate = qkv_proj(hidden)       # 拆分 q 与 gate
+        q,k = norm_and_mrope(q,k,positions)
+        write_paged_kv(k,v)
+        topk = indexer(hidden, positions)    # 更新本层索引并选择可见 KV
         hidden = attn(q,k,v; topk) * sigmoid(gate) → o_proj
     # --- MLP 段 ---
     hidden = attn_hyper_connection.combine(hidden, residual)

@@ -1,0 +1,513 @@
+# 托管服务与外部接入
+
+[项目首页](../README.md) · [文档导航](README.md) · [设备登记](STATUS.md#当前实际默认) · [版本与限制](DELIVERY_QUEUE_2026-12-12.md)
+
+命令从仓库根目录运行。示例涉及本机路径时，先检查对应的模型、密钥或发行包是否可用。
+开发验证由[同一 GPU 租约](../AGENTS.md#硬性约定)覆盖整个阶段。历史回执只证明对应版本与场景。
+
+[入口配置](#原生服务入口与可选前置) · [管理程序身份](#核对实际执行的服务管理代码) ·
+[可选前置](#可选-nginx-前置) · [MCP](#mcp工具与私网接入) · [Webhook](#原生-webhook-订阅) ·
+[网页搜索](#原生网页搜索) · [Shell 回执](#托管-shell-读取项目回执)
+
+## 原生服务入口与可选前置
+
+原生服务现已支持[密钥轮换/撤销、动态客户端限额和重启用量交接](SERVE_ACCESS_CONTROL_2026-11-09.md#操作入口)。
+配置修改区分持久提交与运行中实际生效；辅助文件失能保留已生效策略，
+正常停止可精确交接，未知交接等待完整配额窗口。兼容包切换保留当前
+密钥、限额和用量，迁移后不能恢复旧静态Key包。默认服务保持停止，
+TLS和外部前置按部署需要选择；[实际交付证据](evidence/serve-access-delivery-20261109/README.md)
+与其余未完成总任务分别记录。
+
+受管默认包已支持[实测轻量配置的自动降级与恢复](SERVE_ADAPTIVE_PROFILES_2026-11-11.md)：
+可靠RAM压力下关闭MTP，保持原上下文、媒体、工具、schema和专用嵌入能力；
+恢复需持续余量、冷却及持久预算。`service profiles-status`查询当前选择。
+NVML/日志/指标失能不触发切档，原设备故障保护保持。
+
+受管包已支持[已验旧服务版本的有界自动回退](SERVE_VERSION_RECOVERY_2026-11-11.md)：
+确认的代码致命退出经整树清理、独立设备探测和资格核对后，最多
+回退一次；固定 Guardian 保持原启动预算、客户端用量及停止意图。
+`service version-status`查询当前周期、实际 payload 和已用额度。
+辅助依赖失能不触发版本切换，回退版再失败进入持久保护。可回退发布
+及人工整包回退见[当前交付](evidence/serve-root-delivery-20261116/README.md)。
+人工回退根也保留原生outer及该根最后持久化的恢复周期；往返不重置
+消费、故障和预算。`service status/observe`显示当前恢复等待角色、原因
+和剩余时间。冷启动/资源与宿主组合仍按总计划继续。
+
+### 核对实际执行的服务管理代码
+
+发行包中的 `bundle/engine/q4t service` 从 `bundle/manifest.json` 验证并加载管理代码。默认程序先查找其实际可执行文件目录下的 `service/manifest.json`。独立管理程序使用相邻的 `service-tools/current/manifest.json`。`--package` 选择操作的目标包，管理代码的来源由调用的可执行文件位置决定。
+
+配额策略升级前，可用原主包和回退包的记录复核两份管理程序。将下列变量设为 rev748 与 rev750 的配对目录、待核验的服务包及其发行清单摘要。同一条命令可分别检查主包与回退包。[包身份与实机升级回执](evidence/serve-quota-profile-migration-20261211/installed-managers.json)
+
+```bash
+python3 -IB docs/evidence/serve-quota-profile-migration-20261211/verify.py "$rev748_pair" "$rev750_pair" \
+  --manager-package "$service_package" --manager-sha256 "$manifest_sha256"
+```
+
+默认包已包含[原生保留管理](SERVE_NATIVE_MAINTENANCE_2026-11-17.md)：
+`service maintenance-status --state build/service-native-state`查询发布意图、
+发布目录和版本登记的容量及受保护记录。维护须STOPPED，显式选择1—4项，
+先生成计划，再按计划SHA256归档或恢复；原始包/证据不删除，恢复预算不重置。
+两代已审查历史计划可由新入口原样恢复。[实际交付与回退证据](evidence/serve-native-maintenance-delivery-20261117/README.md)。
+
+新`service prepare`默认选择原生入口，显式提供`--native-ingress`
+所指的`q4t-ingress`及构建来源回执；不探测、复制或启动nginx。
+`--ingress-mode nginx --nginx PATH`仅保留显式旧网关模式。直接运行
+`build/q4t serve`保持原含义，服务封装由Guardian管理入口与模型生命周期。
+默认保持loopback策略；原生TLS/LAN、mTLS/本地CRL、换证和CORS已
+完成针对性验收，按部署配置选择启用。标准API与其他接入缺口继续按
+[当前总计划](SERVE_MASTER_PLAN_2026-11-08.md)实现。当前控制器/
+journal仍使用Python，必要的CUDA、系统与模型依赖不变。
+日志阻塞隔离见[R01交付](SERVE_OBSERVATION_IO_2026-11-08.md)，
+原生入口既有能力见[交付说明](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)。
+
+首次v4接入包、实际模型TLS短验、凭据管理与回退见
+[原生接入交付](SERVE_NATIVE_ACCESS_2026-11-08.md)。
+TLS与认证加密状态使用系统OpenSSL 3，不复制nginx代码，也不随包携带nginx。
+构建默认启用`Q4T_ENABLE_NATIVE_TLS=ON`，需要匹配的OpenSSL 3开发头
+文件及系统运行库；可用`-DQ4T_ENABLE_NATIVE_TLS=OFF`构建明文入口。
+运行时TLS入口按需加载libssl/libcrypto；引擎的加密状态、密钥操作和
+Uploads可选MD5按需加载libcrypto，普通Chat/Responses不依赖其可用性。
+原生文件获取在独立子进程内按需加载同一系统libssl，
+不调用外部下载服务；文件输入已通过针对性CPU和真实PDF/表格/历史业务并交付，
+见[文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
+
+当前发行提供`serve --file-input-policy-file FILE`及纯CPU
+`q4t file-input-policy-check FILE`；文件需当前用户所有、0600或0400，
+最小配置为`{"version":1}`，可覆盖获取策略、各解析域预算及表格准备
+输出上限。`service prepare --file-input-policy FILE`将策略封入发行包，
+`/v1/config`的`file_inputs`报告实际数值与SHA，不泄露私有地址或路径。
+请求不能覆盖部署策略；网络或codec故障只失败依赖该功能的请求。
+完整参数、累计预算与发行回退说明见上述文件输入计划。
+关闭TLS仍需OpenSSL开发头以构建加密状态功能。缺库或坏证书不会
+回退明文、停止或重启健康模型。OpenSSL按其Apache-2.0许可使用，
+项目依据其官方API实现传输与AES-256-GCM，未移植其他服务器源码。
+
+PDF解析通过独立受限进程调用系统
+[Poppler](https://poppler.freedesktop.org/)的`pdfinfo`、`pdftotext`和
+`pdftoppm`，使用标准输入输出提取文字与全部页面图像。q4t不链接或
+随包分发这些GPL工具；本机组件版本24.02.0，许可随系统包保存在
+`/usr/share/doc/poppler-utils/copyright`。只在PDF请求时启动，缺失、
+超时或异常只失败该请求；普通文本服务不依赖它们。需要Linux
+Landlock ABI4及seccomp支持，不能用无隔离执行作为回退。实际PDF文本/页图API与跨版本业务已验，见
+[文件输入发行](evidence/serve-file-inputs-delivery-20261110/README.md)。
+
+Office容器底座在独立worker内按需加载系统libarchive 13/libxml2 2，
+构建需`libarchive-dev`与`libxml2-dev`头文件。原生适配采用内存ZIP
+读取及禁用外部实体的XML读取，进入纯内存沙箱后解析；不解压到主机
+目录。系统包分别保留BSD与MIT等原始许可（见其copyright文件），
+q4t没有复制这些库源码或随包分发库。OpenXML/ODF内容和原生RTF解析
+已做针对性CPU验证；RTF代码页仅在解析子进程通过系统libc的iconv
+预加载，实际未使用的代码页缺失不影响其他文档。
+
+原生网页搜索复用同一系统libxml2，在网页解析子进程预加载
+HTML接口后进入现有纯内存seccomp沙箱，再读取网页字节。禁止打开
+文件、建立网络、创建进程及可执行内存；不执行网页脚本，不添加
+外部常驻程序。库不可用只失败相关网页请求。持久索引和 Chat、Responses
+接入已交付，部署需[显式配置网页搜索策略](#原生网页搜索)。
+
+Legacy Office/Apple适配使用隔离子进程中的系统
+[LibreOfficeKit](https://docs.libreoffice.org/libreofficekit.html) C API，
+构建需`libreofficekit-dev`头；不随q4t分发或启动Office常驻服务。
+只有对应文档请求按需加载系统运行库和过滤器，普通文本、原生
+OpenXML/ODF/RTF不依赖它。固定系统路径可通过CMake的
+`Q4T_SYSTEM_LIBREOFFICE_DIRECTORY`指定，默认`/usr/lib/libreoffice/program`。
+缺失/超时仅失败对应请求，禁止以无隔离模式回退。每次转换使用独立
+私有配置，关闭宏、主动内容和链接更新，限制总写入、文件/线程创建、
+时间及地址空间；未确认退出时不复用占槽或清理其目录。
+本机接口版本24.2.7，系统包保留MPL-2.0、Apache-2.0及各过滤器许可
+（见`/usr/share/doc/libreoffice-core/copyright`和对应依赖包）。q4t按
+官方C ABI实现适配，未复制其实现源码。DOC/XLS/PPT、Apple/XLSB
+实际内容及隔离边界已做针对性CPU验证；转换回执保留产品版本、
+BuildId及转换结果SHA，原件SHA单独保持。Google查看链接和快捷方式
+通过同一来源策略获取真实导出，保留原件与跳转来源；公开Sheets样表
+已做实网短验，私有文档仍须具备实际访问权限，不注入用户凭据。
+嵌入文档和统一API消费已接入；各格式组件证据和综合业务分别记录，
+不会将一种格式的业务短验宣称为所有文档内容都已逐一验收。
+Apple/XLSB适配的固定上游测试资料及无照片派生说明见
+[测试来源与MPL许可](../tests/fixtures/file_adapters/README.md)。
+
+WebP静态图片使用隔离子进程按需加载系统libwebpdecoder 3与zlib 1；
+构建需要`libwebp-dev`、`zlib1g-dev`头文件。主进程仅校验容器和预算，
+不链接这两个解码运行库；子进程采用固定系统路径、纯内存沙箱和既有
+超时/取消/退出回收合同。原件、实际RGB PNG、库版本与SHA共同保存，
+历史回放不重新依赖codec。缺库或解码失败只失败对应图片请求。
+按[libwebp官方API](https://developers.google.com/speed/webp/docs/api)与
+[RIFF容器规范](https://developers.google.com/speed/webp/docs/riff_container)
+实现适配，未复制解码器代码；系统libwebp保留BSD及专利许可，zlib保留
+zlib许可（本机`/usr/share/doc/libwebpdecoder3/copyright`和
+`/usr/share/doc/zlib1g/copyright`）。WebP实际流式输入及相邻文件入口已通过
+[针对性业务短验](evidence/serve-prepared-source-business-20261116/README.md)。
+
+HEVC Main 可通过 MP4（hvc1）和带 `ftyp` 的 QuickTime MOV（hev1）输入，AV1 已验证 WebM 和 MP4。通过 Responses 的 `input_file` 提交文件或文件 ID。能力端点 `/v1/capabilities` 的 `file_inputs.native_video` 列出编译支持，每个请求另行检查本机 GStreamer 软件插件。HEVC 使用 `h265parse` 与 `libde265dec`，AV1 使用 `av1parse` 与 `av1dec`。Thor 上缺失对应插件或 Main Intra 配置无法协商时，该请求返回 503 `file_video_dependency_unavailable`。 [容器与解码对照](evidence/serve-video-software-codecs-20261211/cpu.json) · [原生业务](evidence/serve-video-software-codecs-20261211/device.json)
+
+rev782 两份包可从末帧的可靠时间区间确定已录完的 VP8、VP9 WebM 时长。继续使用 rev780 时，文件需要带封装总时长。缺少可靠末帧结束时间的输入会返回 400。[使用边界和读回](evidence/serve-webm-timeline-20261214/README.md)
+
+rev784 两份包和源码版可把已录完的 MKV 作为 Responses 的 `input_file` 提交。先检查 `file_inputs.native_video.containers` 中有 `mkv`，使用 `video/matroska` 上传文件或传入内联数据。仅含音频的 MKV 和未知 EBML 类型返回 400 `invalid_file_video`。rev782 尚未声明该能力，这两类文件在旧包上可能等到超时。[已验证的编码与输入方式](evidence/serve-matroska-input-20261214/README.md)
+
+原生视频容器准备已交付：独立worker通过
+GStreamer 1.x系统库和固定软件插件解码H.264/VP8/VP9，保留采样帧、
+原始PTS、尺寸及实际库身份。构建头文件为`libgstreamer1.0-dev`和
+`libgstreamer-plugins-base1.0-dev`，运行插件来自系统base/good/bad包；
+不将GStreamer链接为核心启动依赖，也不启动外部解码程序。缺库和
+解码失败只影响相应准备请求，worker复用有界回收与请求槽。
+适配依据[官方API](https://gstreamer.freedesktop.org/documentation/app/appsink.html)，
+未复制codec源码；系统库/插件按各包保留LGPL等许可，OpenH264保留
+BSD许可，以系统`/usr/share/doc/*/copyright`为准。统一文件输入、实际
+帧显示区间快照、MCP/计数/审核及共享预算已接通；原MP4/WebM、VP8 SSE、
+实际工具VP9续答、MCP资源和删除后的冻结回放通过真实模型短验。
+[可回退发行](evidence/serve-video-geometry-delivery-20261116/README.md)
+保留媒体主轻及整树版本恢复；正交旋转/镜像和非方形像素已有原件
+JSON/SSE与恢复后的冻结视频验收。rev244补齐有界缩放、斜切及非直角
+旋转和v4冻结历史。视频文件或帧入口可显式选择`detail=high`，每帧
+至少65536像素，预算不足拒绝；auto/low保持原参考数值。原小尺寸
+默认模式的质量失败仍保留，不能保证所有视频都能正确回答。
+[本次交付](evidence/serve-video-affine-delivery-20261117/README.md)
+覆盖真实JSON/SSE、主轻及保留控制组合；rev254进一步补齐非单位齐次比例与有限透视，
+[原生整数像素变换/v5冻结重放](evidence/serve-video-projective-delivery-20261117/README.md)
+已经实际验证并可回退交付。多轨、裁剪画布和其余格式继续实现。
+详见[原生视频计划](SERVE_NATIVE_VIDEO_INPUT_2026-11-16.md)。
+
+Responses可通过`include:["reasoning.encrypted_content"]`取得本服务
+签发的密文状态，用于无状态续聊或持久会话；绑定客户端、模型和模板。
+原Qwen推理明文投影仍可见，这不等于整段响应或磁盘加密。
+本机服务UID可用`q4t state-keys inspect|initialize|rotate
+--object-store-dir ABS_DIR`管理密钥；轮换要求`--expected-revision N`，
+旧密钥仅通过`--retire KEY_ID`显式退役，无需重启模型。
+详见[加密状态与管理边界](SERVE_RESPONSES_ADVANCED_2026-11-09.md#a073-原生密钥运维接入)。
+
+应用状态的原生留存管理使用 `q4t state-retention inspect
+--object-store-dir ABS_DIR`。自动过期清理保护未结束任务及仍被引用的
+状态；永久孤立条目默认保留，可明确用 `--item-created-before UNIX_SECONDS`
+选择创建时间更早的条目。确认计划后，以相同条件运行 `collect
+--expected-plan SHA256`；每批最多128个同客户端对象，变化返回冲突，
+丢回执时重新inspect，不盲目重试。无需重启模型；`--offline`只用于
+可独占的停服目录。详见[留存治理](SERVE_APPLICATION_RETENTION_2026-11-10.md)。
+
+原生Files提供`POST/GET /v1/files`、`GET/DELETE /v1/files/{id}`和
+`GET /v1/files/{id}/content`，兼容官方SDK multipart上传与原字节下载，
+按客户端隔离并持久保存。单File协议上限512MiB（batch输入200MiB），
+部署文件/普通body与存储限额分别生效；上传不整文件缓存到RAM。
+较大文件需显式配置私有客户端策略v4的`max_file_body_bytes`及原生
+入口策略v5的`file_body_bytes`，未升级配置保持原容量，不隐式扩大。
+Files默认batch留存30天，其余永久，可用`expires_after`明确覆盖。
+用法/安全旧包迁移见[客户端容量](SERVE_ACCESS_CONTROL_2026-11-09.md)，
+[业务及发行证据](evidence/serve-files-delivery-20261110/README.md)。
+Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准File；重复Part保持原字节，取消有独立准入/内存，见[交付证据](evidence/serve-uploads-delivery-20261110/README.md)。默认部署容量保持，较大Part需显式配置。
+模型原生file_id/file_data/file_url内容消费已完成实际PDF/表格和历史
+复用验收，见[交付记录](evidence/serve-file-inputs-delivery-20261110/README.md)。
+原生Batch提供创建、查询、列表、取消及完整JSONL结果文件，当前
+Chat Completions、Completions、Responses和Moderations四类执行已交付；后台
+Responses等待原任务终态和资源排空，在线/Batch使用独立分钟配额。
+结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。
+新审核任务回退使用已登记的61649847包，保留审核执行器、原任务和
+结果；[最新交付记录](evidence/serve-moderations-delivery-20261111/README.md)
+列出身份。其余四类Batch后端及完整多模态接口仍按总计划继续实现。
+
+`POST /v1/moderations`及官方SDK `moderations.create()`提供原生审核：
+字符串数组逐项返回结果，文本/图像内容数组合并审核，返回本地实际
+模型的完整13类分数、分类和适用输入。每请求1RPM，各分类步骤累计
+计入TPM，失败或取消不发布部分成功。图像使用`--allow-media
+--max-seq 1`配置；当前托管包已启用，文本MTP保持。分数为本地模型估计，
+实际良性/威胁与图像短验见[业务证据](evidence/serve-moderations-business-20261111/README.md)。
+
+标准`POST /v1/responses/input_tokens`与SDK
+`responses.inputTokens.count()`已通过计数与真实生成usage业务短验。
+它按本模型真实模板/分词和媒体展开计数，可读取当前客户端的历史与
+加密状态，接受空请求；不生成、不写会话、不消耗生成RPM/TPM。
+结果为初始输入，不包含后续摘要/审核等派生步骤。可用
+`personality:"friendly"|"pragmatic"`选择本模型实际提示风格；原生
+Responses生成也接受此字段，以保持计数与生成同源。
+
+上下文压缩可在 Responses 请求指定
+`context_management:[{"type":"compaction","compact_threshold":4096}]`，
+或用末尾 `{"type":"compaction_trigger"}` 显式触发。阈值按实际模板/
+媒体展开 token 计量，省略时取模型上下文的4/5；实际记忆模型步骤共享
+原请求预算、取消和配额，自动记忆最多使用输出上限的一半且不超过512。
+`POST /v1/responses/compact` 使用配置默认输出预算，返回保留用户消息
+及认证密文的下一输入窗口，可将 `output` 原样作为后续 `input`。
+原始持久历史不删除；截断、无法缩短或认证失败均返回具体错误，
+无可压缩项不编造模型用量。入口原生支持这两种模式，无需外部网关。
+
+Python 客户端压缩历史后，可用同一客户身份把整个窗口传给下一次
+Responses 调用。下面的函数使用既有的 OpenAI 客户端和完整对话历史。
+
+```python
+def continue_from_compact_window(client, model, history, next_question):
+    raw = client.responses.with_raw_response.compact(model=model, input=history)
+    window = raw.http_response.json()
+    return client.responses.create(
+        model=model,
+        input=[*window["output"], {"role": "user", "content": next_question}],
+    )
+```
+
+官方 Python SDK 2.33.0 和 3.55.1 的内置严格返回类型遇到窗口中保留的
+用户消息会报类型错误。上述函数直接读取 HTTP JSON，保留消息 ID、文件和
+已处理的工具决定。需要逐字段类型校验的客户端可使用仓库里的
+[CompactWindow 类型](../tools/serve_responses/compact_client.py)，通过
+`client.post("/responses/compact", cast_to=CompactWindow, body=...)`
+读取，并将 `window.to_dict()["output"]` 用于后续请求。
+[双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
+和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
+
+从 SDK 2.8.1 的客户端也可以用上面的 `client.post` 调用读取压缩窗口。
+读取器会保留历史 MCP 错误的原始表示，包括字符串和结构化对象。
+两种历史格式及文件、图像窗口已在四个 SDK 版本核对。[版本与回放记录](evidence/serve-program-sdk-reader-20261127/packaged-readers.json)
+
+含 `response_sdk_readers` 清单的服务包在 `engine/clients/` 中提供对应
+Python 模块。将下列路径替换为实际服务包目录和随包登记的引擎清单摘要，
+验证后可把 `clients/` 目录复制到客户端，并加入其 `PYTHONPATH`。
+只有使用读取器的客户端需要安装 OpenAI Python SDK。
+
+```bash
+python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
+  --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
+```
+
+在 Evals 输出中，定义和 Run 都带有 `metadata`，值为字符串映射或
+`null`。成功样本的 `sample.error` 为 `null`。Run 的 `error`、
+`model`、`name`、`per_model_usage` 和 `per_testing_criteria_results`
+也允许为 `null`。
+开启严格响应校验的 Python 客户端可以用以下类型读取这些字段。
+字段缺失、错误对象缺少 `message` 等情况仍会触发校验错误。
+
+```python
+from tools.serve_responses.eval_client import EvalDefinition, EvalOutputItem, EvalPage, EvalRun
+
+definition = client.evals.with_raw_response.retrieve(eval_id).parse(to=EvalDefinition)
+runs = client.evals.runs
+run = runs.with_raw_response.retrieve(run_id, eval_id=eval_id).parse(to=EvalRun)
+raw = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id, limit=20)
+page = raw.parse(to=EvalPage[EvalOutputItem])
+for item in page:  # SDK 根据原过滤条件请求后续各页
+    print(item.id, item.status)
+```
+
+带有 `eval_sdk_readers` 清单的引擎包通过同一条 `verify-clients` 命令
+校验随包声明的文件。新版分页读取器核对首尾 ID、页类型和
+`has_more`。异步 Python 客户端对原请求使用
+`AsyncEvalPage[EvalOutputItem]`，通过 `async for` 继续读页。
+
+含 `eval_sdk_readers_version: 2` 的包还提供 Node 读取器。它通过
+官方 SDK 已发请求的 `asResponse()` 检查 Evals 对象类型、可空字段和
+分页游标。读取器把成功回包中的字段错误直接交还调用者。创建、更新、
+取消和读取均可使用 `readEvalResource`。下面的分页调用会保留输出项的查询条件。
+
+```javascript
+import {iterEvalPages, readEvalResource} from './tools/serve_responses/eval_client.mjs';
+
+const run = await readEvalResource('eval.run', client.evals.runs.retrieve(runId, {eval_id: evalId}));
+for await (const page of iterEvalPages('eval.run.output_item', after =>
+  client.evals.runs.outputItems.list(run.id, {eval_id: evalId, limit: 20, after})
+)) {
+  for (const item of page.data) console.log(item.id, item.status);
+}
+```
+
+rev704 的主包和自动回退包均在 `engine/clients/` 随附这四个文件，可用下方原版清单核对。网关切换后可继续读取原 Run 及其评分。 [实机恢复记录](evidence/serve-eval-label-selection-20261207/eval-label-primary-managed.json) · [六版 SDK 回放](evidence/serve-eval-label-selection-20261207/managed-client-replay.json)
+
+rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
+复现这批原版客户端时，在对应源码版本的仓库根目录校验四个文件。 [原版客户端文件清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
+
+```bash
+sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
+```
+
+当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。 [实机回包回放](evidence/serve-eval-node-required-20261207/checks.json)
+
+当前独立 Python 读取器在收到最后一页后会结束分页。手动调用 `get_next_page()` 会在本地抛出 SDK 的 `RuntimeError`。若服务回传已有的续页游标，手动取页和自动迭代都会抛出 `ValueError`，调用方可保留上一次成功的游标。同步和异步客户端行为一致。在当前源码根目录用下面的清单校验四个独立文件。 [分页回归](evidence/serve-eval-python-cursors-20261207/checks.json)
+
+```bash
+sha256sum -c docs/evidence/serve-eval-python-cursors-20261207/client-files.sha256
+```
+
+使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。
+以下示例使用已启用严格响应校验的 OpenAI 客户端。
+如果项目仍使用 2.8.1 或 2.33.0，可在官方 SDK 的同一次请求上指定
+q4t 的返回类型。3.42.1 和 3.55.1 使用 SDK 自带类型。以下代码读取
+已有响应，并从上一次收到的序号继续消费事件。
+
+```python
+from openai import Stream
+from tools.serve_responses.program_client import ProgramResponse, ProgramStreamEvent
+
+raw = client.responses.with_raw_response.retrieve(response_id)
+response = raw.parse(to=ProgramResponse)
+raw_stream = client.responses.with_raw_response.retrieve(
+    response_id, stream=True, starting_after=last_sequence
+)
+with raw_stream.parse(to=Stream[ProgramStreamEvent]) as events:
+    for event in events:
+        consume(event)
+```
+
+### 可选 nginx 前置
+
+部署方可按需在原生入口之前放置 nginx。下面的片段放在 nginx 的
+`http` 块。本机示例将请求转给 18161 端口的 q4t 原生入口；公开监听
+地址、TLS 和来源限制由部署方配置，Host 应与原生 `server_name` 一致。
+长期 Key 和 Realtime 短期凭据均由 q4t 验证。WebSocket 升级时保留
+握手和子协议，普通 HTTP 与 SSE 使用同一入口。
+
+```nginx
+map $http_upgrade $q4t_upgrade {
+    default   "";
+    websocket websocket;
+}
+map $q4t_upgrade $q4t_connection {
+    default   "";
+    websocket upgrade;
+}
+server {
+    listen 127.0.0.1:8080;
+    location / {
+        proxy_pass http://127.0.0.1:18161;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $q4t_upgrade;
+        proxy_set_header Connection $q4t_connection;
+        proxy_buffering off;
+        proxy_request_buffering on;
+        proxy_cache off;
+        proxy_next_upstream off;
+    }
+}
+```
+
+入口支持[已发布API路由](serve-openapi-v1.json)及相应CORS预检，认证后的`/livez`只表示入口存活；`/readyz`与
+业务请求受模型自检、配额隔离和代次绑定约束，转交前的恢复期拒绝返回 503 和 Retry-After。写请求已经转交、上游应答中断时，入口返回 503 和 X-Should-Retry: false。详见[客户端重试合同](SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)。请求头/体共享10秒绝对接收期限，头64KiB，业务体最多
+96MiB，聚合业务体预留192MiB；32个有界处理槽，数据与控制分别限额。
+客户端`max_body_bytes`与原生入口`body_bytes`可显式设置更低限额；既有
+策略容量不变。文件输入可容纳50000000原字节的base64，模板变量预算
+96MiB，保留原变量的展开结果预算192MiB；模板定义仍为256KiB。
+后台任务累计保留输入默认512MiB，可用`--background-max-input-mib`
+设置1—2048MiB；此为序列化逻辑量，不是进程RSS。持久化原文件、
+提取快照与大inline内容同时计入对象配额，大文件业务须相应配置
+`--object-max-client-mib`与`--object-max-total-mib`，不会绕过存储配额。
+HTTP/1.0/1.1支持Content-Length；HTTP/1.1支持有界chunked请求和
+认证/准入后的`100-continue`，有界持久连接逐请求重新认证。核心默认
+每连接最多100请求、空闲5秒；原生policy v4可配置限额、路径前缀与
+显式可信代理链。SSE具备完整chunk framing，截断关闭；不重放POST/
+工具，不在新模型上续接被中断的流。Python/官方SDK客户端支持
+`https://host/llm/thor/v1`这样的前缀地址，详情和部署例见
+[原生HTTP接入](SERVE_HTTP_TRANSPORT_2026-11-09.md)。
+可选前置普通HTTP与SSE、原生浏览器调用已验；实际TLS已在本机网卡
+地址和自身/32白名单完成模型业务短验，跨主机生产证书/域名按部署配置。
+
+## MCP工具与私网接入
+
+Responses现已原生执行MCP工具：列表与过滤、默认逐调用审批、审批
+拒绝/续接、原参数和结果schema、JSON/SSE及持久状态。实际资料查询、
+私网agent与未知结果不重放已通过[业务和发行验收](evidence/serve-mcp-delivery-20261116/README.md)。
+数据源失能只影响相应工具，不重启健康模型，也不让核心readiness失败。
+
+Realtime会话也已接通MCP：`session.tools`和`response.tools`使用真实
+目录、参数增量、审批及结果事件；完成历史在恢复后重新认证。审批
+等待中断和结果未知都不会自动重放，工具完成后的回答由客户端显式
+提交`response.create`。私有凭据属于当前连接，不进入公开会话/历史。
+[协议和实际恢复说明](SERVE_REALTIME_MCP_2026-11-20.md)与
+[rev416可回退交付](evidence/serve-realtime-mcp-binding-delivery-20261120/README.md)
+保留原模型质量失败，不能据此宣称完整OpenAI兼容或整模型质量通过。
+
+请求使用`tools:[{"type":"mcp","server_label":"project",
+"server_url":"https://mcp.example.com/mcp"}]`，根据返回的
+`mcp_approval_request`发送绑定其ID的`mcp_approval_response`继续。
+私有凭据通过工具的`authorization`或`headers`提供，续接时重新提供；
+服务不会把它们保存到公开Response。默认出站网络受部署策略约束。
+部署可用`q4t mcp-policy-check FILE`检查私有策略，并通过
+`q4t serve --mcp-policy-file FILE`或`service prepare --mcp-policy FILE`
+显式启用。使用方法与状态合同见[MCP说明](SERVE_MCP_2026-11-15.md)。
+
+私网侧可运行自有`q4t mcp-tunnel-agent check FILE`和
+`q4t mcp-tunnel-agent run FILE`，固定目标、独立控制与工具凭据、
+有界重连/进程恢复。核心不依赖agent存活，不要求nginx或第三方agent。
+[隧道配置](SERVE_MCP_TUNNEL_2026-11-16.md)和
+[公开wire schema](serve-mcp-tunnel-v1.schema.json)描述接入合同。
+具体云提供方原生适配及剩余兼容任务继续按总计划实现。
+
+## 原生 Webhook 订阅
+
+客户端可通过 OpenAI SDK 的 `webhooks` 资源订阅后台 Responses 和 Batch 的终态。
+部署方用 `q4t webhook-policy-check FILE` 检查出站策略，运行时用
+`q4t serve --webhook-policy-file FILE` 或在 `service prepare` 时传入
+`--webhook-policy FILE`。策略文件使用 0600 或 0400 权限，例如：
+
+```json
+{"version":1,"network":{"public_networks":false,"allowed_hosts":["events.example.internal"],"allowed_networks":["10.2.0.0/16"],"ports":[443],"timeout_ms":3000}}
+```
+
+订阅方应验签，按 `webhook-id` 去重，成功接收后返回 2xx。发送器仅用 HTTPS，
+保留已持久化的待投递记录，可在进程恢复后重试。重试窗口取 72 小时与对象保留期的较短者。
+运维可在 `/v1/config` 的 `webhook_delivery` 查看确认、重试与容量丢失计数。
+部署方可以省略出站策略继续提供推理服务。默认发行与候选验收进度见
+[当前状态](STATUS.md)。
+
+## 原生网页搜索
+
+[rev234 交付原生网页搜索](evidence/serve-web-search-delivery-20261117/README.md)。Chat通过
+`web_search_options`在回答前检索，Responses通过`web_search`工具
+执行搜索/读取/查找，并返回来源与实际引用。默认原生后端抓取配置
+网站并保存按客户端隔离的索引，不要求外部搜索守护程序；更广搜索
+数据源仍按[网页搜索计划](SERVE_WEB_SEARCH_2026-11-17.md)
+推进，不能将有限网站索引描述成全网覆盖。
+
+部署方可用`q4t web-policy-check FILE`检查私有策略，通过
+`q4t serve --web-policy-file FILE`或`service prepare --web-policy FILE`
+显式启用。策略包括`version:1`、`seeds`网站URL、授权`scopes`，以及
+可选`fetch`网络策略和抓取/留存限额；文件需本用户所有且0600/0400。
+客户端请求不能修改部署网络权限、凭据或CA。检查结果仅输出摘要、
+数量和限额；发行同时绑定配置语义身份和原始文件字节。搜索未配置
+或失能只影响搜索请求，普通LLM请求不依赖其可用性。
+
+## 托管 shell 读取项目回执
+
+安装可选托管解释器后，部署方可以为指定客户端开放一个只读 HTTPS 文本端点。
+将策略保存为本用户持有、权限 0600 或 0400 的文件。下面的示例允许
+`alpha` 读取内网发行记录，地址、网段及受信 CA 由部署方配置。
+
+```json
+{
+  "version": 1,
+  "endpoint": "https://releases.example.internal/current",
+  "scopes": ["client:alpha"],
+  "fetch": {
+    "ports": [443],
+    "public_networks": false,
+    "allowed_networks": ["10.2.0.0/16"],
+    "ca_file": "/etc/q4t/release-ca.pem",
+    "timeout_ms": 3000
+  }
+}
+```
+
+用 `q4t shell-network-policy-check FILE` 检查文件，再用
+`q4t serve --shell-network-policy-file FILE` 启用。受管封包入口为
+`service prepare --shell-network-policy FILE`。无配置时托管解释器仍可离线执行。
+可用能力见 `GET /v1/capabilities` 的 `responses.shell.hosted.resource_reader`。
+
+部署网络若将供应商域名解析到专用出口地址，`public_networks` 会拒绝保留网段。
+先核实出口归属，再用 `allowed_hosts` 绑定供应商域名、用 `allowed_networks`
+绑定经批准的出口地址（单个 IPv4 用 `/32`），并保留对域名和 CA 的 TLS 校验。
+出口地址发生变化时需要重新核实。公开只读端点可以省略 `domain_secrets`。
+
+Responses 的 `container_auto` 或显式创建的容器可设置
+`network_policy.type=allowlist` 和 `allowed_domains=["releases.example.internal"]`。
+若端点要求凭据，客户端在该请求的 `domain_secrets` 提交域、变量名和实际值；
+模型提示只需使用变量名。以下命令适用于直接调用和程序的 `tools.shell` 子调用。
+
+```sh
+curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.internal/current
+```
+
+读取器校验完整 URI、租户、解析地址和服务证书。每个动作最多 4 次 GET，每份 UTF-8
+正文最多 65,536 字节。可选请求头为域凭据对应的 Bearer，重定向会终止读取。
+越权返回 `shell_network_denied`，策略缺失只影响需要联网的调用。凭据和工作区
+遵循租户边界，取消未提交的动作会丢弃临时文件。设备发行与源码状态见
+[交付队列](DELIVERY_QUEUE_2026-12-12.md)。
+
+供应商拒绝凭据并返回 401 时，托管 shell 在发送响应头前返回
+`502 shell_resource_failed`。源码版附带 `X-Should-Retry: false`，
+收到错误的客户端可在更新凭据后重提。rev770 安装包的客户端若需避免自动重提，
+可对该请求设置 Python `max_retries=0` 或 Node `maxRetries: 0`。
+[SDK 重试合同](SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)
