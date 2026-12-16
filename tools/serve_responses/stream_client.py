@@ -4328,12 +4328,47 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     return original, options
 
 
+def _check_recovery_binding(resource, original, response_id):
+    # A lookup may be the first time the application sees the ID. Bind the
+    # native snapshots to the original operation before returning a polling ID.
+    background = original.get('background')
+    if background is None:
+        background = False
+    metadata = original.get('metadata')
+    if metadata is None:
+        metadata = {}
+    actual = _field(resource, 'metadata')
+    if (type(background) is not bool or _field(resource, 'background') is not background
+            or _field(resource, 'store') is not True
+            or (not background and _field(resource, 'status') == 'queued')
+            or not isinstance(metadata, Mapping) or not isinstance(actual, Mapping)
+            or any(not isinstance(k, str) or not isinstance(v, str) for k, v in metadata.items())
+            or actual != metadata):
+        raise ResponseStreamProtocolError('Stored Response differs from original operation', response_id)
+    # Prompts may provide omitted fields. Default output limits are deployment-specific.
+    for name in ('max_output_tokens', 'temperature', 'top_p', 'instructions'):
+        expected = original.get(name)
+        if expected is None:
+            continue
+        value = _field(resource, name)
+        types = (str,) if name == 'instructions' else (int, float)
+        if type(value) not in types or type(expected) not in types or value != expected:
+            raise ResponseStreamProtocolError('Stored Response differs from original settings', response_id)
+
+
+def _recovery_event(event, original, response_id):
+    if _field(event, 'type') in ('response.created', 'response.queued', 'response.in_progress'):
+        _check_recovery_binding(_field(event, 'response'), original, response_id)
+    return event
+
+
 def _recovered(resource, original, response_id):
     rid = _field(resource, 'id')
     if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
             or response_id is not None and rid != response_id
-            or _field(resource, 'object') != 'response' or _field(resource, 'store') is not True):
+            or _field(resource, 'object') != 'response'):
         raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
+    _check_recovery_binding(resource, original, response_id)
     if _field(resource, 'status') in ('queued', 'in_progress'):
         _check_context(resource, rid, _request_context(original, rid))
         _check_progress('response.created', resource, rid, None, False, None)
@@ -4350,7 +4385,8 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     reply = client.with_options(max_retries=0).responses.create(**options)
     if original.get('stream'):
         with reply as events:
-            return _recovered(read_response_terminal(events, **checks), original, response_id)
+            checked = (_recovery_event(event, original, response_id) for event in events)
+            return _recovered(read_response_terminal(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
 
 
@@ -4363,7 +4399,8 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     reply = await client.with_options(max_retries=0).responses.create(**options)
     if original.get('stream'):
         async with reply as events:
-            return _recovered(await read_response_terminal_async(events, **checks), original, response_id)
+            checked = (_recovery_event(event, original, response_id) async for event in events)
+            return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
 
 

@@ -8,7 +8,9 @@
 
 ## A01、A07、A08、A12、Q01 和 Q02 的 Responses 回执客户端
 
-Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。独立包 `3c069d23f96c` 已通过 L1。需要创建回执的配套入口和引擎。设备 rev792 暂无此能力。
+独立包 `dfef7aca686c` 的 Python 和 Node 客户端在[只查询原回答](evidence/serve-recovery-request-binding-20261217/README.md)时核对后台模式、业务元数据和显式设置。六版 SDK 离线拒绝旧版误收的 170 次错配，40 次合法对照通过，140 次原有判定保持一致。L1 已通过。需配套原生入口和引擎，已登记的 rev792 暂无创建回执。
+
+Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。上一版独立包 `3c069d23f96c` 已通过 L1。需要创建回执的配套入口和引擎。设备 rev792 暂无此能力。
 
 A01、A07、A08、A12、Q01 和 Q02 复用三组实机记录，并在[创建恢复矩阵](evidence/serve-creation-recovery-matrix-20261217/README.md)中补齐其余自动重试的 SDK 与格式组合。显式查询的 140 次离线结果单列。其他客户端、工具和故障组合继续保留。
 

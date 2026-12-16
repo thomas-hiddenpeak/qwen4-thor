@@ -378,6 +378,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+独立包 `dfef7aca686c` 的 Python 和 Node 客户端在[只查询原回答](evidence/serve-recovery-request-binding-20261217/README.md)时核对后台模式、业务元数据和显式设置。缺少可信 ID 时，建议在首发前写入非敏感的唯一任务标识。错配后停止接续和工具派发。
+
 Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。传入实际服务的能力对象、原键及原始 JSON 正文。`ResponsePending` 携带原回答 ID 和状态，后续按 ID 查询，避免重复派发工具。
 
 先核对 `GET /v1/capabilities` 的 `responses.creation_receipt` 和代理透传。在首次 `POST /v1/responses` 前保存唯一的 `Idempotency-Key` 与原请求，使用默认存储。如未收到 ID，仅在相同请求体加 `"q4t_replay_only":true`，携带原键从同一租户读取[创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)。返回原资源的当前状态或从开头重放事件。回执保留 24 小时，额外占一个对象，不延长回答寿命。缺失或过期返回 409，删除后可能返回 404。两者均不应再次创建。旧版 rev792 尚无此能力。

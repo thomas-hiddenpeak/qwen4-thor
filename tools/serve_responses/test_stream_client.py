@@ -6,17 +6,46 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 from tools.serve_responses.stream_client import (
-    AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
+    AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
     response_structured_text, recover_stored_response, recover_stored_response_async)
 
 
 class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
+    receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
+                   lookup_value=True, recovery='retrieve_original_resource_or_stream',
+                   missing_receipt='stored_write_outcome_unknown')
+
+    async def test_pending_id_requires_original_operation(self):
+        from unittest.mock import AsyncMock, Mock
+        options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        request = dict(input='Q', background=True, metadata={'run': '02', 'key': '会话'},
+                       instructions='Read only', max_output_tokens=32, temperature=0, top_p=0.7)
+        resource = dict(request, id='resp_pending', object='response', status='queued', store=True,
+                        output=[], metadata={'key': '会话', 'run': '02'})
+        for fields in ({}, dict(background=1), dict(background=False), dict(metadata=None),
+                       dict(metadata={'key': '会话', 'run': '01'}), dict(metadata=[]),
+                       dict(instructions='Changed'), dict(temperature=False),
+                       dict(top_p=0.5), dict(max_output_tokens=31)):
+            with self.subTest(fields=fields):
+                reply = dict(resource, **fields)
+                expected = ResponseStreamProtocolError if fields else ResponsePending
+                for asynchronous in (False, True):
+                    create = (AsyncMock if asynchronous else Mock)(return_value=reply)
+                    client = Mock()
+                    client.with_options.return_value.responses.create = create
+                    with self.assertRaises(expected) as caught:
+                        if asynchronous:
+                            await recover_stored_response_async(client, request, **options)
+                        else:
+                            recover_stored_response(client, request, **options)
+                    client.with_options.assert_called_once_with(max_retries=0)
+                    create.assert_called_once()
+                    self.assertEqual(caught.exception.response_id, None if fields else 'resp_pending')
+
     async def test_unavailable_or_invalid_lookup_never_contacts_sdk(self):
-        receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
-                       lookup_value=True, recovery='retrieve_original_resource_or_stream',
-                       missing_receipt='stored_write_outcome_unknown')
+        receipt = self.receipt
         caps = dict(responses=dict(creation_receipt=receipt))
         cases = [({}, 'key', {}), ({}, 'key', dict(responses={}))]
         for field in receipt:

@@ -73,7 +73,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-responses-receipt-client-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-recovery-request-binding-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，
@@ -83,6 +83,11 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
    `"q4t_replay_only":true`。查询不会提交新任务。
 3. 后台任务可能仍在运行。拿到 ID 后按 ID 查询。SSE 从保留事件开头重放，
    应用需按序号去重，并核对工具是否已派发。
+
+使用独立客户端时，可在首次请求的 `metadata` 中保存非敏感的唯一任务标识。
+重连需保留相同内容。读取器核对后台模式、元数据和显式设置，错配时抛出
+`ResponseStreamProtocolError`。此时停止轮询和工具派发，按可信业务记录核对，
+不要重新创建。同配置的两条回答可能无法只凭回包区分。
 
 回执占一个对象名额，最多保留 24 小时。409 表示结果未知或键冲突，
 404 表示资源不可见。两者都不能证明首次请求未执行。
