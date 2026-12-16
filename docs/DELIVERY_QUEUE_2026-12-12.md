@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**语法截止时间**　旧版在读取最后一段掩码后被延迟，2,050 毫秒仍交出令牌。[源码修复和 Thor 验收](evidence/serve-grammar-step-deadline-20261216/README.md)保持 2 秒上限，越时不再提交结果。受控暂停语法子进程后请求返回 503，原模型继续完成项目资料查询和 51 个流式事件。新增回包阶段和慢步骤 CPU 采样。最初自然超时原因仍待查，rev792 尚无此修改。要求严格拒绝最后一段迟到回包的部署依赖新版原生程序。L2 源码短验已通过，下一次综合发行再核对两包。
+
 **当前独立客户端**　Python 和 Node [独立客户端](evidence/serve-prompt-receipt-20261216/README.md)在交出 Responses 工具调用或推进游标前，核对模板 ID、变量及已选版本。新包拒绝了旧包放过的 30 个异常回包，6 个正常回包均选出正确工具。80 次原生 CPU 引用对照、315 项定向测试、六版 SDK 的 150 次离线恢复通过。持久任务的 18 个运行文件未变。rev792 随包版本未换。本次 L1 交付包摘要为 `76f964eef3dba241ed9baa81ad0d75d96db8fe82ab1bd7bb5d032a731902cb8e`。应用可按[核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)独立更新，无需等待综合发行。
 
 **提示模板**　[声明和配套校验器 L1](evidence/serve-realtime-prompt-contract-20261216/README.md)已核对 Realtime 与 Responses 模板。21 次原生注册表操作覆盖跨租户隔离、冲突和重开读回。可独立使用，随包版本留待综合发行。

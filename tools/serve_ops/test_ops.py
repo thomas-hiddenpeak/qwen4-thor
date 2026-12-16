@@ -253,6 +253,32 @@ class Identity(Files):
 
 
 class Diagnosis(unittest.TestCase):
+    def test_step_timeout_detail_is_private_and_not_a_second_error(self):
+        detail = ('[q4t][grammar-step] id=PRIVATE step=7 phase=reply '
+                  'elapsed_us=2000100 phase_us=1999970 max_poll_gap_us=10588 '
+                  'sampled_us=1801000 worker_cpu_us=0\n')
+        end = ('[q4t][request] id=PRIVATE event=end outcome=error '
+               'reason=constraint_step_timeout\n')
+        for phase in ('send', 'reply', 'mask', 'receipts', 'verify'):
+            projected = privacy.project(detail.replace('reply', phase) + end)
+            timing, failure = projected['events']
+            self.assertEqual(timing['id_hash'], failure['id_hash'])
+            self.assertEqual(timing['phase'], phase)
+            self.assertEqual(timing['worker_cpu_us'], 0)
+            self.assertEqual(timing['step'], 7)
+            self.assertNotIn('PRIVATE', json.dumps(projected))
+            self.assertEqual(diagnose.structured_log_errors(projected),
+                             diagnose.structured_log_errors(privacy.project(end)))
+        missing = detail.replace('1801000', '-1').replace('worker_cpu_us=0', 'worker_cpu_us=-1')
+        self.assertEqual(privacy.project(missing)['events'][0]['worker_cpu_us'], -1)
+        for bad in ('phase=PRIVATE', 'worker_cpu_us=-2', 'worker_cpu_us=nan',
+                    'sampled_us=-1', 'sampled_us=2000101', 'step=0',
+                    'id=raw/path', 'phase_us=2100000', 'max_poll_gap_us=2100000',
+                    'step=8 step=7', 'step=7 token=42', 'step=7 prompt=PRIVATE'):
+            key = bad.split('=', 1)[0]
+            parts = [bad if word.startswith(key+'=') else word for word in detail.split()]
+            self.assertEqual(privacy.project(' '.join(parts))['events'], [], bad)
+
     def snapshot(self, fetch=fixtures.reply, processes=None, log_path=None):
         protocol=fixtures.configuration()['protocol_source_sha256']
         with patch.object(identity,'release_identity',return_value=dict(binary_sha256='a'*64,protocol_sha256=protocol)), \

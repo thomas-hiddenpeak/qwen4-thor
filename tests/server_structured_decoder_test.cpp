@@ -9,6 +9,7 @@
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+#include <thread>
 
 #include "q4t/test.h"
 
@@ -328,6 +329,50 @@ Q4T_TEST(structured_decoder_expired_and_memory_failure_are_closed) {
   Q4T_CHECK(failure == q4t::server::GrammarFailure::kResource && !decoder &&
             reaped);
   Q4T_CHECK(StructuredDecoder::Create(plan, Vocabulary(), 260, {0}, &decoder));
+  return true;
+}
+
+Q4T_TEST(structured_decoder_step_deadline_does_not_publish_a_sample) {
+  using namespace q4t::server;
+  const auto plan = Plan(
+      R"("enable_thinking":false,"response_format":{"type":"json_object"})");
+  bool delay = false;
+  GrammarControl control;
+  control.counters = std::make_shared<GrammarWorkerCounters>();
+  control.cancelled = [&] {
+    if (delay) {
+      delay = false;
+      std::this_thread::sleep_for(
+          std::chrono::milliseconds(kGrammarStepMilliseconds + 10));
+    }
+    return false;
+  };
+  std::unique_ptr<StructuredDecoder> decoder;
+  Q4T_CHECK(StructuredDecoder::Create(plan, Vocabulary(), 260, {0}, &decoder,
+                                       control));
+  std::vector<uint16_t> logits(260, Bf16(-20));
+  logits['{' + 1] = Bf16(20);
+  TokenSampler sampler;
+  SamplingOptions options;
+  options.seed = 123;
+  options.logprobs = true;
+  Q4T_CHECK(sampler.Init(options, 260, 0));
+  SampledToken sample;
+  int32_t token;
+  Q4T_CHECK(!decoder->TimedOutStep());
+  delay = true;
+  Q4T_CHECK(!decoder->Select(logits, &token, -1, &sampler, &sample));
+  Q4T_CHECK(!delay && token == -1 && sample.token == -1 && sample.top.empty());
+  Q4T_CHECK(decoder->Failure() == GrammarFailure::kTimeout);
+  const auto* timing = decoder->TimedOutStep();
+  Q4T_CHECK(timing && timing->step == 1);
+  Q4T_CHECK(std::string_view(timing->phase) == "send");
+  Q4T_CHECK(timing->elapsed_us >= kGrammarStepMilliseconds * 1000);
+  Q4T_CHECK(timing->sampled_us == -1 && timing->worker_cpu_us == -1);
+  Q4T_CHECK(!decoder->Terminated() && decoder->Receipts().empty());
+  Q4T_CHECK(!decoder->Select(logits, &token) && timing->step == 1);
+  Q4T_CHECK(control.counters->active.load() == 0);
+  Q4T_CHECK(control.counters->reaped.load() == 1);
   return true;
 }
 

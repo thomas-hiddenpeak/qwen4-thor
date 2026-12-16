@@ -4879,6 +4879,16 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             break;
           case GrammarFailure::kTimeout:
             code = "constraint_step_timeout";
+            if (const auto* t = structured->TimedOutStep()) {
+              std::fprintf(
+                  stderr,
+                  "[q4t][grammar-step] id=%s step=%lu phase=%s "
+                  "elapsed_us=%ld phase_us=%ld max_poll_gap_us=%ld "
+                  "sampled_us=%ld worker_cpu_us=%ld\n",
+                  request_id.c_str(), t->step, t->phase, t->elapsed_us,
+                  t->phase_us, t->max_poll_gap_us, t->sampled_us,
+                  t->worker_cpu_us);
+            }
             break;
           case GrammarFailure::kWorker:
             code = "constraint_worker_failed";

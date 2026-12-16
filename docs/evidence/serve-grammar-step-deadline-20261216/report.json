@@ -1,0 +1,69 @@
+{
+  "stop": {
+    "model_pid": 1768541,
+    "model_start": 558555601,
+    "pid": 1769306,
+    "worker_start": 558558542,
+    "stage": "decode",
+    "decode_ms": 1063.986,
+    "stopped": true
+  },
+  "stop_to_reply_ms": 2091.801627,
+  "initial": {
+    "structured_workers_active": 0,
+    "structured_cleanup_pending": 0,
+    "structured_active": 0,
+    "structured_preparing": 0,
+    "active_chats": 0,
+    "requests_total": 0,
+    "requests_error_total": 0,
+    "requests_success_total": 0,
+    "structured_workers_started_total": 0,
+    "structured_workers_reaped_total": 0,
+    "structured_compile_timeouts_total": 0
+  },
+  "failed": {
+    "structured_workers_active": 0,
+    "structured_cleanup_pending": 0,
+    "structured_active": 0,
+    "structured_preparing": 0,
+    "active_chats": 0,
+    "requests_total": 1,
+    "requests_error_total": 1,
+    "requests_success_total": 0,
+    "structured_workers_started_total": 1,
+    "structured_workers_reaped_total": 1,
+    "structured_compile_timeouts_total": 0
+  },
+  "status": 503,
+  "code": "constraint_step_timeout",
+  "body_sha256": "3e5c1b795f919cadbe9fb31134b53edbf92f18de627207785aee025c1afcb957",
+  "final": {
+    "structured_workers_active": 0,
+    "structured_cleanup_pending": 0,
+    "structured_active": 0,
+    "structured_preparing": 0,
+    "active_chats": 0,
+    "requests_total": 3,
+    "requests_error_total": 1,
+    "requests_success_total": 2,
+    "structured_workers_started_total": 3,
+    "structured_workers_reaped_total": 3,
+    "structured_compile_timeouts_total": 0
+  },
+  "same_model": true,
+  "observed": {
+    "request_ends": {
+      "constraint_step_timeout": 1
+    },
+    "http_errors": {
+      "constraint_step_timeout": 1
+    },
+    "current_process_proven": false
+  },
+  "released": [
+    1,
+    1,
+    1
+  ]
+}
