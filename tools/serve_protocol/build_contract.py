@@ -721,6 +721,15 @@ def semantics():
         "src/server/chat_http.cpp", "src/server/chat_metrics.cpp",
         "src/server/client_request.cpp", "src/service/ingress_main.cpp"],
         "Raw Completions execute strings, homogeneous prompt batches, exact token IDs and token batches. Empty/null document uses one actual endoftext seed. Default/null max_tokens16, zero allowed. n/best_of independent candidates share one request/cancel/quota; at most128 batch candidates. best_of>=n and selection cannot stream; rank by full actual mean generated-token logprob including EOS, stable candidate-order ties; all work charged. No Chat template or reasoning/tool stripping. Echo preserves original string with NFC source offsets or repaired decoded IDs; prompt probabilities are teacher-forced from real target logits in bounded16-row readbacks, first unconditional token null. Sampled probability is full raw distribution, independent of Chat's top20 sentinel. Suffix uses actual model FIM tokens, preserving raw prefix IDs. JSON/SSE text_completion carries parallel probability arrays and Unicode character offsets; successful final usage/DONE only after all choices and cleanup. Optional stream obfuscation defaults on. Models register stable process-lifetime created and explicit aliases; no per-query timestamp. GET detail percent-decodes once; unknown404; loaded base model DELETE403 and never modifies read-only assets. Alias lookup shared by Chat/preflight/Completions; served name/aliases configurable, no external gateway required."))
+    rules.append(("stored-write-receipts", [
+        "include/q4t/server/stored_write.h", "src/server/stored_write.cpp",
+        "src/server/chat_storage.cpp", "src/server/conversation_api.cpp",
+        "src/server/conversation_state.cpp", "src/server/object_retention.cpp",
+        "src/server/chat_capabilities.cpp"],
+        "Stored Chat metadata and conversation create, update and append support "
+        "24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true "
+        "requires the original key, target and body. A missing or expired receipt "
+        "cannot authorize a new write. Receipts do not pin resources or items."))
     rules.append(("native-responses-conversations", [
         "src/server/responses_plan.cpp", "src/server/responses_execution.cpp",
         "src/server/responses_api.cpp", "src/server/responses_state.cpp",

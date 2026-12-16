@@ -83,6 +83,40 @@ void Expired(int64_t until) {
 }
 }  // namespace
 
+Q4T_TEST(object_retention_stored_write_receipts_are_expiring_lookups) {
+  auto inspect = [](std::string ids, std::string hash = kDigest,
+                    std::string extra = "") {
+    return InspectObjectRetention(
+        "tool_run", Parse(R"({"format":"q4t.stored.write.v1",)"
+                          R"("resource_id":"conv_a","request_sha256":")" +
+                          hash + R"(","item_ids":)" + ids + extra + "}"));
+  };
+  const auto valid = inspect(R"(["item_a","item_b"])");
+  Q4T_CHECK(!valid.uncertain && valid.references.empty() &&
+            !valid.collect_when_unreferenced && !inspect("[]").uncertain);
+  for (auto ids : {"null", "[42]", R"([""])", R"(["a","a"])", R"(["a/b"])"})
+    Q4T_CHECK(inspect(ids).uncertain);
+  std::string many = R"(["id0")";
+  for (int i = 1; i <= 20; ++i) many += ",\"id" + std::to_string(i) + "\"";
+  Q4T_CHECK(inspect(many + "]").uncertain);
+  Q4T_CHECK(inspect("[]", std::string(64, 'x')).uncertain);
+  const auto unknown = inspect("[]", kDigest, R"(,"future":"item_b")");
+  Q4T_CHECK(unknown.uncertain);
+  ObjectRetentionInfo item;
+  std::vector nodes{Node("storedkey_a", valid, 30, "tool_run"),
+                    Node("item_a", item),
+                    Node("item_b", item, 10, "item", kOther)};
+  ObjectRetentionPlan plan;
+  Q4T_CHECK(PlanObjectRetention(nodes, 20, 0, 32, &plan) && !plan.uncertain &&
+            plan.eligible == 2);
+  Q4T_CHECK(PlanObjectRetention(nodes, 31, 0, 32, &plan) && !plan.uncertain &&
+            plan.eligible == 3);
+  nodes[0] = Node("storedkey_a", unknown, 30, "tool_run");
+  Q4T_CHECK(PlanObjectRetention(nodes, 31, 0, 32, &plan) && plan.uncertain &&
+            plan.eligible == 1);
+  return true;
+}
+
 Q4T_TEST(object_retention_agent_session_follows_typed_dependencies) {
   const auto record = Parse(R"({"session":{"object":"agent.session",
     "agent":{"tools":[{"type":"mcp","credential_id":"cred_owned"}]},

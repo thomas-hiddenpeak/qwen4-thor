@@ -36,11 +36,27 @@ class StoredChatContract(unittest.TestCase):
                         continue
                     self.assertEqual(fields[0]['in'], 'header')
                     self.assertFalse(fields[0]['required'])
+                    self.assertIn('q4t_replay_only=true', fields[0]['description'])
                     validate = Draft202012Validator(fields[0]['schema'])
                     for valid in ('!+-~', 'client-37', 'a'*255):
                         validate.validate(valid)
                     for invalid in ('', 'a'*256, 'a,b', 'a b', 'a\n', '键'):
                         self.assertFalse(validate.is_valid(invalid))
+
+    def test_receipt_lookup_is_explicit_and_preserves_required_fields(self):
+        for name, body in [('conversation_create', {}),
+                           ('conversation_update', dict(metadata={})),
+                           ('conversation_items_create', dict(items=[])),
+                           ('stored_chat_update', dict(metadata=None))]:
+            self.assertFalse(errors(body, name), name)
+            self.assertFalse(errors(dict(body, q4t_replay_only=True), name), name)
+            for invalid in (False, 1, 'true', None, [], {}):
+                self.assertTrue(errors(dict(body, q4t_replay_only=invalid), name), name)
+            if body:
+                self.assertTrue(errors(dict(q4t_replay_only=True), name), name)
+        chat = Draft202012Validator(protocol.chat_schema())
+        self.assertFalse(chat.is_valid(dict(messages=[dict(role='user', content='x')],
+                                            q4t_replay_only=True)))
 
     def test_creation_and_metadata_bounds_match_native_contract(self):
         schema = protocol.chat_schema()

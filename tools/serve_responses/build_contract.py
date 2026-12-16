@@ -681,7 +681,9 @@ def schema(graph):
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),
         object=dict(const='response.deleted'), deleted=dict(const=True)),
         ('id', 'object', 'deleted'))
-    from tools.serve_chat_storage.build_contract import definitions as chat_definitions
+    from tools.serve_chat_storage.build_contract import definitions as chat_definitions, replay_only
+    for name in ('conversation_create', 'conversation_update', 'conversation_items_create'):
+        root(name)['properties']['q4t_replay_only'] = replay_only()
     definitions.update(chat_definitions())
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
     session = definitions['realtime_'+str(realtime['roots']['session'])]
@@ -1093,7 +1095,9 @@ def add_openapi(paths, response, error):
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 description='Optional q4t stored write receipt. Reuse the same key within 24 hours '
                             'with the same owner, request target and JSON value to recover the '
-                            'original result while the resource and its items remain available.',
+                            'original result while the resource and its items remain available. '
+                            'Required for q4t_replay_only=true. Use this flag to prevent a new '
+                            'write if the receipt is absent or expired.',
                 schema=dict(type='string', minLength=1, maxLength=255, **{
                     'not': {'pattern': r'[^!-+\--~]'}})))
 

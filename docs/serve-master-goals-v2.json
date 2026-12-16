@@ -284,7 +284,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-stored-receipt-recovery-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5493,7 +5494,8 @@
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
         "evidence/serve-stored-write-keys-20261216/README.md",
-        "evidence/serve-conversation-write-memory-20261216/README.md"
+        "evidence/serve-conversation-write-memory-20261216/README.md",
+        "evidence/serve-stored-receipt-recovery-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11945,7 +11947,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-stored-receipt-recovery-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18105,7 +18108,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-write-keys-20261216/README.md",
-        "evidence/serve-conversation-write-memory-20261216/README.md"
+        "evidence/serve-conversation-write-memory-20261216/README.md",
+        "evidence/serve-stored-receipt-recovery-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20473,7 +20477,8 @@
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
         "evidence/serve-stored-write-keys-20261216/README.md",
-        "evidence/serve-conversation-write-memory-20261216/README.md"
+        "evidence/serve-conversation-write-memory-20261216/README.md",
+        "evidence/serve-stored-receipt-recovery-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34824,6 +34829,26 @@
           "generations": 2,
           "pressure_refusals": 4,
           "scope": "Group-level application memory for conversation creation, append, item removal and compaction. Initial pressure refusal on Thor, post-generation pressure test on CPU.",
+          "whole_task_complete": false
+        },
+        "stored_receipt_recovery": {
+          "level": 2,
+          "verification": "evidence/serve-stored-receipt-recovery-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "81d3686bbd7a401ff36bc00df147aef23251ef64fafcc60069940f9fee18d58b",
+          "protocol": "8b15b2d1a4c746f4c17ba374a284c0bc941693fc6405f55e2d59ee6ca45f41f5",
+          "ingress": "e5396e88385e0ab269b8675beb6dacfc8cf98cac68153d6a9f520fdc631d1aa8",
+          "native_tests": 61,
+          "contract_tests": 42,
+          "model_starts": 1,
+          "tls_requests": 53,
+          "generations": 2,
+          "lost_confirmations": 11,
+          "confirmed_lookups": 11,
+          "sdk_versions": 6,
+          "preserved_writers": 6,
+          "scope": "Explicit receipt lookup after SDK process exit, expiration, quota recovery and host registration.",
           "whole_task_complete": false
         }
       }

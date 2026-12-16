@@ -2,6 +2,23 @@
 
 ## 选择和核验客户端
 
+客户端退出后找回原结果时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。仅在目标路径已声明，且首次写入带有已保存的 `operation_key` 时使用[只查询模式](evidence/serve-stored-receipt-recovery-20261216/README.md)。以下示例沿用下方创建会话的键和原始内容。服务端找不到回执时，请核对实际记录，禁止移除标志后自动重发。该字段是 q4t 扩展，代理需完整透传请求体和键。
+
+```python
+original = client.conversations.create(
+    metadata={"project": "q4t"},
+    extra_headers={"Idempotency-Key": operation_key},
+    extra_body={"q4t_replay_only": True},
+)
+```
+
+```javascript
+const original = await client.conversations.create(
+  {metadata: {project: "q4t"}, q4t_replay_only: true},
+  {headers: {"Idempotency-Key": operation_key}},
+)
+```
+
 新版入口和引擎配套启用后，四种已存写入可使用 [q4t 幂等回执](evidence/serve-stored-write-keys-20261216/README.md)。首次请求前为每个业务操作生成并保存独立的 `operation_key`。重发保持键和请求一致，勿在 24 小时后盲目重发。以下示例分别展示 Python 和 Node 创建会话时的写法。
 
 ```python

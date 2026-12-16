@@ -6,6 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def replay_only():
+    return dict(const=True, description=(
+        'q4t lookup only. Requires the original Idempotency-Key and the same '
+        'client, request target and body. Never starts a new write.'))
+
+
 def metadata():
     return dict(anyOf=[dict(type='null'), dict(type='object', maxProperties=16,
         propertyNames=dict(maxLength=64),
@@ -36,7 +42,8 @@ def definitions():
     result['stored_chat_query'] = obj(dict(query, model=dict(type='string'),
                                           metadata=metadata()))
     result['stored_chat_messages_query'] = obj(query)
-    result['stored_chat_update'] = obj(dict(metadata=metadata()), ('metadata',))
+    result['stored_chat_update'] = obj(
+        dict(metadata=metadata(), q4t_replay_only=replay_only()), ('metadata',))
     result['stored_chat'] = ref('chat_completion')
     result['stored_chat_deleted'] = obj(dict(id=identifier,
         object=dict(const='chat.completion.deleted'), deleted=dict(const=True)),

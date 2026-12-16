@@ -18510,7 +18510,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -18670,7 +18670,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -18853,7 +18853,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -19287,7 +19287,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available. Required for q4t_replay_only=true. Use this flag to prevent a new write if the receipt is absent or expired.",
             "schema": {
               "type": "string",
               "minLength": 1,
