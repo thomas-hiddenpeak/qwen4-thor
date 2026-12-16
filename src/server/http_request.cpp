@@ -31,6 +31,8 @@ using http::Trim;
 
 constexpr size_t kMaxHeader = 64 * 1024;
 
+using JsonMember = std::pair<std::string, io::Json>;
+
 // Estimate one live parse tree, including vector/string replacement on the
 // supported libstdc++ build. A short array of small token IDs can require
 // much more storage than a similarly sized string. Count one root, the
@@ -60,8 +62,7 @@ uint64_t JsonWorkspace(std::string_view body, size_t max_values) {
   // Old and doubled storage, plus room for duplicate-key nodes and
   // buckets. Charge encoded bytes for string growth and a second key copy.
   // Parse limits cap values and the transport caps text at kChatBodyBytes.
-  using Member = std::pair<std::string, io::Json>;
-  return 4 * sizeof(Member) * values + 4 * text;
+  return 4 * sizeof(JsonMember) * values + 4 * text;
 }
 
 // Keep the existing header budget for ordinary requests. Only the encoded
@@ -270,11 +271,21 @@ bool HttpBodyLease::ReserveJsonTree(std::string_view body, size_t max_values) {
 bool HttpBodyBudget::ReserveJsonWorkspace(
     std::string_view body, size_t max_values,
     std::optional<OptionalMemoryLease>& workspace, bool copy_input) const {
-  if (policy_ != Policy::kApplication || body.size() <= kSmall) return true;
+  if (policy_ != Policy::kApplication) return true;
   if (workspace || !max_values || body.size() > kChatBodyBytes) return false;
+  // A short array can still expand into several MiB of JSON nodes. Keep
+  // the small-body exemption only up to one application accounting block.
+  // Tiny requests need no scan: each byte adds at most one node, four
+  // bytes of string storage and one byte for a possible input copy.
+  constexpr uint64_t kInlineWorkspace = 1U << 20;
+  constexpr uint64_t kWorstPerByte = 4 * sizeof(JsonMember) + 5;
+  if (body.size() <= kSmall &&
+      body.size() + 1 <= kInlineWorkspace / kWorstPerByte)
+    return true;
   const uint64_t extra = copy_input ? body.size() + 1 : 0;
-  return workspace.emplace(*shared_).Acquire(
-      JsonWorkspace(body, max_values) + extra);
+  const uint64_t bytes = JsonWorkspace(body, max_values) + extra;
+  if (body.size() <= kSmall && bytes <= kInlineWorkspace) return true;
+  return workspace.emplace(*shared_).Acquire(bytes);
 }
 
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,

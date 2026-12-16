@@ -1,0 +1,6 @@
+{"endpoint":"/v1/chat/completions","available":0,"receive":200,"local":65535,"shared":0,"observed_peak":0,"parsed":true,"dom_min_bytes":65972,"code":""}
+{"endpoint":"/v1/chat/completions","available":33554432,"receive":200,"local":65535,"shared":0,"observed_peak":0,"parsed":true,"dom_min_bytes":65972,"code":""}
+{"endpoint":"/v1/chat/completions","available":0,"receive":503,"local":54089,"shared":0,"observed_peak":5303980,"parsed":false,"dom_min_bytes":0,"code":"body_capacity_exhausted"}
+{"endpoint":"/v1/chat/completions","available":33554432,"receive":200,"local":54089,"shared":5303980,"observed_peak":5303980,"parsed":true,"dom_min_bytes":709472,"code":""}
+{"endpoint":"/v1/embeddings","available":0,"receive":503,"local":64037,"shared":0,"observed_peak":16516724,"parsed":false,"dom_min_bytes":0,"code":"body_capacity_exhausted"}
+{"endpoint":"/v1/embeddings","available":33554432,"receive":200,"local":64037,"shared":16516724,"observed_peak":16516724,"parsed":true,"dom_min_bytes":3146368,"code":""}
