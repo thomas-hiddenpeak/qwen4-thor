@@ -118,7 +118,7 @@ def cases():
         add("legacy-strict-"+name, dict(base(), functions=[dict(legacy_fn, strict=strict)],
             function_call=dict(name="read")), field="functions")
     add("legacy-strict-open-schema", dict(base(), functions=[dict(legacy_fn, strict=True,
-        parameters=dict(EMPTY, additionalProperties=True))]), False, semantic=True, field="functions")
+        parameters=dict(EMPTY, additionalProperties=True))]), False, field="functions")
     add("legacy-strict-bad-type", dict(base(), functions=[dict(legacy_fn, strict="true")]),
         False, field="functions")
     for name, functions in (("empty", []), ("too-many", [legacy_fn]*129),
@@ -404,7 +404,7 @@ def cases():
     advisory = dict(type="object", properties={}, unsupported="advisory")
     add("advisory-schema", dict(base(), tools=[tool(parameters=advisory)]))
     add("none-ignores-argument-schema", dict(base(), tools=[tool(strict=True, parameters=advisory)], tool_choice="none"))
-    add("strict-compiles-schema", dict(base(), tools=[tool(strict=True, parameters=advisory)]), False, semantic=True)
+    add("strict-compiles-schema", dict(base(), tools=[tool(strict=True, parameters=advisory)]), False)
     for choice in ("none", "required", dict(type="function", function=dict(name="read"))):
         add("tool-choice-"+str(len(rows)), dict(base(), tools=[tool()], tool_choice=choice))
     add("named-not-declared", dict(base(), tools=[tool()], tool_choice=dict(type="function", function=dict(name="other"))), False)
@@ -423,7 +423,7 @@ def cases():
             json_schema=dict(name="answer", schema=schema))), accepted)
     schema = dict(EMPTY, properties=dict(a=dict(type="string")))
     add("strict-all-required", dict(base(), response_format=dict(type="json_schema",
-        json_schema=dict(name="answer", strict=True, schema=schema))), False, semantic=True)
+        json_schema=dict(name="answer", strict=True, schema=schema))), False)
     xml = dict(EMPTY, properties=dict(a=dict(type=["string", "null"])), required=["a"])
     add("json-nullable-string", dict(base(), response_format=dict(type="json_schema",
         json_schema=dict(name="answer", strict=True, schema=xml))))

@@ -1,0 +1,8 @@
+properties-limit True
+enum-limit True
+characters-limit True
+large-enum-limit True
+properties-over False
+enum-over False
+characters-over False
+large-enum-over False

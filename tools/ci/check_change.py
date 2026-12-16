@@ -65,6 +65,7 @@ HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
 AUDIO_SUITE = 'tools/serve_protocol/test_chat_audio.py'
 FILE_SUITE = 'tools/serve_protocol/test_file_inputs.py'
 CANDIDATE_SUITE = 'tools/serve_protocol/test_candidate_inputs.py'
+GENERATION_SUITE = 'tools/serve_protocol/test_generation_schema.py'
 COMPLETION_SCHEMA = 'docs/serve-completion-request-v1.schema.json'
 AUDIO_VALIDATOR = 'tools/serve_protocol/audio_validation.py'
 STORED_HISTORY_SUITE = 'tools/serve_protocol/test_stored_history.py'
@@ -201,6 +202,11 @@ def select(paths, root=ROOT):
         'src/server/input_contract.cpp', 'src/server/legacy_tools.cpp',
         'src/server/sampling.cpp'}.intersection(paths):
         jobs.add(unit_for(CANDIDATE_SUITE))
+    if (CHAT_SCHEMAS | {CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py',
+            'tools/serve_protocol/generation_schema.py', 'tools/serve_protocol/cases.py',
+            'src/server/output_constraints.cpp', 'src/server/legacy_tools.cpp',
+            'src/server/output_schema.cpp', 'src/server/schema_graph.cpp'}).intersection(paths):
+        jobs.add(unit_for(GENERATION_SUITE))
     # Standalone Python and schema validation share the container reader.
     audio_inputs = {AUDIO_VALIDATOR, 'tools/examples/chat_client.py', 'tools/serve_protocol/check_contract.py'}
     if (audio_inputs | {CONTRACT_BUILDER}).intersection(paths):

@@ -612,6 +612,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/19"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/20"
                       }
                     ],
                     "x-q4t-tool-selection": true
@@ -26314,16 +26317,6 @@
                                 "$ref": "#/components/schemas/serve-chat-request-v1.schema.json/$defs/schemaNode"
                               },
                               {
-                                "not": {
-                                  "required": [
-                                    "anyOf"
-                                  ],
-                                  "properties": {
-                                    "anyOf": {}
-                                  }
-                                }
-                              },
-                              {
                                 "anyOf": [
                                   {
                                     "required": [
@@ -26334,14 +26327,28 @@
                                     }
                                   },
                                   {
-                                    "required": [
-                                      "type"
-                                    ],
-                                    "properties": {
-                                      "type": {
-                                        "const": "object"
+                                    "allOf": [
+                                      {
+                                        "required": [
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "type": {
+                                            "const": "object"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "not": {
+                                          "required": [
+                                            "anyOf"
+                                          ],
+                                          "properties": {
+                                            "anyOf": {}
+                                          }
+                                        }
                                       }
-                                    }
+                                    ]
                                   }
                                 ]
                               }
@@ -26352,7 +26359,8 @@
                           "name",
                           "schema"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "x-q4t-generation-schema": "schema"
                       }
                     },
                     "required": [
@@ -29298,6 +29306,64 @@
                                     "pattern": "[^A-Za-z0-9_-]"
                                   }
                                 }
+                              },
+                              "if": {
+                                "required": [
+                                  "strict"
+                                ],
+                                "properties": {
+                                  "strict": {
+                                    "const": true
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "parameters": {
+                                    "allOf": [
+                                      {
+                                        "$ref": "#/components/schemas/serve-chat-request-v1.schema.json/$defs/schemaNode"
+                                      },
+                                      {
+                                        "anyOf": [
+                                          {
+                                            "required": [
+                                              "$ref"
+                                            ],
+                                            "properties": {
+                                              "$ref": {}
+                                            }
+                                          },
+                                          {
+                                            "allOf": [
+                                              {
+                                                "required": [
+                                                  "type"
+                                                ],
+                                                "properties": {
+                                                  "type": {
+                                                    "const": "object"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "not": {
+                                                  "required": [
+                                                    "anyOf"
+                                                  ],
+                                                  "properties": {
+                                                    "anyOf": {}
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                "x-q4t-generation-schema": "parameters"
                               }
                             }
                           }
@@ -29307,6 +29373,84 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "function_call"
+              ],
+              "properties": {
+                "function_call": {
+                  "const": "none"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "functions": {
+                  "items": {
+                    "if": {
+                      "required": [
+                        "strict"
+                      ],
+                      "properties": {
+                        "strict": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "parameters": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-chat-request-v1.schema.json/$defs/schemaNode"
+                            },
+                            {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "$ref"
+                                  ],
+                                  "properties": {
+                                    "$ref": {}
+                                  }
+                                },
+                                {
+                                  "allOf": [
+                                    {
+                                      "required": [
+                                        "type"
+                                      ],
+                                      "properties": {
+                                        "type": {
+                                          "const": "object"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "not": {
+                                        "required": [
+                                          "anyOf"
+                                        ],
+                                        "properties": {
+                                          "anyOf": {}
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "x-q4t-generation-schema": "parameters"
+                    }
+                  }
+                }
+              }
             }
           },
           {
@@ -30214,16 +30358,6 @@
                                 "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/schemaNode"
                               },
                               {
-                                "not": {
-                                  "required": [
-                                    "anyOf"
-                                  ],
-                                  "properties": {
-                                    "anyOf": {}
-                                  }
-                                }
-                              },
-                              {
                                 "anyOf": [
                                   {
                                     "required": [
@@ -30234,14 +30368,28 @@
                                     }
                                   },
                                   {
-                                    "required": [
-                                      "type"
-                                    ],
-                                    "properties": {
-                                      "type": {
-                                        "const": "object"
+                                    "allOf": [
+                                      {
+                                        "required": [
+                                          "type"
+                                        ],
+                                        "properties": {
+                                          "type": {
+                                            "const": "object"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "not": {
+                                          "required": [
+                                            "anyOf"
+                                          ],
+                                          "properties": {
+                                            "anyOf": {}
+                                          }
+                                        }
                                       }
-                                    }
+                                    ]
                                   }
                                 ]
                               }
@@ -30252,7 +30400,8 @@
                           "name",
                           "schema"
                         ],
-                        "additionalProperties": false
+                        "additionalProperties": false,
+                        "x-q4t-generation-schema": "schema"
                       }
                     },
                     "required": [
@@ -33446,6 +33595,64 @@
                                     "pattern": "[^A-Za-z0-9_-]"
                                   }
                                 }
+                              },
+                              "if": {
+                                "required": [
+                                  "strict"
+                                ],
+                                "properties": {
+                                  "strict": {
+                                    "const": true
+                                  }
+                                }
+                              },
+                              "then": {
+                                "properties": {
+                                  "parameters": {
+                                    "allOf": [
+                                      {
+                                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/schemaNode"
+                                      },
+                                      {
+                                        "anyOf": [
+                                          {
+                                            "required": [
+                                              "$ref"
+                                            ],
+                                            "properties": {
+                                              "$ref": {}
+                                            }
+                                          },
+                                          {
+                                            "allOf": [
+                                              {
+                                                "required": [
+                                                  "type"
+                                                ],
+                                                "properties": {
+                                                  "type": {
+                                                    "const": "object"
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "not": {
+                                                  "required": [
+                                                    "anyOf"
+                                                  ],
+                                                  "properties": {
+                                                    "anyOf": {}
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                "x-q4t-generation-schema": "parameters"
                               }
                             }
                           }
@@ -33455,6 +33662,84 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "function_call"
+              ],
+              "properties": {
+                "function_call": {
+                  "const": "none"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "functions": {
+                  "items": {
+                    "if": {
+                      "required": [
+                        "strict"
+                      ],
+                      "properties": {
+                        "strict": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "parameters": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/schemaNode"
+                            },
+                            {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "$ref"
+                                  ],
+                                  "properties": {
+                                    "$ref": {}
+                                  }
+                                },
+                                {
+                                  "allOf": [
+                                    {
+                                      "required": [
+                                        "type"
+                                      ],
+                                      "properties": {
+                                        "type": {
+                                          "const": "object"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "not": {
+                                        "required": [
+                                          "anyOf"
+                                        ],
+                                        "properties": {
+                                          "anyOf": {}
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "x-q4t-generation-schema": "parameters"
+                    }
+                  }
+                }
+              }
             }
           },
           {
