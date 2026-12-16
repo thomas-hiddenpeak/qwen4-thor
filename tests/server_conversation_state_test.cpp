@@ -886,5 +886,30 @@ Q4T_TEST(conversation_reads_charge_web_image_expansion_only_when_selected) {
   Q4T_CHECK(states.ListItems(id, view, Access(), &denied).http_status == 503);
   auto shown = states.RetrieveItem(id, "ws_test", view, Access());
   Q4T_CHECK(Ok(shown) && OutputJson(shown.value).size() > 65536);
+
+  // Importing the item into a different conversation discovers the image
+  // context only after resolving its independently stored bindings.
+  ObjectRequest imported;
+  imported.kind = ObjectKind::kConversationItem;
+  imported.scope = Access().scope;
+  imported.id = "ws_test";
+  auto saved = store.Execute(imported, Access().deadline);
+  Q4T_CHECK(Ok(saved));
+  imported.operation = ObjectOperation::kPut;
+  imported.expected_revision = saved.value.GetInt("revision");
+  imported.data = *saved.value.Find("data");
+  Field(imported.data, "web_content") = *request.data.Find("web_content");
+  Q4T_CHECK(Ok(store.Execute(imported, Access().deadline)));
+  ConversationState guarded(store, &denied);
+  auto other = guarded.Create(Json(), Parse("[]"), Access());
+  Q4T_CHECK(Ok(other));
+  const auto to = other.value.GetString("id");
+  auto refusal = guarded.Append(to, items, view, Access());
+  Q4T_CHECK(refusal.code == "conversation_write_memory_exhausted" &&
+            !budget.Used());
+  auto empty = states.ListItems(to, {}, Access());
+  Q4T_CHECK(Ok(empty) && empty.value.GetArray("data")->array.empty());
+  auto recovered = states.Append(to, items, view, Access());
+  Q4T_CHECK(Ok(recovered) && OutputJson(recovered.value).size() > 65536);
   return true;
 }

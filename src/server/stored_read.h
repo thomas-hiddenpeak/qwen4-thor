@@ -87,12 +87,16 @@ struct ReadFootprint {
     return cost;
   }
 
-  bool Admit(OptionalMemoryLease& lease) const {
+  uint64_t GuardedBytes() const {
     // Single 64 MiB object frame. Allow for projected copies, temporary
     // serialization buffers, growth of the replay and the HTTP response.
     constexpr uint64_t small = 64U << 10;
-    return (tree <= small && wire <= small) ||
-           lease.Acquire(2 * tree + 6 * wire);
+    return tree <= small && wire <= small ? 0 : 2 * tree + 6 * wire;
+  }
+
+  bool Admit(OptionalMemoryLease& lease) const {
+    const auto bytes = GuardedBytes();
+    return !bytes || lease.Acquire(bytes);
   }
 };
 

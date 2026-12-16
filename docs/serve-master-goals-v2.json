@@ -3090,7 +3090,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-conversation-write-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5491,7 +5492,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-conversation-write-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16682,7 +16684,8 @@
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-stored-metadata-memory-20261216/README.md"
+        "evidence/serve-stored-metadata-memory-20261216/README.md",
+        "evidence/serve-conversation-write-memory-20261216/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18101,7 +18104,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-conversation-write-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20468,7 +20472,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-page-identity-20261216/README.md",
-        "evidence/serve-stored-write-keys-20261216/README.md"
+        "evidence/serve-stored-write-keys-20261216/README.md",
+        "evidence/serve-conversation-write-memory-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32336,7 +32341,8 @@
           "lease_import_admission": "evidence/serve-mps-lease-admission-20261215/change-validation.json",
           "watched_import_recovery": "evidence/serve-mps-reclaim-20261215/change-validation.json",
           "eval_sampling_admission": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
-          "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json"
+          "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
+          "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -34802,6 +34808,22 @@
           "recovered_writes": 11,
           "later_writers": 6,
           "scope": "Four stored POSTs with an explicit owner-scoped key and matching target and JSON. Retention 24 hours, subject to resource availability. Paired engine and ingress required. No rev792 rollout.",
+          "whole_task_complete": false
+        },
+        "conversation_write_memory": {
+          "level": 2,
+          "verification": "evidence/serve-conversation-write-memory-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "c6144ba2811705214a4c3d050725aeef902f89a78fd1365496711cec985e5fad",
+          "protocol": "fd10555217faf9012ca7205eb13144fdcf232136a6d15f4d2168ef5fb07615a9",
+          "ingress": "e5396e88385e0ab269b8675beb6dacfc8cf98cac68153d6a9f520fdc631d1aa8",
+          "native_tests": 39,
+          "model_starts": 1,
+          "tls_requests": 20,
+          "generations": 2,
+          "pressure_refusals": 4,
+          "scope": "Group-level application memory for conversation creation, append, item removal and compaction. Initial pressure refusal on Thor, post-generation pressure test on CPU.",
           "whole_task_complete": false
         }
       }

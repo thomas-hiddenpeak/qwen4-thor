@@ -526,6 +526,95 @@ Q4T_TEST(stored_write_key_and_resource_share_quota_and_single_winner) {
   return true;
 }
 
+Q4T_TEST(conversation_mutations_reserve_history_before_write_or_compaction) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget(
+      [](uint64_t bytes) { return bytes <= available; });
+  const std::string root = "/v1/conversations";
+  auto dense = Parse(R"({"items":[{"role":"user"}]})");
+  auto parts = Parse("[]");
+  parts.array.assign(175, Parse(R"({"type":"input_text","text":"x"})"));
+  Set(&dense.object.front().second.array.front(), "content", std::move(parts));
+  const auto large = OutputJson(dense);
+  const std::string small = R"({"items":[{"role":"user","content":"ok"}]})";
+  const std::string trigger =
+      R"({"items":[{"role":"user","content":"x"},{"type":"compaction_trigger"}]})";
+  Q4T_CHECK(large.size() < 65536);
+  int rejected = 0;
+  for (const std::string op : {"create", "append", "remove", "compact"}) {
+    const auto initial =
+        HandleConversationRequest(objects, "POST", root, large, Access());
+    Q4T_CHECK(Ok(initial));
+    const auto id = initial.value.GetString("id");
+    const auto read = [&] {
+      ObjectRequest get;
+      get.kind = ObjectKind::kConversation;
+      get.id = id;
+      get.scope = "client:a";
+      return objects.Execute(get, Access().deadline);
+    };
+    const auto before = read();
+    Q4T_CHECK(Ok(before));
+    const auto first = before.value.Find("data")->GetArray("items");
+    const auto items = root + "/" + id + "/items";
+    std::string path = op == "create" ? root : items;
+    const bool remove = op == "remove";
+    if (remove) path += "/" + first->array.front().GetString("id");
+    std::string body = small;
+    if (op == "create") body = large;
+    if (op == "compact") body = trigger;
+    if (remove) body.clear();
+    const auto invoke = [&](ConversationCompaction* plan,
+                            OptionalMemoryLease* lease) {
+      return HandleConversationRequest(objects, remove ? "DELETE" : "POST",
+                                       path, body, Access(), plan, lease, false,
+                                       remove ? "" : op);
+    };
+    available = 0;
+    {
+      OptionalMemoryLease lease(budget);
+      ConversationCompaction plan;
+      const auto result = invoke(&plan, &lease);
+      const auto now = read();
+      Q4T_CHECK(Ok(now));
+      const bool same = OutputJson(before.value) == OutputJson(now.value);
+      std::printf("op=%s status=%d code=%s same=%d plan=%d\n", op.c_str(),
+                  result.http_status, result.code.c_str(), same,
+                  plan.input.IsArray());
+      if (!same || result.http_status != 503 || plan.input.IsArray() ||
+          result.code != "conversation_write_memory_exhausted" ||
+          !result.value.IsNull() || result.commit_unknown || budget.Used())
+        continue;
+      ++rejected;
+    }
+    available = 1ULL << 30;
+    {
+      OptionalMemoryLease lease(budget);
+      ConversationCompaction plan;
+      const auto result = invoke(&plan, &lease);
+      Q4T_CHECK(Ok(result) && budget.Used() > 65536);
+      Q4T_CHECK(plan.input.IsArray() == (op == "compact"));
+      const auto held = budget.Used();
+      available = OptionalMemoryBudget::kMargin + held;
+      OptionalMemoryLease other(budget);
+      auto denied = HandleConversationRequest(objects, "POST", root, large,
+                                              Access(), nullptr, &other);
+      Q4T_CHECK(denied.code == "conversation_write_memory_exhausted" &&
+                budget.Used() == held);
+    }
+    Q4T_CHECK(!budget.Used());
+    const auto after = read();
+    Q4T_CHECK(Ok(after) && after.value.GetInt("revision") ==
+                               before.value.GetInt("revision") +
+                                   (op == "append" || op == "remove"));
+  }
+  Q4T_CHECK(rejected == 4);
+  return true;
+}
+
 Q4T_TEST(stored_metadata_admits_the_full_history_before_revision_change) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

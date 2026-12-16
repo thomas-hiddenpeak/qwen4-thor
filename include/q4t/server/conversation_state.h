@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <span>
 #include <string>
 #include <vector>
@@ -28,6 +29,8 @@ struct ConversationCompaction {
   io::Json metadata, input;
   ItemViewOptions view;
   StoredWrite write;
+  // The compact generation and its commit can run on different state handles.
+  std::shared_ptr<OptionalMemoryLease> reservation;
 };
 
 enum class StoredItemView { kInputList, kConversation, kAgentSession };
@@ -66,7 +69,9 @@ ObjectReply PageStoredItems(const io::Json& items,
 // Shape validation deliberately does not demand a completed call/result pair.
 class ConversationState {
  public:
-  explicit ConversationState(ObjectStore& objects) : objects_(objects) {}
+  explicit ConversationState(ObjectStore& objects,
+                             OptionalMemoryLease* write_memory = nullptr)
+      : objects_(objects), write_memory_(write_memory) {}
   ObjectReply Create(const io::Json& metadata, const io::Json& items,
                      const StateAccess& access, const StoredWrite& write = {});
   ObjectReply Replay(const io::Json& receipt, const io::Json& metadata,
@@ -113,8 +118,10 @@ class ConversationState {
                                const StoredWrite& write);
   ObjectReply Publish(const std::string& id, int64_t revision, io::Json data,
                       size_t added, const StateAccess& access,
-                      const StoredWrite& write, const ItemViewOptions* view);
+                      const StoredWrite& write, const ItemViewOptions* view,
+                      OptionalMemoryLease* memory);
   ObjectStore& objects_;
+  OptionalMemoryLease* write_memory_;
 };
 
 }  // namespace q4t::server
