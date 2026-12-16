@@ -1193,7 +1193,15 @@ Q4T_TEST(conversation_keyed_compaction_replays_without_another_model_plan) {
       return HandleConversationRequest(objects, "POST", path, OutputJson(body),
                                        Access(), plan, nullptr, retry, key);
     };
+    const auto lookup = [&](ConversationCompaction* plan) {
+      return HandleConversationRequest(
+          objects, "POST", path,
+          R"({"q4t_replay_only":true,)" + OutputJson(body).substr(1), Access(),
+          plan, nullptr, false, key);
+    };
     ConversationCompaction plan;
+    Q4T_CHECK(lookup(&plan).code == "stored_write_outcome_unknown" &&
+              !plan.input.IsArray());
     Q4T_CHECK(Ok(request(&plan, false)) && plan.input.IsArray());
     ResponsesExecution run(objects, nullptr, false, true);
     Q4T_CHECK(RunConversationCompact(&run, plan));
@@ -1203,6 +1211,9 @@ Q4T_TEST(conversation_keyed_compaction_replays_without_another_model_plan) {
     auto replay = request(&again, true);
     Q4T_CHECK(Ok(replay) && !again.input.IsArray() &&
               OutputJson(replay.value) == OutputJson(saved.value));
+    const auto manual = lookup(&again);
+    Q4T_CHECK(Ok(manual) && !again.input.IsArray() &&
+              OutputJson(manual.value) == OutputJson(saved.value));
     path += "/" + saved.value.GetString("id") + "/items";
     body = Parse(R"({"items":[{"role":"user","content":"Remember this"},
                               {"type":"compaction_trigger"}]})");

@@ -20,6 +20,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/reasoning_options.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/server/thinking_budget.h"
 #include "q4t/server/text_stop.h"
 #include "q4t/server/structured_decoder.h"
@@ -732,6 +733,15 @@ std::string ChatCapabilitiesJson(
          R"("retention":{"active_tasks_protected":true,"references_protected":true,)"
          R"("admin":"q4t state-retention","same_uid":true,"max_batch":128,)"
          R"("collect_requires_plan_sha256":true,"permanent_items_default":"retain"},)"
+         R"("stored_write_receipts":{"header":"Idempotency-Key",)"
+         R"("lookup_field":"q4t_replay_only","lookup_value":true,)"
+         R"("match":"same_client_key_target_and_body","retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"post_paths":["/v1/conversations",)"
+         R"("/v1/conversations/{conversation_id}",)"
+         R"("/v1/conversations/{conversation_id}/items",)"
+         R"("/v1/chat/completions/{completion_id}"],)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("unknown_commit":"retrieve_by_existing_identity_without_replay"})"
          R"(,"agent_registration":{"selector":"agents=v1","endpoint":"/v1/agents",)"
          R"("operations":["create","retrieve","update","list","delete"],)"

@@ -356,6 +356,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+需要在客户端重启后[只查询已提交结果](evidence/serve-stored-receipt-recovery-20261216/README.md)时，先核对 `GET /v1/capabilities` 的 `application_state.stored_write_receipts`。原请求须带持久化的 `Idempotency-Key`。在原请求中仅增加 `"q4t_replay_only":true`。回执有 24 小时有效期，按租户计入对象配额，不延长资源有效期。缺失或过期返回 `409 stored_write_outcome_unknown`，不得去掉标志重新写入。只读查询不触发新压缩任务。旧版设备继续按下文关闭重试并核实实际状态。
+
 新版引擎写入[会话条目或压缩历史](evidence/serve-conversation-write-memory-20261216/README.md)时，`503 conversation_write_memory_exhausted` 表示本次尚未发布会话变更。短追加和移除成员也可能重写整段历史。余量恢复后先核对并发改动，再以原键和相同请求重试。压缩可能已执行过模型计算。提交状态未知时仍须单独核实。
 
 新版源码支持[已存写入回执](evidence/serve-stored-write-keys-20261216/README.md)。创建会话、追加条目、更新会话或已存 Chat 元数据时，可在首次发送前持久保存一个操作键。重试用同一租户、同一键、同一路径和查询串以及相同 JSON 值。24 小时内且原对象仍可见时可取回首次结果。元数据回包代表当时的值，后续状态另用 GET 读取。同键不同请求返回 `409 idempotency_key_conflict`。原创建结果或追加条目已删除时可能返回 `409 stored_result_unavailable`。外部代理须保留 `Idempotency-Key`。普通 Chat 生成不在范围内。rev792 尚无此能力。

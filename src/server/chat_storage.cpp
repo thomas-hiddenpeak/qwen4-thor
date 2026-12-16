@@ -615,14 +615,14 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   Json request;
   auto status = io::ParseJson(body, &request, true, kSchemaJsonLimits);
   if (!status) return Invalid(status.message(), "body");
+  StoredWrite write;
+  auto ready = write.Prepare(key, target, request);
+  if (!ready.ok()) return ready;
   std::string param;
   status = InputFields(request, {"metadata"}, &param);
   if (!status) return Invalid(status.message(), param);
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  StoredWrite write;
-  auto ready = write.Prepare(key, target, request);
-  if (!ready.ok()) return ready;
   return chats.Update(id, *metadata, access, page_memory, sdk_retry, write);
 }
 }  // namespace q4t::server

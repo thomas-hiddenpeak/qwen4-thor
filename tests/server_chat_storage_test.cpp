@@ -21,6 +21,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/test.h"
 
 namespace {
@@ -412,6 +413,142 @@ Q4T_TEST(stored_sdk_replay_cannot_replace_a_later_write_or_append_twice) {
       objects, "GET", items, "", Access(), nullptr, nullptr, true);
   Q4T_CHECK(Ok(page) && page.value.GetArray("data") &&
             page.value.GetArray("data")->array.size() == 1);
+  return true;
+}
+
+Q4T_TEST(stored_receipt_retention_releases_unrelated_expired_quota) {
+  Fixture fixture;
+  fixture.options.max_client_objects = 3;
+  const std::string root = "/v1/conversations";
+  std::string id;
+  int64_t expires = 0;
+  {
+    ObjectStore objects(fixture.options);
+    auto created = HandleConversationRequest(objects, "POST", root, "{}",
+                                             Access(), nullptr, nullptr, false,
+                                             "recover-after-reopen");
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    ObjectRequest item;
+    item.scope = Access().scope;
+    item.operation = ObjectOperation::kPut;
+    item.kind = ObjectKind::kConversationItem;
+    item.id = "item_temporary";
+    item.ttl_seconds = 1;
+    item.data = Parse(R"({"item":{"type":"message","role":"user"}})");
+    const auto saved = objects.Execute(item, Access().deadline);
+    Q4T_CHECK(Ok(saved));
+    expires = saved.value.GetInt("expires_at");
+  }
+  auto deadline = Clock::now() + 2s;
+  while (std::time(nullptr) < expires && Clock::now() < deadline)
+    std::this_thread::sleep_for(5ms);
+  Q4T_CHECK(std::time(nullptr) >= expires);
+  ObjectStore objects(fixture.options);
+  auto plan = objects.Retention(0, 128, "", Access().deadline);
+  Q4T_CHECK(Ok(plan));
+  const auto next =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  const auto replay =
+      HandleConversationRequest(objects, "POST", root, "{}", Access(), nullptr,
+                                nullptr, true, "recover-after-reopen");
+  std::printf("uncertain=%lld eligible=%lld quota=%d recovered=%d\n",
+              static_cast<long long>(plan.value.GetInt("protected_uncertain")),
+              static_cast<long long>(plan.value.GetInt("eligible_objects")),
+              next.http_status, replay.value.GetString("id") == id);
+  Q4T_CHECK(plan.value.GetInt("protected_uncertain", -1) == 0 &&
+            plan.value.GetInt("eligible_objects", -1) == 1 && Ok(next));
+  Q4T_CHECK(Ok(replay) && replay.value.GetString("id") == id);
+  return true;
+}
+
+Q4T_TEST(stored_receipt_expiry_does_not_wait_for_physical_collection) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const std::string root = "/v1/conversations";
+  const auto created =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  Q4T_CHECK(Ok(created));
+  auto body = Parse("{}");
+  StoredWrite key;
+  Q4T_CHECK(Ok(key.Prepare("expired", root, body)));
+  auto marker = key.Receipt(Access(), created.value.GetString("id"));
+  Q4T_CHECK(marker.ttl_seconds == 86400);
+  marker.ttl_seconds = 1;
+  auto future = marker;
+  future.id = "other_record";
+  future.data = Parse(R"({"format":"future"})");
+  future.ttl_seconds = 0;
+  Q4T_CHECK(Ok(objects.Execute(future, Access().deadline)));
+  const auto saved = objects.Execute(marker, Access().deadline);
+  Q4T_CHECK(Ok(saved));
+  const auto expires = saved.value.GetInt("expires_at");
+  const auto deadline = Clock::now() + 2s;
+  while (std::time(nullptr) < expires && Clock::now() < deadline)
+    std::this_thread::sleep_for(5ms);
+  Q4T_CHECK(expires > 0 && std::time(nullptr) >= expires);
+  ObjectRequest read;
+  read.scope = Access().scope;
+  read.kind = marker.kind;
+  read.id = marker.id;
+  Q4T_CHECK(Ok(objects.Execute(read, Access().deadline)));
+  for (bool retry : {true, false}) {
+    const auto result = HandleConversationRequest(
+        objects, "POST", root, retry ? "{}" : R"({"q4t_replay_only":true})",
+        Access(), nullptr, nullptr, retry, "expired");
+    Q4T_CHECK(result.http_status == 409 &&
+              result.code == "stored_write_outcome_unknown");
+  }
+  return true;
+}
+
+Q4T_TEST(stored_replay_only_never_issues_an_unconfirmed_mutation) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const std::string root = "/v1/conversations";
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+  auto created =
+      HandleConversationRequest(objects, "POST", root, "{}", Access());
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  const auto conv = root + "/" + id;
+  const auto items = conv + "/items";
+  const auto post = [&](const std::string& route, const std::string& body,
+                        const std::string& key) {
+    return route == chat
+               ? HandleStoredChatRequest(objects, "POST", route, body, Access(),
+                                         nullptr, false, key)
+               : HandleConversationRequest(objects, "POST", route, body,
+                                           Access(), nullptr, nullptr, false,
+                                           key);
+  };
+  int found = 0;
+  for (const auto& route : {root, chat, conv, items}) {
+    const std::string key = "test-" + std::to_string(found) + route;
+    const std::string body =
+        route == items ? R"({"items":[{"role":"user","content":"one item"}]})"
+                       : R"({"metadata":{"request":"first"}})";
+    const auto lookup = R"({"q4t_replay_only":true,)" + body.substr(1);
+    auto missing = post(route, lookup, key);
+    auto stripped = post(route, lookup, "");
+    auto invalid =
+        post(route, R"({"q4t_replay_only":false,)" + body.substr(1), key);
+    auto first = post(route, body, key);
+    Q4T_CHECK(Ok(first));
+    auto hit = post(route, lookup, key);
+    std::printf("route=%s miss=%d stripped=%d invalid=%d hit=%d\n",
+                route.c_str(), missing.http_status, stripped.http_status,
+                invalid.http_status, hit.http_status);
+    if (missing.http_status == 409 &&
+        missing.code == "stored_write_outcome_unknown" &&
+        stripped.http_status == 400 && invalid.http_status == 400 && hit.ok() &&
+        OutputJson(hit.value) == OutputJson(first.value))
+      ++found;
+  }
+  auto list = ConversationState(objects).ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  Q4T_CHECK(found == 4);
   return true;
 }
 
