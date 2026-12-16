@@ -437,6 +437,9 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       context.SetAgentsBeta(headers.agents_beta);
       context.SetChatKitBeta(headers.chatkit_beta);
       context.SetAgentEventKey(std::move(headers.agent_event_key));
+      context.SetChatCreationRetry(method == "POST" &&
+                                   path == "/v1/chat/completions" &&
+                                   headers.sdk_retry_count != 0);
       context.SetResponsesMultiAgent(headers.responses_multi_agent &&
                                      IsResponsesTarget(path));
       if (IsResponsesTarget(path) || IsVectorBatchResource(method, path)) {

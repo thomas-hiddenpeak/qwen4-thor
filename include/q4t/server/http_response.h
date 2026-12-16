@@ -138,6 +138,8 @@ class HttpResponseContext {
   const io::Json* RealtimeStartup() const { return realtime_startup_; }
   const std::string& AgentEventKey() const { return agent_event_key_; }
   void SetAgentEventKey(std::string key) { agent_event_key_ = std::move(key); }
+  bool ChatCreationRetry() const { return chat_creation_retry_; }
+  void SetChatCreationRetry(bool retry) { chat_creation_retry_ = retry; }
   bool AssistantsBeta() const { return assistants_beta_; }
   void SetAssistantsBeta(bool enabled) { assistants_beta_ = enabled; }
   bool ChatKitBeta() const { return chatkit_beta_; }
@@ -302,6 +304,7 @@ class HttpResponseContext {
   std::optional<double> realtime_temperature_;
   const io::Json* realtime_startup_ = nullptr;
   bool responses_multi_agent_ = false;
+  bool chat_creation_retry_ = false;
   std::optional<ResponsesSdkView> responses_view_;
   bool stream_output_text_ = false;
   bool assistants_beta_ = false;

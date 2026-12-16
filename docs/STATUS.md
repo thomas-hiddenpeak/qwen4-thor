@@ -45,6 +45,10 @@
 [首轮试行](GOVERNANCE_ROLLOUT_2026-12-16.md#首轮试行结果)已核对登记、历史冲突和独立客户端。
 下次相关发行复核合批等待、主备交接和误报，不启动用户的长稳计划。
 
+## 避免断线后重复生成已存 Chat
+
+原生 TLS 入口现在转交重试标记。开启 [Chat 存储](evidence/serve-chat-creation-replay-20261217/README.md)时，带正重试次数的创建请求在生成前返回 409。Thor 上 Python 的 JSON 和 Node 的 SSE 各只生成一次，标记重发未增加 token，普通 Chat 正常。L2 源码验证通过。设备保持 rev792，外部代理可能丢弃标记，创建时仍须禁用自动重试。
+
 ## 断线后读回 Chat 回答
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。四种持久任务状态可显式升级，无重复工具读取。当前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。

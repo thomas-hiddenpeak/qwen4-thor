@@ -591,6 +591,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     validation_config.preparing_file_inputs = !internal;
     s = PlanChatRequest(original_request, validation_config, &request_plan,
                         &planning_error);
+    if (s && !internal && !native && !frozen_inputs &&
+        RejectRetriedStoredChat(fd, original_request))
+      return;
     if (s && internal && internal->agent_cache)
       request_plan.cache = *internal->agent_cache;
     const auto* messages = original_request.GetArray("messages");

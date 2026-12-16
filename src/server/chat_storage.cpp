@@ -338,6 +338,17 @@ void SendChatStorageError(int fd, int status, const std::string& message,
                     {.suppress_automatic_retry = retryable}, code, "store");
 }
 
+bool RejectRetriedStoredChat(int fd, const Json& request) {
+  const auto* http = detail::HttpResponseContext::Current(fd);
+  if (!http || !http->ChatCreationRetry() || !request.GetBool("store"))
+    return false;
+  SendChatStorageError(fd, 409,
+                       "Stored Chat may already have run. Check the original "
+                       "completion by ID before resubmitting.",
+                       "stored_chat_outcome_unknown");
+  return true;
+}
+
 ObjectReply StoredChats::Save(const Json& request, const Json& response,
                               const StateAccess& access,
                               const Json& input_snapshots,

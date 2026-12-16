@@ -696,6 +696,14 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
   const auto* objects = caps.Find("application_state");
   Q4T_CHECK(objects && objects->GetBool("isolated_io") &&
             !objects->GetBool("core_readiness_dependency", true));
+  const auto* retry = objects->Find("stored_chat_creation_retry");
+  Q4T_CHECK(retry && retry->GetString("header") == "X-Stainless-Retry-Count" &&
+            retry->GetString("condition") == "positive_count_and_store_true" &&
+            retry->GetInt("status") == 409 &&
+            retry->GetString("code") == "stored_chat_outcome_unknown" &&
+            !retry->GetBool("idempotency_key", true) &&
+            retry->GetString("action") ==
+                "retrieve_by_existing_identity_without_replay");
   const auto* receipts = objects->Find("stored_write_receipts");
   Q4T_CHECK(receipts && receipts->GetString("header") == "Idempotency-Key" &&
             receipts->GetString("lookup_field") == "q4t_replay_only" &&

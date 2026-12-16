@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。未标记重发不受此保护。创建请求请继续使用 `max_retries=0` 或 `maxRetries: 0`。
+
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。当前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
 
 参见[Python 与 Node 单次创建示例](evidence/serve-chat-save-retry-20261216/README.md)。发送前保存全新 ID，使用 `max_retries=0` 或 `maxRetries: 0`。断线后单独读取已存结果。ID 冲突或 404 时不要自动再创建。

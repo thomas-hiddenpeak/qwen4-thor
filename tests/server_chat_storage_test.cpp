@@ -124,6 +124,34 @@ std::string ErrorWire(const ObjectReply& reply, bool stream) {
   });
 }
 
+Q4T_TEST(chat_storage_marked_creation_retry_does_not_repeat_generation) {
+  for (bool retry : {true, false}) {
+    for (const auto* body : {R"({"store":true})", R"({"store":false})",
+                             R"({"store":null})", "{}"}) {
+      const auto request = Parse(body);
+      bool rejected = false;
+      bool fresh = false;
+      const auto wire = CaptureErrorWire(false, [&](int fd) {
+        auto* http = detail::HttpResponseContext::Current(fd);
+        fresh = !http->ChatCreationRetry();
+        http->SetChatCreationRetry(retry);
+        rejected = RejectRetriedStoredChat(fd, request);
+      });
+      Q4T_CHECK(fresh && rejected == (retry && request.GetBool("store")));
+      if (!rejected) {
+        Q4T_CHECK(wire.empty());
+        continue;
+      }
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 409 ") &&
+                wire.contains("X-Should-Retry: false\r\n") &&
+                !wire.contains("Retry-After:") && !wire.contains("data: ") &&
+                wire.contains(R"("code":"stored_chat_outcome_unknown")") &&
+                wire.contains(R"("param":"store")"));
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(chat_storage_initial_post_retains_error_without_automatic_retry) {
   struct Case {
     int status;

@@ -1,0 +1,27 @@
+test_companion_checks_the_original_code_points_and_citation_index (test_history_association.HistoryAssociation.test_companion_checks_the_original_code_points_and_citation_index) ... ok
+test_companion_compares_both_reasoning_strings_exactly (test_history_association.HistoryAssociation.test_companion_compares_both_reasoning_strings_exactly) ... ok
+test_credentials_match_cancel_and_both_generation_paths (test_history_association.HistoryAssociation.test_credentials_match_cancel_and_both_generation_paths) ... ok
+test_custom_and_function_can_share_one_batch (test_history_association.HistoryAssociation.test_custom_and_function_can_share_one_batch) ... ok
+test_duplicate_missing_foreign_and_extra_results (test_history_association.HistoryAssociation.test_duplicate_missing_foreign_and_extra_results) ... ok
+test_final_lf_in_control_fields_is_not_a_string_boundary (test_history_association.HistoryAssociation.test_final_lf_in_control_fields_is_not_a_string_boundary) ... ok
+test_frame_timeline_matches_native_double_and_count (test_history_association.HistoryAssociation.test_frame_timeline_matches_native_double_and_count) ... ok
+test_history_checks_through_both_referenced_routes (test_history_association.HistoryAssociation.test_history_checks_through_both_referenced_routes) ... ok
+test_legacy_page_edges_do_not_waive_visible_names_or_order (test_history_association.HistoryAssociation.test_legacy_page_edges_do_not_waive_visible_names_or_order) ... ok
+test_legacy_pair_requires_matching_immediate_result (test_history_association.HistoryAssociation.test_legacy_pair_requires_matching_immediate_result) ... ok
+test_malformed_shapes_are_validation_errors (test_history_association.HistoryAssociation.test_malformed_shapes_are_validation_errors) ... ok
+test_mixed_ids_are_structural (test_history_association.HistoryAssociation.test_mixed_ids_are_structural) ... ok
+test_native_argument_limits_include_keys_and_keep_exact_numbers (test_history_association.HistoryAssociation.test_native_argument_limits_include_keys_and_keep_exact_numbers) ... ok
+test_native_unlabelled_results_remain_valid (test_history_association.HistoryAssociation.test_native_unlabelled_results_remain_valid) ... ok
+test_order_and_ids_are_local_to_one_batch (test_history_association.HistoryAssociation.test_order_and_ids_are_local_to_one_batch) ... ok
+test_partial_history_only_opens_the_two_outer_batches (test_history_association.HistoryAssociation.test_partial_history_only_opens_the_two_outer_batches) ... ok
+test_recorded_history_contracts_are_asserted (test_history_association.HistoryAssociation.test_recorded_history_contracts_are_asserted) ... ok
+test_request_refs_and_standalone_profiles (test_history_association.HistoryAssociation.test_request_refs_and_standalone_profiles) ... ok
+test_reused_template_requests_follow_current_message_rules (test_history_association.HistoryAssociation.test_reused_template_requests_follow_current_message_rules) ... ok
+test_sdk_json_numbers_keep_exact_constraints_and_ordinary_types (test_history_association.HistoryAssociation.test_sdk_json_numbers_keep_exact_constraints_and_ordinary_types) ... ok
+test_unlabelled_argument_text_requires_an_object (test_history_association.HistoryAssociation.test_unlabelled_argument_text_requires_an_object) ... ok
+test_visual_limit_is_per_request_before_frame_expansion (test_history_association.HistoryAssociation.test_visual_limit_is_per_request_before_frame_expansion) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 15.366s
+
+OK

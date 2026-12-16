@@ -198,6 +198,12 @@ Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
   }
   Q4T_CHECK(Read(start + end, &body, &headers));
   Q4T_CHECK(headers.sdk_retry_count == 0);
+  const std::string create = "POST /v1/chat/completions HTTP/1.1\r\n"
+                             "Host: local\r\nContent-Type: application/json\r\n";
+  Q4T_CHECK(Read(create + name + "1\r\n" + end, &body, &headers));
+  Q4T_CHECK(headers.sdk_retry_count == 1);
+  Q4T_CHECK(Read(create + end, &body, &headers));
+  Q4T_CHECK(headers.sdk_retry_count == 0);
   for (auto value : {"", "-1", "+1", "0, 1", "2x", "4294967296",
                      "0\r\nx-stainless-retry-count: 1"}) {
     Q4T_CHECK(!Read(start + name + value + "\r\n" + end, &body, &headers));
