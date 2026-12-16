@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[程序调用选择](evidence/serve-program-choice-20261216/README.md)在回查和续读时继续限制直接调用。回查验证失败时保留已核对的进度，未核验的工具事件不推进公开游标。
+
 [程序媒体结果](evidence/serve-program-media-reader-20261216/README.md)在各处回包一致时仍核对时间戳、内联帧和数据类型。失败后保留此前的游标，修复来源后按原 ID 续读。
 
 [Responses 回显核验](evidence/serve-response-format-identity-20261216/README.md)覆盖直返、创建和执行中快照、终态、断线续读和同 ID 查回。同一对象可保存格式摘要，持久化数字游标的应用需保留原请求。

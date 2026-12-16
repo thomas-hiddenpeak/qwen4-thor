@@ -505,6 +505,65 @@ Q4T_TEST(responses_program_api_truncated_code_never_dispatches) {
   return true;
 }
 
+Q4T_TEST(responses_program_api_forced_choice_keeps_its_scope_after_execution) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  using Choice = OutputConstraints::ToolChoice;
+  const auto program = Object({{"type", String("programmatic_tool_calling")}});
+  const auto mixed = Parse(R"({"type":"allowed_tools","mode":"required",
+    "tools":[{"type":"programmatic_tool_calling"},
+             {"type":"function","name":"read"}]})");
+  bool matched = true;
+  for (const auto& selection : {program, mixed, String("auto"),
+                                String("required")}) {
+    for (int limit : {1, 2}) {
+      auto request = Request();
+      Set(&Field(request, "tools").array[1], "allowed_callers",
+          Parse(R"(["direct","programmatic"])"));
+      Set(&request, "tool_choice", selection);
+      Set(&request, "max_tool_calls", Number(limit));
+      const bool forced =
+          selection.GetString("type") == "programmatic_tool_calling";
+      ResponsesExecution run(objects);
+      Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 42)));
+      const auto& initial = run.Generation().chat.constraints;
+      Q4T_CHECK(initial.AllowsTool(kResponsesProgramModelName) &&
+                initial.AllowsTool("read") == !forced);
+      std::string wire;
+      bool waiting;
+      Q4T_CHECK(Ok(run.Begin(&wire)) &&
+                run.Append(Code("text(6*7);"), {}, &wire) &&
+                Ok(run.RunPrograms(1, &waiting, Silent)) && !waiting);
+      ResponsesGenerationPlan next;
+      Q4T_CHECK(Ok(run.ContinueFileSearch(12, Config(), {}, &next)));
+      const auto& rules = next.chat.constraints;
+      const auto visible = ConstraintTemplateRequest(
+          next.chat.Request(next.generation_request), rules);
+      Q4T_CHECK(visible.GetArray("tools"));
+      const auto rendered = OutputJson(*visible.Find("tools"));
+      std::printf("choice=%s limit=%d direct=%d rendered=%d active=%d\n",
+                  OutputJson(selection).c_str(), limit,
+                  rules.AllowsTool("read"),
+                  rendered.find("\"name\":\"read\"") != std::string::npos,
+                  rules.AllowsTool(kResponsesProgramModelName));
+      matched &= rules.AllowsTool("read") == !forced &&
+                 (rules.choice == Choice::kNone ||
+                  rules.choice == Choice::kAuto) &&
+                 (rendered.find("\"name\":\"read\"") != std::string::npos) ==
+                     !forced;
+      if (limit == 2)
+        Q4T_CHECK(rules.AllowsTool(kResponsesProgramModelName));
+      else if (forced)
+        matched &= rules.choice == Choice::kNone;
+      Q4T_CHECK(run.Append(Text("42"), {}, &wire) &&
+                Ok(run.Finish(false, 1, {5, 0, 13, 0}, 44, &wire)));
+      Q4T_CHECK(OutputJson(*run.PublicResponse().Find("tool_choice")) ==
+                OutputJson(selection));
+    }
+  }
+  return matched;
+}
+
 Q4T_TEST(responses_program_api_no_tool_program_continues_under_shared_budget) {
   Fixture f;
   ObjectStore objects(f.options);

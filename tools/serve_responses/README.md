@@ -441,6 +441,13 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Program calls and results
 
+Pass the original request to the reader, including on resume. A forced
+`programmatic_tool_calling` choice excludes direct dispatch even if a
+function accepts both callers. To allow both paths, list the program and
+function in `allowed_tools`. An existing program can still return its
+authorized children. Readers cannot undo work on the server. See the
+[scope checks and deployment limits](../../docs/evidence/serve-program-choice-20261216/README.md).
+
 The standalone [program media checks](../../docs/evidence/serve-program-media-reader-20261216/README.md)
 validate tagged `program_output.result` parts, inline image signatures and
 ordered timestamps before dispatch. They preserve the original string and

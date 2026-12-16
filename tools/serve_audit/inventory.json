@@ -4977,7 +4977,7 @@
     "src/server/responses_execution_moderation.cpp": "6b235c9d2956f752d8c5ddb76aa9bc16f152ad6bdf90a1ecbf5a874f5fa86732",
     "src/server/responses_file_citations.cpp": "342ffbcface8e1e0a614a46be56488462927856890949e277e86f151d6ce8130",
     "src/server/responses_file_search.cpp": "aa1eabfb6655c692378123ac3dd5886a0f43e4c046b92ae6c5076087498d104a",
-    "src/server/responses_file_search_execution.cpp": "c89cb972cc4c5c9e06b158aafd6c8aa82cadbe06735345c04bbf78d5738224d1",
+    "src/server/responses_file_search_execution.cpp": "e60ffb765a6effa900e26abdc0998330439e9ab423be50f718af4b43fd49a1dc",
     "src/server/responses_file_search_output.cpp": "70734679d62a5c624ab52ff89f78e9fe857c309a6ae35656972fc87610a376c1",
     "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
     "src/server/responses_input.cpp": "cf345543672aef2a799dfd1dbaf04cf921267134ce01f14a1627413a5a54c65a",

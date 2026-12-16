@@ -1,0 +1,16 @@
+{
+  "model_requests": 2,
+  "requests": 4,
+  "transport": "https",
+  "events": 18,
+  "direct_calls": 0,
+  "children": 1,
+  "foreign": 404,
+  "stored": true,
+  "answer": {
+    "revision": 792
+  },
+  "expected": {
+    "revision": 792
+  }
+}

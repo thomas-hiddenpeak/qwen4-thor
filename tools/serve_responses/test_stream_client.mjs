@@ -2291,6 +2291,74 @@ function hostedFixture() {
   return { file, web, request, response, read };
 }
 
+test('forced program does not open direct dispatch after resume', () => {
+  const { request, response, read } = hostedFixture();
+  const choice = { type: 'programmatic_tool_calling' };
+  const tool = { type: 'function', name: 'read', allowed_callers: ['direct', 'programmatic'] };
+  const direct = { type: 'function_call', id: 'f', call_id: 'c', name: 'read', arguments: '{}' };
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'run()', fingerprint: 'seal' };
+  const child = { ...direct, caller: { type: 'program', caller_id: 'run' } };
+  const end = { type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' };
+  Object.assign(request, { input: 'run', tools: [choice, tool], tool_choice: choice });
+  assert.equal(read(parent, child), response);
+  assert.equal(read(parent, end), response);
+  for (const items of [[direct], [parent, end, direct], [parent, end, child]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  request.input = [parent];
+  assert.throws(() => read(end, direct), /conflicts/);
+  request.tool_choice = { type: 'allowed_tools', mode: 'auto', tools: [choice, tool] };
+  assert.equal(read(end, direct), response);
+  request.tool_choice = 'none';
+  assert.equal(read(child), response);
+});
+
+test('selector failure on lookup preserves only progress', async () => {
+  const { file, request, response } = hostedFixture();
+  request.tool_choice = { type: 'programmatic_tool_calling' };
+  response.output = [file];
+  const events = [
+    { type: 'response.created', response: { id: 'r' }, sequence_number: 0 },
+    { type: 'response.in_progress', response: { id: 'r' }, sequence_number: 1 },
+    { type: 'response.output_item.added', item: { ...file, status: 'in_progress' },
+      output_index: 0, sequence_number: 2 },
+  ];
+  for (const count of [2, 3]) {
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(events.slice(0, count),
+      { cursor, request, retrieveStored: () => response }), /Hosted call/);
+    assert.equal(cursor.sequence_number, 1);
+  }
+});
+
+test('hosted selection checks callers and web aliases', () => {
+  const { file, web, request, response, read } = hostedFixture();
+  for (const type of ['web_search', 'web_search_2025_08_26', 'web_search_preview',
+    'web_search_preview_2025_03_11']) {
+    request.tool_choice = { type };
+    assert.equal(read(web), response);
+    assert.throws(() => read(file), /Hosted call/);
+  }
+  const program = { type: 'programmatic_tool_calling' };
+  const run = { type: 'program', id: 'p', call_id: 'run', code: 'run()', fingerprint: 'seal' };
+  const shell = { type: 'shell_call', id: 's', call_id: 'c', status: 'completed',
+    action: { commands: ['pwd'] }, environment: { type: 'local' } };
+  const python = { type: 'code_interpreter_call', id: 'ci_p_' + '1'.repeat(56), status: 'completed',
+    container_id: 'box', code: 'pass', outputs: [] };
+  const tools = [program, { type: 'shell', allowed_callers: ['direct', 'programmatic'] },
+    { type: 'code_interpreter', allowed_callers: ['programmatic'] }];
+  Object.assign(request, { input: 'go', max_tool_calls: 2, tools, tool_choice: program });
+  const child = { ...shell, caller: { type: 'program', caller_id: 'run' } };
+  assert.equal(read(run, child), response);
+  assert.equal(read(run, python), response);
+  for (const items of [[run, shell], [child], [python], [run, { ...python, id: 'ci_direct' }],
+    [run, { ...shell, caller: { type: 'direct', caller_id: 'run' } }]]) {
+    assert.throws(() => read(...items), ResponseStreamProtocolError);
+  }
+  tools[1].allowed_callers = tools[2].allowed_callers = ['direct'];
+  for (const item of [child, python]) assert.throws(() => read(run, item), ResponseStreamProtocolError);
+});
+
 test('structured turns distinguish hosted work from client waits', () => {
   const { file, web, request, response, read } = hostedFixture();
   request.max_tool_calls = 3;
