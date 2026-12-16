@@ -1,0 +1,49 @@
+{
+  "no_second": {
+    "code": 1,
+    "manifests": [
+      "22944a2e59018f6cd522ef149b38265c9c14583e32c699597532094f02e0ba2e"
+    ],
+    "error": "ValueError: Changed source membership needs independent role manifests"
+  },
+  "role_replaced": {
+    "code": 1,
+    "manifests": [
+      "22944a2e59018f6cd522ef149b38265c9c14583e32c699597532094f02e0ba2e",
+      "22944a2e59018f6cd522ef149b38265c9c14583e32c699597532094f02e0ba2e"
+    ],
+    "error": "ValueError: Fallback protocol inputs differ from the reviewed role projection"
+  },
+  "missing_fallback": {
+    "code": 1,
+    "manifests": [
+      "22944a2e59018f6cd522ef149b38265c9c14583e32c699597532094f02e0ba2e",
+      "c20db414c720ea4de5547bcb981503515e0f82b821ca823c762684c34d937504"
+    ],
+    "error": "ValueError: Fallback protocol inputs differ from the reviewed role projection"
+  },
+  "same_omission": {
+    "code": 1,
+    "manifests": [
+      "7f06bfa5c766f17e61908c78c61272f254ab9ee7afd54547c41f846185381295",
+      "c20db414c720ea4de5547bcb981503515e0f82b821ca823c762684c34d937504"
+    ],
+    "error": "ValueError: Native protocol manifest omits committed inputs: ['src/server/stored_read.h']"
+  },
+  "same_fake": {
+    "code": 1,
+    "manifests": [
+      "7b58e7930a9306512eff909d59ea6f3e01c335165a7a02b88a2a11ae96907e28",
+      "f4f438c03253341f004c8d1624a532704a2a5ed441b9ace2f310353226c4c3e4"
+    ],
+    "error": "ValueError: Protocol source differs from committed file: src/server/stored_read.h"
+  },
+  "private_input": {
+    "code": 1,
+    "manifests": [
+      "e8c295e7355e8d37283600caa5bc3c17331ea238ccbaac6f2764444a01f8c32a",
+      "e8c295e7355e8d37283600caa5bc3c17331ea238ccbaac6f2764444a01f8c32a"
+    ],
+    "error": "ValueError: Changed role-specific source requires separate role trees"
+  }
+}

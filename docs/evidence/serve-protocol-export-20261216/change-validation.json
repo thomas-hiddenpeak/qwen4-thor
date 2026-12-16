@@ -1,0 +1,38 @@
+{
+  "level": 1,
+  "scope": "Compare independent CMake inputs against both registered source trees before building",
+  "inputs": {
+    "cmake/ChatProtocolIdentity.cmake": "eb918318126c51e16c2c7dde4b1690e17873fda46479939ef432f05377fd5483",
+    "docs/evidence/serve-conversation-read-memory-20261216/native.json": "d824c5e3975b8d5ccf7c48aef9e63630ee12977d24f5e3a3530847948592f401",
+    "docs/evidence/serve-conversation-read-memory-20261216/registered.json.gz": "272baa612d8d2a1a3f411cc31480340d131577eac9e6286993effe5aae7b5c14",
+    "docs/evidence/serve-conversation-read-memory-20261216/sources.json.gz": "1e3cf883547495166638ec4fdd15252b5ef57d1fa469ac883e2d3701c1aa4ea0",
+    "docs/evidence/serve-response-checkpoint-20261216/readback.json": "2a509477920b76c4f73a986be85d9d8300f689ead2feebd5c0da0f74709f7bca",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/evidence/serve-storage-guard-release-20261216/registration/packages.json": "fa17da107d6ae2c178d253db129b2255c980012c786daa0c71314949bfbc4825",
+    "tools/ci/check_change.py": "8bfd4a3e7010c46088aca32a2e20c5bb76e2645ee3b84fd2694d71bea66e2ba1",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/ci/release_evidence.py": "7eb191076c70ff6233eba640f347c3b36c9e87e2a57dd9e52b731725dfa97ceb",
+    "tools/ci/release_preflight.py": "0a9e42992b0fc15eaedd2d3422721c86c05cacbdd7fc0330e13a4a0489183f81",
+    "tools/ci/test_release_preflight.py": "68a6cae9c790b8b83ca9464a74347cdd319262882f3d49927aada2e361062d0c",
+    "tools/project_tasks/compatible_protocols.json": "bfb3d6f57a6dc66574d4bfd184efe9251feb009f81ef4dc4cc1582443683821e",
+    "tools/project_tasks/protocol.py": "223478974f4c31932196a24262a09305684d42bf1f053f7f414f27072b168dc2",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_audit/check_inventory.py": "fe02bbea0d6d8d7137d8e786ee04b90db798f095d149e348d70a4241fda818ea",
+    "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
+    "tools/serve_recovery/profile_contract.py": "530baf3e05da0e34dec9ae0278ff0d6050fe742a861ca9d2e22682b7e3ed33d1",
+    "tools/serve_recovery/profile_record.py": "d73a9e9f04d5ef46faa276dcc63c7c829845b78087997840c7e7964dc330d46b",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-protocol-export-20261216/README.md": "2d917693b8eafca6605116419d4078e469865ef724e228591bbd4a4517016594",
+    "docs/evidence/serve-protocol-export-20261216/checks.json.gz": "d9577e9922ed9e72cdf61a94b9100b981cf4478b85d2ef10b2bd7106f4b6a81a",
+    "docs/evidence/serve-protocol-export-20261216/client.json": "4acac8377b6410c2f92eab555a15104d6f4575920e42a0624f06e4cce4c6bed8",
+    "docs/evidence/serve-protocol-export-20261216/fallback-sources.json.gz": "8664692e0c91e44585f26553411081e38c793f3e0ab04539dba131bd98f202b4",
+    "docs/evidence/serve-protocol-export-20261216/native-plan.json": "36a398ad1e2dcf7dca236a8b6c960036bc7a070dfdf9c3ed60fc74c44c105d14",
+    "docs/evidence/serve-protocol-export-20261216/negative.json": "425369eff65413caa72d683a403e4699b2f2c7ee419986fa059d0d4dd3f866a1",
+    "docs/evidence/serve-protocol-export-20261216/projection.json": "8aa459a8368c291458ac69d83e288f01df3e1e0b3c3467890e4011ac2772878e",
+    "docs/evidence/serve-protocol-export-20261216/review.json.gz": "ab9768cb65376f4447c8cdde021d5a78b49b5b498559c4516f6439733fb0ae59",
+    "docs/evidence/serve-protocol-export-20261216/verify.py": "37dc217516c515aa765f0e7dd8c5a0272d95fce545d21e3ad6519d95a823d855"
+  },
+  "verify": "docs/evidence/serve-protocol-export-20261216/verify.py"
+}

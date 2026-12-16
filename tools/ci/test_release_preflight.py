@@ -214,13 +214,16 @@ class TaskTransitionTests(unittest.TestCase):
         lineage = ['-p', parent] if parent else []
         return git('commit-tree', git('write-tree'), *lineage, '-m', 'role')
 
-    def native_fixture(self, *, fallback_header=b'old'):
+    def native_fixture(self, *, fallback_header=b'old', retiring=False):
         self.parents = {'primary': self.native_commit(b'primary'),
                         'fallback': self.native_commit(b'fallback', header=fallback_header)}
         self.repos = {role: self.root for role in self.parents}
         pin = lambda data: hashlib.sha256(data).hexdigest()
         maps = {role: {'src/common': pin(b'old'), 'src/score': pin(role.encode())}
                 for role in self.parents}
+        if retiring:
+            for inputs in maps.values():
+                inputs['tests/old'] = pin(b'prior')
         self.old = self.packages('issued', '', '', sources=maps, parents=self.parents)
         self.publication = dict(publication_revision=41, **preflight.package_pins(self.old))
         self.sources = {'src/common': pin(b'new'), 'src/score': pin(b'primary')}
@@ -228,9 +231,67 @@ class TaskTransitionTests(unittest.TestCase):
         self.tip = self.native_commit(b'primary', parent=self.parents['primary'],
                                       new=True, header=b'new', executable=True)
 
-    def plan(self):
+    def plan(self, *, fallback_manifest=None):
         return preflight.plan_native(self.publication, self.old, self.repos, self.tip,
-                                     self.root / 'inputs.json', self.root)
+                                     self.root / 'inputs.json', self.root,
+                                     fallback_manifest=fallback_manifest)
+
+    def independent_plan(self, primary, fallback):
+        self.write('inputs.json', primary)
+        self.write('fallback.json', fallback)
+        return self.plan(fallback_manifest=self.root / 'fallback.json')
+
+    def test_native_membership_change_requires_both_roles_and_keeps_private_inputs(self):
+        self.native_fixture(retiring=True)
+        primary = self.sources | {'include/work.h': hashlib.sha256(b'new').hexdigest()}
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        fallback = primary | private
+        self.write('inputs.json', primary)
+        with self.assertRaisesRegex(ValueError, 'source membership'):
+            self.plan()
+        plan = self.independent_plan(primary, fallback)
+        preview = plan['preview']
+        self.assertEqual(preview['mode'], 'independent')
+        self.assertEqual(preview['fallback_source_count'], len(fallback))
+        self.assertEqual(preview['removed_inputs'], ['tests/old'])
+        self.assertEqual(set(preview['changes']), {'src/common', 'include/work.h'})
+        self.assertEqual(preview['retained_fallback_inputs'], private)
+        self.assertFalse(preview['candidate_packages_verified'])
+        self.assertEqual(preview['needs_review'], 6)
+        for role, inputs in [('primary', primary), ('fallback', fallback)]:
+            self.assertEqual(preview['bindings']['candidate'][role]['protocol_sha256'],
+                             preflight.protocol_hash(inputs))
+            commit = self.native_commit(role.encode(), parent=self.parents[role],
+                                        header=b'new', new=True, executable=True)
+            preflight.verify_native(plan, role, self.root, commit)
+
+    def test_native_second_manifest_cannot_change_shared_or_role_specific_inputs(self):
+        self.native_fixture()
+        primary = self.sources | {'include/work.h': hashlib.sha256(b'new').hexdigest()}
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        fallback = primary | private
+        for invalid in [primary, self.sources | private, fallback | {'include/work.h': '0' * 64},
+                        fallback | {'extra': 'a' * 64}]:
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'projection'):
+                self.independent_plan(primary, invalid)
+        for invalid in [fallback, {'src/common': primary['src/common']}]:
+            with self.assertRaisesRegex(ValueError, 'role-specific'):
+                self.independent_plan(invalid, fallback)
+        corrupt = primary | {'include/work.h': 'b' * 64}
+        with self.assertRaisesRegex(ValueError, 'committed file'):
+            self.independent_plan(corrupt, corrupt | private)
+
+    def test_native_both_manifests_cannot_drop_a_live_input_or_skip_a_new_server_header(self):
+        self.native_fixture()
+        private = {'src/score': hashlib.sha256(b'fallback').hexdigest()}
+        with self.assertRaisesRegex(ValueError, 'omits.*src/common'):
+            self.independent_plan({'src/score': self.sources['src/score']}, private)
+        self.write('src/server/added.h', b'header')
+        self.tip = self.native_commit(b'primary', parent=self.tip, new=True, header=b'new')
+        with self.assertRaisesRegex(ValueError, 'omits.*added.h'):
+            self.independent_plan(self.sources, self.sources | private)
+        with self.assertRaisesRegex(ValueError, 'omits.*added.h'):
+            self.plan()
 
     def test_native_delta_includes_nonprotocol_headers_modes_and_moves(self):
         self.native_fixture()

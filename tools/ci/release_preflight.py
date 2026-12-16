@@ -153,14 +153,25 @@ def _preview(previous, before, current, primary_id, originals, fallback_root=Non
         scope = dict(mode='independent', fallback_source_count=len(fallback))
     else:
         primary, fallback = originals['primary'], originals['fallback']
-        if primary.keys() != fallback.keys() or current.keys() != primary.keys():
+        if primary.keys() != fallback.keys():
+            raise ValueError('Different registered source membership requires separate role trees')
+        if current.keys() != primary.keys() and fallback_manifest is None:
             raise ValueError('Changed source membership needs independent role manifests')
         separate = {path: pin for path, pin in fallback.items() if primary[path] != pin}
-        changes = {path: pin for path, pin in current.items() if primary[path] != pin}
-        if separate.keys() & changes.keys():
-            raise ValueError('Changed role-specific source needs an independent fallback manifest')
-        fallback_id = protocol_hash(current | separate)
+        changes = {path: pin for path, pin in current.items() if primary.get(path) != pin}
+        if any(current.get(path) != primary[path] for path in separate):
+            raise ValueError('Changed role-specific source requires separate role trees')
         scope = dict(mode='incremental', changes=changes, retained_fallback_inputs=separate)
+        projected = current | separate
+        if fallback_manifest is not None:
+            # Both candidate manifests must agree on the entire shared delta.
+            # A second manifest cannot authorize loss of a role-specific file.
+            independent = package.read(fallback_manifest)
+            if independent != projected:
+                raise ValueError('Fallback protocol inputs differ from the reviewed role projection')
+            scope.update(mode='independent', fallback_source_count=len(independent),
+                         removed_inputs=sorted(primary.keys() - current.keys()))
+        fallback_id = protocol_hash(projected)
     after = {'primary': dict(before['primary'], protocol_sha256=primary_id),
              'fallback': dict(before['fallback'], protocol_sha256=fallback_id)}
     report = transition_report({'previous': before, 'candidate': after},
@@ -205,7 +216,8 @@ def _check_protocol_tree(tree, sources):
             raise ValueError(f'Protocol source differs from committed file: {name}')
 
 
-def plan_native(registration, packages, repositories, commit, manifest, repository=ROOT):
+def plan_native(registration, packages, repositories, commit, manifest, repository=ROOT,
+                *, fallback_manifest=None):
     """Freeze both native exports without building, granting transitions or touching Git refs."""
     publication = registration.get('publication', registration)
     if package_pins(packages) != {role: publication[role] for role in ('primary', 'fallback')}:
@@ -218,8 +230,17 @@ def plan_native(registration, packages, repositories, commit, manifest, reposito
         _check_protocol_tree(old[role], sources[role])
     candidate = native_tree(repository, commit)
     current = package.read(manifest)
-    preview = _preview(packages, before, current, protocol_hash(current), sources)
+    preview = _preview(packages, before, current, protocol_hash(current), sources,
+                       fallback_manifest=fallback_manifest)
     _check_protocol_tree(candidate, current)
+    # A renamed or removed input must actually leave the frozen export.
+    # Catch the same omission in both manifests, including a new server header.
+    retained = (sources['primary'].keys() - current.keys()) & candidate.keys()
+    required = {path for path in candidate if re.fullmatch(
+        r'(?:src/server|include/q4t/server|src/text|include/q4t/text)/[^/]+\.(?:h|cpp)', path)}
+    missing = retained | (required - current.keys())
+    if missing:
+        raise ValueError(f'Native protocol manifest omits committed inputs: {sorted(missing)}')
     primary, fallback = old['primary'], old['fallback']
     separate = preview['retained_fallback_inputs']
     divergent = {k for k in primary.keys() | fallback.keys() if primary.get(k) != fallback.get(k)}
@@ -616,6 +637,8 @@ def main():
     native.add_argument('--fallback-repository', required=True, type=Path)
     native.add_argument('--source-commit', required=True)
     native.add_argument('--sources', type=Path, required=True, help='Primary CMake protocol manifest')
+    native.add_argument('--fallback-sources', type=Path,
+                        help='Independent fallback CMake manifest, required when inputs are added or removed')
     verify = commands.add_parser('verify-native', help='Check a native source commit before building it')
     verify.add_argument('--plan', required=True, type=Path)
     verify.add_argument('--plan-sha256', required=True)
@@ -660,7 +683,7 @@ def main():
     elif args.command == 'plan-native':
         repositories = {'primary': args.primary_repository, 'fallback': args.fallback_repository}
         result = plan_native(package.read(args.registration), package.read(args.packages), repositories,
-                             args.source_commit, args.sources)
+                             args.source_commit, args.sources, fallback_manifest=args.fallback_sources)
     elif args.command == 'verify-native':
         result = verify_native(package.read(checked(args.plan, args.plan_sha256)), args.role,
                                args.repository, args.commit, export_root=args.export_root)
