@@ -1,0 +1,14 @@
+test_changed_publication_preserves_claim (tools.examples.test_response_project_receipt.ReleaseLookup.test_changed_publication_preserves_claim) ... ok
+test_concurrent_writer (tools.examples.test_response_project_receipt.ReleaseLookup.test_concurrent_writer) ... ok
+test_identity_bound_even_after_restart (tools.examples.test_response_project_receipt.ReleaseLookup.test_identity_bound_even_after_restart) ... ok
+test_no_follow_on_torn_or_aliased_files (tools.examples.test_response_project_receipt.ReleaseLookup.test_no_follow_on_torn_or_aliased_files) ... ok
+test_no_replay_on_corruption_or_lost_claim (tools.examples.test_response_project_receipt.ReleaseLookup.test_no_replay_on_corruption_or_lost_claim) ... ok
+test_process_exit_during_read (tools.examples.test_response_project_receipt.ReleaseLookup.test_process_exit_during_read) ... ok
+test_reject_foreign_result (tools.examples.test_response_project_receipt.ReleaseLookup.test_reject_foreign_result) ... ok
+test_reject_unapproved_tools_and_mismatched_resources (tools.examples.test_response_project_receipt.ReleaseLookup.test_reject_unapproved_tools_and_mismatched_resources) ... ok
+test_two_independent_keys_and_one_read (tools.examples.test_response_project_receipt.ReleaseLookup.test_two_independent_keys_and_one_read) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.041s
+
+OK

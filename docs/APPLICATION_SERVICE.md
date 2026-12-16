@@ -378,6 +378,12 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+[两轮发行记录查询示例](../tools/examples/response_project_receipt.py)使用完整源码和 `build/` 或 `.q4t-work/` 下的独立私有目录。服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
+
+1. 每项业务只调用一次 `prepare`，在发送前落盘。首发携带返回的 `body` 和 `Idempotency-Key`，关闭自动重试。
+2. 如未收到回答 ID，以相同 `scope` 从 `original` 读取首轮，交给 `recover_stored_response`。未完成时只轮询原 ID。确认已完成后把原资源的 JSON 对象交给 `answer_request`。它核对本次工具调用，记录认领并读取一次资料。
+3. 仅当返回的 `executed_now` 为真时首次发送回填。再进入时复用已保存的第二轮正文和键，只查询原结果。遇到 `UnresolvedRead`、缺失回执、身份冲突或目录损坏，保留现场核对。不得换新键重发。[实机记录与边界](evidence/serve-project-receipt-recovery-20261217/README.md)。
+
 独立包 `dfef7aca686c` 的 Python 和 Node 客户端在[只查询原回答](evidence/serve-recovery-request-binding-20261217/README.md)时核对后台模式、业务元数据和显式设置。缺少可信 ID 时，建议在首发前写入非敏感的唯一任务标识。错配后停止接续和工具派发。
 
 Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。传入实际服务的能力对象、原键及原始 JSON 正文。`ResponsePending` 携带原回答 ID 和状态，后续按 ID 查询，避免重复派发工具。
