@@ -4299,6 +4299,15 @@ class ResponsePending(RuntimeError):
         super().__init__('Stored response is ' + status)
 
 
+def _stored_request(request, response_id):
+    if (not isinstance(request, Mapping) or request.get('store') is not None
+            and request['store'] is not True
+            or request.get('stream') is not None and type(request['stream']) is not bool
+            or {'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
+        raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
+    return deepcopy(dict(request))
+
+
 def _recovery_options(request, key, capabilities, multi_agent, response_id):
     receipt = _field(_field(capabilities, 'responses'), 'creation_receipt')
     if (_field(receipt, 'header') != 'Idempotency-Key'
@@ -4311,17 +4320,12 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
             or type(multi_agent) is not bool):
         raise ResponseStreamProtocolError('Invalid lookup key or selector', response_id)
-    if (not isinstance(request, Mapping) or request.get('store') is not None
-            and request['store'] is not True
-            or request.get('stream') is not None and type(request['stream']) is not bool
-            or {'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
-        raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
     headers = {'Idempotency-Key': key}
     if multi_agent:
         headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
     # Never unpack wire fields as SDK options. Even an older SDK must send
     # the native marker. Omitted fields must stay omitted for the digest.
-    original = deepcopy(dict(request))
+    original = _stored_request(request, response_id)
     options = dict(extra_headers=headers, extra_body=dict(original, q4t_replay_only=True))
     if 'stream' in original:
         options['stream'] = original['stream']
@@ -4402,6 +4406,54 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
             checked = (_recovery_event(event, original, response_id) async for event in events)
             return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
+
+
+_RETRIEVAL_FIELDS = frozenset((
+    'file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+    'message.input_image.image_url', 'computer_call_output.output.image_url',
+    'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE))
+
+
+def _retrieval(request, response_id, multi_agent, include, tool_history, approvals):
+    if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
+        raise ResponseStreamProtocolError('Expected a stored response ID', None)
+    if (type(multi_agent) is not bool or not isinstance(include, (list, tuple))
+            or any(not isinstance(k, str) or k not in _RETRIEVAL_FIELDS for k in include)):
+        raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
+    original = _stored_request(request, response_id)
+    selectors = tuple(dict.fromkeys(include))
+    # A GET has its own projection. Never post the original input, tools or key.
+    options = {}
+    if selectors:
+        options['include'] = list(selectors)
+    if multi_agent:
+        options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
+    checks = dict(request=original, response_id=response_id, retrieval_include=selectors,
+                  tool_history=deepcopy(tool_history), mcp_approval_requests=deepcopy(approvals))
+    return options, checks
+
+
+def _retrieved(reply, checks):
+    resource = _recovered(reply, checks['request'], checks['response_id'])
+    return read_response_resource(resource, **checks)
+
+
+def retrieve_stored_response(client, request, *, response_id, multi_agent=False,
+                             retrieval_include=(), tool_history=None, mcp_approval_requests=None):
+    """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
+    options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
+                                 tool_history, mcp_approval_requests)
+    reply = client.with_options(max_retries=0).responses.retrieve(response_id, **options)
+    return _retrieved(reply, checks)
+
+
+async def retrieve_stored_response_async(client, request, *, response_id, multi_agent=False,
+                                         retrieval_include=(), tool_history=None, mcp_approval_requests=None):
+    """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
+    options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
+                                 tool_history, mcp_approval_requests)
+    reply = await client.with_options(max_retries=0).responses.retrieve(response_id, **options)
+    return _retrieved(reply, checks)
 
 
 _ASSISTANT_RUN_END = frozenset('thread.run.' + status for status in (

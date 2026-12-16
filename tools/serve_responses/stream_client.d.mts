@@ -228,6 +228,17 @@ export function recoverStoredResponse<R extends Resource = Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
+/** Read one stored JSON projection. No automatic polling, streaming or submission. */
+export function retrieveStoredResponse<R extends Resource = Resource>(
+  client: { responses: { retrieve(id: string, query: object, options: {
+    headers?: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+  }): PromiseLike<unknown> } },
+  request: object,
+  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests'> & {
+    responseId: string; multiAgent?: boolean; signal?: AbortSignal;
+  },
+): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
+
 interface AssistantErrorEvent {
   event: 'error';
   data: { message?: string; code?: string | null; param?: string | null };

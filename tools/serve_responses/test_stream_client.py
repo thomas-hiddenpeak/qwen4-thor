@@ -9,13 +9,58 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
-    response_structured_text, recover_stored_response, recover_stored_response_async)
+    response_structured_text, recover_stored_response, recover_stored_response_async,
+    retrieve_stored_response, retrieve_stored_response_async)
 
 
 class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
     receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
+
+    async def test_known_id_rejects_unsafe_requests_before_get(self):
+        from unittest.mock import Mock
+        client = Mock()
+        for change in [dict(response_id=x) for x in (
+                None, 'resp_', 'wrong', 'resp_a/extra', 'resp_a?stream=true', 'resp_X\n',
+                'resp_' + 'r' * 124)] + [dict(multi_agent=1), dict(retrieval_include='url'),
+                dict(retrieval_include=['bad']), dict(retrieval_include=[{}]),
+                dict(request={'store': False}), dict(request={'extra_query': {}}),
+                dict(request={'q4t_replay_only': True})]:
+            args = dict(request={}, response_id='resp_valid')
+            args.update(change)
+            with self.subTest(change=change):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    retrieve_stored_response(client, **args)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await retrieve_stored_response_async(client, **args)
+        self.assertFalse(client.mock_calls)
+
+    async def test_known_id_freezes_original_context_and_polls_only_once(self):
+        from unittest.mock import AsyncMock, Mock
+        for asynchronous in (False, True):
+            request = dict(background=True, stream=True, metadata={'job': 'one'}, input='Q')
+            snapshot = dict(id='resp_a', object='response', background=True, store=True,
+                            status='in_progress', output=[], metadata={'job': 'one'})
+            def once(*args, **kwargs):
+                request['metadata']['job'] = 'changed'
+                return snapshot
+            client = Mock()
+            stub = (AsyncMock if asynchronous else Mock)(side_effect=once)
+            client.with_options.return_value.responses.retrieve = stub
+            fields = ['file_search_call.results'] * 2
+            opts = dict(response_id='resp_a', retrieval_include=fields, multi_agent=True)
+            with self.assertRaises(ResponsePending) as pending:
+                if asynchronous:
+                    await retrieve_stored_response_async(client, request, **opts)
+                else:
+                    retrieve_stored_response(client, request, **opts)
+            self.assertEqual((pending.exception.response_id, pending.exception.status),
+                             ('resp_a', 'in_progress'))
+            client.with_options.assert_called_once_with(max_retries=0)
+            stub.assert_called_once_with('resp_a', include=fields[:1],
+                                         extra_headers={'OpenAI-Beta': 'responses_multi_agent=v1'})
+            client.with_options.return_value.responses.create.assert_not_called()
 
     async def test_pending_id_requires_original_operation(self):
         from unittest.mock import AsyncMock, Mock

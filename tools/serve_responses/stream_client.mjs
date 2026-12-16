@@ -3751,6 +3751,31 @@ async function* recoveryEvents(events, original, responseId) {
   }
 }
 
+function storedRequest(request, responseId) {
+  if (!request || typeof request !== 'object' || Array.isArray(request) ||
+      (request.store != null && request.store !== true) ||
+      (request.stream != null && typeof request.stream !== 'boolean') ||
+      ['q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
+    throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
+  }
+  return structuredClone(request);
+}
+
+function recoveredResource(resource, original, responseId) {
+  const id = resource?.id;
+  if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
+      (responseId != null && id !== responseId) || resource.object !== 'response') {
+    throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
+  }
+  checkRecoveryBinding(resource, original, responseId);
+  if (resource.status === 'queued' || resource.status === 'in_progress') {
+    checkContext(resource, id, requestContext(original, id));
+    checkProgress('response.created', resource, id, null, false, null);
+    throw new ResponsePending(id, resource.status);
+  }
+  return resource;
+}
+
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false,
   responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
@@ -3765,32 +3790,43 @@ export async function recoverStoredResponse(client, request, { key, capabilities
       typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid lookup key or selector', responseId);
   }
-  if (!request || typeof request !== 'object' || Array.isArray(request) ||
-      (request.store != null && request.store !== true) ||
-      (request.stream != null && typeof request.stream !== 'boolean') ||
-      ['q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
-    throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
-  }
   const headers = { 'Idempotency-Key': key };
   if (multiAgent) headers['OpenAI-Beta'] = 'responses_multi_agent=v1';
-  const original = structuredClone(request);
+  const original = storedRequest(request, responseId);
   const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
   const reply = await client.responses.create({ ...original, q4t_replay_only: true },
     { headers, maxRetries: 0, signal });
   const resource = original.stream
     ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
-  const id = resource?.id;
-  if (typeof id !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) ||
-      (responseId != null && id !== responseId) || resource.object !== 'response') {
-    throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
-  }
-  checkRecoveryBinding(resource, original, responseId);
-  if (resource.status === 'queued' || resource.status === 'in_progress') {
-    checkContext(resource, id, requestContext(original, id));
-    checkProgress('response.created', resource, id, null, false, null);
-    throw new ResponsePending(id, resource.status);
-  }
+  recoveredResource(resource, original, responseId);
   return original.stream ? resource : readResponseResource(resource, checks);
+}
+
+const retrievalFields = new Set([
+  'file_search_call.results', 'web_search_call.results', 'web_search_call.action.sources',
+  'message.input_image.image_url', 'computer_call_output.output.image_url',
+  'code_interpreter_call.outputs', 'reasoning.encrypted_content', 'message.output_text.logprobs',
+]);
+
+/** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
+export async function retrieveStoredResponse(client, request, { responseId, multiAgent = false,
+  retrievalInclude = [], toolHistory, mcpApprovalRequests, signal } = {}) {
+  if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
+    throw new ResponseStreamProtocolError('Expected a stored response ID');
+  }
+  if (typeof multiAgent !== 'boolean' || !Array.isArray(retrievalInclude) ||
+      Array.from(retrievalInclude).some(k => !retrievalFields.has(k))) {
+    throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
+  }
+  const original = storedRequest(request, responseId);
+  const selectors = [...new Set(retrievalInclude)];
+  const checks = { request: original, responseId, retrievalInclude: selectors,
+    toolHistory: structuredClone(toolHistory), mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
+  const options = { maxRetries: 0, signal };
+  if (multiAgent) options.headers = { 'OpenAI-Beta': 'responses_multi_agent=v1' };
+  const query = selectors.length ? { include: [...selectors] } : {};
+  const reply = await client.responses.retrieve(responseId, query, options);
+  return readResponseResource(recoveredResource(reply, original, responseId), checks);
 }
 
 const assistantRunEnd = new Set(['requires_action', 'cancelled', 'failed', 'completed',
