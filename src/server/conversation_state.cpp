@@ -45,15 +45,6 @@ ObjectReply AdmitItems(std::span<const Json> rows, const ItemViewOptions& view,
                "Insufficient memory to render conversation items");
 }
 
-// Standalone callers can have a service budget but no HTTP response owner.
-OptionalMemoryLease* ReadLease(std::optional<OptionalMemoryLease>& local,
-                               OptionalMemoryLease* memory) {
-  if (memory) return memory;
-  if (auto budget = OptionalMemoryBudget::Service())
-    return &local.emplace(budget);
-  return nullptr;
-}
-
 bool ValidScope(const StateAccess& access) {
   return !access.scope.empty() && access.scope.size() <= 256;
 }
@@ -453,12 +444,17 @@ ObjectReply ConversationState::Retrieve(const std::string& id,
 
 ObjectReply ConversationState::Update(const std::string& id,
                                       const Json& metadata,
-                                      const StateAccess& access) {
+                                      const StateAccess& access,
+                                      OptionalMemoryLease* memory) {
   auto normalized = NormalizeConversationMetadata(metadata);
   if (!normalized.ok()) return normalized;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
-  auto data = *existing.value.Find("data");
+  std::optional<OptionalMemoryLease> local;
+  auto& data = Field(existing.value, "data");
+  auto admitted =
+      AdmitStoredMetadata(data, normalized.value, ReadLease(local, memory));
+  if (!admitted.ok()) return admitted;
   Set(&Field(data, "resource"), "metadata", normalized.value);
   auto resource = *data.Find("resource");
   auto written = objects_.Execute(

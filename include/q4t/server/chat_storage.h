@@ -40,7 +40,8 @@ class StoredChats {
   ObjectReply Retrieve(const std::string& id, const StateAccess& access,
                        OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
-                     const StateAccess& access);
+                     const StateAccess& access,
+                     OptionalMemoryLease* memory = nullptr);
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply List(const ChatListOptions& options, const StateAccess& access,
                    OptionalMemoryLease* page_memory = nullptr);

@@ -13,6 +13,7 @@
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_choices.h"
 #include "q4t/server/chat_moderation.h"
+#include "q4t/server/conversation_api.h"
 #include "q4t/server/grammar_process.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/token_logprobs.h"
@@ -353,6 +354,106 @@ Q4T_TEST(chat_storage_projects_native_parts_without_losing_media_or_text) {
   Q4T_CHECK(items[3].Find("prompt_cache_breakpoint")->GetString("mode") ==
             "explicit");
   Q4T_CHECK(items[4].GetString("text") == "乙");
+  return true;
+}
+
+Q4T_TEST(stored_metadata_admits_the_full_history_before_revision_change) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  static thread_local bool allow;
+  static thread_local int observed;
+  OptionalMemoryBudget budget([](uint64_t) {
+    ++observed;
+    return allow;
+  });
+  int rejected = 0;
+  for (bool chat : {true, false}) {
+    for (bool dense : {false, true}) {
+      auto messages = Parse(R"([{"role":"user"}])");
+      auto parts = Parse("[]");
+      const auto part = Parse(chat ? R"({"type":"text","text":"x"})"
+                                   : R"({"type":"input_text","text":"x"})");
+      parts.array.assign(dense ? 175 : 1, part);
+      Set(&messages.array.front(), "content", std::move(parts));
+      std::string id;
+      if (chat) {
+        id = dense ? "chatcmpl_large" : "chatcmpl_small";
+        auto request = Input();
+        Set(&request, "messages", std::move(messages));
+        Q4T_CHECK(Ok(StoredChats(objects).Save(request, Output(id), Access())));
+      } else {
+        auto& message = messages.array.front();
+        Set(&message, "id", String(dense ? "msg_many" : "msg_one"));
+        Set(&message, "type", String("message"));
+        Set(&message, "status", String("completed"));
+        auto saved = ConversationState(objects).Create(Json(), messages,
+                                                        Access());
+        Q4T_CHECK(Ok(saved));
+        id = saved.value.GetString("id");
+      }
+      const auto read = [&] {
+        ObjectRequest get;
+        get.kind = chat ? ObjectKind::kChat : ObjectKind::kConversation;
+        get.scope = "client:a";
+        get.id = id;
+        return objects.Execute(get, Access().deadline);
+      };
+      const auto update = [&](OptionalMemoryLease& lease, StateAccess access,
+                              const std::string& body) {
+        return chat ? HandleStoredChatRequest(objects, "POST",
+                                              "/v1/chat/completions/" + id,
+                                              body, access, &lease)
+                    : HandleConversationRequest(objects, "POST",
+                                                "/v1/conversations/" + id,
+                                                body, access, nullptr, &lease);
+      };
+      const auto initial = read();
+      Q4T_CHECK(Ok(initial) && OutputJson(initial.value).size() < 65536);
+      const std::string change = R"({"metadata":{"project":"updated"}})";
+      allow = false;
+      observed = 0;
+      {
+        OptionalMemoryLease lease(budget);
+        Q4T_CHECK(update(lease, Access("client:b"), change).http_status == 404);
+        Q4T_CHECK(update(lease, Access(), "{}").http_status == 400);
+        Q4T_CHECK(!observed);
+        const auto reply = update(lease, Access(), change);
+        const auto after = read();
+        Q4T_CHECK(Ok(after));
+        const bool unchanged =
+            OutputJson(initial.value) == OutputJson(after.value);
+        std::printf("chat=%d dense=%d status=%d code=%s checks=%d same=%d\n",
+                    chat, dense, reply.http_status, reply.code.c_str(),
+                    observed, unchanged);
+        Q4T_CHECK(!budget.Used());
+        if (!dense) {
+          Q4T_CHECK(Ok(reply) && !observed && !unchanged);
+          continue;
+        }
+        if (!unchanged || reply.http_status != 503 || observed != 1 ||
+            reply.code != "stored_metadata_memory_exhausted" ||
+            !reply.value.IsNull() || reply.commit_unknown)
+          continue;
+        ++rejected;
+      }
+      allow = true;
+      {
+        OptionalMemoryLease lease(budget);
+        const auto saved = update(lease, Access(), change);
+        Q4T_CHECK(Ok(saved) && budget.Used() > 65536 && observed == 2);
+        Q4T_CHECK(saved.value.Find("metadata")->GetString("project") ==
+                  "updated");
+      }
+      Q4T_CHECK(!budget.Used());
+      const auto saved = read();
+      Q4T_CHECK(Ok(saved) && saved.value.GetInt("revision") ==
+                                 initial.value.GetInt("revision") + 1);
+      const auto key = chat ? "messages" : "items";
+      Q4T_CHECK(OutputJson(*saved.value.Find("data")->Find(key)) ==
+                OutputJson(*initial.value.Find("data")->Find(key)));
+    }
+  }
+  Q4T_CHECK(rejected == 2);
   return true;
 }
 

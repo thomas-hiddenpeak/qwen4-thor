@@ -280,7 +280,8 @@
         "evidence/serve-chat-video-contract-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
-        "evidence/serve-discovery-bindings-20261216/README.md"
+        "evidence/serve-discovery-bindings-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3083,7 +3084,8 @@
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-discovery-bindings-20261216/README.md"
+        "evidence/serve-discovery-bindings-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5480,7 +5482,8 @@
         "evidence/serve-chat-video-contract-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
-        "evidence/serve-conversation-read-memory-20261216/README.md"
+        "evidence/serve-conversation-read-memory-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11928,7 +11931,8 @@
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
-        "evidence/serve-discovery-bindings-20261216/README.md"
+        "evidence/serve-discovery-bindings-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16664,7 +16668,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-responses-read-memory-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
-        "evidence/serve-conversation-read-memory-20261216/README.md"
+        "evidence/serve-conversation-read-memory-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18080,7 +18085,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
-        "evidence/serve-discovery-bindings-20261216/README.md"
+        "evidence/serve-discovery-bindings-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20443,7 +20449,8 @@
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-protocol-export-20261216/README.md",
-        "evidence/serve-discovery-bindings-20261216/README.md"
+        "evidence/serve-discovery-bindings-20261216/README.md",
+        "evidence/serve-stored-metadata-memory-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34710,6 +34717,23 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Match deferred function and custom constraints to the submitted request and reconcile events. Apply strictly normalized parameters when the verified server declaration selects them."
+        },
+        "stored_metadata_memory": {
+          "level": 2,
+          "verification": "evidence/serve-stored-metadata-memory-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "e5e987464630270f5cc5f02d18144cc34fe4b20dba1de016a0cb732ed99be118",
+          "protocol": "87af01c39df09af0e2583959feaba36f0acb7f2770f778f0b252fe84e766e610",
+          "cpu_contracts": 32,
+          "pressure_probes": 2,
+          "model_starts": 1,
+          "tls_requests": 20,
+          "generations": 2,
+          "sdk_requests": 72,
+          "aggregate_physical_limit": false,
+          "scope": "Stored Chat and Conversations metadata admission before mutation, isolation and retry. Verify both roles in the next integrated release.",
+          "whole_task_complete": false
         }
       }
     },
