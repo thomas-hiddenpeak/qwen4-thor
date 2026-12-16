@@ -2,6 +2,8 @@
 
 ## 找回未收到 ID 的 Chat
 
+需要跨进程恢复项目查询时，使用[完整源码的 ChatReleaseLookup](evidence/serve-chat-project-recovery-20261217/README.md)。首次运行用 `start`，重启后用相同操作目录、租户、入口和凭据调用 `resume`。收到 `UnresolvedRead` 或 409 时先核对进度，不创建新操作。
+
 使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。流从头重建，分派工具前需核对原片段和本地工具执行记录。
 
 调用严格函数前检查[字符串格式和字面量](evidence/serve-reader-formats-20261216/README.md)。发现格式不符时停止派发。回填错误的选项只允许保留无法解析的原始参数，不会绕过已解析值的声明检查。

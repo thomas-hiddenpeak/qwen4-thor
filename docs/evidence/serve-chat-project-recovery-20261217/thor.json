@@ -1,0 +1,337 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "native_python": "3.12.3",
+  "model_starts": 0,
+  "live_requests": 0,
+  "scenarios": {
+    "intent": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent"
+        ]
+      },
+      {
+        "action": "missing",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "unknown"
+        ]
+      },
+      {
+        "action": "missing",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "unknown"
+        ]
+      }
+    ],
+    "tool-first": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "claim",
+          "read",
+          "result",
+          "answer-first",
+          "final",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      }
+    ],
+    "claim": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first",
+          "claim"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ]
+      }
+    ],
+    "read": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first",
+          "claim",
+          "read"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ]
+      }
+    ],
+    "result": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first",
+          "claim",
+          "read",
+          "result"
+        ]
+      },
+      {
+        "action": "missing",
+        "exit": 0,
+        "events": [
+          "answer-lookup",
+          "unknown"
+        ]
+      },
+      {
+        "action": "missing",
+        "exit": 0,
+        "events": [
+          "answer-lookup",
+          "unknown"
+        ]
+      }
+    ],
+    "answer-first": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first",
+          "claim",
+          "read",
+          "result",
+          "answer-first"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "answer-lookup",
+          "final",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      }
+    ],
+    "final": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first",
+          "claim",
+          "read",
+          "result",
+          "answer-first",
+          "final"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      }
+    ],
+    "both": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 74,
+        "events": [
+          "tool-lookup",
+          "claim",
+          "read",
+          "result",
+          "answer-first"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "answer-lookup",
+          "final",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      }
+    ],
+    "lock": [
+      {
+        "action": "start",
+        "exit": 74,
+        "events": [
+          "intent",
+          "tool-first"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "busy"
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "claim",
+          "read",
+          "result",
+          "answer-first",
+          "final",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ]
+      }
+    ]
+  }
+}

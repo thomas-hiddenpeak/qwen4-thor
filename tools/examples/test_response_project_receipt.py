@@ -1,14 +1,162 @@
 """Local interruption and binding contracts for a two-turn project lookup."""
 from copy import deepcopy
+from email.message import Message
+import gzip
 import hashlib
+import io
 import json
 import os
 import tempfile
 import unittest
 from unittest.mock import patch
+import urllib.error
 
 from tools.examples import response_project_receipt as lookup
 from tools.project_tasks import store
+
+
+class RecordedChat:
+    """Exercise ChatClient over the recorded transport, including lost replies."""
+
+    def __init__(self):
+        path = store.ROOT / "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz"
+        with gzip.open(path) as data:
+            business = json.load(data)["after"]["business"]
+        self.wire = business["wire"]
+        self.requests = {r["name"]: r for r in business["requests"]}
+        self.caps = json.loads(self.wire["capabilities"])
+        self.calls = []
+        self.interrupt = None
+        self.reject = False
+        self.api = lookup.chat_client.ChatClient("https://q4t.invalid/v1", api_key="fixture")
+        self.api.opener = self
+        self.options = dict(tenant="alpha", model=self.caps["model"],
+                            record="docs/evidence/serve-storage-guard-release-20261216/issued.json",
+                            sha256=business["reads"][0]["source"]["sha256"])
+
+    def open(self, request, timeout):
+        assert request.full_url == self.api.base + "/chat/completions" and request.get_method() == "POST"
+        body = json.loads(request.data)
+        key = request.get_header("Idempotency-key")
+        turn = "tool" if body["stream"] else "answer"
+        action = "lookup" if body.get("q4t_replay_only") else "first"
+        name = turn + "-" + action
+        expected = self.requests[name]
+        assert json.loads(expected["body"]) == body
+        assert key.endswith("-call" if turn == "tool" else "-answer")
+        self.calls.append((name, key))
+        if self.interrupt == name:
+            raise ConnectionResetError("lost reply")
+        if self.reject:
+            raise urllib.error.HTTPError(request.full_url, 409, "unknown", {},
+                                         io.BytesIO(self.wire["missing"].encode()))
+        response = io.BytesIO(self.wire[name].encode())
+        response.status = expected["status"]
+        response.headers = Message()
+        response.headers["Content-Type"] = expected["headers"]["content-type"]
+        return response
+
+
+class ChatReleaseTests(unittest.TestCase):
+    def setUp(self):
+        work = store.ROOT / "build"
+        work.mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=work)
+        self.addCleanup(tmp.cleanup)
+        self.root = store.local(tmp.name) / "operation"
+        self.client = RecordedChat()
+        self.caps = self.client.caps
+        read = patch.object(lookup, "_read_revision", wraps=lookup._read_revision)
+        self.read = read.start()
+        self.addCleanup(read.stop)
+
+    def job(self, **changes):
+        return lookup.ChatReleaseLookup(self.root, self.client.api, **dict(self.client.options, **changes))
+
+    def test_lost_both_replies_and_local_completion(self):
+        self.client.interrupt = "tool-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        proof = self.job().resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(proof["sha256"], self.client.options["sha256"])
+        self.assertEqual(self.job().resume(capabilities=self.caps), proof)
+        with self.assertRaises(FileExistsError):
+            self.job().start(capabilities=self.caps)
+        names, keys = zip(*self.client.calls)
+        self.assertEqual(names, ("tool-first","tool-lookup","answer-first","answer-lookup"))
+        self.assertEqual(keys[0], keys[1])
+        self.assertEqual(keys[2], keys[3])
+        self.assertNotEqual(keys[0], keys[2])
+        self.read.assert_called_once()
+
+    def test_missing_second_receipt_only_queries(self):
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        self.client.reject = True
+        for _ in range(2):
+            with self.assertRaises(lookup.chat_client.RemoteError) as error:
+                self.job().resume(capabilities=self.caps)
+            self.assertEqual(error.exception.code, "stored_write_outcome_unknown")
+        self.assertEqual([name for name,_ in self.client.calls],
+                         ["tool-first","answer-first","answer-lookup","answer-lookup"])
+        self.read.assert_called_once()
+
+    def test_claim_without_result_requires_inspection(self):
+        self.read.side_effect = OSError("interrupted")
+        with self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 1)
+
+    def test_reject_changed_endpoint_tenant_key_or_record(self):
+        proof = self.job().start(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        for patch in [dict(tenant="beta"), dict(model="other"), dict(sha256="f"*64)]:
+            with self.assertRaises(ValueError):
+                self.job(**patch).resume(capabilities=self.caps)
+        for key, value in [("api_key", "other"), ("base", "https://other.invalid/v1")]:
+            with self.subTest(key=key):
+                saved = getattr(self.client.api, key)
+                setattr(self.client.api, key, value)
+                with self.assertRaises(ValueError):
+                    self.job().resume(capabilities=self.caps)
+                setattr(self.client.api, key, saved)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 2)
+        self.assertNotIn(b"fixture", (self.root / "intent").read_bytes())
+
+    def test_reject_wrong_revision_and_missing_or_corrupted_receipts(self):
+        self.client.wire["answer-first"] = self.client.wire["answer-first"].replace('"792"', '"793"')
+        with self.assertRaises(ValueError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        (self.root / "final").write_bytes(b"{")
+        with self.assertRaises(ValueError):
+            self.job().resume(capabilities=self.caps)
+        (self.root / "claim").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 3)
+
+    def test_incomplete_tool_turn_has_no_read_authority(self):
+        self.client.wire["tool-first"] = self.client.wire["tool-first"].split("data: [DONE]")[0]
+        with self.assertRaises(lookup.chat_client.ProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
 
 
 class ReleaseLookup(unittest.TestCase):

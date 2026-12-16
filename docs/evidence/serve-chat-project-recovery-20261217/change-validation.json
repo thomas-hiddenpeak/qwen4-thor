@@ -1,0 +1,30 @@
+{
+  "level": 2,
+  "scope": "Recover a two-turn Chat release lookup on process exit without replaying a read or resubmitting uncertain turns",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-project-recovery-20261217/thor.json"
+  },
+  "inputs": {
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-receipt-client-20261217/readback.json": "45304b9ff175d8b0173b82a4198784540e0ea08517b7ed27bc7f0593d196a063",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "88d4ba9d88da1113867a166c5d27ee93c6631c6645928ea8fa288985aa4b3771",
+    "tools/examples/deadline_http.py": "26a410590c5443b19f2fdf076e289cd900eec3ab62cc453bd72d55b29192e3f7",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "c5224396c3cf074db82fd6a60a53f675dc5960f34a2459eb758516bed8ad6182",
+    "tools/examples/test_response_project_receipt.py": "2d774c2e07bc052624bb91d17bc65b00e63be22921d04987c3d1a7a34e70f653",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_responses/stream_client.py": "5155bad64ae0b8fecd1b6fb51e66021319581d2c01e920650212936c71af9f4b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-project-recovery-20261217/README.md": "14d45fb031c80d3f432a620e6c37df21812fbfea009f8944d6f8e2dd2a97390c",
+    "docs/evidence/serve-chat-project-recovery-20261217/base.txt": "42aa3ac0173c784fefdd997e3b1a43e335fc42564079ddd61d339941b16156a0",
+    "docs/evidence/serve-chat-project-recovery-20261217/contracts.log": "d94e63c4b8fc8a54e5be32cb53ee6bc624b9749540ce5fab3e82feefb0765d93",
+    "docs/evidence/serve-chat-project-recovery-20261217/probe.py": "ed5d324639f98bfd37e96df56f341f0f592f6c9ad3bd44344005b5575c6e991b",
+    "docs/evidence/serve-chat-project-recovery-20261217/thor.json": "f998fac099f0cc3094f4560ac8fe6927476986c4c4bb1659ce68bc76786e82ac",
+    "docs/evidence/serve-chat-project-recovery-20261217/verify.py": "325786317a92d81168535979fb76f00cdc5448407888138d3b3774ff135808ab"
+  },
+  "verify": "docs/evidence/serve-chat-project-recovery-20261217/verify.py"
+}
