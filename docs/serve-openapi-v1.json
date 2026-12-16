@@ -613,7 +613,8 @@
                       {
                         "$ref": "serve-vision-request-v1.schema.json#/allOf/19"
                       }
-                    ]
+                    ],
+                    "x-q4t-tool-selection": true
                   }
                 ],
                 "x-q4t-media-profile": "Enable media with --allow-media --max-seq 1 and check runtime.media_enabled. The text MTP draft can be loaded. Requests with visual tokens use target-only decoding. video_frames and video_timestamps are Q4T extensions."

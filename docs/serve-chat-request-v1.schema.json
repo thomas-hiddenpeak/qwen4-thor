@@ -689,7 +689,8 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "x-q4t-distinct-token-ids": 2147483647
     },
     "prediction": {
       "anyOf": [
@@ -708,7 +709,20 @@
                   "type": "array",
                   "minItems": 1,
                   "items": {
-                    "$ref": "#/$defs/textPart"
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "text"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "text"
+                    ],
+                    "additionalProperties": false
                   }
                 }
               ]
@@ -1021,6 +1035,7 @@
                     },
                     "tools": {
                       "type": "array",
+                      "maxItems": 128,
                       "items": {
                         "oneOf": [
                           {
@@ -2855,6 +2870,7 @@
       }
     }
   ],
+  "x-q4t-tool-selection": true,
   "dependentRequired": {
     "request_id": [
       "cancel_token"
@@ -3701,14 +3717,74 @@
         ]
       },
       "then": {
-        "required": [
-          "messages"
-        ],
-        "properties": {
-          "parse_response": {
-            "const": true
+        "allOf": [
+          {
+            "required": [
+              "messages"
+            ],
+            "properties": {
+              "parse_response": {
+                "const": true
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "tool_choice"
+              ],
+              "properties": {
+                "tool_choice": {
+                  "anyOf": [
+                    {
+                      "const": "none"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "allowed_tools"
+                      ],
+                      "properties": {
+                        "allowed_tools": {
+                          "required": [
+                            "tools"
+                          ],
+                          "properties": {
+                            "tools": {
+                              "maxItems": 0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "tools": {
+                  "items": {
+                    "properties": {
+                      "function": {
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "not": {
+                              "pattern": "[^A-Za-z0-9_-]"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
-        }
+        ]
       }
     },
     {

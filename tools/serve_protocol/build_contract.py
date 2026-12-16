@@ -264,6 +264,13 @@ def chat_schema():
         present("tool_choice", dict(type="object", **present("type", dict(const="allowed_tools")))),
         present("tool_choice", dict(const="none")), dict(allOf=[present("parallel_tool_calls", dict(const=False)),
             present("tools", nonempty_tools)])])
+    # PlanOutputConstraints skips argument compilation for none and an
+    # empty automatic allowlist. A nonempty subset still compiles every
+    # definition before filtering, including names outside the subset.
+    skip_tools = present("tool_choice", dict(anyOf=[dict(const="none"),
+        dict(type="object", **present("allowed_tools", present("tools", dict(maxItems=0))))]))
+    compiled = dict(properties=dict(tools=dict(items=dict(properties=dict(
+        function=dict(properties=dict(name=safe)))))))
     stops = nullable(dict(anyOf=[dict(type="string", minLength=1, maxLength=256,
         **{"x-q4t-max-utf8-bytes": 256}), dict(type="array", maxItems=4,
             items=dict(type="string", minLength=1, maxLength=256,
@@ -318,7 +325,8 @@ def chat_schema():
             propertyNames=dict(minLength=1, **{"not": dict(pattern="[^0-9]")}),
             additionalProperties=dict(type="number", minimum=-100, maximum=100))),
         prediction=nullable(obj(dict(type=dict(const="content"), content=dict(anyOf=[
-            dict(type="string"), dict(type="array", minItems=1, items=ref("textPart"))])),
+            dict(type="string"), dict(type="array", minItems=1, items=obj(
+                dict(type=dict(const="text"), text=dict(type="string")), ("type", "text")))])),
             ("type", "content"))),
         response_format=response_format, user=dict(type=["string", "null"]),
         safety_identifier=dict(type=["string", "null"], maxLength=128),
@@ -335,12 +343,14 @@ def chat_schema():
         tool_choice=nullable(dict(oneOf=[dict(enum=["auto", "none", "required"]),
             tool_reference,
             obj(dict(type=dict(const="allowed_tools"), allowed_tools=obj(dict(
-                mode=dict(enum=["auto", "required"]), tools=dict(type="array", items=tool_reference)), ("mode", "tools"))), ("type", "allowed_tools"))])),
+                mode=dict(enum=["auto", "required"]), tools=dict(type="array", maxItems=128,
+                    items=tool_reference)), ("mode", "tools"))), ("type", "allowed_tools"))])),
         parallel_tool_calls=dict(type="boolean", description=(
             "Defaults to false for non-null functions or function_call and true otherwise. "
             "Explicit true uses tool_calls with IDs, including for a single function.")))
     properties['stop']['default'] = None
     properties['logit_bias']['default'] = None
+    properties['logit_bias']['x-q4t-distinct-token-ids'] = 2147483647
     result = obj(properties)
     result.update({"$schema": DRAFT, "$id": "urn:q4t:serve-chat-request:v1",
         "title": "Q4T Chat request structure v1",
@@ -350,6 +360,7 @@ def chat_schema():
                        message=message, historyCall=call,
                        tool=tool, schemaNode=node),
         "oneOf": [present("messages"), present("prompt")],
+        "x-q4t-tool-selection": True,
         "dependentRequired": dict(request_id=["cancel_token"], cancel_token=["request_id"]),
         "allOf": [
             {"if": present("modalities", dict(type="array", contains=dict(const="audio"))),
@@ -386,7 +397,7 @@ def chat_schema():
                 present("type", dict(const="allowed_tools")),
                 present("allowed_tools", present("mode", dict(const="required")))])),
                 present("tool_choice", present("allowed_tools", present("tools", dict(minItems=1))))),
-            when(constrained, parsed),
+            when(constrained, dict(allOf=[parsed, {"if": skip_tools, "else": compiled}])),
             when(dict(anyOf=[present(key, {"not": dict(type="null")})
                 for key in ("prompt_cache_key", "prompt_cache_retention", "prompt_cache_options")]),
                  {"not": dict(required=["prefix_cache_scope"])}),
@@ -418,7 +429,8 @@ def completion_schema():
         "request_id", "cancel_token", "request_timeout_ms")}
     fields.update(model=model_identifier(), prompt=prompt,
         n=nullable(dict(type="integer", minimum=1, maximum=128, default=1)),
-        best_of=nullable(dict(type="integer", minimum=0, maximum=20, default=1)),
+        best_of=nullable(dict(type="integer", minimum=1, maximum=20,
+            description="Defaults to n, including when n exceeds the explicit best_of limit.")),
         echo=nullable(dict(type="boolean", default=False)),
         stream=nullable(dict(type="boolean", default=False)),
         logprobs=nullable(dict(type="integer", minimum=0, maximum=5)),
@@ -429,6 +441,7 @@ def completion_schema():
     result = obj(fields, ("model",))
     result.update({"$schema": DRAFT, "$id": "urn:q4t:serve:completion-request:v1",
         "title": "Native OpenAI Completions request",
+        "x-q4t-completion-candidates": 128,
         "dependentRequired": dict(request_id=["cancel_token"], cancel_token=["request_id"]),
         "allOf": [when(present("stream_options", dict(type="object")),
                        present("stream", dict(const=True)))],
@@ -929,9 +942,13 @@ def chat_receipt_schema():
         return {"$ref": "serve-vision-request-v1.schema.json#/" + path}
     properties = {name: source("properties/" + name) for name in original["properties"]}
     properties.update(store=dict(const=True), q4t_replay_only=replay_only())
+    # Root companion rules are siblings of properties and allOf. Preserve
+    # them when adding the lookup-only controls to the original request.
+    checks = {k: v for k, v in original.items() if k.startswith("x-q4t-")}
     return dict(obj(properties, ("store", "q4t_replay_only")),
                 oneOf=original["oneOf"], dependentRequired=original["dependentRequired"],
-                allOf=[source("allOf/" + str(i)) for i in range(len(original["allOf"]))])
+                allOf=[source("allOf/" + str(i)) for i in range(len(original["allOf"]))],
+                **checks)
 
 
 def openapi():
