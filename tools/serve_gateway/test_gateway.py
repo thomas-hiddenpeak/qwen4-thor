@@ -47,7 +47,7 @@ class GatewayTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         parent=g.ROOT/'build/serve-gateway-tests'
-        parent.mkdir(exist_ok=True)
+        parent.mkdir(parents=True, exist_ok=True)
         # Preserve private original nginx diagnostics even on failure.
         cls.root=Path(tempfile.mkdtemp(dir=parent))
         cls.cert,cls.key=certificate(cls.root)

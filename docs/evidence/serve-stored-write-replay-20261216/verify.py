@@ -275,6 +275,11 @@ def gateways():
             (0,'0'),(0,'1'),(1,'0'),(1,'1'),(2,'0'),(2,'1'),(3,'0')]
         assert [c['status'] for c in row['outcomes']]==[200,200,200,504]
         assert row['calls'][-1]['result']['headers']['x-should-retry']=='false'
+    clean=read('clean-host.json.gz')
+    assert 'FileNotFoundError' in clean['previous'] and 'Ran 0 tests' in clean['previous']
+    for key,final_status in [('portable','OK (skipped=3)'),('with-nginx','OK')]:
+        assert 'Ran 12 tests' in clean[key] and clean[key].strip().endswith(final_status)
+        assert 'test_stored_write_and_agent_headers_are_scoped_in_both_configs' in clean[key]
     keys=read('agent-headers.json.gz')
     assert 'Ran 12 tests' in keys['contract'] and keys['contract'].strip().endswith('OK')
     runs=keys['observations']

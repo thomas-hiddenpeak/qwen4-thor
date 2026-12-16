@@ -145,7 +145,7 @@
     "tools/serve_audit/inventory.json": "166b45be113c0466be1b4d5f23b86da4374b018714f45f87109a68822c5d5843",
     "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
     "tools/serve_gateway/gateway.py": "747bb8eccad9c9fc6ba82c599b593640d6e6845fa1f809faf528e019ffd848a2",
-    "tools/serve_gateway/test_gateway.py": "2d0caa9683bc234fb1015a691c2d4ecd5ff9bd0eacc0dd61fa1bb703453beca1",
+    "tools/serve_gateway/test_gateway.py": "d4a69d1b82eb9b1996b2e178c10c49f5c2f7bb1826383ffadff289e0124a1e45",
     "tools/serve_protocol/build_contract.py": "9569b0b87f872399ea0e02b0e7ef45103525f31c3e1664100a583f43a0b59ce4",
     "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
     "tools/serve_recovery/gateway.py": "fdcf57225ef19e2d8e73dcb11ab8660e167bad4feeb6ca6c810780d5ab9e1dc0",
@@ -157,11 +157,12 @@
     "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
   },
   "artifacts": {
-    "docs/evidence/serve-stored-write-replay-20261216/README.md": "f1d17c7117c82975a2f8286c205c2229238dce29afde8f5418f173c44f66d0fe",
+    "docs/evidence/serve-stored-write-replay-20261216/README.md": "2749b604052f7422b1a9b5bd9dbe850f2cb0c26eb48ee22696c74f1d2e392467",
     "docs/evidence/serve-stored-write-replay-20261216/agent-headers.json.gz": "b7e2dfda7988ff8b9fbefc806b14a6e66526e972f54159db46ab292733a65ccf",
     "docs/evidence/serve-stored-write-replay-20261216/base.txt": "7f9233bf1a54a7ac67adf63f2b4fcba706b4fa3eecb9ed38e74e6f57786274f8",
     "docs/evidence/serve-stored-write-replay-20261216/business.py": "31b7eafebc1c7b06db9a03249ceafe6d73b4881d1d2ed15a11a034b53c718340",
     "docs/evidence/serve-stored-write-replay-20261216/cases.py": "ab6593e1cac0cefd459379bd244f23e368e5fee9e4279071e6142a62d66b4b33",
+    "docs/evidence/serve-stored-write-replay-20261216/clean-host.json.gz": "ff04a891f2c17273a4cae97e46d68188f54676a61b5a7b345bfdf29599e6ee7a",
     "docs/evidence/serve-stored-write-replay-20261216/defaults.json.gz": "8df6a574beb8921d24bc8282ee7bb93f83c43743b8f30b3b220af57c07fff08a",
     "docs/evidence/serve-stored-write-replay-20261216/device.py": "77101f793d11a362b6b0ca6ee5e2c392be4ac3401f885e51b445c523c624adf6",
     "docs/evidence/serve-stored-write-replay-20261216/driver.py": "00532d5500349478f848e691593ff59849a9eb47aa3e287aca1c0611f40e377c",
@@ -182,7 +183,7 @@
     "docs/evidence/serve-stored-write-replay-20261216/sources.json.gz": "00f8d418efc26349380b2c06c91186e258a7e19aa8ba5ce8abe8c7bc63210506",
     "docs/evidence/serve-stored-write-replay-20261216/thor.json": "08e856edc9a60f645b6a571bb39662dbdc011ef593101d28753877b1426caead",
     "docs/evidence/serve-stored-write-replay-20261216/unit.json.gz": "06e156b8f1762690ec12039fccc25f068d6384f582e3a9497c33e6b14434675a",
-    "docs/evidence/serve-stored-write-replay-20261216/verify.py": "3f116402751b4ac3e2b44cace73955801fce4d43d5c57b171611551e0198acc0"
+    "docs/evidence/serve-stored-write-replay-20261216/verify.py": "6343028ba0ec735c4b3debe53df33828f169624666f735519925e08cb4c6e956"
   },
   "verify": "docs/evidence/serve-stored-write-replay-20261216/verify.py",
   "device": {
