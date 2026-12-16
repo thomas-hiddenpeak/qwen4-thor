@@ -15,6 +15,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
                                       std::string_view target,
                                       const std::string& body,
                                       const StateAccess& access,
-                                      ConversationCompaction* compact = nullptr);
+                                      ConversationCompaction* compact = nullptr,
+                                      OptionalMemoryLease* memory = nullptr);
 
 }  // namespace q4t::server

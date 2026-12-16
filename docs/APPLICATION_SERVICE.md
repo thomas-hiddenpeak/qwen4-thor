@@ -352,6 +352,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+[会话单项和分页查询](evidence/serve-conversation-read-memory-20261216/README.md)的公开内容在内存紧张时可单独返回 503。恢复后按原 ID 或查询条件读取，避免重发写入、工具回填或生成。该保护已在源码通过短验。
+
 | 入口 | 可用合同 | 不能外推的部分 |
 |---|---|---|
 | 标准库`ChatClient`与项目示例 | JSON/SSE完整终态、工具整批验证、显式取消、Key/CA/IP配置、全程网络截止与截断拒绝 | [08b短验](SERVE_CLIENT_TRANSPORT_RESULT_2026-11-05.md)；用户回调/CPU工作不可抢占，不声称硬实时 |

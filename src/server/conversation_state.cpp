@@ -3,6 +3,7 @@
 #include "q4t/server/tool_result_contracts.h"
 
 #include <algorithm>
+#include <optional>
 #include <span>
 #include <unordered_set>
 
@@ -12,6 +13,7 @@
 #include "q4t/server/input_contract.h"
 #include "q4t/server/responses_compaction.h"
 #include "q4t/server/responses_item_shape.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -31,6 +33,27 @@ ObjectReply Result(Json value) {
   result.value = std::move(value);
   return result;
 }
+ObjectReply AdmitItems(std::span<const Json> rows, const ItemViewOptions& view,
+                       const Json* web, bool page, OptionalMemoryLease* memory) {
+  if (!memory) return {};
+  const bool images =
+      std::ranges::find(view.include, "web_search_call.results") !=
+      view.include.end();
+  if (ReadFootprint::Items(rows, images ? web : nullptr, page).Admit(*memory))
+    return {};
+  return Error(503, "conversation_read_memory_exhausted",
+               "Insufficient memory to render conversation items");
+}
+
+// Standalone callers can have a service budget but no HTTP response owner.
+OptionalMemoryLease* ReadLease(std::optional<OptionalMemoryLease>& local,
+                               OptionalMemoryLease* memory) {
+  if (memory) return memory;
+  if (auto budget = OptionalMemoryBudget::Service())
+    return &local.emplace(budget);
+  return nullptr;
+}
+
 bool ValidScope(const StateAccess& access) {
   return !access.scope.empty() && access.scope.size() <= 256;
 }
@@ -569,27 +592,38 @@ ObjectReply ConversationState::AppendAtRevision(
 
 ObjectReply ConversationState::ListItems(const std::string& id,
                                          const ItemViewOptions& options,
-                                         const StateAccess& access) {
+                                         const StateAccess& access,
+                                         OptionalMemoryLease* memory) {
+  std::optional<OptionalMemoryLease> local;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
   const auto& data = *existing.value.Find("data");
+  const auto* web = data.Find("web_content");
+  const auto admit = [&](std::span<const Json> rows) {
+    return AdmitItems(rows, options, web, true, ReadLease(local, memory));
+  };
   return PageStoredItems(*data.Find("items"), options,
-                         StoredItemView::kConversation,
-                         data.Find("web_content"));
+                         StoredItemView::kConversation, web, admit);
 }
 
 ObjectReply ConversationState::RetrieveItem(const std::string& id,
                                             const std::string& item_id,
                                             const ItemViewOptions& options,
-                                            const StateAccess& access) {
+                                            const StateAccess& access,
+                                            OptionalMemoryLease* memory) {
+  std::optional<OptionalMemoryLease> local;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
-  const auto* items = existing.value.Find("data")->GetArray("items");
-  for (const auto& item : items->array)
-    if (item.GetString("id") == item_id)
-      return Result(
-          ProjectStoredItem(item, options, StoredItemView::kConversation,
-                            existing.value.Find("data")->Find("web_content")));
+  const auto& data = *existing.value.Find("data");
+  const auto* web = data.Find("web_content");
+  for (const auto& item : data.GetArray("items")->array) {
+    if (item.GetString("id") != item_id) continue;
+    auto admitted =
+        AdmitItems({&item, 1}, options, web, false, ReadLease(local, memory));
+    if (!admitted.ok()) return admitted;
+    return Result(
+        ProjectStoredItem(item, options, StoredItemView::kConversation, web));
+  }
   return Error(404, "object_not_found",
                "Item does not belong to this conversation");
 }

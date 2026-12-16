@@ -1,0 +1,87 @@
+#pragma once
+
+#include <cstdint>
+#include <span>
+
+#include "q4t/server/auxiliary_resources.h"
+#include "q4t/server/http_response.h"
+#include "q4t/server/responses_execution.h"
+
+namespace q4t::server::responses_detail {
+// Object IPC admission ends at decode. A short record can still contain a
+// large tree of tiny values, or expand while rendering images or a replay.
+// Size the selected view before copying any rows or encoding any events.
+struct ReadFootprint {
+  using Json = io::Json;
+  uint64_t tree = 0;
+  uint64_t wire = 0;
+
+  void Add(const Json& value) {
+    const auto size = MeasureInputJson(value);
+    tree += size.capacity;
+    wire += size.encoded;
+  }
+
+  void ItemExtras(const Json& item, const Json* images) {
+    const auto type = item.GetString("type");
+    if (type == "message" || type == "multi_agent_call_output") {
+      const auto* parts =
+          item.GetArray(type == "message" ? "content" : "output");
+      if (!parts) return;
+      for (const auto& part : parts->array) {
+        if (part.GetString("type") == "output_text" && !part.Has("logprobs")) {
+          tree += 2 * sizeof(Json);
+          wire += 16;
+        }
+      }
+    } else if (type == "web_search_call" && images) {
+      // ProjectWebImageResults repeats the page URL once per image. Match
+      // by ID for sizing only; rendering still verifies the full identity.
+      for (const auto& binding : images->array) {
+        if (binding.GetString("item_id") != item.GetString("id")) continue;
+        const auto* context = binding.Find("context");
+        const auto* pages = context ? context->GetArray("results") : nullptr;
+        if (!pages) continue;
+        for (const auto& page : pages->array) {
+          const auto* entries = page.GetArray("images");
+          const auto* source = page.Find("url");
+          if (!entries || !source || !source->IsString()) continue;
+          const auto url = MeasureInputJson(*source);
+          Add(*entries);
+          tree += entries->array.size() * (url.capacity + 8 * sizeof(Json));
+          wire += entries->array.size() * (url.encoded + 96);
+        }
+      }
+    } else if (type == "mcp_call" &&
+               detail::HttpResponseContext::LegacyMcpError()) {
+      // Stringifying the error object escapes quotes and backslashes again.
+      if (const auto* error = item.Find("error"); error && error->IsObject())
+        Add(*error);
+    }
+  }
+
+  void OutputExtras(const Json& value, const Json* images) {
+    if (const auto* output = value.GetArray("output"))
+      for (const auto& item : output->array) ItemExtras(item, images);
+  }
+
+  static ReadFootprint Items(std::span<const Json> rows, const Json* images,
+                             bool page) {
+    ReadFootprint cost;
+    if (page) cost = {8 * sizeof(Json), 384};
+    for (const auto& row : rows) {
+      cost.Add(row);
+      cost.ItemExtras(row, images);
+    }
+    return cost;
+  }
+
+  bool Admit(OptionalMemoryLease& lease) const {
+    // Single 64 MiB object frame. Allow for projected copies, temporary
+    // serialization buffers, growth of the replay and the HTTP response.
+    constexpr uint64_t small = 64U << 10;
+    return (tree <= small && wire <= small) ||
+           lease.Acquire(2 * tree + 6 * wire);
+  }
+};
+}  // namespace q4t::server::responses_detail
