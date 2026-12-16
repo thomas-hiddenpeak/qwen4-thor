@@ -452,7 +452,9 @@ ObjectReply CreateResponsesProgram(
   for (const auto byte : entropy) seed = (seed << 8) | byte;
   const auto now = std::time(nullptr);
   Plaintext plaintext;
-  auto payload = Object({{"version", Number(1)},
+  // Older executors must reject these continuations before executing a
+  // different branch of a program that tests for the file() binding.
+  auto payload = Object({{"version", Number(2)},
                          {"result_bound_calls", Boolean(true)},
                          {"program", item},
                          {"tools", std::move(tools)},
@@ -600,7 +602,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
       auto limits = kSchemaJsonLimits;
       limits.max_string_bytes = kStateBytes;
       if (!io::ParseJson(plaintext.bytes, &payload, true, limits) ||
-          payload.GetInt("version") != 1 || !payload.Find("program") ||
+          (payload.GetInt("version") != 1 && payload.GetInt("version") != 2) ||
+          !payload.Find("program") ||
           (payload.Has("result_bound_calls") &&
            !payload.GetBool("result_bound_calls")) ||
           !Same(*payload.Find("program"), PlainProgram(item)) ||
@@ -626,6 +629,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                   {"epoch_ms", *payload.Find("epoch_ms")},
                   {"expires_at", *payload.Find("expires_at")},
                   {"parallel", Boolean(payload.GetBool("parallel", true))},
+                  {"inline_files", Boolean(payload.GetInt("version") == 2)},
                   {"calls", Array()},
                   {"results", Array()}});
       states.push_back(std::move(state));
@@ -986,10 +990,25 @@ ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
     } else {
       auto content = Array();
       for (const auto& value : executed.value.GetArray("output")->array) {
-        const bool image = value.GetString("type") == "image";
-        content.array.push_back(
-            Object({{"type", String(image ? "input_image" : "input_text")},
-                    {image ? "image_url" : "text", *value.Find("value")}}));
+        const auto type = value.GetString("type");
+        const auto* data = value.Find("value");
+        if (!data || !data->IsString())
+          return Error(502, "program_output_invalid", "Invalid program data");
+        if (type == "file" && program.worker_input.GetBool("inline_files") &&
+            data->str.starts_with("data:")) {
+          // Never turn VM strings into tenant file IDs or network fetches.
+          // FileExpansion owns validation, decoding and the shared budget.
+          content.array.push_back(Object({{"type", String("input_file")},
+                                          {"file_data", *data}}));
+        } else if (type == "text" || type == "image") {
+          const bool image = type == "image";
+          content.array.push_back(
+              Object({{"type", String(image ? "input_image" : "input_text")},
+                      {image ? "image_url" : "text", *data}}));
+        } else {
+          return Error(502, "program_output_invalid",
+                       "Expected text, image or inline file data");
+        }
       }
       auto encoded = EncodeResponsesProgramOutput(content, &output);
       if (!encoded)

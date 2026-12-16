@@ -441,6 +441,13 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Program calls and results
 
+On servers advertising `responses.programmatic_tools.inline_file_output` as
+`data_url`, a program can call `file(dataURL)` with an inline base64 document
+or video from an authorized tool. The VM cannot read paths, file IDs or
+remote URLs. New programs use sealed state v2. Keep both active and rollback
+servers able to resume v1 and v2 before enabling this build. See the
+[verified handoff](../../docs/evidence/serve-program-inline-files-20261216/README.md).
+
 Keep each `program` and `program_output` item intact when replaying input.
 The source readers compare program IDs, code, fingerprint, result and status
 across start and done events, the final output and any same-ID lookup. A

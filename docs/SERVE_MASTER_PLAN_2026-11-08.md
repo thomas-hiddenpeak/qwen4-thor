@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A07、A08、A10、A11、A12、Q01、Q02 的内联文件回填
+
+程序化工具可用 `file(dataURL)` 回填文档和视频。[Thor 短验](evidence/serve-program-inline-files-20261216/README.md)用 1 次启动、2 次生成核对工具回填、7 帧视频、首尾颜色、存储和跨租户隔离。23 项原生测试和六版 SDK 的 156 次离线读取通过。候选可续接 v1，rev792 不能执行新签发的 v2。设备保持 rev792，部署此功能前主备包都需验证两版接续。
+
 ## A01、A07、A12、Q01、Q02 的 Responses 格式回显
 
 Responses [独立客户端](evidence/serve-response-format-identity-20261216/README.md)在提交游标或交出工具调用前，核对显式输出格式及详细程度。六版 SDK 离线回放保留了 48 次有效读取，拒绝了上一版放过的 252 次异常回包。303 项定向测试通过。设备随包版本仍为 rev792。

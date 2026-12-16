@@ -144,11 +144,13 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
   }
 }
 
+constexpr const char* kEmitters[] = {"text", "image", "file"};
+
 JSValue Emit(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
-             int image, JSValue*) {
+             int kind, JSValue*) {
   try {
     auto& run = *static_cast<Execution*>(JS_GetContextOpaque(context));
-    if (argc != 1 || (image && !JS_IsString(argv[0])))
+    if (argc != 1 || (kind && !JS_IsString(argv[0])))
       return JS_ThrowTypeError(context, "output requires one value");
     JSValue encoded =
         JS_IsString(argv[0]) || JS_IsUndefined(argv[0])
@@ -163,7 +165,7 @@ JSValue Emit(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
       return Fail(context, "program_output_limit");
     run.bytes += value.size();
     run.output.array.push_back(
-        Object({{"type", String(image ? "image" : "text")},
+        Object({{"type", String(kEmitters[kind])},
                 {"value", String(value)}}));
     return JS_UNDEFINED;
   } catch (...) {
@@ -398,9 +400,12 @@ bool Install(Execution& run) {
   }
   okay = okay && JS_DefinePropertyValueStr(context, global, "tools", tools,
                                            JS_PROP_ENUMERABLE) >= 0;
-  for (int i = 0; okay && i < 2; ++i) {
+  // The authenticated program revision determines the global bindings.
+  // ChatKit actions and pre-file programs retain their original environment.
+  const int emitters = run.input->GetBool("inline_files") ? 3 : 2;
+  for (int i = 0; okay && i < emitters; ++i) {
     auto function = JS_NewCFunctionData(context, Emit, 1, i, 0, nullptr);
-    okay = JS_DefinePropertyValueStr(context, global, i ? "image" : "text",
+    okay = JS_DefinePropertyValueStr(context, global, kEmitters[i],
                                      function, JS_PROP_ENUMERABLE) >= 0;
   }
   if (run.progress) {

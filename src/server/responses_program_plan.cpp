@@ -96,7 +96,10 @@ io::Json NativeResponsesProgramDefinition(
                   "with object arguments and retain server approval rules. "
                   "Await results, then "
                   "text(value) to "
-                  "emit the final result; image(dataURL) emits an image. " +
+                  "emit the final result; image(dataURL) emits an image. "
+                  "Use file(dataURL) for a document or video supplied as "
+                  "a base64 data URL by a tool. No paths, IDs or "
+                  "network URLs. " +
                   std::string(parallel
                                   ? "Use Promise.all for independent calls. "
                                   : "Tool calls are executed one at a time. ") +

@@ -1,0 +1,44 @@
+{
+  "program": {
+    "profile": "q4t-programmatic-tools-v1",
+    "enabled": true,
+    "runtime": "QuickJS",
+    "runtime_version": "2026-06-04",
+    "tool_types": {
+      "function": true,
+      "custom": true,
+      "mcp": true
+    },
+    "allowed_callers": true,
+    "authenticated_continuation": true,
+    "caller_binding": "program_call_id",
+    "schema_binding": "invocation_time",
+    "isolated_worker": true,
+    "direct_network_or_filesystem": false,
+    "parallel_tool_calls": true,
+    "async_children": true,
+    "loaded_tools_only": true,
+    "output_media": "q4t_program_content_v1",
+    "shared_media_budget": true,
+    "inline_file_output": "data_url",
+    "max_vm_output_bytes": 1048576,
+    "program_state_versions": [
+      1,
+      2
+    ],
+    "new_program_state_version": 2,
+    "max_code_bytes": 65536,
+    "max_child_calls": 64,
+    "vm_heap_bytes": 33554432,
+    "vm_stack_bytes": 524288,
+    "vm_deadline_ms": 1000,
+    "max_jobs": 4096,
+    "continuation_ttl_seconds": 2592000,
+    "shared_output_budget": true,
+    "shared_native_call_budget": true,
+    "automatic_tool_replay": false,
+    "model_restart_on_error": false
+  },
+  "engine": "ca14c4e3e6cfe9e0fdea319d2ecaf3c36419ea326a65764e4e23ccd77ab037b7",
+  "protocol": "430659e7be856778f9541d6e28c088822fa4bcab1b202c6248f231448f5aee3a"
+}
