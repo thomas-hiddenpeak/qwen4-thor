@@ -73,7 +73,7 @@ class StoppedHandoffTest(unittest.TestCase):
 
     def test_stopped_and_stable(self):
         self.refresh()
-        self.assertIn("rev14", self.status.read_text())
+        self.assertIn("默认 rev14", self.status.read_text())
         current = json.loads(self.tasks.read_bytes())["tasks"][0]["latest_release"]
         self.assertEqual(current["revision"], 14)
 
@@ -81,6 +81,18 @@ class StoppedHandoffTest(unittest.TestCase):
         self.run["desired"] = "RUNNING"
         self.store()
         self.reject()
+
+    def test_history_must_not_shadow_live_reader_or_change_handoff(self):
+        self.status.write_text("历史默认 rev12\n" + self.status.read_text())
+        self.before = self.status.read_bytes(), self.tasks.read_bytes()
+        self.reject()
+
+    def test_history_after_handoff_is_preserved(self):
+        self.status.write_text(self.status.read_text() + "\n历史默认 rev12\n")
+        self.refresh()
+        text = self.status.read_text()
+        self.assertLess(text.index("默认 rev14"), text.index("历史默认 rev12"))
+        self.assertTrue(text.endswith("历史默认 rev12\n"))
 
     def test_registration_only_observer_can_track_a_running_service(self):
         self.run["desired"] = "RUNNING"

@@ -22,6 +22,7 @@ Qwen3.8-Flash-Next (qwen4_exp) 的原生推理引擎,
 | 目标模型架构细节 (qwen4_exp) | [docs/MODEL.md](docs/MODEL.md) |
 | 参考项目说明 | [docs/REFERENCE.md](docs/REFERENCE.md) |
 | 文档总索引 | [docs/README.md](docs/README.md) |
+| 工程决策、长任务接续与交付 | [工程治理](docs/ENGINEERING_GOVERNANCE.md) |
 
 ## 硬性约定
 
@@ -66,22 +67,41 @@ Qwen3.8-Flash-Next (qwen4_exp) 的原生推理引擎,
     [Serve总计划](docs/SERVE_MASTER_PLAN_2026-11-08.md)持续推进，全部
     计划任务完成前不将总目标标记完成；范围缩减需用户明确决定。
 
+## 工程决策与接续
+
+在既定授权、范围、正确性和可回退要求内，优先缩短用户获得可用能力的
+时间，其次考虑质量。Token 只统计。有工程指标可裁决时自主选择与实施。
+只有整体时间投入巨大且多条可行路线无法凭指标取舍时，才请用户做工程
+审美判断。沿用既有决定，授权变化、范围调整和用户负责的验收单独处理。
+
+接续先核对工作区、提交、在途操作和回执，再继续尚未完成的动作。
+先消除关键阻塞。发现重复等待、误判和返工时，在授权内修正并复核。
+按[治理规则](docs/ENGINEERING_GOVERNANCE.md)执行，当前业务状态仍查原任务。
+
 ## 研发与验收分级（2026-12-12 用户修订）
 
 按[有限交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)执行。L1 局部字段、协议和客户端只做相关单元及合同回归；L2 推理、资源、状态与恢复改动做针对性实机组合；L3 在阶段综合发行集中完成完整 CI、主回退双包和设备登记。2026-10-20 的发行收尾授权适用于正式发行，不要求每个子任务换包。等待 CI 或设备时继续独立源码及验收准备。所有未完成项继续保留于总台账。
 
+[接续与交接命令](docs/GOVERNANCE_ROLLOUT_2026-12-16.md)可核对提交、现场与待处理动作。
+Serve 接续先执行 `python3 -IB tools/ci/serve_handoff.py --check`，或复用同一提交的核对结果。
+默认读取 Git，另查未提交工作和实际部署。版本冲突先对账，继续不依赖该结论的工作。
+治理改动按使用入口验收。主线规则须核实主线包含改动及对应检查实际执行，工作分支推送只记阶段进展。
+
 ## 快速上手
+
+已部署机器上的 `build/q4t` 可能是受管理的发布链接。开发构建使用独立目录。
 
 ```bash
 # 构建 (要求: CMake >= 4.0 [pip 装 4.4.3] + g++-14 [apt]; C++23 host+device)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
-cmake --build build --parallel
+cmake --build .q4t-work/dev-build --parallel
 
 # 运行（默认开启 MTP k=3；--no-mtp 回退普通 decode；评估参数与顺序见
 # docs/EVALUATION.md）
-./build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
+python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lease -- \
+  ./.q4t-work/dev-build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
 默认草稿使用完整head；`--mtp-subset-head DIR`显式选择65536行BF16
