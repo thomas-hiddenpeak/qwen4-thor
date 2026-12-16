@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Responses 创建**　[Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)收到 SDK 的正重试次数时，先核对是否会保存结果、排入后台或涉及上下文与工具。Thor 上后台 JSON 与前台 SSE 重发都返回 409，未重复生成。无状态前台对照、计数与已知 ID 查询正常。L2 源码短验通过，设备保持 rev792。当前客户端可先禁用创建自动重试，需要入口保护的部署在下次主备写入验证时与 Chat 合批复核，预计共用 15 分钟窗口。
+
 **创建重试**　原生 TLS 入口现在转交重试标记。开启 [Chat 存储](evidence/serve-chat-creation-replay-20261217/README.md)时，带正重试次数的创建请求在生成前返回 409。Thor 上 Python 的 JSON 和 Node 的 SSE 各只生成一次，标记重发未增加 token，普通 Chat 正常。L2 源码验证通过。设备保持 rev792，外部代理可能丢弃标记，创建时仍须禁用自动重试。随下一次综合发行在原有 15 分钟主备写入检查窗口核对。
 
 **当前独立客户端**　Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。读取合同 L1 和账本迁移 L2 已验。新会话可直接使用，旧任务继续用原版本或显式迁移。包核对约 10 分钟，设备同步共用综合发行。

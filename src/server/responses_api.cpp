@@ -17,6 +17,7 @@
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
+#include "q4t/server/request_json.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_output.h"
@@ -917,6 +918,35 @@ void NormalizeResponsesPostTarget(std::string_view method,
   if (query.ok() && query.value.object.size() == 1 &&
       query.value.GetString("beta") == "true")
     target.resize(separator);
+}
+
+ObjectReply CheckResponseCreationRetry(const std::string& body,
+                                       const ChatPlanConfig& config) {
+  Json request;
+  auto status = io::ParseJson(body, &request, true, kApplicationJsonLimits);
+  if (!status)
+    return Error(400, "invalid_json", "invalid JSON: " + status.message());
+  ResponsesEnvelope envelope;
+  ChatPlanError error;
+  status = ParseResponsesEnvelope(request, config, &envelope, &error);
+  if (!status) {
+    auto reply = Error(error.http_status, error.code, status.message());
+    reply.value = Object({{"param", String(error.param)}});
+    return reply;
+  }
+
+  // Even store=false can enqueue a job, extend a conversation or execute
+  // tools. Prompt expansion and prior turns can supply tool declarations.
+  const auto* tools = request.Find("tools");
+  if (!envelope.store && !envelope.background && !envelope.audio.enabled &&
+      envelope.conversation_id.empty() &&
+      envelope.previous_response_id.empty() && !Nonnull(request, "prompt") &&
+      !Nonnull(request, "multi_agent") &&
+      (!tools || (tools->IsArray() && tools->array.empty())))
+    return {};
+  return Error(409, "response_creation_outcome_unknown",
+               "Response creation may already have run. Check the original "
+               "response ID or conversation before resubmitting.");
 }
 
 ObjectReply PlanResponsesRead(std::string_view method, std::string_view target,

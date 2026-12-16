@@ -1256,6 +1256,14 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     return;
   }
   if (path == "/v1/responses" && method == "POST") {
+    if (headers.sdk_retry_count) {
+      const auto check = CheckResponseCreationRetry(body, PlanningConfig(fd));
+      if (!check.ok()) {
+        SendError(fd, check.http_status, check.ClientMessage(), {},
+                  check.ClientCode(), check.value.GetString("param"));
+        return;
+      }
+    }
     HandleChat(fd, body, GenerationApi::kResponse);
     return;
   }

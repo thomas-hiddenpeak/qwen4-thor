@@ -1,0 +1,18 @@
+test_batch_id_rule_is_local_to_the_stored_assistant (test_stored_history.StoredMessageProjection.test_batch_id_rule_is_local_to_the_stored_assistant) ... ok
+test_companion_counts_original_refusals_on_stored_pages (test_stored_history.StoredMessageProjection.test_companion_counts_original_refusals_on_stored_pages) ... ok
+test_file_and_paging_fields_reject_terminal_line_feeds (test_stored_history.StoredMessageProjection.test_file_and_paging_fields_reject_terminal_line_feeds) ... ok
+test_media_projection_checks_passthrough_and_malformed_sources (test_stored_history.StoredMessageProjection.test_media_projection_checks_passthrough_and_malformed_sources) ... ok
+test_mixed_refusals_preserve_separate_explanation_and_text (test_stored_history.StoredMessageProjection.test_mixed_refusals_preserve_separate_explanation_and_text) ... ok
+test_projected_video_preserves_image_urls_frame_order_and_last_marker (test_stored_history.StoredMessageProjection.test_projected_video_preserves_image_urls_frame_order_and_last_marker) ... ok
+test_real_pages_and_separated_calls (test_stored_history.StoredMessageProjection.test_real_pages_and_separated_calls) ... ok
+test_refresh_is_scoped_and_checks_are_read_only (test_stored_history.StoredMessageProjection.test_refresh_is_scoped_and_checks_are_read_only) ... ok
+test_shared_legacy_rule (test_stored_history.StoredMessageProjection.test_shared_legacy_rule) ... ok
+test_stored_citation_keeps_multiline_text_but_checks_the_entire_url (test_stored_history.StoredMessageProjection.test_stored_citation_keeps_multiline_text_but_checks_the_entire_url) ... ok
+test_stored_definitions_follow_current_inputs (test_stored_history.StoredMessageProjection.test_stored_definitions_follow_current_inputs) ... ok
+test_stored_text_distinguishes_empty_missing_and_scalar (test_stored_history.StoredMessageProjection.test_stored_text_distinguishes_empty_missing_and_scalar) ... ok
+test_stored_video_keeps_one_source_and_checks_original_timeline (test_stored_history.StoredMessageProjection.test_stored_video_keeps_one_source_and_checks_original_timeline) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.442s
+
+OK

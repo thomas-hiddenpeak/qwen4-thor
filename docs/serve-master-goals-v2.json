@@ -3107,7 +3107,8 @@
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5522,7 +5523,8 @@
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
-        "evidence/serve-chat-creation-replay-20261217/README.md"
+        "evidence/serve-chat-creation-replay-20261217/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11989,7 +11991,8 @@
         "evidence/serve-stored-page-turns-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
-        "evidence/serve-chat-creation-replay-20261217/README.md"
+        "evidence/serve-chat-creation-replay-20261217/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14804,7 +14807,8 @@
         "evidence/serve-ingress-relay-20261215/README.md",
         "evidence/serve-body-growth-20261215/README.md",
         "evidence/serve-json-admission-20261215/README.md",
-        "evidence/serve-chat-creation-replay-20261217/README.md"
+        "evidence/serve-chat-creation-replay-20261217/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18162,7 +18166,8 @@
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
-        "evidence/serve-chat-creation-replay-20261217/README.md"
+        "evidence/serve-chat-creation-replay-20261217/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20543,7 +20548,8 @@
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
-        "evidence/serve-chat-creation-replay-20261217/README.md"
+        "evidence/serve-chat-creation-replay-20261217/README.md",
+        "evidence/serve-response-creation-replay-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35137,6 +35143,25 @@
           "other_marked_denials": 3,
           "negative_checks": 21,
           "scope": "Marked SDK retries of stored Chat creation after response loss. Disable automatic creation retries if the marker is absent or lost.",
+          "whole_task_complete": false
+        },
+        "response_creation_retry": {
+          "level": 2,
+          "verification": "evidence/serve-response-creation-replay-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "6a823c13146bd6d8886ffddd909e0356950138d13e15dae1dfc894abdb275b54",
+          "protocol": "458e902a230f04ec6d8e61f23145c7d8b021711a20b0759e34884704ffca30d8",
+          "ingress": "459cf62621f54c9bed60e7562b949354412894bc0ab46ce8891e8ae6a213accb",
+          "native_tests": 13,
+          "client_contracts": 35,
+          "model_starts": 1,
+          "tls_requests": 21,
+          "generations": 3,
+          "sdk_retries_blocked": 2,
+          "other_marked_denials": 4,
+          "negative_checks": 25,
+          "scope": "Marked Responses creation retries, including background and foreground stream. An original request ID cannot recover a response ID.",
           "whole_task_complete": false
         }
       }
