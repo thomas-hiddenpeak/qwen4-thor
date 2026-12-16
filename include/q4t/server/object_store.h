@@ -7,11 +7,13 @@
 #include <functional>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
 
 #include "q4t/io/json.h"
+#include "q4t/server/actual_usage.h"
 
 namespace q4t::server {
 
@@ -163,6 +165,14 @@ struct ObjectStoreHealth {
   uint64_t auxiliary_cleanup_failures = 0;
 };
 
+// A drained execution's cancellation after a known local write refusal.
+// This stays fixed size even for an externalized input or long event log.
+struct DeferredResponseCancel {
+  int64_t revision = 0;
+  std::optional<ActualUsage> usage;
+  bool eval_shutdown = false;
+};
+
 class ObjectStore {
  public:
   explicit ObjectStore(ObjectStoreOptions options);
@@ -178,6 +188,13 @@ class ObjectStore {
                            std::chrono::steady_clock::time_point deadline,
                            const std::function<bool()>& cancelled = {});
   ObjectStoreHealth Health() const;
+  // Trusted owner only, after model, tool and grammar work has drained.
+  // The worker closes the last committed prefix at this exact revision and
+  // returns only its receipt. Never retry a write with an unknown commit.
+  ObjectReply CancelResponseCheckpoint(
+      const std::string& scope, const std::string& id,
+      const DeferredResponseCancel& cancel,
+      std::chrono::steady_clock::time_point deadline);
   // Diagnostic only: expiring lease cleanup must not undo completed reads.
   void RecordAuxiliaryCleanupFailure() noexcept;
   // Trusted service recovery only, never an HTTP/API operation. Returns a

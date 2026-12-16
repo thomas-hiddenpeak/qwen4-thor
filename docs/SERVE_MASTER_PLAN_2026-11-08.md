@@ -2,7 +2,9 @@
 
 ## A08 和 R08 的取消结果返回
 
-[低余量取消大记录](evidence/serve-owned-response-cancel-20261217/README.md)已通过 Thor L2。首段文本已送达，原租户取消使解码停止，另一租户仍答出 `42`。恢复后约 60 秒读到 `cancelled`，6 个流式事件和实际用量核对一致。源码已验，设备仍为 rev792。整服务物理内存硬上限继续开放。
+[后台取消持久化](evidence/serve-durable-response-cancel-20261217/README.md)已通过 L2。存储进程在低余量时直接提交当前检查点。两组 CPU 进程替换均未重放排队任务。Thor 上恢复额度前已落盘为 `cancelled`，后台所有权槽归零，恢复后首次 GET 成功。源码已验。设备仍为 rev792。整服务物理内存硬上限继续开放。
+
+前一版的[低余量取消大记录](evidence/serve-owned-response-cancel-20261217/README.md)已通过 Thor L2。首段文本已送达，原租户取消使解码停止，另一租户仍答出 `42`。恢复后约 60 秒读到 `cancelled`，6 个流式事件和实际用量核对一致。源码已验，设备仍为 rev792。整服务物理内存硬上限继续开放。
 
 [取消后台 Responses](evidence/serve-response-cancel-memory-20261217/README.md)时，大结果在内存不足时返回 503 并禁止自动重试。恢复后按原 ID 读到真实终态。Thor 上已完成的回答保持原文，运行中的任务确实取消，另一租户仍可生成。L2 源码短验通过。设备仍登记 rev792，R08 的整机物理内存硬上限仍待解决。
 

@@ -17,6 +17,7 @@
 #include <unordered_set>
 
 #include "object_protocol.h"
+#include "response_checkpoint.h"
 #include "container_tool_credentials.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/input_contract.h"
@@ -1044,6 +1045,7 @@ ObjectReply ResponsesState::Interrupt(
     return result;
   }
   if (cancel && (!snapshot.GetBool("background") || cancel->revision <= 0 ||
+                 (cancel->usage && !ValidActualUsage(*cancel->usage)) ||
                  cancel->revision != plan.response_revision))
     return StateError("Cancellation no longer matches the stored revision");
   ChatPlanConfig mcp_config;
@@ -1051,29 +1053,14 @@ ObjectReply ResponsesState::Interrupt(
   auto recovered = ResponsesMcpState(objects_, mcp_config)
                        .Reconcile(&Field(snapshot, "output"), plan, access);
   if (!recovered.ok() || recovered.commit_unknown) return recovered;
-  for (auto& item : Field(snapshot, "output").array) {
-    // Only open items need a transition. A committed agent exchange has no
-    // status field, and a completed child message remains completed.
-    auto* status = item.Find("status");
-    if (!status || !status->IsString() ||
-        (status->str != "in_progress" && status->str != "calling" &&
-         status->str != "searching" && status->str != "interpreting" &&
-         status->str != "generating"))
-      continue;
-    const auto type = item.GetString("type");
-    // Apply-patch calls can only be in_progress or completed. A dead owner
-    // cannot establish completion. Preserve the last observed item state.
-    if (type != "apply_patch_call")
-      Set(&item, "status",
-          String(type == "image_generation_call" ? "failed" : "incomplete"));
-  }
+  CloseInterruptedItems(snapshot);
   auto events = std::move(Field(loaded.value, "events"));
   if (cancel) {
     // A cancelled response keeps its actual journal prefix. Never invent
     // deltas for work since the checkpoint or append a failure event.
     Set(&snapshot, "status", String("cancelled"));
     Set(&snapshot, "error", Json());
-    Set(&snapshot, "usage", cancel->usage);
+    Set(&snapshot, "usage", CancelUsage(*cancel));
     plan.eval_shutdown = cancel->eval_shutdown;
   } else {
     Set(&snapshot, "status", String("failed"));

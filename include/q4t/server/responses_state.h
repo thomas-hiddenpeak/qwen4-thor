@@ -24,15 +24,6 @@ struct StateAccess {
   std::function<bool()> cancelled;
 };
 
-// Only for a drained owner whose cancellation write was refused locally.
-// Recover the committed prefix at this revision. No request, output, tools
-// or credentials survive here. Usage is the native counter object or null.
-struct DeferredResponseCancel {
-  int64_t revision = 0;
-  io::Json usage;
-  bool eval_shutdown = false;
-};
-
 struct ResponseStatePlan {
   std::string id;
   std::string scope;  // Bound at resolution; never retarget a prepared plan.
