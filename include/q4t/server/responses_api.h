@@ -32,6 +32,13 @@ void NormalizeResponsesPostTarget(std::string_view method, std::string& target);
 ObjectReply CheckResponseCreationRetry(const std::string& body,
                                        const ChatPlanConfig& config);
 
+// A matching receipt resolves to a GET of the original resource. An empty
+// target authorizes only a fresh, explicitly keyed, stored HTTP creation.
+ObjectReply PlanResponseCreationReceipt(
+    ObjectStore& objects, const StateAccess& access, const std::string& body,
+    const ChatPlanConfig& config, std::string_view key, bool sdk_retry,
+    StoredWrite* write, std::string* replay_target);
+
 // Native read/delete protocol, independently testable without a model.
 ObjectReply PlanResponsesRead(std::string_view method, std::string_view target,
                               std::string_view body, ResponsesReadPlan* plan);

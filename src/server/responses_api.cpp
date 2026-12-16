@@ -43,6 +43,7 @@ void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
                       result.value.GetString("param"));
     return;
   }
+  run->SetCreationWrite(http->ResponseWrite());
   ServePreparedBackgroundResponse(fd, objects, jobs, std::move(run), access);
 }
 
@@ -947,6 +948,57 @@ ObjectReply CheckResponseCreationRetry(const std::string& body,
   return Error(409, "response_creation_outcome_unknown",
                "Response creation may already have run. Check the original "
                "response ID or conversation before resubmitting.");
+}
+
+ObjectReply PlanResponseCreationReceipt(
+    ObjectStore& objects, const StateAccess& access, const std::string& body,
+    const ChatPlanConfig& config, std::string_view key, bool sdk_retry,
+    StoredWrite* write, std::string* replay_target) {
+  replay_target->clear();
+  *write = {};
+  if (key.empty()) return Invalid("Missing Idempotency-Key", "Idempotency-Key");
+  Json request;
+  auto status = io::ParseJson(body, &request, true, kApplicationJsonLimits);
+  if (!status)
+    return Error(400, "invalid_json", "invalid JSON: " + status.message());
+  const auto target = config.responses_multi_agent
+                          ? "/v1/responses#multi_agent"
+                          : "/v1/responses";
+  auto prepared = write->Prepare(key, target, request);
+  if (!prepared.ok()) return prepared;
+  ResponsesEnvelope envelope;
+  ChatPlanError error;
+  status = ParseResponsesEnvelope(request, config, &envelope, &error);
+  if (!status) {
+    auto reply = Error(error.http_status, error.code, status.message());
+    reply.value = Object({{"param", String(error.param)}});
+    return reply;
+  }
+  if (!envelope.store)
+    return Invalid("Idempotency-Key requires a stored Response", "store");
+  auto receipt = write->Find(objects, access);
+  if (!receipt) {
+    if (!sdk_retry) return {};
+    return StoredWriteReplay();
+  }
+  if (!receipt->ok()) return std::move(*receipt);
+  const auto id = receipt->value.GetString("resource_id");
+  const auto* items = receipt->value.GetArray("item_ids");
+  if (!id.starts_with("resp_") || !ValidId(id) || !items ||
+      !items->array.empty())
+    return Error(503, "stored_write_receipt_invalid",
+                 "Invalid Response creation receipt");
+
+  // Reuse retrieval projection, stream resumption and memory admission.
+  // The envelope canonicalizes include to a closed list of simple tokens.
+  *replay_target = "/v1/responses/" + id + "?stream=" +
+                   (envelope.stream ? "true" : "false");
+  if (envelope.stream && !envelope.obfuscation)
+    *replay_target += "&include_obfuscation=false";
+  if (const auto* include = envelope.request.GetArray("include"))
+    for (const auto& field : include->array)
+      *replay_target += "&include[]=" + field.str;
+  return {};
 }
 
 ObjectReply PlanResponsesRead(std::string_view method, std::string_view target,

@@ -623,6 +623,14 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             !creation->GetBool("request_id_is_response_id", true) &&
             creation->GetArray("protected") &&
             creation->GetArray("protected")->array.size() == 8);
+  const auto* receipt = responses->Find("creation_receipt");
+  Q4T_CHECK(receipt && receipt->GetString("header") == "Idempotency-Key" &&
+            receipt->GetBool("requires_store") &&
+            receipt->GetString("lookup_field") == "q4t_replay_only" &&
+            receipt->GetBool("lookup_value") &&
+            receipt->GetInt("retention_seconds") == 86400 &&
+            receipt->GetString("missing_receipt") ==
+                "stored_write_outcome_unknown");
   const auto* agents = responses->Find("multi_agent");
   Q4T_CHECK(agents && agents->GetString("selector") == "responses_multi_agent=v1" &&
             agents->GetInt("default_max_concurrent_subagents") == 3 &&

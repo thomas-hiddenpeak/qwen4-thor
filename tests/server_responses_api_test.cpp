@@ -13,6 +13,7 @@
 #include "../src/server/responses_json.h"
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/containers.h"
+#include "q4t/server/grammar_process.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/lifetime.h"
@@ -21,6 +22,7 @@
 #include "q4t/server/responses_python.h"
 #include "q4t/server/responses_web_search.h"
 #include "q4t/server/speech_output.h"
+#include "q4t/server/stored_write.h"
 #include "q4t/test.h"
 
 namespace {
@@ -531,6 +533,162 @@ Q4T_TEST(responses_creation_retry_checks_original_envelope_before_state) {
   Q4T_CHECK(CheckResponseCreationRetry(R"({"store":true,"store":false})",
                                        config)
                 .ClientCode() == "invalid_json");
+  return true;
+}
+
+Q4T_TEST(responses_creation_receipt_reopens_and_never_recreates_deleted) {
+  Fixture f;
+  ChatPlanConfig config;
+  config.model = "cpu";
+  const std::string body =
+      R"({"input":"first question","reasoning":{"effort":"none"},)"
+      R"("stream":true,"stream_options":{"include_obfuscation":false},)"
+      R"("include":["message.output_text.logprobs"]})";
+  const auto lookup =
+      body.substr(0, body.size() - 1) + R"(,"q4t_replay_only":true})";
+  std::string id, target, wire;
+  {
+    ObjectStore objects(f.options);
+    ResponsesExecution run(objects);
+    auto write = std::make_shared<StoredWrite>();
+    Q4T_CHECK(Ok(PlanResponseCreationReceipt(objects, Access(), body, config,
+                                            "key", false, write.get(),
+                                            &target)));
+    Q4T_CHECK(target.empty() && write->Enabled());
+    Q4T_CHECK(Ok(run.Prepare(Parse(body), config, Access(), 42)));
+    run.SetCreationWrite(std::move(write));
+    Q4T_CHECK(Ok(run.Begin(&wire)) && Finish(&run, &wire));
+    id = run.Id();
+  }
+  ObjectStore reopened(f.options);
+  auto plan = [&](const std::string& data, bool retry = false,
+                  StateAccess access = Access(), const char* key = "key") {
+    StoredWrite write;
+    return PlanResponseCreationReceipt(reopened, access, data, config, key,
+                                       retry, &write, &target);
+  };
+  const auto root = "/v1/responses/" + id;
+  for (const bool retry : {true, false}) {
+    for (const auto& input : {lookup, body}) {
+      Q4T_CHECK(Ok(plan(input, retry)));
+      Q4T_CHECK(target == root + "?stream=true&include_obfuscation=false"
+                                 "&include[]=message.output_text.logprobs");
+      ResponsesReplay replay;
+      Q4T_CHECK(Ok(Read(reopened, "GET", target, &replay)));
+      Q4T_CHECK(replay.terminal && replay.wire == wire);
+    }
+  }
+  auto other = Access();
+  other.scope = "client:cpu-b";
+  Q4T_CHECK(plan(lookup, false, other).code == "stored_write_outcome_unknown");
+  Q4T_CHECK(target.empty());
+  Q4T_CHECK(plan(body, true, Access(), "new").code ==
+            "stored_write_outcome_unknown");
+  Q4T_CHECK(plan(R"({"input":"changed"})").code ==
+            "idempotency_key_conflict");
+  config.responses_multi_agent = true;
+  Q4T_CHECK(plan(lookup).code == "idempotency_key_conflict");
+  config.responses_multi_agent = false;
+  Q4T_CHECK(plan(R"({"input":"Q","store":false})").value.GetString("param") ==
+            "store");
+  Q4T_CHECK(plan(R"({"q4t_replay_only":false})").http_status == 400);
+  Q4T_CHECK(plan(lookup, false, Access(), "").http_status == 400);
+  Q4T_CHECK(Ok(Read(reopened, "DELETE", root)));
+  Q4T_CHECK(Ok(plan(body)) && !target.empty());
+  Q4T_CHECK(Read(reopened, "GET", target).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(responses_creation_receipt_atomic_admission_and_race) {
+  Fixture f;
+  ChatPlanConfig config;
+  config.model = "cpu";
+  const std::string body = R"({"input":"Q","stream":true})";
+  auto prepare = [&](ObjectStore& objects, ResponsesExecution& run) {
+    auto write = std::make_shared<StoredWrite>();
+    std::string target;
+    if (!Ok(PlanResponseCreationReceipt(objects, Access(), body, config, "key",
+                                        false, write.get(), &target)) ||
+        !target.empty() || !Ok(run.Prepare(Parse(body), config, Access(), 42)))
+      return false;
+    run.SetCreationWrite(std::move(write));
+    return true;
+  };
+  f.options.max_client_objects = 1;
+  {
+    ObjectStore objects(f.options);
+    ResponsesExecution run(objects);
+    std::string wire;
+    Q4T_CHECK(prepare(objects, run));
+    Q4T_CHECK(run.Begin(&wire).code == "object_quota_exceeded" && wire.empty());
+    Q4T_CHECK(Read(objects, "GET", "/v1/responses/" + run.Id()).http_status ==
+              404);
+  }
+  // A completed turn publishes input and output items in addition to the
+  // initial Response and its receipt. Leave room for both contenders to begin.
+  f.options.max_client_objects = 4;
+  ObjectStore objects(f.options);
+  ResponsesExecution a(objects), b(objects);
+  Q4T_CHECK(prepare(objects, a) && prepare(objects, b) && a.Id() != b.Id());
+  std::string first, second;
+  ObjectReply x;
+  std::thread contender([&] { x = a.Begin(&first); });
+  auto y = b.Begin(&second);
+  contender.join();
+  Q4T_CHECK(x.ok() != y.ok());
+  Q4T_CHECK((x.ok() ? y : x).code == "object_revision_conflict");
+  Q4T_CHECK((x.ok() ? second : first).empty());
+  auto& winner = x.ok() ? a : b;
+  auto& loser = x.ok() ? b : a;
+  Q4T_CHECK(Finish(&winner, x.ok() ? &first : &second));
+  Q4T_CHECK(Read(objects, "GET", "/v1/responses/" + loser.Id()).http_status ==
+            404);
+  StoredWrite write;
+  std::string target;
+  Q4T_CHECK(Ok(PlanResponseCreationReceipt(objects, Access(), body, config,
+                                          "key", true, &write, &target)));
+  Q4T_CHECK(target == "/v1/responses/" + winner.Id() + "?stream=true");
+  return true;
+}
+
+Q4T_TEST(responses_creation_receipt_survives_lost_worker_ack) {
+  Fixture f;
+  ChatPlanConfig config;
+  config.model = "cpu";
+  const std::string body = R"({"input":"Q"})";
+  std::string id, target;
+  {
+    ObjectWorkerEntryForTesting("--q4t-object-worker-application-lost-ack");
+    ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+    ObjectStore objects(f.options);
+    auto write = std::make_shared<StoredWrite>();
+    Q4T_CHECK(Ok(PlanResponseCreationReceipt(objects, Access(), body, config,
+                                            "key", false, write.get(),
+                                            &target)));
+    ResponsesExecution run(objects);
+    auto access = Access();
+    access.deadline = Clock::now() + 1500ms;
+    Q4T_CHECK(Ok(run.Prepare(Parse(body), config, access, 42)));
+    run.SetCreationWrite(std::move(write));
+    id = run.Id();
+    std::string wire;
+    const auto reply = run.Begin(&wire);
+    Q4T_CHECK(!reply.ok() && reply.commit_unknown && wire.empty());
+    const auto deadline = Access().deadline;
+    while (objects.Health().pending ||
+           detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+      Q4T_CHECK(Clock::now() < deadline);
+      std::this_thread::sleep_for(1ms);
+    }
+  }
+  ObjectStore reopened(f.options);
+  StoredWrite write;
+  Q4T_CHECK(Ok(PlanResponseCreationReceipt(reopened, Access(), body, config,
+                                          "key", true, &write, &target)));
+  Q4T_CHECK(target == "/v1/responses/" + id + "?stream=false");
+  const auto result = Read(reopened, "GET", target);
+  Q4T_CHECK(Ok(result) && result.value.GetString("id") == id &&
+            result.value.GetString("status") == "in_progress");
   return true;
 }
 

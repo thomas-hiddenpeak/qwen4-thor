@@ -402,6 +402,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                   reply.ClientCode(), reply.value.GetString("param"));
         return;
       }
+      if (http) responses->SetCreationWrite(http->ResponseWrite());
     }
     if (!responses->BindRateDomain(http ? http->RateDomain()
                                         : ClientRateDomain::kOnline)) {

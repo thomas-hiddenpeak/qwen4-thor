@@ -313,6 +313,9 @@ class ResponsesExecution {
   int64_t* Sequence() { return output_.Sequence(); }
   const std::string& Id() const { return plan_.id; }
   const std::string& Scope() const { return plan_.scope; }
+  void SetCreationWrite(std::shared_ptr<const StoredWrite> write) {
+    plan_.creation_write = std::move(write);
+  }
   // The optional reservation covers retained JSON storage as well as the
   // existing serialized queue charge. Both describe the handoff snapshot.
   size_t RetainedInputBytes(size_t* reservation = nullptr) const;

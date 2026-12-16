@@ -463,6 +463,13 @@ std::string ChatCapabilitiesJson(
          R"("protected":["store","background","conversation",)"
          R"("previous_response_id","prompt","tools","multi_agent","q4t_audio"],)"
          R"("request_id_is_response_id":false},)"
+         R"("creation_receipt":{"header":"Idempotency-Key",)"
+         R"("requires_store":true,"lookup_field":"q4t_replay_only",)"
+         R"("lookup_value":true,"retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"match":"same_client_key_target_and_body",)"
+         R"("recovery":"retrieve_original_resource_or_stream",)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("conversation":true,"input_items":true,"retrieve":true,"delete":true,)"
          R"("input_tokens":{"endpoint":"/v1/responses/input_tokens",)"
          R"("enabled":true,"measurement":"actual_template_tokenizer_media",)"

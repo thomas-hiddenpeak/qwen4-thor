@@ -13,6 +13,7 @@
 
 namespace q4t::server {
 struct ResponsesWebSocketHistory;
+class StoredWrite;
 namespace environment_detail { class WorkspaceCopies; }
 namespace chatkit_detail { struct RetryHistory; }
 
@@ -28,6 +29,9 @@ struct ResponseStatePlan {
   std::string scope;  // Bound at resolution; never retarget a prepared plan.
   bool store = true;
   bool ephemeral = false;  // Background store=false is retained for polling.
+  // Only the initial HTTP owner publishes the key. Restored jobs have
+  // already published it atomically with their first stored revision.
+  std::shared_ptr<const StoredWrite> creation_write;
   int64_t execution_deadline_at = 0;  // Unix seconds; restart cannot reset it.
   io::Json execution_owner;
   bool multi_agent_beta = false;

@@ -23,6 +23,7 @@
 namespace q4t::io { struct Json; }
 namespace q4t::server {
 class IResponsesStreamCapture;
+class StoredWrite;
 struct ObjectReply;
 enum class ResponsesSdkView : unsigned char;
 }
@@ -138,6 +139,12 @@ class HttpResponseContext {
   const io::Json* RealtimeStartup() const { return realtime_startup_; }
   const std::string& AgentEventKey() const { return agent_event_key_; }
   void SetAgentEventKey(std::string key) { agent_event_key_ = std::move(key); }
+  void SetResponseWrite(std::shared_ptr<const StoredWrite> write) {
+    response_write_ = std::move(write);
+  }
+  const std::shared_ptr<const StoredWrite>& ResponseWrite() const {
+    return response_write_;
+  }
   bool ChatCreationRetry() const { return chat_creation_retry_; }
   void SetChatCreationRetry(bool retry) { chat_creation_retry_ = retry; }
   bool AssistantsBeta() const { return assistants_beta_; }
@@ -311,6 +318,7 @@ class HttpResponseContext {
   bool agents_beta_ = false;
   bool chatkit_beta_ = false;
   std::string agent_event_key_;
+  std::shared_ptr<const StoredWrite> response_write_;
   ClientRateDomain rate_domain_ = ClientRateDomain::kOnline;
   ClientLease* client_lease_ = nullptr;  // Owner outlives this context.
   std::shared_ptr<ClientRateLease> batch_rate_;
