@@ -76,6 +76,14 @@ empty list when the GET omits the field. Use the same selection for an SSE
 replay and its fallback lookup. The reader compares opaque values as strings.
 Only the server verifies their cryptographic authenticity during continuation.
 
+For `file_search_call.results`, the stored GET selection can reveal results
+hidden during creation. Pass the original body and the actual GET selection,
+including `[]` for a redacted read. Use that selection for both stream replay
+and fallback. The reader compares the queries and ordered hits with the final
+response. It checks the Unicode end offset of each native `[file:...]` citation.
+With visible results it also checks the file ID and name against earlier hits.
+A hidden result does not let the reader verify that association.
+
 Pass the original `text` options on every direct read, stream and same-ID lookup.
 The standalone readers check the submitted `format` and any explicit `verbosity`
 on native progress and terminal resources, including refusals and tool-only turns.

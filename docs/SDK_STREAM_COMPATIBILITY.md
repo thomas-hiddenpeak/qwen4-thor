@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[文件检索的完成事件](evidence/serve-file-search-receipts-20261216/README.md)须与终态或同 ID 查询的内容一致。回放与补查选用相同的 include，遇到冲突保留最后可信位置。
+
 Python [分块响应检查](evidence/serve-http-framing-20261216/README.md)还要求合法的块长与结束行。存在冲突的传输边界时，即使已经收到 DONE 也保留未知结果。
 
 [Chat 工具回包](evidence/serve-chat-reply-integrity-20261216/README.md)若带 Content-Range 或冲突的 Content-Type，即使正文出现 DONE 也不能据此执行工具。捕获字节保留作排查。
