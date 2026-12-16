@@ -412,6 +412,8 @@ Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/s
 
 [Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。先确认 `application_state.stored_chat_creation_receipt` 和代理转交 `Idempotency-Key`。每次创建多占一个私有对象，最多保留 24 小时。回执缺失、未完成或答案已删除时，显式只查询返回 409。工具按调用 ID 核对执行记录。
 
+如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
+
 使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。
 
 在 `GET /v1/capabilities` 中查看 `application_state.stored_chat_creation_retry`。对 `store=true` 且未带键的 Chat 创建请求，正数 `X-Stainless-Retry-Count` 触发[生成前拒绝](evidence/serve-chat-creation-replay-20261217/README.md)。客户端收到 `409 stored_chat_outcome_unknown` 时仅凭原已知 ID 查询。404 或缺少 ID 时保留未知，不自动再次生成。标记仅用于保守拒绝，不能佐证首发已经执行。

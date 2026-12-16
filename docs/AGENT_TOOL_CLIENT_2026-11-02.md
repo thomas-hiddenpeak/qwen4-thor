@@ -2,6 +2,8 @@
 
 ## 找回未收到 ID 的 Chat
 
+如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
+
 需要跨进程恢复项目查询时，使用[完整源码的 ChatReleaseLookup](evidence/serve-chat-project-recovery-20261217/README.md)。首次运行用 `start`，重启后用相同操作目录、租户、入口和凭据调用 `resume`。收到 `UnresolvedRead` 或 409 时先核对进度，不创建新操作。
 
 使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。流从头重建，分派工具前需核对原片段和本地工具执行记录。
@@ -18,7 +20,7 @@
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-chat-receipt-client-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-chat-prefix-recovery-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

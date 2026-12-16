@@ -308,6 +308,75 @@ class ClientContracts(unittest.TestCase):
                                  dict(original, q4t_replay_only=True) if lookup else original)
                 self.assertEqual(body, original)
 
+    def test_chat_recovery_matches_received_arguments_across_different_splits(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        body = dict(model="qwen3.8-flash-next", store=True, stream=True,
+                    messages=[dict(role="user", content="q")], tools=LOOKUP_TOOLS,
+                    request_id="request-1", cancel_token="a"*64)
+        first = frame(chunk(dict(role="assistant", reasoning_content="思")))
+        partial = dict(index=0, id="call-0", type="function",
+                       function=dict(name="lookup", arguments='{"key":"au'))
+        seen = first + frame(chunk(dict(tool_calls=[partial])))
+        complete = stream(tool_deltas())
+        for get in (True, False):
+            def recover(prefix):
+                api.opener.reset_mock()
+                if get:
+                    api.opener.open.return_value = Response(json.dumps(whole()).encode(), "application/json")
+                    return api.stored_completion("request-1", body, received_sse=prefix)
+                api.opener.open.return_value = Response(complete)
+                return api.recover_stored_completion(body, received_sse=prefix, **self.creation_options())
+
+            for prefix in (first, seen + b"data: \xe4\xb8", complete):
+                self.assertEqual(recover(prefix).message, MESSAGE)
+                api.opener.open.assert_called_once()
+            for prefix in (seen.replace(b"au", b"XX"), seen.replace(b"call-0", b"call-9"),
+                           seen.replace(b"lookup", b"look"), first.replace("思".encode(), b"?"),
+                           complete.replace(b'"finish_reason": "tool_calls"', b'"finish_reason": "length"'),
+                           complete.replace(b'": 10,', b'": 11,').replace(b'": 14,', b'": 15,')):
+                with self.assertRaisesRegex(client.ProtocolError, "conflicts"):
+                    recover(prefix)
+                api.opener.open.assert_called_once()
+            for prefix in (b"", b"data: {", b": note\n\n", first + b"data: }\n\n",
+                           first.replace(b"request-1", b"other"), complete + b"data: {"):
+                with self.assertRaises(client.ProtocolError):
+                    recover(prefix)
+                api.opener.open.assert_not_called()
+
+    def test_chat_stream_receipts_bind_each_choice_and_finished_outputs(self):
+        event = chunk(dict(role="assistant", content="a"))
+        event["choices"].append(dict(index=1, delta=dict(role="assistant", content="b"),
+                                     finish_reason="stop"))
+        body = dict(model=event["model"], stream=True, n=2)
+        value = whole(dict(role="assistant", content="ab"), finish="stop")
+        value["choices"].append(dict(index=1, message=dict(role="assistant", content="b"),
+                                     finish_reason="stop"))
+        state = client._received_stream(frame(event), body, None)
+        for content, valid in (("b", True), ("bc", False), ("a", False)):
+            value["choices"][1]["message"]["content"] = content
+            answer = client.read_json(io.BytesIO(json.dumps(value).encode()))
+            if valid:
+                client._check_received_stream(state, answer)
+            else:
+                with self.assertRaises(client.ProtocolError):
+                    client._check_received_stream(state, answer)
+
+    def test_filtered_stream_with_no_content_delta_matches_null_get_only(self):
+        request = dict(model="qwen3.8-flash-next", stream=True, store=True)
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        def recover(content, finish, deltas=()):
+            value = whole(dict(role="assistant", content=content), finish=finish)
+            api.opener.open.return_value = Response(json.dumps(value).encode(), "application/json")
+            return api.stored_completion("request-1", request,
+                                         received_sse=stream(deltas, finish=finish))
+        self.assertIsNone(recover(None, "content_filter").message["content"])
+        for content, finish, deltas in [(None, "stop", ()), ("x", "content_filter", ()),
+                                         (None, "content_filter", [dict(content="x")])]:
+            with self.assertRaisesRegex(client.ProtocolError, "conflicts"):
+                recover(content, finish, deltas)
+
     def test_chat_receipt_requires_original_and_explicit_capability_before_send(self):
         api = client.ChatClient("https://q4t.invalid/v1")
         api.opener = MagicMock()

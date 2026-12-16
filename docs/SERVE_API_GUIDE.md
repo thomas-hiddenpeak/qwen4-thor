@@ -75,6 +75,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 断线后找回已存 Chat 回答
 
+如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执，设备 rev792 尚无此服务端能力。
+
 需要跨进程恢复项目查询时，使用[完整源码的 ChatReleaseLookup](evidence/serve-chat-project-recovery-20261217/README.md)。首次运行用 `start`，重启后用相同操作目录、租户、入口和凭据调用 `resume`。收到 `UnresolvedRead` 或 409 时先核对进度，不创建新操作。
 
 使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。
@@ -91,7 +93,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-chat-receipt-client-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，

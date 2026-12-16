@@ -1564,13 +1564,17 @@ class _ChoiceStream:
         if value_field in definition:
             call["value"].append(_text(definition[value_field], "invalid tool " + value_field))
 
-    def message(self):
-        require(self.role and self.finish is not None,
+    def message(self, *, partial=False):
+        require(self.role and (partial or self.finish is not None),
                 "incomplete SSE terminal")
         content, reasoning = "".join(self.content), "".join(self.reasoning)
         message = dict(role="assistant", content=content)
         if self.audio is not None:
-            message["audio"] = self.audio.result()
+            if partial:
+                message["audio"] = dict(self.audio.fields, data="".join(self.audio.data),
+                                        transcript="".join(self.audio.transcript))
+            else:
+                message["audio"] = self.audio.result()
             if not content:
                 message["content"] = None
         if self.annotations is not None:
@@ -1731,6 +1735,11 @@ def stream_requires_usage(request):
 def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
              max_event_bytes=MAX_EVENT_BYTES, require_usage=True, preserve_tool_arguments=False):
     """Return only after successful terminal AND EOF; no partial tool callback."""
+    state, _ = _read_stream(response, sink, max_bytes, max_event_bytes, require_usage)
+    return state.result(require_usage, preserve_tool_arguments)
+
+
+def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, prefix=False):
     require(type(require_usage) is bool, "require_usage must be boolean")
     require(type(max_bytes) is int and max_bytes > 0 and
             type(max_event_bytes) is int and max_event_bytes > 0,
@@ -1743,6 +1752,8 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
         require(event_size <= max_event_bytes, "SSE event byte budget exceeded")
         if sink:
             sink(raw)
+        if prefix and not done and not raw.endswith((b"\r", b"\n")):
+            break  # Only events already dispatched by a blank line are evidence.
         require(raw.endswith((b"\r", b"\n")), "incomplete SSE line")
         line = raw.removesuffix(b"\n").removesuffix(b"\r")
         if first_line:
@@ -1767,8 +1778,99 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
             data.append(value[1:] if value.startswith(b" ") else value)
         else:
             raise ProtocolError("unsupported SSE field")
-    require(done and not data, "missing DONE or incomplete SSE event at EOF")
-    return state.result(require_usage, preserve_tool_arguments)
+    if done or not prefix:
+        require(done and not data, "missing DONE or incomplete SSE event at EOF")
+    return state, done
+
+
+def _received_stream(raw, request, expected_id):
+    if raw is None:
+        return None
+    require(isinstance(raw, (bytes, bytearray)) and 0 < len(raw) <= MAX_RESPONSE_BYTES
+            and request.get("stream") is True, "expected captured Chat SSE bytes")
+    state, done = _read_stream(io.BytesIO(raw), None, MAX_RESPONSE_BYTES, MAX_EVENT_BYTES,
+                               stream_requires_usage(request), prefix=True)
+    require(state.choices and state.identity[1] == request.get("model") and
+            (expected_id is None or state.identity[0] == expected_id),
+            "received Chat identity mismatch")
+    count = request.get("n")
+    count = 1 if count is None else count
+    require(type(count) in (int, float, Decimal) and max(state.choices) < count <= 128
+            and int(count) == count and
+            (not (done or state.usage or state.moderation) or len(state.choices) == count),
+            "received Chat choice mismatch")
+    return state
+
+
+def _check_received_stream(state, result):
+    """Compare assembled fields because replay can change the delta boundaries."""
+    if state is None:
+        return
+    mismatch = "stored Chat conflicts with received stream"
+    require(state.identity == (result.id, result.model, result.created), mismatch)
+    for name in ("service_tier", "usage", "moderation", "moderation_usage"):
+        value = getattr(state, name)
+        key = "q4t_moderation_usage" if name == "moderation_usage" else name
+        require(value is None or same_json_value(value, getattr(result, key)), mismatch)
+    choices = (result.choices if isinstance(result, MultiCompletion) else
+               [dict(message=result.message, finish_reason=result.finish_reason,
+                     logprobs=result.logprobs)])
+
+    def starts(value, prefix):
+        require(isinstance(value, str) and value.startswith(prefix), mismatch)
+
+    def check_call(actual, seen):
+        key = "input" if "input" in seen else "arguments"
+        starts(actual.get(key), seen[key])
+        if seen[key]:
+            # Once the payload has begun, a different longer name is not safe.
+            require(actual.get("name") == seen["name"], mismatch)
+        else:
+            starts(actual.get("name"), seen["name"])
+
+    for index, part in state.choices.items():
+        choice = choices[index]
+        message = choice["message"]
+        if part.finish is not None:
+            finished = part.message()
+            # A filtered GET has null content. SSE omits the content delta.
+            if (part.finish == "content_filter" and finished["content"] == ""
+                    and message["content"] is None):
+                finished["content"] = None
+            require(part.finish == choice["finish_reason"] and
+                    same_json_value(finished, message) and
+                    same_json_value(part.logprobs, choice["logprobs"]), mismatch)
+            continue
+        prior = part.message(partial=True)
+        if prior["content"]:
+            starts(message.get("content"), prior["content"])
+        for name in ("reasoning", "reasoning_content", "refusal"):
+            if name in prior:
+                starts(message.get(name), prior[name])
+        if "annotations" in prior:
+            items = message.get("annotations")
+            require(isinstance(items, list) and
+                    same_json_value(prior["annotations"], items[:len(prior["annotations"])]), mismatch)
+        for key, values in (part.logprobs or {}).items():
+            if values is not None:
+                items = (choice["logprobs"] or {}).get(key)
+                require(isinstance(items, list) and same_json_value(values, items[:len(values)]), mismatch)
+        if "audio" in prior:
+            audio = message.get("audio")
+            require(isinstance(audio, dict), mismatch)
+            for key, value in prior["audio"].items():
+                if key in ("data", "transcript"):
+                    starts(audio.get(key), value)
+                else:
+                    require(same_json_value(value, audio.get(key)), mismatch)
+        if "function_call" in prior:
+            check_call(message.get("function_call") or {}, prior["function_call"])
+        calls = message.get("tool_calls") or []
+        for pos, call in enumerate(prior.get("tool_calls", [])):
+            kind = call["type"]
+            require(pos < len(calls) and calls[pos]["id"] == call["id"] and
+                    calls[pos]["type"] == kind, mismatch)
+            check_call(calls[pos][kind], call[kind])
 
 
 class _ChunkInput(io.RawIOBase):
@@ -2514,7 +2616,8 @@ class ChatClient:
                 raise TimeoutError("request network deadline") from error
             raise
 
-    def stored_completion(self, completion_id, request, *, preserve_tool_arguments=False):
+    def stored_completion(self, completion_id, request, *, preserve_tool_arguments=False,
+                          received_sse=None):
         """GET the final JSON with the original output rules. Never repeat creation."""
         _check_stored_id(completion_id)
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
@@ -2524,6 +2627,7 @@ class ChatClient:
                 "expected the original stored Chat request")
         validate_model_id(request.get("model"))
         body = _pin_receipt(request)
+        received = _received_stream(received_sse, body, completion_id)
         headers = {"Accept": "application/json"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
@@ -2533,7 +2637,9 @@ class ChatClient:
             require(response.status == 200 and _complete_response(response, "application/json"),
                     "unexpected stored Chat response")
             result = read_json(response, preserve_tool_arguments=preserve_tool_arguments)
-        return _checked_completion(body, result, completion_id, preserve_tool_arguments)
+        result = _checked_completion(body, result, completion_id, preserve_tool_arguments)
+        _check_received_stream(received, result)
+        return result
 
     def stored_messages(self, completion_id, *, page_size=100, expected_count=None):
         """Read one completion's original inputs with a single total GET deadline."""
@@ -2695,11 +2801,14 @@ class ChatClient:
         return self._complete(body, sink, preserve_tool_arguments, key=key)
 
     def recover_stored_completion(self, body, *, key, capabilities, completion_id=None,
-                                  sink=None, preserve_tool_arguments=False):
+                                  sink=None, preserve_tool_arguments=False, received_sse=None):
         """Only look up the original stored Chat. A stream starts at its first chunk."""
         _check_creation_receipt(body, key, capabilities, completion_id)
-        return self._complete(dict(body, q4t_replay_only=True), sink, preserve_tool_arguments,
-                              key=key, expected_id=completion_id)
+        received = _received_stream(received_sse, body, body.get("request_id", completion_id))
+        result = self._complete(dict(body, q4t_replay_only=True), sink, preserve_tool_arguments,
+                                key=key, expected_id=completion_id)
+        _check_received_stream(received, result)
+        return result
 
     def _complete(self, body, sink, preserve_tool_arguments, *, key=None, expected_id=None):
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")

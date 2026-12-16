@@ -1,5 +1,7 @@
 # 持久项目查询任务
 
+[断流核对客户端与旧任务迁移](../../docs/evidence/serve-chat-prefix-recovery-20261217/README.md)覆盖 #761 至 #763 共同的 18 个运行文件。独立包不含任务管理器。旧账本可保留原版，升级须先备份并显式规划。
+
 [按键找回 Chat 与升级记录](../../docs/evidence/serve-chat-receipt-client-20261217/README.md)覆盖 #740 至 #760 的相同 18 文件运行代码。升级前先备份，按原状态显式规划。未知任务保持未知，旧账本可留在原版本。
 
 [本次独立客户端和升级记录](../../docs/evidence/serve-chat-answer-lookup-20261216/README.md)覆盖 #733 至 #739 共用的运行时。旧任务可保持原版。需要升级时先备份，核对来源后显式规划和应用。
