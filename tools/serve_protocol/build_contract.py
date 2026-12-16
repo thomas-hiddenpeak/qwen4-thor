@@ -153,6 +153,7 @@ def chat_schema():
             **when(dict(contains=present("id")), dict(items=present("id"))))),
         tool_call_id=dict(type="string", minLength=1, maxLength=256,
                           **{"x-q4t-max-utf8-bytes": 256})), ("role",))
+    message["x-q4t-assistant-history"] = "input"
     message["allOf"] = [
         when(present("role", {"not": dict(const="user")}),
             dict(properties=dict(content=dict(anyOf=[dict(type=["string", "null"]),
@@ -510,7 +511,7 @@ def message_schema():
         "x-q4t": dict(profile="qwen3.8-openai-v4",
             developer_mapping="ordered system ChatML messages",
             name="JSON quoted participant; angle brackets escaped",
-            annotations="assistant url_citation history; original content Unicode character offsets; cross-field bounds require native preflight; metadata is data, no automatic fetch",
+            annotations="assistant url_citation history; original content Unicode character offsets; the companion checks bounds before native preflight; no automatic fetch",
             name_max_utf8_bytes=4096, user_message_required=False,
             full_request_validation=False)}
 
@@ -576,7 +577,9 @@ def semantics():
         ("utf8-byte-length", ["src/server/input_contract.cpp", "src/server/text_stop.cpp"],
          "x-q4t-max-utf8-bytes counts encoded bytes, not codepoints/UTF-16. Historical names/parameter keys forbid C0, DEL and angle brackets; stop valid UTF-8 1..256 bytes, up to4."),
         ("message-profile", ["src/server/chat_template.cpp", "src/server/chat_prompt.cpp"],
-         "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked."),
+         "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked. "
+         "The x-q4t-assistant-history companion checks reasoning aliases and citation spans against "
+         "the original Unicode code points, including refusal parts, before trimming."),
         ("reasoning-aliases", ["src/server/reasoning_options.cpp",
          "src/server/moderation.cpp", "src/server/eval_trajectory.cpp",
          "src/server/eval_stored_inputs.cpp", "src/server/eval_sampling.cpp"],

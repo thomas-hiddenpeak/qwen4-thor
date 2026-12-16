@@ -77,6 +77,7 @@ def definitions():
         oneOf=[ref('chat_input_'+name) for name in (*parts, 'videoPart', 'refusalPart')]))
     stored = obj(props, ('id', 'role', 'content', 'content_parts'))
     # A page may split calls from results. Only enforce rules local to a row.
+    stored['x-q4t-assistant-history'] = 'stored'
     stored['allOf'] = [legacy_tool_exclusion()]
     refusal = ref('chat_input_refusalPart')
     stored['if'] = dict(required=['original_content_parts'], properties=dict(

@@ -18,6 +18,49 @@ class HistoryAssociation(unittest.TestCase):
             self.chat.validate(body)
         self.assertEqual(list(caught.exception.absolute_path), ['messages', *path])
 
+    def test_companion_compares_both_reasoning_strings_exactly(self):
+        msg = dict(role='assistant', content='answer', reasoning='é')
+        body = dict(messages=[dict(role='user', content='question'), msg])
+        for other in (None, 'é'):
+            msg['reasoning_content'] = other
+            self.chat.validate(body)
+        for other in ('', 'e\u0301', 'é '):
+            msg['reasoning_content'] = other
+            self.assertTrue(Draft202012Validator(self.schema).is_valid(body))
+            self.assert_rejected(body, 1, 'reasoning')
+        msg['reasoning'] = None
+        self.chat.validate(body)
+
+    def test_companion_checks_the_original_code_points_and_citation_index(self):
+        span = dict(start_index=0, end_index=4, title='文档', url='https://example.invalid/')
+        msg = dict(role='assistant', refusal='ignored', content=[
+            dict(text=' e\u0301'), dict(type='refusal', refusal='😀')],
+            annotations=[dict(type='url_citation', url_citation=dict(span)),
+                         dict(type='url_citation', url_citation=span)])
+        body = dict(messages=[msg])
+        for start, end in ((0, 4), (4, 4), (1, strict_json('4.0'))):
+            span.update(start_index=start, end_index=end)
+            self.chat.validate(body)
+        for start, end, field in ((0, 5, 'end_index'), (5, 5, 'start_index'), (4, 3, 'end_index')):
+            span.update(start_index=start, end_index=end)
+            self.assert_rejected(body, 0, 'annotations', 1, 'url_citation', field)
+        for invalid in (True, -1, strict_json('3.00000000000000001'), None, [], {}):
+            span.update(start_index=0, end_index=invalid)
+            self.assertTrue(list(self.chat.iter_errors(body)))
+
+    def test_history_checks_through_both_referenced_routes(self):
+        routes = load_validators()
+        message = dict(role='assistant', content='😀', annotations=[
+            dict(type='url_citation', url_citation=dict(start_index=0, end_index=1,
+                 url='https://example.invalid/', title='doc'))])
+        request = dict(messages=[message])
+        for name, value in [('chat', request), ('preflight', dict(request=request))]:
+            with self.subTest(route=name):
+                message['annotations'][0]['url_citation']['end_index'] = 1
+                routes[name].validate(value)
+                message['annotations'][0]['url_citation']['end_index'] = 2
+                self.assertFalse(routes[name].is_valid(value))
+
     def test_mixed_ids_are_structural(self):
         body = cases.history()
         calls = body['messages'][1]['tool_calls']
@@ -96,7 +139,7 @@ class HistoryAssociation(unittest.TestCase):
             self.assertEqual(valid('{"a":[' + '0,' * (65532 + n) + '0]}'), expected)
 
     def test_recorded_history_contracts_are_asserted(self):
-        prefixes = ('custom-history', 'legacy-history-', 'history-', 'orphan-tool-id')
+        prefixes = ('custom-history', 'legacy-history-', 'history-', 'orphan-tool-id', 'reason-alias-')
         rows = [row for row in cases.cases() if row['id'].startswith(prefixes)]
         self.assertTrue(rows)
         for row in rows:

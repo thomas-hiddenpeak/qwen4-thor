@@ -71261,6 +71261,7 @@
         "role"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "input",
       "allOf": [
         {
           "if": {
@@ -72469,6 +72470,7 @@
         "content_parts"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "stored",
       "allOf": [
         {
           "if": {

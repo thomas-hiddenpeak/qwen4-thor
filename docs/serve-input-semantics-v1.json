@@ -162,7 +162,7 @@
         "src/server/chat_template.cpp",
         "src/server/chat_prompt.cpp"
       ],
-      "contract": "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked."
+      "contract": "System/developer instruction messages retain order as native system ChatML; no required user role. Participant names are JSON quoted with escaped angle brackets and limited to4096 UTF-8 bytes, never authorization identity. Assistant refusal strings/one refusal content part are rendered as text. An explicit null assistant content preserves the empty turn. Omitting assistant content requires tool calls, a legacy function call, a refusal string or an audio reference. Other media and content shapes remain role-checked. The x-q4t-assistant-history companion checks reasoning aliases and citation spans against the original Unicode code points, including refusal parts, before trimming."
     },
     {
       "id": "reasoning-aliases",
