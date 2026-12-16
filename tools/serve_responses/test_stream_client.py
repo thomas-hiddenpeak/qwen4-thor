@@ -1006,6 +1006,71 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_compaction_keeps_known_tools_and_replacements_in_order(self):
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        strict = dict(self.request['tools'][0], strict=True, parameters=dict(
+            type='object', required=['path'], properties=dict(path=dict(type='string'))))
+        add = dict(type='additional_tools', id='a', role='developer', tools=[strict])
+        new = dict(add, id='b', tools=self.request['tools'])
+        for history in ([add, seal], [new, add, seal], [new, seal, add]):
+            request = dict(input=history)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal(self.events, request=request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+        for history in ([add, new, seal], [add, seal, new], [seal]):
+            self.assertEqual(response_client_calls(self.response, request=dict(input=history)), [self.call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(self.response, request=dict(input=[dict(role='user', content='q'), seal]))
+
+    def test_bind_references_and_sealed_prefix_before_lookup(self):
+        strict = dict(self.request['tools'][0], strict=True, parameters=dict(
+            type='object', required=['path'], properties=dict(path=dict(type='string'))))
+        add = dict(type='additional_tools', id='a', role='developer', tools=[strict])
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        for reference in [dict(id='a'), dict(id='a', type=None), dict(id='a', type='item_reference')]:
+            req = dict(input=[reference, seal])
+            history = dict(referenced_items=[deepcopy(add)])
+            saved = deepcopy(req)
+
+            def events():
+                history['referenced_items'][0]['tools'][0]['parameters']['required'].clear()
+                yield from self.events[:1]
+
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal(events(), request=req, tool_history=history,
+                                       retrieve_stored=lambda _: self.response)
+            self.assertEqual(req, saved)
+        for sealed in (seal, dict(seal, type='reasoning', summary=[])):
+            local = dict(sealed_prefix=dict(encrypted_content='sealed', items=[add]))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(self.response, request=dict(input=[sealed]), tool_history=local)
+            self.call['arguments'] = '{"path":"docs/MODEL.md"}'
+            self.assertEqual(response_client_calls(self.response, request=dict(input=[sealed]),
+                                                   tool_history=local), [self.call])
+            self.call['arguments'] = '{}'
+
+    def test_local_history_must_bind_exactly_and_never_post(self):
+        ref = dict(type='item_reference', id='a')
+        item = dict(id='a', type='message', role='user', content='hello')
+        seal = dict(type='compaction', id='s', encrypted_content='sealed')
+        saved = dict(encrypted_content='sealed', items=[item])
+        for inputs, local in [
+                ([ref], {}), ([ref], dict(referenced_items=[])), ([ref], dict(referenced_items=[ref])),
+                ([ref], dict(referenced_items=[dict(item, id='b')])),
+                ([ref, ref], dict(referenced_items=[item])), ([ref], dict(referenced_items=[item, item])),
+                ([ref, item], dict(referenced_items=[item])), ([ref], dict(referenced_items=[item]*4097)),
+                ([dict(ref, tools=[])], dict(referenced_items=[item])),
+                ([seal], dict(sealed_prefix=dict(saved, encrypted_content='other'))),
+                ([seal], dict(sealed_prefix=dict(saved, items=[ref]))),
+                ([item, seal], dict(sealed_prefix=saved)), ([item], dict(sealed_prefix=saved)),
+                ([seal], dict(sealed_prefix=dict(saved, items=[item]*4096)))]:
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'local tool history'):
+                read_response_terminal(self.events, request=dict(input=inputs), cursor=cursor,
+                                       tool_history=local, retrieve_stored=lambda _: self.fail('lookup'))
+            self.assertIsNone(cursor.response_id)
+
     def test_tool_item_metadata_must_be_replayable(self):
         boundary = '项' * 85 + 'a'
         caller = SimpleNamespace(type='direct', caller_id=None, model_fields_set={'type'})
@@ -1589,6 +1654,13 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 
     def read(self, *items):
         return read_response_resource(dict(self.response, output=list(items)), request=self.request)
+
+    def test_local_catalog_history_cannot_issue_an_approval(self):
+        request = dict(self.request, input=[self.proposal, dict(id='decision')])
+        local = dict(referenced_items=[dict(self.decision, id='decision')])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=request, tool_history=local)
+        read_response_resource(dict(self.response, output=[]), request=request, tool_history=local)
 
     def test_resumed_call_requires_the_original_proposal_and_one_receipt(self):
         self.read(self.call)

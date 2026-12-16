@@ -1702,22 +1702,90 @@ class _McpApprovals:
         return self.decisions.get(key)
 
 
+def _item_reference(item):
+    kind = _field(item, 'type')
+    return kind == 'item_reference' or (kind is None and not _field(item, 'role'))
+
+
+def _opaque_tools(item, index):
+    # Primary() keeps tool definitions. With a supplied prefix, native
+    # compaction accepts only that source or the retained window. A seal
+    # alone, or an unresolved reference, can introduce hidden replacements.
+    return _item_reference(item) or (index == 0 and _field(item, 'type') == 'compaction')
+
+
+def _tool_inputs(inputs, history, rid):
+    """Apply caller-trusted, local evidence only to the tool catalog."""
+    if history is None:
+        return inputs
+
+    def require(condition):
+        if not condition:
+            raise ResponseStreamProtocolError('Invalid or mismatched local tool history', rid)
+
+    def bounded(items):
+        return isinstance(items, (list, tuple)) and len(items) <= 4096
+
+    require(isinstance(history, Mapping) and history and bounded(inputs) and
+            not history.keys() - {'referenced_items', 'sealed_prefix'})
+    references = history.get('referenced_items', ())
+    require(bounded(references))
+    by_id = {}
+    for item in references:
+        key = _field(item, 'id')
+        require(isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key)
+                and not _item_reference(item) and key not in by_id)
+        by_id[key] = item
+    resolved = []
+    for item in inputs:
+        if _item_reference(item):
+            key = _field(item, 'id')
+            require(isinstance(key, str) and key in by_id and
+                    _supplied_fields(item, rid, 'reference').keys() <= {'type', 'id'})
+            item = by_id.pop(key)
+        resolved.append(item)
+    require(not by_id)
+
+    if resolved and _field(resolved[0], 'type') == 'compaction':
+        require('sealed_prefix' in history)
+    if 'sealed_prefix' in history:
+        saved = history['sealed_prefix']
+        require(isinstance(saved, Mapping) and saved.keys() == {'encrypted_content', 'items'})
+        prefix = saved['items']
+        require(bounded(prefix) and prefix and len(prefix) + len(resolved) <= 4096)
+        require(all(not _item_reference(t) and _field(t, 'type') != 'compaction' for t in prefix))
+        # A reasoning record can restore only a missing leading prefix. A
+        # compaction with public items already authenticates the entire prefix.
+        seal = next((t for t in resolved if _field(t, 'type') == 'compaction' or
+                     (_field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content'))), None)
+        require(seal is not None and (_field(seal, 'type') == 'reasoning' or seal is resolved[0])
+                and isinstance(saved['encrypted_content'], str) and saved['encrypted_content']
+                and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
+        resolved = [*prefix, *resolved]
+
+    seen = set()
+    for item in resolved:
+        key = _field(item, 'id')
+        if key is not None:
+            require(isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key)
+                    and key not in seen)
+            seen.add(key)
+    return resolved
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
-    def __init__(self, request, response_id, mcp_approval_requests):
-        inputs = request.get('input')
+    def __init__(self, request, response_id, mcp_approval_requests, tool_history):
+        inputs = _tool_inputs(request.get('input'), tool_history, response_id)
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
         if not isinstance(tools, (tuple, list)):
             tools = ()
         if isinstance(inputs, (tuple, list)):
-            for item in inputs:
-                kind = _field(item, 'type')
-                if (kind in ('item_reference', 'compaction')
-                        or (kind is None and not _field(item, 'role'))):
-                    self.closed = False
+            if any(_opaque_tools(item, i) for i, item in enumerate(inputs)):
+                self.closed = False
         elif inputs is not None and not isinstance(inputs, str):
             self.closed = False
         self.original_schemas = {}
@@ -1739,7 +1807,7 @@ class _Catalog:
         self.mcp = {}
         self.mcp_choices = None
         self.prior_directories = {}
-        self.approvals = _McpApprovals(inputs, mcp_approval_requests, response_id)
+        self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
         self.has_input = inputs is not None
         self.action_choices = None
         self._options(tools, response_id)
@@ -1855,7 +1923,7 @@ class _Catalog:
     def _history(self, items, rid):
         clients, seen, returned = set(), set(), set()
         servers = 0
-        for item in items:
+        for index, item in enumerate(items):
             kind = _field(item, 'type')
             if kind == 'mcp_list_tools':
                 label = _field(item, 'server_label')
@@ -1873,7 +1941,7 @@ class _Catalog:
                         raise ResponseStreamProtocolError('Orphan program history result', rid)
                     self.ended_programs.add(call)
                 continue
-            if kind in ('item_reference', 'compaction') or (kind is None and not _field(item, 'role')):
+            if _opaque_tools(item, index):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
                 self.prior_directories.clear()
@@ -1959,13 +2027,13 @@ class _Catalog:
                 _check_schema_value(value, binding[0], rid, 'Function arguments differ from declaration')
 
 
-def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None):
+def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
     prewarm = _field(request.get('prompt_cache_options'), 'prewarm') is True
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
-    catalog = _Catalog(request, response_id, mcp_approval_requests)
+    catalog = _Catalog(request, response_id, mcp_approval_requests, tool_history)
     plain = plain and not catalog.approvals.decisions
     selectors = None
     named = _field(choice, 'type') in _DIRECT_TOOLS
@@ -2977,7 +3045,8 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     return answer if structured_text else checked
 
 
-def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, *, structured_text):
+def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, tool_history,
+                   *, structured_text):
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
@@ -2992,29 +3061,30 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                             context=_request_context(request, response_id),
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=_calls_for(request, response_id=response_id,
-                                                            mcp_approval_requests=mcp_approval_requests),
+                                                            mcp_approval_requests=mcp_approval_requests,
+                                                            tool_history=tool_history),
                             messages=messages, stored=True, shell_history=_shell_history(request))
 
 
 def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
-                           mcp_approval_requests=None):
+                           mcp_approval_requests=None, tool_history=None):
     """Check a resource. Pass the GET selectors as retrieval_include for a stored projection."""
     return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
-                          structured_text=False)
+                          tool_history, structured_text=False)
 
 
 def response_structured_text(resource, *, request, response_id=None, retrieval_include=None,
-                             mcp_approval_requests=None):
+                             mcp_approval_requests=None, tool_history=None):
     """Check a structured response and return the parent's original JSON or None for a non-answer."""
     return _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests,
-                          structured_text=True)
+                          tool_history, structured_text=True)
 
 
 def response_client_calls(resource, *, request=None, response_id=None, retrieval_include=None,
-                          mcp_approval_requests=None):
+                          mcp_approval_requests=None, tool_history=None):
     """Select client function/custom calls. Check the business ledger before executing a replay."""
     read_response_resource(resource, request=request, response_id=response_id, retrieval_include=retrieval_include,
-                           mcp_approval_requests=mcp_approval_requests)
+                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
     if _field(resource, 'status') != 'completed':
         return []
     output = _field(resource, 'output')
@@ -3108,7 +3178,8 @@ def _check_progress(kind, resource, rid, previous, saw_output, sequence):
 
 
 class _Terminal:
-    def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include, mcp_approval_requests):
+    def __init__(self, response_id, cursor, can_retrieve, request, retrieval_include, mcp_approval_requests,
+                 tool_history):
         self.cursor = cursor
         self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
@@ -3126,7 +3197,7 @@ class _Terminal:
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests)
+        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history)
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
@@ -3232,10 +3303,10 @@ class _Terminal:
 
 
 def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None,
-                           request=None, retrieval_include=None, mcp_approval_requests=None):
+                           request=None, retrieval_include=None, mcp_approval_requests=None, tool_history=None):
     """Pass the original request with stream=True to check message and reasoning events."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
-                         mcp_approval_requests)
+                         mcp_approval_requests, tool_history)
     for event in events:
         terminal.accept(event)
     resource = terminal.finish()
@@ -3245,10 +3316,10 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
 
 
 async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None,
-                                       request=None, retrieval_include=None, mcp_approval_requests=None):
+                                       request=None, retrieval_include=None, mcp_approval_requests=None, tool_history=None):
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
-                         mcp_approval_requests)
+                         mcp_approval_requests, tool_history)
     async for event in events:
         terminal.accept(event)
     resource = terminal.finish()

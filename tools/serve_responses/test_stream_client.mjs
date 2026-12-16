@@ -744,6 +744,72 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('compaction keeps known tools and replacements in order', async () => {
+  const { request, response, call, events } = callFixture();
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  const strict = { ...request.tools[0], strict: true, parameters: {
+    type: 'object', required: ['path'], properties: { path: { type: 'string' } } } };
+  const add = { type: 'additional_tools', id: 'a', role: 'developer', tools: [strict] };
+  const next = { ...add, id: 'b', tools: request.tools };
+  for (const input of [[add, seal], [next, add, seal], [next, seal, add]]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { request: { input }, cursor }), /differ from declaration/);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  for (const input of [[add, next, seal], [add, seal, next], [seal]])
+    assert.deepEqual(responseClientCalls(response, { request: { input } }), [call]);
+  assert.throws(() => responseClientCalls(response, { request: { input: [{ role: 'user', content: 'q' }, seal] } }),
+    ResponseStreamProtocolError);
+});
+
+test('bind references and sealed prefix before lookup', async () => {
+  const { request, response, call, events } = callFixture();
+  const strict = { ...request.tools[0], strict: true, parameters: {
+    type: 'object', required: ['path'], properties: { path: { type: 'string' } } } };
+  const add = { type: 'additional_tools', id: 'a', role: 'developer', tools: [strict] };
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  for (const ref of [{ id: 'a' }, { id: 'a', type: null }, { id: 'a', type: 'item_reference' }]) {
+    const original = { input: [ref, seal] }, saved = structuredClone(original);
+    const toolHistory = { referenced_items: [structuredClone(add)] };
+    async function* partial() {
+      toolHistory.referenced_items[0].tools[0].parameters.required.length = 0;
+      yield events[0];
+    }
+    await assert.rejects(readResponseTerminal(partial(), { request: original, toolHistory,
+      retrieveStored: () => response }), /differ from declaration/);
+    assert.deepEqual(original, saved);
+  }
+  for (const record of [seal, { ...seal, type: 'reasoning', summary: [] }]) {
+    const options = { request: { input: [record] },
+      toolHistory: { sealed_prefix: { encrypted_content: 'sealed', items: [add] } } };
+    assert.throws(() => responseClientCalls(response, options), /differ from declaration/);
+    call.arguments = '{"path":"docs/MODEL.md"}';
+    assert.deepEqual(responseClientCalls(response, options), [call]);
+    call.arguments = '{}';
+  }
+});
+
+test('local history must bind exactly before lookup', async () => {
+  const { events } = callFixture();
+  const ref = { type: 'item_reference', id: 'a' };
+  const item = { type: 'message', id: 'a', role: 'user', content: 'hello' };
+  const seal = { type: 'compaction', id: 's', encrypted_content: 'sealed' };
+  const references = (...referenced_items) => ({ referenced_items });
+  const sealed = (items = [item], encrypted_content = 'sealed') => ({ sealed_prefix: { items, encrypted_content } });
+  for (const [input, toolHistory] of [
+    [[ref], {}], [[ref], references()], [[ref], references(ref)], [[ref], references({ ...item, id: 'b' })],
+    [[ref, ref], references(item)], [[ref], references(item, item)], [[ref, item], references(item)],
+    [[ref], { referenced_items: Array(4097).fill(item) }], [[{ ...ref, tools: [] }], references(item)],
+    [[seal], sealed([item], 'other')], [[seal], sealed([ref])], [[item, seal], sealed()],
+    [[item], sealed()], [[seal], sealed(Array(4096).fill(item))]
+  ]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, { request: { input }, cursor, toolHistory,
+      retrieveStored: () => assert.fail('lookup') }), /local tool history/);
+    assert.equal(cursor.response_id, null);
+  }
+});
+
 test('tool item metadata must be replayable', () => {
   const { response, call } = callFixture();
   const boundary = '项'.repeat(85) + 'a';
@@ -2003,6 +2069,14 @@ function approvalFixture() {
   const read = (...output) => readResponseResource({ ...response, output }, { request });
   return { proposal, decision, request, call, response, read };
 }
+
+test('local catalog history cannot issue an approval', () => {
+  const { proposal, decision, request, response } = approvalFixture();
+  request.input = [proposal, { id: 'decision' }];
+  const options = { request, toolHistory: { referenced_items: [{ ...decision, id: 'decision' }] } };
+  assert.throws(() => readResponseResource(response, options), ResponseStreamProtocolError);
+  readResponseResource({ ...response, output: [] }, options);
+});
 
 test('MCP approval binds the proposal and requires exactly one receipt', () => {
   const { request, call, read, decision, response } = approvalFixture();

@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[Responses 历史工具验证](evidence/serve-reader-history-20261216/README.md)覆盖可见压缩窗口与本地历史副本。将相同的 `tool_history` 或 `toolHistory` 传给读取和工具筛选入口。
+
 请先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文各阶段的包与回执用于核对相应版本。读取器升级后仍需传入原请求，并用业务账本确认工具是否已经执行。
 
 [引用与中断恢复](evidence/serve-client-citation-history-20261216/README.md)覆盖旧投影、缺少原请求和只读回部分事件的场景。若已收到的引用、消息归属或工具标识与最终结果不符，停止派发并保留原响应 ID。未收到的内容仍需通过原始回包和业务证据核实。
