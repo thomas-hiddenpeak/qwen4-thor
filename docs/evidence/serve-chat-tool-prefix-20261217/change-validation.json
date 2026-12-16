@@ -1,0 +1,40 @@
+{
+  "level": 2,
+  "scope": "Reject changes to received tool calls before claiming a Chat project read after an interruption",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-tool-prefix-20261217/thor.json"
+  },
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-prefix-recovery-20261217/readback.json": "caab96f527ad2924f530425e3c77143cd14aa5d126f8f3336b69f4f04d32e677",
+    "docs/evidence/serve-chat-project-recovery-20261217/change-validation.json": "a70b7aa25250642cf0b7900b3b621afd6282b7ef852e01b2a9ee17ee8b6a88b2",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "4cae4fe5bd41dcaa26b7715a237feaaaa61db545159cc70267cb2405794d3fa2",
+    "tools/examples/deadline_http.py": "26a410590c5443b19f2fdf076e289cd900eec3ab62cc453bd72d55b29192e3f7",
+    "tools/examples/js/chat_client.mjs": "c1dcada816369523b6dd3b32201e2553775fd52072a51804b563bcf7321c3078",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "e1db3eb15dd86894e754b6981fdfdea5449bb30675ad861fcc53ad208c073ec9",
+    "tools/examples/test_response_project_receipt.py": "0e45555a9b36fd122292558848a1c9a50eb483e562bb2063b500440d7b1acef3",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_responses/stream_client.d.mts": "bcc599fb43e5fa57b95e8d9e8477ffa7cc02ee77a64389427c1bae1ae1acc43b",
+    "tools/serve_responses/stream_client.mjs": "4f1a449efeb60e85eacd406fb6eec5e5997616eb6631d3008814efb60acc2199",
+    "tools/serve_responses/stream_client.py": "5155bad64ae0b8fecd1b6fb51e66021319581d2c01e920650212936c71af9f4b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-tool-prefix-20261217/README.md": "de7d3224d006f76a06b7b9840dc392b0a90f845d97512dcc0689d6e9aab3480c",
+    "docs/evidence/serve-chat-tool-prefix-20261217/after.json": "9ef4c6e4e7f580a4b31807b508bbaa3d79401016ae0fe32ec1a27cab426d076a",
+    "docs/evidence/serve-chat-tool-prefix-20261217/base.txt": "b286653272c8a7c742ccfa611908c40664a29099ac968e0e25e469a0f77a16cc",
+    "docs/evidence/serve-chat-tool-prefix-20261217/before.json": "9324f4ca8e89b319b76fe2f1a0581f13a24944999f9d28b59aa7b97886d12df2",
+    "docs/evidence/serve-chat-tool-prefix-20261217/binding.py": "3cb8becac028140f9fde7571e181b6347579805115e702807e4b867771ae9c98",
+    "docs/evidence/serve-chat-tool-prefix-20261217/contracts.log": "8ef8693cdef4e004e980013681101f7db8a5fca853efd57fbbc7e88b74e4ef13",
+    "docs/evidence/serve-chat-tool-prefix-20261217/probe.py": "6298d1a84d8e69c74dfae007108de6ec8e4d0c0eb90ebcda097c029076e90043",
+    "docs/evidence/serve-chat-tool-prefix-20261217/thor.json": "b332f860f150517fdf860815c6dd5a2fceea226a7257f32a7bb9c4b4d829e52a",
+    "docs/evidence/serve-chat-tool-prefix-20261217/verify.py": "9af7ed3a98f943fe9469f9b4cf804ce3469ddc68ec18a7acc8dcaaded6c8a2d6",
+    "docs/evidence/serve-chat-tool-prefix-20261217/writer.py.gz": "b1707b34664e11e0a2901d0835727396ef03cb388bd4e3ff5634268e66437015"
+  },
+  "verify": "docs/evidence/serve-chat-tool-prefix-20261217/verify.py"
+}
