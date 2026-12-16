@@ -88,9 +88,40 @@ def graph_definitions(graph, prefix='', roots=None):
     return definitions
 
 
+def text_metadata_bounds(definitions, graph, prefix=''):
+    """Express the static subset of the native per-part history checks."""
+    for index, node in enumerate(graph['nodes']):
+        fields = {field['name']: field['type'] for field in node.get('fields', [])}
+        if {'token', 'logprob', 'bytes'} <= fields.keys():
+            props = definitions[prefix + str(index)]['properties']
+            props['logprob']['maximum'] = 0
+            props['bytes']['items'] = dict(type='integer', minimum=0, maximum=255)
+        if 'type' not in fields:
+            continue
+        tag = graph['nodes'][fields['type']].get('value')
+        if tag not in ('file_citation', 'file_path', 'container_file_citation', 'url_citation'):
+            continue
+        props = definitions[prefix + str(index)]['properties']
+        for name in ('index', 'start_index', 'end_index'):
+            if name in props:
+                props[name].update(type='integer', minimum=int(name == 'end_index'))
+        for name in ('file_id', 'filename', 'container_id'):
+            if name in props:
+                props[name]['minLength'] = 1
+        if tag == 'url_citation':
+            props['url'].update(pattern=r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*(?![\s\S])',
+                                **{'x-q4t-max-utf8-bytes': 8192})
+        if tag == 'container_file_citation':
+            for name in ('file_id', 'container_id'):
+                props[name].update(pattern=r'^[A-Za-z0-9_-]{1,128}(?![\s\S])')
+            props['filename'].update(pattern=r'^(?!\.{1,2}$)[^\\:/\x00-\x1f\x7f]+(?![\s\S])',
+                                     **{'x-q4t-max-utf8-bytes': 1024})
+
+
 def schema(graph):
     assert graph['profile'] == 'q4t-openai-application-types-v1'
     definitions = graph_definitions(graph)
+    text_metadata_bounds(definitions, graph)
     # Both SDK generations expose the same retention policy with different
     # punctuation. The native store and current HTTP representation use "_".
     create = graph['nodes'][graph['roots']['response_create']]
@@ -713,6 +744,7 @@ def schema(graph):
     from tools.serve_responses.transcriptions_contract import SDK_SOURCES as ASR_SOURCES
     agents = json.loads((ROOT/'src/server/contracts/openai_multi_agent_types_v1.json').read_text())
     definitions.update(graph_definitions(agents, 'agent_'))
+    text_metadata_bounds(definitions, agents, 'agent_')
     # The HTTP BetaOutputTextContent requires an array, even without scores.
     # Its input counterpart is a different graph node and has no such field.
     result_fields = agents['nodes'][agents['roots']['output_result']]['fields']

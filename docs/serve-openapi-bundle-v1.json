@@ -33688,13 +33688,17 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/55"
@@ -33718,10 +33722,14 @@
             "type": "object",
             "properties": {
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 1
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "title": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
@@ -33730,7 +33738,9 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/57"
               },
               "url": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 8192
               }
             },
             "required": [
@@ -33749,19 +33759,30 @@
             "type": "object",
             "properties": {
               "container_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 1
               },
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 1024
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/59"
@@ -33784,10 +33805,13 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/61"
@@ -33820,10 +33844,16 @@
             "type": "object",
             "properties": {
               "bytes": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/65"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/65",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
               },
               "logprob": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "maximum": 0
               },
               "token": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
@@ -33856,10 +33886,16 @@
             "type": "object",
             "properties": {
               "bytes": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/65"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/65",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
               },
               "logprob": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "maximum": 0
               },
               "token": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
@@ -47759,13 +47795,17 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/55"
@@ -47783,10 +47823,14 @@
             "type": "object",
             "properties": {
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 1
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "title": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
@@ -47795,7 +47839,9 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/57"
               },
               "url": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 8192
               }
             },
             "required": [
@@ -47811,19 +47857,30 @@
             "type": "object",
             "properties": {
               "container_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 1
               },
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 1024
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/59"
@@ -47843,10 +47900,13 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/54",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/61"
@@ -106900,13 +106960,17 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_27"
@@ -106927,10 +106991,14 @@
             "type": "object",
             "properties": {
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 1
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "title": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
@@ -106939,7 +107007,9 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_29"
               },
               "url": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 8192
               }
             },
             "required": [
@@ -106958,19 +107028,30 @@
             "type": "object",
             "properties": {
               "container_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 1
               },
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 1024
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_31"
@@ -107151,13 +107232,17 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_27"
@@ -107175,10 +107260,14 @@
             "type": "object",
             "properties": {
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 1
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "title": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
@@ -107187,7 +107276,9 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_29"
               },
               "url": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 8192
               }
             },
             "required": [
@@ -107203,19 +107294,30 @@
             "type": "object",
             "properties": {
               "container_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "end_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 1
               },
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
               },
               "filename": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+                "x-q4t-max-utf8-bytes": 1024
               },
               "start_index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_31"
@@ -107235,10 +107337,13 @@
             "type": "object",
             "properties": {
               "file_id": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15",
+                "minLength": 1
               },
               "index": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "type": "integer",
+                "minimum": 0
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_48"
@@ -107271,10 +107376,16 @@
             "type": "object",
             "properties": {
               "bytes": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_52"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_52",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
               },
               "logprob": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "maximum": 0
               },
               "token": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
@@ -107307,10 +107418,16 @@
             "type": "object",
             "properties": {
               "bytes": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_52"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_52",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
               },
               "logprob": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_3",
+                "maximum": 0
               },
               "token": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"

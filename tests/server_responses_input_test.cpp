@@ -25,6 +25,25 @@ bool Input(const std::string& text, ResponsesInputPlan* plan,
   return NormalizeResponsesInput(Read(text), plan, error).ok();
 }
 
+Q4T_TEST(responses_resolved_history_checks_offsets_before_rendering) {
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  for (const auto* index : {"3", "4", "1.5", "0"}) {
+    const auto text = std::string(
+        R"({"input":[{"role":"assistant","content":[
+          {"type":"output_text","text":"中🌱","annotations":[
+          {"type":"url_citation","title":"x","url":"doc:a",
+           "start_index":0,"end_index":)") + index + "}]}]}]}";
+    Q4T_CHECK(!Input(text, &plan, &error));
+    Q4T_CHECK(error.http_status == 400 && error.code == "invalid_request" &&
+              error.param == "input[0].content[0].annotations[0].end_index");
+  }
+  Q4T_CHECK(!Input(R"({"input":[{"role":"assistant","content":[
+    {"type":"output_text","text":"a","logprobs":[{}]}]}]})", &plan, &error));
+  Q4T_CHECK(error.param == "input[0].content[0].logprobs[0].logprob");
+  return true;
+}
+
 Q4T_TEST(responses_optional_function_output_id_uses_pending_owner) {
   auto request = Read(R"({"input":[
     {"type":"function_call","call_id":"a","name":"read","arguments":"{}",

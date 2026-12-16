@@ -20,6 +20,7 @@ def main():
             '-Iinclude', '-I' + str(work / 'generated'),
             'tests/test_main.cpp', 'tests/server_responses_item_shape_test.cpp',
             'src/server/responses_item_shape.cpp', 'src/server/input_contract.cpp',
+            'src/server/mcp_content.cpp', 'src/server/completion_response.cpp',
             'src/server/output_schema.cpp', 'src/server/schema_decimal.cpp',
             'src/server/http_response.cpp', 'src/io/json.cpp', 'src/trace/sha256.cpp', '-o', binary,
         ], cwd=ROOT, check=True)

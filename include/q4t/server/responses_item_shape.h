@@ -27,6 +27,12 @@ Status ParseResponseIncludes(const io::Json& values,
                              std::vector<std::string>* selections,
                              ChatPlanError* error);
 
+// Citation offsets and probability domains are checked at ingress and again
+// before older, resolved history is rendered. Read-only GETs stay available.
+Status ValidateResponsesHistoryMetadata(const io::Json& item,
+                                        std::string_view path,
+                                        ChatPlanError* error);
+
 // SDK data shapes, including open maps and partial tool history. This performs
 // no model/tool/media execution, and does not replace endpoint limits, resource
 // authorization, or the generation planner's call/result consistency checks.

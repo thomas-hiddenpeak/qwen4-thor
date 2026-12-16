@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+复用 [Responses 助理历史](evidence/serve-history-text-metadata-20261217/README.md)时，数字字段还受整数、字节或文本范围约束。静态声明不能比较给定范围与本段原文长度，服务端在写入和复用时执行该检查。
+
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。六版 SDK 各端共 210 组对照，旧包误收的 130 组冲突均被拒绝，另 470 组取消和查询与先前一致。L1 通过。设备仍为 rev792。
 
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。六版 SDK 离线回放 260 组，每组只发一次取消，另 210 组 GET 与上一版一致。L1 通过，可独立使用。设备仍为 rev792。

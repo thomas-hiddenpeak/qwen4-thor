@@ -69,6 +69,10 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 级别和归属；具体默认及回退身份以STATUS为准。
 
 
+## 复用 Responses 助理历史
+
+引用位置按每个 `output_text` 的 Unicode 码点计算。`中🌱` 的第二个字符占范围 `[1, 2)`。采样和候选 token 的字节均为 0 至 255 的整数，对数概率不大于 0。遇到 `400 invalid_request` 时按 `param` 定位原消息。旧消息可以读取，续聊前请核对并提交修正后的内容。参见[源码验收和示例](evidence/serve-history-text-metadata-20261217/README.md)。设备 rev792 尚无此项保护。
+
 ## 断线后找回 Responses 回答
 
 后台流正常结束但缺少终态事件时，传入原请求和[原 ID 查询回调](evidence/serve-cancelled-stream-binding-20261217/README.md)。读取器会检查已收到的文本和调用片段。连接抛错时由应用显式恢复。出现冲突时保留原游标和任务记录，不分派工具。

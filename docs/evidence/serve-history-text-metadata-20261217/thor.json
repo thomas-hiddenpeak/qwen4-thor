@@ -1,0 +1,10 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "kernel": "6.8.12-1021-tegra",
+  "observed": "2026-12-17T04:29:41+08:00",
+  "model_starts": 0,
+  "gpu_probes": 0,
+  "actual_network_requests": 0,
+  "artifacts_sha256": "78ee56183236e560f34b4886a5385ba47edc7556729af325fd0d45c67721ea24"
+}
