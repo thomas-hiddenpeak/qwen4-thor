@@ -28,6 +28,98 @@ def page_client():
     return client, call, response
 
 
+class StoredToolPages(unittest.TestCase):
+    assistant = dict(role='assistant', content=None, tool_calls=[
+        dict(type='function', id='a', function=dict(name='find', arguments='{}')),
+        dict(type='custom', id='b', custom=dict(name='note', input='项目'))])
+    result = dict(role='tool', tool_call_id='a', content='ok')
+    other = dict(result, tool_call_id='b')
+
+    def setUp(self):
+        from tools.serve_chat_storage.python_client import stored_messages_validator
+
+        self.validator = stored_messages_validator()
+        self.client, self.call, self.response = page_client()
+
+    @staticmethod
+    def key(index):
+        return 'chatmsg_' + hashlib.sha256(f'chatcmpl_a:{index}'.encode()).hexdigest()
+
+    def page(self, offset, *messages, more=False, desc=False):
+        data = [dict(row, content_parts=None, id=self.key(i)) for i, row in enumerate(messages, offset)]
+        if desc:
+            data.reverse()
+        return json.dumps(dict(object='list', data=data, first_id=data[0]['id'],
+                               last_id=data[-1]['id'], has_more=more)).encode()
+
+    def test_descending_slice_checks_visible_results_and_future_space(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        def read(count):
+            return list_stored_messages(self.client, 'chatcmpl_a', validator=self.validator,
+                                        expected_count=count, extra_query=dict(order='desc', after=self.key(2)))
+
+        self.response.content = self.page(0, self.assistant, self.other, desc=True)
+        self.assertEqual(read(3)['data'][0]['tool_call_id'], 'b')
+        self.response.content = self.page(0, self.assistant, dict(role='tool', tool_call_id='c',
+                                                               content='wrong'), desc=True)
+        with self.assertRaisesRegex(ValueError, 'outstanding call'):
+            read(3)
+        self.response.content = self.page(0, dict(role='user', content='read'), self.assistant, desc=True)
+        with self.assertRaisesRegex(ValueError, 'missing tool result'):
+            read(3)
+        self.assertEqual(read(4)['data'][0]['role'], 'assistant')
+
+    def test_partial_page_can_only_claim_visible_associations(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        def read(*messages):
+            self.response.content = self.page(1, *messages)
+            return list_stored_messages(self.client, 'chatcmpl_a', validator=self.validator, after=self.key(0))
+
+        self.assertEqual(len(read(self.result, self.other)['data']), 2)
+        for messages in [(self.result, self.result), (self.result, dict(role='tool', content='plain')),
+                         (dict(role='user', content='oops', tool_call_id='a'),),
+                         (dict(self.result, content=None),), (dict(self.assistant, role='user', content='x'),),
+                         (dict(role='function', name=None, content=None),)]:
+            with self.subTest(messages=messages), self.assertRaises(ValueError):
+                read(*messages)
+        self.assertEqual(read(dict(role='function', name='find', content=None))['data'][0]['name'], 'find')
+
+    def test_restore_waits_for_complete_batch_across_pages(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+
+        def read(last):
+            pages = iter([self.page(0, self.assistant, self.other, more=True), self.page(2, last)])
+
+            def dispatch(key, **query):
+                self.response.content = next(pages)
+                return self.call.return_value
+
+            self.call.side_effect = dispatch
+            return restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator,
+                                          page_size=2, expected_count=3)
+
+        self.assertEqual(read(self.result), [self.assistant, self.other, self.result])
+        self.assertEqual(self.call.call_args_list[0].kwargs, dict(order='asc', limit=2))
+        self.assertEqual(self.call.call_args_list[1].kwargs, dict(order='asc', limit=2, after=self.key(1)))
+        with self.assertRaisesRegex(ValueError, 'unexpected stored tool result'):
+            read(self.other)
+        self.assertEqual(self.call.call_count, 4)
+
+    def test_restore_stops_before_unsafe_request_or_next_page(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+
+        for size in (False, 0, 101, 1.5):
+            with self.assertRaises(ValueError):
+                restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=size)
+        self.call.assert_not_called()
+        self.response.content = self.page(0, self.assistant, dict(role='user', content='break'), more=True)
+        with self.assertRaisesRegex(ValueError, 'missing tool result'):
+            restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=2)
+        self.call.assert_called_once()
+
+
 class StoredChatContract(unittest.TestCase):
     def test_optional_write_key_is_limited_to_four_stored_operations(self):
         stored = {'/v1/chat/completions/{completion_id}', '/v1/conversations',

@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A01、A08、A12 和 Q02 的已存工具历史
+
+仓库内的 [Python SDK 助手](evidence/serve-stored-page-turns-20261216/README.md)核对同页工具回填，并可用 `restore_stored_history` 读取完整续聊输入。四版 SDK 保留 96 个合法页面，拒绝前版放行的 160 个异常页面。整段读取保留 60 条历史，拒绝 168 条，其中 32 条只有联查多页才能识别。51 项定向测试通过，236 次原有读取判断不变。
+
 ## A07、A08、A11、A12、Q01、Q02 的多代理回答
 
 Python 和 Node [Responses 客户端](evidence/serve-agent-result-readers-20261216/README.md)核对委派目标、可见子任务回答和流式回执。六版 SDK 保留 72 次正常读取，拒绝 270 个反例，其中前版误收 264 个。369 项定向测试通过，另 1,086 次工具回放判断不变。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。

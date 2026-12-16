@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+仓库内 Python SDK [已存工具历史](evidence/serve-stored-page-turns-20261216/README.md)支持单页正反序展示和完整升序续聊。用 `restore_stored_history` 核对分在不同页上的调用与结果。已知原输入条数时传 `expected_count`。
+
 [委派回答和签名检查点](evidence/serve-agent-result-readers-20261216/README.md)已在 Python 和 Node 间双向验证。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
 
 [网页、解释器和 Shell 结果](evidence/serve-hosted-output-readers-20261216/README.md)可随独立包更新。用本次 GET 的实际选择核对网页来源、图片和日志。工具结果一致后仍需检查退出状态。
@@ -10,7 +12,7 @@
 
 Python 标准库客户端遇到重复长度、长度和分块冲突或无效分块边界时会报告 `http.client.HTTPException`。业务应停止派发并按原操作核对结果。[读取边界和旧任务升级](evidence/serve-http-framing-20261216/README.md)
 
-[当前独立客户端](evidence/serve-agent-result-readers-20261216/README.md)先检查范围标记与媒体类型。代理需返回完整响应，Content-Type 只保留一个值。工具调用与取消失败时请核对真实状态。仓库内独立的 Python SDK 单页助手仍通过源码使用。
+[当前独立客户端](evidence/serve-agent-result-readers-20261216/README.md)先检查范围标记与媒体类型。代理需返回完整响应，Content-Type 只保留一个值。工具调用与取消失败时请核对真实状态。仓库内 Python SDK 的分页及续聊助手通过源码使用。
 
 使用仓库内 [Python 已存消息助手](evidence/serve-stored-page-http-20261216/README.md)时，需保留完整的 HTTP 200、单一 application/json 类型与 UTF-8 正文。404 继续由 SDK 返回原生异常。重复 JSON 字段报错文字已更新，调用方应按异常类型处理。
 

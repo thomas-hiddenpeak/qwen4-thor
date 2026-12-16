@@ -266,6 +266,32 @@ class HistoryAssociation(unittest.TestCase):
                 self.assertTrue(list(self.chat.iter_errors(body)))
                 self.assertTrue(list(self.chat.iter_errors(dict(messages=[value]))))
 
+    def test_partial_history_only_opens_the_two_outer_batches(self):
+        from tools.serve_protocol.check_contract import tool_history_errors
+
+        call = dict(role='assistant', tool_calls=[dict(id='a'), dict(id='b')])
+        a, b = (dict(role='tool', tool_call_id=k) for k in 'ab')
+        user = dict(role='user')
+        rows = [user, call, b, a, user, call, a, b]
+        for start in range(len(rows)):
+            for end in range(start + 1, len(rows) + 1):
+                errors = tool_history_errors(rows[start:end], earlier=start > 0, later=len(rows) - end)
+                self.assertEqual(list(errors), [], (start, end))
+        for broken in ([call, b, b], [call, a, user], [a, user, a], [a, a]):
+            self.assertTrue(list(tool_history_errors(broken, earlier=True, later=2)))
+        self.assertTrue(list(tool_history_errors([call], later=1)))
+        self.assertTrue(list(tool_history_errors([a], later=1)))
+
+    def test_legacy_page_edges_do_not_waive_visible_names_or_order(self):
+        from tools.serve_protocol.check_contract import tool_history_errors
+
+        call = dict(role='assistant', function_call=dict(name='find'))
+        result = dict(role='function', name='find')
+        self.assertFalse(list(tool_history_errors([call], later=1)))
+        self.assertFalse(list(tool_history_errors([result], earlier=True)))
+        for broken in ([call, dict(result, name='note')], [call, dict(role='user')], [result, result]):
+            self.assertTrue(list(tool_history_errors(broken, earlier=True, later=1)))
+
     def test_request_refs_and_standalone_profiles(self):
         routes = load_validators()
         profiles = {'vision': Validator(build_contract.vision_schema()),

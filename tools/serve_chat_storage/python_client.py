@@ -40,6 +40,8 @@ def _read_page(response):
 
 
 def _check_slice(page, completion_id, query, expected_count):
+    from tools.serve_protocol.check_contract import tool_history_errors
+
     # Match StoredChatMessageId and StoredChats::Messages. A self-consistent
     # pair of page cursors alone cannot identify the requested completion.
     options = {**query, **(query.get('extra_query') or {})}
@@ -84,10 +86,34 @@ def _check_slice(page, completion_id, query, expected_count):
     for offset, row in enumerate(rows):
         if row['id'] != identity(start + step * offset):
             raise ValueError('wrong stored Chat completion or message position')
+        role = row['role']
+        if role != 'assistant' and ('tool_calls' in row or 'function_call' in row):
+            raise ValueError('stored calls require an assistant message')
+        if role != 'tool' and 'tool_call_id' in row:
+            raise ValueError('stored result ID requires a tool message')
+        if role == 'tool' and row['content'] is None and row['content_parts'] is None:
+            raise ValueError('missing stored tool result')
+        if role == 'function' and (
+                not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', row.get('name') or '') or
+                row['content_parts'] is not None or
+                row.keys() - {'id', 'role', 'name', 'content', 'content_parts'}):
+            raise ValueError('invalid stored function result')
+
+    # has_more is relative to the requested order. In descending order
+    # the after cursor, not has_more, tells us about newer messages.
+    if order == 'desc':
+        earlier = page['has_more']
+        later = bound - start - 1 if after is not None else 0
+        rows = rows[::-1]
+    else:
+        earlier = start > 0
+        later = remaining - len(rows) if page['has_more'] else 0
+    for error in tool_history_errors(rows, earlier=earlier, later=later):
+        raise ValueError('invalid stored Chat history: ' + error.message)
 
 
 def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
-    """Check one q4t page. Supply the original input count to verify both ends."""
+    """Check one page and its visible tool turns. Edges can span pages."""
     if not isinstance(completion_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', completion_id):
         raise ValueError('invalid stored completion ID')
     if expected_count is not None and (type(expected_count) is not int or
@@ -105,3 +131,23 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
         raise ValueError('stored message page cursors disagree with its entries')
     _check_slice(page, completion_id, query, expected_count)
     return page
+
+
+def restore_stored_history(client, completion_id, *, validator, expected_count=None, page_size=100):
+    """Read ascending SDK pages and return input history only after all turns match."""
+    from tools.examples.chat_client import restore_stored_messages
+
+    if type(page_size) is not int or not 1 <= page_size <= 100:
+        raise ValueError('invalid stored message page size')
+
+    def pages():
+        options = dict(order='asc', limit=page_size)
+        while True:
+            page = list_stored_messages(client, completion_id, validator=validator,
+                                        expected_count=expected_count, **options)
+            yield page
+            if not page['has_more']:
+                return
+            options['after'] = page['last_id']
+
+    return restore_stored_messages(completion_id, pages(), expected_count=expected_count)
