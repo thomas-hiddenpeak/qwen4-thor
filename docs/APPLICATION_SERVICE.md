@@ -118,6 +118,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+仓库内的[分页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)按 q4t 生成的消息 ID 逐项核对请求归属和位置。已知原始输入消息数时，将下面的 `expected_count` 设为当时的输入条数，不计生成的回答。未知时用 `None`，此时无法证明升序末尾或倒序开头未被截去。ID 仅标识位置，不能认证正文。
+
 使用同一提交的声明和配套校验器，才能[核对展示内容与原始分段](evidence/serve-stored-projection-20261216/README.md)。若校验失败，保留上一页的成功位置，整页不用于续答。
 
 [读取余量检查](evidence/serve-stored-completion-memory-20261216/README.md)也适用于查询完成记录和列表。收到 503 后按相同 ID 或筛选条件重试读取，避免重发生成。
@@ -132,15 +134,17 @@ from tools.serve_chat_storage.python_client import (
 )
 
 validator = stored_messages_validator()
+expected_count = None  # 已知时填写原始输入条数
 page = list_stored_messages(client, completion_id, validator=validator,
-                            order="asc", limit=20)
+                            expected_count=expected_count, order="asc", limit=20)
 while True:
     for message in page["data"]:
         print(message["id"], message["role"])
     if not page["has_more"]:
         break
     page = list_stored_messages(client, completion_id, validator=validator,
-                                order="asc", limit=20, after=page["last_id"])
+                                expected_count=expected_count, order="asc",
+                                limit=20, after=page["last_id"])
 ```
 
 rev504 按公开字段 `refusal` 返回拒答消息。调用方原先提供拒答数组时，读取结果在 `original_content_parts` 中保留原数组；若输入还提供了独立的 `refusal` 字段，该值也予以保留。[发行回执](evidence/serve-stored-message-projection-20261125/delivery.json)

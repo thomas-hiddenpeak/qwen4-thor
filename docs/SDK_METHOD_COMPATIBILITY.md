@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+仓库内的 [Python SDK 单页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)会按 q4t 消息 ID 检查分页。已知原始输入消息数时，每页都传同一 `expected_count`。该参数在本地使用。独立八文件客户端和随包版本不受本次修改影响。
+
 在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。新版配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
 
 [工具发现核对](evidence/serve-discovery-bindings-20261216/README.md)需要把原请求传入读取器。即使最终参数有效，发现结果与原声明冲突时也会拒绝。需要这项检查时可单独更新客户端。

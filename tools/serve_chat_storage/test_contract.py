@@ -1,4 +1,5 @@
 """Validate real CPU HTTP records and public declarations, without a GPU."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -78,10 +79,15 @@ class StoredChatContract(unittest.TestCase):
         response = call.return_value.http_response
         empty = dict(object='list', data=[], first_id=None, last_id=None, has_more=False)
         response.json.return_value = empty
+        # Descending reads after the original first message end in an empty page.
+        after = 'chatmsg_' + hashlib.sha256(b'chatcmpl_a:0').hexdigest()
         self.assertEqual(list_stored_messages(client, 'chatcmpl_a', validator=validator,
-                                              after='chatmsg_b', order='desc'), empty)
-        call.assert_called_once_with('chatcmpl_a', after='chatmsg_b', order='desc')
+                                              after=after, order='desc'), empty)
+        call.assert_called_once_with('chatcmpl_a', after=after, order='desc')
         response.raise_for_status.assert_called_once_with()
+        with self.assertRaisesRegex(ValueError, 'cursor outside'):
+            list_stored_messages(client, 'chatcmpl_a', validator=validator,
+                                 after='chatmsg_b', order='desc')
         for page in (dict(empty, first_id='wrong'), dict(empty, has_more=True)):
             response.json.return_value = page
             with self.assertRaisesRegex(ValueError, 'cursors'):
@@ -89,6 +95,65 @@ class StoredChatContract(unittest.TestCase):
         response.json.return_value = dict(empty, data=[dict(role='unknown')])
         with self.assertRaises(ValidationError):
             list_stored_messages(client, 'chatcmpl_a', validator=validator)
+
+    def test_raw_sdk_page_is_bound_to_requested_positions_and_count(self):
+        from tools.serve_chat_storage.python_client import (
+            list_stored_messages, stored_messages_validator)
+
+        client = Mock()
+        call = client.chat.completions.messages.with_raw_response.list
+        response = call.return_value.http_response
+        validator = stored_messages_validator()
+
+        def key(index, owner='chatcmpl_a'):
+            return 'chatmsg_' + hashlib.sha256(f'{owner}:{index}'.encode()).hexdigest()
+
+        def read(indices, more, **options):
+            rows = [dict(id=key(i), role='user', content='ok', content_parts=None)
+                    for i in indices]
+            page = dict(object='list', data=rows, first_id=rows[0]['id'] if rows else None,
+                        last_id=rows[-1]['id'] if rows else None, has_more=more)
+            response.json.side_effect = lambda **kwargs: json.loads(json.dumps(page), **kwargs)
+            return list_stored_messages(client, 'chatcmpl_a', validator=validator, **options)
+
+        self.assertTrue(read([0, 1], True, limit=2, expected_count=3)['has_more'])
+        call.assert_called_once_with('chatcmpl_a', limit=2)
+        self.assertEqual(read([2], False, after=key(1), expected_count=3)['last_id'], key(2))
+        self.assertEqual(read([1, 0], False, order='desc', after=key(2))['last_id'], key(0))
+        self.assertEqual(read([4095], False, after=key(4094), limit=1)['first_id'], key(4095))
+        self.assertEqual(read([2, 1], True, extra_query={'order': 'desc', 'limit': 2},
+                              expected_count=3)['first_id'], key(2))
+        for indices, more, options in (
+                ([0], False, dict(expected_count=2)),
+                ([1, 0], False, dict(order='desc', expected_count=3)),
+                ([2, 1], False, dict(order='desc', limit=2)),
+                ([2, 0], True, dict(order='desc', limit=2)),
+                ([0], True, dict(limit=2)),
+                ([0, 1], False, dict(limit=1)),
+                ([0, 1, 1, 3], False, {}),
+                ([0, 2, 1, 3], False, {}),
+                ([1], False, dict(after=key(0, 'chatcmpl_b'))),
+                ([0], False, dict(after=key(0))),
+                ([4095], True, dict(after=key(4094), limit=1)),
+                ([], False, dict(after=key(1), order='desc'))):
+            with self.subTest(indices=indices, options=options), self.assertRaises(ValueError):
+                read(indices, more, **options)
+        call.reset_mock()
+        for completion, count in [('bad/id', 1), ('ok', True), ('ok', -1), ('ok', 4097)]:
+            with self.assertRaises(ValueError):
+                list_stored_messages(client, completion, validator=validator, expected_count=count)
+        call.assert_not_called()
+
+    def test_raw_sdk_page_rejects_ambiguous_fields(self):
+        from tools.serve_chat_storage.python_client import (
+            list_stored_messages, stored_messages_validator)
+
+        client = Mock()
+        response = client.chat.completions.messages.with_raw_response.list.return_value.http_response
+        for wire in ('{"has_more":true,"has_more":false}', '{"data":[{"id":"a","id":"b"}]}'):
+            response.json.side_effect = lambda **kwargs: json.loads(wire, **kwargs)
+            with self.assertRaisesRegex(ValueError, 'duplicate field'):
+                list_stored_messages(client, 'chatcmpl_a', validator=stored_messages_validator())
 
     def test_actual_sdk_http_resources_match_declared_shapes(self):
         checked = {}
