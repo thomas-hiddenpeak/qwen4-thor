@@ -170,9 +170,10 @@ bool ReservePage(std::span<const Json> rows, OptionalMemoryLease& lease) {
     wire += copy.encoded + 64 + 96 * entries;
     tree += copy.capacity + (entries * 8 + 4) * sizeof(Json);
   }
-  // Allow for escaping, string growth, nested serialization temporaries
-  // and the fixed-length HTTP response. This is an admission estimate.
-  return wire <= (64U << 10) || lease.Acquire(tree + 6 * wire);
+  // Many short parts can fit on a small wire page while their JSON nodes
+  // and projected copies need a large allocation. Exempt only small views.
+  constexpr uint64_t kSmall = 64U << 10;
+  return (wire <= kSmall && tree <= kSmall) || lease.Acquire(tree + 6 * wire);
 }
 
 // The object worker accounts for one IPC reply at a time. The HTTP response

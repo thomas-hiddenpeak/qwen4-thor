@@ -1,0 +1,47 @@
+[
+  {
+    "reader": "python",
+    "requests": [
+      "denied",
+      "small",
+      "denied",
+      "small",
+      "next"
+    ],
+    "errors": [
+      503,
+      503
+    ],
+    "restored": true
+  },
+  {
+    "reader": "node-6.34.0",
+    "requests": [
+      "denied",
+      "small",
+      "denied",
+      "small",
+      "next"
+    ],
+    "errors": [
+      503,
+      503
+    ],
+    "restored": true
+  },
+  {
+    "reader": "node-7.47.0",
+    "requests": [
+      "denied",
+      "small",
+      "denied",
+      "small",
+      "next"
+    ],
+    "errors": [
+      503,
+      503
+    ],
+    "restored": true
+  }
+]

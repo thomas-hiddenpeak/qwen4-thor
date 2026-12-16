@@ -301,7 +301,8 @@
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-receipt-client-20261217/README.md",
-        "evidence/serve-chat-project-recovery-20261217/README.md"
+        "evidence/serve-chat-project-recovery-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5554,7 +5555,8 @@
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-receipt-client-20261217/README.md",
-        "evidence/serve-chat-project-recovery-20261217/README.md"
+        "evidence/serve-chat-project-recovery-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12037,7 +12039,8 @@
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-receipt-client-20261217/README.md",
-        "evidence/serve-chat-project-recovery-20261217/README.md"
+        "evidence/serve-chat-project-recovery-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16786,7 +16789,8 @@
         "evidence/serve-chat-save-memory-20261216/README.md",
         "evidence/serve-response-cancel-memory-20261217/README.md",
         "evidence/serve-owned-response-cancel-20261217/README.md",
-        "evidence/serve-durable-response-cancel-20261217/README.md"
+        "evidence/serve-durable-response-cancel-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18227,7 +18231,8 @@
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-receipt-client-20261217/README.md",
-        "evidence/serve-chat-project-recovery-20261217/README.md"
+        "evidence/serve-chat-project-recovery-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20621,7 +20626,8 @@
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-receipt-client-20261217/README.md",
-        "evidence/serve-chat-project-recovery-20261217/README.md"
+        "evidence/serve-chat-project-recovery-20261217/README.md",
+        "evidence/serve-dense-chat-page-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32494,7 +32500,8 @@
           "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json",
           "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json",
           "owned_response_cancel": "evidence/serve-owned-response-cancel-20261217/change-validation.json",
-          "durable_response_cancel": "evidence/serve-durable-response-cancel-20261217/change-validation.json"
+          "durable_response_cancel": "evidence/serve-durable-response-cancel-20261217/change-validation.json",
+          "dense_chat_page_memory": "evidence/serve-dense-chat-page-20261217/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35541,6 +35548,25 @@
           "live_requests": 0,
           "whole_task_complete": false,
           "scope": "Private operation recovery for a two-turn Chat project lookup. Recorded HTTP transport, real source reads and process interruptions."
+        },
+        "dense_chat_page_memory": {
+          "level": 2,
+          "verification": "evidence/serve-dense-chat-page-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_base": "81229afc0f51c2df040d8ac053d05452432de898",
+          "source_engine": "ad9cf49743e55cdcdec19d1e6bc6e5dcc436e54a1f36d1b76fa1a08ba3ae5b99",
+          "protocol": "8b3da942534c92b98197c45579b411f9990af456f02c0dc703650fd4ebae42ef",
+          "ingress": "881bd4e1def2e9117da4baac1f67eae4fcf7680296be974401dbba7a376b9e2f",
+          "native_tests": 15,
+          "model_starts": 1,
+          "tls_requests": 10,
+          "generations": 3,
+          "negative_checks": 12,
+          "offline_readers": 3,
+          "full_memory_limit": false,
+          "scope": "Charge dense stored message trees before projection even when the encoded page is small. Preserve tiny reads, isolation and exact recovery.",
+          "whole_task_complete": false
         }
       }
     },
