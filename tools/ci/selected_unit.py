@@ -45,12 +45,13 @@ READER_SDK = '2.8.1'
 SCHEMA_REQUIREMENTS = Path('tools/serve_protocol/requirements-schema.txt')
 SCHEMA_DRIVERS = {'tools/serve_chat_input/test_acceptance.py',
                   'tools/serve_sampling/test_acceptance.py'}
+SCHEMA_SUITES = SCHEMA_DRIVERS | {'tools/serve_chat_storage/test_contract.py'}
 
 
 def schema_suite(path):
     if path.suffix != '.py':
         return False
-    if path.parent != SCHEMA_REQUIREMENTS.parent and path.as_posix() not in SCHEMA_DRIVERS:
+    if path.parent != SCHEMA_REQUIREMENTS.parent and path.as_posix() not in SCHEMA_SUITES:
         return False
     for node in ast.walk(ast.parse(path.read_bytes())):
         if isinstance(node, ast.ImportFrom):

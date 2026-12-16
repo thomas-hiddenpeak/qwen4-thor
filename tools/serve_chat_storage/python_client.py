@@ -1,6 +1,11 @@
 """Read a stored input-message page with the official Python SDK and q4t schema."""
+import hashlib
 import json
 from pathlib import Path
+import re
+
+
+MAX_MESSAGES = 4096  # StoredChats::Save
 
 
 def stored_messages_validator(schema_path=None):
@@ -16,12 +21,73 @@ def stored_messages_validator(schema_path=None):
     })
 
 
-def list_stored_messages(client, completion_id, *, validator, **query):
-    """Read one page, preserving input roles, tool arguments and SDK HTTP errors."""
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('duplicate field in stored message response')
+        result[key] = value
+    return result
+
+
+def _check_slice(page, completion_id, query, expected_count):
+    # Match StoredChatMessageId and StoredChats::Messages. A self-consistent
+    # pair of page cursors alone cannot identify the requested completion.
+    options = {**query, **(query.get('extra_query') or {})}
+    limit = options.get('limit', 20)
+    order = options.get('order', 'asc')
+    after = options.get('after')
+    if type(limit) is not int or not 1 <= limit <= 100 or order not in ('asc', 'desc'):
+        raise ValueError('invalid stored message page options')
+    bound = MAX_MESSAGES if expected_count is None else expected_count
+    prefix = (completion_id + ':').encode('ascii')
+
+    def identity(index):
+        return 'chatmsg_' + hashlib.sha256(prefix + str(index).encode('ascii')).hexdigest()
+
+    def position(key):
+        # Look up at most one opaque cursor per page. No global ID cache.
+        for index in range(bound):
+            if identity(index) == key:
+                return index
+        raise ValueError('stored message cursor outside this completion')
+
+    rows = page['data']
+    if order == 'desc':
+        if after is not None:
+            start = position(after) - 1
+        elif expected_count is not None:
+            start = expected_count - 1
+        else:
+            start = position(rows[0]['id']) if rows else -1
+        remaining, step = start + 1, -1
+    else:
+        start = position(after) + 1 if after is not None else 0
+        remaining, step = bound - start, 1
+
+    # With no total, ascending pages can legitimately end before the cap.
+    if order == 'desc' or expected_count is not None:
+        if len(rows) != min(limit, remaining) or page['has_more'] != (remaining > limit):
+            raise ValueError('stored message page does not match remaining count')
+    elif (len(rows) > min(limit, remaining) or
+          page['has_more'] and (len(rows) != limit or remaining <= limit)):
+        raise ValueError('stored message page exceeds limit or has invalid continuation')
+    for offset, row in enumerate(rows):
+        if row['id'] != identity(start + step * offset):
+            raise ValueError('wrong stored Chat completion or message position')
+
+
+def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
+    """Check one q4t page. Supply the original input count to verify both ends."""
+    if not isinstance(completion_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', completion_id):
+        raise ValueError('invalid stored completion ID')
+    if expected_count is not None and (type(expected_count) is not int or
+                                       not 0 <= expected_count <= MAX_MESSAGES):
+        raise ValueError('invalid stored message count')
     response = client.chat.completions.messages.with_raw_response.list(
         completion_id, **query).http_response
     response.raise_for_status()
-    page = response.json()
+    page = response.json(object_pairs_hook=_unique_fields)
     validator.validate(page)
     data = page['data']
     first = data[0]['id'] if data else None
@@ -29,4 +95,5 @@ def list_stored_messages(client, completion_id, *, validator, **query):
     if (page['first_id'] != first or page['last_id'] != last or
             (page['has_more'] and not data)):
         raise ValueError('stored message page cursors disagree with its entries')
+    _check_slice(page, completion_id, query, expected_count)
     return page
