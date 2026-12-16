@@ -135,6 +135,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+[输入音频规则](evidence/serve-chat-audio-contract-20261217/README.md)按原始用户分段计数，每个请求最多 8 段，解码后的源文件合计最多 25 MiB。普通声明可以检查单条消息内的数量。跨消息合计、Base64 和 WAV、MP3 容器头需用对应版本的配套校验器或原生预检。已存页优先检查原始分段。多页请用 `restore_stored_history` 核对跨页数量。
+
 展示单页时，`list_stored_messages` 会按时间顺序核对页内可见的调用和结果，保留返回顺序。跨页续聊可直接使用[完整历史入口](evidence/serve-stored-page-turns-20261216/README.md)。下面的调用只发起分页读取，返回核对过的输入历史，未包含生成的回答。
 
 ~~~python

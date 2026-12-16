@@ -62,6 +62,8 @@ REQUEST_CHECK = ('python3', '-IB', CONTRACT_BUILDER, '--check')
 CHAT_SCHEMAS = {'docs/serve-chat-request-v1.schema.json', 'docs/serve-vision-request-v1.schema.json',
                 'docs/serve-message-profile-v3.schema.json', 'docs/serve-openapi-bundle-v1.json'}
 HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
+AUDIO_SUITE = 'tools/serve_protocol/test_chat_audio.py'
+AUDIO_VALIDATOR = 'tools/serve_protocol/audio_validation.py'
 STORED_HISTORY_SUITE = 'tools/serve_protocol/test_stored_history.py'
 STORED_HISTORY_SOURCES = {
     CONTRACT_BUILDER, 'tools/serve_chat_storage/build_contract.py',
@@ -188,8 +190,10 @@ def select(paths, root=ROOT):
         jobs.add(INVENTORY_CONTRACT)
     if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
         jobs.add(unit_for(HISTORY_SUITE))
+    if {AUDIO_VALIDATOR, CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py'}.intersection(paths):
+        jobs.add(unit_for(AUDIO_SUITE))
     if (STORED_HISTORY_SOURCES | {'tools/serve_chat_storage/python_client.py',
-                                  'tools/serve_protocol/check_contract.py'}).intersection(paths):
+                                  'tools/serve_protocol/check_contract.py', AUDIO_VALIDATOR}).intersection(paths):
         jobs.add(unit_for(STORED_HISTORY_SUITE))
     if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):
         jobs.add(REQUEST_CHECK)

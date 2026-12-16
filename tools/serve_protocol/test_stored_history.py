@@ -97,7 +97,8 @@ class StoredMessageProjection(unittest.TestCase):
     def test_media_projection_checks_passthrough_and_malformed_sources(self):
         for kind, original, replacement in (
                 ('file', dict(file_id='file_a'), dict(file_id='file_b')),
-                ('input_audio', dict(format='wav', data='AQ=='), dict(format='wav', data='Ag=='))):
+                ('input_audio', dict(format='mp3', data='SUQzAAAAAAAAAAAA'),
+                 dict(format='mp3', data='SUQzAAAAAAAAAAAB'))):
             media = {'type': kind, kind: original}
             text = dict(type='text', text='t')
             row = dict(id='msg_1', role='user', content='t', content_parts=[text, media],
@@ -111,6 +112,20 @@ class StoredMessageProjection(unittest.TestCase):
                     for malformed in (None, [], [None], [dict(video_frames=[None, {}])], [dict(text=[])]):
                         bad = dict(row, original_content_parts=malformed)
                         self.assertTrue(list(check.iter_errors(dict(page, data=[bad]))))
+
+    def test_stored_audio_checks_original_once_and_rejects_non_users(self):
+        audio = dict(type='input_audio', input_audio=dict(format='mp3',data='SUQzAAAAAAAAAAAA'))
+        row = dict(id='msg_1', role='user', content=None, content_parts=[audio]*4,
+                   original_content_parts=[audio]*4)
+        last = dict(id='msg_2', role='user', content=None, content_parts=[audio]*4)
+        page = dict(object='list', data=[row,last], first_id=row['id'], last_id=last['id'], has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                for bad in (dict(last, role='assistant'), dict(last, content_parts=[audio]*5),
+                            dict(last, content_parts=[dict(audio, input_audio=dict(format='wav', data='AQ=='))])):
+                    self.assertFalse(check.is_valid(dict(page,data=[row,bad])))
+                self.assertFalse(check.is_valid(dict(page,data=[dict(row,role='system'),last])))
 
     def test_stored_video_keeps_one_source_and_checks_original_timeline(self):
         image = dict(type='image_url', image_url=dict(url='a'))

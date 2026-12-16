@@ -440,6 +440,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## Chat 的缺省与显式空值
 
+[输入音频规则](evidence/serve-chat-audio-contract-20261217/README.md)按原始用户分段计数，每个请求最多 8 段，解码后的源文件合计最多 25 MiB。普通声明可以检查单条消息内的数量。跨消息合计、Base64 和 WAV、MP3 容器头需用对应版本的配套校验器或原生预检。
+
 已存页没有文本分段时正文为 null，空文本分段对应空字符串。原始拒答分段与顶层说明可以不同。见[消息展示合同](evidence/serve-stored-projection-20261216/README.md)。
 
 省略视频时间戳时按 24 帧每秒计时。显式数组与帧数一致，按双精度秒值严格递增。参见[视觉合同及用例](evidence/serve-chat-video-contract-20261216/README.md)。
