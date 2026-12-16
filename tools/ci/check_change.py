@@ -64,6 +64,8 @@ CHAT_SCHEMAS = {'docs/serve-chat-request-v1.schema.json', 'docs/serve-vision-req
 HISTORY_SUITE = 'tools/serve_protocol/test_history_association.py'
 AUDIO_SUITE = 'tools/serve_protocol/test_chat_audio.py'
 FILE_SUITE = 'tools/serve_protocol/test_file_inputs.py'
+CANDIDATE_SUITE = 'tools/serve_protocol/test_candidate_inputs.py'
+COMPLETION_SCHEMA = 'docs/serve-completion-request-v1.schema.json'
 AUDIO_VALIDATOR = 'tools/serve_protocol/audio_validation.py'
 STORED_HISTORY_SUITE = 'tools/serve_protocol/test_stored_history.py'
 STORED_HISTORY_SOURCES = {
@@ -191,6 +193,14 @@ def select(paths, root=ROOT):
         jobs.add(INVENTORY_CONTRACT)
     if CONTRACT_BUILDER in paths or CHAT_SCHEMAS.intersection(paths):
         jobs.add(unit_for(HISTORY_SUITE))
+    if {CONTRACT_BUILDER, COMPLETION_SCHEMA, 'docs/serve-chat-request-v1.schema.json',
+        'docs/serve-vision-request-v1.schema.json', 'docs/serve-openapi-bundle-v1.json',
+        'tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py',
+        'tools/serve_protocol/completion_cases.py', 'src/server/completion_plan.cpp',
+        'src/server/output_constraints.cpp', 'src/server/prediction.cpp',
+        'src/server/input_contract.cpp', 'src/server/legacy_tools.cpp',
+        'src/server/sampling.cpp'}.intersection(paths):
+        jobs.add(unit_for(CANDIDATE_SUITE))
     # Standalone Python and schema validation share the container reader.
     audio_inputs = {AUDIO_VALIDATOR, 'tools/examples/chat_client.py', 'tools/serve_protocol/check_contract.py'}
     if (audio_inputs | {CONTRACT_BUILDER}).intersection(paths):
@@ -201,7 +211,7 @@ def select(paths, root=ROOT):
         jobs.add(unit_for(FILE_SUITE))
     if (STORED_HISTORY_SOURCES | audio_inputs | {'tools/serve_chat_storage/python_client.py'}).intersection(paths):
         jobs.add(unit_for(STORED_HISTORY_SUITE))
-    if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS).intersection(paths):
+    if (STORED_HISTORY_SOURCES | CHAT_SCHEMAS | {COMPLETION_SCHEMA}).intersection(paths):
         jobs.add(REQUEST_CHECK)
     elif affects_semantics(set(paths), root):
         # A reviewed implementation can change without touching its generated

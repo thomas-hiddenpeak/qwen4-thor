@@ -80,6 +80,110 @@ def utf8_bytes(validator, limit, instance, schema):
         yield ValidationError("UTF-8 byte limit exceeded")
 
 
+def distinct_token_ids(validator, maximum, biases, schema):
+    """Mirror from_chars<int32_t> without converting unbounded digit strings."""
+    if not isinstance(biases, dict):
+        return
+    bound = str(maximum)
+    seen = set()
+    for key in biases:
+        # propertyNames also checks the wire spelling.
+        if not isinstance(key, str) or not key.isascii() or not key.isdecimal():
+            continue
+        token = key.lstrip("0") or "0"
+        if (len(token), token) > (len(bound), bound):
+            yield ValidationError("token ID outside integer range", path=[key])
+            return
+        if token in seen:
+            yield ValidationError("duplicate token ID", path=[key])
+            return
+        seen.add(token)
+
+
+def completion_candidates(validator, limit, request, schema):
+    """Count a flat token prompt once, including the empty array."""
+    if not isinstance(request, dict):
+        return
+    n = request.get("n")
+    best = request.get("best_of")
+    if n is None:
+        n = 1
+    if best is None:
+        best = n
+    if not all(validator.is_type(x, "integer") and 1 <= x <= limit for x in (n, best)):
+        return  # Invalid scalar, handled by the property's own schema.
+    prompt = request.get("prompt")
+    batch = isinstance(prompt, list) and prompt and isinstance(prompt[0], (str, list))
+    count = len(prompt) if batch else 1
+    if best < n:
+        yield ValidationError("best_of must be at least n", path=["best_of"])
+    elif request.get("stream") is True and best > n:
+        yield ValidationError("best_of selection cannot be streamed", path=["best_of"])
+    elif best > limit // count:
+        yield ValidationError("completion candidate limit exceeded", path=["best_of"])
+
+
+def _tool_name(item, legacy):
+    if not isinstance(item, dict):
+        return None
+    kind = "function" if legacy else item.get("type")
+    if kind not in ("function", "custom"):
+        return None
+    spec = item if legacy else item.get(kind)
+    if not isinstance(spec, dict) or not isinstance(spec.get("name"), str):
+        return None
+    return spec["name"], kind
+
+
+def tool_selection(validator, enabled, request, schema):
+    """Match declarations and references in the current turn only."""
+    if not enabled or not isinstance(request, dict):
+        return
+    legacy = any(request.get(key) is not None for key in ("functions", "function_call"))
+    field, control = ("functions", "function_call") if legacy else ("tools", "tool_choice")
+    tools = request.get(field)
+    if tools is None:
+        tools = []
+    if not isinstance(tools, list) or len(tools) > 128:
+        return
+    declared = {}
+    for i, tool in enumerate(tools):
+        pair = _tool_name(tool, legacy)
+        if pair is None:
+            return  # Malformed definitions are rejected by the wire schema.
+        name, kind = pair
+        if name in declared:
+            path = [field, i, "name"] if legacy else [field, i, kind, "name"]
+            yield ValidationError("duplicate tool name", path=path)
+            return
+        declared[name] = kind
+    choice = request.get(control)
+    if not isinstance(choice, dict):
+        return
+    if not legacy and choice.get("type") == "allowed_tools":
+        allowed = choice.get("allowed_tools")
+        refs = allowed.get("tools") if isinstance(allowed, dict) else None
+        if not isinstance(refs, list) or len(refs) > 128:
+            return
+        entries = (([control, "allowed_tools", "tools", i], ref) for i, ref in enumerate(refs))
+    else:
+        entries = [([control], choice)]
+    seen = set()
+    for prefix, ref in entries:
+        pair = _tool_name(ref, legacy)
+        if pair is None:
+            return
+        name, kind = pair
+        path = prefix + (["name"] if legacy else [kind, "name"])
+        if name in seen:
+            yield ValidationError("duplicate tool reference", path=path)
+            return
+        if declared.get(name) != kind:
+            yield ValidationError("tool is not declared with this type", path=path)
+            return
+        seen.add(name)
+
+
 def object_text(validator, enabled, instance, schema):
     """Native unlabelled calls need a mapping, unlike recorded API errors."""
     if not enabled or not isinstance(instance, str):
@@ -392,6 +496,9 @@ def tool_history_errors(messages, *, earlier=False, later=0):
 
 Validator = validators.extend(Draft202012Validator,
     validators={"x-q4t-max-utf8-bytes": utf8_bytes,
+                "x-q4t-distinct-token-ids": distinct_token_ids,
+                "x-q4t-completion-candidates": completion_candidates,
+                "x-q4t-tool-selection": tool_selection,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,

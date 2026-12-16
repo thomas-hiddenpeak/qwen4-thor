@@ -613,7 +613,8 @@
                       {
                         "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/19"
                       }
-                    ]
+                    ],
+                    "x-q4t-tool-selection": true
                   }
                 ],
                 "x-q4t-media-profile": "Enable media with --allow-media --max-seq 1 and check runtime.media_enabled. The text MTP draft can be loaded. Requests with visual tokens use target-only decoding. video_frames and video_timestamps are Q4T extensions."
@@ -25217,7 +25218,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "x-q4t-distinct-token-ids": 2147483647
           },
           "presence_penalty": {
             "anyOf": [
@@ -25375,9 +25377,9 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": 1,
                 "maximum": 20,
-                "default": 1
+                "description": "Defaults to n, including when n exceeds the explicit best_of limit."
               },
               {
                 "type": "null"
@@ -25468,6 +25470,7 @@
         ],
         "additionalProperties": false,
         "title": "Native OpenAI Completions request",
+        "x-q4t-completion-candidates": 128,
         "dependentRequired": {
           "request_id": [
             "cancel_token"
@@ -26210,7 +26213,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "x-q4t-distinct-token-ids": 2147483647
           },
           "prediction": {
             "anyOf": [
@@ -26229,7 +26233,20 @@
                         "type": "array",
                         "minItems": 1,
                         "items": {
-                          "$ref": "#/components/schemas/serve-chat-request-v1.schema.json/$defs/textPart"
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "const": "text"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "text"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     ]
@@ -26542,6 +26559,7 @@
                           },
                           "tools": {
                             "type": "array",
+                            "maxItems": 128,
                             "items": {
                               "oneOf": [
                                 {
@@ -28374,6 +28392,7 @@
             }
           }
         ],
+        "x-q4t-tool-selection": true,
         "dependentRequired": {
           "request_id": [
             "cancel_token"
@@ -29220,14 +29239,74 @@
               ]
             },
             "then": {
-              "required": [
-                "messages"
-              ],
-              "properties": {
-                "parse_response": {
-                  "const": true
+              "allOf": [
+                {
+                  "required": [
+                    "messages"
+                  ],
+                  "properties": {
+                    "parse_response": {
+                      "const": true
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "tool_choice"
+                    ],
+                    "properties": {
+                      "tool_choice": {
+                        "anyOf": [
+                          {
+                            "const": "none"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "allowed_tools"
+                            ],
+                            "properties": {
+                              "allowed_tools": {
+                                "required": [
+                                  "tools"
+                                ],
+                                "properties": {
+                                  "tools": {
+                                    "maxItems": 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "tools": {
+                        "items": {
+                          "properties": {
+                            "function": {
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "not": {
+                                    "pattern": "[^A-Za-z0-9_-]"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
-              }
+              ]
             }
           },
           {
@@ -30034,7 +30113,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "x-q4t-distinct-token-ids": 2147483647
           },
           "prediction": {
             "anyOf": [
@@ -30053,7 +30133,20 @@
                         "type": "array",
                         "minItems": 1,
                         "items": {
-                          "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/textPart"
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "const": "text"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "text"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     ]
@@ -30366,6 +30459,7 @@
                           },
                           "tools": {
                             "type": "array",
+                            "maxItems": 128,
                             "items": {
                               "oneOf": [
                                 {
@@ -32446,6 +32540,7 @@
             }
           }
         ],
+        "x-q4t-tool-selection": true,
         "dependentRequired": {
           "request_id": [
             "cancel_token"
@@ -33292,14 +33387,74 @@
               ]
             },
             "then": {
-              "required": [
-                "messages"
-              ],
-              "properties": {
-                "parse_response": {
-                  "const": true
+              "allOf": [
+                {
+                  "required": [
+                    "messages"
+                  ],
+                  "properties": {
+                    "parse_response": {
+                      "const": true
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "tool_choice"
+                    ],
+                    "properties": {
+                      "tool_choice": {
+                        "anyOf": [
+                          {
+                            "const": "none"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "allowed_tools"
+                            ],
+                            "properties": {
+                              "allowed_tools": {
+                                "required": [
+                                  "tools"
+                                ],
+                                "properties": {
+                                  "tools": {
+                                    "maxItems": 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "tools": {
+                        "items": {
+                          "properties": {
+                            "function": {
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "not": {
+                                    "pattern": "[^A-Za-z0-9_-]"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
-              }
+              ]
             }
           },
           {

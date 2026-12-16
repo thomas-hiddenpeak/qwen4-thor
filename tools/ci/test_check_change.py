@@ -101,6 +101,19 @@ class ImpactTests(unittest.TestCase):
                 else:
                     self.assertIn(gate.unit_for(gate.FILE_SUITE), jobs)
 
+    def test_candidate_inputs_include_generation_and_native_dependencies(self):
+        for path in (gate.CONTRACT_BUILDER, gate.COMPLETION_SCHEMA, 'tools/serve_protocol/cases.py',
+                     'tools/serve_protocol/check_contract.py', 'src/server/prediction.cpp',
+                     'src/server/sampling.cpp', 'src/server/completion_plan.cpp',
+                     'src/server/output_constraints.cpp'):
+            with self.subTest(source=path):
+                jobs, _, needs = gate.select([path], self.root)
+                self.assertIn(gate.unit_for(gate.CANDIDATE_SUITE), jobs)
+                self.assertEqual(needs[path], 2 if path.startswith('src/') else 1)
+                if path == gate.COMPLETION_SCHEMA:
+                    self.assertIn(gate.REQUEST_CHECK, jobs)
+                    self.assertNotIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
                    'tools.serve_recovery.test_profile_mcp.BindingGuard')

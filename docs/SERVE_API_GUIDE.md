@@ -245,6 +245,8 @@ Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该�
 
 ## 原生 Completions 与模型目录
 
+[候选数检查](evidence/serve-candidate-inputs-20261217/README.md)按提示数乘实际 `best_of` 计算，总数最多 128。省略或传 null 时 `best_of` 跟随 `n`。显式给出时范围为 1 至 20，至少等于 `n`，开启流式时必须与 `n` 相等。单个 token 序列算一个提示。
+
 `POST /v1/completions`直接执行原始文本或 token ID，支持批量提示、
 `n`、`best_of`、`echo`、真实提示/输出 `logprobs`、`suffix` 和 JSON/SSE。
 `max_tokens=0`可只回显与计分提示；默认输出预算为16。

@@ -46,17 +46,17 @@ def cases():
     for label, prompt, semantic in [('negative', [-1], False),
         ('fractional', [1.2], False), ('bool', [True], False),
         ('mixed', ['x', [1]], False), ('dict', {}, False),
-        ('vocab', [10], True), ('batch-candidates', ['a', 'b'], True)]:
+        ('vocab', [10], True), ('batch-candidates', ['a', 'b'], False)]:
         config = dict(token_vocab=10) if label == 'vocab' else {}
         request = dict(base, prompt=prompt)
         if label == 'batch-candidates': request['n'] = 65
         add('prompt-invalid-'+label, request, False, semantic=semantic, **config)
     add('best-of-wire-max', dict(base, best_of=20), True)
     add('best-of-beyond-wire-max', dict(base, best_of=21), False)
-    add('best-of-zero-below-n', dict(base, best_of=0), False, semantic=True)
+    add('best-of-zero-below-n', dict(base, best_of=0), False)
     add('n-without-explicit-best-of', dict(base, n=21, best_of=None), True)
-    add('best-of-less-n', dict(base, n=2, best_of=1), False, semantic=True)
-    add('best-of-stream', dict(base, best_of=2, stream=True), False, semantic=True)
+    add('best-of-less-n', dict(base, n=2, best_of=1), False)
+    add('best-of-stream', dict(base, best_of=2, stream=True), False)
     add('options-without-stream', dict(base, stream_options={}), False)
     add('orphan-id', dict(base, request_id='x'), False)
     add('reserved-id', dict(base, request_id='cmpl-auto-x', cancel_token='a'*64), False)

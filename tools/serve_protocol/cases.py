@@ -82,8 +82,8 @@ def cases():
     add("custom-named",dict(base(),tools=[custom_tool],tool_choice=custom_ref),field="tool_choice")
     add("custom-allowed",dict(base(),tools=[custom_tool,tool("noop")],tool_choice=dict(
         type="allowed_tools",allowed_tools=dict(mode="required",tools=[custom_ref]))),field="tool_choice")
-    add("custom-choice-wrong-type",dict(base(),tools=[custom_tool],tool_choice=dict(type="function",function=dict(name="read"))),False,semantic=True,field="tool_choice")
-    add("custom-duplicate-name",dict(base(),tools=[custom_tool,tool()]),False,semantic=True,field="tools")
+    add("custom-choice-wrong-type",dict(base(),tools=[custom_tool],tool_choice=dict(type="function",function=dict(name="read"))),False,field="tool_choice")
+    add("custom-duplicate-name",dict(base(),tools=[custom_tool,tool()]),False,field="tools")
     for label, spec in (("null",None),("unknown",dict(type="json")),
         ("extra",dict(type="text",extra=True)),("missing",dict(type="grammar")),
         ("syntax",dict(type="grammar",grammar=dict(syntax="ebnf",definition="x"))),
@@ -155,7 +155,7 @@ def cases():
     add("legacy-invalid-format", dict(base(), functions=[legacy_fn],
         response_format=dict(type="unknown")), False, field="functions")
     add("legacy-unknown-choice", dict(base(),functions=[legacy_fn],
-        function_call=dict(name="missing")), False, semantic=True,field="function_call")
+        function_call=dict(name="missing")), False, field="function_call")
     legacy_history = dict(messages=[dict(role="assistant", function_call=dict(name="read",arguments="{}")),
         dict(role="function",name="read",content="record")],enable_thinking=False)
     add("legacy-history",legacy_history,field="messages")
@@ -207,7 +207,7 @@ def cases():
     for name,refs in (("unknown",[dict(type="function",function=dict(name="absent"))]),
                        ("duplicate",references*2)):
         add("allowed-tools-"+name,dict(base(),tools=[tool()],tool_choice=allowed(refs=refs)),
-            False,semantic=True,field="tool_choice")
+            False,field="tool_choice")
 
     prediction = dict(type="content", content="ok")
     for label, value in (("string", prediction), ("empty", dict(type="content", content="")),
@@ -290,7 +290,7 @@ def cases():
     add("sampling-top-without-logprobs", dict(base(), top_logprobs=0), False)
     add("sampling-top21", dict(base(), logprobs=True, top_logprobs=21), False)
     add("sampling-bias", dict(base(), logit_bias={"22": 100, "0": -100}))
-    add("sampling-bias-alias", dict(base(), logit_bias={"1": 1, "01": 2}), False, semantic=True)
+    add("sampling-bias-alias", dict(base(), logit_bias={"1": 1, "01": 2}), False)
     add("sampling-bias-oov", dict(base(), logit_bias={"100": 0}), False, semantic=True, token_vocab=100)
     add("sampling-seed-int64-exponent", None, True,
         raw=json.dumps(base())[:-1]+',"seed":9.223372036854775807e18}')
@@ -324,7 +324,7 @@ def cases():
     for value, accepted in (("中"*85, True), ("中"*86, False), ("", False),
                             ([], True), (["a", "b", "c", "d"], True), (["a"]*5, False)):
         add("stop-bytes-"+str(len(rows)), dict(base(), stop=value), accepted)
-    add("stop-cache", dict(base(), stop="end", session_id=HEX), False, session_cache=True)
+    add("stop-cache", dict(base(), stop="end", session_id=HEX), session_cache=True)
     add("stop-inactive-cache-seed", dict(base(), stop="end", prefix_cache_write_tokens=0))
     for field in ("session_id", "prefix_cache_scope"):
         add(field+"-disabled", dict(base(), **{field: HEX}), False, semantic=True)
@@ -398,7 +398,7 @@ def cases():
     add("legacy-flat-history", dict(messages=[*base()["messages"], dict(role="assistant",
         tool_calls=[dict(name="read", arguments={})]), dict(role="tool", content="result")]))
     add("orphan-tool-id", dict(messages=[*base()["messages"], dict(role="tool", content="x", tool_call_id="a")]), False)
-    add("tools-duplicate-names", dict(base(), tools=[tool(), tool()]), False, semantic=True)
+    add("tools-duplicate-names", dict(base(), tools=[tool(), tool()]), False)
     add("tools-unicode-name", dict(base(), tools=[tool("函"*85)]))
     add("tools-name-byte-overflow", dict(base(), tools=[tool("函"*86)]), False)
     advisory = dict(type="object", properties={}, unsupported="advisory")
@@ -407,11 +407,11 @@ def cases():
     add("strict-compiles-schema", dict(base(), tools=[tool(strict=True, parameters=advisory)]), False, semantic=True)
     for choice in ("none", "required", dict(type="function", function=dict(name="read"))):
         add("tool-choice-"+str(len(rows)), dict(base(), tools=[tool()], tool_choice=choice))
-    add("named-not-declared", dict(base(), tools=[tool()], tool_choice=dict(type="function", function=dict(name="other"))), False, semantic=True)
+    add("named-not-declared", dict(base(), tools=[tool()], tool_choice=dict(type="function", function=dict(name="other"))), False)
     add("required-no-tools", dict(base(), tool_choice="required"), False)
     add("strict-unparsed", dict(base(), tools=[tool(strict=True)], parse_response=False), False)
     add("none-backend-missing", dict(base(), tool_choice="none"), False, semantic=True, structured=False)
-    add("none-stop", dict(base(), tool_choice="none", stop="END"), False)
+    add("none-stop", dict(base(), tool_choice="none", stop="END"))
     add("none-empty-stop", dict(base(), tool_choice="none", stop=[]))
     add("json-with-tools-auto", dict(base(), tools=[tool()], response_format=dict(type="json_object")))
     add("json-with-tools-none", dict(base(), tools=[tool()], response_format=dict(type="json_object"), tool_choice="none"))

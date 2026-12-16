@@ -309,7 +309,8 @@
         "evidence/serve-chat-audio-contract-20261217/README.md",
         "evidence/serve-stored-audio-headers-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
-        "evidence/serve-chat-file-sources-20261217/README.md"
+        "evidence/serve-chat-file-sources-20261217/README.md",
+        "evidence/serve-candidate-inputs-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -2563,7 +2564,8 @@
         "docs/SERVE_PREDICTION_2026-11-08.md",
         "docs/evidence/serve-prediction-20261108/index.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-chat-logprobs-binding-20261215/README.md"
+        "evidence/serve-chat-logprobs-binding-20261215/README.md",
+        "evidence/serve-candidate-inputs-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "d61c98b7abd972c9ac901c14dfb70e40a5dad9d64bc2106f85d62aa199381959",
@@ -2862,7 +2864,8 @@
         "docs/SERVE_COMPLETIONS_2026-11-08.md",
         "docs/evidence/serve-completions-20261108/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-credential-param-20261214/README.md"
+        "evidence/serve-credential-param-20261214/README.md",
+        "evidence/serve-candidate-inputs-20261217/README.md"
       ],
       "release": {
         "engine_sha256": "073b273de1e2126523a9186a962f73c501dfe2c61a4e127dbb53329cb59aea55",
@@ -12065,7 +12068,8 @@
         "evidence/serve-chat-audio-contract-20261217/README.md",
         "evidence/serve-stored-audio-headers-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
-        "evidence/serve-chat-file-sources-20261217/README.md"
+        "evidence/serve-chat-file-sources-20261217/README.md",
+        "evidence/serve-candidate-inputs-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20666,7 +20670,8 @@
         "evidence/serve-chat-audio-contract-20261217/README.md",
         "evidence/serve-stored-audio-headers-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
-        "evidence/serve-chat-file-sources-20261217/README.md"
+        "evidence/serve-chat-file-sources-20261217/README.md",
+        "evidence/serve-candidate-inputs-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35748,6 +35753,30 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Chat file sources before rendering, shared counts across stored pages and isolated upgrades from PRs 768 and 769. No acquisition or PDF rendering."
+        },
+        "chat_and_completion_candidate_inputs": {
+          "level": 1,
+          "verification": "evidence/serve-candidate-inputs-20261217/change-validation.json",
+          "evidence": "evidence/serve-candidate-inputs-20261217/README.md",
+          "source_base": "c10e3cca9a102b787fc96daff23dc9c48b22e33f",
+          "registered_revision": 792,
+          "installed": false,
+          "cases": 207,
+          "accepted": 87,
+          "refused": 120,
+          "comparisons": 621,
+          "prior_false_accepts": 76,
+          "receipt_checks": 246,
+          "receipt_missed_inputs": 15,
+          "existing_cases": 81,
+          "existing_reused": 79,
+          "strengthened": 12,
+          "sdk_error_pairs": 84,
+          "contracts": 96,
+          "changed_runtime": false,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Chat predictions, current-turn tool declarations and choice, integer token bias IDs, Completions batch candidates. Companion and mock SDK checks only."
         }
       }
     },
